@@ -7,6 +7,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_contribu
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_diff.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_media.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_submit_controls.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class DictionarySuggestionDialog extends StatefulWidget {
@@ -44,15 +45,18 @@ class _DictionarySuggestionDialogState
   final _id = DictionaryRepository.newSubmissionId();
   final _selectedCategories = <String>{};
 
+  final _phaseNotifier = ValueNotifier<DictionarySubmissionPhase>(
+    DictionarySubmissionPhase.editing,
+  );
+  final _uploadBusyNotifier = ValueNotifier<bool>(false);
+  final _rightsConfirmedNotifier = ValueNotifier<bool>(false);
+  final _recognitionConsentNotifier = ValueNotifier<bool>(false);
+  final _errorNotifier = ValueNotifier<String?>(null);
+
   List<CommunityPendingImage> _images = [];
   MediaStorageRepository? _resolvedStorage;
-  bool _rightsConfirmed = false;
-  bool _consent = false;
-  bool _busy = false;
-  bool _uploadBusy = false;
   bool _done = false;
   bool _reviewingChanges = false;
-  String? _error;
 
   bool get _isImprovementMode => widget.entry != null;
 
@@ -73,9 +77,12 @@ class _DictionarySuggestionDialogState
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (DictionaryContributorIdentity.fromContext(context).canContribute) {
-        widget.repository.warmUpSubmissionVerification();
-      }
+      runAfterRouteTransition(context, () {
+        if (!mounted) return;
+        if (DictionaryContributorIdentity.fromContext(context).canContribute) {
+          widget.repository.warmUpSubmissionVerification();
+        }
+      });
     });
   }
 
@@ -94,6 +101,11 @@ class _DictionarySuggestionDialogState
     for (final controller in _structuredControllers.values) {
       controller.dispose();
     }
+    _phaseNotifier.dispose();
+    _uploadBusyNotifier.dispose();
+    _rightsConfirmedNotifier.dispose();
+    _recognitionConsentNotifier.dispose();
+    _errorNotifier.dispose();
     super.dispose();
   }
 
@@ -144,34 +156,30 @@ class _DictionarySuggestionDialogState
     final proposed = _currentProposedFields();
     final changed = proposed.changedKeysAgainst(_baseFields);
     if (changed.isEmpty && _images.isEmpty) {
-      setState(() {
-        _error = 'Edit at least one field before reviewing changes.';
-      });
+      _errorNotifier.value =
+          'Edit at least one field before reviewing changes.';
       return;
     }
-    setState(() {
-      _error = null;
-      _reviewingChanges = true;
-    });
+    _errorNotifier.value = null;
+    setState(() => _reviewingChanges = true);
   }
 
   Future<void> _submit() async {
-    if (_busy || _uploadBusy) return;
+    if (_phaseNotifier.value != DictionarySubmissionPhase.editing ||
+        _uploadBusyNotifier.value) {
+      return;
+    }
     if (!_reviewingChanges && !(_form.currentState?.validate() ?? true)) {
       return;
     }
     if (_images.any((img) => !img.isReady)) {
-      setState(
-        () => _error =
-            'Wait for image uploads to finish or remove failed images first.',
-      );
+      _errorNotifier.value =
+          'Wait for image uploads to finish or remove failed images first.';
       return;
     }
-    if (_images.isNotEmpty && !_rightsConfirmed) {
-      setState(
-        () => _error =
-            'Please confirm image permissions and review expectations first.',
-      );
+    if (_images.isNotEmpty && !_rightsConfirmedNotifier.value) {
+      _errorNotifier.value =
+          'Please confirm image permissions and review expectations first.';
       return;
     }
 
@@ -181,6 +189,7 @@ class _DictionarySuggestionDialogState
         .map((img) => img.toSubmissionMap())
         .toList();
     final reasonText = _reason.text.trim();
+    final consent = _recognitionConsentNotifier.value;
     late final Map<String, dynamic> payload;
 
     if (_isImprovementMode) {
@@ -188,9 +197,7 @@ class _DictionarySuggestionDialogState
       final proposed = _currentProposedFields();
       final changed = proposed.changedKeysAgainst(_baseFields);
       if (changed.isEmpty && submittedImages.isEmpty) {
-        setState(() {
-          _error = 'Modify at least one field before submitting.';
-        });
+        _errorNotifier.value = 'Modify at least one field before submitting.';
         return;
       }
       payload = {
@@ -210,8 +217,8 @@ class _DictionarySuggestionDialogState
         if (submittedImages.isNotEmpty) 'submittedImages': submittedImages,
         if (submittedImages.isNotEmpty) 'rightsConfirmed': true,
         if (reasonText.isNotEmpty) 'reason': reasonText,
-        'recognitionConsent': _consent,
-        if (_consent &&
+        'recognitionConsent': consent,
+        if (consent &&
             !identity.hasSuitablePublicName &&
             fallbackName.isNotEmpty)
           'publicName': fallbackName,
@@ -231,8 +238,8 @@ class _DictionarySuggestionDialogState
         if (submittedImages.isNotEmpty) 'submittedImages': submittedImages,
         if (submittedImages.isNotEmpty) 'rightsConfirmed': true,
         if (reasonText.isNotEmpty) 'reason': reasonText,
-        'recognitionConsent': _consent,
-        if (_consent &&
+        'recognitionConsent': consent,
+        if (consent &&
             !identity.hasSuitablePublicName &&
             fallbackName.isNotEmpty)
           'publicName': fallbackName,
@@ -240,18 +247,46 @@ class _DictionarySuggestionDialogState
       };
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    _errorNotifier.value = null;
+    _phaseNotifier.value = DictionarySubmissionPhase.submitting;
+    await yieldForPaintedFrame();
+    if (!mounted) return;
+
     try {
       await widget.repository.call('submitDictionarySuggestion', payload);
-      if (mounted) setState(() => _done = true);
+      if (!mounted) return;
+      _done = true;
+      FocusManager.instance.primaryFocus?.unfocus();
+      _phaseNotifier.value = DictionarySubmissionPhase.submitted;
     } catch (error) {
-      if (mounted) setState(() => _error = _cleanError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      if (!mounted) return;
+      _errorNotifier.value = _cleanError(error);
+      _phaseNotifier.value = DictionarySubmissionPhase.editing;
     }
+  }
+
+  Widget _buildAttributionSection(DictionaryContributorIdentity identity) {
+    final attributionListenable = Listenable.merge([
+      _rightsConfirmedNotifier,
+      _recognitionConsentNotifier,
+      _errorNotifier,
+      _phaseNotifier,
+    ]);
+    return ListenableBuilder(
+      listenable: attributionListenable,
+      builder: (context, _) => DictionaryContributorAttributionSection(
+        identity: identity,
+        requireRightsConfirmation: _images.isNotEmpty,
+        rightsConfirmed: _rightsConfirmedNotifier.value,
+        onRightsChanged: (value) => _rightsConfirmedNotifier.value = value,
+        recognitionConsent: _recognitionConsentNotifier.value,
+        onRecognitionConsentChanged: (value) =>
+            _recognitionConsentNotifier.value = value,
+        publicNameController: _name,
+        busy: _phaseNotifier.value == DictionarySubmissionPhase.submitting,
+        errorText: _errorNotifier.value,
+      ),
+    );
   }
 
   Widget _buildPublishedReferenceCard(
@@ -359,7 +394,6 @@ class _DictionarySuggestionDialogState
                 maxLength: spec.maxLength,
                 minLines: spec.minLines,
                 maxLines: spec.maxLines,
-                enabled: !_busy,
                 decoration: InputDecoration(
                   labelText: spec.isList
                       ? '${spec.label} (one per line)'
@@ -386,7 +420,6 @@ class _DictionarySuggestionDialogState
             maxLength: 2000,
             minLines: 2,
             maxLines: 4,
-            enabled: !_busy,
             decoration: const InputDecoration(
               labelText: 'Why are you suggesting this change? (optional)',
               hintText:
@@ -402,25 +435,13 @@ class _DictionarySuggestionDialogState
             pickImages: widget.pickImages,
             onItemsChanged: (next) => setState(() => _images = next),
             onBusyChanged: (isBusy) {
-              if (isBusy != _uploadBusy) {
-                setState(() => _uploadBusy = isBusy);
+              if (isBusy != _uploadBusyNotifier.value) {
+                _uploadBusyNotifier.value = isBusy;
               }
             },
           ),
           const SizedBox(height: 10),
-          DictionaryContributorAttributionSection(
-            identity: identity,
-            requireRightsConfirmation: _images.isNotEmpty,
-            rightsConfirmed: _rightsConfirmed,
-            onRightsChanged: (value) =>
-                setState(() => _rightsConfirmed = value),
-            recognitionConsent: _consent,
-            onRecognitionConsentChanged: (value) =>
-                setState(() => _consent = value),
-            publicNameController: _name,
-            busy: _busy,
-            errorText: _error,
-          ),
+          _buildAttributionSection(identity),
         ],
       ),
     );
@@ -436,6 +457,7 @@ class _DictionarySuggestionDialogState
     final unchangedCount =
         DictionaryStructuredFields.specs.length - changedKeys.length;
     final reasonText = _reason.text.trim();
+    final consent = _recognitionConsentNotifier.value;
     final proposedCredit = identity.hasSuitablePublicName
         ? identity.resolvedPublicDisplayName
         : DictionaryContributorIdentity.sanitizePublicDisplayName(
@@ -496,9 +518,9 @@ class _DictionarySuggestionDialogState
             ),
           ),
         Text(
-          _consent && proposedCredit.isNotEmpty
+          consent && proposedCredit.isNotEmpty
               ? 'Public credit if approved: $proposedCredit'
-              : _consent
+              : consent
               ? 'Public credit requested (no display name set — will publish '
                     'without public credit)'
               : 'Public credit: None (private submission)',
@@ -506,11 +528,17 @@ class _DictionarySuggestionDialogState
             context,
           ).textTheme.bodySmall?.copyWith(color: secondaryColor),
         ),
-        if (_error != null)
-          Text(
-            _error!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+        ValueListenableBuilder<String?>(
+          valueListenable: _errorNotifier,
+          builder: (context, error, _) {
+            if (error == null) return const SizedBox.shrink();
+            return Text(
+              error,
+              key: const Key('dictionaryContributionError'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            );
+          },
+        ),
       ],
     );
   }
@@ -542,7 +570,6 @@ class _DictionarySuggestionDialogState
             key: const Key('newTermField_term'),
             controller: _term,
             maxLength: 120,
-            enabled: !_busy,
             decoration: const InputDecoration(labelText: 'Term'),
             validator: (value) {
               final trimmed = value?.trim() ?? '';
@@ -562,7 +589,6 @@ class _DictionarySuggestionDialogState
             maxLength: 500,
             minLines: 2,
             maxLines: 4,
-            enabled: !_busy,
             decoration: const InputDecoration(
               labelText: 'Short definition',
               hintText: 'Clear, plain-language definition',
@@ -596,22 +622,19 @@ class _DictionarySuggestionDialogState
                       key: Key('newTermCategoryChip_$category'),
                       label: Text(category),
                       selected: _selectedCategories.contains(category),
-                      onSelected: _busy
-                          ? null
-                          : (selected) => setState(() {
-                              if (selected) {
-                                _selectedCategories.add(category);
-                              } else {
-                                _selectedCategories.remove(category);
-                              }
-                            }),
+                      onSelected: (selected) => setState(() {
+                        if (selected) {
+                          _selectedCategories.add(category);
+                        } else {
+                          _selectedCategories.remove(category);
+                        }
+                      }),
                     ),
                 ],
               ),
               TextFormField(
                 key: const Key('newTermField_category'),
                 controller: _customCategory,
-                enabled: !_busy,
                 decoration: const InputDecoration(
                   labelText: 'Additional category (optional)',
                   hintText: 'Or type another category, comma-separated',
@@ -628,7 +651,6 @@ class _DictionarySuggestionDialogState
               maxLength: spec.maxLength,
               minLines: spec.minLines,
               maxLines: spec.maxLines,
-              enabled: !_busy,
               decoration: InputDecoration(
                 labelText: spec.isList
                     ? '${spec.label} (one per line, optional)'
@@ -653,8 +675,8 @@ class _DictionarySuggestionDialogState
             pickImages: widget.pickImages,
             onItemsChanged: (next) => setState(() => _images = next),
             onBusyChanged: (isBusy) {
-              if (isBusy != _uploadBusy) {
-                setState(() => _uploadBusy = isBusy);
+              if (isBusy != _uploadBusyNotifier.value) {
+                _uploadBusyNotifier.value = isBusy;
               }
             },
           ),
@@ -664,23 +686,50 @@ class _DictionarySuggestionDialogState
             maxLength: 2000,
             minLines: 2,
             maxLines: 3,
-            enabled: !_busy,
             decoration: const InputDecoration(
               labelText: 'Notes or references for editors (optional)',
             ),
           ),
-          DictionaryContributorAttributionSection(
-            identity: identity,
-            requireRightsConfirmation: _images.isNotEmpty,
-            rightsConfirmed: _rightsConfirmed,
-            onRightsChanged: (value) =>
-                setState(() => _rightsConfirmed = value),
-            recognitionConsent: _consent,
-            onRecognitionConsentChanged: (value) =>
-                setState(() => _consent = value),
-            publicNameController: _name,
-            busy: _busy,
-            errorText: _error,
+          _buildAttributionSection(identity),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuccessBody(BuildContext context) {
+    final secondaryColor = AppTokens.secondaryTextColor(context);
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Column(
+        key: const Key('dictionarySuggestionSuccess'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Row(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                color: AppTokens.accentColor(context),
+                size: 22,
+              ),
+              const Expanded(
+                child: Text(
+                  'Your contribution has been submitted for editorial review.',
+                ),
+              ),
+            ],
+          ),
+          Text(
+            'Linked privately to your account so you can follow its '
+            'review status in My Contributions. Your email address '
+            'is never shown publicly.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: secondaryColor),
           ),
         ],
       ),
@@ -690,103 +739,126 @@ class _DictionarySuggestionDialogState
   @override
   Widget build(BuildContext context) {
     final identity = DictionaryContributorIdentity.fromContext(context);
-    final secondaryColor = AppTokens.secondaryTextColor(context);
-    final busy = _busy || _uploadBusy;
-
-    final titleText = _done
-        ? 'Thank you'
+    final editableContent = !identity.canContribute
+        ? null
         : _isImprovementMode
         ? (_reviewingChanges
-              ? 'Review Changes · ${widget.entry!.term}'
-              : 'Suggest an Improvement · ${widget.entry!.term}')
-        : 'Suggest a New Term';
+              ? _buildReviewChangesStep(context, identity)
+              : _buildImprovementEditor(context, identity))
+        : _buildNewTermForm(context, identity);
+    final actionListenable = Listenable.merge([
+      _phaseNotifier,
+      _uploadBusyNotifier,
+    ]);
 
-    return PopScope(
-      canPop: !_busy,
-      child: AppGlassDialog(
-        maxWidth: _isImprovementMode ? 680 : 620,
-        title: Text(titleText),
-        content: !identity.canContribute
-            ? DictionaryContributionAuthPrompt(
-                identity: identity,
-                contributionLabel: _isImprovementMode
-                    ? 'suggest improvements to the Dictionary'
-                    : 'suggest a new Dictionary term',
-              )
-            : _done
-            ? Column(
-                key: const Key('dictionarySuggestionSuccess'),
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  const Text(
-                    'Your contribution has been submitted for editorial review.',
-                  ),
-                  Text(
-                    'Linked privately to your account so you can follow its '
-                    'review status in My Contributions. Your email address '
-                    'is never shown publicly.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: secondaryColor),
-                  ),
-                ],
-              )
+    return ValueListenableBuilder<DictionarySubmissionPhase>(
+      valueListenable: _phaseNotifier,
+      builder: (context, phase, _) {
+        final isSubmitting = phase == DictionarySubmissionPhase.submitting;
+        final isSubmitted = phase == DictionarySubmissionPhase.submitted;
+        final titleText = isSubmitted
+            ? 'Thank you'
             : _isImprovementMode
             ? (_reviewingChanges
-                  ? _buildReviewChangesStep(context, identity)
-                  : _buildImprovementEditor(context, identity))
-            : _buildNewTermForm(context, identity),
-        actions: [
-          TextButton(
-            onPressed: _busy ? null : () => Navigator.pop(context),
-            child: Text(_done || !identity.canContribute ? 'Close' : 'Cancel'),
-          ),
-          if (identity.canContribute &&
-              !_done &&
-              _isImprovementMode &&
-              _reviewingChanges)
-            OutlinedButton(
-              key: const Key('dictionaryBackToEditingButton'),
-              onPressed: busy
-                  ? null
-                  : () => setState(() => _reviewingChanges = false),
-              child: const Text('Back to editing'),
-            ),
-          if (identity.canContribute &&
-              !_done &&
-              _isImprovementMode &&
-              !_reviewingChanges)
-            OutlinedButton(
-              key: const Key('dictionaryReviewChangesButton'),
-              onPressed: busy ? null : _openReviewChanges,
-              child: const Text('Review Changes'),
-            ),
-          if (identity.canContribute && !_done)
-            FilledButton(
-              key: const Key('dictionarySubmitSuggestionButton'),
-              onPressed: busy ? null : _submit,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  if (_busy)
-                    const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                  ? 'Review Changes · ${widget.entry!.term}'
+                  : 'Suggest an Improvement · ${widget.entry!.term}')
+            : 'Suggest a New Term';
+
+        return PopScope(
+          canPop: !isSubmitting,
+          child: AppGlassDialog(
+            maxWidth: _isImprovementMode ? 680 : 620,
+            title: Text(titleText),
+            content: !identity.canContribute
+                ? DictionaryContributionAuthPrompt(
+                    identity: identity,
+                    contributionLabel: _isImprovementMode
+                        ? 'suggest improvements to the Dictionary'
+                        : 'suggest a new Dictionary term',
+                  )
+                : isSubmitted
+                ? _buildSuccessBody(context)
+                : AbsorbPointer(
+                    absorbing: isSubmitting,
+                    child: Opacity(
+                      opacity: isSubmitting ? 0.72 : 1.0,
+                      child: editableContent,
                     ),
-                  Text(
-                    _busy
-                        ? 'Submitting…'
-                        : (_uploadBusy ? 'Uploading…' : 'Submit suggestion'),
                   ),
-                ],
-              ),
-            ),
-        ],
-      ),
+            actions: [
+              if (!identity.canContribute)
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Close'),
+                )
+              else if (isSubmitted)
+                FilledButton(
+                  key: const Key('dictionarySuggestionCloseButton'),
+                  autofocus: true,
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Close'),
+                )
+              else ...[
+                Tooltip(
+                  message: isSubmitting
+                      ? 'Submitting your contribution…'
+                      : 'Cancel suggestion',
+                  child: TextButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                if (_isImprovementMode && _reviewingChanges)
+                  ListenableBuilder(
+                    listenable: actionListenable,
+                    builder: (context, _) {
+                      final busy =
+                          _phaseNotifier.value ==
+                              DictionarySubmissionPhase.submitting ||
+                          _uploadBusyNotifier.value;
+                      return OutlinedButton(
+                        key: const Key('dictionaryBackToEditingButton'),
+                        onPressed: busy
+                            ? null
+                            : () => setState(() => _reviewingChanges = false),
+                        child: const Text('Back to editing'),
+                      );
+                    },
+                  ),
+                if (_isImprovementMode && !_reviewingChanges)
+                  ListenableBuilder(
+                    listenable: actionListenable,
+                    builder: (context, _) {
+                      final busy =
+                          _phaseNotifier.value ==
+                              DictionarySubmissionPhase.submitting ||
+                          _uploadBusyNotifier.value;
+                      return OutlinedButton(
+                        key: const Key('dictionaryReviewChangesButton'),
+                        onPressed: busy ? null : _openReviewChanges,
+                        child: const Text('Review Changes'),
+                      );
+                    },
+                  ),
+                ListenableBuilder(
+                  listenable: actionListenable,
+                  builder: (context, _) => DictionaryStableSubmitButton(
+                    buttonKey: const Key('dictionarySubmitSuggestionButton'),
+                    idleLabel: 'Submit suggestion',
+                    isUploading: _uploadBusyNotifier.value,
+                    isSubmitting:
+                        _phaseNotifier.value ==
+                        DictionarySubmissionPhase.submitting,
+                    onPressed: _submit,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

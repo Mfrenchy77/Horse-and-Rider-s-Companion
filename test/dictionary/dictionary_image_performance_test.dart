@@ -1,14 +1,15 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:authentication_repository/authentication_repository.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_page.dart';
@@ -16,6 +17,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_image_co
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_media.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_sha256.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_suggestion_dialog.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -98,6 +100,7 @@ class _ControlledMediaStorage implements MediaStorageRepository {
   void Function(double progress)? latestOnProgress;
   bool failNextUpload = false;
   int uploadCalls = 0;
+  final List<String> deletedUrls = [];
 
   @override
   Future<String?> addRiderPhoto({
@@ -133,7 +136,9 @@ class _ControlledMediaStorage implements MediaStorageRepository {
   }
 
   @override
-  Future<void> deleteByUrl(String url) async {}
+  Future<void> deleteByUrl(String url) async {
+    deletedUrls.add(url);
+  }
 }
 
 class _CountingDictionaryRepo extends DictionaryRepository {
@@ -141,14 +146,27 @@ class _CountingDictionaryRepo extends DictionaryRepository {
 
   final List<DictionaryEntry> entries;
   int callCount = 0;
+  final List<Map<String, dynamic>> payloads = [];
   Completer<void>? pendingSubmit;
+  int preCallSyncBlockMs = 0;
+  bool throwOnCall = false;
+  VoidCallback? onCallEntered;
 
   @override
   Future<List<DictionaryEntry>> load() async => entries;
 
   @override
   Future<void> call(String function, Map<String, dynamic> data) async {
+    onCallEntered?.call();
+    if (preCallSyncBlockMs > 0) {
+      final sw = Stopwatch()..start();
+      while (sw.elapsedMilliseconds < preCallSyncBlockMs) {}
+    }
     callCount++;
+    payloads.add(data);
+    if (throwOnCall) {
+      throw StateError('Simulated submission error');
+    }
     if (pendingSubmit != null) {
       await pendingSubmit!.future;
     }
@@ -781,6 +799,431 @@ void main() {
           'https://firebasestorage.googleapis.com/v0/b/demo/o/dictionary_drafts%2Fcanter%2Fstride.png?alt=media&token=ok',
         );
         await tester.pumpAndSettle();
+      },
+    );
+  });
+
+  group('Dictionary submission latency, button stability & confirmation transitions', () {
+    Uint8List multiMbJpeg(int width, int height, int totalBytes) {
+      final base = _jpegWithSize(width, height);
+      final out = Uint8List(totalBytes)
+        ..setRange(0, base.length - 2, base);
+      out[totalBytes - 2] = 0xFF;
+      out[totalBytes - 1] = 0xD9;
+      return out;
+    }
+
+    Uint8List multiMbWebp(int width, int height, int totalBytes) {
+      final base = _webpVp8WithSize(width, height);
+      final out = Uint8List(totalBytes)..setRange(0, base.length, base);
+      return out;
+    }
+
+    test(
+      'multi-megabyte JPEG and WebP (> 2 MB, > 2048 px) skip main-thread PNG re-encoding',
+      () async {
+        final largeJpeg = multiMbJpeg(3200, 2400, 3 * 1024 * 1024);
+        final processedJpg = await DictionaryImageProcessor.process(
+          bytes: largeJpeg,
+          fileName: 'Large Photo.JPG',
+        );
+        expect(processedJpg.wasResized, isFalse);
+        expect(processedJpg.contentType, 'image/jpeg');
+        expect(processedJpg.bytes.length, largeJpeg.length);
+
+        final largeWebp = multiMbWebp(3600, 2400, 3 * 1024 * 1024);
+        final processedWebp = await DictionaryImageProcessor.process(
+          bytes: largeWebp,
+          fileName: 'Diagram.webp',
+        );
+        expect(processedWebp.wasResized, isFalse);
+        expect(processedWebp.contentType, 'image/webp');
+        expect(processedWebp.bytes.length, largeWebp.length);
+      },
+    );
+
+    testWidgets(
+      'paints spinner synchronously before repo call runs, keeps button & Cancel geometry exact, and dismisses immediately on confirmation',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final storage = _ControlledMediaStorage()
+          ..pendingUpload = Completer<String>();
+        final canter = DictionaryRepository.resolve(seedEntries, 'canter')!;
+        var callEnteredDuringSubmit = false;
+        final repo = _CountingDictionaryRepo([canter])
+          ..pendingSubmit = Completer<void>()
+          ..preCallSyncBlockMs = 120
+          ..onCallEntered = () => callEnteredDuringSubmit = true;
+
+        await tester.pumpWidget(
+          wrap(
+            Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () => showAppGlassDialog<void>(
+                      context: context,
+                      builder: (_) => DictionaryImageContributionDialog(
+                        repository: repo,
+                        entry: canter,
+                        mediaStorage: storage,
+                        pickImages: () async => [
+                          (
+                            name: 'large_canter.jpg',
+                            bytes: _jpegWithSize(1600, 900),
+                          ),
+                        ],
+                      ),
+                    ),
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        final submitFinder = find.byKey(
+          const Key('submitImageContributionButton'),
+        );
+        final cancelFinder = find.widgetWithText(TextButton, 'Cancel');
+        final idleSubmitSize = tester.getSize(submitFinder);
+        final idleCancelLeft = tester.getRect(cancelFinder).left;
+
+        await tester.tap(
+          find.byKey(const Key('dictionaryPickCommunityImagesButton')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 20));
+
+        // Uploading state: exact same button size & Cancel X position.
+        final uploadingSubmitSize = tester.getSize(submitFinder);
+        final uploadingCancelLeft = tester.getRect(cancelFinder).left;
+        expect(uploadingSubmitSize, idleSubmitSize);
+        expect(uploadingCancelLeft, closeTo(idleCancelLeft, 0.01));
+
+        // Toggling rights checkbox while uploading does not rebuild image card.
+        final cardElementBefore = tester.element(
+          find.byKey(const Key('communityPendingImage_0')),
+        );
+        final rightsCheckbox = find.byKey(
+          const Key('dictionaryImageRightsCheckbox'),
+        );
+        await tester.ensureVisible(rightsCheckbox);
+        await tester.tap(rightsCheckbox);
+        await tester.pump();
+        expect(
+          tester.element(find.byKey(const Key('communityPendingImage_0'))),
+          same(cardElementBefore),
+        );
+
+        storage.pendingUpload!.complete(
+          'https://firebasestorage.googleapis.com/v0/b/demo/o/dictionary_submissions%2Fuid-contrib%2Fsub%2Flarge_canter.jpg?alt=media&token=ok',
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.getSize(submitFinder), idleSubmitSize);
+        expect(tester.getRect(cancelFinder).left, closeTo(idleCancelLeft, 0.01));
+
+        // Pointer-up updates state synchronously without running repo.call yet.
+        await tester.tap(submitFinder);
+        expect(callEnteredDuringSubmit, isFalse);
+
+        // First painted frame renders spinner & disabled button before repo.call runs.
+        await tester.pump();
+        expect(find.text('Submitting…'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: submitFinder,
+            matching: find.byType(CircularProgressIndicator),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.getSize(submitFinder), idleSubmitSize);
+        expect(tester.getRect(cancelFinder).left, closeTo(idleCancelLeft, 0.01));
+        expect(tester.widget<FilledButton>(submitFinder).onPressed, isNull);
+
+        // Next microtask/pump lets repo.call execute once.
+        await tester.pump();
+        expect(callEnteredDuringSubmit, isTrue);
+        expect(repo.callCount, 1);
+
+        // Complete submission -> confirmation is shown and Close works immediately.
+        repo.pendingSubmit!.complete();
+        await tester.pump();
+
+        expect(
+          find.byKey(const Key('dictionaryImageContributionSuccess')),
+          findsOneWidget,
+        );
+        final closeBtnFinder = find.byKey(
+          const Key('dictionaryContributionCloseButton'),
+        );
+        expect(closeBtnFinder, findsOneWidget);
+        final closeBtn = tester.widget<FilledButton>(closeBtnFinder);
+        expect(closeBtn.autofocus, isTrue);
+        expect(closeBtn.onPressed, isNotNull);
+        expect(storage.deletedUrls, isEmpty);
+
+        await tester.tap(closeBtnFinder);
+        await tester.pumpAndSettle();
+        expect(find.byType(DictionaryImageContributionDialog), findsNothing);
+        expect(storage.deletedUrls, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'handles Escape dismissal and Dark/Light + Desktop/Mobile layouts cleanly without overflow',
+      (tester) async {
+        for (final config in [
+          (theme: HorseAndRidersTheme().getDarkTheme(), size: const Size(390, 844)),
+          (theme: HorseAndRidersTheme().getLightTheme(), size: const Size(1280, 900)),
+        ]) {
+          tester.view.physicalSize = config.size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          final storage = _ControlledMediaStorage();
+          final canter = DictionaryRepository.resolve(seedEntries, 'canter')!;
+          final repo = _CountingDictionaryRepo([canter]);
+
+          await tester.pumpWidget(
+            BlocProvider<AppCubit>.value(
+              value: harness.cubit,
+              child: MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: config.theme,
+                home: Builder(
+                  builder: (context) => Scaffold(
+                    body: Center(
+                      child: ElevatedButton(
+                        onPressed: () => showAppGlassDialog<void>(
+                          context: context,
+                          builder: (_) => DictionaryImageContributionDialog(
+                            repository: repo,
+                            entry: canter,
+                            mediaStorage: storage,
+                            pickImages: () async => [
+                              (name: 'stride.png', bytes: _pngWithSize(1200, 800)),
+                            ],
+                          ),
+                        ),
+                        child: const Text('Open'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.text('Open'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(
+            find.byKey(const Key('dictionaryPickCommunityImagesButton')),
+          );
+          await tester.pumpAndSettle();
+
+          final submitFinder = find.byKey(
+            const Key('submitImageContributionButton'),
+          );
+          final sizeIdle = tester.getSize(submitFinder);
+
+          final rightsCheckbox = find.byKey(
+            const Key('dictionaryImageRightsCheckbox'),
+          );
+          await tester.ensureVisible(rightsCheckbox);
+          await tester.tap(rightsCheckbox);
+          await tester.pumpAndSettle();
+
+          await tester.tap(submitFinder);
+          await tester.pump();
+          expect(tester.getSize(submitFinder), sizeIdle);
+          await tester.pumpAndSettle();
+
+          final semantics = tester.widget<Semantics>(
+            find.ancestor(
+              of: find.byKey(const Key('dictionaryImageContributionSuccess')),
+              matching: find.byType(Semantics),
+            ).first,
+          );
+          expect(semantics.properties.liveRegion, isTrue);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          expect(find.byType(DictionaryImageContributionDialog), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
+    testWidgets(
+      'preserves submissionId and uploaded image across failed retry, and cleans up orphaned upload removed mid-flight',
+      (tester) async {
+        final storage = _ControlledMediaStorage()
+          ..pendingUpload = Completer<String>();
+        final canter = DictionaryRepository.resolve(seedEntries, 'canter')!;
+        final repo = _CountingDictionaryRepo([canter])..throwOnCall = true;
+
+        await tester.pumpWidget(
+          wrap(
+            Scaffold(
+              body: DictionaryImageContributionDialog(
+                repository: repo,
+                entry: canter,
+                mediaStorage: storage,
+                pickImages: () async => [
+                  (name: 'first.png', bytes: _pngWithSize(1200, 800)),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('dictionaryPickCommunityImagesButton')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 20));
+
+        // Remove card while upload is still in flight.
+        await tester.tap(find.byKey(const Key('communityImageRemove_0')));
+        await tester.pump();
+        expect(find.byKey(const Key('communityPendingImage_0')), findsNothing);
+
+        // Late completion of removed upload must not resurrect card or crash, and deletes orphan.
+        storage.pendingUpload!.complete(
+          'https://firebasestorage.googleapis.com/v0/b/demo/o/orphan.png?alt=media&token=1',
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('communityPendingImage_0')), findsNothing);
+        expect(
+          storage.deletedUrls,
+          contains(
+            'https://firebasestorage.googleapis.com/v0/b/demo/o/orphan.png?alt=media&token=1',
+          ),
+        );
+
+        // Upload another image normally, fail Submit, and verify retry preserves submissionId.
+        storage.pendingUpload = null;
+        await tester.tap(
+          find.byKey(const Key('dictionaryPickCommunityImagesButton')),
+        );
+        await tester.pumpAndSettle();
+
+        final rightsCheckbox = find.byKey(
+          const Key('dictionaryImageRightsCheckbox'),
+        );
+        await tester.ensureVisible(rightsCheckbox);
+        await tester.tap(rightsCheckbox);
+        await tester.pumpAndSettle();
+
+        final submitFinder = find.byKey(
+          const Key('submitImageContributionButton'),
+        );
+        await tester.tap(submitFinder);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('dictionaryContributionError')),
+          findsOneWidget,
+        );
+        expect(find.text('Uploaded and ready for review'), findsOneWidget);
+
+        repo.throwOnCall = false;
+        await tester.tap(submitFinder);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('dictionaryImageContributionSuccess')),
+          findsOneWidget,
+        );
+        expect(repo.payloads, hasLength(2));
+        expect(
+          repo.payloads[0]['submissionId'],
+          repo.payloads[1]['submissionId'],
+        );
+      },
+    );
+
+    testWidgets(
+      'DictionarySuggestionDialog keeps submit button stable and renders Close immediately on submit',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final storage = _ControlledMediaStorage();
+        final repo = _CountingDictionaryRepo(seedEntries)
+          ..pendingSubmit = Completer<void>();
+
+        await tester.pumpWidget(
+          wrap(
+            Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () => showAppGlassDialog<void>(
+                      context: context,
+                      builder: (_) => DictionarySuggestionDialog(
+                        repository: repo,
+                        mediaStorage: storage,
+                      ),
+                    ),
+                    child: const Text('Suggest'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Suggest'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const Key('newTermField_term')),
+          'Neck rein',
+        );
+        await tester.enterText(
+          find.byKey(const Key('newTermField_definition')),
+          'Guiding a horse sideways by laying the indirect rein lightly against the neck.',
+        );
+
+        final submitFinder = find.byKey(
+          const Key('dictionarySubmitSuggestionButton'),
+        );
+        final idleSize = tester.getSize(submitFinder);
+
+        await tester.ensureVisible(submitFinder);
+        await tester.tap(submitFinder);
+        await tester.pump();
+        expect(find.text('Submitting…'), findsOneWidget);
+        expect(tester.getSize(submitFinder), idleSize);
+
+        await tester.pump();
+        repo.pendingSubmit!.complete();
+        await tester.pump();
+
+        expect(
+          find.byKey(const Key('dictionarySuggestionSuccess')),
+          findsOneWidget,
+        );
+        final closeFinder = find.byKey(
+          const Key('dictionarySuggestionCloseButton'),
+        );
+        expect(tester.widget<FilledButton>(closeFinder).autofocus, isTrue);
+        await tester.tap(closeFinder);
+        await tester.pumpAndSettle();
+        expect(find.byType(DictionarySuggestionDialog), findsNothing);
       },
     );
   });

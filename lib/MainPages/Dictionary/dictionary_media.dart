@@ -1,5 +1,6 @@
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -12,6 +13,7 @@ import 'package:horseandriderscompanion/CommonWidgets/profile_photo.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_sha256.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_submit_controls.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -265,11 +267,13 @@ class DictionaryImageProcessor {
         codec.dispose();
       }
 
-      final shouldSkipPngReencode =
-          validated.contentType != 'image/png' &&
-          validated.bytes.length <= 2 * 1024 * 1024;
-      if ((dims.width > maxDimension || dims.height > maxDimension) &&
-          !shouldSkipPngReencode) {
+      // JPEG and WebP uploads under 10 MB are already compressed; decoding them
+      // on the UI isolate just to re-encode as PNG inflates size and stalls
+      // interactions. Only downscale oversized PNG diagrams.
+      final shouldResizePng =
+          validated.contentType == 'image/png' &&
+          (dims.width > maxDimension || dims.height > maxDimension);
+      if (shouldResizePng) {
         await Future<void>.delayed(Duration.zero);
         final scale =
             maxDimension /
@@ -673,9 +677,13 @@ class CommunityPendingImage {
   String? uploadedUrl;
   final ValueNotifier<double> progressNotifier;
   bool isUploading;
+  bool isRemoved = false;
+  bool _disposed = false;
   String? errorMessage;
   final TextEditingController captionController;
   final TextEditingController explanationController;
+
+  bool get isDisposed => _disposed;
 
   /// Cached downscaled thumbnail provider (~160px wide) so multi-megapixel
   /// images do not allocate full-resolution GPU textures in the contribution list.
@@ -686,6 +694,7 @@ class CommunityPendingImage {
 
   double get uploadProgress => progressNotifier.value;
   set uploadProgress(double value) {
+    if (_disposed) return;
     final clamped = value.clamp(0.0, 1.0);
     if (progressNotifier.value != clamped) {
       progressNotifier.value = clamped;
@@ -693,7 +702,10 @@ class CommunityPendingImage {
   }
 
   bool get isReady =>
-      uploadedUrl != null && !isUploading && errorMessage == null;
+      !isRemoved &&
+      uploadedUrl != null &&
+      !isUploading &&
+      errorMessage == null;
 
   Map<String, dynamic> toSubmissionMap() => {
     'id': id,
@@ -705,6 +717,8 @@ class CommunityPendingImage {
   };
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     progressNotifier.dispose();
     captionController.dispose();
     explanationController.dispose();
@@ -754,6 +768,7 @@ class _DictionaryImagePickerSectionState
   bool _isPreparing = false;
   String? _preparingStatus;
   bool _lastReportedBusy = false;
+  final Set<String> _inFlightUploadIds = <String>{};
 
   MediaStorageRepository _storage() => _resolvedStorage ??=
       widget.mediaStorage ??
@@ -876,8 +891,6 @@ class _DictionaryImagePickerSectionState
           );
           currentList.add(pending);
           toUpload.add((pending: pending, bytes: processed.bytes));
-          widget.onItemsChanged(List<CommunityPendingImage>.from(currentList));
-          _notifyBusy(items: currentList);
         }
       } finally {
         if (mounted) {
@@ -885,16 +898,26 @@ class _DictionaryImagePickerSectionState
             _isPreparing = false;
             _preparingStatus = null;
           });
+          if (toUpload.isNotEmpty) {
+            widget.onItemsChanged(List<CommunityPendingImage>.from(currentList));
+          }
           _notifyBusy(items: currentList);
         }
       }
 
+      if (toUpload.isNotEmpty && mounted) {
+        // Let Flutter paint the pending cards and thumbnails before uploadBytes
+        // copies buffers across platform/JS interop.
+        await yieldForPaintedFrame();
+      }
+
       for (final item in toUpload) {
-        if (!mounted) return;
+        if (!mounted || item.pending.isRemoved || item.pending.isDisposed) {
+          continue;
+        }
         await _uploadPending(
           item.pending,
           item.bytes,
-          currentList: currentList,
         );
       }
     } finally {
@@ -928,17 +951,30 @@ class _DictionaryImagePickerSectionState
 
   Future<void> _uploadPending(
     CommunityPendingImage pending,
-    Uint8List bytes, {
-    List<CommunityPendingImage>? currentList,
-  }) async {
-    final activeList = currentList ?? widget.items;
-    setState(() {
-      pending
-        ..isUploading = true
-        ..errorMessage = null
-        ..uploadProgress = 0;
-    });
-    _notifyBusy(items: activeList);
+    Uint8List bytes,
+  ) async {
+    if (_inFlightUploadIds.contains(pending.id) ||
+        pending.isRemoved ||
+        pending.isDisposed) {
+      return;
+    }
+    _inFlightUploadIds.add(pending.id);
+
+    final needsStateReset =
+        !pending.isUploading ||
+        pending.errorMessage != null ||
+        pending.uploadProgress != 0;
+    if (needsStateReset) {
+      setState(() {
+        pending
+          ..isUploading = true
+          ..errorMessage = null
+          ..uploadProgress = 0;
+      });
+    } else {
+      pending.uploadProgress = 0;
+    }
+    _notifyBusy(items: widget.items);
 
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final storagePath =
@@ -952,7 +988,7 @@ class _DictionaryImagePickerSectionState
         bytes: bytes,
         contentType: pending.contentType,
         onProgress: (progress) {
-          if (!mounted) return;
+          if (!mounted || pending.isRemoved || pending.isDisposed) return;
           final clamped = progress.clamp(0.0, 1.0);
           final nowMs = DateTime.now().millisecondsSinceEpoch;
           if (clamped == 0.0 ||
@@ -965,7 +1001,12 @@ class _DictionaryImagePickerSectionState
           }
         },
       );
-      if (!mounted) return;
+      if (!mounted || pending.isRemoved || pending.isDisposed) {
+        if (url.isNotEmpty) {
+          unawaited(_storage().deleteByUrl(url).catchError((_) {}));
+        }
+        return;
+      }
       if (url.isEmpty) {
         setState(() {
           pending
@@ -988,21 +1029,25 @@ class _DictionaryImagePickerSectionState
         error: e,
         stackTrace: stackTrace,
       );
-      if (!mounted) return;
+      if (!mounted || pending.isRemoved || pending.isDisposed) return;
       setState(() {
         pending
           ..isUploading = false
           ..errorMessage = _formatUploadError(e);
       });
+    } finally {
+      _inFlightUploadIds.remove(pending.id);
     }
-    if (mounted) {
-      widget.onItemsChanged(List<CommunityPendingImage>.from(activeList));
-      _notifyBusy(items: activeList);
+    if (mounted &&
+        !pending.isRemoved &&
+        widget.items.any((item) => item.id == pending.id)) {
+      widget.onItemsChanged(List<CommunityPendingImage>.from(widget.items));
+      _notifyBusy(items: widget.items);
     }
   }
 
   Future<void> _removeItem(int index) async {
-    final removed = widget.items[index];
+    final removed = widget.items[index]..isRemoved = true;
     final next = List<CommunityPendingImage>.from(widget.items)
       ..removeAt(index);
     widget.onItemsChanged(next);
@@ -1220,16 +1265,22 @@ class _PendingImageCard extends StatelessWidget {
                       ] else
                         Row(
                           spacing: 4,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.check_circle_outline,
-                              size: 16,
-                              color: AppTokens.accentColor(context),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Icon(
+                                Icons.check_circle_outline,
+                                size: 16,
+                                color: AppTokens.accentColor(context),
+                              ),
                             ),
-                            Text(
-                              'Uploaded and ready for review',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: secondaryColor),
+                            Expanded(
+                              child: Text(
+                                'Uploaded and ready for review',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: secondaryColor),
+                              ),
                             ),
                           ],
                         ),
