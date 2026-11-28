@@ -13,10 +13,12 @@ class SkillAssessmentStyle {
   const SkillAssessmentStyle({
     required this.kind,
     required this.pillBackground,
+    this.pillGradient,
     required this.pillBorder,
     required this.pillForeground,
     required this.pillIconColor,
     required this.pillShadows,
+    this.prominentShadows = const [],
     required this.pillIcon,
     required this.chipBackground,
     required this.chipSelectedBackground,
@@ -166,30 +168,61 @@ class SkillAssessmentStyle {
 
       case SkillAssessmentVisualKind.verified:
         final verifiedBg = isDark
-            ? const Color(0xFFE4B66E).withValues(alpha: 0.20)
-            : const Color(0xFFF7E9C8);
+            ? const Color(0x47F4C44E)
+            : const Color(0xFFFBE6A2);
+        final verifiedGradient = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [Color(0x59FFD86B), Color(0x36D4961E)]
+              : const [Color(0xFFFFF5CC), Color(0xFFF5D46B)],
+        );
         final verifiedBorder = isDark
-            ? const Color(0xFFF0C97A).withValues(alpha: 0.82)
-            : const Color(0xFFC89B3C);
-        const verifiedFgDark = Color(0xFFFBE6B4);
-        const verifiedFgLight = Color(0xFF4F3809);
+            ? const Color(0xFFFFD86B)
+            : const Color(0xFFC4880E);
+        const verifiedFgDark = Color(0xFFFFF4CC);
+        const verifiedFgLight = Color(0xFF3D2800);
         final verifiedFg = isDark ? verifiedFgDark : verifiedFgLight;
         final verifiedIcon = isDark
-            ? const Color(0xFFF2C86B)
-            : const Color(0xFFB3801A);
+            ? const Color(0xFFFFD95A)
+            : const Color(0xFFAD6E00);
         return SkillAssessmentStyle(
           kind: kind,
           pillBackground: verifiedBg,
+          pillGradient: verifiedGradient,
           pillBorder: verifiedBorder,
           pillForeground: verifiedFg,
           pillIconColor: verifiedIcon,
           pillShadows: [
             BoxShadow(
               color:
-                  (isDark ? const Color(0xFFE4B66E) : const Color(0xFFD4A438))
-                      .withValues(alpha: isDark ? 0.28 : 0.26),
+                  (isDark ? const Color(0xFFFFD454) : const Color(0xFFD99B1E))
+                      .withValues(alpha: isDark ? 0.42 : 0.34),
               blurRadius: isDark ? 10 : 8,
               spreadRadius: 0.5,
+            ),
+            BoxShadow(
+              color:
+                  (isDark ? const Color(0xFFF2B830) : const Color(0xFFE0A82E))
+                      .withValues(alpha: isDark ? 0.22 : 0.18),
+              blurRadius: isDark ? 16 : 14,
+              spreadRadius: 0.5,
+            ),
+          ],
+          prominentShadows: [
+            BoxShadow(
+              color:
+                  (isDark ? const Color(0xFFFFD454) : const Color(0xFFD49415))
+                      .withValues(alpha: isDark ? 0.50 : 0.40),
+              blurRadius: isDark ? 12 : 10,
+              spreadRadius: isDark ? 1 : 0.5,
+            ),
+            BoxShadow(
+              color:
+                  (isDark ? const Color(0xFFE8A825) : const Color(0xFFE0A82E))
+                      .withValues(alpha: isDark ? 0.28 : 0.24),
+              blurRadius: isDark ? 22 : 18,
+              spreadRadius: 1,
             ),
           ],
           pillIcon: Icons.verified,
@@ -197,13 +230,13 @@ class SkillAssessmentStyle {
               ? AppTokens.midnightButtonFill
               : ClassicBlueGray.surface,
           chipSelectedBackground: isDark
-              ? const Color(0xFFE4B66E).withValues(alpha: 0.24)
-              : const Color(0xFFF7E9C8),
+              ? const Color(0x54F4C44E)
+              : const Color(0xFFF8DC7C),
           chipBorder: verifiedBorder,
           chipSelectedBorder: isDark
-              ? const Color(0xFFF0C97A)
-              : const Color(0xFFC89B3C),
-          chipBorderWidth: 1.6,
+              ? const Color(0xFFFFE28A)
+              : const Color(0xFFA86F00),
+          chipBorderWidth: 1.85,
           chipForeground: verifiedFg,
           chipSelectedForeground: verifiedFg,
           chipIcon: Icons.verified,
@@ -214,10 +247,12 @@ class SkillAssessmentStyle {
 
   final SkillAssessmentVisualKind kind;
   final Color pillBackground;
+  final Gradient? pillGradient;
   final Color pillBorder;
   final Color pillForeground;
   final Color pillIconColor;
   final List<BoxShadow> pillShadows;
+  final List<BoxShadow> prominentShadows;
   final IconData? pillIcon;
   final Color chipBackground;
   final Color chipSelectedBackground;

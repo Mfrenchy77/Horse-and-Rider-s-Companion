@@ -716,15 +716,20 @@ class _LevelStatusPill extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: style.pillIcon != null ? 8 : 7,
-          vertical: 2.5,
+          horizontal: verified
+              ? 9
+              : style.pillIcon != null
+              ? 8
+              : 7,
+          vertical: verified ? 3 : 2.5,
         ),
         decoration: BoxDecoration(
-          color: style.pillBackground,
+          color: style.pillGradient == null ? style.pillBackground : null,
+          gradient: style.pillGradient,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: style.pillBorder,
-            width: verified ? 1.25 : 1,
+            width: verified ? 1.5 : 1,
           ),
           boxShadow: style.pillShadows,
         ),
@@ -732,16 +737,23 @@ class _LevelStatusPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (style.pillIcon != null) ...[
-              Icon(style.pillIcon, size: 12, color: style.pillIconColor),
+              Icon(
+                style.pillIcon,
+                size: verified ? 14 : 12,
+                color: style.pillIconColor,
+              ),
               const SizedBox(width: 4),
             ],
             Text(
               text,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: style.pillForeground,
-                fontWeight: style.pillIcon != null
+                fontWeight: verified
+                    ? FontWeight.w800
+                    : style.pillIcon != null
                     ? FontWeight.w700
                     : FontWeight.w600,
+                letterSpacing: verified ? 0.15 : null,
               ),
             ),
           ],

@@ -656,8 +656,8 @@ void main() {
             findsOneWidget,
           );
 
-          // Verify coral self-assessed Proficient remains distinct (no gold halo)
-          // and has no VerifiedByBadge.
+          // Verify coral self-assessed Proficient remains distinct (no gold halo
+          // or gold gradient) and has no VerifiedByBadge.
           final trotIntroBox = tester.widget<Container>(
             find.descendant(
               of: find.byKey(
@@ -668,6 +668,7 @@ void main() {
           );
           final trotIntroDec = trotIntroBox.decoration! as BoxDecoration;
           expect(trotIntroDec.boxShadow ?? const [], isEmpty);
+          expect(trotIntroDec.gradient, isNull);
           expect(
             find.byKey(
               const Key('verifiedByBadge_rider.mounted.trot_Introductory'),
@@ -675,8 +676,9 @@ void main() {
             findsNothing,
           );
 
-          // Select Walk -> Instructor Verified uses champagne-gold styling,
-          // warm gold border, static halo, gold icon, and text in row & detail.
+          // Select Walk -> Instructor Verified uses enhanced prestige gold
+          // gradient, prominent gold border, layered static halo, larger gold
+          // icon, and high-contrast text in row pills, level tab, and badge.
           await tester.tap(
             find.byKey(const Key('skillCard_rider.mounted.walk')),
           );
@@ -693,14 +695,20 @@ void main() {
             ),
           );
           final walkPillDec = walkPillBox.decoration! as BoxDecoration;
+          expect(walkPillDec.gradient, isA<LinearGradient>());
           expect(walkPillDec.boxShadow, isNotNull);
-          expect(walkPillDec.boxShadow, isNotEmpty);
+          expect(walkPillDec.boxShadow, hasLength(2));
+          expect(
+            (walkPillDec.border as Border?)?.top.width,
+            greaterThanOrEqualTo(1.4),
+          );
           final walkPillIcon = tester.widget<Icon>(
             find.descendant(
               of: walkRowPillKey,
               matching: find.byIcon(Icons.verified),
             ),
           );
+          expect(walkPillIcon.size, greaterThanOrEqualTo(14));
           // Gold channel: red and green well above blue on both Dark and Light.
           final iconColor = walkPillIcon.color!;
           expect(iconColor.r, greaterThan(iconColor.b));
@@ -719,8 +727,20 @@ void main() {
           );
           final verifiedBadgeDec =
               verifiedBadgeBox.decoration! as BoxDecoration;
+          expect(verifiedBadgeDec.gradient, isA<LinearGradient>());
           expect(verifiedBadgeDec.boxShadow, isNotNull);
-          expect(verifiedBadgeDec.boxShadow, isNotEmpty);
+          expect(verifiedBadgeDec.boxShadow, hasLength(2));
+          expect(
+            (verifiedBadgeDec.border as Border?)?.top.width,
+            greaterThanOrEqualTo(1.6),
+          );
+          final verifiedBadgeIcon = tester.widget<Icon>(
+            find.descendant(
+              of: verifiedBadgeFinder,
+              matching: find.byIcon(Icons.verified),
+            ),
+          );
+          expect(verifiedBadgeIcon.size, greaterThanOrEqualTo(18));
 
           final walkLevelTab = find.byKey(
             const Key('levelTab_rider.mounted.walk_Introductory'),
@@ -734,6 +754,7 @@ void main() {
           );
           final walkLevelChip = tester.widget<ChoiceChip>(walkLevelTab);
           expect(walkLevelChip.side?.color, isNotNull);
+          expect(walkLevelChip.side?.width, greaterThanOrEqualTo(1.8));
           final tabBorderColor = walkLevelChip.side!.color;
           expect(tabBorderColor.r, greaterThan(tabBorderColor.b));
         }

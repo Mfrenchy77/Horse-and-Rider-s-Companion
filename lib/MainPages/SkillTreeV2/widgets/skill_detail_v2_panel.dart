@@ -441,7 +441,7 @@ class SkillDetailV2Panel extends StatelessWidget {
     );
     final (Icon? avatar, String label) = isVerified
         ? (
-            Icon(Icons.verified, size: 16, color: style.pillIconColor),
+            Icon(Icons.verified, size: 18, color: style.pillIconColor),
             '$baseLabel · Verified',
           )
         : switch (selfState) {
@@ -466,20 +466,22 @@ class SkillDetailV2Panel extends StatelessWidget {
       label: Text(label),
       selected: selected,
       color: isVerified
-          ? WidgetStatePropertyAll(
-              selected ? style.chipSelectedBackground : style.pillBackground,
-            )
+          ? const WidgetStatePropertyAll(Colors.transparent)
           : null,
       side: isVerified
           ? BorderSide(
               color: selected ? style.chipSelectedBorder : style.pillBorder,
-              width: selected ? 1.6 : 1.15,
+              width: selected ? 2.0 : 1.45,
             )
+          : null,
+      shape: isVerified
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))
           : null,
       labelStyle: isVerified
           ? theme.textTheme.labelMedium?.copyWith(
               color: style.pillForeground,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.15,
             )
           : null,
       onSelected: (_) => onSelectLevel(level),
@@ -488,8 +490,10 @@ class SkillDetailV2Panel extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
+        color: selected ? style.chipSelectedBackground : style.pillBackground,
+        gradient: style.pillGradient,
         borderRadius: BorderRadius.circular(10),
-        boxShadow: style.pillShadows,
+        boxShadow: selected ? style.prominentShadows : style.pillShadows,
       ),
       child: chip,
     );
@@ -1093,25 +1097,28 @@ class _VerifiedByBadge extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6.5),
         decoration: BoxDecoration(
-          color: style.pillBackground,
+          color: style.pillGradient == null ? style.pillBackground : null,
+          gradient: style.pillGradient,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: style.pillBorder, width: 1.25),
-          boxShadow: style.pillShadows,
+          border: Border.all(color: style.pillBorder, width: 1.75),
+          boxShadow: style.prominentShadows,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.verified, size: 16, color: style.pillIconColor),
-            const SizedBox(width: 6),
+            Icon(Icons.verified, size: 19, color: style.pillIconColor),
+            const SizedBox(width: 7),
             Flexible(
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontSize: 13,
                   color: style.pillForeground,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.15,
                 ),
               ),
             ),
