@@ -3,13 +3,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:any_link_preview/any_link_preview.dart';
 import 'package:bloc/bloc.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:form_inputs/form_inputs.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/string_constants.dart';
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
@@ -26,25 +26,23 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     required RiderProfile? usersProfile,
     required this._resourcesRepository,
     MediaStorageRepository? mediaStorage,
-    LinkMetadataService? linkMetadataService,
+    this._linkMetadataService,
+    SkillTreeV2Repository? skillTreeV2Repository,
+    Future<List<CurriculumSkill>> Function()? skillsLoader,
     ResourceInputType initialInputType = ResourceInputType.link,
 
     /// Optional overrides (handy for emulator/local testing)
     String? previewMetaEndpoint,
     String? fetchReadableEndpoint,
     String? resolveImageEndpoint,
-    Future<String?> Function()? idTokenProvider,
-    String? currentUid,
+    this._idTokenProvider,
+    this._currentUid,
   }) : _debounce = null,
        _storage = mediaStorage,
-       // ignore: prefer_initializing_formals
-       _linkMetadataService = linkMetadataService,
-       // ignore: prefer_initializing_formals
-       _idTokenProvider = idTokenProvider,
-       // ignore: prefer_initializing_formals
-       _currentUid = currentUid,
+       _skillTreeV2Repository = skillTreeV2Repository,
+       _skillsLoader = skillsLoader,
        _previewMetaUrl = (previewMetaEndpoint?.trim().isEmpty ?? true)
-           ? _kDefaultPreviewMetaUrl
+           ? resourcePreviewMetaEndpoint
            : previewMetaEndpoint!.trim(),
        _fetchReadableUrl = (fetchReadableEndpoint?.trim().isEmpty ?? true)
            ? _kDefaultFetchReadableUrl
@@ -53,17 +51,48 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
            ? resourceImageResolverEndpoint
            : resolveImageEndpoint!.trim(),
        super(const CreateResourceDialogState()) {
+    final seedSkills = skills ?? const <Skill?>[];
+    final initialUrl = resource?.url ?? '';
+    final initialLinkType = resource?.type == ResourceType.externalArticle
+        ? ResourceType.externalArticle
+        : resource?.type == ResourceType.video
+        ? ResourceType.video
+        : ResourceType.link;
+    final initialSource = (resource?.sourceName?.trim().isNotEmpty ?? false)
+        ? resource!.sourceName!.trim()
+        : cleanResourceHost(initialUrl);
+
+    if (isEdit) {
+      _userEditedTitle = resource?.name?.trim().isNotEmpty ?? false;
+      _userEditedDescription =
+          resource?.description?.trim().isNotEmpty ?? false;
+      _userEditedImage = resource?.thumbnail?.trim().isNotEmpty ?? false;
+      _userEditedSourceName = resource?.sourceName?.trim().isNotEmpty ?? false;
+      _userEditedLinkType = resource?.type != null;
+    }
+
+    final useProvidedSyncOnly =
+        seedSkills.isNotEmpty &&
+        skillTreeV2Repository == null &&
+        skillsLoader == null;
+
     emit(
       state.copyWith(
-        skills: skills,
+        skills: seedSkills,
         isEdit: isEdit,
         resource: resource,
-        filteredSkills: skills,
+        filteredSkills: seedSkills,
+        skillsStatus: useProvidedSyncOnly
+            ? SkillsCatalogStatus.loaded
+            : SkillsCatalogStatus.loading,
         usersProfile: usersProfile,
         title: resource?.name ?? '',
         imageUrl: resource?.thumbnail ?? '',
-        url: Url.dirty(resource?.url ?? ''),
+        sourceName: initialSource,
+        canonicalUrl: initialUrl,
+        url: Url.dirty(initialUrl),
         description: resource?.description ?? '',
+        linkType: initialLinkType,
         urlFetchedStatus: isEdit
             ? UrlFetchedStatus.fetched
             : UrlFetchedStatus.initial,
@@ -76,23 +105,41 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     final initialResourceSkills = getSkillsForResource(
       ids: resource?.skillTreeIds,
     );
-    emit(state.copyWith(resourceSkills: initialResourceSkills));
+    emit(
+      state.copyWith(
+        resourceSkills: initialResourceSkills,
+        suggestedSkills: _computeSuggestions(
+          state.copyWith(resourceSkills: initialResourceSkills),
+        ),
+      ),
+    );
+
+    if (!useProvidedSyncOnly) {
+      unawaited(loadSkillsCatalog(fallbackLegacySkills: seedSkills));
+    }
   }
 
-  // --------------------------------------------------------------------------
-  // Cloud Function endpoints (defaults to your deployed functions)
-  static const String _kDefaultPreviewMetaUrl =
-      'https://us-central1-horse-and-riders-compani-d2bd4.cloudfunctions.net/previewMeta';
   static const String _kDefaultFetchReadableUrl =
       'https://us-central1-horse-and-riders-compani-d2bd4.cloudfunctions.net/fetchReadable';
 
   Timer? _debounce;
   final ResourcesStore _resourcesRepository;
   final MediaStorageRepository? _storage;
+  final SkillTreeV2Repository? _skillTreeV2Repository;
+  final Future<List<CurriculumSkill>> Function()? _skillsLoader;
   int _metadataRequest = 0;
+  String? _lastFetchedNormalizedUrl;
+
+  bool _userEditedTitle = false;
+  bool _userEditedDescription = false;
+  bool _userEditedImage = false;
+  bool _userEditedSourceName = false;
+  bool _userEditedLinkType = false;
+
   String? _metadataTitle;
   String? _metadataImage;
   String? _metadataDescription;
+  String? _metadataSourceName;
 
   final String _previewMetaUrl;
   final String _fetchReadableUrl;
@@ -101,7 +148,6 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   final Future<String?> Function()? _idTokenProvider;
   final String? _currentUid;
 
-  // ----------------- tiny logger -----------------
   static int _seq = 0;
   String _newTrace() => '${DateTime.now().millisecondsSinceEpoch}-${_seq++}';
   void _d(String tag, String msg) {
@@ -116,61 +162,206 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     return s.length <= max ? s : '${s.substring(0, max - 1)}…';
   }
 
+  // ----------------- Skills catalog (V2) -----------------
+  Future<void> loadSkillsCatalog({
+    List<Skill?> fallbackLegacySkills = const [],
+  }) async {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        skillsStatus: SkillsCatalogStatus.loading,
+        skillsError: '',
+      ),
+    );
+    try {
+      final v2Skills = await ResourceSkillCatalog.loadActiveSkills(
+        repository: _skillTreeV2Repository,
+        bundledLoader: _skillsLoader,
+      );
+      if (isClosed) return;
+
+      final v2ById = {for (final s in v2Skills) s.id: s};
+      final legacyFallback = fallbackLegacySkills.isNotEmpty
+          ? fallbackLegacySkills
+          : state.skills;
+      final selectedIds = [
+        ...?state.resource?.skillTreeIds,
+        for (final s in state.resourceSkills ?? const <Skill?>[])
+          if (s != null && s.id.isNotEmpty) s.id,
+      ];
+      final resolvedSelected = ResourceSkillCatalog.resolveSkillsForResource(
+        skillTreeIds: selectedIds,
+        v2Skills: v2Skills,
+        legacySkills: legacyFallback,
+      );
+      final mergedCatalog = v2Skills.isNotEmpty
+          ? ResourceSkillCatalog.mergeCatalogWithLegacySelection(
+              v2Skills: v2Skills,
+              legacySelection: [
+                ...resolvedSelected,
+                ...legacyFallback.whereType<Skill>(),
+              ],
+            )
+          : legacyFallback.whereType<Skill>().toList();
+
+      if (mergedCatalog.isEmpty) {
+        emit(
+          state.copyWith(
+            skillsStatus: SkillsCatalogStatus.error,
+            skillsError: 'Skills could not be loaded right now.',
+          ),
+        );
+        return;
+      }
+
+      final baseNext = state.copyWith(
+        skills: mergedCatalog,
+        v2SkillsById: v2ById,
+        skillsStatus: SkillsCatalogStatus.loaded,
+        skillsError: '',
+        resourceSkills: resolvedSelected,
+        resource: (state.resource ?? Resource()).copyWith(
+          skillTreeIds: resolvedSelected.map((s) => s.id).toList(),
+        ),
+      );
+      final filtered = _applySkillFilters(baseNext);
+      emit(
+        baseNext.copyWith(
+          filteredSkills: filtered,
+          suggestedSkills: _computeSuggestions(baseNext),
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          skillsStatus: SkillsCatalogStatus.error,
+          skillsError: 'Could not load Skill Tree skills. Retry to try again.',
+        ),
+      );
+    }
+  }
+
+  Future<void> retryLoadSkills() => loadSkillsCatalog();
+
   // ----------------- Input type -----------------
   void inputTypeChanged(ResourceInputType t) {
     emit(state.copyWith(inputType: t));
   }
 
   // ----------------- Link mode ------------------
-  void urlChanged(String value) {
-    final url = Url.dirty(value.trim());
-    if (url.value == state.url.value) return;
+  void urlChanged(String value, {bool fetchImmediately = false}) {
+    final trimmed = value.trim();
+    final url = Url.dirty(trimmed);
+    if (!fetchImmediately && url.value == state.url.value) return;
+
     _metadataRequest++;
-    _d('urlChanged', 'value="${_clipForLog(value)}" valid=${url.isValid}');
+    _lastFetchedNormalizedUrl = null;
+    final normalized = normalizeResourceUrlInput(trimmed);
+    _d('urlChanged', 'value="${_clipForLog(value)}" normalized=$normalized');
+
+    final inferredType = !_userEditedLinkType && normalized != null
+        ? (youtubeWatchUri(normalized) != null
+              ? ResourceType.video
+              : state.linkType)
+        : state.linkType;
+
+    final clearedState = state.copyWith(
+      url: url,
+      urlFetchedStatus: UrlFetchedStatus.initial,
+      metadataStatusMessage: '',
+      canRetryMetadata: false,
+      title: !_userEditedTitle && state.title == _metadataTitle
+          ? ''
+          : state.title,
+      description:
+          !_userEditedDescription && state.description == _metadataDescription
+          ? ''
+          : state.description,
+      imageUrl: !_userEditedImage && state.imageUrl == _metadataImage
+          ? ''
+          : state.imageUrl,
+      sourceName:
+          !_userEditedSourceName && state.sourceName == _metadataSourceName
+          ? (normalized != null ? cleanResourceHost(normalized) : '')
+          : state.sourceName,
+      canonicalUrl: normalized ?? '',
+      linkType: inferredType,
+      isError: false,
+      error: '',
+    );
     emit(
-      state.copyWith(
-        url: url,
-        urlFetchedStatus: UrlFetchedStatus.initial,
-        title: state.title == _metadataTitle ? '' : state.title,
-        description: state.description == _metadataDescription
-            ? ''
-            : state.description,
-        imageUrl: state.imageUrl == _metadataImage ? '' : state.imageUrl,
-        isError: false,
-        error: '',
-      ),
+      clearedState.copyWith(suggestedSkills: _computeSuggestions(clearedState)),
     );
 
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (url.isValid) {
-        getMetadata(url.value);
-      } else {
-        _d('debounce', 'skipped getMetadata (invalid url)');
+    if (normalized == null) {
+      _d('debounce', 'skipped getMetadata (invalid/incomplete url)');
+      return;
+    }
+
+    if (fetchImmediately) {
+      unawaited(getMetadata(normalized));
+      return;
+    }
+
+    _debounce = Timer(const Duration(milliseconds: 450), () {
+      if (!isClosed) {
+        unawaited(getMetadata(normalized));
       }
     });
   }
 
+  void pasteUrl(String value) {
+    urlChanged(value, fetchImmediately: true);
+  }
+
   void titleChanged(String value) {
-    _metadataTitle = null;
-    emit(state.copyWith(title: value));
+    _userEditedTitle = value.trim().isNotEmpty;
+    if (!_userEditedTitle) _metadataTitle = null;
+    final next = state.copyWith(title: value);
+    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
   }
 
   void imageUrlChanged(String value) {
+    _userEditedImage = true;
     _metadataImage = null;
-    emit(state.copyWith(imageUrl: value));
+    emit(state.copyWith(imageUrl: value.trim()));
+  }
+
+  void removeThumbnail() {
+    _userEditedImage = true;
+    _metadataImage = null;
+    emit(state.copyWith(imageUrl: ''));
   }
 
   void descriptionChanged(String value) {
-    _metadataDescription = null;
-    emit(state.copyWith(description: value));
+    _userEditedDescription = value.trim().isNotEmpty;
+    if (!_userEditedDescription) _metadataDescription = null;
+    final next = state.copyWith(description: value);
+    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
+  }
+
+  void sourceNameChanged(String value) {
+    _userEditedSourceName = value.trim().isNotEmpty;
+    if (!_userEditedSourceName) _metadataSourceName = null;
+    final next = state.copyWith(sourceName: value);
+    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
   }
 
   void recommendationChanged(String value) =>
       emit(state.copyWith(recommendation: value));
 
-  void linkTypeChanged(ResourceType type) =>
-      emit(state.copyWith(linkType: type));
+  void linkTypeChanged(ResourceType type) {
+    _userEditedLinkType = true;
+    emit(state.copyWith(linkType: type));
+  }
+
+  Future<void> retryMetadata() async {
+    final normalized = normalizeResourceUrlInput(state.url.value);
+    if (normalized == null) return;
+    await getMetadata(normalized, forceRefresh: true);
+  }
 
   Uri? _restrictedPage;
 
@@ -183,14 +374,24 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   }
 
   Resource get linkPreview {
+    final desc = state.description.trim();
     final note = state.recommendation.trim();
+    final combinedDesc = desc.isEmpty
+        ? note
+        : note.isEmpty
+        ? desc
+        : '$desc\n\nRecommended because: $note';
+    final effectiveUrl =
+        normalizeResourceUrlInput(state.url.value) ?? state.url.value.trim();
+    final cleanSource = state.sourceName.trim();
     return Resource(
       name: state.title.trim(),
-      url: state.url.value,
-      blocksEmbedding: _blocksEmbedding(state.url.value),
+      url: effectiveUrl,
+      blocksEmbedding: _blocksEmbedding(effectiveUrl),
       type: state.linkType,
       thumbnail: imageSourceUrl(state.imageUrl)?.toString(),
-      description: note.isEmpty ? state.description.trim() : note,
+      sourceName: cleanSource.isEmpty ? null : cleanSource,
+      description: combinedDesc,
       skillTreeIds: state.resourceSkills
           ?.whereType<Skill>()
           .map((skill) => skill.id)
@@ -200,39 +401,56 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     );
   }
 
-  bool _checkUrlValid(String url) => resourceWebUri(url) != null;
+  bool _checkUrlValid(String url) => normalizeResourceUrlInput(url) != null;
 
   // ---------- HTTP helper ----------
   static const _jsonHeaders = {'Content-Type': 'application/json'};
 
-  Future<Map<String, dynamic>?> _postJson(
+  Future<http.Response?> _postRaw(
     String endpoint, {
     required Map<String, dynamic> body,
-    Duration timeout = const Duration(seconds: 15),
+    Duration timeout = const Duration(seconds: 12),
     String? trace,
     bool includeAuth = false,
   }) async {
     final sw = Stopwatch()..start();
     _d('HTTP', 'POST $endpoint trace=$trace bodyKeys=${body.keys.toList()}');
-    try {
-      final uri = Uri.parse(endpoint);
-      var headers = _jsonHeaders;
-      if (includeAuth && _idTokenProvider != null) {
-        final token = (await _idTokenProvider())?.trim();
-        if (token != null && token.isNotEmpty) {
-          headers = {..._jsonHeaders, 'Authorization': 'Bearer $token'};
-        }
+    final uri = Uri.parse(endpoint);
+    var headers = _jsonHeaders;
+    if (includeAuth && _idTokenProvider != null) {
+      final token = (await _idTokenProvider())?.trim();
+      if (token != null && token.isNotEmpty) {
+        headers = {..._jsonHeaders, 'Authorization': 'Bearer $token'};
       }
-      final resp = await http
-          .post(uri, headers: headers, body: jsonEncode(body))
-          .timeout(timeout);
-      _d(
-        'HTTP',
-        '← $endpoint status=${resp.statusCode} '
-            'len=${resp.body.length}B '
-            'elapsed=${sw.elapsedMilliseconds}ms trace=$trace',
+    }
+    final resp = await http
+        .post(uri, headers: headers, body: jsonEncode(body))
+        .timeout(timeout);
+    _d(
+      'HTTP',
+      '← $endpoint status=${resp.statusCode} '
+          'len=${resp.body.length}B '
+          'elapsed=${sw.elapsedMilliseconds}ms trace=$trace',
+    );
+    return resp;
+  }
+
+  Future<Map<String, dynamic>?> _postJson(
+    String endpoint, {
+    required Map<String, dynamic> body,
+    Duration timeout = const Duration(seconds: 12),
+    String? trace,
+    bool includeAuth = false,
+  }) async {
+    try {
+      final resp = await _postRaw(
+        endpoint,
+        body: body,
+        timeout: timeout,
+        trace: trace,
+        includeAuth: includeAuth,
       );
-      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+      if (resp != null && resp.statusCode >= 200 && resp.statusCode < 300) {
         return jsonDecode(resp.body) as Map<String, dynamic>?;
       }
     } catch (e, st) {
@@ -241,8 +459,10 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     return null;
   }
 
-  String _clip(String s, [int max = 280]) =>
-      s.length <= max ? s : '${s.substring(0, max - 1)}…';
+  String _clip(String s, [int max = 420]) {
+    final clean = s.trim();
+    return clean.length <= max ? clean : '${clean.substring(0, max - 1)}…';
+  }
 
   String _absUrl(String maybeRelative, String pageUrl) {
     if (maybeRelative.isEmpty) return '';
@@ -255,46 +475,13 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     }
   }
 
-  /// Prefer readable/article metadata; fall back to OG/Twitter tags; then title.
-  Map<String, String> _mergeMeta({
-    required Map<String, dynamic>? preview,
-    required Map<String, dynamic>? readable,
-    required String fallbackTitle,
-    required String pageUrl,
-  }) {
-    String pick(dynamic v) => (v is String && v.trim().isNotEmpty) ? v : '';
-
-    final pTitle = pick(preview?['title']);
-    final pDesc = pick(preview?['description']);
-    final pImg = _absUrl(pick(preview?['image']), pageUrl);
-
-    final rTitle = pick(readable?['title']);
-    final rDesc = pick(readable?['description']).isNotEmpty
-        ? pick(readable?['description'])
-        : pick(readable?['excerpt']);
-    final rImg = _absUrl(pick(readable?['image']), pageUrl);
-
-    final title = [
-      rTitle,
-      pTitle,
-      fallbackTitle,
-    ].firstWhere((s) => s.trim().isNotEmpty, orElse: () => fallbackTitle);
-
-    final desc = [
-      rDesc,
-      pDesc,
-    ].firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
-
-    // Prefer readable image first, then preview image
-    final img = [
-      rImg,
-      pImg,
-    ].firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
-
-    return {'title': title, 'description': _clip(desc), 'image': img};
+  static bool _isProxyUrl(String? raw) {
+    final uri = Uri.tryParse(raw?.trim() ?? '');
+    if (uri == null) return false;
+    return uri.host == 'wsrv.nl' || uri.host == 'images.weserv.nl';
   }
 
-  /// Resolves a preview to its original image URL.
+  /// Resolves a preview to its original image URL via `resolveImage`.
   Future<String?> _resolveImage(
     String pageUrl, {
     String? hint,
@@ -305,7 +492,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     final resp = await _postJson(
       _resolveImageUrl,
       body: {'url': pageUrl, if (source != null) 'hint': source.toString()},
-      timeout: const Duration(seconds: 25),
+      timeout: const Duration(seconds: 15),
       trace: trace,
     );
     return (imageSourceUrl(resp?['resolvedUrl'] as String?) ??
@@ -313,19 +500,17 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
         ?.toString();
   }
 
-  Future<void> getMetadata(String url) async {
+  Future<void> getMetadata(String rawUrl, {bool forceRefresh = false}) async {
     _debounce?.cancel();
-    final request = ++_metadataRequest;
-    bool isCurrent() => !isClosed && request == _metadataRequest;
-    final trace = _newTrace();
-    _d('getMetadata', 'start url=$url trace=$trace');
-    emit(state.copyWith(urlFetchedStatus: UrlFetchedStatus.fetching));
-
-    if (!_checkUrlValid(url)) {
-      _d('getMetadata', 'invalid url trace=$trace');
+    final trimmed = rawUrl.trim();
+    final normalized = normalizeResourceUrlInput(trimmed);
+    if (normalized == null || !_checkUrlValid(normalized)) {
+      _d('getMetadata', 'invalid url=$rawUrl');
       emit(
         state.copyWith(
           urlFetchedStatus: UrlFetchedStatus.error,
+          metadataStatusMessage: 'Enter a valid HTTP or HTTPS web URL.',
+          canRetryMetadata: false,
           isError: true,
           error: 'Invalid URL',
         ),
@@ -333,205 +518,371 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       return;
     }
 
-    // Try injected LinkMetadataService or Cloud Functions first
+    if (!forceRefresh &&
+        normalized == _lastFetchedNormalizedUrl &&
+        state.urlFetchedStatus == UrlFetchedStatus.fetched) {
+      _d('getMetadata', 'deduped unchanged url=$normalized');
+      return;
+    }
+
+    final request = ++_metadataRequest;
+    bool isCurrent() => !isClosed && request == _metadataRequest;
+    final trace = _newTrace();
+    _d('getMetadata', 'start url=$normalized trace=$trace');
+    emit(
+      state.copyWith(
+        url: Url.dirty(trimmed),
+        urlFetchedStatus: UrlFetchedStatus.fetching,
+        metadataStatusMessage: 'Fetching resource details…',
+        canRetryMetadata: false,
+        isError: false,
+        error: '',
+      ),
+    );
+
     try {
       final metadataService = _linkMetadataService;
       if (metadataService != null) {
-        final result = await metadataService.fetchMetadata(url);
+        final result = await metadataService.fetchMetadata(normalized);
         if (!isCurrent()) return;
-        if (result != null) {
-          if (result.blocksEmbedding) {
-            _restrictedPage = resourceWebUri(url);
-          }
-          final title = state.title.isNotEmpty
-              ? state.title
-              : (result.title ?? '').trim();
-          final description = state.description.isNotEmpty
-              ? state.description
-              : (result.description ?? '').trim();
-          final candidateImg = state.imageUrl.isNotEmpty
-              ? state.imageUrl
-              : (result.imageUrl ?? '').trim();
-          String? finalImg;
-          try {
-            final resolved = await metadataService.resolveImage(
-              url,
-              imageHint: candidateImg,
-            );
-            finalImg = (resolved != null && resolved.isNotEmpty)
-                ? resolved
-                : candidateImg;
-          } catch (e, st) {
-            _d('resolveImage', 'ERROR trace=$trace $e\n$st');
-            finalImg = candidateImg;
-          }
-          if (!isCurrent()) return;
-          _applyMetadata(url, title, description, finalImg);
+        if (result == null) {
+          _lastFetchedNormalizedUrl = normalized;
+          emit(
+            state.copyWith(
+              urlFetchedStatus: UrlFetchedStatus.manual,
+              metadataStatusMessage:
+                  'No preview details were advertised for this page. '
+                  'You can enter details manually.',
+              canRetryMetadata: true,
+            ),
+          );
           return;
         }
-      } else {
-        final p = await _postJson(
-          _previewMetaUrl,
-          body: {'url': url},
-          trace: trace,
-          includeAuth: true,
-        );
-        if (!isCurrent()) return;
-        if (p?['blocksEmbedding'] == true) {
-          _restrictedPage = resourceWebUri(url);
+        if (result.blocksEmbedding) {
+          _restrictedPage = resourceWebUri(normalized);
         }
-        final r = await _postJson(
-          _fetchReadableUrl,
-          body: {'url': url},
+        var finalImg = (result.imageUrl ?? '').trim();
+        final shouldResolveImage =
+            metadataService is! CloudFunctionsLinkMetadataService ||
+            finalImg.isEmpty ||
+            _isProxyUrl(finalImg);
+        if (shouldResolveImage) {
+          try {
+            final resolved = await metadataService.resolveImage(
+              normalized,
+              imageHint: finalImg,
+            );
+            if (resolved != null && resolved.isNotEmpty) {
+              finalImg = resolved;
+            }
+          } catch (e, st) {
+            _d('resolveImage', 'ERROR trace=$trace $e\n$st');
+          }
+        }
+        if (!isCurrent()) return;
+        _lastFetchedNormalizedUrl = normalized;
+        _applyMetadata(
+          url: state.url.value,
+          canonicalUrl: result.canonicalUrl ?? normalized,
+          title: (result.title ?? '').trim(),
+          description: _clip(result.description ?? ''),
+          image: finalImg,
+          siteName: (result.siteName ?? '').trim(),
+          inferredType: result.resourceType,
+        );
+        return;
+      }
+
+      // Direct Cloud Functions previewMeta call (single-hop primary).
+      http.Response? previewResp;
+      try {
+        previewResp = await _postRaw(
+          _previewMetaUrl,
+          body: {'url': normalized},
           trace: trace,
           includeAuth: true,
         );
-
-        _d(
-          'getMetadata',
-          'previewMeta: title="${_clipForLog(p?['title'] as String?)}" '
-              'img="${_clipForLog(p?['image'] as String?)}" trace=$trace',
-        );
-        _d(
-          'getMetadata',
-          'fetchReadable: title="${_clipForLog(r?['title'] as String?)}" '
-              'img="${_clipForLog(r?['image'] as String?)}" trace=$trace',
-        );
-
+      } on TimeoutException {
         if (!isCurrent()) return;
-        if (p != null || r != null) {
-          final merged = _mergeMeta(
-            preview: p,
-            readable: r,
-            fallbackTitle: state.title,
-            pageUrl: url,
-          );
+        emit(
+          state.copyWith(
+            urlFetchedStatus: UrlFetchedStatus.manual,
+            metadataStatusMessage:
+                'The website took too long to respond. '
+                'Retry or enter details manually.',
+            canRetryMetadata: true,
+          ),
+        );
+        return;
+      } catch (e, st) {
+        _d('getMetadata', 'previewMeta HTTP error trace=$trace $e\n$st');
+        previewResp = null;
+      }
 
-          // ALWAYS run the resolver (even if meta image looks direct).
-          final candidateImg = state.imageUrl.isNotEmpty
-              ? state.imageUrl
-              : (merged['image'] ?? '');
-          String? finalImg;
+      if (!isCurrent()) return;
+
+      if (previewResp != null &&
+          (previewResp.statusCode == 401 || previewResp.statusCode == 403)) {
+        emit(
+          state.copyWith(
+            urlFetchedStatus: UrlFetchedStatus.manual,
+            metadataStatusMessage:
+                'Sign in with a verified account to auto-fetch page details, '
+                'or fill in the title manually.',
+            canRetryMetadata: true,
+          ),
+        );
+        return;
+      }
+      if (previewResp != null && previewResp.statusCode == 422) {
+        emit(
+          state.copyWith(
+            urlFetchedStatus: UrlFetchedStatus.manual,
+            metadataStatusMessage:
+                'This site restricted automated previews. Enter a title below '
+                'or retry later.',
+            canRetryMetadata: true,
+          ),
+        );
+        return;
+      }
+      if (previewResp != null && previewResp.statusCode == 429) {
+        emit(
+          state.copyWith(
+            urlFetchedStatus: UrlFetchedStatus.manual,
+            metadataStatusMessage:
+                'Preview lookup limit reached. Wait a moment and retry.',
+            canRetryMetadata: true,
+          ),
+        );
+        return;
+      }
+      if (previewResp != null && previewResp.statusCode == 504) {
+        emit(
+          state.copyWith(
+            urlFetchedStatus: UrlFetchedStatus.manual,
+            metadataStatusMessage:
+                'The website timed out. You can retry '
+                'or enter details manually.',
+            canRetryMetadata: true,
+          ),
+        );
+        return;
+      }
+
+      Map<String, dynamic>? p;
+      if (previewResp != null &&
+          previewResp.statusCode >= 200 &&
+          previewResp.statusCode < 300) {
+        final decoded = jsonDecode(previewResp.body);
+        if (decoded is Map<String, dynamic>) {
+          p = decoded;
+        }
+      }
+
+      if (p?['blocksEmbedding'] == true) {
+        _restrictedPage = resourceWebUri(normalized);
+      }
+
+      if (p != null) {
+        String pick(dynamic v) =>
+            (v is String && v.trim().isNotEmpty) ? v.trim() : '';
+
+        final finalPageUrl = pick(p['url']).isNotEmpty
+            ? pick(p['url'])
+            : normalized;
+        final canonicalUrl = pick(p['canonicalUrl']).isNotEmpty
+            ? pick(p['canonicalUrl'])
+            : finalPageUrl;
+        final pTitle = pick(p['title']);
+        final pDesc = pick(p['description']);
+        final pSite = pick(p['siteName']);
+        final rawImg = _absUrl(pick(p['image']), finalPageUrl);
+        final rawType = pick(p['resourceType']);
+        final inferredType = switch (rawType) {
+          'video' => ResourceType.video,
+          'externalArticle' => ResourceType.externalArticle,
+          'link' => ResourceType.link,
+          _ => null,
+        };
+
+        // Only resolve image asynchronously when previewMeta gave no image or
+        // a legacy proxy wrapper.
+        var finalImg = rawImg;
+        if (finalImg.isEmpty || _isProxyUrl(finalImg)) {
           try {
             final resolved = await _resolveImage(
-              url,
-              hint: candidateImg,
+              normalized,
+              hint: finalImg,
               trace: trace,
             );
             if (resolved != null && resolved.isNotEmpty) {
               finalImg = resolved;
-            } else {
-              finalImg = candidateImg;
             }
           } catch (e, st) {
             _d('resolveImage', 'ERROR trace=$trace $e\n$st');
-            finalImg = candidateImg;
           }
+        }
+        if (!isCurrent()) return;
 
-          _d(
-            'getMetadata',
-            'done (CF path) title="${_clipForLog(merged['title'])}" '
-                'finalImg="${_clipForLog(finalImg)}" trace=$trace',
+        final hasUseful =
+            pTitle.isNotEmpty || pDesc.isNotEmpty || finalImg.isNotEmpty;
+        if (!hasUseful) {
+          _lastFetchedNormalizedUrl = normalized;
+          emit(
+            state.copyWith(
+              urlFetchedStatus: UrlFetchedStatus.manual,
+              canonicalUrl: canonicalUrl,
+              sourceName: !_userEditedSourceName && pSite.isNotEmpty
+                  ? pSite
+                  : state.sourceName,
+              metadataStatusMessage:
+                  'This page did not expose preview metadata. '
+                  'Enter the resource title manually.',
+              canRetryMetadata: true,
+            ),
           );
+          return;
+        }
 
-          if (!isCurrent()) return;
+        _lastFetchedNormalizedUrl = normalized;
+        _applyMetadata(
+          url: state.url.value,
+          canonicalUrl: canonicalUrl,
+          title: pTitle,
+          description: _clip(pDesc),
+          image: finalImg,
+          siteName: pSite,
+          inferredType: inferredType,
+        );
+        return;
+      }
+
+      // Optional readable fallback when previewMeta returned a 5xx/404.
+      final r = await _postJson(
+        _fetchReadableUrl,
+        body: {'url': normalized},
+        trace: trace,
+        includeAuth: true,
+      );
+      if (!isCurrent()) return;
+      if (r != null) {
+        final rTitle = (r['title'] as String? ?? '').trim();
+        final rDesc = (r['description'] as String? ?? '').trim();
+        final rSite = (r['siteName'] as String? ?? '').trim();
+        final rImg = _absUrl((r['image'] as String? ?? '').trim(), normalized);
+        if (rTitle.isNotEmpty || rDesc.isNotEmpty || rImg.isNotEmpty) {
+          _lastFetchedNormalizedUrl = normalized;
           _applyMetadata(
-            url,
-            merged['title']!,
-            merged['description']!,
-            finalImg,
+            url: state.url.value,
+            canonicalUrl: normalized,
+            title: rTitle,
+            description: _clip(rDesc),
+            image: rImg,
+            siteName: rSite,
+            inferredType: ResourceType.externalArticle,
           );
           return;
         }
       }
-    } catch (e, st) {
-      _d('getMetadata', 'CF ERROR trace=$trace $e\n$st');
-      // fall through to ALP
-    }
 
-    if (!isCurrent()) return;
-    // Fallback: AnyLinkPreview (with CORS proxy to fetch meta if needed)
-    try {
-      _d('fallback', 'AnyLinkPreview → $url trace=$trace');
-      final metadata = await AnyLinkPreview.getMetadata(
-        link: url,
-        cache: const Duration(days: 7),
-        proxyUrl: 'https://corsproxy.io/?',
+      emit(
+        state.copyWith(
+          urlFetchedStatus: UrlFetchedStatus.manual,
+          metadataStatusMessage:
+              'Preview details are unavailable right now. '
+              'You can retry or enter a title below.',
+          canRetryMetadata: true,
+        ),
       );
-
+    } on LinkMetadataFetchException catch (e) {
       if (!isCurrent()) return;
-      if (metadata == null ||
-          ((metadata.title?.isEmpty ?? true) && state.title.isEmpty)) {
-        _d('fallback', 'ALP returned empty trace=$trace');
-        emit(state.copyWith(urlFetchedStatus: UrlFetchedStatus.manual));
-      } else {
-        final mergedImg = _absUrl(metadata.image ?? '', url);
-        _d(
-          'fallback',
-          'ALP title="${_clipForLog(metadata.title)}" '
-              'img="${_clipForLog(mergedImg)}" trace=$trace',
-        );
-
-        // Try resolver to upgrade to a verified direct/wp upload if possible
-        String? finalImg = mergedImg;
-        try {
-          final resolved = await _resolveImage(
-            url,
-            hint: mergedImg,
-            trace: trace,
-          );
-          if (resolved != null && resolved.isNotEmpty) {
-            finalImg = resolved;
-          }
-        } catch (e, st) {
-          _d('resolveImage', 'ERROR (fallback) trace=$trace $e\n$st');
-        }
-
-        _d(
-          'getMetadata',
-          'done (fallback) title="${_clipForLog(metadata.title)}" '
-              'finalImg="${_clipForLog(finalImg)}" trace=$trace',
-        );
-
-        if (!isCurrent()) return;
-        _applyMetadata(
-          url,
-          metadata.title ?? '',
-          _clip(metadata.desc ?? ''),
-          state.imageUrl.isNotEmpty ? state.imageUrl : finalImg,
-        );
-      }
+      emit(
+        state.copyWith(
+          urlFetchedStatus: UrlFetchedStatus.manual,
+          metadataStatusMessage: e.message,
+          canRetryMetadata: e.reason != LinkMetadataFailureReason.invalidUrl,
+        ),
+      );
     } catch (e, st) {
-      _d('fallback', 'ALP ERROR trace=$trace $e\n$st');
-      if (isCurrent()) {
-        emit(state.copyWith(urlFetchedStatus: UrlFetchedStatus.manual));
-      }
+      _d('getMetadata', 'ERROR trace=$trace $e\n$st');
+      if (!isCurrent()) return;
+      emit(
+        state.copyWith(
+          urlFetchedStatus: UrlFetchedStatus.manual,
+          metadataStatusMessage:
+              'Preview details are unavailable. '
+              'You can retry or enter a title.',
+          canRetryMetadata: true,
+        ),
+      );
     }
   }
 
-  void _applyMetadata(
-    String url,
-    String title,
-    String description,
-    String? image,
-  ) {
-    if (state.title.isEmpty || state.title == _metadataTitle) {
+  void _applyMetadata({
+    required String url,
+    required String canonicalUrl,
+    required String title,
+    required String description,
+    required String image,
+    required String siteName,
+    ResourceType? inferredType,
+  }) {
+    final canReplaceTitle =
+        !_userEditedTitle &&
+        (state.title.trim().isEmpty || state.title == _metadataTitle);
+    if (canReplaceTitle) {
       _metadataTitle = title;
     }
-    if (state.description.isEmpty ||
-        state.description == _metadataDescription) {
+
+    final canReplaceDescription =
+        !_userEditedDescription &&
+        (state.description.trim().isEmpty ||
+            state.description == _metadataDescription);
+    if (canReplaceDescription) {
       _metadataDescription = description;
     }
-    _metadataImage = imageSourceUrl(image)?.toString() ?? '';
-    emit(
-      state.copyWith(
-        url: Url.dirty(url),
-        title: _metadataTitle ?? state.title,
-        description: _metadataDescription ?? state.description,
-        imageUrl: _metadataImage,
-        urlFetchedStatus: UrlFetchedStatus.fetched,
-      ),
+
+    final cleanImage = imageSourceUrl(image)?.toString() ?? '';
+    final canReplaceImage =
+        !_userEditedImage &&
+        (state.imageUrl.trim().isEmpty || state.imageUrl == _metadataImage);
+    if (canReplaceImage) {
+      _metadataImage = cleanImage;
+    }
+
+    final cleanSite = siteName.trim().isNotEmpty
+        ? siteName.trim()
+        : cleanResourceHost(canonicalUrl);
+    final canReplaceSource =
+        !_userEditedSourceName &&
+        (state.sourceName.trim().isEmpty ||
+            state.sourceName == _metadataSourceName ||
+            state.sourceName == cleanResourceHost(url));
+    if (canReplaceSource) {
+      _metadataSourceName = cleanSite;
+    }
+
+    final nextType = !_userEditedLinkType && inferredType != null
+        ? inferredType
+        : state.linkType;
+
+    final sourceLabel = cleanSite.isNotEmpty
+        ? cleanSite
+        : cleanResourceHost(canonicalUrl);
+    final nextState = state.copyWith(
+      url: Url.dirty(url),
+      canonicalUrl: canonicalUrl,
+      title: canReplaceTitle ? title : state.title,
+      description: canReplaceDescription ? description : state.description,
+      imageUrl: canReplaceImage ? cleanImage : state.imageUrl,
+      sourceName: canReplaceSource ? cleanSite : state.sourceName,
+      linkType: nextType,
+      urlFetchedStatus: UrlFetchedStatus.fetched,
+      metadataStatusMessage: 'Loaded details from $sourceLabel',
+      canRetryMetadata: true,
     );
+    emit(nextState.copyWith(suggestedSkills: _computeSuggestions(nextState)));
   }
 
   // ----------------- Skill picking ------------------
@@ -544,44 +895,84 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       updated.add(skillId);
     }
     final updatedSkills = getSkillsForResource(ids: updated);
-    emit(
-      state.copyWith(
-        resource: base.copyWith(skillTreeIds: updated),
-        resourceSkills: updatedSkills,
-      ),
+    final nextState = state.copyWith(
+      resource: base.copyWith(skillTreeIds: updated),
+      resourceSkills: updatedSkills,
     );
+    emit(nextState.copyWith(suggestedSkills: _computeSuggestions(nextState)));
+  }
+
+  void selectSuggestedSkill(String skillId) {
+    final already =
+        state.resourceSkills?.whereType<Skill>().any((s) => s.id == skillId) ??
+        false;
+    if (already) return;
+    resourceSkillsChanged(skillId);
   }
 
   void searchSkills(String value) {
-    final all = state.skills;
-    if (value.isEmpty) {
-      emit(state.copyWith(filteredSkills: all));
-      return;
-    }
-    final filtered = all
-        .where(
-          (s) =>
-              s?.skillName.toLowerCase().contains(value.toLowerCase()) ?? false,
-        )
-        .toList();
-    emit(state.copyWith(filteredSkills: filtered));
+    final next = state.copyWith(skillSearchQuery: value);
+    emit(next.copyWith(filteredSkills: _applySkillFilters(next)));
+  }
+
+  void skillSubjectFilterChanged(SkillSubject? subject) {
+    final next = state.copyWith(
+      skillSubjectFilter: subject,
+      clearSkillSubjectFilter: subject == null,
+    );
+    emit(next.copyWith(filteredSkills: _applySkillFilters(next)));
   }
 
   void difficultyFilterChanged(DifficultyFilter? d) {
-    emit(state.copyWith(difficultyFilter: d));
-    _sortSkills(state.categoryFilter, d);
+    final next = state.copyWith(difficultyFilter: d);
+    emit(next.copyWith(filteredSkills: _applySkillFilters(next)));
   }
 
   void categoryFilterChanged(CategoryFilter? c) {
-    emit(state.copyWith(categoryFilter: c));
-    _sortSkills(c, state.difficultyFilter);
+    final next = state.copyWith(categoryFilter: c);
+    emit(next.copyWith(filteredSkills: _applySkillFilters(next)));
   }
 
-  void _sortSkills(CategoryFilter? c, DifficultyFilter? d) {
-    final allSkills = state.skills;
-    var list = _sortSkillsByCategory(c, allSkills);
-    list = _sortSkillsByDifficulty(d, list);
-    emit(state.copyWith(filteredSkills: list));
+  List<Skill?> _applySkillFilters(CreateResourceDialogState s) {
+    var list = _sortSkillsByCategory(s.categoryFilter, s.skills);
+    list = _sortSkillsByDifficulty(s.difficultyFilter, list);
+    if (s.skillSubjectFilter != null) {
+      final wantRider = s.skillSubjectFilter == SkillSubject.rider;
+      list = list.where((skill) => skill?.rider == wantRider).toList();
+    }
+    final q = s.skillSearchQuery.trim();
+    if (q.isNotEmpty) {
+      list = list
+          .whereType<Skill>()
+          .where(
+            (skill) => ResourceSkillCatalog.matchesSearch(
+              skill,
+              q,
+              v2ById: s.v2SkillsById,
+            ),
+          )
+          .toList();
+    }
+    return list;
+  }
+
+  List<Skill> _computeSuggestions(CreateResourceDialogState s) {
+    if (s.inputType != ResourceInputType.link) return const [];
+    final available = s.skills.whereType<Skill>().toList();
+    if (available.isEmpty) return const [];
+    final selectedIds = {
+      for (final skill in s.resourceSkills ?? const <Skill?>[])
+        if (skill != null && skill.id.isNotEmpty) skill.id,
+    };
+    return ResourceSkillCatalog.suggestRelatedSkills(
+      availableSkills: available,
+      v2ById: s.v2SkillsById,
+      selectedSkillIds: selectedIds,
+      title: s.title,
+      description: s.description,
+      url: s.url.value,
+      siteName: s.sourceName,
+    );
   }
 
   List<Skill?> _sortSkillsByCategory(CategoryFilter? c, List<Skill?> skills) {
@@ -639,9 +1030,18 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   List<Skill?>? getSkillsForResource({required List<String?>? ids}) {
     if (ids == null) return null;
+    final byId = <String, Skill>{
+      for (final s in state.skills.whereType<Skill>())
+        if (s.id.isNotEmpty) s.id: s,
+    };
     final out = <Skill?>[];
-    for (final s in state.skills) {
-      if (ids.contains(s?.id)) out.add(s);
+    for (final raw in ids) {
+      final id = raw?.trim();
+      if (id == null || id.isEmpty) continue;
+      final match = byId[id];
+      if (match != null && !out.any((existing) => existing?.id == match.id)) {
+        out.add(match);
+      }
     }
     return out;
   }
@@ -679,7 +1079,8 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   Future<void> editResource() async {
     if (state.submitStatus == ResourceSubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: ResourceSubmitStatus.submitting));
-    if (resourceWebUri(state.url.value) == null) {
+    final normalizedUrl = normalizeResourceUrlInput(state.url.value);
+    if (normalizedUrl == null) {
       emit(
         state.copyWith(
           isError: true,
@@ -689,12 +1090,14 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       );
       return;
     }
+    final cleanSource = state.sourceName.trim();
     final editedResource = (state.resource ?? Resource()).copyWith(
       comments: state.resource?.comments ?? [],
       lastEditDate: DateTime.now(),
       name: state.title.isEmpty ? state.resource?.name : state.title,
       rating: state.resource?.rating ?? 1,
       lastEditBy: state.usersProfile?.email,
+      sourceName: cleanSource.isEmpty ? null : cleanSource,
       description: state.description.isEmpty
           ? state.resource?.description
           : state.description,
@@ -709,10 +1112,8 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
           ],
       id: state.resource?.id ?? ViewUtils.createId(),
       numberOfRates: state.resource?.numberOfRates ?? 0,
-      url: state.url.value.isEmpty ? state.resource?.url : state.url.value,
-      blocksEmbedding: _blocksEmbedding(
-        state.url.value.isEmpty ? state.resource?.url : state.url.value,
-      ),
+      url: normalizedUrl,
+      blocksEmbedding: _blocksEmbedding(normalizedUrl),
       skillTreeIds:
           state.resourceSkills
               ?.map((e) => e?.id)
@@ -880,7 +1281,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   bool isFormValidForLink() =>
       state.title.trim().isNotEmpty &&
-      resourceWebUri(state.url.value) != null &&
+      normalizeResourceUrlInput(state.url.value) != null &&
       hasSelectedSkills;
   bool isFormValidForPdf() => state.title.isNotEmpty && state.pdfBytes != null;
 

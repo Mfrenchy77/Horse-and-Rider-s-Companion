@@ -1,8 +1,59 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+/// Shared preview metadata endpoint for resource sharing.
+const resourcePreviewMetaEndpoint =
+    'https://us-central1-horse-and-riders-compani-d2bd4.cloudfunctions.net/previewMeta';
+
 /// Shared metadata resolver for the editor and failed preview recovery.
 const resourceImageResolverEndpoint =
     'https://us-central1-horse-and-riders-compani-d2bd4.cloudfunctions.net/resolveImage';
+
+/// Normalizes user-entered URLs for validation and metadata lookup.
+///
+/// Accepts `http` and `https` URLs, lowercase-normalizing the scheme and host,
+/// and prepends `https://` for bare `domain.tld[/...]` inputs. Rejects unsafe
+/// schemes, whitespace, credentials, and plain words without a domain dot.
+String? normalizeResourceUrlInput(String? raw) {
+  final trimmed = raw?.trim() ?? '';
+  if (trimmed.isEmpty || RegExp(r'\s').hasMatch(trimmed)) return null;
+
+  var candidate = trimmed;
+  final schemeMatch = RegExp(
+    '^([a-zA-Z][a-zA-Z0-9+.-]*):',
+  ).firstMatch(candidate);
+  if (schemeMatch != null) {
+    final scheme = schemeMatch.group(1)!.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') return null;
+  } else if (candidate.startsWith('//')) {
+    candidate = 'https:$candidate';
+  } else {
+    candidate = 'https://$candidate';
+  }
+
+  final uri = Uri.tryParse(candidate);
+  if (uri == null ||
+      (uri.scheme != 'http' && uri.scheme != 'https') ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty) {
+    return null;
+  }
+
+  final host = uri.host.toLowerCase();
+  final isLocal = host == 'localhost';
+  final hasDot =
+      host.contains('.') && !host.startsWith('.') && !host.endsWith('.');
+  if (!isLocal && !hasDot) return null;
+
+  return uri.replace(scheme: uri.scheme.toLowerCase(), host: host).toString();
+}
+
+/// Returns the hostname without a leading `www.`, or an empty string.
+String cleanResourceHost(String? raw) {
+  final uri = resourceWebUri(raw);
+  if (uri == null) return '';
+  final host = uri.host.toLowerCase();
+  return host.startsWith('www.') ? host.substring(4) : host;
+}
 
 /// Parses an absolute HTTP(S) URL. Protocol-relative image URLs are handled
 /// separately by [imageSourceUrl].

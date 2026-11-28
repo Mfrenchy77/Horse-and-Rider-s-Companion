@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -24,6 +25,30 @@ class _UpdateResourceSkillsState extends State<UpdateResourceSkills> {
   bool _saving = false;
   SkillCategory? _category;
   DifficultyState? _difficulty;
+
+  Future<List<CurriculumSkill>>? _v2SkillsFuture;
+  List<CurriculumSkill> _v2Skills = const [];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_v2SkillsFuture == null) {
+      SkillTreeV2Repository? v2Repo;
+      try {
+        v2Repo = context.read<SkillTreeV2Repository?>();
+      } on ProviderNotFoundException {
+        v2Repo = null;
+      }
+      if (v2Repo != null) {
+        _v2SkillsFuture =
+            ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
+              ..then((skills) {
+                if (!mounted) return;
+                setState(() => _v2Skills = skills);
+              });
+      }
+    }
+  }
 
   bool _canEdit(AppCubit cubit) =>
       !cubit.state.isGuest &&
@@ -47,10 +72,10 @@ class _UpdateResourceSkillsState extends State<UpdateResourceSkills> {
       await (context.read<ResourcesStore?>() ??
               context.read<ResourcesRepository>())
           .updateSkillLinks(
-        id: id,
-        added: _selected.difference(_original),
-        removed: _original.difference(_selected),
-      );
+            id: id,
+            added: _selected.difference(_original),
+            removed: _original.difference(_selected),
+          );
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (!mounted) return;
@@ -77,14 +102,24 @@ class _UpdateResourceSkillsState extends State<UpdateResourceSkills> {
   Widget build(BuildContext context) {
     final app = context.watch<AppCubit>()..ensureLegacySkillsLoaded();
     final canEdit = _canEdit(app) && (widget.resource.id?.isNotEmpty ?? false);
-    final skills = app.state.allSkills.whereType<Skill>().toList()
-      ..sort((a, b) => a.skillName.compareTo(b.skillName));
+    final v2ById = {for (final v2 in _v2Skills) v2.id: v2};
+    final legacySkills = app.state.allSkills.whereType<Skill>().toList();
+    final skills = _v2Skills.isNotEmpty
+        ? ResourceSkillCatalog.mergeCatalogWithLegacySelection(
+            v2Skills: _v2Skills,
+            legacySelection: legacySkills,
+          )
+        : (legacySkills..sort((a, b) => a.skillName.compareTo(b.skillName)));
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final linked = skills.where((skill) => _original.contains(skill.id));
+    final linked = ResourceSkillCatalog.resolveSkillsForResource(
+      skillTreeIds: _original.toList(),
+      v2Skills: _v2Skills,
+      legacySkills: skills,
+    );
     final matches = skills.where(
       (skill) =>
-          skill.skillName.toLowerCase().contains(_query) &&
+          ResourceSkillCatalog.matchesSearch(skill, _query, v2ById: v2ById) &&
           (_category == null || skill.category == _category) &&
           (_difficulty == null || skill.difficulty == _difficulty),
     );

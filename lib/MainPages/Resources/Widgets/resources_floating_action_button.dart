@@ -1,3 +1,4 @@
+import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -31,11 +32,20 @@ class ResourcesFloatingActionButton extends StatelessWidget {
           icon: const Icon(Icons.add),
           label: const Text('Add resource'),
           tooltip: 'Add a link or upload a PDF',
-          onPressed: () => QuickShareResourcePage.open(
-            context,
-            skills: state.allSkills,
-            profile: user,
-          ),
+          onPressed: () {
+            SkillTreeV2Repository? v2Repo;
+            try {
+              v2Repo = context.read<SkillTreeV2Repository?>();
+            } on ProviderNotFoundException {
+              v2Repo = null;
+            }
+            QuickShareResourcePage.open(
+              context,
+              skills: state.allSkills,
+              profile: user,
+              skillTreeV2Repository: v2Repo,
+            );
+          },
         );
       },
     );

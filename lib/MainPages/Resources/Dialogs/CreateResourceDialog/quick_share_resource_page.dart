@@ -4,29 +4,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
+import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
+import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 
 class QuickShareResourcePage extends StatefulWidget {
   const QuickShareResourcePage({super.key});
 
+  static T? _tryRead<T>(BuildContext context) {
+    try {
+      return context.read<T>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   static Future<void> open(
     BuildContext context, {
     required List<Skill?> skills,
     required RiderProfile profile,
+    SkillTreeV2Repository? skillTreeV2Repository,
+    LinkMetadataService? linkMetadataService,
   }) async {
     final repository =
-        context.read<ResourcesStore?>() ?? context.read<ResourcesRepository>();
+        _tryRead<ResourcesStore?>(context) ??
+        _tryRead<ResourcesRepository>(context)!;
     final mediaStorage =
-        context.read<MediaStorageRepository?>() ??
-        context.read<CloudRepository?>();
-    final authGateway = context.read<AuthGateway?>();
-    final authRepository = context.read<AuthenticationRepository?>();
+        _tryRead<MediaStorageRepository?>(context) ??
+        _tryRead<CloudRepository?>(context);
+    final v2Repo =
+        skillTreeV2Repository ?? _tryRead<SkillTreeV2Repository?>(context);
+    final metadataSvc =
+        linkMetadataService ?? _tryRead<LinkMetadataService?>(context);
+    final authGateway = _tryRead<AuthGateway?>(context);
+    final authRepository = _tryRead<AuthenticationRepository?>(context);
     final currentUid =
         authGateway?.currentUser.id ?? authRepository?.currentUser.id;
     final shared = await Navigator.of(context, rootNavigator: true).push<bool>(
@@ -39,6 +56,8 @@ class QuickShareResourcePage extends StatefulWidget {
             usersProfile: profile,
             resourcesRepository: repository,
             mediaStorage: mediaStorage,
+            skillTreeV2Repository: v2Repo,
+            linkMetadataService: metadataSvc,
             idTokenProvider: () =>
                 authGateway?.getAccessToken() ??
                 authRepository?.getAccessToken() ??
@@ -69,12 +88,27 @@ const _linkTypes = {
 class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
   final _url = TextEditingController();
   final _title = TextEditingController();
+  final _description = TextEditingController();
+  final _sourceName = TextEditingController();
+  final _imageUrl = TextEditingController();
+  bool _showImageField = false;
 
   @override
   void dispose() {
     _url.dispose();
     _title.dispose();
+    _description.dispose();
+    _sourceName.dispose();
+    _imageUrl.dispose();
     super.dispose();
+  }
+
+  void _syncController(TextEditingController controller, String next) {
+    if (controller.text == next) return;
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
   }
 
   Future<void> _paste(CreateResourceDialogCubit cubit) async {
@@ -96,8 +130,8 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
         cubit.state.submitStatus == ResourceSubmitStatus.submitting) {
       return;
     }
-    _url.text = text;
-    cubit.urlChanged(text);
+    _syncController(_url, text);
+    cubit.pasteUrl(text);
   }
 
   @override
@@ -105,7 +139,10 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
     final cubit = context.read<CreateResourceDialogCubit>();
     return BlocConsumer<CreateResourceDialogCubit, CreateResourceDialogState>(
       listener: (context, state) {
-        if (state.title != _title.text) _title.text = state.title;
+        _syncController(_title, state.title);
+        _syncController(_description, state.description);
+        _syncController(_sourceName, state.sourceName);
+        _syncController(_imageUrl, state.imageUrl);
         if (state.submitStatus == ResourceSubmitStatus.success) {
           Navigator.of(context).pop(true);
         }
@@ -129,6 +166,8 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                     resource: cubit.linkPreview,
                     skills:
                         state.resourceSkills?.whereType<Skill>() ?? const [],
+                    isFetchingMetadata:
+                        state.urlFetchedStatus == UrlFetchedStatus.fetching,
                   );
                   return SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -172,6 +211,9 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
     CreateResourceDialogState state,
     bool saving,
   ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final secondary = AppTokens.secondaryTextColor(context);
     final selected = state.resourceSkills?.whereType<Skill>().toList() ?? [];
     final available =
         state.filteredSkills
@@ -182,22 +224,43 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
             )
             .toList() ??
         [];
+    final suggested = state.suggestedSkills
+        .where((skill) => !selected.any((s) => s.id == skill.id))
+        .toList();
     final fetching = state.urlFetchedStatus == UrlFetchedStatus.fetching;
+    final invalidUrl =
+        state.url.value.isNotEmpty &&
+        normalizeResourceUrlInput(state.url.value) == null;
+
     final urlField = TextField(
       key: const Key('resourceUrl'),
       controller: _url,
       enabled: !saving,
       keyboardType: TextInputType.url,
+      textInputAction: TextInputAction.done,
       autocorrect: false,
       onChanged: cubit.urlChanged,
+      onSubmitted: (_) {
+        final normalized = normalizeResourceUrlInput(_url.text);
+        if (normalized != null) {
+          cubit.getMetadata(normalized);
+        }
+      },
       decoration: InputDecoration(
         labelText: 'Resource URL',
         hintText: 'https://',
-        errorText:
-            state.url.value.isNotEmpty &&
-                resourceWebUri(state.url.value) == null
-            ? 'Enter a valid web URL'
-            : null,
+        suffixIcon: _url.text.isEmpty || saving
+            ? null
+            : IconButton(
+                key: const Key('clearResourceUrl'),
+                tooltip: 'Clear URL',
+                onPressed: () {
+                  _url.clear();
+                  cubit.urlChanged('');
+                },
+                icon: const Icon(Icons.close, size: 18),
+              ),
+        errorText: invalidUrl ? 'Enter a valid web URL' : null,
       ),
     );
     final paste = OutlinedButton.icon(
@@ -207,11 +270,20 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
       label: const Text('Paste'),
     );
 
+    final hasThumb = state.imageUrl.trim().isNotEmpty;
+    final showLimit = state.skillSearchQuery.trim().isEmpty ? 12 : 24;
+
     return Column(
       key: const Key('quickShareForm'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Quick share', style: Theme.of(context).textTheme.headlineSmall),
+        Text('Quick share', style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 4),
+        Text(
+          'Paste a web link to prefill title, summary, source, and preview '
+          'image automatically.',
+          style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+        ),
         const SizedBox(height: 16),
         LayoutBuilder(
           builder: (_, constraints) => constraints.maxWidth < 420
@@ -228,18 +300,92 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                   ],
                 ),
         ),
-        if (fetching) ...[
-          const SizedBox(height: 8),
-          const LinearProgressIndicator(
-            semanticsLabel: 'Fetching link preview',
-          ),
-        ],
-        if (state.urlFetchedStatus == UrlFetchedStatus.manual)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'Preview details are unavailable. You can enter a title '
-              'and share the link.',
+        if (fetching)
+          Padding(
+            key: const Key('fetchingMetadataIndicator'),
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Fetching resource details…',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (state.urlFetchedStatus == UrlFetchedStatus.fetched &&
+            state.metadataStatusMessage.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  size: 16,
+                  color: AppTokens.accentColor(context),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    state.metadataStatusMessage,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
+                    ),
+                  ),
+                ),
+                if (state.canRetryMetadata)
+                  TextButton.icon(
+                    key: const Key('refreshMetadataButton'),
+                    onPressed: saving ? null : cubit.retryMetadata,
+                    icon: const Icon(Icons.refresh, size: 15),
+                    label: const Text('Refresh'),
+                  ),
+              ],
+            ),
+          )
+        else if (state.urlFetchedStatus == UrlFetchedStatus.manual)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, size: 18, color: secondary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      state.metadataStatusMessage.isNotEmpty
+                          ? state.metadataStatusMessage
+                          : 'Preview details are unavailable. You can enter a '
+                                'title and share the link.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                  if (state.canRetryMetadata)
+                    TextButton.icon(
+                      key: const Key('retryMetadataButton'),
+                      onPressed: saving ? null : cubit.retryMetadata,
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Retry'),
+                    ),
+                ],
+              ),
             ),
           ),
         const SizedBox(height: 12),
@@ -265,23 +411,199 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(labelText: 'Title (required)'),
         ),
-        const SizedBox(height: 20),
-        Text('Related skills', style: Theme.of(context).textTheme.titleMedium),
-        const Text('Select at least one skill.'),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         TextField(
+          key: const Key('resourceDescription'),
+          controller: _description,
+          enabled: !saving,
+          minLines: 2,
+          maxLines: 4,
+          onChanged: cubit.descriptionChanged,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Description',
+            hintText: 'Brief summary of what this resource covers (optional)',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('resourceSourceName'),
+          controller: _sourceName,
+          enabled: !saving,
+          onChanged: cubit.sourceNameChanged,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Website / source',
+            hintText: 'Publisher or site attribution (optional)',
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Icon(Icons.image_outlined, size: 18, color: secondary),
+            Text(
+              hasThumb ? 'Preview image ready' : 'No preview image',
+              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+            ),
+            TextButton.icon(
+              key: const Key('toggleImageUrlButton'),
+              onPressed: saving
+                  ? null
+                  : () => setState(() => _showImageField = !_showImageField),
+              icon: Icon(
+                _showImageField ? Icons.expand_less : Icons.edit_outlined,
+                size: 16,
+              ),
+              label: Text(hasThumb ? 'Replace image' : 'Add image URL'),
+            ),
+            if (hasThumb)
+              TextButton.icon(
+                key: const Key('removeThumbnailButton'),
+                onPressed: saving
+                    ? null
+                    : () {
+                        _imageUrl.clear();
+                        cubit.removeThumbnail();
+                      },
+                icon: const Icon(Icons.delete_outline, size: 16),
+                label: const Text('Remove'),
+              ),
+          ],
+        ),
+        if (_showImageField) ...[
+          const SizedBox(height: 6),
+          TextField(
+            key: const Key('resourceImageUrl'),
+            controller: _imageUrl,
+            enabled: !saving,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            onChanged: cubit.imageUrlChanged,
+            decoration: const InputDecoration(
+              labelText: 'Preview image URL',
+              hintText: 'https://example.com/preview.jpg',
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Text('Related skills', style: theme.textTheme.titleMedium),
+        Text(
+          'Select at least one skill.',
+          style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+        ),
+        if (suggested.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Suggested skills',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: AppTokens.accentColor(context),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final skill in suggested)
+                ActionChip(
+                  key: Key('suggestedSkill_${skill.id}'),
+                  avatar: Icon(
+                    Icons.auto_awesome,
+                    size: 16,
+                    color: AppTokens.accentColor(context),
+                  ),
+                  label: Text(
+                    '${skill.skillName} · ${skill.rider ? 'Rider' : 'Horse'}',
+                  ),
+                  onPressed: saving
+                      ? null
+                      : () => cubit.selectSuggestedSkill(skill.id),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 10),
+        TextField(
+          key: const Key('skillSearchField'),
           enabled: !saving,
           onChanged: cubit.searchSkills,
           decoration: const InputDecoration(
             labelText: 'Search skills',
+            hintText: 'Search by skill name, synonym, Rider, or Horse',
             prefixIcon: Icon(Icons.search),
           ),
         ),
         const SizedBox(height: 8),
-        if (selected.isNotEmpty || available.isNotEmpty)
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            ChoiceChip(
+              label: const Text('All'),
+              selected: state.skillSubjectFilter == null,
+              onSelected: saving
+                  ? null
+                  : (_) => cubit.skillSubjectFilterChanged(null),
+            ),
+            ChoiceChip(
+              label: const Text('Rider'),
+              selected: state.skillSubjectFilter == SkillSubject.rider,
+              onSelected: saving
+                  ? null
+                  : (_) => cubit.skillSubjectFilterChanged(SkillSubject.rider),
+            ),
+            ChoiceChip(
+              label: const Text('Horse'),
+              selected: state.skillSubjectFilter == SkillSubject.horse,
+              onSelected: saving
+                  ? null
+                  : (_) => cubit.skillSubjectFilterChanged(SkillSubject.horse),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (state.skillsStatus == SkillsCatalogStatus.loading &&
+            state.skills.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 8),
+                Text('Loading Skill Tree skills…'),
+              ],
+            ),
+          )
+        else if (state.skillsStatus == SkillsCatalogStatus.error &&
+            state.skills.isEmpty)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  state.skillsError.isNotEmpty
+                      ? state.skillsError
+                      : 'Skills are unavailable.',
+                ),
+              ),
+              TextButton.icon(
+                key: const Key('retrySkillsButton'),
+                onPressed: saving ? null : cubit.retryLoadSkills,
+                icon: const Icon(Icons.refresh, size: 16),
+                label: const Text('Retry'),
+              ),
+            ],
+          )
+        else if (selected.isNotEmpty || available.isNotEmpty)
           Wrap(
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 6,
             children: [
               for (final skill in selected)
                 InputChip(
@@ -290,7 +612,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                       ? null
                       : () => cubit.resourceSkillsChanged(skill.id),
                 ),
-              for (final skill in available.take(8))
+              for (final skill in available.take(showLimit))
                 ActionChip(
                   label: Text(skill.skillName),
                   onPressed: saving
@@ -316,16 +638,13 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           onChanged: cubit.recommendationChanged,
           decoration: const InputDecoration(
             labelText: 'Why do you recommend it?',
-            hintText: 'Optional',
+            hintText: 'Optional note for fellow riders & trainers',
           ),
         ),
         if (state.isError)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              state.error,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            child: Text(state.error, style: TextStyle(color: colors.error)),
           ),
         FilledButton.icon(
           key: const Key('shareResource'),
@@ -364,48 +683,236 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
 }
 
 class _CommunityPreview extends StatelessWidget {
-  const _CommunityPreview({required this.resource, required this.skills});
+  const _CommunityPreview({
+    required this.resource,
+    required this.skills,
+    required this.isFetchingMetadata,
+  });
 
   final Resource resource;
   final Iterable<Skill> skills;
+  final bool isFetchingMetadata;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final secondary = AppTokens.secondaryTextColor(context);
     final description = resource.description ?? '';
+    final sourceLabel = (resource.sourceName?.trim().isNotEmpty ?? false)
+        ? resource.sourceName!.trim()
+        : cleanResourceHost(resource.url);
+    final hostLabel = cleanResourceHost(resource.url);
+    final attributionText =
+        sourceLabel.isNotEmpty &&
+            hostLabel.isNotEmpty &&
+            sourceLabel.toLowerCase() != hostLabel.toLowerCase()
+        ? '$sourceLabel · $hostLabel'
+        : sourceLabel.isNotEmpty
+        ? sourceLabel
+        : hostLabel;
+
     return GradientCard(
       key: const Key('communityResourcePreview'),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Community preview', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 12),
-            Text(_linkTypes[resource.type]!, style: theme.textTheme.labelLarge),
-            Text(
-              resource.name!.isEmpty ? 'Resource title' : resource.name!,
-              style: theme.textTheme.titleMedium,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Community preview',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    _linkTypes[resource.type] ?? 'Website',
+                    style: theme.textTheme.labelMedium,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Center(child: ResourceImage(url: resource.thumbnail ?? '')),
+            const SizedBox(height: 10),
+            _ResourcePreviewThumbnail(
+              thumbnailUrl: resource.thumbnail ?? '',
+              pageUrl: resource.url ?? '',
+              resourceType: resource.type ?? ResourceType.link,
+              sourceLabel: sourceLabel,
+              isFetching: isFetchingMetadata,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              (resource.name?.trim().isEmpty ?? true)
+                  ? 'Resource title'
+                  : resource.name!.trim(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (attributionText.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Icon(_iconForType(resource.type), size: 14, color: secondary),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      attributionText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: secondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (description.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(description, maxLines: 7, overflow: TextOverflow.ellipsis),
+              Text(
+                description,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: secondary,
+                  height: 1.4,
+                ),
+              ),
             ],
-            if (resource.url!.isNotEmpty)
-              Text(resource.url!, maxLines: 2, overflow: TextOverflow.ellipsis),
             if (skills.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 6,
+                runSpacing: 4,
                 children: [
                   for (final skill in skills)
-                    Chip(label: Text(skill.skillName)),
+                    Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(skill.skillName),
+                    ),
                 ],
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  static IconData _iconForType(ResourceType? type) => switch (type) {
+    ResourceType.video => Icons.ondemand_video_outlined,
+    ResourceType.externalArticle ||
+    ResourceType.article => Icons.article_outlined,
+    _ => Icons.language_rounded,
+  };
+}
+
+class _ResourcePreviewThumbnail extends StatelessWidget {
+  const _ResourcePreviewThumbnail({
+    required this.thumbnailUrl,
+    required this.pageUrl,
+    required this.resourceType,
+    required this.sourceLabel,
+    required this.isFetching,
+  });
+
+  final String thumbnailUrl;
+  final String pageUrl;
+  final ResourceType resourceType;
+  final String sourceLabel;
+  final bool isFetching;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
+    final secondary = AppTokens.secondaryTextColor(context);
+    final stageColor = isDark
+        ? AppTokens.midnightDeep.withValues(alpha: 0.65)
+        : colors.surfaceContainerHighest.withValues(alpha: 0.55);
+
+    final fallback = ColoredBox(
+      color: stageColor,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _CommunityPreview._iconForType(resourceType),
+                size: 32,
+                color: secondary,
+              ),
+              if (sourceLabel.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  sourceLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: secondary),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final loading = ColoredBox(
+      color: stageColor,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.image_outlined,
+              size: 28,
+              color: secondary.withValues(alpha: 0.6),
+            ),
+            if (isFetching) ...[
+              const SizedBox(height: 8),
+              const SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    return RepaintBoundary(
+      child: ClipRRect(
+        key: const Key('resourcePreviewThumbnail'),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ColoredBox(
+            color: stageColor,
+            child: thumbnailUrl.trim().isEmpty
+                ? (isFetching ? loading : fallback)
+                : SmartImage(
+                    thumbnailUrl,
+                    resourceUrl: pageUrl,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.contain,
+                    fallback: fallback,
+                    loadingPlaceholder: loading,
+                    maxLogicalWidth: 480,
+                    config: const SmartImageConfig(allowWebHtmlFallback: false),
+                  ),
+          ),
         ),
       ),
     );

@@ -41,6 +41,7 @@ void main() {
         description: 'Detailed guide',
         lastEditDate: lastEditDate,
         coverImageUrl: 'https://example.com/cover.png',
+        sourceName: 'Equestrian Press',
         blocksEmbedding: true,
         usersWhoRated: [rater],
         numberOfRates: 1,
@@ -53,6 +54,7 @@ void main() {
       expect(map['lastEditDate'], lastEditDate.toIso8601String());
       expect(map['type'], 'article');
       expect(map['status'], 'published');
+      expect(map['sourceName'], 'Equestrian Press');
       expect(map['blocksEmbedding'], isTrue);
       expect(map['skillTreeIds'], ['skill-1', 'skill-2']);
 
@@ -63,6 +65,7 @@ void main() {
       expect(restored.status, ResourceStatus.published);
       expect(restored.createdAt, createdAt);
       expect(restored.lastEditDate, lastEditDate);
+      expect(restored.sourceName, 'Equestrian Press');
       expect(restored.blocksEmbedding, isTrue);
       expect(restored.skillTreeIds, ['skill-1', 'skill-2']);
       expect(restored.tags, ['groundwork', 'basics']);
