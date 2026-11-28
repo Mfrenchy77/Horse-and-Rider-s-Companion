@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:photo_view/photo_view.dart';
@@ -79,140 +80,250 @@ Future<void> showProfilePhoto(
   String? imageTypeLabel,
   String? attribution,
 }) {
-  final hasMetadata = [
-    caption,
-    explanation,
-    imageTypeLabel,
-    attribution,
-  ].any((value) => value != null && value.trim().isNotEmpty);
-
   return showAppGlassDialog<void>(
     context: context,
-    builder: (context) => Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.black.withValues(alpha: .5),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.maybePop(context),
-        ),
-        title: caption != null && caption.trim().isNotEmpty
-            ? Text(
-                caption.trim(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 16),
-              )
-            : null,
-        elevation: 0,
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: PhotoView(
-              minScale: PhotoViewComputedScale.contained * 0.8,
-              heroAttributes: heroTag == null
-                  ? null
-                  : PhotoViewHeroAttributes(
-                      tag: heroTag,
-                      transitionOnUserGestures: true,
-                    ),
-              backgroundDecoration: const BoxDecoration(
-                color: Colors.transparent,
-              ),
-              imageProvider: NetworkImage(url),
-              errorBuilder: (context, error, stackTrace) => const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.broken_image_outlined,
-                      size: 48,
-                      color: Colors.white70,
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Unable to load image',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
+    builder: (context) => _ImmersivePhotoViewer(
+      url: url,
+      heroTag: heroTag,
+      caption: caption,
+      explanation: explanation,
+      imageTypeLabel: imageTypeLabel,
+      attribution: attribution,
+    ),
+  );
+}
+
+class _ImmersivePhotoViewer extends StatefulWidget {
+  const _ImmersivePhotoViewer({
+    required this.url,
+    this.heroTag,
+    this.caption,
+    this.explanation,
+    this.imageTypeLabel,
+    this.attribution,
+  });
+
+  final String url;
+  final String? heroTag;
+  final String? caption;
+  final String? explanation;
+  final String? imageTypeLabel;
+  final String? attribution;
+
+  @override
+  State<_ImmersivePhotoViewer> createState() => _ImmersivePhotoViewerState();
+}
+
+class _ImmersivePhotoViewerState extends State<_ImmersivePhotoViewer> {
+  final PhotoViewController _controller = PhotoViewController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _adjustScale(double factor) {
+    final current = _controller.scale ?? 1.0;
+    _controller.scale = (current * factor).clamp(0.5, 6.0);
+  }
+
+  void _resetZoom() {
+    _controller.reset();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final imageTypeLabel = widget.imageTypeLabel?.trim() ?? '';
+    final caption = widget.caption?.trim() ?? '';
+    final explanation = widget.explanation?.trim() ?? '';
+    final attribution = widget.attribution?.trim() ?? '';
+    final hasMetadata = [
+      caption,
+      explanation,
+      imageTypeLabel,
+      attribution,
+    ].any((value) => value.isNotEmpty);
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.maybePop(context),
+      },
+      child: FocusScope(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.black.withValues(alpha: 0.55),
+            foregroundColor: Colors.white,
+            leading: IconButton(
+              key: const Key('immersivePhotoCloseButton'),
+              autofocus: true,
+              tooltip: 'Close image viewer',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.maybePop(context),
             ),
+            title: caption.isNotEmpty
+                ? Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: Colors.white),
+                  )
+                : null,
+            actions: [
+              IconButton(
+                key: const Key('immersivePhotoZoomOutButton'),
+                tooltip: 'Zoom out',
+                icon: const Icon(Icons.zoom_out),
+                onPressed: () => _adjustScale(1 / 1.35),
+              ),
+              IconButton(
+                key: const Key('immersivePhotoResetZoomButton'),
+                tooltip: 'Reset zoom',
+                icon: const Icon(Icons.center_focus_strong_outlined),
+                onPressed: _resetZoom,
+              ),
+              IconButton(
+                key: const Key('immersivePhotoZoomInButton'),
+                tooltip: 'Zoom in',
+                icon: const Icon(Icons.zoom_in),
+                onPressed: () => _adjustScale(1.35),
+              ),
+            ],
+            elevation: 0,
           ),
-          if (hasMetadata)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: SafeArea(
-                top: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: Container(
-                      key: const Key('immersivePhotoMetadataOverlay'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.16),
+          body: Column(
+            children: [
+              Expanded(
+                child: PhotoView(
+                  controller: _controller,
+                  initialScale: PhotoViewComputedScale.contained,
+                  minScale: PhotoViewComputedScale.contained * 0.8,
+                  maxScale: PhotoViewComputedScale.covered * 4.0,
+                  heroAttributes: widget.heroTag == null
+                      ? null
+                      : PhotoViewHeroAttributes(
+                          tag: widget.heroTag!,
+                          transitionOnUserGestures: true,
                         ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4,
-                        children: [
-                          if (imageTypeLabel != null &&
-                              imageTypeLabel.trim().isNotEmpty)
-                            Text(
-                              imageTypeLabel.trim(),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          if (caption != null && caption.trim().isNotEmpty)
-                            Text(
-                              caption.trim(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          if (explanation != null &&
-                              explanation.trim().isNotEmpty)
-                            Text(
-                              explanation.trim(),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                              ),
-                            ),
-                          if (attribution != null &&
-                              attribution.trim().isNotEmpty)
-                            Text(
-                              'Contributed by ${attribution.trim()}',
-                              style: const TextStyle(
-                                color: Colors.white60,
-                                fontSize: 12,
-                              ),
-                            ),
-                        ],
-                      ),
+                  backgroundDecoration: const BoxDecoration(
+                    color: Colors.transparent,
+                  ),
+                  imageProvider: NetworkImage(widget.url),
+                  loadingBuilder: (context, event) => const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.image_outlined,
+                          size: 40,
+                          color: Colors.white54,
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Loading image...',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                  errorBuilder: (context, error, stackTrace) => const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.broken_image_outlined,
+                          size: 48,
+                          color: Colors.white70,
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Unable to load image',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+              if (hasMetadata)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 760,
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.28,
+                        ),
+                        child: Container(
+                          key: const Key('immersivePhotoMetadataOverlay'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                          ),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 4,
+                              children: [
+                                if (imageTypeLabel.isNotEmpty)
+                                  Text(
+                                    imageTypeLabel,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                if (caption.isNotEmpty)
+                                  Text(
+                                    caption,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                if (explanation.isNotEmpty)
+                                  Text(
+                                    explanation,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                if (attribution.isNotEmpty)
+                                  Text(
+                                    'Contributed by $attribution',
+                                    style: const TextStyle(
+                                      color: Colors.white60,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

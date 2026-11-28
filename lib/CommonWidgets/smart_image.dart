@@ -33,7 +33,9 @@ class SmartImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.fallback,
+    this.loadingPlaceholder,
     this.maxLogicalWidth = 600,
     this.config = const SmartImageConfig(),
     this.linkMetadataService,
@@ -44,7 +46,9 @@ class SmartImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+  final AlignmentGeometry alignment;
   final Widget? fallback;
+  final Widget? loadingPlaceholder;
   final double maxLogicalWidth;
   final SmartImageConfig config;
   final LinkMetadataService? linkMetadataService;
@@ -131,12 +135,21 @@ class SmartImage extends StatelessWidget {
           width: width,
           height: height,
           fit: fit,
+          alignment: alignment,
           // HTML platform views sit outside Flutter's backdrop blur.
-          webHtmlElementStrategy: config.allowWebHtmlFallback &&
-                  candidate.host != 'wsrv.nl'
+          webHtmlElementStrategy:
+              config.allowWebHtmlFallback && candidate.host != 'wsrv.nl'
               ? WebHtmlElementStrategy.fallback
               : WebHtmlElementStrategy.never,
           cacheWidth: targetWidth,
+          frameBuilder: loadingPlaceholder == null
+              ? null
+              : (context, child, frame, wasSynchronouslyLoaded) {
+                  if (wasSynchronouslyLoaded || frame != null) {
+                    return child;
+                  }
+                  return loadingPlaceholder!;
+                },
           errorBuilder: (context, error, stack) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               unawaited(preview.advance(candidate));
