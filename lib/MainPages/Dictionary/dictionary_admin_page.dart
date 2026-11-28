@@ -24,12 +24,18 @@ class _InboxBundle {
     required this.publishedEntries,
     this.resolvedContributors = const {},
     this.contributorModeration = const {},
+    this.targetBySubmissionId = const {},
+    this.submissionCountByUid = const {},
+    this.publishedCountByUid = const {},
   });
 
   final List<Map<String, dynamic>> items;
   final List<DictionaryEntry> publishedEntries;
   final Map<String, Map<String, dynamic>> resolvedContributors;
   final Map<String, Map<String, dynamic>> contributorModeration;
+  final Map<String, DictionaryEntry?> targetBySubmissionId;
+  final Map<String, int> submissionCountByUid;
+  final Map<String, int> publishedCountByUid;
 }
 
 class _AdminContributorDetails {
@@ -202,7 +208,7 @@ class _AdminContributorInfoPanel extends StatelessWidget {
             'Profile name: $nameLabel · Email: $emailLabel',
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          SelectableText(
+          Text(
             'UID: ${hasUid ? details.uid : 'Legacy / unavailable'} · '
             'Submitted: ${details.submittedAtLabel}',
             style: Theme.of(
@@ -465,12 +471,22 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       widget.repository ??
       DictionaryRepository.withLegacyFirestore(widget.firestore);
 
+  static const int _inboxPageSize = 25;
+  final _scrollController = ScrollController();
   Future<_InboxBundle>? _inbox;
   String? _statusFilter;
   String? _focusedSubmissionId;
+  String? _openingSubmissionId;
+  int _visibleLimit = _inboxPageSize;
   final Map<String, GlobalKey> _submissionCardKeys = {};
   final Map<String, Map<String, dynamic>> _resolvedContributors = {};
   final Map<String, List<Map<String, dynamic>>> _contributorHistoryCache = {};
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   static bool _isPendingSubmission(Map<String, dynamic> item) {
     final status = (item['status'] as String?) ?? 'submitted';
@@ -495,11 +511,18 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
   GlobalKey _keyForSubmission(String id) =>
       _submissionCardKeys.putIfAbsent(id, GlobalKey.new);
 
-  void _focusSubmission(String? id) {
+  void _focusSubmission(
+    String? id, {
+    int? targetIndex,
+    int? totalCount,
+  }) {
     if (!mounted) return;
     setState(() {
       _statusFilter = null;
       _focusedSubmissionId = id;
+      if (targetIndex != null && targetIndex >= _visibleLimit) {
+        _visibleLimit = targetIndex + _inboxPageSize;
+      }
     });
     if (id == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -536,10 +559,20 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
     DictionaryEntry target,
     _InboxBundle bundle,
   ) async {
-    final draftMatch = await _repository.loadDraft(target.id);
+    if (_openingSubmissionId != null) return;
+    final itemId = (item['id'] as String?) ?? '';
+    setState(() => _openingSubmissionId = itemId);
+    final DictionaryEntry? draftMatch;
+    try {
+      draftMatch = await _repository.loadDraft(target.id);
+    } finally {
+      if (mounted) {
+        setState(() => _openingSubmissionId = null);
+      }
+    }
     if (!mounted) return;
     final effectiveTarget = draftMatch ?? target;
-    var refreshed = false;
+    var didPublish = false;
     final selectedNext = await showAppGlassDialog<Map<String, dynamic>?>(
       context: context,
       builder: (_) => _ApproveAndPublishImagesDialog(
@@ -549,24 +582,24 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
         resolvedContributors: bundle.resolvedContributors,
         repository: _repository,
         onPublished: () {
-          if (mounted) {
-            refreshed = true;
-            _refresh();
-          }
+          didPublish = true;
         },
       ),
     );
     if (!mounted) return;
-    if (!refreshed) {
+    if (didPublish || selectedNext != null) {
       _refresh();
     }
     if (selectedNext != null) {
       final refreshedBundle = await (_inbox ?? _load());
       if (!mounted) return;
-      final nextTarget = _resolveSuggestionTarget(
-        refreshedBundle.publishedEntries,
-        selectedNext,
-      );
+      final nextId = (selectedNext['id'] as String?) ?? '';
+      final nextTarget =
+          refreshedBundle.targetBySubmissionId[nextId] ??
+          _resolveSuggestionTarget(
+            refreshedBundle.publishedEntries,
+            selectedNext,
+          );
       if (_isQuickPublishImageSubmission(selectedNext, nextTarget)) {
         await _openQuickApproveAndPublish(
           selectedNext,
@@ -574,15 +607,29 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
           refreshedBundle,
         );
       } else {
-        _focusSubmission(selectedNext['id'] as String?);
+        final nextIdx = refreshedBundle.items.indexWhere(
+          (entry) => entry['id'] == nextId,
+        );
+        _focusSubmission(
+          selectedNext['id'] as String?,
+          targetIndex: nextIdx >= 0 ? nextIdx : null,
+          totalCount: refreshedBundle.items.length,
+        );
       }
     }
   }
 
   Future<_InboxBundle> _load() async {
+    final useCachedCatalogue =
+        widget.firestore == null &&
+        widget.repository == null &&
+        _repository.usesDefaultBackend;
     final results = await Future.wait<dynamic>([
       _repository.loadSuggestions(),
-      _repository.load(),
+      if (useCachedCatalogue)
+        DictionaryRepository.cachedEntries()
+      else
+        _repository.load(),
     ]);
     final items = results[0] as List<Map<String, dynamic>>;
     final published = results[1] as List<DictionaryEntry>;
@@ -590,9 +637,23 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
     final seenAllUids = <String>{};
     final missingUids = <String>[];
     final seenMissingUids = <String>{};
+    final targetBySubmissionId = <String, DictionaryEntry?>{};
+    final submissionCountByUid = <String, int>{};
+    final publishedCountByUid = <String, int>{};
     for (final item in items) {
+      final itemId = (item['id'] as String?) ?? '';
+      if (itemId.isNotEmpty) {
+        targetBySubmissionId[itemId] = _resolveSuggestionTarget(
+          published,
+          item,
+        );
+      }
       final uid = (item['contributorUid'] as String?)?.trim() ?? '';
       if (uid.isEmpty) continue;
+      submissionCountByUid[uid] = (submissionCountByUid[uid] ?? 0) + 1;
+      if (item['status'] == 'published') {
+        publishedCountByUid[uid] = (publishedCountByUid[uid] ?? 0) + 1;
+      }
       if (seenAllUids.add(uid)) {
         allUids.add(uid);
       }
@@ -639,6 +700,11 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       contributorModeration: Map<String, Map<String, dynamic>>.unmodifiable(
         moderationByUid,
       ),
+      targetBySubmissionId: Map<String, DictionaryEntry?>.unmodifiable(
+        targetBySubmissionId,
+      ),
+      submissionCountByUid: Map<String, int>.unmodifiable(submissionCountByUid),
+      publishedCountByUid: Map<String, int>.unmodifiable(publishedCountByUid),
     );
   }
 
@@ -869,17 +935,18 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
   }
 
   Future<void> _partialReview(Map<String, dynamic> item) async {
+    var didSave = false;
     await showAppGlassDialog<void>(
       context: context,
       builder: (_) => _PartialReviewDialog(
         item: item,
         repository: _repository,
         onSaved: () {
-          if (mounted) _refresh();
+          didSave = true;
         },
       ),
     );
-    if (mounted) _refresh();
+    if (mounted && didSave) _refresh();
   }
 
   Future<void> _editProposal(
@@ -1165,11 +1232,13 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                             borderRadius: BorderRadius.circular(
                               AppTokens.radiusSm,
                             ),
-                            child: SmartImage(
-                              url,
-                              width: 224,
-                              height: 120,
-                              maxLogicalWidth: 320,
+                            child: RepaintBoundary(
+                              child: SmartImage(
+                                url,
+                                width: 224,
+                                height: 120,
+                                maxLogicalWidth: 320,
+                              ),
                             ),
                           ),
                         ),
@@ -1337,15 +1406,225 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
     );
   }
 
+  Widget _buildSubmissionCard(
+    BuildContext context,
+    Map<String, dynamic> item,
+    _InboxBundle bundle,
+    String currentAdminUid,
+  ) {
+    final itemId = (item['id'] as String?) ?? '';
+    final target =
+        bundle.targetBySubmissionId[itemId] ??
+        _resolveSuggestionTarget(bundle.publishedEntries, item);
+    final isFocused = itemId.isNotEmpty && itemId == _focusedSubmissionId;
+    final isQuickPublish = _isQuickPublishImageSubmission(item, target);
+    final isOpeningQuick =
+        itemId.isNotEmpty && _openingSubmissionId == itemId;
+    final contribDetails = _resolveAdminContributor(
+      item,
+      bundle.resolvedContributors,
+    );
+    final uid = contribDetails.uid;
+    final modStatus = uid.isEmpty ? null : bundle.contributorModeration[uid];
+    final isSuspended = modStatus?['suspended'] == true;
+    final suspensionReason = modStatus?['reason'] as String?;
+    final canModerate = uid.isNotEmpty && uid != currentAdminUid;
+
+    return Padding(
+      key: itemId.isNotEmpty ? _keyForSubmission(itemId) : null,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: RepaintBoundary(
+        child: AppSurfaceCard(
+        key: itemId.isNotEmpty ? Key('submissionCard_$itemId') : null,
+        borderColor: isFocused ? AppTokens.accentColor(context) : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  item['term'] as String,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                AppStatusBadge(
+                  label: ((item['status'] as String?) ?? 'submitted')
+                      .replaceAll('_', ' '),
+                  tone: switch (item['status']) {
+                    'approved' || 'published' => AppStatusTone.success,
+                    'partially_approved' => AppStatusTone.coral,
+                    'needs_clarification' => AppStatusTone.warning,
+                    'rejected' => AppStatusTone.error,
+                    _ => AppStatusTone.info,
+                  },
+                ),
+                if ((item['kind'] as String?)?.isNotEmpty ?? false)
+                  AppStatusBadge(
+                    label: dictionaryContributionLabel(item['kind'] as String?),
+                  ),
+                if (item['contributorUid'] != null)
+                  const AppStatusBadge(label: 'Signed-in contributor')
+                else
+                  const AppStatusBadge(label: 'Guest contributor'),
+                if (item['editedByAdminUid'] != null)
+                  const AppStatusBadge(
+                    label: 'Proposal edited by admin',
+                    tone: AppStatusTone.info,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _AdminContributorInfoPanel(
+              key: Key('adminContributorPanel_${item['id']}'),
+              details: contribDetails,
+              submissionCount: uid.isEmpty
+                  ? null
+                  : (bundle.submissionCountByUid[uid] ?? 0),
+              publishedCount: uid.isEmpty
+                  ? null
+                  : (bundle.publishedCountByUid[uid] ?? 0),
+              isSuspended: isSuspended,
+              suspensionReason: suspensionReason,
+              onViewHistory: uid.isEmpty
+                  ? null
+                  : () => _perform(
+                      () => _showContributorHistory(
+                        contribDetails,
+                        bundle.items,
+                        moderationStatus: modStatus,
+                        canModerate: canModerate,
+                      ),
+                    ),
+              onModerateContributor: canModerate
+                  ? () => _perform(
+                      () => _moderateContributor(
+                        contribDetails,
+                        isSuspended: isSuspended,
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 10),
+            _buildSuggestionDiffSection(
+              context,
+              item: item,
+              targetPublished: target,
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (isQuickPublish)
+                  FilledButton.icon(
+                    key: Key('approveAndPublishButton_${item['id']}'),
+                    onPressed: _openingSubmissionId != null
+                        ? null
+                        : () => _perform(
+                            () => _openQuickApproveAndPublish(
+                              item,
+                              target!,
+                              bundle,
+                            ),
+                          ),
+                    icon: isOpeningQuick
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.publish_outlined, size: 16),
+                    label: Text(
+                      isOpeningQuick ? 'Opening…' : 'Approve & Publish',
+                    ),
+                  ),
+                for (final status in const [
+                  'under_review',
+                  'needs_clarification',
+                  'approved',
+                  'rejected',
+                ])
+                  TextButton(
+                    onPressed: item['status'] == 'published'
+                        ? null
+                        : () => _review(item, status),
+                    child: Text(status.replaceAll('_', ' ')),
+                  ),
+                if ((item['submittedImages'] as List<dynamic>?)?.isNotEmpty ??
+                    false)
+                  OutlinedButton.icon(
+                    key: Key('reviewImagesButton_${item['id']}'),
+                    onPressed: item['status'] == 'published'
+                        ? null
+                        : () => _perform(() => _partialReview(item)),
+                    icon: const Icon(Icons.collections_outlined, size: 16),
+                    label: const Text('Review / edit images'),
+                  ),
+                TextButton.icon(
+                  key: Key('editProposalButton_${item['id']}'),
+                  onPressed: item['status'] == 'published'
+                      ? null
+                      : () => _perform(() => _editProposal(item, target)),
+                  icon: const Icon(Icons.edit_note_outlined, size: 16),
+                  label: const Text('Edit proposal'),
+                ),
+                TextButton.icon(
+                  onPressed: () => _perform(() => _showAuditHistory(item)),
+                  icon: const Icon(Icons.history, size: 16),
+                  label: const Text('History'),
+                ),
+                Builder(
+                  builder: (context) {
+                    final canIncorporate =
+                        item['status'] == 'approved' ||
+                        item['status'] == 'partially_approved';
+                    final hasApprovedImages =
+                        (item['submittedImages'] as List<dynamic>? ?? const [])
+                            .whereType<Map<dynamic, dynamic>>()
+                            .any((img) => img['reviewStatus'] == 'approved');
+                    return OutlinedButton(
+                      key: Key('incorporateWording_${item['id']}'),
+                      onPressed: canIncorporate
+                          ? () => _perform(() => _edit(suggestion: item))
+                          : null,
+                      child: Text(
+                        hasApprovedImages
+                            ? 'Incorporate approved'
+                            : 'Incorporate wording',
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final appState = context.watch<AppCubit>().state;
+    final authInfo = context.select<
+      AppCubit,
+      ({bool isGuest, bool isAdmin, bool emailVerified, String uid})
+    >(
+      (cubit) => (
+        isGuest: cubit.state.isGuest,
+        isAdmin: cubit.state.isAdmin,
+        emailVerified: cubit.state.user.emailVerified,
+        uid: cubit.state.user.id,
+      ),
+    );
     final isAuthorizedAdmin =
-        !appState.isGuest &&
-        appState.isAdmin &&
+        !authInfo.isGuest &&
+        authInfo.isAdmin &&
         (widget.firestore != null ||
             widget.repository != null ||
-            appState.user.emailVerified);
+            authInfo.emailVerified);
     if (!isAuthorizedAdmin) {
       return Scaffold(
         appBar: ThemedAppBar(title: const Text('Dictionary review')),
@@ -1367,6 +1646,7 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       body: SizedBox.expand(
         child: AppScaffoldBackdrop(
           child: SingleChildScrollView(
+            controller: _scrollController,
             padding: const EdgeInsets.all(16),
             child: Center(
               child: ConstrainedBox(
@@ -1400,8 +1680,10 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                         ChoiceChip(
                           label: const Text('All'),
                           selected: _statusFilter == null,
-                          onSelected: (_) =>
-                              setState(() => _statusFilter = null),
+                          onSelected: (_) => setState(() {
+                            _statusFilter = null;
+                            _visibleLimit = _inboxPageSize;
+                          }),
                         ),
                         for (final status in const [
                           'submitted',
@@ -1415,9 +1697,10 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                           ChoiceChip(
                             label: Text(status.replaceAll('_', ' ')),
                             selected: _statusFilter == status,
-                            onSelected: (sel) => setState(
-                              () => _statusFilter = sel ? status : null,
-                            ),
+                            onSelected: (sel) => setState(() {
+                              _statusFilter = sel ? status : null;
+                              _visibleLimit = _inboxPageSize;
+                            }),
                           ),
                       ],
                     ),
@@ -1457,6 +1740,11 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                             ),
                           );
                         }
+                        final visibleItems = filtered
+                            .take(_visibleLimit)
+                            .toList();
+                        final remainingCount =
+                            filtered.length - visibleItems.length;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -1496,8 +1784,18 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                                             bundle.items,
                                             afterId: _focusedSubmissionId,
                                           );
+                                          final nextId =
+                                              next?['id'] as String?;
+                                          final nextIdx = nextId == null
+                                              ? -1
+                                              : bundle.items.indexWhere(
+                                                  (e) => e['id'] == nextId,
+                                                );
                                           _focusSubmission(
-                                            next?['id'] as String?,
+                                            nextId,
+                                            targetIndex:
+                                                nextIdx >= 0 ? nextIdx : null,
+                                            totalCount: bundle.items.length,
                                           );
                                         },
                                         icon: const Icon(
@@ -1520,342 +1818,25 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                                       'remain in the review queue.',
                                 ),
                               ),
-                            for (final item in filtered)
-                              Builder(
-                                builder: (context) {
-                                  final target = _resolveSuggestionTarget(
-                                    bundle.publishedEntries,
-                                    item,
-                                  );
-                                  final itemId = (item['id'] as String?) ?? '';
-                                  final isFocused =
-                                      itemId.isNotEmpty &&
-                                      itemId == _focusedSubmissionId;
-                                  final isQuickPublish =
-                                      _isQuickPublishImageSubmission(
-                                        item,
-                                        target,
-                                      );
-                                  return Padding(
-                                    key: itemId.isNotEmpty
-                                        ? _keyForSubmission(itemId)
-                                        : null,
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: AppSurfaceCard(
-                                      key: itemId.isNotEmpty
-                                          ? Key('submissionCard_$itemId')
-                                          : null,
-                                      borderColor: isFocused
-                                          ? AppTokens.accentColor(context)
-                                          : null,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          Wrap(
-                                            spacing: 8,
-                                            runSpacing: 6,
-                                            crossAxisAlignment:
-                                                WrapCrossAlignment.center,
-                                            children: [
-                                              Text(
-                                                item['term'] as String,
-                                                style: Theme.of(
-                                                  context,
-                                                ).textTheme.titleLarge,
-                                              ),
-                                              AppStatusBadge(
-                                                label:
-                                                    ((item['status']
-                                                                as String?) ??
-                                                            'submitted')
-                                                        .replaceAll('_', ' '),
-                                                tone: switch (item['status']) {
-                                                  'approved' || 'published' =>
-                                                    AppStatusTone.success,
-                                                  'partially_approved' =>
-                                                    AppStatusTone.coral,
-                                                  'needs_clarification' =>
-                                                    AppStatusTone.warning,
-                                                  'rejected' =>
-                                                    AppStatusTone.error,
-                                                  _ => AppStatusTone.info,
-                                                },
-                                              ),
-                                              if ((item['kind'] as String?)
-                                                      ?.isNotEmpty ??
-                                                  false)
-                                                AppStatusBadge(
-                                                  label:
-                                                      dictionaryContributionLabel(
-                                                        item['kind'] as String?,
-                                                      ),
-                                                ),
-                                              if (item['contributorUid'] !=
-                                                  null)
-                                                const AppStatusBadge(
-                                                  label:
-                                                      'Signed-in contributor',
-                                                )
-                                              else
-                                                const AppStatusBadge(
-                                                  label: 'Guest contributor',
-                                                ),
-                                              if (item['editedByAdminUid'] !=
-                                                  null)
-                                                const AppStatusBadge(
-                                                  label:
-                                                      'Proposal edited by admin',
-                                                  tone: AppStatusTone.info,
-                                                ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Builder(
-                                            builder: (context) {
-                                              final contribDetails =
-                                                  _resolveAdminContributor(
-                                                    item,
-                                                    bundle.resolvedContributors,
-                                                  );
-                                              final uid = contribDetails.uid;
-                                              final historyItems = uid.isEmpty
-                                                  ? const <
-                                                      Map<String, dynamic>
-                                                    >[]
-                                                  : bundle.items
-                                                        .where(
-                                                          (e) =>
-                                                              e['contributorUid'] ==
-                                                              uid,
-                                                        )
-                                                        .toList();
-                                              final pubCount = historyItems
-                                                  .where(
-                                                    (e) =>
-                                                        e['status'] ==
-                                                        'published',
-                                                  )
-                                                  .length;
-                                              final modStatus = uid.isEmpty
-                                                  ? null
-                                                  : bundle
-                                                        .contributorModeration[uid];
-                                              final isSuspended =
-                                                  modStatus?['suspended'] ==
-                                                  true;
-                                              final suspensionReason =
-                                                  modStatus?['reason']
-                                                      as String?;
-                                              final currentAdminUid =
-                                                  context
-                                                      .read<AppCubit?>()
-                                                      ?.state
-                                                      .user
-                                                      .id ??
-                                                  '';
-                                              final canModerate =
-                                                  uid.isNotEmpty &&
-                                                  uid != currentAdminUid;
-                                              return _AdminContributorInfoPanel(
-                                                key: Key(
-                                                  'adminContributorPanel_${item['id']}',
-                                                ),
-                                                details: contribDetails,
-                                                submissionCount: uid.isEmpty
-                                                    ? null
-                                                    : historyItems.length,
-                                                publishedCount: uid.isEmpty
-                                                    ? null
-                                                    : pubCount,
-                                                isSuspended: isSuspended,
-                                                suspensionReason:
-                                                    suspensionReason,
-                                                onViewHistory: uid.isEmpty
-                                                    ? null
-                                                    : () => _perform(
-                                                        () =>
-                                                            _showContributorHistory(
-                                                              contribDetails,
-                                                              bundle.items,
-                                                              moderationStatus:
-                                                                  modStatus,
-                                                              canModerate:
-                                                                  canModerate,
-                                                            ),
-                                                      ),
-                                                onModerateContributor:
-                                                    canModerate
-                                                    ? () => _perform(
-                                                        () =>
-                                                            _moderateContributor(
-                                                              contribDetails,
-                                                              isSuspended:
-                                                                  isSuspended,
-                                                            ),
-                                                      )
-                                                    : null,
-                                              );
-                                            },
-                                          ),
-                                          const SizedBox(height: 10),
-                                          _buildSuggestionDiffSection(
-                                            context,
-                                            item: item,
-                                            targetPublished: target,
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Wrap(
-                                            spacing: 8,
-                                            runSpacing: 8,
-                                            children: [
-                                              if (isQuickPublish)
-                                                FilledButton.icon(
-                                                  key: Key(
-                                                    'approveAndPublishButton_${item['id']}',
-                                                  ),
-                                                  onPressed: () => _perform(
-                                                    () =>
-                                                        _openQuickApproveAndPublish(
-                                                          item,
-                                                          target!,
-                                                          bundle,
-                                                        ),
-                                                  ),
-                                                  icon: const Icon(
-                                                    Icons.publish_outlined,
-                                                    size: 16,
-                                                  ),
-                                                  label: const Text(
-                                                    'Approve & Publish',
-                                                  ),
-                                                ),
-                                              for (final status in const [
-                                                'under_review',
-                                                'needs_clarification',
-                                                'approved',
-                                                'rejected',
-                                              ])
-                                                TextButton(
-                                                  onPressed:
-                                                      item['status'] ==
-                                                          'published'
-                                                      ? null
-                                                      : () => _review(
-                                                          item,
-                                                          status,
-                                                        ),
-                                                  child: Text(
-                                                    status.replaceAll('_', ' '),
-                                                  ),
-                                                ),
-                                              if ((item['submittedImages']
-                                                          as List<dynamic>?)
-                                                      ?.isNotEmpty ??
-                                                  false)
-                                                OutlinedButton.icon(
-                                                  key: Key(
-                                                    'reviewImagesButton_${item['id']}',
-                                                  ),
-                                                  onPressed:
-                                                      item['status'] ==
-                                                          'published'
-                                                      ? null
-                                                      : () => _perform(
-                                                          () => _partialReview(
-                                                            item,
-                                                          ),
-                                                        ),
-                                                  icon: const Icon(
-                                                    Icons.collections_outlined,
-                                                    size: 16,
-                                                  ),
-                                                  label: const Text(
-                                                    'Review / edit images',
-                                                  ),
-                                                ),
-                                              TextButton.icon(
-                                                key: Key(
-                                                  'editProposalButton_${item['id']}',
-                                                ),
-                                                onPressed:
-                                                    item['status'] ==
-                                                        'published'
-                                                    ? null
-                                                    : () => _perform(
-                                                        () => _editProposal(
-                                                          item,
-                                                          target,
-                                                        ),
-                                                      ),
-                                                icon: const Icon(
-                                                  Icons.edit_note_outlined,
-                                                  size: 16,
-                                                ),
-                                                label: const Text(
-                                                  'Edit proposal',
-                                                ),
-                                              ),
-                                              TextButton.icon(
-                                                onPressed: () => _perform(
-                                                  () => _showAuditHistory(item),
-                                                ),
-                                                icon: const Icon(
-                                                  Icons.history,
-                                                  size: 16,
-                                                ),
-                                                label: const Text('History'),
-                                              ),
-                                              Builder(
-                                                builder: (context) {
-                                                  final canIncorporate =
-                                                      item['status'] ==
-                                                          'approved' ||
-                                                      item['status'] ==
-                                                          'partially_approved';
-                                                  final hasApprovedImages =
-                                                      (item['submittedImages']
-                                                                  as List<
-                                                                    dynamic
-                                                                  >? ??
-                                                              const [])
-                                                          .whereType<
-                                                            Map<
-                                                              dynamic,
-                                                              dynamic
-                                                            >
-                                                          >()
-                                                          .any(
-                                                            (img) =>
-                                                                img['reviewStatus'] ==
-                                                                'approved',
-                                                          );
-                                                  return OutlinedButton(
-                                                    key: Key(
-                                                      'incorporateWording_${item['id']}',
-                                                    ),
-                                                    onPressed: canIncorporate
-                                                        ? () => _perform(
-                                                            () => _edit(
-                                                              suggestion: item,
-                                                            ),
-                                                          )
-                                                        : null,
-                                                    child: Text(
-                                                      hasApprovedImages
-                                                          ? 'Incorporate approved'
-                                                          : 'Incorporate wording',
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
+                            for (final item in visibleItems)
+                              _buildSubmissionCard(
+                                context,
+                                item,
+                                bundle,
+                                authInfo.uid,
+                              ),
+                            if (remainingCount > 0)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: OutlinedButton(
+                                  key: const Key('dictionaryShowMoreSubmissions'),
+                                  onPressed: () => setState(() {
+                                    _visibleLimit += _inboxPageSize;
+                                  }),
+                                  child: Text(
+                                    'Show more submissions ($remainingCount more)',
+                                  ),
+                                ),
                               ),
                           ],
                         );
@@ -2406,11 +2387,13 @@ class _PartialReviewDialogState extends State<_PartialReviewDialog> {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                        child: SmartImage(
-                          _images[i].url,
-                          width: 112,
-                          height: 90,
-                          maxLogicalWidth: 200,
+                        child: RepaintBoundary(
+                          child: SmartImage(
+                            _images[i].url,
+                            width: 112,
+                            height: 90,
+                            maxLogicalWidth: 200,
+                          ),
                         ),
                       ),
                       Expanded(
@@ -2829,7 +2812,13 @@ class _ApproveAndPublishImagesDialogState
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
-                        Text('Hero image: ${_heroSummaryLabel()}'),
+                        ListenableBuilder(
+                          listenable: Listenable.merge([
+                            for (final img in _images) img.captionController,
+                          ]),
+                          builder: (context, _) =>
+                              Text('Hero image: ${_heroSummaryLabel()}'),
+                        ),
                         Text(
                           'Gallery images: $galleryTotal '
                           '(${_existingMedia.length} existing, '
@@ -2922,11 +2911,13 @@ class _ApproveAndPublishImagesDialogState
                                   borderRadius: BorderRadius.circular(
                                     AppTokens.radiusSm,
                                   ),
-                                  child: SmartImage(
-                                    _images[i].url,
-                                    width: 112,
-                                    height: 90,
-                                    maxLogicalWidth: 200,
+                                  child: RepaintBoundary(
+                                    child: SmartImage(
+                                      _images[i].url,
+                                      width: 112,
+                                      height: 90,
+                                      maxLogicalWidth: 200,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -3014,7 +3005,6 @@ class _ApproveAndPublishImagesDialogState
                             decoration: const InputDecoration(
                               labelText: 'Caption / alt text',
                             ),
-                            onChanged: (_) => setState(() {}),
                           ),
                           TextFormField(
                             key: Key('quickExplanation_${_images[i].id}'),
@@ -3075,7 +3065,13 @@ class _ApproveAndPublishImagesDialogState
                 FilledButton.icon(
                   key: const Key('confirmApproveAndPublishButton'),
                   onPressed: (_busy || approved.isEmpty) ? null : _publish,
-                  icon: const Icon(Icons.publish_outlined, size: 16),
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.publish_outlined, size: 16),
                   label: Text(_busy ? 'Publishing…' : 'Confirm & Publish'),
                 ),
               ],
@@ -3120,7 +3116,9 @@ class _EntryEditorState extends State<_EntryEditor> {
   int _revision = 0;
   bool _busy = true;
   bool _uploadingMedia = false;
-  double _uploadProgress = 0;
+  final ValueNotifier<double> _uploadProgress = ValueNotifier<double>(0);
+  final ValueNotifier<DictionaryEntry?> _duplicateMatchNotifier =
+      ValueNotifier<DictionaryEntry?>(null);
   bool _contextual = false;
   String? _error;
   String? _mediaError;
@@ -3187,7 +3185,7 @@ class _EntryEditorState extends State<_EntryEditor> {
       }
       _fields['slug']!.text = generated;
     }
-    if (mounted) setState(() {});
+    _duplicateMatchNotifier.value = _conflictingTermMatch();
   }
 
   Future<void> _load() async {
@@ -3307,6 +3305,7 @@ class _EntryEditorState extends State<_EntryEditor> {
     } catch (error) {
       _error = error.toString();
     }
+    _duplicateMatchNotifier.value = _conflictingTermMatch();
     if (mounted) setState(() => _busy = false);
   }
 
@@ -3351,6 +3350,8 @@ class _EntryEditorState extends State<_EntryEditor> {
       _cleanupSessionDraftUrls(_sessionUploadedDraftUrls.toList());
     }
     _fields['term']?.removeListener(_syncSlugFromTerm);
+    _uploadProgress.dispose();
+    _duplicateMatchNotifier.dispose();
     for (final controller in _fields.values) {
       controller.dispose();
     }
@@ -3447,22 +3448,32 @@ class _EntryEditorState extends State<_EntryEditor> {
           CloudRepository();
       _resolvedStorage = storage;
 
+      _uploadProgress.value = 0;
       setState(() {
         _uploadingMedia = true;
-        _uploadProgress = 0;
         _mediaError = null;
       });
 
       final uploadId = DictionaryRepository.newSubmissionId().substring(0, 24);
       final storagePath =
           'dictionary_drafts/$entryId/${uploadId}_${validated.fileName}';
+      var lastReported = -1.0;
+      var lastEmitMs = 0;
       final url = await storage.uploadBytes(
         path: storagePath,
         bytes: validated.bytes,
         contentType: validated.contentType,
         onProgress: (progress) {
-          if (mounted) {
-            setState(() => _uploadProgress = progress.clamp(0.0, 1.0));
+          if (!mounted) return;
+          final clamped = progress.clamp(0.0, 1.0);
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          if (clamped == 0.0 ||
+              clamped == 1.0 ||
+              (clamped - lastReported).abs() >= 0.05 ||
+              (nowMs - lastEmitMs) >= 100) {
+            lastReported = clamped;
+            lastEmitMs = nowMs;
+            _uploadProgress.value = clamped;
           }
         },
       );
@@ -3473,6 +3484,7 @@ class _EntryEditorState extends State<_EntryEditor> {
       }
       _sessionUploadedDraftUrls.add(url);
       String? replacedUrl;
+      _uploadProgress.value = 0;
       setState(() {
         if (replaceIndex != null && replaceIndex < _mediaUrls.length) {
           replacedUrl = _mediaUrls[replaceIndex];
@@ -3488,24 +3500,23 @@ class _EntryEditorState extends State<_EntryEditor> {
           );
         }
         _uploadingMedia = false;
-        _uploadProgress = 0;
       });
       if (replacedUrl != null) {
         _cleanupSessionDraftUrls([replacedUrl!]);
       }
     } on FormatException catch (error) {
       if (mounted) {
+        _uploadProgress.value = 0;
         setState(() {
           _uploadingMedia = false;
-          _uploadProgress = 0;
           _mediaError = error.message;
         });
       }
     } catch (error) {
       if (mounted) {
+        _uploadProgress.value = 0;
         setState(() {
           _uploadingMedia = false;
-          _uploadProgress = 0;
           _mediaError = 'Image upload failed: $error';
         });
       }
@@ -3845,19 +3856,24 @@ class _EntryEditorState extends State<_EntryEditor> {
             ).textTheme.bodySmall?.copyWith(color: secondaryColor),
           ),
           if (_uploadingMedia)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                LinearProgressIndicator(
-                  key: const Key('dictionaryMediaUploadProgress'),
-                  value: _uploadProgress > 0 ? _uploadProgress : null,
+            RepaintBoundary(
+              child: ValueListenableBuilder<double>(
+                valueListenable: _uploadProgress,
+                builder: (context, progress, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 4,
+                  children: [
+                    LinearProgressIndicator(
+                      key: const Key('dictionaryMediaUploadProgress'),
+                      value: progress > 0 ? progress : 0.04,
+                    ),
+                    Text(
+                      'Uploading image… ${(progress * 100).round()}%',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-                Text(
-                  'Uploading image… ${(_uploadProgress * 100).round()}%',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+              ),
             ),
           if (_mediaError != null)
             AppFeedbackBanner(
@@ -3900,11 +3916,13 @@ class _EntryEditorState extends State<_EntryEditor> {
                           borderRadius: BorderRadius.circular(
                             AppTokens.radiusSm,
                           ),
-                          child: SmartImage(
-                            _mediaUrls[i],
-                            width: 112,
-                            height: 84,
-                            maxLogicalWidth: 240,
+                          child: RepaintBoundary(
+                            child: SmartImage(
+                              _mediaUrls[i],
+                              width: 112,
+                              height: 84,
+                              maxLogicalWidth: 240,
+                            ),
                           ),
                         ),
                       ),
@@ -4069,7 +4087,6 @@ class _EntryEditorState extends State<_EntryEditor> {
   @override
   Widget build(BuildContext context) {
     final isNewEntry = widget.initial == null && !_existingDraft;
-    final duplicateMatch = _conflictingTermMatch();
     final canPersist =
         !_busy &&
         !_uploadingMedia &&
@@ -4109,20 +4126,25 @@ class _EntryEditorState extends State<_EntryEditor> {
                     secondaryColor: AppTokens.secondaryTextColor(context),
                   ),
                 ),
-              if (duplicateMatch != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: AppFeedbackBanner(
-                    key: const Key('dictionaryDuplicateTermWarning'),
-                    message:
-                        '“${_fields['term']!.text.trim()}” already matches '
-                        'canonical entry “${duplicateMatch.term}” '
-                        '(/Dictionary/${duplicateMatch.slug}). Edit that '
-                        'entry or add a synonym unless this is a distinct '
-                        'meaning with its own slug.',
-                    tone: AppStatusTone.warning,
-                  ),
-                ),
+              ValueListenableBuilder<DictionaryEntry?>(
+                valueListenable: _duplicateMatchNotifier,
+                builder: (context, duplicateMatch, _) {
+                  if (duplicateMatch == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: AppFeedbackBanner(
+                      key: const Key('dictionaryDuplicateTermWarning'),
+                      message:
+                          '“${_fields['term']!.text.trim()}” already matches '
+                          'canonical entry “${duplicateMatch.term}” '
+                          '(/Dictionary/${duplicateMatch.slug}). Edit that '
+                          'entry or add a synonym unless this is a distinct '
+                          'meaning with its own slug.',
+                      tone: AppStatusTone.warning,
+                    ),
+                  );
+                },
+              ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -4160,7 +4182,9 @@ class _EntryEditorState extends State<_EntryEditor> {
                       if (key == 'id' || key == 'slug') {
                         _slugManuallyEdited = true;
                       }
-                      if (key == 'term') setState(() {});
+                      if (key == 'term' || key == 'id') {
+                        _duplicateMatchNotifier.value = _conflictingTermMatch();
+                      }
                     },
                     minLines:
                         const [

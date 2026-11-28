@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_category_illustration.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -11,10 +12,13 @@ import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 ///
 /// Displays the active category as an atmospheric featured banner with a warm
 /// internal coral-peach glow and subtle landscape horizon contours, while the
-/// remaining categories appear as understated monochrome tiles. Tapping any
-/// unselected tile smoothly exchanges physical positions, scales the
-/// illustration, and transfers the internal glow across 350–450 ms without any
-/// additional Firebase reads or expensive blur filters.
+/// remaining categories appear as understated monochrome tiles.
+///
+/// - On desktop and tablet (`>= 600px` available width), categories stay in
+///   their fixed left-to-right canonical positions and the selected category
+///   enlarges meaningfully in place while neighbors adjust smoothly.
+/// - On mobile (`< 600px`), the active category promotes smoothly into the
+///   full-width top featured position while remaining categories sit below.
 class FeaturedCategoryNavigation extends StatelessWidget {
   const FeaturedCategoryNavigation({
     super.key,
@@ -50,40 +54,43 @@ class FeaturedCategoryNavigation extends StatelessWidget {
         final maxWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
-        final isDesktopRibbon = maxWidth >= 820;
+        final isFixedHorizontalRibbon = maxWidth >= 600;
         final otherCount = unselectedRealms.length;
         final slotRects = <SkillCategory, Rect>{};
         late final double totalHeight;
         var compactHorizontalTile = false;
 
-        if (isDesktopRibbon) {
-          const gap = 12.0;
-          const cardHeight = 118.0;
-          final featuredFraction = otherCount <= 1 ? 0.58 : 0.43;
-          final featuredWidth = otherCount == 0
+        if (isFixedHorizontalRibbon) {
+          final gap = maxWidth < 760 ? 8.0 : 12.0;
+          final selectedHeight = maxWidth >= 900 ? 132.0 : 122.0;
+          final unselectedHeight = maxWidth >= 900 ? 104.0 : 98.0;
+          final unselectedTop = (selectedHeight - unselectedHeight) / 2;
+          final count = availableRealms.length;
+          final usableWidth = maxWidth - gap * (count - 1);
+          final featuredFraction = count <= 1
+              ? 1.0
+              : (count == 2
+                    ? 0.64
+                    : (count == 3 ? 0.50 : (maxWidth >= 900 ? 0.46 : 0.43)));
+          final featuredWidth = count <= 1
               ? maxWidth
-              : (maxWidth - gap) * featuredFraction;
-          slotRects[effectiveSelected] = Rect.fromLTWH(
-            0,
-            0,
-            featuredWidth,
-            cardHeight,
-          );
-          if (otherCount > 0) {
-            final remainingWidth = maxWidth - featuredWidth - gap;
-            final tileWidth =
-                (remainingWidth - gap * (otherCount - 1)) / otherCount;
-            compactHorizontalTile = tileWidth / cardHeight > 2.25;
-            for (var i = 0; i < otherCount; i++) {
-              slotRects[unselectedRealms[i]] = Rect.fromLTWH(
-                featuredWidth + gap + i * (tileWidth + gap),
-                0,
-                tileWidth,
-                cardHeight,
-              );
-            }
+              : usableWidth * featuredFraction;
+          final tileWidth = otherCount == 0
+              ? 0.0
+              : (usableWidth - featuredWidth) / otherCount;
+          compactHorizontalTile =
+              otherCount > 0 && (tileWidth / unselectedHeight) > 2.25;
+
+          var cursorX = 0.0;
+          for (final realm in availableRealms) {
+            final isSelected = realm == effectiveSelected;
+            final width = isSelected ? featuredWidth : tileWidth;
+            final height = isSelected ? selectedHeight : unselectedHeight;
+            final top = isSelected ? 0.0 : unselectedTop;
+            slotRects[realm] = Rect.fromLTWH(cursorX, top, width, height);
+            cursorX += width + gap;
           }
-          totalHeight = cardHeight;
+          totalHeight = selectedHeight;
         } else {
           final gap = maxWidth < 480 ? 10.0 : 12.0;
           final featuredHeight = maxWidth < 360
@@ -116,40 +123,50 @@ class FeaturedCategoryNavigation extends StatelessWidget {
         }
 
         // Paint unselected cards first and the active featured card last so the
-        // promoted category smoothly glides on top of shifting neighbors.
+        // enlarged or promoted category glow sits cleanly above neighbors while
+        // preserving canonical left-to-right keyboard and screen-reader order.
         final renderOrder = [...unselectedRealms, effectiveSelected];
         final moveDuration = AppTokens.motionDuration(
           context,
-          const Duration(milliseconds: 400),
+          const Duration(milliseconds: 380),
         );
 
         return SizedBox(
           width: maxWidth,
           height: totalHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final realm in renderOrder)
-                AnimatedPositioned(
-                  key: ValueKey('categorySlot_${subject.name}_${realm.name}'),
-                  duration: moveDuration,
-                  curve: Curves.easeInOutCubic,
-                  left: slotRects[realm]!.left,
-                  top: slotRects[realm]!.top,
-                  width: slotRects[realm]!.width,
-                  height: slotRects[realm]!.height,
-                  child: _AnimatedCategoryCard(
-                    subject: subject,
-                    realm: realm,
-                    label: realmDisplayLabel(realm),
-                    familyCount: familyCountsByRealm[realm] ?? 0,
-                    isFeatured: realm == effectiveSelected,
-                    isSearching: isSearching,
-                    compactHorizontalTile: compactHorizontalTile,
-                    onTap: () => onSelectRealm(realm),
+          child: FocusTraversalGroup(
+            policy: OrderedTraversalPolicy(),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (final realm in renderOrder)
+                  AnimatedPositioned(
+                    key: ValueKey('categorySlot_${subject.name}_${realm.name}'),
+                    duration: moveDuration,
+                    curve: Curves.easeInOutCubic,
+                    left: slotRects[realm]!.left,
+                    top: slotRects[realm]!.top,
+                    width: slotRects[realm]!.width,
+                    height: slotRects[realm]!.height,
+                    child: FocusTraversalOrder(
+                      order: NumericFocusOrder(
+                        availableRealms.indexOf(realm).toDouble(),
+                      ),
+                      child: _AnimatedCategoryCard(
+                        subject: subject,
+                        realm: realm,
+                        sortIndex: availableRealms.indexOf(realm),
+                        label: realmDisplayLabel(realm),
+                        familyCount: familyCountsByRealm[realm] ?? 0,
+                        isFeatured: realm == effectiveSelected,
+                        isSearching: isSearching,
+                        compactHorizontalTile: compactHorizontalTile,
+                        onTap: () => onSelectRealm(realm),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -161,6 +178,7 @@ class _AnimatedCategoryCard extends StatefulWidget {
   const _AnimatedCategoryCard({
     required this.subject,
     required this.realm,
+    required this.sortIndex,
     required this.label,
     required this.familyCount,
     required this.isFeatured,
@@ -171,6 +189,7 @@ class _AnimatedCategoryCard extends StatefulWidget {
 
   final SkillSubject subject;
   final SkillCategory realm;
+  final int sortIndex;
   final String label;
   final int familyCount;
   final bool isFeatured;
@@ -186,7 +205,7 @@ class _AnimatedCategoryCardState extends State<_AnimatedCategoryCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 400),
+    duration: const Duration(milliseconds: 380),
     value: widget.isFeatured ? 1.0 : 0.0,
   );
   late final Animation<double> _curved = CurvedAnimation(
@@ -334,11 +353,17 @@ class _AnimatedCategoryCardState extends State<_AnimatedCategoryCard>
                   child: Semantics(
                     button: true,
                     selected: selectedSemantic,
+                    sortKey: OrdinalSortKey(widget.sortIndex.toDouble()),
                     label: '${widget.label}, $countText',
                     child: InkWell(
                       key: Key('skillTreeV2Realm_${widget.realm.name}'),
                       borderRadius: radius,
                       onTap: widget.onTap,
+                      focusColor:
+                          (isDark
+                                  ? AppTokens.coralAccent
+                                  : ClassicBlueGray.coral)
+                              .withValues(alpha: 0.14),
                       splashColor:
                           (isDark
                                   ? AppTokens.coralAccent
@@ -402,27 +427,37 @@ class _AnimatedCategoryCardState extends State<_AnimatedCategoryCard>
       compactTextH = cardHeight - 16;
     } else {
       compactArtW = (cardWidth - compactPad * 2).clamp(24.0, 160.0);
-      compactArtH = (cardHeight * 0.46).clamp(24.0, 62.0);
+      compactArtH = (cardHeight * 0.43).clamp(24.0, 52.0);
       compactArtLeft = (cardWidth - compactArtW) * 0.5;
       compactArtTop = cardHeight < 86 ? 6.0 : 8.0;
       compactTextLeft = compactPad;
       compactTextTop = compactArtTop + compactArtH + 2;
       compactTextW = (cardWidth - compactPad * 2).clamp(24.0, 240.0);
-      compactTextH = (cardHeight - compactTextTop - 4).clamp(18.0, 44.0);
+      compactTextH = (cardHeight - compactTextTop - 4).clamp(24.0, 46.0);
     }
 
     // Featured geometry (t == 1)
-    final featPadH = cardWidth < 360 ? 14.0 : 20.0;
+    final isTightFeatured = cardWidth < 310;
+    final featPadH = isTightFeatured
+        ? 12.0
+        : (cardWidth < 360 ? 14.0 : 20.0);
     final featPadV = cardHeight < 130 ? 10.0 : 14.0;
-    final featuredTextW = (cardWidth * 0.43).clamp(96.0, 240.0);
+    final featuredTextW = isTightFeatured
+        ? (cardWidth * 0.50).clamp(112.0, 170.0)
+        : (cardWidth * 0.43).clamp(96.0, 240.0);
     final featuredTextH = (cardHeight - featPadV * 2).clamp(48.0, 140.0);
     final featuredTextLeft = featPadH;
     final featuredTextTop = featPadV;
 
-    final featuredArtLeft = (featPadH + featuredTextW - 6).clamp(
-      cardWidth * 0.38,
-      cardWidth * 0.46,
-    );
+    final featuredArtLeft = isTightFeatured
+        ? (featPadH + featuredTextW - 4).clamp(
+            cardWidth * 0.46,
+            cardWidth * 0.54,
+          )
+        : (featPadH + featuredTextW - 6).clamp(
+            cardWidth * 0.38,
+            cardWidth * 0.46,
+          );
     final featuredArtW = (cardWidth - featuredArtLeft - 10).clamp(64.0, 360.0);
     final featuredArtH = (cardHeight - 14).clamp(56.0, 152.0);
     final featuredArtTop = (cardHeight - featuredArtH) * 0.56;
@@ -454,9 +489,9 @@ class _AnimatedCategoryCardState extends State<_AnimatedCategoryCard>
       letterSpacing: 0.1,
       color: isDark ? const Color(0xFFE4EDEE) : ClassicBlueGray.ink,
     );
-    final featuredFontSize = cardWidth < 360
-        ? 19.0
-        : (cardHeight < 130 ? 20.5 : 23.0);
+    final featuredFontSize = cardWidth < 285
+        ? 16.5
+        : (cardWidth < 360 ? 18.5 : (cardHeight < 130 ? 20.5 : 23.0));
     final featuredStyle = TextStyle(
       fontFamily: AppTokens.serifFont,
       fontFamilyFallback: AppTokens.serifFallback,

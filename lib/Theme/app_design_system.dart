@@ -48,9 +48,11 @@ class AppTokens {
   static const double maxContentWidth = 1320;
 
   // Glassmorphism Dialog Tokens
-  static const double glassBackdropBlurSigma = 24;
+  static const double glassBackdropBlurSigma = 16;
   static const Color glassBarrierDark = Color(0x33061215);
   static const Color glassBarrierLight = Color(0x240A2329);
+  static const Color glassBarrierDarkWeb = Color(0xA6041014);
+  static const Color glassBarrierLightWeb = Color(0x660A2329);
   static const Color glassBorderDark = Color(0x528DC4CE);
   static const Color glassBorderLight = Color(0xA6FFFFFF);
 
@@ -546,9 +548,13 @@ class AppGlassDialog extends StatelessWidget {
         style: bodyStyle,
         child: content!,
       );
-      contentWidget = scrollable
-          ? Flexible(child: SingleChildScrollView(child: styledContent))
-          : Flexible(child: styledContent);
+      contentWidget = Flexible(
+        child: RepaintBoundary(
+          child: scrollable
+              ? SingleChildScrollView(child: styledContent)
+              : styledContent,
+        ),
+      );
     }
 
     return Dialog(
@@ -582,12 +588,14 @@ class AppGlassDialog extends StatelessWidget {
                 ?contentWidget,
                 if (actionWidgets.isNotEmpty) ...[
                   const SizedBox(height: AppTokens.spaceLg),
-                  OverflowBar(
-                    alignment: MainAxisAlignment.end,
-                    overflowAlignment: OverflowBarAlignment.end,
-                    spacing: 8,
-                    overflowSpacing: 8,
-                    children: actionWidgets,
+                  RepaintBoundary(
+                    child: OverflowBar(
+                      alignment: MainAxisAlignment.end,
+                      overflowAlignment: OverflowBarAlignment.end,
+                      spacing: 8,
+                      overflowSpacing: 8,
+                      children: actionWidgets,
+                    ),
                   ),
                 ],
               ],

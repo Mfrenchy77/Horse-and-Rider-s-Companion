@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -17,7 +18,19 @@ import 'package:http/http.dart' as http;
 /// Isolates all Firebase SDK dependencies for the Equestrian Dictionary so
 /// UI widgets, matcher logic, and reactive caching remain backend-neutral.
 class FirebaseDictionaryStore implements DictionaryStore {
-  FirebaseDictionaryStore({this.firestore, this.bundle});
+  FirebaseDictionaryStore({
+    this.firestore,
+    this.bundle,
+    @visibleForTesting this.httpClient,
+    @visibleForTesting this.isWebOverride,
+    @visibleForTesting this.useEmulatorOverride,
+    @visibleForTesting this.projectIdOverride,
+    @visibleForTesting this.recaptchaSiteKeyOverride,
+    @visibleForTesting this.webHostOverride,
+    @visibleForTesting this.idTokenProvider,
+    @visibleForTesting this.activateAppCheck,
+    @visibleForTesting this.getAppCheckToken,
+  });
 
   /// Convenience factory accepting an untyped legacy `FirebaseFirestore?`
   /// reference without forcing callers to import `cloud_firestore`.
@@ -29,9 +42,107 @@ class FirebaseDictionaryStore implements DictionaryStore {
     bundle: bundle,
   );
 
+  static const String _productionProjectId = 'horse-and-riders-compani-d2bd4';
+  static const String _defaultProductionWebRecaptchaSiteKey =
+      '6LeFXhwpAAAAAFgd08o3AW1cnwkGryOd6zzX1cVl';
+
   final FirebaseFirestore? firestore;
   final AssetBundle? bundle;
+  @visibleForTesting
+  final http.Client? httpClient;
+  @visibleForTesting
+  final bool? isWebOverride;
+  @visibleForTesting
+  final bool? useEmulatorOverride;
+  @visibleForTesting
+  final String? projectIdOverride;
+  @visibleForTesting
+  final String? recaptchaSiteKeyOverride;
+  @visibleForTesting
+  final String? webHostOverride;
+  @visibleForTesting
+  final Future<String?> Function()? idTokenProvider;
+  @visibleForTesting
+  final Future<void> Function(String siteKey)? activateAppCheck;
+  @visibleForTesting
+  final Future<String?> Function()? getAppCheckToken;
   static bool _appCheckActivated = false;
+  static Future<void>? _appCheckActivationFuture;
+
+  /// Resolves the public reCAPTCHA v3 site key for web App Check.
+  ///
+  /// Uses `DICTIONARY_RECAPTCHA_SITE_KEY` when provided at build time, falling
+  /// back to the committed production web site key only when running against
+  /// the production Firebase project so unconfigured builds fail closed.
+  @visibleForTesting
+  static String resolveWebRecaptchaSiteKey({
+    required String projectId,
+    String? configuredSiteKey,
+  }) {
+    final configured =
+        (configuredSiteKey ??
+                const String.fromEnvironment('DICTIONARY_RECAPTCHA_SITE_KEY'))
+            .trim();
+    if (configured.isNotEmpty) return configured;
+    if (projectId == _productionProjectId) {
+      return _defaultProductionWebRecaptchaSiteKey;
+    }
+    return '';
+  }
+
+  /// Resets cached App Check activation state between unit tests.
+  @visibleForTesting
+  static void resetAppCheckForTesting() {
+    _appCheckActivated = false;
+    _appCheckActivationFuture = null;
+  }
+
+  /// Pre-warms web App Check verification while a contributor opens a
+  /// submission dialog so Submit does not stall on first load.
+  void warmUpSubmissionVerification() {
+    final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
+    final isWeb = isWebOverride ?? kIsWeb;
+    if (emulator || _appCheckActivated || !isWeb || _isLocalWebHost(isWeb)) {
+      return;
+    }
+    if (projectIdOverride == null && Firebase.apps.isEmpty) return;
+    final projectId = projectIdOverride ?? Firebase.app().options.projectId;
+    final siteKey = resolveWebRecaptchaSiteKey(
+      projectId: projectId,
+      configuredSiteKey: recaptchaSiteKeyOverride,
+    );
+    if (siteKey.isEmpty) return;
+    unawaited(
+      _ensureAppCheckActivated(
+        siteKey: siteKey,
+        isWeb: isWeb,
+      ).catchError((Object _) {}),
+    );
+  }
+
+  Future<void> _ensureAppCheckActivated({
+    required String siteKey,
+    required bool isWeb,
+  }) async {
+    if (_appCheckActivated) return;
+    final pending = _appCheckActivationFuture ??= (() async {
+      if (activateAppCheck != null) {
+        await activateAppCheck!(siteKey);
+      } else {
+        await FirebaseAppCheck.instance.activate(
+          providerWeb: isWeb ? ReCaptchaV3Provider(siteKey) : null,
+        );
+      }
+      _appCheckActivated = true;
+    })();
+    try {
+      await pending;
+    } finally {
+      if (identical(_appCheckActivationFuture, pending)) {
+        _appCheckActivationFuture = null;
+      }
+    }
+  }
 
   FirebaseFirestore get _db => firestore ?? FirebaseFirestore.instance;
 
@@ -160,13 +271,38 @@ class FirebaseDictionaryStore implements DictionaryStore {
         .toList();
   }
 
+  bool _isLocalWebHost(bool isWeb) {
+    if (!isWeb) return false;
+    final host = (webHostOverride ?? Uri.base.host).trim().toLowerCase();
+    return host == 'localhost' ||
+        host == '127.0.0.1' ||
+        host == '::1' ||
+        host == '[::1]';
+  }
+
+  StateError _verificationFailureError({required bool isLocalHost}) {
+    if (isLocalHost) {
+      return StateError(
+        'App verification is unavailable on localhost against production '
+        'Firebase. Test on an authorized production domain or run with '
+        'Firebase emulators.',
+      );
+    }
+    return StateError(
+      'Could not verify this submission right now. Check your connection or '
+      'disable script blockers for this site, then try again.',
+    );
+  }
+
   /// Uses the same authenticated callable protocol as curriculum suggestions.
   Future<Map<String, dynamic>> _callCallable(
     String actionName,
     Map<String, dynamic> data,
   ) async {
-    const emulator = FirebaseEmulators.enabled;
-    final projectId = Firebase.app().options.projectId;
+    final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
+    final isWeb = isWebOverride ?? kIsWeb;
+    final projectId =
+        projectIdOverride ?? Firebase.app().options.projectId;
     final uri = emulator
         ? Uri.http(
             '127.0.0.1:5001',
@@ -176,40 +312,80 @@ class FirebaseDictionaryStore implements DictionaryStore {
             'us-central1-$projectId.cloudfunctions.net',
             '/$actionName',
           );
-    final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    final token = idTokenProvider != null
+        ? await idTokenProvider!()
+        : await FirebaseAuth.instance.currentUser?.getIdToken();
     String? appCheck;
     if (!emulator && actionName == 'submitDictionarySuggestion') {
-      if (!_appCheckActivated) {
-        const siteKey = String.fromEnvironment('DICTIONARY_RECAPTCHA_SITE_KEY');
-        if (kIsWeb && siteKey.isEmpty) {
-          throw StateError(
-            'Dictionary submissions are awaiting verification setup. '
-            'Please try again later.',
-          );
-        }
-        await FirebaseAppCheck.instance.activate(
-          providerWeb: kIsWeb ? ReCaptchaV3Provider(siteKey) : null,
+      final siteKey = resolveWebRecaptchaSiteKey(
+        projectId: projectId,
+        configuredSiteKey: recaptchaSiteKeyOverride,
+      );
+      if (isWeb && siteKey.isEmpty) {
+        throw StateError(
+          'Dictionary submissions are awaiting verification setup. '
+          'Please try again later.',
         );
-        _appCheckActivated = true;
       }
-      appCheck = await FirebaseAppCheck.instance.getToken();
+      final isLocalHost = _isLocalWebHost(isWeb);
+      if (!_appCheckActivated) {
+        try {
+          await _ensureAppCheckActivated(siteKey: siteKey, isWeb: isWeb);
+        } catch (_) {
+          throw _verificationFailureError(isLocalHost: isLocalHost);
+        }
+      }
+      try {
+        appCheck = getAppCheckToken != null
+            ? await getAppCheckToken!()
+            : await FirebaseAppCheck.instance.getToken();
+      } catch (_) {
+        throw _verificationFailureError(isLocalHost: isLocalHost);
+      }
+      if (appCheck == null || appCheck.trim().isEmpty) {
+        throw _verificationFailureError(isLocalHost: isLocalHost);
+      }
     }
-    final response = await http
-        .post(
-          uri,
-          headers: {
-            'Content-Type': 'application/json',
-            if (token != null) 'Authorization': 'Bearer $token',
-            if (appCheck != null) 'X-Firebase-AppCheck': appCheck,
-          },
-          body: jsonEncode({'data': data}),
-        )
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+      if (appCheck != null) 'X-Firebase-AppCheck': appCheck,
+    };
+    final body = jsonEncode({'data': data});
+    final response = await (httpClient != null
+            ? httpClient!.post(uri, headers: headers, body: body)
+            : http.post(uri, headers: headers, body: body))
         .timeout(const Duration(seconds: 25));
-    final result = jsonDecode(response.body) as Map<String, dynamic>;
+    Map<String, dynamic>? result;
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        result = decoded.cast<String, dynamic>();
+      }
+    } on FormatException {
+      result = null;
+    }
+    if (result == null) {
+      throw StateError('Could not complete the request. Please try again.');
+    }
     if (response.statusCode != 200 || result['error'] != null) {
-      final error = result['error'] as Map<String, dynamic>?;
+      final error = result['error'] is Map
+          ? (result['error'] as Map).cast<String, dynamic>()
+          : null;
+      final message = (error?['message'] as String?)?.trim();
+      if (actionName == 'submitDictionarySuggestion' &&
+          response.statusCode == 401 &&
+          (message == null ||
+              message.isEmpty ||
+              message.toLowerCase() == 'unauthorized')) {
+        throw StateError(
+          'App verification failed. Please reload the page and try again.',
+        );
+      }
       throw StateError(
-        error?['message'] as String? ?? 'Could not complete the request.',
+        message != null && message.isNotEmpty
+            ? message
+            : 'Could not complete the request.',
       );
     }
     return (result['result'] as Map?)?.cast<String, dynamic>() ?? const {};

@@ -241,6 +241,14 @@ class DictionaryRepository {
   Future<void> call(String function, Map<String, dynamic> data) =>
       _store.executeAction(function, data);
 
+  /// Pre-warms App Check / verification before contributor submission clicks.
+  void warmUpSubmissionVerification() {
+    final store = _store;
+    if (store is FirebaseDictionaryStore) {
+      store.warmUpSubmissionVerification();
+    }
+  }
+
   Future<void> approveAndPublishImages({
     required String suggestionId,
     required int expectedRevision,
