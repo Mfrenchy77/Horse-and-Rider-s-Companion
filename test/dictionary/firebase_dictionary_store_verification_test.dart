@@ -383,5 +383,37 @@ void main() {
         ]);
       },
     );
+
+    test(
+      'warmUpSubmissionVerification pre-activates once on production web domain and deduplicates with Submit',
+      () async {
+        var activateCount = 0;
+        final store = FirebaseDictionaryStore(
+          httpClient: MockClient(
+            (_) async =>
+                http.Response(jsonEncode({'result': <String, dynamic>{}}), 200),
+          ),
+          isWebOverride: true,
+          useEmulatorOverride: false,
+          projectIdOverride: 'horse-and-riders-compani-d2bd4',
+          webHostOverride: 'horseandriderscompanion.com',
+          idTokenProvider: () async => 'id-tok',
+          activateAppCheck: (_) async {
+            activateCount++;
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          },
+          getAppCheckToken: () async => 'warm-token',
+        );
+
+        await (store
+              ..warmUpSubmissionVerification()
+              ..warmUpSubmissionVerification())
+            .executeAction('submitDictionarySuggestion', {
+          'submissionId': 'sub-warm-123456789',
+        });
+
+        expect(activateCount, 1);
+      },
+    );
   });
 }

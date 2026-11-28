@@ -1,7 +1,18 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+
+Color _glassBarrierColor(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  if (kIsWeb) {
+    return isDark
+        ? AppTokens.glassBarrierDarkWeb
+        : AppTokens.glassBarrierLightWeb;
+  }
+  return isDark ? AppTokens.glassBarrierDark : AppTokens.glassBarrierLight;
+}
 
 /// Opens an app dialog while preserving Material's barrier and focus behavior.
 Future<T?> showAppDialog<T>({
@@ -38,7 +49,6 @@ Future<T?> showAppGlassDialog<T>({
   Duration? reverseTransitionDuration,
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final isDark = Theme.of(context).brightness == Brightness.dark;
   return navigator.push(
     _AppDialogRoute<T>(
       context: context,
@@ -48,9 +58,7 @@ Future<T?> showAppGlassDialog<T>({
       themes: InheritedTheme.capture(from: context, to: navigator.context),
       useGlassBackdrop: true,
       blurSigma: blurSigma,
-      barrierColor: isDark
-          ? AppTokens.glassBarrierDark
-          : AppTokens.glassBarrierLight,
+      barrierColor: _glassBarrierColor(context),
       originRect: originRect,
       resolveOriginRect: resolveOriginRect,
       customTransitionDuration: transitionDuration,
@@ -74,7 +82,6 @@ Future<T?> showAppGlassModalBottomSheet<T>({
   EdgeInsetsGeometry padding = EdgeInsets.zero,
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final isDark = Theme.of(context).brightness == Brightness.dark;
   return navigator.push(
     _AppGlassModalBottomSheetRoute<T>(
       builder: builder,
@@ -91,9 +98,7 @@ Future<T?> showAppGlassModalBottomSheet<T>({
       blurSigma: blurSigma,
       density: density,
       padding: padding,
-      barrierColor: isDark
-          ? AppTokens.glassBarrierDark
-          : AppTokens.glassBarrierLight,
+      barrierColor: _glassBarrierColor(context),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     ),
   );
@@ -114,25 +119,36 @@ class _GlassModalBarrier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveSigma = blurSigma.clamp(0.0, 24.0);
+    if (effectiveSigma <= 0.01) return barrier;
+
+    final blurredBarrier = ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: effectiveSigma,
+          sigmaY: effectiveSigma,
+          tileMode: TileMode.clamp,
+        ),
+        child: barrier,
+      ),
+    );
+
+    if (reduceMotion) {
+      return RepaintBoundary(child: blurredBarrier);
+    }
+
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: animation,
+        child: blurredBarrier,
         builder: (context, child) {
-          final t = reduceMotion
-              ? 1.0
-              : Curves.easeOutCubic.transform(animation.value.clamp(0.0, 1.0));
-          final sigma = (blurSigma * t).clamp(0.0, 24.0);
-          if (sigma <= 0.01) return child!;
-          final filter = ImageFilter.blur(
-            sigmaX: sigma,
-            sigmaY: sigma,
-            tileMode: TileMode.clamp,
+          final t = Curves.easeOutCubic.transform(
+            animation.value.clamp(0.0, 1.0),
           );
-          return ClipRect(
-            child: BackdropFilter(filter: filter, child: child),
-          );
+          if (t <= 0.001) return barrier;
+          if (t >= 0.999) return child!;
+          return Opacity(opacity: t, child: child);
         },
-        child: barrier,
       ),
     );
   }
@@ -195,7 +211,7 @@ class _AppGlassModalBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
   @override
   Widget buildModalBarrier() {
     final barrier = super.buildModalBarrier();
-    if (blurSigma <= 0) return barrier;
+    if (kIsWeb || blurSigma <= 0) return barrier;
     return _GlassModalBarrier(
       animation: animation!,
       reduceMotion: reduceMotion,
@@ -224,7 +240,6 @@ class AppGlassDialogPage<T> extends Page<T> {
 
   @override
   Route<T> createRoute(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return _AppDialogRoute<T>(
       context: context,
       settings: this,
@@ -237,9 +252,7 @@ class AppGlassDialogPage<T> extends Page<T> {
       ),
       useGlassBackdrop: true,
       blurSigma: blurSigma,
-      barrierColor: isDark
-          ? AppTokens.glassBarrierDark
-          : AppTokens.glassBarrierLight,
+      barrierColor: _glassBarrierColor(context),
     );
   }
 }
@@ -349,7 +362,7 @@ class _AppDialogRoute<T> extends DialogRoute<T> {
   @override
   Widget buildModalBarrier() {
     final barrier = super.buildModalBarrier();
-    if (!useGlassBackdrop || blurSigma <= 0) return barrier;
+    if (kIsWeb || !useGlassBackdrop || blurSigma <= 0) return barrier;
 
     return _GlassModalBarrier(
       animation: animation!,

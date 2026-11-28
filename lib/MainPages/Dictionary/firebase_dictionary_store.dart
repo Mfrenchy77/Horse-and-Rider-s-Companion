@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -66,6 +67,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
   @visibleForTesting
   final Future<String?> Function()? getAppCheckToken;
   static bool _appCheckActivated = false;
+  static Future<void>? _appCheckActivationFuture;
 
   /// Resolves the public reCAPTCHA v3 site key for web App Check.
   ///
@@ -92,6 +94,54 @@ class FirebaseDictionaryStore implements DictionaryStore {
   @visibleForTesting
   static void resetAppCheckForTesting() {
     _appCheckActivated = false;
+    _appCheckActivationFuture = null;
+  }
+
+  /// Pre-warms web App Check verification while a contributor opens a
+  /// submission dialog so Submit does not stall on first load.
+  void warmUpSubmissionVerification() {
+    final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
+    final isWeb = isWebOverride ?? kIsWeb;
+    if (emulator || _appCheckActivated || !isWeb || _isLocalWebHost(isWeb)) {
+      return;
+    }
+    if (projectIdOverride == null && Firebase.apps.isEmpty) return;
+    final projectId = projectIdOverride ?? Firebase.app().options.projectId;
+    final siteKey = resolveWebRecaptchaSiteKey(
+      projectId: projectId,
+      configuredSiteKey: recaptchaSiteKeyOverride,
+    );
+    if (siteKey.isEmpty) return;
+    unawaited(
+      _ensureAppCheckActivated(
+        siteKey: siteKey,
+        isWeb: isWeb,
+      ).catchError((Object _) {}),
+    );
+  }
+
+  Future<void> _ensureAppCheckActivated({
+    required String siteKey,
+    required bool isWeb,
+  }) async {
+    if (_appCheckActivated) return;
+    final pending = _appCheckActivationFuture ??= (() async {
+      if (activateAppCheck != null) {
+        await activateAppCheck!(siteKey);
+      } else {
+        await FirebaseAppCheck.instance.activate(
+          providerWeb: isWeb ? ReCaptchaV3Provider(siteKey) : null,
+        );
+      }
+      _appCheckActivated = true;
+    })();
+    try {
+      await pending;
+    } finally {
+      if (identical(_appCheckActivationFuture, pending)) {
+        _appCheckActivationFuture = null;
+      }
+    }
   }
 
   FirebaseFirestore get _db => firestore ?? FirebaseFirestore.instance;
@@ -280,14 +330,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
       final isLocalHost = _isLocalWebHost(isWeb);
       if (!_appCheckActivated) {
         try {
-          if (activateAppCheck != null) {
-            await activateAppCheck!(siteKey);
-          } else {
-            await FirebaseAppCheck.instance.activate(
-              providerWeb: isWeb ? ReCaptchaV3Provider(siteKey) : null,
-            );
-          }
-          _appCheckActivated = true;
+          await _ensureAppCheckActivated(siteKey: siteKey, isWeb: isWeb);
         } catch (_) {
           throw _verificationFailureError(isLocalHost: isLocalHost);
         }

@@ -55,6 +55,17 @@ class _DictionaryImageContributionDialogState
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (DictionaryContributorIdentity.fromContext(context).canContribute) {
+        widget.repository.warmUpSubmissionVerification();
+      }
+    });
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _resolvedStorage ??=
@@ -222,7 +233,7 @@ class _DictionaryImageContributionDialogState
                       maxLength: 2000,
                       minLines: 2,
                       maxLines: 3,
-                      enabled: !busy,
+                      enabled: !_submitting,
                       decoration: const InputDecoration(
                         labelText: 'Notes for editors (optional)',
                         hintText:
@@ -239,7 +250,7 @@ class _DictionaryImageContributionDialogState
                       onRecognitionConsentChanged: (value) =>
                           setState(() => _recognitionConsent = value),
                       publicNameController: _publicNameController,
-                      busy: busy,
+                      busy: _submitting,
                       errorText: _error,
                     ),
                   ],
@@ -258,7 +269,7 @@ class _DictionaryImageContributionDialogState
                 mainAxisSize: MainAxisSize.min,
                 spacing: 8,
                 children: [
-                  if (busy)
+                  if (_submitting)
                     const SizedBox(
                       width: 14,
                       height: 14,

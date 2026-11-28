@@ -4,15 +4,14 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:crypto/crypto.dart' as crypto;
 import 'package:database_repository/database_repository.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_photo.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_sha256.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -82,15 +81,7 @@ class DictionaryMediaItem {
   };
 }
 
-String _computeSha256Hex(Uint8List bytes) =>
-    crypto.sha256.convert(bytes).toString();
-
-Future<String> _hashBytes(Uint8List bytes) {
-  if (bytes.length < 64 * 1024) {
-    return Future<String>.value(_computeSha256Hex(bytes));
-  }
-  return compute(_computeSha256Hex, bytes);
-}
+Future<String> _hashBytes(Uint8List bytes) => computeSha256HexAsync(bytes);
 
 class ProcessedDictionaryImage {
   const ProcessedDictionaryImage({
@@ -274,7 +265,12 @@ class DictionaryImageProcessor {
         codec.dispose();
       }
 
-      if (dims.width > maxDimension || dims.height > maxDimension) {
+      final shouldSkipPngReencode =
+          validated.contentType != 'image/png' &&
+          validated.bytes.length <= 2 * 1024 * 1024;
+      if ((dims.width > maxDimension || dims.height > maxDimension) &&
+          !shouldSkipPngReencode) {
+        await Future<void>.delayed(Duration.zero);
         final scale =
             maxDimension /
             (dims.width > dims.height ? dims.width : dims.height);
@@ -812,78 +808,97 @@ class _DictionaryImagePickerSectionState
       }
 
       final currentList = List<CommunityPendingImage>.from(widget.items);
-      for (final file in picked.take(remaining)) {
-        if (!mounted) return;
-        setState(() {
-          _preparingStatus = 'Preparing ${file.name}…';
-        });
-        await Future<void>.delayed(Duration.zero);
-        if (!mounted) return;
-
-        final rawHash = crypto.sha256.convert(file.bytes).toString();
-        if (currentList.any(
-          (existing) =>
-              existing.rawHash == rawHash || existing.sha256 == rawHash,
-        )) {
+      final toUpload = <({CommunityPendingImage pending, Uint8List bytes})>[];
+      try {
+        for (final file in picked.take(remaining)) {
+          if (!mounted) return;
           setState(() {
-            _notice = 'Skipped duplicate image "${file.name}".';
+            _preparingStatus = 'Preparing ${file.name}…';
           });
-          continue;
-        }
+          await Future<void>.delayed(Duration.zero);
+          if (!mounted) return;
 
-        ProcessedDictionaryImage processed;
-        try {
-          if (widget.processImage != null) {
-            processed = await widget.processImage!(
-              bytes: file.bytes,
-              fileName: file.name,
-            );
-          } else {
-            processed = await DictionaryImageProcessor.process(
-              bytes: file.bytes,
-              fileName: file.name,
-              precomputedRawHash: rawHash,
-            );
+          final rawHash = await _hashBytes(file.bytes);
+          if (!mounted) return;
+          if (currentList.any(
+            (existing) =>
+                existing.rawHash == rawHash || existing.sha256 == rawHash,
+          )) {
+            setState(() {
+              _notice = 'Skipped duplicate image "${file.name}".';
+            });
+            continue;
           }
-        } on FormatException catch (e) {
-          setState(() => _error = e.message);
-          continue;
-        } catch (e) {
-          setState(() => _error = 'Could not prepare image "${file.name}": $e');
-          continue;
-        }
 
-        if (currentList.any(
-          (existing) => existing.sha256 == processed.sha256,
-        )) {
+          ProcessedDictionaryImage processed;
+          try {
+            if (widget.processImage != null) {
+              processed = await widget.processImage!(
+                bytes: file.bytes,
+                fileName: file.name,
+              );
+            } else {
+              processed = await DictionaryImageProcessor.process(
+                bytes: file.bytes,
+                fileName: file.name,
+                precomputedRawHash: rawHash,
+              );
+            }
+          } on FormatException catch (e) {
+            setState(() => _error = e.message);
+            continue;
+          } catch (e) {
+            setState(
+              () => _error = 'Could not prepare image "${file.name}": $e',
+            );
+            continue;
+          }
+
+          if (currentList.any(
+            (existing) => existing.sha256 == processed.sha256,
+          )) {
+            setState(() {
+              _notice = 'Skipped duplicate image "${file.name}".';
+            });
+            continue;
+          }
+
+          final id =
+              'img_${DateTime.now().microsecondsSinceEpoch}_${currentList.length}';
+          final pending = CommunityPendingImage(
+            id: id,
+            fileName: processed.fileName,
+            previewBytes: processed.bytes,
+            sha256: processed.sha256,
+            contentType: processed.contentType,
+            rawHash: rawHash,
+            isUploading: true,
+          );
+          currentList.add(pending);
+          toUpload.add((pending: pending, bytes: processed.bytes));
+          widget.onItemsChanged(List<CommunityPendingImage>.from(currentList));
+          _notifyBusy(items: currentList);
+        }
+      } finally {
+        if (mounted) {
           setState(() {
-            _notice = 'Skipped duplicate image "${file.name}".';
+            _isPreparing = false;
+            _preparingStatus = null;
           });
-          continue;
+          _notifyBusy(items: currentList);
         }
+      }
 
-        final id =
-            'img_${DateTime.now().microsecondsSinceEpoch}_${currentList.length}';
-        final pending = CommunityPendingImage(
-          id: id,
-          fileName: processed.fileName,
-          previewBytes: processed.bytes,
-          sha256: processed.sha256,
-          contentType: processed.contentType,
-          rawHash: rawHash,
-          isUploading: true,
-        );
-        currentList.add(pending);
-        widget.onItemsChanged(List<CommunityPendingImage>.from(currentList));
-        _notifyBusy(items: currentList);
+      for (final item in toUpload) {
+        if (!mounted) return;
         await _uploadPending(
-          pending,
-          processed.bytes,
+          item.pending,
+          item.bytes,
           currentList: currentList,
         );
       }
     } finally {
-      if (mounted) {
+      if (mounted && _isPreparing) {
         setState(() {
           _isPreparing = false;
           _preparingStatus = null;
@@ -942,8 +957,8 @@ class _DictionaryImagePickerSectionState
           final nowMs = DateTime.now().millisecondsSinceEpoch;
           if (clamped == 0.0 ||
               clamped == 1.0 ||
-              (clamped - lastReported).abs() >= 0.02 ||
-              (nowMs - lastEmitMs) >= 60) {
+              (clamped - lastReported).abs() >= 0.05 ||
+              (nowMs - lastEmitMs) >= 100) {
             lastReported = clamped;
             lastEmitMs = nowMs;
             pending.uploadProgress = clamped;
@@ -1167,22 +1182,24 @@ class _PendingImageCard extends StatelessWidget {
                         ),
                       ),
                       if (item.isUploading)
-                        ValueListenableBuilder<double>(
-                          valueListenable: item.progressNotifier,
-                          builder: (context, progress, _) => Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 4,
-                            children: [
-                              LinearProgressIndicator(
-                                key: Key('communityImageProgress_$index'),
-                                value: progress > 0 ? progress : null,
-                              ),
-                              Text(
-                                'Uploading ${(progress * 100).round()}%',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: secondaryColor),
-                              ),
-                            ],
+                        RepaintBoundary(
+                          child: ValueListenableBuilder<double>(
+                            valueListenable: item.progressNotifier,
+                            builder: (context, progress, _) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 4,
+                              children: [
+                                LinearProgressIndicator(
+                                  key: Key('communityImageProgress_$index'),
+                                  value: progress > 0 ? progress : 0.04,
+                                ),
+                                Text(
+                                  'Uploading ${(progress * 100).round()}%',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: secondaryColor),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       else if (item.errorMessage != null) ...[

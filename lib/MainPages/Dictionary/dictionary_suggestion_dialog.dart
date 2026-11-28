@@ -71,6 +71,12 @@ class _DictionarySuggestionDialogState
         text: _isImprovementMode ? _baseFields.displayTextFor(spec.key) : '',
       );
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (DictionaryContributorIdentity.fromContext(context).canContribute) {
+        widget.repository.warmUpSubmissionVerification();
+      }
+    });
   }
 
   @override
@@ -325,7 +331,6 @@ class _DictionarySuggestionDialogState
   ) {
     final secondaryColor = AppTokens.secondaryTextColor(context);
     final entry = widget.entry!;
-    final busy = _busy || _uploadBusy;
 
     return Form(
       key: _form,
@@ -354,7 +359,7 @@ class _DictionarySuggestionDialogState
                 maxLength: spec.maxLength,
                 minLines: spec.minLines,
                 maxLines: spec.maxLines,
-                enabled: !busy,
+                enabled: !_busy,
                 decoration: InputDecoration(
                   labelText: spec.isList
                       ? '${spec.label} (one per line)'
@@ -381,7 +386,7 @@ class _DictionarySuggestionDialogState
             maxLength: 2000,
             minLines: 2,
             maxLines: 4,
-            enabled: !busy,
+            enabled: !_busy,
             decoration: const InputDecoration(
               labelText: 'Why are you suggesting this change? (optional)',
               hintText:
@@ -413,7 +418,7 @@ class _DictionarySuggestionDialogState
             onRecognitionConsentChanged: (value) =>
                 setState(() => _consent = value),
             publicNameController: _name,
-            busy: busy,
+            busy: _busy,
             errorText: _error,
           ),
         ],
@@ -515,7 +520,6 @@ class _DictionarySuggestionDialogState
     DictionaryContributorIdentity identity,
   ) {
     final secondaryColor = AppTokens.secondaryTextColor(context);
-    final busy = _busy || _uploadBusy;
     final categoryOptions = widget.availableCategories.isNotEmpty
         ? widget.availableCategories
         : const ['Foundations', 'Gaits', 'Groundwork', 'Anatomy', 'Safety'];
@@ -538,7 +542,7 @@ class _DictionarySuggestionDialogState
             key: const Key('newTermField_term'),
             controller: _term,
             maxLength: 120,
-            enabled: !busy,
+            enabled: !_busy,
             decoration: const InputDecoration(labelText: 'Term'),
             validator: (value) {
               final trimmed = value?.trim() ?? '';
@@ -558,7 +562,7 @@ class _DictionarySuggestionDialogState
             maxLength: 500,
             minLines: 2,
             maxLines: 4,
-            enabled: !busy,
+            enabled: !_busy,
             decoration: const InputDecoration(
               labelText: 'Short definition',
               hintText: 'Clear, plain-language definition',
@@ -592,7 +596,7 @@ class _DictionarySuggestionDialogState
                       key: Key('newTermCategoryChip_$category'),
                       label: Text(category),
                       selected: _selectedCategories.contains(category),
-                      onSelected: busy
+                      onSelected: _busy
                           ? null
                           : (selected) => setState(() {
                               if (selected) {
@@ -607,7 +611,7 @@ class _DictionarySuggestionDialogState
               TextFormField(
                 key: const Key('newTermField_category'),
                 controller: _customCategory,
-                enabled: !busy,
+                enabled: !_busy,
                 decoration: const InputDecoration(
                   labelText: 'Additional category (optional)',
                   hintText: 'Or type another category, comma-separated',
@@ -624,7 +628,7 @@ class _DictionarySuggestionDialogState
               maxLength: spec.maxLength,
               minLines: spec.minLines,
               maxLines: spec.maxLines,
-              enabled: !busy,
+              enabled: !_busy,
               decoration: InputDecoration(
                 labelText: spec.isList
                     ? '${spec.label} (one per line, optional)'
@@ -660,7 +664,7 @@ class _DictionarySuggestionDialogState
             maxLength: 2000,
             minLines: 2,
             maxLines: 3,
-            enabled: !busy,
+            enabled: !_busy,
             decoration: const InputDecoration(
               labelText: 'Notes or references for editors (optional)',
             ),
@@ -675,7 +679,7 @@ class _DictionarySuggestionDialogState
             onRecognitionConsentChanged: (value) =>
                 setState(() => _consent = value),
             publicNameController: _name,
-            busy: busy,
+            busy: _busy,
             errorText: _error,
           ),
         ],
@@ -767,7 +771,7 @@ class _DictionarySuggestionDialogState
                 mainAxisSize: MainAxisSize.min,
                 spacing: 8,
                 children: [
-                  if (busy)
+                  if (_busy)
                     const SizedBox(
                       width: 14,
                       height: 14,

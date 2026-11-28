@@ -4,14 +4,18 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:authentication_repository/authentication_repository.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_image_contribution_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_media.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_sha256.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -148,6 +152,21 @@ class _CountingDictionaryRepo extends DictionaryRepository {
     if (pendingSubmit != null) {
       await pendingSubmit!.future;
     }
+  }
+}
+
+class _CountingAdminStore extends InMemoryDictionaryStore {
+  _CountingAdminStore({
+    super.publishedEntries,
+    super.suggestions,
+  });
+
+  int loadSuggestionsCount = 0;
+
+  @override
+  Future<List<Map<String, dynamic>>> loadSuggestions({int limit = 100}) {
+    loadSuggestionsCount++;
+    return super.loadSuggestions(limit: limit);
   }
 }
 
@@ -488,6 +507,280 @@ void main() {
           find.byKey(const Key('dictionaryImageContributionSuccess')),
           findsOneWidget,
         );
+      },
+    );
+
+    test(
+      'computeSha256HexAsync matches synchronous crypto.sha256 for small and large payloads',
+      () async {
+        final small = Uint8List.fromList(List.generate(2048, (i) => i & 0xFF));
+        final large = Uint8List.fromList(
+          List.generate(150 * 1024, (i) => (i * 31) & 0xFF),
+        );
+
+        expect(
+          await computeSha256HexAsync(small),
+          crypto.sha256.convert(small).toString(),
+        );
+        expect(
+          await computeSha256HexAsync(large),
+          crypto.sha256.convert(large).toString(),
+        );
+      },
+    );
+
+    testWidgets(
+      'keeps notes and checkboxes interactive and clears preparing banner while upload is pending',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 980);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final storage = _ControlledMediaStorage()
+          ..pendingUpload = Completer<String>();
+        final canter = DictionaryRepository.resolve(seedEntries, 'canter')!;
+        final repo = _CountingDictionaryRepo([canter]);
+
+        await tester.pumpWidget(
+          wrap(
+            Scaffold(
+              body: DictionaryImageContributionDialog(
+                repository: repo,
+                entry: canter,
+                mediaStorage: storage,
+                pickImages: () async => [
+                  (name: 'stride.png', bytes: _pngWithSize(1200, 800)),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('dictionaryPickCommunityImagesButton')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 20));
+
+        // Upload is pending: preparing indicator must already be gone, submit disabled.
+        expect(
+          find.byKey(const Key('dictionaryImagePreparingIndicator')),
+          findsNothing,
+        );
+        final submitBtn = find.byKey(
+          const Key('submitImageContributionButton'),
+        );
+        expect(tester.widget<FilledButton>(submitBtn).onPressed, isNull);
+        expect(find.text('Uploading…'), findsOneWidget);
+
+        // User can type notes and check rights/credit boxes while upload is in flight!
+        final noteFinder = find.byKey(const Key('imageContributionNoteField'));
+        await tester.ensureVisible(noteFinder);
+        await tester.enterText(noteFinder, 'Left-lead sequence on a circle');
+        expect(
+          tester.widget<TextFormField>(noteFinder).controller!.text,
+          'Left-lead sequence on a circle',
+        );
+
+        final rightsCheckbox = find.byKey(
+          const Key('dictionaryImageRightsCheckbox'),
+        );
+        await tester.ensureVisible(rightsCheckbox);
+        await tester.tap(rightsCheckbox);
+        await tester.pump();
+        expect(tester.widget<CheckboxListTile>(rightsCheckbox).value, isTrue);
+
+        storage.pendingUpload!.complete(
+          'https://firebasestorage.googleapis.com/v0/b/demo/o/dictionary_submissions%2Fuid-contrib%2Fsub%2Fstride.png?alt=media&token=done',
+        );
+        await tester.pumpAndSettle();
+        expect(tester.widget<FilledButton>(submitBtn).onPressed, isNotNull);
+      },
+    );
+  });
+
+  group('DictionaryAdminPage rebuild and reload optimizations', () {
+    testWidgets(
+      'typing caption in Approve & Publish updates hero summary without rebuilding image widget, and Cancel skips inbox reload',
+      (tester) async {
+        tester.view.physicalSize = const Size(1180, 960);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        harness.cubit.emit(
+          harness.cubit.state.copyWith(
+            isGuest: false,
+            user: const User(
+              id: 'uid-admin',
+              email: 'admin@example.com',
+              name: 'Admin',
+              isGuest: false,
+              emailVerified: true,
+              isAdmin: true,
+            ),
+          ),
+        );
+
+        final canter = DictionaryRepository.resolve(seedEntries, 'canter')!;
+        final store = _CountingAdminStore(
+          publishedEntries: [canter],
+          suggestions: [
+            {
+              'id': 'sug-admin-perf-1',
+              'term': 'Canter',
+              'termId': 'canter',
+              'kind': 'image_contribution',
+              'status': 'submitted',
+              'textDecision': 'rejected',
+              'proposal': 'Submitted 1 educational image.',
+              'contributorUid': 'uid-member-1',
+              'recognitionConsent': true,
+              'publicName': 'Morgan Rider',
+              'rightsConfirmed': true,
+              'submittedImages': [
+                {
+                  'id': 'img_1',
+                  'url':
+                      'https://firebasestorage.googleapis.com/v0/b/demo/o/dictionary_submissions%2Fuid-member-1%2Fsug-admin-perf-1%2Fcanter.png?alt=media&token=t1',
+                  'caption': 'Original caption',
+                  'imageType': 'diagram',
+                  'reviewStatus': 'pending',
+                },
+              ],
+            },
+          ],
+        );
+        final repo = DictionaryRepository(store: store);
+
+        await tester.pumpWidget(wrap(DictionaryAdminPage(repository: repo)));
+        await tester.pumpAndSettle();
+        expect(store.loadSuggestionsCount, 1);
+
+        // UID metadata stays accessible cleanly via Text without allocating PlatformViews.
+        expect(find.textContaining('uid-member-1'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const Key('approveAndPublishButton_sug-admin-perf-1')),
+        );
+        await tester.pumpAndSettle();
+
+        final smartImgFinder = find.descendant(
+          of: find.byKey(const Key('quickImageZoom_sug-admin-perf-1_img_1')),
+          matching: find.byType(SmartImage),
+        );
+        final smartImgElementBefore = tester.element(smartImgFinder);
+
+        await tester.enterText(
+          find.byKey(const Key('quickCaption_img_1')),
+          'Updated hero caption',
+        );
+        await tester.pump();
+
+        expect(find.text('Hero image: Updated hero caption'), findsOneWidget);
+        expect(tester.element(smartImgFinder), same(smartImgElementBefore));
+
+        // Cancelling dialog must not trigger an extra inbox reload.
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(store.loadSuggestionsCount, 1);
+
+        // Publishing triggers one reload after closing.
+        await tester.tap(
+          find.byKey(const Key('approveAndPublishButton_sug-admin-perf-1')),
+        );
+        await tester.pumpAndSettle();
+        final confirmBtn = find.byKey(
+          const Key('confirmApproveAndPublishButton'),
+        );
+        await tester.ensureVisible(confirmBtn);
+        await tester.tap(confirmBtn);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('approveAndPublishSuccessView')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('closeAfterPublishButton')));
+        await tester.pumpAndSettle();
+        expect(store.loadSuggestionsCount, 2);
+      },
+    );
+
+    testWidgets(
+      'EntryEditor upload progress updates progress indicator without rebuilding unrelated fields',
+      (tester) async {
+        tester.view.physicalSize = const Size(1180, 960);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        harness.cubit.emit(
+          harness.cubit.state.copyWith(
+            isGuest: false,
+            user: const User(
+              id: 'uid-admin',
+              email: 'admin@example.com',
+              name: 'Admin',
+              isGuest: false,
+              emailVerified: true,
+              isAdmin: true,
+            ),
+          ),
+        );
+
+        final storage = _ControlledMediaStorage()
+          ..pendingUpload = Completer<String>();
+        final canter = DictionaryRepository.resolve(seedEntries, 'canter')!;
+        final store = InMemoryDictionaryStore(publishedEntries: [canter]);
+        final repo = DictionaryRepository(store: store);
+
+        await tester.pumpWidget(
+          wrap(
+            DictionaryAdminPage(
+              repository: repo,
+              mediaStorage: storage,
+              pickImageFile: () async => (
+                name: 'stride.png',
+                bytes: _pngWithSize(1024, 768),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('dictionaryAdminEditExistingButton')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Canter'));
+        await tester.pumpAndSettle();
+
+        final termFieldFinder = find.byKey(const Key('dictionaryField_term'));
+        final termRenderBefore = tester.renderObject(termFieldFinder);
+
+        final uploadBtn = find.byKey(const Key('dictionaryUploadImageButton'));
+        await tester.ensureVisible(uploadBtn);
+        await tester.tap(uploadBtn);
+        await tester.pump();
+
+        expect(
+          find.byKey(const Key('dictionaryMediaUploadProgress')),
+          findsOneWidget,
+        );
+        for (var i = 1; i <= 10; i++) {
+          storage.latestOnProgress!(i / 10);
+        }
+        await tester.pump();
+        expect(find.text('Uploading image… 100%'), findsOneWidget);
+        expect(tester.renderObject(termFieldFinder), same(termRenderBefore));
+
+        storage.pendingUpload!.complete(
+          'https://firebasestorage.googleapis.com/v0/b/demo/o/dictionary_drafts%2Fcanter%2Fstride.png?alt=media&token=ok',
+        );
+        await tester.pumpAndSettle();
       },
     );
   });
