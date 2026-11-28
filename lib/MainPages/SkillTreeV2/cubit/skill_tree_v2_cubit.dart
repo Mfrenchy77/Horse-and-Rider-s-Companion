@@ -31,6 +31,8 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   final SkillTreeV2Repository repository;
   final Map<String, _ProfileSkillCache> _profileCache = {};
   final Map<String, Future<void>> _inFlightProfileLoads = {};
+  final Map<(SkillSubject, SkillCategory), (String skillId, DifficultyState?)>
+  _lastSelectionByRealm = {};
 
   SkillTreeV2Store get store => repository.store;
 
@@ -231,7 +233,43 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
 
   void selectRealm(SkillCategory realm) {
     if (!state.availableRealms.contains(realm)) return;
-    final nextSkill = _firstSkillFor(state.skills, state.subject, realm);
+    if (realm == state.realm &&
+        state.searchQuery.trim().isEmpty &&
+        state.viewMode == SkillTreeV2ViewMode.browse) {
+      return;
+    }
+    final currentSelected = state.selectedSkill;
+    if (currentSelected != null &&
+        currentSelected.subject == state.subject &&
+        currentSelected.realm == state.realm) {
+      _lastSelectionByRealm[(state.subject, state.realm)] = (
+        currentSelected.id,
+        state.effectiveSelectedLevel,
+      );
+    }
+
+    CurriculumSkill? nextSkill;
+    DifficultyState? nextLevel;
+    final remembered = _lastSelectionByRealm[(state.subject, realm)];
+    if (remembered != null) {
+      nextSkill = state.skills
+          .where(
+            (s) =>
+                s.id == remembered.$1 &&
+                s.subject == state.subject &&
+                s.realm == realm &&
+                s.status == CurriculumSkillStatus.active,
+          )
+          .firstOrNull;
+      if (nextSkill != null &&
+          remembered.$2 != null &&
+          nextSkill.availableLevels.contains(remembered.$2)) {
+        nextLevel = remembered.$2;
+      }
+    }
+    nextSkill ??= _firstSkillFor(state.skills, state.subject, realm);
+    nextLevel ??= nextSkill?.availableLevels.firstOrNull;
+
     emit(
       state.copyWith(
         realm: realm,
@@ -239,7 +277,7 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         searchQuery: '',
         expandedFamilyIds: const {},
         selectedSkillId: nextSkill?.id,
-        selectedLevel: nextSkill?.availableLevels.firstOrNull,
+        selectedLevel: nextLevel,
         clearSelectedSkill: nextSkill == null,
         clearSelectedLevel: nextSkill == null,
         clearActionMessage: true,

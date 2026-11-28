@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_ite
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/develop_this_skill_section.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_assessment_style.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -431,34 +432,66 @@ class SkillDetailV2Panel extends StatelessWidget {
     required LevelState? selfState,
     required bool isVerified,
   }) {
+    final theme = Theme.of(context);
     final baseLabel = difficultyDisplayLabel(level);
+    final style = SkillAssessmentStyle.forLevel(
+      context,
+      selfState: selfState,
+      verified: isVerified,
+    );
     final (Icon? avatar, String label) = isVerified
         ? (
-            Icon(
-              Icons.verified,
-              size: 16,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            Icon(Icons.verified, size: 16, color: style.pillIconColor),
             '$baseLabel · Verified',
           )
         : switch (selfState) {
             LevelState.PROFICIENT => (
-              const Icon(Icons.check_circle_outline, size: 16),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 16,
+                color: style.pillIconColor,
+              ),
               '$baseLabel · Proficient',
             ),
             LevelState.LEARNING => (
-              const Icon(Icons.school_outlined, size: 16),
+              Icon(Icons.school_rounded, size: 16, color: style.pillIconColor),
               '$baseLabel · Learning',
             ),
             _ => (null, baseLabel),
           };
 
-    return ChoiceChip(
+    final chip = ChoiceChip(
       key: Key('levelTab_${skill.id}_${level.name}'),
       avatar: avatar,
       label: Text(label),
       selected: selected,
+      color: isVerified
+          ? WidgetStatePropertyAll(
+              selected ? style.chipSelectedBackground : style.pillBackground,
+            )
+          : null,
+      side: isVerified
+          ? BorderSide(
+              color: selected ? style.chipSelectedBorder : style.pillBorder,
+              width: selected ? 1.6 : 1.15,
+            )
+          : null,
+      labelStyle: isVerified
+          ? theme.textTheme.labelMedium?.copyWith(
+              color: style.pillForeground,
+              fontWeight: FontWeight.w700,
+            )
+          : null,
       onSelected: (_) => onSelectLevel(level),
+    );
+    if (!isVerified) return chip;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: style.pillShadows,
+      ),
+      child: chip,
     );
   }
 
@@ -748,23 +781,22 @@ class _LevelDetailSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppTokens.spaceSm,
         children: [
-          Row(
+          Wrap(
+            spacing: AppTokens.spaceSm,
+            runSpacing: AppTokens.spaceXs,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  '${difficultyDisplayLabel(level)} Level',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              Text(
+                '${difficultyDisplayLabel(level)} Level',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (isVerified)
-                Chip(
-                  avatar: const Icon(Icons.verified, size: 16),
-                  label: Text(
-                    'Verified by '
-                    '${verification?.verifiedByName ?? 'Instructor'}',
-                  ),
+                _VerifiedByBadge(
+                  key: Key('verifiedByBadge_${skill.id}_${level.name}'),
+                  verifiedByName: verification?.verifiedByName,
                 ),
             ],
           ),
@@ -818,31 +850,48 @@ class _LevelDetailSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppTokens.spaceSm,
               children: [
-                Text(
-                  'Self-assessment',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceXs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Self-assessment',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    _SelfAssessStateBadge(
+                      key: Key(
+                        'selfAssessStatusBadge_${skill.id}_${level.name}',
+                      ),
+                      selfState: selfState,
+                    ),
+                  ],
                 ),
                 Wrap(
-                  spacing: AppTokens.spaceXs,
+                  spacing: AppTokens.spaceSm,
                   runSpacing: AppTokens.spaceXs,
                   children: [
-                    ChoiceChip(
-                      key: Key('assessLearning_${skill.id}_${level.name}'),
-                      label: const Text('Learning'),
+                    _buildSelfAssessChoiceChip(
+                      context: context,
+                      chipKey: Key('assessLearning_${skill.id}_${level.name}'),
+                      label: 'Learning',
+                      targetState: LevelState.LEARNING,
                       selected: selfState == LevelState.LEARNING,
-                      onSelected: canSelfAssess && !isSubmitting
-                          ? (_) => onSelfAssess(LevelState.LEARNING)
-                          : null,
+                      enabled: canSelfAssess && !isSubmitting,
+                      onSelected: (_) => onSelfAssess(LevelState.LEARNING),
                     ),
-                    ChoiceChip(
-                      key: Key('assessProficient_${skill.id}_${level.name}'),
-                      label: const Text('Proficient'),
+                    _buildSelfAssessChoiceChip(
+                      context: context,
+                      chipKey: Key(
+                        'assessProficient_${skill.id}_${level.name}',
+                      ),
+                      label: 'Proficient',
+                      targetState: LevelState.PROFICIENT,
                       selected: selfState == LevelState.PROFICIENT,
-                      onSelected: canSelfAssess && !isSubmitting
-                          ? (_) => onSelfAssess(LevelState.PROFICIENT)
-                          : null,
+                      enabled: canSelfAssess && !isSubmitting,
+                      onSelected: (_) => onSelfAssess(LevelState.PROFICIENT),
                     ),
                     if (selfState != null)
                       ActionChip(
@@ -913,16 +962,40 @@ class _LevelDetailSection extends StatelessWidget {
                   )
                 : Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      isVerified
-                          ? 'Instructor verified by '
-                                '${verification?.verifiedByName ?? 'Coach'}.'
-                          : 'Instructor verification is recorded by a '
-                                'connected instructor.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTokens.secondaryTextColor(context),
-                      ),
-                    ),
+                    child: isVerified
+                        ? Row(
+                            children: [
+                              Icon(
+                                Icons.verified,
+                                size: 15,
+                                color: SkillAssessmentStyle.of(
+                                  context,
+                                  SkillAssessmentVisualKind.verified,
+                                ).pillIconColor,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Instructor verified by '
+                                  '${verification?.verifiedByName ?? 'Coach'}.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: SkillAssessmentStyle.of(
+                                      context,
+                                      SkillAssessmentVisualKind.verified,
+                                    ).pillForeground,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            'Instructor verification is recorded by a '
+                            'connected instructor.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppTokens.secondaryTextColor(context),
+                            ),
+                          ),
                   ),
           ),
           if (definition.components.isNotEmpty)
@@ -943,6 +1016,160 @@ class _LevelDetailSection extends StatelessWidget {
                 definition: definition,
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelfAssessChoiceChip({
+    required BuildContext context,
+    required Key chipKey,
+    required String label,
+    required LevelState targetState,
+    required bool selected,
+    required bool enabled,
+    required ValueChanged<bool> onSelected,
+  }) {
+    final theme = Theme.of(context);
+    final kind = targetState == LevelState.PROFICIENT
+        ? SkillAssessmentVisualKind.proficient
+        : SkillAssessmentVisualKind.learning;
+    final style = SkillAssessmentStyle.of(context, kind);
+    final fg = !enabled
+        ? theme.disabledColor
+        : (selected ? style.chipSelectedForeground : style.chipForeground);
+    final borderColor = !enabled
+        ? theme.disabledColor.withValues(alpha: 0.35)
+        : (selected ? style.chipSelectedBorder : style.chipBorder);
+
+    final bg = !enabled
+        ? style.chipBackground.withValues(alpha: 0.55)
+        : (selected ? style.chipSelectedBackground : style.chipBackground);
+
+    return ChoiceChip(
+      key: chipKey,
+      showCheckmark: false,
+      avatar: Icon(
+        selected ? style.chipSelectedIcon : style.chipIcon,
+        size: 18,
+        color: fg,
+      ),
+      label: Text(label),
+      selected: selected,
+      color: WidgetStatePropertyAll(bg),
+      backgroundColor: style.chipBackground,
+      selectedColor: style.chipSelectedBackground,
+      disabledColor: style.chipBackground.withValues(alpha: 0.55),
+      elevation: selected ? (targetState == LevelState.PROFICIENT ? 2 : 1) : 0,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      side: BorderSide(
+        color: borderColor,
+        width: selected ? style.chipBorderWidth : 1.0,
+      ),
+      labelStyle: theme.textTheme.labelLarge?.copyWith(
+        color: fg,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      onSelected: enabled ? onSelected : null,
+    );
+  }
+}
+
+class _VerifiedByBadge extends StatelessWidget {
+  const _VerifiedByBadge({super.key, required this.verifiedByName});
+
+  final String? verifiedByName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = SkillAssessmentStyle.of(
+      context,
+      SkillAssessmentVisualKind.verified,
+    );
+    final label = 'Verified by ${verifiedByName ?? 'Instructor'}';
+
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: style.pillBackground,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: style.pillBorder, width: 1.25),
+          boxShadow: style.pillShadows,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.verified, size: 16, color: style.pillIconColor),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: style.pillForeground,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SelfAssessStateBadge extends StatelessWidget {
+  const _SelfAssessStateBadge({super.key, required this.selfState});
+
+  final LevelState? selfState;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final kind = SkillAssessmentStyle.classify(
+      selfState: selfState,
+      verified: false,
+    );
+    final style = SkillAssessmentStyle.of(context, kind);
+    final (IconData icon, String label) = switch (kind) {
+      SkillAssessmentVisualKind.proficient => (
+        Icons.check_circle_rounded,
+        'Status: Proficient',
+      ),
+      SkillAssessmentVisualKind.learning => (
+        Icons.school_rounded,
+        'Status: Learning',
+      ),
+      SkillAssessmentVisualKind.notStarted ||
+      SkillAssessmentVisualKind.verified => (
+        Icons.radio_button_unchecked_rounded,
+        'Status: Not Started',
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: style.pillBackground,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: style.pillBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: style.pillForeground),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: style.pillForeground,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
