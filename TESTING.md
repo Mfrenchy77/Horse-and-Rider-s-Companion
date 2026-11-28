@@ -37,7 +37,7 @@ VS Code tasks provide **Check app and backend**, **Check Flutter only**, and
 **Build web for validation**. To compile the production JavaScript web app:
 
 ```sh
-flutter build web --release --no-pub
+flutter build web --release --no-pub --dart-define-from-file=web_build_config.json
 ```
 
 ## Focused checks

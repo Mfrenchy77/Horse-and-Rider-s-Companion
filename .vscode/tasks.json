@@ -9,7 +9,8 @@
 				"build",
 				"web",
 				"--release",
-				"--no-pub"
+				"--no-pub",
+				"--dart-define-from-file=web_build_config.json"
 			],
 			"problemMatcher": [],
 			"group": "build"
