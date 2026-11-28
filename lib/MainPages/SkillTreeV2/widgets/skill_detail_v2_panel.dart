@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_ite
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/develop_this_skill_section.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_assessment_style.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -432,22 +433,27 @@ class SkillDetailV2Panel extends StatelessWidget {
     required bool isVerified,
   }) {
     final baseLabel = difficultyDisplayLabel(level);
+    final style = SkillAssessmentStyle.forLevel(
+      context,
+      selfState: selfState,
+      verified: isVerified,
+    );
     final (Icon? avatar, String label) = isVerified
         ? (
-            Icon(
-              Icons.verified,
-              size: 16,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            Icon(Icons.verified, size: 16, color: style.pillForeground),
             '$baseLabel · Verified',
           )
         : switch (selfState) {
             LevelState.PROFICIENT => (
-              const Icon(Icons.check_circle_outline, size: 16),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 16,
+                color: style.pillForeground,
+              ),
               '$baseLabel · Proficient',
             ),
             LevelState.LEARNING => (
-              const Icon(Icons.school_outlined, size: 16),
+              Icon(Icons.school_rounded, size: 16, color: style.pillForeground),
               '$baseLabel · Learning',
             ),
             _ => (null, baseLabel),
@@ -818,31 +824,48 @@ class _LevelDetailSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppTokens.spaceSm,
               children: [
-                Text(
-                  'Self-assessment',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceXs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Self-assessment',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    _SelfAssessStateBadge(
+                      key: Key(
+                        'selfAssessStatusBadge_${skill.id}_${level.name}',
+                      ),
+                      selfState: selfState,
+                    ),
+                  ],
                 ),
                 Wrap(
-                  spacing: AppTokens.spaceXs,
+                  spacing: AppTokens.spaceSm,
                   runSpacing: AppTokens.spaceXs,
                   children: [
-                    ChoiceChip(
-                      key: Key('assessLearning_${skill.id}_${level.name}'),
-                      label: const Text('Learning'),
+                    _buildSelfAssessChoiceChip(
+                      context: context,
+                      chipKey: Key('assessLearning_${skill.id}_${level.name}'),
+                      label: 'Learning',
+                      targetState: LevelState.LEARNING,
                       selected: selfState == LevelState.LEARNING,
-                      onSelected: canSelfAssess && !isSubmitting
-                          ? (_) => onSelfAssess(LevelState.LEARNING)
-                          : null,
+                      enabled: canSelfAssess && !isSubmitting,
+                      onSelected: (_) => onSelfAssess(LevelState.LEARNING),
                     ),
-                    ChoiceChip(
-                      key: Key('assessProficient_${skill.id}_${level.name}'),
-                      label: const Text('Proficient'),
+                    _buildSelfAssessChoiceChip(
+                      context: context,
+                      chipKey: Key(
+                        'assessProficient_${skill.id}_${level.name}',
+                      ),
+                      label: 'Proficient',
+                      targetState: LevelState.PROFICIENT,
                       selected: selfState == LevelState.PROFICIENT,
-                      onSelected: canSelfAssess && !isSubmitting
-                          ? (_) => onSelfAssess(LevelState.PROFICIENT)
-                          : null,
+                      enabled: canSelfAssess && !isSubmitting,
+                      onSelected: (_) => onSelfAssess(LevelState.PROFICIENT),
                     ),
                     if (selfState != null)
                       ActionChip(
@@ -943,6 +966,115 @@ class _LevelDetailSection extends StatelessWidget {
                 definition: definition,
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelfAssessChoiceChip({
+    required BuildContext context,
+    required Key chipKey,
+    required String label,
+    required LevelState targetState,
+    required bool selected,
+    required bool enabled,
+    required ValueChanged<bool> onSelected,
+  }) {
+    final theme = Theme.of(context);
+    final kind = targetState == LevelState.PROFICIENT
+        ? SkillAssessmentVisualKind.proficient
+        : SkillAssessmentVisualKind.learning;
+    final style = SkillAssessmentStyle.of(context, kind);
+    final fg = !enabled
+        ? theme.disabledColor
+        : (selected ? style.chipSelectedForeground : style.chipForeground);
+    final borderColor = !enabled
+        ? theme.disabledColor.withValues(alpha: 0.35)
+        : (selected ? style.chipSelectedBorder : style.chipBorder);
+
+    final bg = !enabled
+        ? style.chipBackground.withValues(alpha: 0.55)
+        : (selected ? style.chipSelectedBackground : style.chipBackground);
+
+    return ChoiceChip(
+      key: chipKey,
+      showCheckmark: false,
+      avatar: Icon(
+        selected ? style.chipSelectedIcon : style.chipIcon,
+        size: 18,
+        color: fg,
+      ),
+      label: Text(label),
+      selected: selected,
+      color: WidgetStatePropertyAll(bg),
+      backgroundColor: style.chipBackground,
+      selectedColor: style.chipSelectedBackground,
+      disabledColor: style.chipBackground.withValues(alpha: 0.55),
+      elevation: selected
+          ? (targetState == LevelState.PROFICIENT ? 2 : 1)
+          : 0,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      side: BorderSide(
+        color: borderColor,
+        width: selected ? style.chipBorderWidth : 1.0,
+      ),
+      labelStyle: theme.textTheme.labelLarge?.copyWith(
+        color: fg,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      onSelected: enabled ? onSelected : null,
+    );
+  }
+}
+
+class _SelfAssessStateBadge extends StatelessWidget {
+  const _SelfAssessStateBadge({super.key, required this.selfState});
+
+  final LevelState? selfState;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final kind = SkillAssessmentStyle.classify(
+      selfState: selfState,
+      verified: false,
+    );
+    final style = SkillAssessmentStyle.of(context, kind);
+    final (IconData icon, String label) = switch (kind) {
+      SkillAssessmentVisualKind.proficient => (
+        Icons.check_circle_rounded,
+        'Status: Proficient',
+      ),
+      SkillAssessmentVisualKind.learning => (
+        Icons.school_rounded,
+        'Status: Learning',
+      ),
+      SkillAssessmentVisualKind.notStarted ||
+      SkillAssessmentVisualKind.verified => (
+        Icons.radio_button_unchecked_rounded,
+        'Status: Not Started',
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: style.pillBackground,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: style.pillBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: style.pillForeground),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: style.pillForeground,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );

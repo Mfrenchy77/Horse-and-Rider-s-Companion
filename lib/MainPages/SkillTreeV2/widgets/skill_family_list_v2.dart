@@ -4,6 +4,7 @@ import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tou
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_assessment_style.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -639,6 +640,9 @@ class _SkillRowCard extends StatelessWidget {
                         children: [
                           for (final level in skill.availableLevels)
                             _LevelStatusPill(
+                              key: Key(
+                                'skillRowLevelPill_${skill.id}_${level.name}',
+                              ),
                               level: level,
                               state: progress?.levels[level]?.state,
                               verified:
@@ -667,6 +671,7 @@ class _SkillRowCard extends StatelessWidget {
 
 class _LevelStatusPill extends StatelessWidget {
   const _LevelStatusPill({
+    super.key,
     required this.level,
     required this.state,
     required this.verified,
@@ -679,50 +684,64 @@ class _LevelStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final label = shortDifficultyLabel(level);
+    final shortLevel = shortDifficultyLabel(level);
+    final fullLevel = difficultyDisplayLabel(level);
+    final kind = SkillAssessmentStyle.classify(
+      selfState: state,
+      verified: verified,
+    );
+    final style = SkillAssessmentStyle.of(context, kind);
 
-    Color bg;
-    Color fg;
-    IconData? icon;
-    if (verified) {
-      bg = AppTokens.successDark.withValues(alpha: 0.22);
-      fg = isDark ? AppTokens.successDark : Colors.green.shade800;
-      icon = Icons.verified;
-    } else if (state == LevelState.PROFICIENT) {
-      bg = AppTokens.successDark.withValues(alpha: 0.14);
-      fg = isDark ? AppTokens.successDark : Colors.green.shade800;
-      icon = Icons.check_circle_outline_rounded;
-    } else if (state == LevelState.LEARNING) {
-      bg = AppTokens.warningDark.withValues(alpha: 0.16);
-      fg = isDark ? AppTokens.warningDark : Colors.orange.shade900;
-      icon = Icons.school_outlined;
-    } else {
-      bg = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55);
-      fg = theme.colorScheme.onSurfaceVariant;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
+    final (String text, String semanticsLabel) = switch (kind) {
+      SkillAssessmentVisualKind.verified => (
+        '$shortLevel · Verified',
+        '$fullLevel: Instructor Verified',
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 11, color: fg),
-            const SizedBox(width: 3),
-          ],
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w600,
+      SkillAssessmentVisualKind.proficient => (
+        '$shortLevel · Proficient',
+        '$fullLevel: Proficient',
+      ),
+      SkillAssessmentVisualKind.learning => (
+        '$shortLevel · Learning',
+        '$fullLevel: Learning',
+      ),
+      SkillAssessmentVisualKind.notStarted => (
+        shortLevel,
+        '$fullLevel: Not Started',
+      ),
+    };
+
+    return Semantics(
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: style.pillIcon != null ? 8 : 7,
+          vertical: 2.5,
+        ),
+        decoration: BoxDecoration(
+          color: style.pillBackground,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: style.pillBorder),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (style.pillIcon != null) ...[
+              Icon(style.pillIcon, size: 12, color: style.pillForeground),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              text,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: style.pillForeground,
+                fontWeight: style.pillIcon != null
+                    ? FontWeight.w700
+                    : FontWeight.w600,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

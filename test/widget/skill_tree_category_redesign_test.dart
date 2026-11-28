@@ -550,7 +550,11 @@ void main() {
           mountedDesktopRect.width,
           greaterThan(husbandryDesktopRect.width),
         );
-        expect(mountedDesktopRect.left, lessThan(husbandryDesktopRect.left));
+        expect(
+          mountedDesktopRect.height,
+          greaterThan(husbandryDesktopRect.height),
+        );
+        expect(husbandryDesktopRect.left, lessThan(mountedDesktopRect.left));
         expect(find.byType(SkillDetailV2Panel), findsOneWidget);
 
         // Preserve category when toggling Explore Skills <-> My Skills.
