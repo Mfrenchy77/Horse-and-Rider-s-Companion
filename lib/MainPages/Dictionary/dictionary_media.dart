@@ -1,5 +1,6 @@
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -12,6 +13,7 @@ import 'package:horseandriderscompanion/CommonWidgets/profile_photo.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_sha256.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_submit_controls.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -249,8 +251,7 @@ class DictionaryImageProcessor {
       bytes: bytes,
       fileName: fileName,
     );
-    final rawHash =
-        precomputedRawHash ?? await _hashBytes(validated.bytes);
+    final rawHash = precomputedRawHash ?? await _hashBytes(validated.bytes);
     final cacheKey = '$rawHash:$maxDimension';
     final cached = _cache[cacheKey];
     if (cached != null) return cached;
@@ -265,11 +266,13 @@ class DictionaryImageProcessor {
         codec.dispose();
       }
 
-      final shouldSkipPngReencode =
-          validated.contentType != 'image/png' &&
-          validated.bytes.length <= 2 * 1024 * 1024;
-      if ((dims.width > maxDimension || dims.height > maxDimension) &&
-          !shouldSkipPngReencode) {
+      // JPEG and WebP uploads under 10 MB are already compressed; decoding them
+      // on the UI isolate just to re-encode as PNG inflates size and stalls
+      // interactions. Only downscale oversized PNG diagrams.
+      final shouldResizePng =
+          validated.contentType == 'image/png' &&
+          (dims.width > maxDimension || dims.height > maxDimension);
+      if (shouldResizePng) {
         await Future<void>.delayed(Duration.zero);
         final scale =
             maxDimension /
@@ -472,6 +475,14 @@ class DictionaryMediaGallery extends StatelessWidget {
 
   final List<Map<String, dynamic>> media;
 
+  /// Computes responsive thumbnail column counts from available width.
+  static int columnCountForWidth(double availableWidth) {
+    if (availableWidth >= 820) return 4;
+    if (availableWidth >= 560) return 3;
+    if (availableWidth >= 300) return 2;
+    return 1;
+  }
+
   @override
   Widget build(BuildContext context) {
     final images = <DictionaryMediaItem>[];
@@ -489,6 +500,14 @@ class DictionaryMediaGallery extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final anyItemHasMeta = images.any(
+      (item) =>
+          item.label.isNotEmpty ||
+          item.explanation.isNotEmpty ||
+          item.attribution != null ||
+          item.imageType != DictionaryImageType.illustrative,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -496,18 +515,26 @@ class DictionaryMediaGallery extends StatelessWidget {
         if (images.isNotEmpty)
           LayoutBuilder(
             builder: (context, constraints) {
-              final twoCol = constraints.maxWidth >= 560 && images.length > 1;
-              final itemWidth = twoCol
-                  ? (constraints.maxWidth - 12) / 2
-                  : constraints.maxWidth;
+              const spacing = 12.0;
+              final columns = columnCountForWidth(constraints.maxWidth);
+              final rawWidth =
+                  (constraints.maxWidth - (spacing * (columns - 1))) / columns;
+              final itemWidth = columns == 1
+                  ? rawWidth.clamp(0.0, 280.0)
+                  : rawWidth;
               return Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: spacing,
+                runSpacing: spacing,
                 children: [
                   for (var i = 0; i < images.length; i++)
                     SizedBox(
                       width: itemWidth,
-                      child: _DictionaryImageCard(item: images[i], index: i),
+                      child: _DictionaryImageCard(
+                        item: images[i],
+                        index: i,
+                        tileWidth: itemWidth,
+                        reserveMetaSpace: anyItemHasMeta,
+                      ),
                     ),
                 ],
               );
@@ -539,106 +566,181 @@ class DictionaryMediaGallery extends StatelessWidget {
 }
 
 class _DictionaryImageCard extends StatelessWidget {
-  const _DictionaryImageCard({required this.item, required this.index});
+  const _DictionaryImageCard({
+    required this.item,
+    required this.index,
+    required this.tileWidth,
+    required this.reserveMetaSpace,
+  });
 
   final DictionaryMediaItem item;
   final int index;
+  final double tileWidth;
+  final bool reserveMetaSpace;
 
   @override
   Widget build(BuildContext context) {
     final secondaryColor = AppTokens.secondaryTextColor(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final stageColor = isDark
+        ? AppTokens.midnightDeep.withValues(alpha: 0.55)
+        : Theme.of(
+            context,
+          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.45);
     final hasMeta =
         item.label.isNotEmpty ||
         item.explanation.isNotEmpty ||
         item.attribution != null ||
         item.imageType != DictionaryImageType.illustrative;
+    final semanticParts = <String>[
+      if (item.imageType != DictionaryImageType.illustrative)
+        item.imageType.label,
+      if (item.label.isEmpty) 'Dictionary illustration' else item.label,
+      if (item.attribution != null) 'Contributed by ${item.attribution}',
+    ];
 
-    return Material(
-      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.35),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: Key('dictionaryInlineImage_$index'),
-        onTap: () => showProfilePhoto(
-          context,
-          item.url,
-          heroTag: 'dictionary-gallery-$index-${item.url.hashCode}',
-          caption: item.label.isEmpty ? 'Dictionary illustration' : item.label,
-          explanation: item.explanation.isEmpty ? null : item.explanation,
-          imageTypeLabel: item.imageType.label,
-          attribution: item.attribution,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Stack(
+    return RepaintBoundary(
+      child: Semantics(
+        button: true,
+        label: semanticParts.join(', '),
+        hint: 'Opens full-size image viewer',
+        excludeSemantics: true,
+        child: Material(
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.35),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: Key('dictionaryInlineImage_$index'),
+            onTap: () => showProfilePhoto(
+              context,
+              item.url,
+              heroTag: 'dictionary-gallery-$index-${item.url.hashCode}',
+              caption: item.label.isEmpty
+                  ? 'Dictionary illustration'
+                  : item.label,
+              explanation: item.explanation.isEmpty ? null : item.explanation,
+              imageTypeLabel: item.imageType.label,
+              attribution: item.attribution,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxHeight: 260,
-                    minHeight: 140,
-                  ),
-                  child: SmartImage(item.url, fit: BoxFit.contain),
-                ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(999),
+                AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: ColoredBox(
+                    key: Key('dictionaryInlineImageStage_$index'),
+                    color: stageColor,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Center(
+                              child: SmartImage(
+                                item.url,
+                                key: Key('dictionaryInlineSmartImage_$index'),
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.contain,
+                                maxLogicalWidth: tileWidth.clamp(160.0, 320.0),
+                                loadingPlaceholder: Center(
+                                  child: Icon(
+                                    Icons.image_outlined,
+                                    size: 28,
+                                    color: secondaryColor.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.55),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Padding(
+                                padding: EdgeInsets.all(5),
+                                child: Icon(
+                                  Icons.zoom_in,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(6),
-                      child: Icon(Icons.zoom_in, size: 16, color: Colors.white),
-                    ),
                   ),
                 ),
+                if (reserveMetaSpace || hasMeta)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 72),
+                    child: Padding(
+                      key: Key('dictionaryInlineImageMeta_$index'),
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 3,
+                        children: [
+                          if (item.imageType !=
+                              DictionaryImageType.illustrative)
+                            Text(
+                              item.imageType.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: AppTokens.accentColor(context),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          if (item.label.isNotEmpty)
+                            Text(
+                              item.label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          if (item.explanation.isNotEmpty)
+                            Text(
+                              item.explanation,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: secondaryColor),
+                            ),
+                          if (item.attribution != null)
+                            Text(
+                              'Contributed by ${item.attribution}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: secondaryColor),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
-            if (hasMeta)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    if (item.imageType != DictionaryImageType.illustrative)
-                      Text(
-                        item.imageType.label,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppTokens.accentColor(context),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    if (item.label.isNotEmpty)
-                      Text(
-                        item.label,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    if (item.explanation.isNotEmpty)
-                      Text(
-                        item.explanation,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: secondaryColor),
-                      ),
-                    if (item.attribution != null)
-                      Text(
-                        'Contributed by ${item.attribution}',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelSmall?.copyWith(color: secondaryColor),
-                      ),
-                  ],
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -673,9 +775,13 @@ class CommunityPendingImage {
   String? uploadedUrl;
   final ValueNotifier<double> progressNotifier;
   bool isUploading;
+  bool isRemoved = false;
+  bool _disposed = false;
   String? errorMessage;
   final TextEditingController captionController;
   final TextEditingController explanationController;
+
+  bool get isDisposed => _disposed;
 
   /// Cached downscaled thumbnail provider (~160px wide) so multi-megapixel
   /// images do not allocate full-resolution GPU textures in the contribution list.
@@ -686,6 +792,7 @@ class CommunityPendingImage {
 
   double get uploadProgress => progressNotifier.value;
   set uploadProgress(double value) {
+    if (_disposed) return;
     final clamped = value.clamp(0.0, 1.0);
     if (progressNotifier.value != clamped) {
       progressNotifier.value = clamped;
@@ -693,7 +800,7 @@ class CommunityPendingImage {
   }
 
   bool get isReady =>
-      uploadedUrl != null && !isUploading && errorMessage == null;
+      !isRemoved && uploadedUrl != null && !isUploading && errorMessage == null;
 
   Map<String, dynamic> toSubmissionMap() => {
     'id': id,
@@ -705,6 +812,8 @@ class CommunityPendingImage {
   };
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     progressNotifier.dispose();
     captionController.dispose();
     explanationController.dispose();
@@ -754,6 +863,7 @@ class _DictionaryImagePickerSectionState
   bool _isPreparing = false;
   String? _preparingStatus;
   bool _lastReportedBusy = false;
+  final Set<String> _inFlightUploadIds = <String>{};
 
   MediaStorageRepository _storage() => _resolvedStorage ??=
       widget.mediaStorage ??
@@ -876,8 +986,6 @@ class _DictionaryImagePickerSectionState
           );
           currentList.add(pending);
           toUpload.add((pending: pending, bytes: processed.bytes));
-          widget.onItemsChanged(List<CommunityPendingImage>.from(currentList));
-          _notifyBusy(items: currentList);
         }
       } finally {
         if (mounted) {
@@ -885,17 +993,26 @@ class _DictionaryImagePickerSectionState
             _isPreparing = false;
             _preparingStatus = null;
           });
+          if (toUpload.isNotEmpty) {
+            widget.onItemsChanged(
+              List<CommunityPendingImage>.from(currentList),
+            );
+          }
           _notifyBusy(items: currentList);
         }
       }
 
+      if (toUpload.isNotEmpty && mounted) {
+        // Let Flutter paint the pending cards and thumbnails before uploadBytes
+        // copies buffers across platform/JS interop.
+        await yieldForPaintedFrame();
+      }
+
       for (final item in toUpload) {
-        if (!mounted) return;
-        await _uploadPending(
-          item.pending,
-          item.bytes,
-          currentList: currentList,
-        );
+        if (!mounted || item.pending.isRemoved || item.pending.isDisposed) {
+          continue;
+        }
+        await _uploadPending(item.pending, item.bytes);
       }
     } finally {
       if (mounted && _isPreparing) {
@@ -928,17 +1045,30 @@ class _DictionaryImagePickerSectionState
 
   Future<void> _uploadPending(
     CommunityPendingImage pending,
-    Uint8List bytes, {
-    List<CommunityPendingImage>? currentList,
-  }) async {
-    final activeList = currentList ?? widget.items;
-    setState(() {
-      pending
-        ..isUploading = true
-        ..errorMessage = null
-        ..uploadProgress = 0;
-    });
-    _notifyBusy(items: activeList);
+    Uint8List bytes,
+  ) async {
+    if (_inFlightUploadIds.contains(pending.id) ||
+        pending.isRemoved ||
+        pending.isDisposed) {
+      return;
+    }
+    _inFlightUploadIds.add(pending.id);
+
+    final needsStateReset =
+        !pending.isUploading ||
+        pending.errorMessage != null ||
+        pending.uploadProgress != 0;
+    if (needsStateReset) {
+      setState(() {
+        pending
+          ..isUploading = true
+          ..errorMessage = null
+          ..uploadProgress = 0;
+      });
+    } else {
+      pending.uploadProgress = 0;
+    }
+    _notifyBusy(items: widget.items);
 
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final storagePath =
@@ -952,7 +1082,7 @@ class _DictionaryImagePickerSectionState
         bytes: bytes,
         contentType: pending.contentType,
         onProgress: (progress) {
-          if (!mounted) return;
+          if (!mounted || pending.isRemoved || pending.isDisposed) return;
           final clamped = progress.clamp(0.0, 1.0);
           final nowMs = DateTime.now().millisecondsSinceEpoch;
           if (clamped == 0.0 ||
@@ -965,7 +1095,12 @@ class _DictionaryImagePickerSectionState
           }
         },
       );
-      if (!mounted) return;
+      if (!mounted || pending.isRemoved || pending.isDisposed) {
+        if (url.isNotEmpty) {
+          unawaited(_storage().deleteByUrl(url).catchError((_) {}));
+        }
+        return;
+      }
       if (url.isEmpty) {
         setState(() {
           pending
@@ -988,21 +1123,25 @@ class _DictionaryImagePickerSectionState
         error: e,
         stackTrace: stackTrace,
       );
-      if (!mounted) return;
+      if (!mounted || pending.isRemoved || pending.isDisposed) return;
       setState(() {
         pending
           ..isUploading = false
           ..errorMessage = _formatUploadError(e);
       });
+    } finally {
+      _inFlightUploadIds.remove(pending.id);
     }
-    if (mounted) {
-      widget.onItemsChanged(List<CommunityPendingImage>.from(activeList));
-      _notifyBusy(items: activeList);
+    if (mounted &&
+        !pending.isRemoved &&
+        widget.items.any((item) => item.id == pending.id)) {
+      widget.onItemsChanged(List<CommunityPendingImage>.from(widget.items));
+      _notifyBusy(items: widget.items);
     }
   }
 
   Future<void> _removeItem(int index) async {
-    final removed = widget.items[index];
+    final removed = widget.items[index]..isRemoved = true;
     final next = List<CommunityPendingImage>.from(widget.items)
       ..removeAt(index);
     widget.onItemsChanged(next);
@@ -1220,16 +1359,22 @@ class _PendingImageCard extends StatelessWidget {
                       ] else
                         Row(
                           spacing: 4,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.check_circle_outline,
-                              size: 16,
-                              color: AppTokens.accentColor(context),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Icon(
+                                Icons.check_circle_outline,
+                                size: 16,
+                                color: AppTokens.accentColor(context),
+                              ),
                             ),
-                            Text(
-                              'Uploaded and ready for review',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: secondaryColor),
+                            Expanded(
+                              child: Text(
+                                'Uploaded and ready for review',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: secondaryColor),
+                              ),
                             ),
                           ],
                         ),

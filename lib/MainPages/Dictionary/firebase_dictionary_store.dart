@@ -68,6 +68,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
   final Future<String?> Function()? getAppCheckToken;
   static bool _appCheckActivated = false;
   static Future<void>? _appCheckActivationFuture;
+  static Future<void>? _appCheckTokenWarmUpFuture;
 
   /// Resolves the public reCAPTCHA v3 site key for web App Check.
   ///
@@ -95,14 +96,15 @@ class FirebaseDictionaryStore implements DictionaryStore {
   static void resetAppCheckForTesting() {
     _appCheckActivated = false;
     _appCheckActivationFuture = null;
+    _appCheckTokenWarmUpFuture = null;
   }
 
-  /// Pre-warms web App Check verification while a contributor opens a
-  /// submission dialog so Submit does not stall on first load.
+  /// Pre-warms web App Check activation and an initial verification token while
+  /// a contributor views a submission dialog so Submit does not stall.
   void warmUpSubmissionVerification() {
     final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
     final isWeb = isWebOverride ?? kIsWeb;
-    if (emulator || _appCheckActivated || !isWeb || _isLocalWebHost(isWeb)) {
+    if (emulator || !isWeb || _isLocalWebHost(isWeb)) {
       return;
     }
     if (projectIdOverride == null && Firebase.apps.isEmpty) return;
@@ -113,11 +115,31 @@ class FirebaseDictionaryStore implements DictionaryStore {
     );
     if (siteKey.isEmpty) return;
     unawaited(
-      _ensureAppCheckActivated(
-        siteKey: siteKey,
-        isWeb: isWeb,
-      ).catchError((Object _) {}),
+      _warmUpActivationAndToken(siteKey: siteKey, isWeb: isWeb)
+          .catchError((Object _) {}),
     );
+  }
+
+  Future<void> _warmUpActivationAndToken({
+    required String siteKey,
+    required bool isWeb,
+  }) async {
+    await _ensureAppCheckActivated(siteKey: siteKey, isWeb: isWeb);
+    final pendingToken = _appCheckTokenWarmUpFuture ??= (() async {
+      if (getAppCheckToken != null) {
+        await getAppCheckToken!();
+      } else {
+        await FirebaseAppCheck.instance.getToken();
+      }
+    })();
+    try {
+      await pendingToken;
+    } catch (_) {
+      if (identical(_appCheckTokenWarmUpFuture, pendingToken)) {
+        _appCheckTokenWarmUpFuture = null;
+      }
+      rethrow;
+    }
   }
 
   Future<void> _ensureAppCheckActivated({

@@ -385,9 +385,10 @@ void main() {
     );
 
     test(
-      'warmUpSubmissionVerification pre-activates once on production web domain and deduplicates with Submit',
+      'warmUpSubmissionVerification pre-activates and warms initial token once on production web domain',
       () async {
         var activateCount = 0;
+        var tokenFetchCount = 0;
         final store = FirebaseDictionaryStore(
           httpClient: MockClient(
             (_) async =>
@@ -402,17 +403,24 @@ void main() {
             activateCount++;
             await Future<void>.delayed(const Duration(milliseconds: 10));
           },
-          getAppCheckToken: () async => 'warm-token',
-        );
+          getAppCheckToken: () async {
+            tokenFetchCount++;
+            return 'warm-token';
+          },
+        )
+          ..warmUpSubmissionVerification()
+          ..warmUpSubmissionVerification();
+        await Future<void>.delayed(const Duration(milliseconds: 30));
 
-        await (store
-              ..warmUpSubmissionVerification()
-              ..warmUpSubmissionVerification())
-            .executeAction('submitDictionarySuggestion', {
+        expect(activateCount, 1);
+        expect(tokenFetchCount, 1);
+
+        await store.executeAction('submitDictionarySuggestion', {
           'submissionId': 'sub-warm-123456789',
         });
 
         expect(activateCount, 1);
+        expect(tokenFetchCount, 2);
       },
     );
   });

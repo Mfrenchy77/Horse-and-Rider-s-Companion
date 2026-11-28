@@ -296,7 +296,9 @@ class _AppDialogRoute<T> extends DialogRoute<T> {
     if (reduceMotion) return Duration.zero;
     if (customTransitionDuration != null) return customTransitionDuration!;
     return Duration(
-      milliseconds: _usesAnchoredOrigin ? 320 : (useGlassBackdrop ? 300 : 340),
+      milliseconds: _usesAnchoredOrigin
+          ? 320
+          : (useGlassBackdrop ? (kIsWeb ? 180 : 300) : 340),
     );
   }
 
@@ -307,7 +309,9 @@ class _AppDialogRoute<T> extends DialogRoute<T> {
       return customReverseTransitionDuration!;
     }
     return Duration(
-      milliseconds: _usesAnchoredOrigin ? 240 : (useGlassBackdrop ? 220 : 230),
+      milliseconds: _usesAnchoredOrigin
+          ? 240
+          : (useGlassBackdrop ? (kIsWeb ? 140 : 220) : 230),
     );
   }
 
@@ -396,7 +400,7 @@ class _AppDialogRoute<T> extends DialogRoute<T> {
         opacity: _visibility,
         child: ScaleTransition(
           scale: Tween<double>(begin: scaleBegin, end: 1).animate(_scale),
-          child: SizedBox.expand(child: child),
+          child: child,
         ),
       ),
     );

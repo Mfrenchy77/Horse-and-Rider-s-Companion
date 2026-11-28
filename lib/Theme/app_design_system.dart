@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
@@ -459,8 +460,8 @@ class AppGlassSurface extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: shadowColor,
-            blurRadius: 32,
-            offset: const Offset(0, 16),
+            blurRadius: kIsWeb ? 20 : 32,
+            offset: const Offset(0, kIsWeb ? 12 : 16),
           ),
         ],
       ),
