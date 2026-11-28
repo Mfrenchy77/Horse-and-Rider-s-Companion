@@ -6,7 +6,10 @@
       "type": "dart",
       "request": "launch",
       "cwd": "${workspaceFolder}",
-      "program": "lib/main.dart"
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=web_build_config.json"
+      ]
     },
     {
       "name": "Horse-and-Rider-s-Companion (web debug)",
@@ -14,7 +17,10 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "program": "lib/main.dart",
-      "deviceId": "chrome"
+      "deviceId": "chrome",
+      "args": [
+        "--dart-define-from-file=web_build_config.json"
+      ]
     },
     {
       "name": "Horse-and-Rider-s-Companion (android debug)",
@@ -38,7 +44,10 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "program": "lib/main.dart",
-      "flutterMode": "profile"
+      "flutterMode": "profile",
+      "args": [
+        "--dart-define-from-file=web_build_config.json"
+      ]
     },
     {
       "name": "Horse-and-Rider-s-Companion (release mode)",
@@ -46,7 +55,10 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "program": "lib/main.dart",
-      "flutterMode": "release"
+      "flutterMode": "release",
+      "args": [
+        "--dart-define-from-file=web_build_config.json"
+      ]
     },
 
     // ---- Package test runners (safe defaults) ----

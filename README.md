@@ -13,7 +13,7 @@ Whether you’re just starting out or are a seasoned rider, Horse & Rider's Comp
 Build the web app with WebAssembly support:
 
 ```sh
-flutter build web --release --wasm --no-pub
+flutter build web --release --wasm --no-pub --dart-define-from-file=web_build_config.json
 ```
 
 Flutter serves the Skwasm build to browsers that support WebAssembly GC and

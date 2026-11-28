@@ -14,6 +14,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_media.da
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_my_contributions_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_suggestion_dialog.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_view/photo_view.dart';
@@ -52,6 +53,33 @@ Uint8List _jpegBytes([int seed = 2]) => Uint8List.fromList([
   0x46,
   seed & 0xFF,
 ]);
+
+Uint8List _webpBytes([int seed = 3]) => Uint8List.fromList([
+  0x52, 0x49, 0x46, 0x46, 0x16, 0x00, 0x00, 0x00, // RIFF....
+  0x57, 0x45, 0x42, 0x50, // WEBP
+  0x56, 0x50, 0x38, 0x58, // VP8X
+  0x0A, 0x00, 0x00, 0x00,
+  seed & 0x01, 0x00, 0x00, 0x00,
+  0x7F, 0x00, 0x00, // 128px width
+  0x7F, 0x00, 0x00, // 128px height
+]);
+
+class _VerificationRetryStore extends InMemoryDictionaryStore {
+  _VerificationRetryStore({super.publishedEntries});
+
+  Object? nextActionError;
+
+  @override
+  Future<void> executeAction(String actionName, Map<String, dynamic> data) {
+    executedActions.add((actionName, data));
+    final error = nextActionError;
+    if (error != null) {
+      nextActionError = null;
+      return Future<void>.error(error);
+    }
+    return Future<void>.value();
+  }
+}
 
 class _FakeCommunityMediaStorage implements MediaStorageRepository {
   final List<({String path, int byteLength, String? contentType})> uploads = [];
@@ -590,6 +618,178 @@ void main() {
           find.byKey(const Key('immersivePhotoMetadataOverlay')),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'preserves uploaded WebP image and reuses the same submission on retry after a verification error',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 980);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        signInVerifiedMember();
+        final storage = _FakeCommunityMediaStorage();
+        final store = _VerificationRetryStore(publishedEntries: seedEntries)
+          ..nextActionError = StateError(
+            'Could not verify this submission right now. Check your connection or '
+            'disable script blockers for this site, then try again.',
+          );
+        final repo = DictionaryRepository(store: store);
+        final entry = seedEntries.first;
+
+        await tester.pumpWidget(
+          wrap(
+            Scaffold(
+              body: DictionaryImageContributionDialog(
+                repository: repo,
+                entry: entry,
+                mediaStorage: storage,
+                pickImages: () async => [
+                  (
+                    name: 'pyramid-of-training_color.webp',
+                    bytes: _webpBytes(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('dictionaryPickCommunityImagesButton')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Uploaded and ready for review'), findsOneWidget);
+        expect(storage.uploads, hasLength(1));
+
+        final rightsCheckbox = find.byKey(
+          const Key('dictionaryImageRightsCheckbox'),
+        );
+        await tester.ensureVisible(rightsCheckbox);
+        await tester.tap(rightsCheckbox);
+        await tester.pumpAndSettle();
+
+        final submitBtn = find.byKey(
+          const Key('submitImageContributionButton'),
+        );
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('dictionaryContributionError')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Could not verify this submission right now.'),
+          findsOneWidget,
+        );
+        expect(find.text('Uploaded and ready for review'), findsOneWidget);
+        expect(storage.deletedUrls, isEmpty);
+        expect(
+          find.byKey(const Key('dictionaryImageContributionSuccess')),
+          findsNothing,
+        );
+
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('dictionaryImageContributionSuccess')),
+          findsOneWidget,
+        );
+        expect(storage.uploads, hasLength(1));
+        expect(storage.deletedUrls, isEmpty);
+        expect(store.executedActions, hasLength(2));
+        expect(
+          store.executedActions[0].$2['submissionId'],
+          store.executedActions[1].$2['submissionId'],
+        );
+        final firstImgUrl =
+            ((store.executedActions[0].$2['submittedImages'] as List).single
+                as Map)['url'];
+        final secondImgUrl =
+            ((store.executedActions[1].$2['submittedImages'] as List).single
+                as Map)['url'];
+        expect(firstImgUrl, secondImgUrl);
+      },
+    );
+
+    testWidgets(
+      'preserves text-only Dictionary suggestion inputs and succeeds on retry after a verification error',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 980);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        signInVerifiedMember();
+        final store = _VerificationRetryStore(publishedEntries: seedEntries)
+          ..nextActionError = StateError(
+            'Could not verify this submission right now. Check your connection or '
+            'disable script blockers for this site, then try again.',
+          );
+        final repo = DictionaryRepository(store: store);
+
+        await tester.pumpWidget(
+          wrap(
+            Scaffold(
+              body: DictionarySuggestionDialog(repository: repo),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const Key('newTermField_term')),
+          'Direct rein',
+        );
+        await tester.enterText(
+          find.byKey(const Key('newTermField_definition')),
+          'A guiding rein feel toward the inside hip.',
+        );
+
+        final submitBtn = find.byKey(
+          const Key('dictionarySubmitSuggestionButton'),
+        );
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('dictionaryContributionError')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Could not verify this submission right now.'),
+          findsOneWidget,
+        );
+        expect(find.text('Direct rein'), findsOneWidget);
+        expect(
+          find.byKey(const Key('dictionarySuggestionSuccess')),
+          findsNothing,
+        );
+
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('dictionarySuggestionSuccess')),
+          findsOneWidget,
+        );
+        expect(store.executedActions, hasLength(2));
+        expect(
+          store.executedActions[0].$2['submissionId'],
+          store.executedActions[1].$2['submissionId'],
+        );
+        expect(store.executedActions[1].$2['kind'], 'new_term');
+        expect(store.executedActions[1].$2['term'], 'Direct rein');
       },
     );
   });
