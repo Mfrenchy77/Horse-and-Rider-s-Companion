@@ -6,13 +6,19 @@
 const dns = require('node:dns');
 const net = require('node:net');
 
+const APP_USER_AGENT =
+  'HorseAndRidersCompanion/1.0 (+https://horse-and-riders-compani-d2bd4.web.app)';
+
 const DEFAULT_HEADERS = {
-  'user-agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
-    '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  'user-agent': APP_USER_AGENT,
   'accept':
-    'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,' +
-    'image/webp,image/apng,*/*;q=0.8',
+    'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'accept-language': 'en-US,en;q=0.9',
+};
+
+const IMAGE_HEADERS = {
+  'user-agent': APP_USER_AGENT,
+  'accept': 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8',
 };
 
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
@@ -390,7 +396,7 @@ async function isImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupF
   try {
     let r = await safeFetch(u, {
       method: 'HEAD',
-      headers: DEFAULT_HEADERS,
+      headers: IMAGE_HEADERS,
       signal,
       fetchFn,
       lookupFn,
@@ -400,7 +406,7 @@ async function isImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupF
     if (!ok) {
       r = await safeFetch(u, {
         method: 'GET',
-        headers: {...DEFAULT_HEADERS, Range: 'bytes=0-0'},
+        headers: {...IMAGE_HEADERS, Range: 'bytes=0-0'},
         signal,
         fetchFn,
         lookupFn,
@@ -621,6 +627,300 @@ function handleEndpointError(res, logger, err) {
   return res.status(500).json({error: String(err?.message || err)});
 }
 
+function sanitizeMetaText(raw, maxLen) {
+  if (typeof raw !== 'string') return '';
+  let collapsed = '';
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    collapsed += (code < 32 || code === 127) ? ' ' : raw[i];
+  }
+  const clean = collapsed.replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen - 1).trim()}…`;
+}
+
+function safeHttpUrl(maybeRelative, baseUrl) {
+  if (typeof maybeRelative !== 'string' || !maybeRelative.trim()) return '';
+  try {
+    const u = new URL(maybeRelative.trim(), baseUrl);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.toString();
+  } catch {
+    return '';
+  }
+}
+
+function cleanHostname(urlStr) {
+  try {
+    return new URL(urlStr).hostname.replace(/^www\./i, '');
+  } catch {
+    return '';
+  }
+}
+
+function jsonLdTypes(node) {
+  const raw = node?.['@type'];
+  if (typeof raw === 'string') return [raw.toLowerCase()];
+  if (Array.isArray(raw)) {
+    return raw.filter((v) => typeof v === 'string').map((v) => v.toLowerCase());
+  }
+  return [];
+}
+
+function extractJsonLdImageUrl(value, baseUrl) {
+  if (!value) return '';
+  if (typeof value === 'string') return safeHttpUrl(value, baseUrl);
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = extractJsonLdImageUrl(item, baseUrl);
+      if (found) return found;
+    }
+    return '';
+  }
+  if (typeof value === 'object') {
+    if (typeof value.url === 'string') return safeHttpUrl(value.url, baseUrl);
+    if (typeof value.contentUrl === 'string') return safeHttpUrl(value.contentUrl, baseUrl);
+  }
+  return '';
+}
+
+function collectJsonLdNodes($) {
+  const nodes = [];
+  const pushNode = (item) => {
+    if (!item || typeof item !== 'object') return;
+    if (Array.isArray(item)) {
+      item.forEach(pushNode);
+      return;
+    }
+    if (Array.isArray(item['@graph'])) {
+      item['@graph'].forEach(pushNode);
+    }
+    nodes.push(item);
+  };
+  $('script[type="application/ld+json"]').each((_, el) => {
+    try {
+      pushNode(JSON.parse($(el).text()));
+    } catch {
+      // Ignore malformed publisher JSON-LD blocks
+    }
+  });
+  return nodes;
+}
+
+function extractJsonLdMeta(nodes, finalUrl) {
+  const articleTypes = new Set([
+    'article',
+    'blogposting',
+    'newsarticle',
+    'course',
+    'learningresource',
+    'howto',
+    'scholarlyarticle',
+  ]);
+  let title = '';
+  let description = '';
+  let image = '';
+  let siteName = '';
+  let resourceType = '';
+
+  const priorityOf = (types) => {
+    if (types.some((t) => t === 'videoobject')) return 5;
+    if (types.some((t) => articleTypes.has(t))) return 4;
+    if (types.some((t) => t === 'webpage' || t === 'itempage')) return 3;
+    if (types.some((t) => t === 'website')) return 2;
+    if (types.some((t) => t === 'organization' || t === 'person' || t === 'breadcrumblist')) return 0;
+    return 1;
+  };
+
+  const ordered = nodes
+      .map((n) => ({node: n, priority: priorityOf(jsonLdTypes(n))}))
+      .sort((a, b) => b.priority - a.priority);
+
+  for (const {node, priority} of ordered) {
+    const types = jsonLdTypes(node);
+    if (priority >= 1) {
+      if (!title && typeof (node.headline || node.name) === 'string') {
+        title = sanitizeMetaText(node.headline || node.name, 240);
+      }
+      if (!description && typeof node.description === 'string') {
+        description = sanitizeMetaText(node.description, 500);
+      }
+      if (!image) {
+        image =
+          extractJsonLdImageUrl(node.image, finalUrl) ||
+          extractJsonLdImageUrl(node.thumbnailUrl, finalUrl);
+      }
+    }
+    if (!siteName && types.includes('website') && typeof node.name === 'string') {
+      siteName = sanitizeMetaText(node.name, 120);
+    }
+    if (!siteName && node.publisher && typeof node.publisher.name === 'string') {
+      siteName = sanitizeMetaText(node.publisher.name, 120);
+    }
+    if (!resourceType && types.includes('videoobject')) {
+      resourceType = 'video';
+    } else if (!resourceType && types.some((t) => articleTypes.has(t))) {
+      resourceType = 'externalArticle';
+    }
+  }
+  return {title, description, image, siteName, resourceType};
+}
+
+function isPlausibleContentImg($el, resolvedUrl) {
+  if (!resolvedUrl) return false;
+  try {
+    const parsed = new URL(resolvedUrl);
+    const pathname = parsed.pathname.toLowerCase();
+    if (pathname.endsWith('.svg')) return false;
+    const alt = String($el.attr('alt') || '').toLowerCase();
+    const cls = String($el.attr('class') || '').toLowerCase();
+    const id = String($el.attr('id') || '').toLowerCase();
+    const combined = `${pathname} ${alt} ${cls} ${id}`;
+    if (/(favicon|emoji|spacer|pixel|1x1|blank\.gif|sprite|gravatar|avatar)/.test(combined)) {
+      return false;
+    }
+    if (/(^|[/_-])logo([/_.-]|$)/.test(pathname) || cls.includes('custom-logo')) {
+      return false;
+    }
+    const w = Number($el.attr('width'));
+    const h = Number($el.attr('height'));
+    if (Number.isFinite(w) && w > 0 && w < 80) return false;
+    if (Number.isFinite(h) && h > 0 && h < 80) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isVideoPageUrl(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (host === 'youtu.be') return u.pathname.length > 1;
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      return u.pathname === '/watch' || /^\/(shorts|embed|live)\/[^/]+/.test(u.pathname);
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      return /\/\d+/.test(u.pathname);
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function extractPageMetadata(html, finalUrl) {
+  const cheerio = getCheerio();
+  const $ = cheerio.load(html || '');
+  const metaAttr = (selectors) => {
+    for (const sel of selectors) {
+      const val = $(sel).attr('content');
+      if (typeof val === 'string' && val.trim()) return val.trim();
+    }
+    return '';
+  };
+
+  const jsonLd = extractJsonLdMeta(collectJsonLdNodes($), finalUrl);
+
+  const title =
+    sanitizeMetaText(metaAttr(['meta[property="og:title"]', 'meta[name="og:title"]']), 240) ||
+    sanitizeMetaText(metaAttr(['meta[name="twitter:title"]', 'meta[property="twitter:title"]']), 240) ||
+    jsonLd.title ||
+    sanitizeMetaText($('title').first().text(), 240);
+
+  const description =
+    sanitizeMetaText(metaAttr(['meta[property="og:description"]', 'meta[name="og:description"]']), 500) ||
+    sanitizeMetaText(metaAttr(['meta[name="twitter:description"]', 'meta[property="twitter:description"]']), 500) ||
+    jsonLd.description ||
+    sanitizeMetaText(metaAttr(['meta[name="description"]']), 500);
+
+  let image =
+    safeHttpUrl(
+        metaAttr([
+          'meta[property="og:image:secure_url"]',
+          'meta[property="og:image"]',
+          'meta[name="og:image"]',
+        ]),
+        finalUrl,
+    ) ||
+    safeHttpUrl(
+        metaAttr([
+          'meta[name="twitter:image"]',
+          'meta[name="twitter:image:src"]',
+          'meta[property="twitter:image"]',
+        ]),
+        finalUrl,
+    ) ||
+    jsonLd.image ||
+    safeHttpUrl($('link[rel="image_src"]').attr('href'), finalUrl);
+
+  if (!image) {
+    $('article img, main img, img').each((_, el) => {
+      if (image) return;
+      const $el = $(el);
+      const rawSrc =
+        $el.attr('src') ||
+        $el.attr('data-src') ||
+        ($el.attr('srcset') || '').split(',')[0]?.trim().split(' ')[0] ||
+        '';
+      const candidate = safeHttpUrl(rawSrc, finalUrl);
+      if (isPlausibleContentImg($el, candidate)) {
+        image = candidate;
+      }
+    });
+  }
+
+  const canonicalUrl =
+    safeHttpUrl($('link[rel="canonical"]').attr('href'), finalUrl) ||
+    safeHttpUrl(metaAttr(['meta[property="og:url"]']), finalUrl) ||
+    safeHttpUrl(finalUrl, finalUrl) ||
+    finalUrl;
+
+  const siteName =
+    sanitizeMetaText(metaAttr(['meta[property="og:site_name"]']), 120) ||
+    jsonLd.siteName ||
+    sanitizeMetaText(metaAttr(['meta[name="application-name"]']), 120) ||
+    cleanHostname(canonicalUrl || finalUrl);
+
+  const ogType = metaAttr(['meta[property="og:type"]']).toLowerCase();
+  let resourceType = 'link';
+  if (isVideoPageUrl(canonicalUrl) || isVideoPageUrl(finalUrl) || ogType.startsWith('video') || jsonLd.resourceType === 'video') {
+    resourceType = 'video';
+  } else if (ogType === 'article' || jsonLd.resourceType === 'externalArticle' || $('article').length > 0) {
+    resourceType = 'externalArticle';
+  }
+
+  return {
+    canonicalUrl,
+    title,
+    description,
+    image,
+    siteName,
+    resourceType,
+  };
+}
+
+function isLikelyChallengeResponse(html, headers, meta) {
+  const cfMitigated = String(headers?.get?.('cf-mitigated') || '').toLowerCase();
+  if (cfMitigated.includes('challenge')) return true;
+  const hasRealMeta = Boolean(meta.description || meta.image);
+  const titleLower = String(meta.title || '').toLowerCase();
+  const isChallengeTitle =
+    !titleLower ||
+    titleLower === 'just a moment...' ||
+    titleLower.includes('attention required') ||
+    titleLower.includes('robot or human');
+  if (hasRealMeta || !isChallengeTitle) return false;
+  const lower = String(html || '').slice(0, 65536).toLowerCase();
+  return (
+    lower.includes('sgcaptcha') ||
+    lower.includes('cdn-cgi/challenge-platform') ||
+    lower.includes('enable javascript and cookies to continue') ||
+    lower.includes('verify you are human')
+  );
+}
+
 function createPreviewMetaHandler({
   verifyIdToken,
   fetchFn = fetch,
@@ -651,36 +951,24 @@ function createPreviewMetaHandler({
       }
 
       const contentType = (r.headers?.get?.('content-type') || '').toLowerCase();
-      if (!contentType.includes('text/html')) {
+      if (!contentType.includes('text/html') && !contentType.includes('application/xhtml+xml')) {
         await r.body?.cancel?.();
         return res.status(415).json({error: 'URL is not HTML content'});
       }
 
       const html = await readTextWithLimit(r, MAX_HTML_BYTES);
-      const cheerio = getCheerio();
-      const $ = cheerio.load(html);
-
-      const title =
-        $('meta[property="og:title"]').attr('content') ||
-        $('title').text() ||
-        '';
-      const description =
-        $('meta[name="description"]').attr('content') ||
-        $('meta[property="og:description"]').attr('content') ||
-        '';
-      const rawImage =
-        $('meta[property="og:image"]').attr('content') ||
-        $('meta[name="twitter:image"]').attr('content') ||
-        $('meta[property="og:image:secure_url"]').attr('content') ||
-        '';
-
       const finalUrl = r.url || url;
-      const image = absUrl(rawImage, finalUrl);
+      const meta = extractPageMetadata(html, finalUrl);
+      if (isLikelyChallengeResponse(html, r.headers, meta)) {
+        return res.status(422).json({
+          error: 'Publisher restricted automated preview',
+          restricted: true,
+        });
+      }
+
       return res.json({
         url: finalUrl,
-        title,
-        description,
-        image,
+        ...meta,
         ...(requiresTopLevelBrowser(r.headers) ? {blocksEmbedding: true} : {}),
       });
     } catch (e) {
@@ -845,6 +1133,7 @@ function createResolveImageHandler({
 
 module.exports = {
   ALLOWED_ORIGINS,
+  APP_USER_AGENT,
   MAX_HTML_BYTES,
   MAX_REDIRECTS,
   absUrl,
@@ -855,8 +1144,10 @@ module.exports = {
   createPreviewMetaHandler,
   createRateLimiter,
   createResolveImageHandler,
+  extractPageMetadata,
   isDisallowedIp,
   isImageUrl,
+  isLikelyChallengeResponse,
   isOriginAllowed,
   readTextWithLimit,
   requiresTopLevelBrowser,

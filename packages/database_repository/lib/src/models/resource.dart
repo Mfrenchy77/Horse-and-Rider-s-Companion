@@ -31,6 +31,7 @@ class Resource {
     this.description,
     this.lastEditDate,
     this.coverImageUrl,
+    this.sourceName,
     this.blocksEmbedding = false,
     List<BaseListItem>? usersWhoRated,
     this.numberOfRates,
@@ -45,6 +46,9 @@ class Resource {
 
   /// Url of the resource (for link/video/pdf)
   final String? url;
+
+  /// Optional publisher / website name for external links.
+  final String? sourceName;
 
   /// Whether the publisher requires links to open outside a web frame.
   final bool blocksEmbedding;
@@ -127,18 +131,17 @@ class Resource {
       if (description != null) 'description': description,
       if (numberOfRates != null) 'numberOfRates': numberOfRates,
       if (coverImageUrl != null) 'coverImageUrl': coverImageUrl,
+      if (sourceName != null && sourceName!.isNotEmpty)
+        'sourceName': sourceName,
       'skillTreeIds': List<String>.from(skillTreeIds),
       'blocksEmbedding': blocksEmbedding,
-      if (lastEditDate != null)
-        'lastEditDate': lastEditDate!.toIso8601String(),
+      if (lastEditDate != null) 'lastEditDate': lastEditDate!.toIso8601String(),
       if (usersWhoRated != null)
         'usersWhoRated': List<dynamic>.from(
           usersWhoRated!.map((e) => e.toMap()),
         ),
       if (comments != null)
-        'comments': List<dynamic>.from(
-          comments!.map((c) => c.toMap()),
-        ),
+        'comments': List<dynamic>.from(comments!.map((c) => c.toMap())),
     };
   }
 
@@ -220,6 +223,9 @@ class Resource {
       authorPhoto: data['authorPhoto'] as String?,
       numberOfRates: _asInt(data['numberOfRates']),
       coverImageUrl: data['coverImageUrl'] as String?,
+      sourceName: (data['sourceName'] as String?)?.trim().isNotEmpty ?? false
+          ? (data['sourceName'] as String).trim()
+          : null,
       skillTreeIds: _asStringList(data['skillTreeIds']),
       blocksEmbedding: data['blocksEmbedding'] == true,
       comments: data['comments'] == null
@@ -256,6 +262,7 @@ class Resource {
     DateTime? updatedAt,
     String? description,
     String? coverImageUrl,
+    String? sourceName,
     ResourceStatus? status,
     DateTime? lastEditDate,
     List<Comment>? comments,
@@ -285,6 +292,7 @@ class Resource {
       lastEditDate: lastEditDate ?? this.lastEditDate,
       usersWhoRated: usersWhoRated ?? this.usersWhoRated,
       coverImageUrl: coverImageUrl ?? this.coverImageUrl,
+      sourceName: sourceName ?? this.sourceName,
       numberOfRates: numberOfRates ?? this.numberOfRates,
     );
   }

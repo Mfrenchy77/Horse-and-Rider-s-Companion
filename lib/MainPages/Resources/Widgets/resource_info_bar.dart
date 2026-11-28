@@ -13,6 +13,7 @@ import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResour
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
@@ -190,13 +191,27 @@ class ResourceInfoBar extends StatelessWidget {
                 : resource.description?.trim() ?? '';
             final source = _isArticle
                 ? resource.authorName?.trim() ?? ''
-                : resourceWebUri(resource.url)?.host ?? '';
+                : ((resource.sourceName?.trim().isNotEmpty ?? false)
+                      ? resource.sourceName!.trim()
+                      : cleanResourceHost(resource.url));
             final skillIds = resource.skillTreeIds.toSet();
-            final skills = skillIds.isEmpty
+            SkillTreeV2Repository? v2Repo;
+            try {
+              v2Repo = context.read<SkillTreeV2Repository?>();
+            } on ProviderNotFoundException {
+              v2Repo = null;
+            }
+            final legacyMatches = skillIds.isEmpty
                 ? const <Skill>[]
-                : allSkills.whereType<Skill>().where(
-                    (skill) => skillIds.contains(skill.id),
-                  );
+                : allSkills
+                      .whereType<Skill>()
+                      .where((skill) => skillIds.contains(skill.id))
+                      .toList();
+            final needsV2Lookup =
+                skillIds.isNotEmpty && legacyMatches.length < skillIds.length;
+            final v2Future = needsV2Lookup
+                ? ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
+                : null;
 
             final canOpenImage = !_isArticle || canOpenArticle;
             final image = InkWell(
@@ -360,10 +375,22 @@ class ResourceInfoBar extends StatelessWidget {
                         ),
                       ),
                   ],
-                  if (skills.isNotEmpty) ...[
-                    const SizedBox(height: AppTokens.spaceSm),
-                    Builder(
-                      builder: (context) {
+                  if (skillIds.isNotEmpty)
+                    FutureBuilder<List<CurriculumSkill>>(
+                      future: v2Future,
+                      initialData: const <CurriculumSkill>[],
+                      builder: (context, snapshot) {
+                        final v2Skills =
+                            snapshot.data ?? const <CurriculumSkill>[];
+                        final skills =
+                            ResourceSkillCatalog.resolveSkillsForResource(
+                              skillTreeIds: resource.skillTreeIds,
+                              v2Skills: v2Skills,
+                              legacySkills: allSkills,
+                            );
+                        if (skills.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
                         final chips = Wrap(
                           spacing: 6,
                           runSpacing: 4,
@@ -406,7 +433,13 @@ class ResourceInfoBar extends StatelessWidget {
                               ),
                           ],
                         );
-                        if (!canAttachTourSkillKey) return chips;
+                        final wrappedChips = Padding(
+                          padding: const EdgeInsets.only(
+                            top: AppTokens.spaceSm,
+                          ),
+                          child: chips,
+                        );
+                        if (!canAttachTourSkillKey) return wrappedChips;
                         return ValueListenableBuilder<bool>(
                           valueListenable: ResourcesSpotlightTour.isTourActive,
                           builder: (context, tourActive, child) => KeyedSubtree(
@@ -419,11 +452,10 @@ class ResourceInfoBar extends StatelessWidget {
                                 : null,
                             child: child!,
                           ),
-                          child: chips,
+                          child: wrappedChips,
                         );
                       },
                     ),
-                  ],
                 ],
               ),
             );

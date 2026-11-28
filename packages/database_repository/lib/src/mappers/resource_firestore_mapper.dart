@@ -57,10 +57,7 @@ class ResourceFirestoreMapper {
       }
     }
 
-    return base.copyWith(
-      comments: comments,
-      usersWhoRated: usersWhoRated,
-    );
+    return base.copyWith(comments: comments, usersWhoRated: usersWhoRated);
   }
 
   /// Converts a Firestore [DocumentSnapshot] into a [Resource].
@@ -105,6 +102,8 @@ class ResourceFirestoreMapper {
         'numberOfRates': resource.numberOfRates,
       if (resource.coverImageUrl != null)
         'coverImageUrl': resource.coverImageUrl,
+      if (resource.sourceName != null && resource.sourceName!.isNotEmpty)
+        'sourceName': resource.sourceName,
       'skillTreeIds': resource.skillTreeIds,
       'blocksEmbedding': resource.blocksEmbedding,
       if (resource.lastEditDate != null)

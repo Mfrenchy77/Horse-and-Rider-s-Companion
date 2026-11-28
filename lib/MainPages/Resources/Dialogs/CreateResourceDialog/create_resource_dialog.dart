@@ -62,25 +62,35 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => CreateResourceDialogCubit(
-        skills: widget.skills,
-        resource: widget.resource,
-        isEdit: widget.resource != null,
-        initialInputType: widget.initialInputType,
-        usersProfile: widget.userProfile,
-        resourcesRepository:
-            context.read<ResourcesStore?>() ??
-            context.read<ResourcesRepository>(),
-        mediaStorage:
-            context.read<MediaStorageRepository?>() ??
-            context.read<CloudRepository?>(),
-        idTokenProvider: () =>
-            context.read<AuthGateway?>()?.getAccessToken() ??
-            context.read<AuthenticationRepository?>()?.getAccessToken() ??
-            Future<String?>.value(),
-        currentUid: context.read<AuthGateway?>()?.currentUser.id ??
-            context.read<AuthenticationRepository?>()?.currentUser.id,
-      ),
+      create: (context) {
+        SkillTreeV2Repository? v2Repo;
+        try {
+          v2Repo = context.read<SkillTreeV2Repository?>();
+        } on ProviderNotFoundException {
+          v2Repo = null;
+        }
+        return CreateResourceDialogCubit(
+          skills: widget.skills,
+          resource: widget.resource,
+          isEdit: widget.resource != null,
+          initialInputType: widget.initialInputType,
+          usersProfile: widget.userProfile,
+          skillTreeV2Repository: v2Repo,
+          resourcesRepository:
+              context.read<ResourcesStore?>() ??
+              context.read<ResourcesRepository>(),
+          mediaStorage:
+              context.read<MediaStorageRepository?>() ??
+              context.read<CloudRepository?>(),
+          idTokenProvider: () =>
+              context.read<AuthGateway?>()?.getAccessToken() ??
+              context.read<AuthenticationRepository?>()?.getAccessToken() ??
+              Future<String?>.value(),
+          currentUid:
+              context.read<AuthGateway?>()?.currentUser.id ??
+              context.read<AuthenticationRepository?>()?.currentUser.id,
+        );
+      },
       child: BlocListener<CreateResourceDialogCubit, CreateResourceDialogState>(
         listenWhen: (p, c) =>
             p.title != c.title ||

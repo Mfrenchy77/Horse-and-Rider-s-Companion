@@ -6,6 +6,8 @@ enum UrlFetchedStatus { initial, fetching, manual, fetched, error }
 
 enum ResourceSubmitStatus { initial, submitting, success, error }
 
+enum SkillsCatalogStatus { initial, loading, loaded, error }
+
 enum DifficultyFilter { All, Introductory, Intermediate, Advanced }
 
 enum CategoryFilter { All, In_Hand, Husbandry, Mounted, Other }
@@ -19,6 +21,10 @@ class CreateResourceDialogState extends Equatable {
     this.error = '',
     this.usersProfile,
     this.imageUrl = '',
+    this.sourceName = '',
+    this.canonicalUrl = '',
+    this.metadataStatusMessage = '',
+    this.canRetryMetadata = false,
     this.resourceSkills,
     this.isEdit = false,
     this.filteredSkills,
@@ -27,6 +33,12 @@ class CreateResourceDialogState extends Equatable {
     this.recommendation = '',
     this.linkType = ResourceType.link,
     this.skills = const [],
+    this.suggestedSkills = const [],
+    this.v2SkillsById = const {},
+    this.skillsStatus = SkillsCatalogStatus.initial,
+    this.skillsError = '',
+    this.skillSearchQuery = '',
+    this.skillSubjectFilter,
     this.url = const Url.pure(),
     this.status = FormStatus.initial,
     this.categoryFilter = CategoryFilter.All,
@@ -48,6 +60,10 @@ class CreateResourceDialogState extends Equatable {
   final bool isError;
   final String title;
   final String imageUrl;
+  final String sourceName;
+  final String canonicalUrl;
+  final String metadataStatusMessage;
+  final bool canRetryMetadata;
   final Resource? resource;
   final FormStatus status;
   final String description;
@@ -55,6 +71,12 @@ class CreateResourceDialogState extends Equatable {
   final ResourceType linkType;
 
   final List<Skill?> skills;
+  final List<Skill> suggestedSkills;
+  final Map<String, CurriculumSkill> v2SkillsById;
+  final SkillsCatalogStatus skillsStatus;
+  final String skillsError;
+  final String skillSearchQuery;
+  final SkillSubject? skillSubjectFilter;
   final RiderProfile? usersProfile;
 
   final List<Skill?>? filteredSkills;
@@ -81,12 +103,23 @@ class CreateResourceDialogState extends Equatable {
     String? error,
     bool? isError,
     String? imageUrl,
+    String? sourceName,
+    String? canonicalUrl,
+    String? metadataStatusMessage,
+    bool? canRetryMetadata,
     Resource? resource,
     FormStatus? status,
     String? description,
     String? recommendation,
     ResourceType? linkType,
     List<Skill?>? skills,
+    List<Skill>? suggestedSkills,
+    Map<String, CurriculumSkill>? v2SkillsById,
+    SkillsCatalogStatus? skillsStatus,
+    String? skillsError,
+    String? skillSearchQuery,
+    SkillSubject? skillSubjectFilter,
+    bool clearSkillSubjectFilter = false,
     RiderProfile? usersProfile,
     List<Skill?>? filteredSkills,
     List<Skill?>? resourceSkills,
@@ -109,10 +142,23 @@ class CreateResourceDialogState extends Equatable {
       title: title ?? this.title,
       isEdit: isEdit ?? this.isEdit,
       skills: skills ?? this.skills,
+      suggestedSkills: suggestedSkills ?? this.suggestedSkills,
+      v2SkillsById: v2SkillsById ?? this.v2SkillsById,
+      skillsStatus: skillsStatus ?? this.skillsStatus,
+      skillsError: skillsError ?? this.skillsError,
+      skillSearchQuery: skillSearchQuery ?? this.skillSearchQuery,
+      skillSubjectFilter: clearSkillSubjectFilter
+          ? null
+          : skillSubjectFilter ?? this.skillSubjectFilter,
       status: status ?? this.status,
       isError: isError ?? this.isError,
       resource: resource ?? this.resource,
       imageUrl: imageUrl ?? this.imageUrl,
+      sourceName: sourceName ?? this.sourceName,
+      canonicalUrl: canonicalUrl ?? this.canonicalUrl,
+      metadataStatusMessage:
+          metadataStatusMessage ?? this.metadataStatusMessage,
+      canRetryMetadata: canRetryMetadata ?? this.canRetryMetadata,
       description: description ?? this.description,
       recommendation: recommendation ?? this.recommendation,
       linkType: linkType ?? this.linkType,
@@ -140,10 +186,20 @@ class CreateResourceDialogState extends Equatable {
     error,
     isEdit,
     skills,
+    suggestedSkills,
+    v2SkillsById,
+    skillsStatus,
+    skillsError,
+    skillSearchQuery,
+    skillSubjectFilter,
     status,
     isError,
     resource,
     imageUrl,
+    sourceName,
+    canonicalUrl,
+    metadataStatusMessage,
+    canRetryMetadata,
     description,
     recommendation,
     linkType,

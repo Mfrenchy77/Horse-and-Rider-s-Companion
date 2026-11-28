@@ -7,6 +7,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:form_inputs/form_inputs.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
@@ -37,7 +39,10 @@ void main() {
       proficientDescription: '',
     ),
   );
-  setUpAll(() => registerFallbackValue(Resource(id: 'fallback')));
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    registerFallbackValue(Resource(id: 'fallback'));
+  });
   setUp(() {
     repo = MockResources();
     when(repo.newId).thenReturn('new-id');
@@ -267,4 +272,269 @@ void main() {
       expect(saved.lastEditBy, user.email);
     },
   );
+
+  group('Smart Resource Sharing', () {
+    const elizaUrl =
+        'https://elizasydnordressage.com/project/shoulder-in-course/';
+    const elizaImage =
+        'https://elizasydnordressage.com/wp-content/uploads/2023/05/'
+        'ElizaShoulderIn_lores.jpg';
+    const elizaMeta = LinkMetadataResult(
+      url: elizaUrl,
+      canonicalUrl: elizaUrl,
+      title: 'Shoulder-In Course - Eliza Sydnor Dressage',
+      description:
+          'This course explains the shoulder-in, the aids for asking for '
+          'this movement, and common errors made when doing a shoulder-in.',
+      imageUrl: elizaImage,
+      siteName: 'Eliza Sydnor Dressage',
+      resourceType: ResourceType.externalArticle,
+    );
+
+    test('normalizes scheme-less domain URLs, rejects invalid strings, and '
+        'suppresses duplicate metadata fetches', () async {
+      await cubit.close();
+      var calls = 0;
+      final service = _FakeMetadataService((url) async {
+        calls++;
+        return elizaMeta;
+      });
+      cubit = CreateResourceDialogCubit(
+        isEdit: false,
+        resource: null,
+        skills: skills,
+        usersProfile: user,
+        resourcesRepository: repo,
+        linkMetadataService: service,
+      );
+
+      await cubit.getMetadata('wrong');
+      expect(calls, 0);
+      expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.error);
+      expect(cubit.state.error, 'Invalid URL');
+
+      await cubit.getMetadata(
+        'elizasydnordressage.com/project/shoulder-in-course/',
+      );
+      expect(calls, 1);
+      expect(cubit.state.canonicalUrl, elizaUrl);
+      expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetched);
+      expect(cubit.state.title, elizaMeta.title);
+      expect(cubit.state.description, elizaMeta.description);
+      expect(cubit.state.imageUrl, elizaImage);
+      expect(cubit.state.sourceName, 'Eliza Sydnor Dressage');
+      expect(cubit.state.linkType, ResourceType.externalArticle);
+
+      // Same normalized URL should not trigger a duplicate fetch unless forced
+      await cubit.getMetadata(elizaUrl);
+      expect(calls, 1);
+
+      await cubit.retryMetadata();
+      expect(calls, 2);
+    });
+
+    test(
+      'preserves manually edited title, description, image, source, and type '
+      'when delayed metadata arrives',
+      () async {
+        await cubit.close();
+        final completer = Completer<LinkMetadataResult?>();
+        final service = _FakeMetadataService((_) => completer.future);
+        cubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: skills,
+          usersProfile: user,
+          resourcesRepository: repo,
+          linkMetadataService: service,
+        );
+
+        final pending = cubit.getMetadata(elizaUrl);
+        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetching);
+
+        cubit
+          ..titleChanged('My Custom Title')
+          ..descriptionChanged('Custom summary notes')
+          ..sourceNameChanged('Custom Blog')
+          ..imageUrlChanged('https://cdn.example.com/custom.jpg')
+          ..linkTypeChanged(ResourceType.video);
+
+        completer.complete(elizaMeta);
+        await pending;
+
+        expect(cubit.state.title, 'My Custom Title');
+        expect(cubit.state.description, 'Custom summary notes');
+        expect(cubit.state.sourceName, 'Custom Blog');
+        expect(cubit.state.imageUrl, 'https://cdn.example.com/custom.jpg');
+        expect(cubit.state.linkType, ResourceType.video);
+      },
+    );
+
+    test('ignores stale metadata when URL changes rapidly', () async {
+      await cubit.close();
+      final slowFirst = Completer<LinkMetadataResult?>();
+      final fastSecond = Completer<LinkMetadataResult?>();
+      var call = 0;
+      final service = _FakeMetadataService((url) {
+        call++;
+        return call == 1 ? slowFirst.future : fastSecond.future;
+      });
+      cubit = CreateResourceDialogCubit(
+        isEdit: false,
+        resource: null,
+        skills: skills,
+        usersProfile: user,
+        resourcesRepository: repo,
+        linkMetadataService: service,
+      );
+
+      final firstFuture = cubit.getMetadata('https://first.example.com/a');
+      final secondFuture = cubit.getMetadata(elizaUrl);
+
+      fastSecond.complete(elizaMeta);
+      await secondFuture;
+      expect(cubit.state.title, elizaMeta.title);
+
+      slowFirst.complete(
+        const LinkMetadataResult(
+          url: 'https://first.example.com/a',
+          title: 'Stale First Title',
+          siteName: 'First',
+        ),
+      );
+      await firstFuture;
+
+      expect(cubit.state.title, elizaMeta.title);
+      expect(cubit.state.sourceName, 'Eliza Sydnor Dressage');
+    });
+
+    test(
+      'handles timeout and restricted site gracefully and allows retry',
+      () async {
+        await cubit.close();
+        var attempt = 0;
+        final service = _FakeMetadataService((url) async {
+          attempt++;
+          if (attempt == 1) {
+            throw TimeoutException('timed out');
+          }
+          if (attempt == 2) {
+            throw const LinkMetadataFetchException(
+              LinkMetadataFailureReason.restricted,
+              'Blocked by challenge',
+            );
+          }
+          return elizaMeta;
+        });
+        cubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: skills,
+          usersProfile: user,
+          resourcesRepository: repo,
+          linkMetadataService: service,
+        );
+
+        await cubit.getMetadata(elizaUrl);
+        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.manual);
+        expect(cubit.state.canRetryMetadata, isTrue);
+
+        await cubit.retryMetadata();
+        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.manual);
+        expect(cubit.state.metadataStatusMessage, 'Blocked by challenge');
+
+        await cubit.retryMetadata();
+        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetched);
+        expect(cubit.state.title, elizaMeta.title);
+      },
+    );
+
+    test('removeThumbnail clears and prevents metadata overwrite', () async {
+      await cubit.close();
+      final service = _FakeMetadataService((_) async => elizaMeta);
+      cubit = CreateResourceDialogCubit(
+        isEdit: false,
+        resource: null,
+        skills: skills,
+        usersProfile: user,
+        resourcesRepository: repo,
+        linkMetadataService: service,
+      );
+
+      await cubit.getMetadata(elizaUrl);
+      expect(cubit.state.imageUrl, elizaImage);
+
+      cubit.removeThumbnail();
+      expect(cubit.state.imageUrl, isEmpty);
+
+      await cubit.retryMetadata();
+      expect(cubit.state.imageUrl, isEmpty);
+    });
+
+    test(
+      'loads active Skill Tree V2 skills when legacy skills are empty and '
+      'suggests matching shoulder-in skills without auto-selecting them',
+      () async {
+        await cubit.close();
+        final v2Store = await const AssetCurriculumV2Loader()
+            .loadInMemoryStore();
+        final v2Repo = SkillTreeV2Repository(store: v2Store);
+        final service = _FakeMetadataService((_) async => elizaMeta);
+
+        cubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: const [],
+          usersProfile: user,
+          resourcesRepository: repo,
+          skillTreeV2Repository: v2Repo,
+          linkMetadataService: service,
+        );
+
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(cubit.state.skillsStatus, SkillsCatalogStatus.loaded);
+        expect(cubit.state.skills.length, greaterThanOrEqualTo(72));
+
+        await cubit.getMetadata(elizaUrl);
+        expect(
+          cubit.state.suggestedSkills.map((s) => s.id),
+          contains('rider.mounted.shoulder_in'),
+        );
+        // Suggestion is opt-in until the user explicitly selects it
+        expect(cubit.state.resource?.skillTreeIds ?? const [], isEmpty);
+
+        cubit.selectSuggestedSkill('rider.mounted.shoulder_in');
+        expect(
+          cubit.state.resource?.skillTreeIds,
+          contains('rider.mounted.shoulder_in'),
+        );
+
+        await cubit.submit();
+        final saved =
+            verify(
+                  () => repo.createResourceWithServerTimestamps(
+                    resource: captureAny(named: 'resource'),
+                  ),
+                ).captured.single
+                as Resource;
+        expect(saved.skillTreeIds, ['rider.mounted.shoulder_in']);
+        expect(saved.sourceName, 'Eliza Sydnor Dressage');
+        expect(saved.description, elizaMeta.description);
+        expect(saved.type, ResourceType.externalArticle);
+      },
+    );
+  });
+}
+
+class _FakeMetadataService implements LinkMetadataService {
+  _FakeMetadataService(this._handler);
+
+  final Future<LinkMetadataResult?> Function(String url) _handler;
+
+  @override
+  Future<LinkMetadataResult?> fetchMetadata(String url) => _handler(url);
+
+  @override
+  Future<String?> resolveImage(String pageUrl, {String? imageHint}) async =>
+      imageHint;
 }

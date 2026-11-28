@@ -132,8 +132,10 @@ test('previewMeta extracts metadata and resolves relative image URLs after redir
     <meta property="og:image" content="/cover.jpg">`})});
   const result = await request(handlers.previewMeta, {body: {url: 'https://old.example'}});
   assert.deepEqual(result, {status: 200, body: {
-    url: 'https://stable.example/guide', title: 'Training guide',
-    description: 'Learn transitions', image: 'https://stable.example/cover.jpg',
+    url: 'https://stable.example/guide', canonicalUrl: 'https://stable.example/guide',
+    title: 'Training guide', description: 'Learn transitions',
+    image: 'https://stable.example/cover.jpg', siteName: 'stable.example',
+    resourceType: 'link',
   }});
 });
 
