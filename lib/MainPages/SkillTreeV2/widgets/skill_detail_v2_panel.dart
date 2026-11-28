@@ -432,6 +432,7 @@ class SkillDetailV2Panel extends StatelessWidget {
     required LevelState? selfState,
     required bool isVerified,
   }) {
+    final theme = Theme.of(context);
     final baseLabel = difficultyDisplayLabel(level);
     final style = SkillAssessmentStyle.forLevel(
       context,
@@ -440,7 +441,7 @@ class SkillDetailV2Panel extends StatelessWidget {
     );
     final (Icon? avatar, String label) = isVerified
         ? (
-            Icon(Icons.verified, size: 16, color: style.pillForeground),
+            Icon(Icons.verified, size: 16, color: style.pillIconColor),
             '$baseLabel · Verified',
           )
         : switch (selfState) {
@@ -448,23 +449,49 @@ class SkillDetailV2Panel extends StatelessWidget {
               Icon(
                 Icons.check_circle_rounded,
                 size: 16,
-                color: style.pillForeground,
+                color: style.pillIconColor,
               ),
               '$baseLabel · Proficient',
             ),
             LevelState.LEARNING => (
-              Icon(Icons.school_rounded, size: 16, color: style.pillForeground),
+              Icon(Icons.school_rounded, size: 16, color: style.pillIconColor),
               '$baseLabel · Learning',
             ),
             _ => (null, baseLabel),
           };
 
-    return ChoiceChip(
+    final chip = ChoiceChip(
       key: Key('levelTab_${skill.id}_${level.name}'),
       avatar: avatar,
       label: Text(label),
       selected: selected,
+      color: isVerified
+          ? WidgetStatePropertyAll(
+              selected ? style.chipSelectedBackground : style.pillBackground,
+            )
+          : null,
+      side: isVerified
+          ? BorderSide(
+              color: selected ? style.chipSelectedBorder : style.pillBorder,
+              width: selected ? 1.6 : 1.15,
+            )
+          : null,
+      labelStyle: isVerified
+          ? theme.textTheme.labelMedium?.copyWith(
+              color: style.pillForeground,
+              fontWeight: FontWeight.w700,
+            )
+          : null,
       onSelected: (_) => onSelectLevel(level),
+    );
+    if (!isVerified) return chip;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: style.pillShadows,
+      ),
+      child: chip,
     );
   }
 
@@ -754,23 +781,22 @@ class _LevelDetailSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppTokens.spaceSm,
         children: [
-          Row(
+          Wrap(
+            spacing: AppTokens.spaceSm,
+            runSpacing: AppTokens.spaceXs,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  '${difficultyDisplayLabel(level)} Level',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              Text(
+                '${difficultyDisplayLabel(level)} Level',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (isVerified)
-                Chip(
-                  avatar: const Icon(Icons.verified, size: 16),
-                  label: Text(
-                    'Verified by '
-                    '${verification?.verifiedByName ?? 'Instructor'}',
-                  ),
+                _VerifiedByBadge(
+                  key: Key('verifiedByBadge_${skill.id}_${level.name}'),
+                  verifiedByName: verification?.verifiedByName,
                 ),
             ],
           ),
@@ -936,16 +962,40 @@ class _LevelDetailSection extends StatelessWidget {
                   )
                 : Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      isVerified
-                          ? 'Instructor verified by '
-                                '${verification?.verifiedByName ?? 'Coach'}.'
-                          : 'Instructor verification is recorded by a '
-                                'connected instructor.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTokens.secondaryTextColor(context),
-                      ),
-                    ),
+                    child: isVerified
+                        ? Row(
+                            children: [
+                              Icon(
+                                Icons.verified,
+                                size: 15,
+                                color: SkillAssessmentStyle.of(
+                                  context,
+                                  SkillAssessmentVisualKind.verified,
+                                ).pillIconColor,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Instructor verified by '
+                                  '${verification?.verifiedByName ?? 'Coach'}.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: SkillAssessmentStyle.of(
+                                      context,
+                                      SkillAssessmentVisualKind.verified,
+                                    ).pillForeground,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            'Instructor verification is recorded by a '
+                            'connected instructor.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppTokens.secondaryTextColor(context),
+                            ),
+                          ),
                   ),
           ),
           if (definition.components.isNotEmpty)
@@ -1010,9 +1060,7 @@ class _LevelDetailSection extends StatelessWidget {
       backgroundColor: style.chipBackground,
       selectedColor: style.chipSelectedBackground,
       disabledColor: style.chipBackground.withValues(alpha: 0.55),
-      elevation: selected
-          ? (targetState == LevelState.PROFICIENT ? 2 : 1)
-          : 0,
+      elevation: selected ? (targetState == LevelState.PROFICIENT ? 2 : 1) : 0,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       side: BorderSide(
         color: borderColor,
@@ -1023,6 +1071,53 @@ class _LevelDetailSection extends StatelessWidget {
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
       onSelected: enabled ? onSelected : null,
+    );
+  }
+}
+
+class _VerifiedByBadge extends StatelessWidget {
+  const _VerifiedByBadge({super.key, required this.verifiedByName});
+
+  final String? verifiedByName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = SkillAssessmentStyle.of(
+      context,
+      SkillAssessmentVisualKind.verified,
+    );
+    final label = 'Verified by ${verifiedByName ?? 'Instructor'}';
+
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: style.pillBackground,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: style.pillBorder, width: 1.25),
+          boxShadow: style.pillShadows,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.verified, size: 16, color: style.pillIconColor),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: style.pillForeground,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -722,13 +722,17 @@ class _LevelStatusPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: style.pillBackground,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: style.pillBorder),
+          border: Border.all(
+            color: style.pillBorder,
+            width: verified ? 1.25 : 1,
+          ),
+          boxShadow: style.pillShadows,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (style.pillIcon != null) ...[
-              Icon(style.pillIcon, size: 12, color: style.pillForeground),
+              Icon(style.pillIcon, size: 12, color: style.pillIconColor),
               const SizedBox(width: 4),
             ],
             Text(

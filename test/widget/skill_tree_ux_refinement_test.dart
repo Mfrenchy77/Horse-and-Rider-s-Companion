@@ -656,18 +656,86 @@ void main() {
             findsOneWidget,
           );
 
-          // Select Walk -> Instructor Verified stays visually & textually distinct.
+          // Verify coral self-assessed Proficient remains distinct (no gold halo)
+          // and has no VerifiedByBadge.
+          final trotIntroBox = tester.widget<Container>(
+            find.descendant(
+              of: find.byKey(
+                const Key('skillRowLevelPill_rider.mounted.trot_Introductory'),
+              ),
+              matching: find.byType(Container),
+            ),
+          );
+          final trotIntroDec = trotIntroBox.decoration! as BoxDecoration;
+          expect(trotIntroDec.boxShadow ?? const [], isEmpty);
+          expect(
+            find.byKey(
+              const Key('verifiedByBadge_rider.mounted.trot_Introductory'),
+            ),
+            findsNothing,
+          );
+
+          // Select Walk -> Instructor Verified uses champagne-gold styling,
+          // warm gold border, static halo, gold icon, and text in row & detail.
           await tester.tap(
             find.byKey(const Key('skillCard_rider.mounted.walk')),
           );
           await tester.pumpAndSettle();
+
+          final walkRowPillKey = find.byKey(
+            const Key('skillRowLevelPill_rider.mounted.walk_Introductory'),
+          );
+          expect(walkRowPillKey, findsOneWidget);
+          final walkPillBox = tester.widget<Container>(
+            find.descendant(
+              of: walkRowPillKey,
+              matching: find.byType(Container),
+            ),
+          );
+          final walkPillDec = walkPillBox.decoration! as BoxDecoration;
+          expect(walkPillDec.boxShadow, isNotNull);
+          expect(walkPillDec.boxShadow, isNotEmpty);
+          final walkPillIcon = tester.widget<Icon>(
+            find.descendant(
+              of: walkRowPillKey,
+              matching: find.byIcon(Icons.verified),
+            ),
+          );
+          // Gold channel: red and green well above blue on both Dark and Light.
+          final iconColor = walkPillIcon.color!;
+          expect(iconColor.r, greaterThan(iconColor.b));
+          expect(iconColor.g, greaterThan(iconColor.b));
+
+          final verifiedBadgeFinder = find.byKey(
+            const Key('verifiedByBadge_rider.mounted.walk_Introductory'),
+          );
+          expect(verifiedBadgeFinder, findsOneWidget);
           expect(find.textContaining('Verified by Coach Sam'), findsOneWidget);
+          final verifiedBadgeBox = tester.widget<Container>(
+            find.descendant(
+              of: verifiedBadgeFinder,
+              matching: find.byType(Container),
+            ),
+          );
+          final verifiedBadgeDec =
+              verifiedBadgeBox.decoration! as BoxDecoration;
+          expect(verifiedBadgeDec.boxShadow, isNotNull);
+          expect(verifiedBadgeDec.boxShadow, isNotEmpty);
+
+          final walkLevelTab = find.byKey(
+            const Key('levelTab_rider.mounted.walk_Introductory'),
+          );
           expect(
-            find.byKey(
-              const Key('skillRowLevelPill_rider.mounted.walk_Introductory'),
+            find.descendant(
+              of: walkLevelTab,
+              matching: find.byIcon(Icons.verified),
             ),
             findsOneWidget,
           );
+          final walkLevelChip = tester.widget<ChoiceChip>(walkLevelTab);
+          expect(walkLevelChip.side?.color, isNotNull);
+          final tabBorderColor = walkLevelChip.side!.color;
+          expect(tabBorderColor.r, greaterThan(tabBorderColor.b));
         }
 
         // Update assessment on Trot Advanced -> Learning, confirm row pill
@@ -1204,6 +1272,37 @@ void main() {
         tester,
         find.byKey(boundaryKey),
         'ux_after_assess_proficient_light.png',
+        pixelRatio: 1.5,
+      );
+
+      // Instructor Verified champagne-gold showcase (Dark & Light) on
+      // rider.mounted.walk (Verified) alongside Trot (Proficient + Learning)
+      // and Canter (Learning).
+      await pumpScene(
+        size: const Size(1280, 860),
+        theme: mainThemeDark,
+        repo: repo,
+        initialSkillId: 'rider.mounted.walk',
+        initialLevel: DifficultyState.Introductory,
+      );
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(boundaryKey),
+        'ux_after_verified_gold_dark.png',
+        pixelRatio: 1.5,
+      );
+
+      await pumpScene(
+        size: const Size(1280, 860),
+        theme: mainThemeLight,
+        repo: repo,
+        initialSkillId: 'rider.mounted.walk',
+        initialLevel: DifficultyState.Introductory,
+      );
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(boundaryKey),
+        'ux_after_verified_gold_light.png',
         pixelRatio: 1.5,
       );
     });

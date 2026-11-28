@@ -15,6 +15,8 @@ class SkillAssessmentStyle {
     required this.pillBackground,
     required this.pillBorder,
     required this.pillForeground,
+    required this.pillIconColor,
+    required this.pillShadows,
     required this.pillIcon,
     required this.chipBackground,
     required this.chipSelectedBackground,
@@ -58,6 +60,10 @@ class SkillAssessmentStyle {
           pillForeground: isDark
               ? AppTokens.secondaryTextDark
               : ClassicBlueGray.muted,
+          pillIconColor: isDark
+              ? AppTokens.secondaryTextDark
+              : ClassicBlueGray.muted,
+          pillShadows: const [],
           pillIcon: null,
           chipBackground: isDark
               ? AppTokens.midnightButtonFill
@@ -83,6 +89,9 @@ class SkillAssessmentStyle {
         );
 
       case SkillAssessmentVisualKind.learning:
+        final learningFg = isDark
+            ? const Color(0xFF9CD8E8)
+            : const Color(0xFF154954);
         return SkillAssessmentStyle(
           kind: kind,
           pillBackground: isDark
@@ -91,9 +100,9 @@ class SkillAssessmentStyle {
           pillBorder: isDark
               ? AppTokens.infoDark.withValues(alpha: 0.65)
               : const Color(0xFF2B6B77).withValues(alpha: 0.60),
-          pillForeground: isDark
-              ? const Color(0xFF9CD8E8)
-              : const Color(0xFF154954),
+          pillForeground: learningFg,
+          pillIconColor: learningFg,
+          pillShadows: const [],
           pillIcon: Icons.school_rounded,
           chipBackground: isDark
               ? AppTokens.midnightButtonFill
@@ -119,6 +128,9 @@ class SkillAssessmentStyle {
         );
 
       case SkillAssessmentVisualKind.proficient:
+        final proficientFg = isDark
+            ? const Color(0xFFFFC2B0)
+            : ClassicBlueGray.selectedInk;
         return SkillAssessmentStyle(
           kind: kind,
           pillBackground: isDark
@@ -127,9 +139,9 @@ class SkillAssessmentStyle {
           pillBorder: isDark
               ? AppTokens.coralAccent.withValues(alpha: 0.68)
               : ClassicBlueGray.coral.withValues(alpha: 0.58),
-          pillForeground: isDark
-              ? const Color(0xFFFFC2B0)
-              : ClassicBlueGray.selectedInk,
+          pillForeground: proficientFg,
+          pillIconColor: proficientFg,
+          pillShadows: const [],
           pillIcon: Icons.check_circle_rounded,
           chipBackground: isDark
               ? AppTokens.midnightButtonFill
@@ -153,37 +165,47 @@ class SkillAssessmentStyle {
         );
 
       case SkillAssessmentVisualKind.verified:
+        final verifiedBg = isDark
+            ? const Color(0xFFE4B66E).withValues(alpha: 0.20)
+            : const Color(0xFFF7E9C8);
+        final verifiedBorder = isDark
+            ? const Color(0xFFF0C97A).withValues(alpha: 0.82)
+            : const Color(0xFFC89B3C);
+        const verifiedFgDark = Color(0xFFFBE6B4);
+        const verifiedFgLight = Color(0xFF4F3809);
+        final verifiedFg = isDark ? verifiedFgDark : verifiedFgLight;
+        final verifiedIcon = isDark
+            ? const Color(0xFFF2C86B)
+            : const Color(0xFFB3801A);
         return SkillAssessmentStyle(
           kind: kind,
-          pillBackground: isDark
-              ? AppTokens.successDark.withValues(alpha: 0.22)
-              : const Color(0xFFD9EFE3),
-          pillBorder: isDark
-              ? AppTokens.successDark.withValues(alpha: 0.68)
-              : Colors.green.shade700.withValues(alpha: 0.55),
-          pillForeground: isDark
-              ? AppTokens.successDark
-              : Colors.green.shade900,
+          pillBackground: verifiedBg,
+          pillBorder: verifiedBorder,
+          pillForeground: verifiedFg,
+          pillIconColor: verifiedIcon,
+          pillShadows: [
+            BoxShadow(
+              color:
+                  (isDark ? const Color(0xFFE4B66E) : const Color(0xFFD4A438))
+                      .withValues(alpha: isDark ? 0.28 : 0.26),
+              blurRadius: isDark ? 10 : 8,
+              spreadRadius: 0.5,
+            ),
+          ],
           pillIcon: Icons.verified,
           chipBackground: isDark
               ? AppTokens.midnightButtonFill
               : ClassicBlueGray.surface,
           chipSelectedBackground: isDark
-              ? AppTokens.successDark.withValues(alpha: 0.25)
-              : const Color(0xFFD9EFE3),
-          chipBorder: isDark
-              ? AppTokens.successDark.withValues(alpha: 0.68)
-              : Colors.green.shade700.withValues(alpha: 0.55),
+              ? const Color(0xFFE4B66E).withValues(alpha: 0.24)
+              : const Color(0xFFF7E9C8),
+          chipBorder: verifiedBorder,
           chipSelectedBorder: isDark
-              ? AppTokens.successDark
-              : Colors.green.shade800,
+              ? const Color(0xFFF0C97A)
+              : const Color(0xFFC89B3C),
           chipBorderWidth: 1.6,
-          chipForeground: isDark
-              ? AppTokens.successDark
-              : Colors.green.shade900,
-          chipSelectedForeground: isDark
-              ? AppTokens.successDark
-              : Colors.green.shade900,
+          chipForeground: verifiedFg,
+          chipSelectedForeground: verifiedFg,
           chipIcon: Icons.verified,
           chipSelectedIcon: Icons.verified,
         );
@@ -194,6 +216,8 @@ class SkillAssessmentStyle {
   final Color pillBackground;
   final Color pillBorder;
   final Color pillForeground;
+  final Color pillIconColor;
+  final List<BoxShadow> pillShadows;
   final IconData? pillIcon;
   final Color chipBackground;
   final Color chipSelectedBackground;
