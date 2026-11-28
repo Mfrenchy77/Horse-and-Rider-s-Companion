@@ -135,11 +135,7 @@ void main() {
         final cubit = CreateArticleCubit(
           resourcesRepository: resourcesRepo,
           mediaStorage: mediaStorage,
-          user: RiderProfile(
-            id: 'r1',
-            name: 'Alex',
-            email: 'alex@example.com',
-          ),
+          user: RiderProfile(id: 'r1', name: 'Alex', email: 'alex@example.com'),
         );
         addTearDown(cubit.close);
 
@@ -156,55 +152,52 @@ void main() {
       },
     );
 
-    test(
-      'CreateResourceDialogCubit uploads PDFs and handles errors',
-      () async {
-        final pdfBytes = Uint8List.fromList([5, 6, 7]);
-        picker.file = _FakePlatformFile('guide.pdf', pdfBytes);
-        final cubit = CreateResourceDialogCubit(
-          isEdit: false,
-          resource: null,
-          skills: [
-            Skill(
-              id: 's1',
-              skillName: 'Halt',
-              description: 'Basic halt',
-              learningDescription: 'Learning',
-              proficientDescription: 'Proficient',
-              lastEditDate: DateTime(2026, 2),
-              lastEditBy: 'alex@example.com',
-              rider: true,
-              position: 0,
-            ),
-          ],
-          usersProfile: RiderProfile(
-            id: 'r1',
-            name: 'Alex',
-            email: 'alex@example.com',
+    test('CreateResourceDialogCubit uploads PDFs and handles errors', () async {
+      final pdfBytes = Uint8List.fromList([5, 6, 7]);
+      picker.file = _FakePlatformFile('guide.pdf', pdfBytes);
+      final cubit = CreateResourceDialogCubit(
+        isEdit: false,
+        resource: null,
+        skills: [
+          Skill(
+            id: 's1',
+            skillName: 'Halt',
+            description: 'Basic halt',
+            learningDescription: 'Learning',
+            proficientDescription: 'Proficient',
+            lastEditDate: DateTime(2026, 2),
+            lastEditBy: 'alex@example.com',
+            rider: true,
+            position: 0,
           ),
-          resourcesRepository: resourcesRepo,
-          mediaStorage: mediaStorage,
-          initialInputType: ResourceInputType.pdf,
-        );
-        addTearDown(cubit.close);
+        ],
+        usersProfile: RiderProfile(
+          id: 'r1',
+          name: 'Alex',
+          email: 'alex@example.com',
+        ),
+        resourcesRepository: resourcesRepo,
+        mediaStorage: mediaStorage,
+        initialInputType: ResourceInputType.pdf,
+      );
+      addTearDown(cubit.close);
 
-        cubit.titleChanged('Dressage Guide');
-        await cubit.pickPdf();
-        await cubit.submit();
+      cubit.titleChanged('Dressage Guide');
+      await cubit.pickPdf();
+      await cubit.submit();
 
-        const expectedPath = 'resources/pdfs/res-1/guide.pdf';
-        expect(cubit.state.submitStatus, ResourceSubmitStatus.success);
-        expect(cubit.state.pdfUploadProgress, 1.0);
-        expect(mediaStorage.uploadedBytes[expectedPath], pdfBytes);
-        expect(mediaStorage.contentTypes[expectedPath], 'application/pdf');
+      const expectedPath = 'resources/pdfs/users/r1/res-1/guide.pdf';
+      expect(cubit.state.submitStatus, ResourceSubmitStatus.success);
+      expect(cubit.state.pdfUploadProgress, 1.0);
+      expect(mediaStorage.uploadedBytes[expectedPath], pdfBytes);
+      expect(mediaStorage.contentTypes[expectedPath], 'application/pdf');
 
-        // Failure path propagates MediaStorageException message cleanly.
-        mediaStorage.nextError = const MediaStorageException('Storage offline');
-        await cubit.submit();
-        expect(cubit.state.submitStatus, ResourceSubmitStatus.error);
-        expect(cubit.state.error, 'Storage offline');
-      },
-    );
+      // Failure path propagates MediaStorageException message cleanly.
+      mediaStorage.nextError = const MediaStorageException('Storage offline');
+      await cubit.submit();
+      expect(cubit.state.submitStatus, ResourceSubmitStatus.error);
+      expect(cubit.state.error, 'Storage offline');
+    });
 
     test(
       'InMemoryMediaStorageRepository satisfies rider and horse photo APIs',

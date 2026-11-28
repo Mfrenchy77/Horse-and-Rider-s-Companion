@@ -741,20 +741,38 @@ async function cleanupLegacyMessaging(db, uid, email, emailSet, departingName) {
   }
 }
 
-async function cleanupResourcesAndSuggestions(db, uid, email, emailSet) {
+async function cleanupResourcesAndSuggestions(
+    db,
+    uid,
+    email,
+    emailSet,
+    departingName = '',
+) {
   const marker = deletedMarker(uid);
   const allSnap = await db.collection('Resources').get();
   for (const doc of allSnap.docs) {
     const data = doc.data() || {};
     const patch = {};
     const authorId = typeof data.authorId === 'string' ? data.authorId : '';
-    if (authorId === uid || emailSet.has(emailKey(authorId))) {
-      patch.authorId = marker;
+    const authorUid = typeof data.authorUid === 'string' ? data.authorUid : '';
+    if (authorUid === uid || authorId === uid || emailSet.has(emailKey(authorId))) {
+      if (authorUid === uid || 'authorUid' in data) {
+        patch.authorUid = marker;
+      }
+      if ('authorId' in data) {
+        patch.authorId = marker;
+      }
       patch.authorName = DELETED_NAME;
       patch.authorPhoto = '';
     }
-    if (typeof data.lastEditBy === 'string' &&
-        (data.lastEditBy === uid || emailSet.has(emailKey(data.lastEditBy)))) {
+    if (
+      typeof data.lastEditBy === 'string' &&
+      (data.lastEditBy === uid ||
+        emailSet.has(emailKey(data.lastEditBy)) ||
+        ((authorUid === uid || authorId === uid || emailSet.has(emailKey(authorId))) &&
+          departingName &&
+          data.lastEditBy === departingName))
+    ) {
       patch.lastEditBy = DELETED_NAME;
     }
 
@@ -1084,7 +1102,9 @@ function accountDeletionHandler(db, auth, bucket = null, options = {}) {
       await runStep('legacyMessaging', () =>
         cleanupLegacyMessaging(db, uid, email, emailSet, departingName),
       );
-      await runStep('resources', () => cleanupResourcesAndSuggestions(db, uid, email, emailSet));
+      await runStep('resources', () =>
+        cleanupResourcesAndSuggestions(db, uid, email, emailSet, departingName),
+      );
       await runStep('profileAndTokens', () => cleanupProfileAndTokens(db, uid, email));
       await runStep('storage', () => cleanupStorage(bucket, uid, email));
       await runStep('revokeTokens', () => revokeTokens(auth, uid));

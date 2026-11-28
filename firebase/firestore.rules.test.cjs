@@ -368,6 +368,33 @@ test('Legacy Skills require editor claim and Resources protect ownership while p
   await assertSucceeds(updateDoc(doc(otherDb, 'Resources/r1'), {comments: [{id: 'c1'}]}));
   await assertSucceeds(setDoc(doc(otherDb, 'Resources/r1/usersWhoRated/u-2'), {helpful: true}));
   await assertFails(setDoc(doc(otherDb, 'Resources/r1/usersWhoRated/u-1'), {helpful: false}));
+
+  // UID-owned resources avoid storing email in public attribution fields.
+  await assertSucceeds(setDoc(doc(userDb, 'Resources/r-uid'), {
+    id: 'r-uid',
+    name: 'No Email Exposure',
+    authorUid: 'u-1',
+    authorName: 'Rider One',
+    lastEditBy: 'Rider One',
+    comments: [],
+  }));
+  await assertFails(setDoc(doc(userDb, 'Resources/r-spoof'), {
+    id: 'r-spoof',
+    name: 'Spoofed',
+    authorUid: 'u-2',
+    authorName: 'Rider Two',
+    lastEditBy: 'Rider Two',
+  }));
+  await assertSucceeds(updateDoc(doc(userDb, 'Resources/r-uid'), {
+    thumbnail: 'https://cdn.example.com/thumb.jpg',
+    lastEditBy: 'Rider One',
+  }));
+  await assertFails(updateDoc(doc(otherDb, 'Resources/r-uid'), {
+    thumbnail: 'https://evil.example/hack.jpg',
+  }));
+  await assertFails(updateDoc(doc(userDb, 'Resources/r-uid'), {
+    authorUid: 'u-2',
+  }));
 });
 
 test('Horse SkillProgress ownership follows ownerUid transfer and revokes old owner access', async () => {

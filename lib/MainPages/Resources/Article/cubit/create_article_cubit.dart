@@ -13,6 +13,7 @@ class CreateArticleCubit extends Cubit<ArticleCreateState> {
     ResourcesStore? resourcesRepository,
     MediaStorageRepository? mediaStorage,
     this._user,
+    this._currentUid,
   }) : _repo = resourcesRepository ?? ResourcesRepository(),
        _storage = mediaStorage ?? CloudRepository(),
        super(const ArticleCreateState());
@@ -20,6 +21,7 @@ class CreateArticleCubit extends Cubit<ArticleCreateState> {
   final ResourcesStore _repo;
   final MediaStorageRepository _storage;
   final RiderProfile? _user;
+  final String? _currentUid;
 
   // ------------------ Field updates ------------------
 
@@ -134,11 +136,19 @@ class CreateArticleCubit extends Cubit<ArticleCreateState> {
     emit(state.copyWith(status: ArticleCreateStatus.submitting));
     try {
       final id = state.createdResourceId ?? _repo.newId();
+      final explicitUid = _currentUid?.trim() ?? '';
+      final profileId = _user.id.trim();
+      final resolvedUid = explicitUid.isNotEmpty
+          ? explicitUid
+          : (profileId.isNotEmpty && !Resource.looksLikeEmail(profileId)
+                ? profileId
+                : null);
+      final publicName = Resource.sanitizePublicContributorName(_user.name);
 
       final resource = Resource(
         id: id,
         rating: 0,
-        lastEditBy: _user.email,
+        lastEditBy: publicName ?? Resource.defaultPublicContributorLabel,
         lastEditDate: DateTime.now(),
         thumbnail: state.coverImageUrl,
         type: ResourceType.article,
@@ -150,8 +160,8 @@ class CreateArticleCubit extends Cubit<ArticleCreateState> {
         content: state.content,
         tags: state.tags,
         coverImageUrl: state.coverImageUrl,
-        authorId: _user.email,
-        authorName: _user.name,
+        authorUid: resolvedUid,
+        authorName: publicName,
         authorPhoto: _user.picUrl,
       );
 

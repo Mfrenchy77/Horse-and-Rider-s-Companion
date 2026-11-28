@@ -361,6 +361,11 @@ test('transfers multiple active/archived/for-sale/private horses, preserves hist
         usersWhoRated: [{id: riderEmail, isSelected: true}],
       }],
     }],
+    ['Resources/res-uid-only', {
+      authorUid: 'u-rider',
+      authorName: 'Rider',
+      lastEditBy: 'Rider',
+    }],
     ['Resources/res-1/usersWhoRated/rider@example.com', {id: riderEmail, isSelected: true}],
     [`RiderProfiles/${riderEmail}/tokens/tok-1`, {token: 'tok-1'}],
   ]);
@@ -492,6 +497,11 @@ test('transfers multiple active/archived/for-sale/private horses, preserves hist
 
   assert.equal(db.docs.has('Conversations/conv-solo'), false);
   assert.equal(db.docs.has('Conversations/conv-solo/Messages/ms1'), false);
+
+  const uidOnlyRes = db.docs.get('Resources/res-uid-only');
+  assert.equal(uidOnlyRes.authorUid, 'deleted:u-rider');
+  assert.equal(uidOnlyRes.authorName, DELETED_NAME);
+  assert.equal(uidOnlyRes.lastEditBy, DELETED_NAME);
 
   const res = db.docs.get('Resources/res-1');
   assert.equal(res.authorName, DELETED_NAME);

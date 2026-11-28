@@ -46,6 +46,15 @@ class CreateResourceDialogState extends Equatable {
     this.urlFetchedStatus = UrlFetchedStatus.initial,
     this.submitStatus = ResourceSubmitStatus.initial,
     this.inputType = ResourceInputType.link,
+    this.thumbnailError = '',
+    this.imageUrlError = '',
+    // Thumbnail upload fields
+    this.pickedThumbnailName,
+    this.pickedThumbnailBytes,
+    this.pickedThumbnailContentType,
+    this.thumbnailPicking = false,
+    this.thumbnailUploading = false,
+    this.thumbnailUploadProgress = 0.0,
     // PDF fields
     this.pdfName,
     this.pdfBytes,
@@ -60,6 +69,8 @@ class CreateResourceDialogState extends Equatable {
   final bool isError;
   final String title;
   final String imageUrl;
+  final String imageUrlError;
+  final String thumbnailError;
   final String sourceName;
   final String canonicalUrl;
   final String metadataStatusMessage;
@@ -89,6 +100,14 @@ class CreateResourceDialogState extends Equatable {
   // Input type
   final ResourceInputType inputType;
 
+  // Thumbnail upload
+  final String? pickedThumbnailName;
+  final Uint8List? pickedThumbnailBytes;
+  final String? pickedThumbnailContentType;
+  final bool thumbnailPicking;
+  final bool thumbnailUploading;
+  final double thumbnailUploadProgress;
+
   // PDF
   final String? pdfName;
   final Uint8List? pdfBytes;
@@ -103,6 +122,8 @@ class CreateResourceDialogState extends Equatable {
     String? error,
     bool? isError,
     String? imageUrl,
+    String? imageUrlError,
+    String? thumbnailError,
     String? sourceName,
     String? canonicalUrl,
     String? metadataStatusMessage,
@@ -128,6 +149,14 @@ class CreateResourceDialogState extends Equatable {
     UrlFetchedStatus? urlFetchedStatus,
     ResourceSubmitStatus? submitStatus,
     ResourceInputType? inputType,
+    // Thumbnail upload
+    String? pickedThumbnailName,
+    Uint8List? pickedThumbnailBytes,
+    String? pickedThumbnailContentType,
+    bool clearPickedThumbnail = false,
+    bool? thumbnailPicking,
+    bool? thumbnailUploading,
+    double? thumbnailUploadProgress,
     // PDF
     String? pdfName,
     Uint8List? pdfBytes,
@@ -154,6 +183,8 @@ class CreateResourceDialogState extends Equatable {
       isError: isError ?? this.isError,
       resource: resource ?? this.resource,
       imageUrl: imageUrl ?? this.imageUrl,
+      imageUrlError: imageUrlError ?? this.imageUrlError,
+      thumbnailError: thumbnailError ?? this.thumbnailError,
       sourceName: sourceName ?? this.sourceName,
       canonicalUrl: canonicalUrl ?? this.canonicalUrl,
       metadataStatusMessage:
@@ -170,6 +201,20 @@ class CreateResourceDialogState extends Equatable {
       difficultyFilter: difficultyFilter ?? this.difficultyFilter,
       urlFetchedStatus: urlFetchedStatus ?? this.urlFetchedStatus,
       inputType: inputType ?? this.inputType,
+      // Thumbnail upload
+      pickedThumbnailName: clearPickedThumbnail
+          ? null
+          : pickedThumbnailName ?? this.pickedThumbnailName,
+      pickedThumbnailBytes: clearPickedThumbnail
+          ? null
+          : pickedThumbnailBytes ?? this.pickedThumbnailBytes,
+      pickedThumbnailContentType: clearPickedThumbnail
+          ? null
+          : pickedThumbnailContentType ?? this.pickedThumbnailContentType,
+      thumbnailPicking: thumbnailPicking ?? this.thumbnailPicking,
+      thumbnailUploading: thumbnailUploading ?? this.thumbnailUploading,
+      thumbnailUploadProgress:
+          thumbnailUploadProgress ?? this.thumbnailUploadProgress,
       // PDF
       pdfName: clearPdf ? null : pdfName ?? this.pdfName,
       pdfBytes: clearPdf ? null : pdfBytes ?? this.pdfBytes,
@@ -196,6 +241,8 @@ class CreateResourceDialogState extends Equatable {
     isError,
     resource,
     imageUrl,
+    imageUrlError,
+    thumbnailError,
     sourceName,
     canonicalUrl,
     metadataStatusMessage,
@@ -211,6 +258,12 @@ class CreateResourceDialogState extends Equatable {
     difficultyFilter,
     urlFetchedStatus,
     inputType,
+    pickedThumbnailName,
+    pickedThumbnailBytes,
+    pickedThumbnailContentType,
+    thumbnailPicking,
+    thumbnailUploading,
+    thumbnailUploadProgress,
     pdfName,
     pdfBytes,
     pdfPicking,

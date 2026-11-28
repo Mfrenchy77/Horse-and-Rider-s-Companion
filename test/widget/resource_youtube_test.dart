@@ -149,7 +149,7 @@ void main() {
 
     await tester.tap(find.text('Training video'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ResourceImage')));
+    await tester.tap(find.byKey(const Key('ResourceTypeBadge')));
     await tester.pumpAndSettle();
     expect(calls.map((call) => call.method), ['launch', 'launch']);
     for (final call in calls) {
@@ -160,7 +160,7 @@ void main() {
     }
 
     launchSucceeds = false;
-    await tester.tap(find.byKey(const Key('ResourceImage')));
+    await tester.tap(find.byKey(const Key('ResourceOpenLink')));
     await tester.pumpAndSettle();
     expect(harness.cubit.state.errorMessage, 'Unable to open resource link');
 
@@ -241,30 +241,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final preview = find.byKey(const Key('ResourceImage'));
-      final image = tester.getRect(preview);
-      final card = tester.getRect(
-        find
-            .descendant(of: find.byType(Card), matching: find.byType(Material))
-            .first,
-      );
+      final preview = find.byKey(const Key('ResourceTypeBadge'));
+      final badge = tester.getRect(preview);
       final title = tester.getRect(find.text('Training guide'));
-      expect(image.left, card.left);
-      expect(image.right, card.right);
-      expect(image.top, card.top);
-      expect(title.top, greaterThan(image.bottom));
+      expect(badge.left, lessThan(title.left));
       expect(find.text('Grooming'), findsOneWidget);
       expect(
         find.text(type == ResourceType.link ? 'example.com' : 'Morgan Rider'),
         findsOneWidget,
       );
-      final fallbackImage = find.descendant(
-        of: preview,
-        matching: find.byType(Image),
-      );
-      final fallback = tester.widget<Image>(fallbackImage);
-      expect(tester.getRect(fallbackImage), image);
-      expect(fallback.image, const AssetImage('assets/horse_logo.png'));
+      expect(find.byType(Image), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.tap(preview);
       await tester.pumpAndSettle();

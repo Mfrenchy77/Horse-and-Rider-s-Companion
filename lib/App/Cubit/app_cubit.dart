@@ -1789,9 +1789,18 @@ class AppCubit extends Cubit<AppState> {
   }
 
   /// Whether or not a user can edit a resource or not. Based on the `admin` or
-  /// `editor` custom claim, whether they created/edited it, or legacy allowlist.
+  /// `editor` custom claim, `authorUid`, legacy email, or legacy allowlist.
   bool canEditResource(Resource resource) {
     if (state.isAdmin || state.isEditor) return true;
+    final authUid = _authenticationRepository.currentUser.id.trim();
+    final profileId = state.usersProfile?.id.trim() ?? '';
+    final currentUid = authUid.isNotEmpty
+        ? authUid
+        : (!Resource.looksLikeEmail(profileId) ? profileId : '');
+    final authorUid = resource.authorUid?.trim() ?? '';
+    if (authorUid.isNotEmpty) {
+      return currentUid.isNotEmpty && currentUid == authorUid;
+    }
     final profileEmail = state.usersProfile?.email.toLowerCase();
     return state.usersProfile != null &&
         profileEmail != null &&

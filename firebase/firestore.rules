@@ -235,6 +235,17 @@ service cloud.firestore {
       allow write: if isVerifiedEditor();
     }
 
+    function ownsResourceData(data) {
+      return (data.get('authorUid', '') is string && data.authorUid == request.auth.uid)
+        || (
+          data.get('authorUid', null) == null
+          && (
+            (data.get('authorId', '') is string && data.authorId.lower() == verifiedLowerEmail())
+            || (data.get('lastEditBy', '') is string && data.lastEditBy.lower() == verifiedLowerEmail())
+          )
+        );
+    }
+
     match /Resources/{resourceId} {
       allow read: if true;
       allow create: if verifiedAuth()
@@ -242,7 +253,12 @@ service cloud.firestore {
           isAdmin()
           || isVerifiedEditor()
           || (
-            request.resource.data.get('lastEditBy', '') is string
+            request.resource.data.get('authorUid', '') is string
+            && request.resource.data.authorUid == request.auth.uid
+          )
+          || (
+            request.resource.data.get('authorUid', null) == null
+            && request.resource.data.get('lastEditBy', '') is string
             && request.resource.data.lastEditBy.lower() == verifiedLowerEmail()
           )
         );
@@ -251,9 +267,23 @@ service cloud.firestore {
           isAdmin()
           || isVerifiedEditor()
           || (
-            resource.data.get('lastEditBy', '') is string
-            && resource.data.lastEditBy.lower() == verifiedLowerEmail()
-            && request.resource.data.get('lastEditBy', '') == resource.data.get('lastEditBy', '')
+            ownsResourceData(resource.data)
+            && (
+              (
+                resource.data.get('authorUid', null) != null
+                && request.resource.data.get('authorUid', '') == resource.data.authorUid
+              )
+              || (
+                resource.data.get('authorUid', null) == null
+                && (
+                  request.resource.data.get('authorUid', '') == request.auth.uid
+                  || (
+                    request.resource.data.get('authorUid', null) == null
+                    && request.resource.data.get('lastEditBy', '') == resource.data.get('lastEditBy', '')
+                  )
+                )
+              )
+            )
           )
           || (
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -267,10 +297,7 @@ service cloud.firestore {
         && (
           isAdmin()
           || isVerifiedEditor()
-          || (
-            resource.data.get('lastEditBy', '') is string
-            && resource.data.lastEditBy.lower() == verifiedLowerEmail()
-          )
+          || ownsResourceData(resource.data)
         );
 
       match /usersWhoRated/{ratingUserId} {

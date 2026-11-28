@@ -23,6 +23,7 @@ class Resource {
     this.content,
     List<Comment>? comments,
     this.authorId,
+    this.authorUid,
     this.createdAt,
     this.thumbnail,
     this.lastEditBy,
@@ -99,8 +100,49 @@ class Resource {
 
   /// Author info
   final String? authorId;
+  final String? authorUid;
   final String? authorName;
   final String? authorPhoto;
+
+  static const String defaultPublicContributorLabel = 'Community contributor';
+
+  static final RegExp _emailPattern = RegExp(r'\S+@\S+\.\S+');
+
+  /// Returns `true` when [raw] looks like an email address so private
+  /// emails are never rendered or copied into public contributor labels.
+  static bool looksLikeEmail(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    return trimmed.isNotEmpty && _emailPattern.hasMatch(trimmed);
+  }
+
+  /// Returns a trimmed public contributor name or `null` when [raw] is blank,
+  /// resembles an email address, or holds an internal deletion marker.
+  static String? sanitizePublicContributorName(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty ||
+        looksLikeEmail(trimmed) ||
+        trimmed.startsWith('deleted_')) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  /// Safe public contributor attribution label for resource cards and details.
+  ///
+  /// Prefers [authorName], falls back to a non-email [lastEditBy] (unless it
+  /// matches internal [authorUid]), and otherwise returns
+  /// [defaultPublicContributorLabel].
+  String get publicContributorLabel {
+    final safeAuthor = sanitizePublicContributorName(authorName);
+    if (safeAuthor != null) return safeAuthor;
+    final safeEditor = sanitizePublicContributorName(lastEditBy);
+    final trimmedUid = authorUid?.trim() ?? '';
+    if (safeEditor != null &&
+        (trimmedUid.isEmpty || safeEditor != trimmedUid)) {
+      return safeEditor;
+    }
+    return defaultPublicContributorLabel;
+  }
 
   /// Created/updated timestamps (prefer these over `lastEditDate`)
   final DateTime? createdAt;
@@ -122,6 +164,7 @@ class Resource {
       if (content != null) 'content': content,
       if (status != null) 'status': status!.name,
       if (authorId != null) 'authorId': authorId,
+      if (authorUid != null && authorUid!.isNotEmpty) 'authorUid': authorUid,
       if (thumbnail != null) 'thumbnail': thumbnail,
       if (lastEditBy != null) 'lastEditBy': lastEditBy,
       if (authorName != null) 'authorName': authorName,
@@ -214,6 +257,9 @@ class Resource {
       status: _statusFrom(data['status']),
       content: data['content'] as String?,
       authorId: data['authorId'] as String?,
+      authorUid: (data['authorUid'] as String?)?.trim().isNotEmpty ?? false
+          ? (data['authorUid'] as String).trim()
+          : null,
       createdAt: _asDate(data['createdAt']),
       thumbnail: data['thumbnail'] as String?,
       lastEditBy: data['lastEditBy'] as String?,
@@ -251,7 +297,9 @@ class Resource {
     String? name,
     String? content,
     String? authorId,
+    String? authorUid,
     String? thumbnail,
+    bool clearThumbnail = false,
     int? numberOfRates,
     String? lastEditBy,
     ResourceType? type,
@@ -281,7 +329,8 @@ class Resource {
       content: content ?? this.content,
       comments: comments ?? this.comments,
       authorId: authorId ?? this.authorId,
-      thumbnail: thumbnail ?? this.thumbnail,
+      authorUid: authorUid ?? this.authorUid,
+      thumbnail: clearThumbnail ? null : (thumbnail ?? this.thumbnail),
       createdAt: createdAt ?? this.createdAt,
       lastEditBy: lastEditBy ?? this.lastEditBy,
       authorName: authorName ?? this.authorName,

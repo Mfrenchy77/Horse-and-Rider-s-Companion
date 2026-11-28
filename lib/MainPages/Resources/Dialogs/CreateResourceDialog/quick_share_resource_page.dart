@@ -8,6 +8,7 @@ import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
@@ -31,6 +32,7 @@ class QuickShareResourcePage extends StatefulWidget {
     required RiderProfile profile,
     SkillTreeV2Repository? skillTreeV2Repository,
     LinkMetadataService? linkMetadataService,
+    ResourceThumbnailPicker? thumbnailPicker,
   }) async {
     final repository =
         _tryRead<ResourcesStore?>(context) ??
@@ -58,6 +60,7 @@ class QuickShareResourcePage extends StatefulWidget {
             mediaStorage: mediaStorage,
             skillTreeV2Repository: v2Repo,
             linkMetadataService: metadataSvc,
+            thumbnailPicker: thumbnailPicker,
             idTokenProvider: () =>
                 authGateway?.getAccessToken() ??
                 authRepository?.getAccessToken() ??
@@ -164,6 +167,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                   final form = _form(context, cubit, state, saving);
                   final preview = _CommunityPreview(
                     resource: cubit.linkPreview,
+                    pickedThumbnailBytes: state.pickedThumbnailBytes,
                     skills:
                         state.resourceSkills?.whereType<Skill>() ?? const [],
                     isFetchingMetadata:
@@ -270,7 +274,9 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
       label: const Text('Paste'),
     );
 
-    final hasThumb = state.imageUrl.trim().isNotEmpty;
+    final hasThumb =
+        state.pickedThumbnailBytes != null ||
+        imageSourceUrl(state.imageUrl) != null;
     final showLimit = state.skillSearchQuery.trim().isEmpty ? 12 : 24;
 
     return Column(
@@ -445,7 +451,11 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           children: [
             Icon(Icons.image_outlined, size: 18, color: secondary),
             Text(
-              hasThumb ? 'Preview image ready' : 'No preview image',
+              state.pickedThumbnailName != null
+                  ? 'Selected image: ${state.pickedThumbnailName}'
+                  : hasThumb
+                  ? 'Preview image ready'
+                  : 'No preview image',
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
             TextButton.icon(
@@ -458,6 +468,19 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                 size: 16,
               ),
               label: Text(hasThumb ? 'Replace image' : 'Add image URL'),
+            ),
+            TextButton.icon(
+              key: const Key('uploadThumbnailButton'),
+              onPressed: saving || state.thumbnailPicking
+                  ? null
+                  : cubit.pickThumbnailImage,
+              icon: state.thumbnailPicking
+                  ? const SizedBox.square(
+                      dimension: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.upload_file_outlined, size: 16),
+              label: const Text('Upload image'),
             ),
             if (hasThumb)
               TextButton.icon(
@@ -473,7 +496,23 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
               ),
           ],
         ),
-        if (_showImageField) ...[
+        if (state.thumbnailError.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              state.thumbnailError,
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
+            ),
+          ),
+        if (state.thumbnailUploading) ...[
+          const SizedBox(height: 6),
+          LinearProgressIndicator(
+            value: state.thumbnailUploadProgress == 0
+                ? null
+                : state.thumbnailUploadProgress,
+          ),
+        ],
+        if (_showImageField || state.imageUrlError.isNotEmpty) ...[
           const SizedBox(height: 6),
           TextField(
             key: const Key('resourceImageUrl'),
@@ -482,12 +521,27 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
             keyboardType: TextInputType.url,
             autocorrect: false,
             onChanged: cubit.imageUrlChanged,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Preview image URL',
               hintText: 'https://example.com/preview.jpg',
+              errorText: state.imageUrlError.isEmpty
+                  ? null
+                  : state.imageUrlError,
             ),
           ),
         ],
+        if (_showImageField ||
+            state.pickedThumbnailBytes != null ||
+            state.thumbnailError.isNotEmpty ||
+            state.urlFetchedStatus == UrlFetchedStatus.manual)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Optional: PNG, JPEG, WebP, or GIF up to 10 MB. Only upload '
+              'images you created or have permission to share.',
+              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+            ),
+          ),
         const SizedBox(height: 20),
         Text('Related skills', style: theme.textTheme.titleMedium),
         Text(
@@ -685,17 +739,21 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
 class _CommunityPreview extends StatelessWidget {
   const _CommunityPreview({
     required this.resource,
+    this.pickedThumbnailBytes,
     required this.skills,
     required this.isFetchingMetadata,
   });
 
   final Resource resource;
+  final Uint8List? pickedThumbnailBytes;
   final Iterable<Skill> skills;
   final bool isFetchingMetadata;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final secondary = AppTokens.secondaryTextColor(context);
     final description = resource.description ?? '';
     final sourceLabel = (resource.sourceName?.trim().isNotEmpty ?? false)
@@ -710,6 +768,10 @@ class _CommunityPreview extends StatelessWidget {
         : sourceLabel.isNotEmpty
         ? sourceLabel
         : hostLabel;
+    final hasImagePreview =
+        isFetchingMetadata ||
+        pickedThumbnailBytes != null ||
+        imageSourceUrl(resource.thumbnail) != null;
 
     return GradientCard(
       key: const Key('communityResourcePreview'),
@@ -737,43 +799,108 @@ class _CommunityPreview extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _ResourcePreviewThumbnail(
-              thumbnailUrl: resource.thumbnail ?? '',
-              pageUrl: resource.url ?? '',
-              resourceType: resource.type ?? ResourceType.link,
-              sourceLabel: sourceLabel,
-              isFetching: isFetchingMetadata,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              (resource.name?.trim().isEmpty ?? true)
-                  ? 'Resource title'
-                  : resource.name!.trim(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+            if (hasImagePreview) ...[
+              _ResourcePreviewThumbnail(
+                thumbnailUrl: resource.thumbnail ?? '',
+                pickedThumbnailBytes: pickedThumbnailBytes,
+                pageUrl: resource.url ?? '',
+                resourceType: resource.type ?? ResourceType.link,
+                sourceLabel: sourceLabel,
+                isFetching: isFetchingMetadata,
               ),
-            ),
-            if (attributionText.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(_iconForType(resource.type), size: 14, color: secondary),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      attributionText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: secondary,
+              const SizedBox(height: 10),
+              Text(
+                (resource.name?.trim().isEmpty ?? true)
+                    ? 'Resource title'
+                    : resource.name!.trim(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (attributionText.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      _iconForType(resource.type),
+                      size: 14,
+                      color: secondary,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        attributionText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: secondary,
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+              ],
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DecoratedBox(
+                    key: const Key('previewCompactTypeBadge'),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppTokens.midnightButtonFill
+                          : colors.surfaceContainerHighest.withValues(
+                              alpha: 0.85,
+                            ),
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(
+                        color: isDark
+                            ? AppTokens.midnightButtonBorder
+                            : colors.outlineVariant,
+                      ),
+                    ),
+                    child: SizedBox.square(
+                      dimension: 40,
+                      child: Icon(
+                        _iconForType(resource.type),
+                        size: 20,
+                        color: AppTokens.accentColor(context),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          (resource.name?.trim().isEmpty ?? true)
+                              ? 'Resource title'
+                              : resource.name!.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (attributionText.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            attributionText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: secondary,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
               ),
-            ],
             if (description.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
@@ -800,6 +927,13 @@ class _CommunityPreview extends StatelessWidget {
                 ],
               ),
             ],
+            const SizedBox(height: 10),
+            Text(
+              'Submitted by: ${resource.publicContributorLabel}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(color: secondary),
+            ),
           ],
         ),
       ),
@@ -817,6 +951,7 @@ class _CommunityPreview extends StatelessWidget {
 class _ResourcePreviewThumbnail extends StatelessWidget {
   const _ResourcePreviewThumbnail({
     required this.thumbnailUrl,
+    this.pickedThumbnailBytes,
     required this.pageUrl,
     required this.resourceType,
     required this.sourceLabel,
@@ -824,6 +959,7 @@ class _ResourcePreviewThumbnail extends StatelessWidget {
   });
 
   final String thumbnailUrl;
+  final Uint8List? pickedThumbnailBytes;
   final String pageUrl;
   final ResourceType resourceType;
   final String sourceLabel;
@@ -891,28 +1027,37 @@ class _ResourcePreviewThumbnail extends StatelessWidget {
       ),
     );
 
+    final Widget imageContent;
+    if (pickedThumbnailBytes != null) {
+      imageContent = Image.memory(
+        pickedThumbnailBytes!,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.contain,
+      );
+    } else if (thumbnailUrl.trim().isEmpty) {
+      imageContent = isFetching ? loading : fallback;
+    } else {
+      imageContent = SmartImage(
+        thumbnailUrl,
+        resourceUrl: pageUrl,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.contain,
+        fallback: fallback,
+        loadingPlaceholder: loading,
+        maxLogicalWidth: 480,
+        config: const SmartImageConfig(allowWebHtmlFallback: false),
+      );
+    }
+
     return RepaintBoundary(
       child: ClipRRect(
         key: const Key('resourcePreviewThumbnail'),
         borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         child: AspectRatio(
           aspectRatio: 16 / 9,
-          child: ColoredBox(
-            color: stageColor,
-            child: thumbnailUrl.trim().isEmpty
-                ? (isFetching ? loading : fallback)
-                : SmartImage(
-                    thumbnailUrl,
-                    resourceUrl: pageUrl,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.contain,
-                    fallback: fallback,
-                    loadingPlaceholder: loading,
-                    maxLogicalWidth: 480,
-                    config: const SmartImageConfig(allowWebHtmlFallback: false),
-                  ),
-          ),
+          child: ColoredBox(color: stageColor, child: imageContent),
         ),
       ),
     );

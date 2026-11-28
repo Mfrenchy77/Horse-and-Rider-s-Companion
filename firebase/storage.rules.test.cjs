@@ -402,6 +402,19 @@ test('legacy profiles without ownerUid remain compatible and dictionary_submissi
       (await uploadObject('resources/pdfs/users/member-1/uncreated-resource-doc/guide.pdf', Buffer.from('%PDF'), 'application/pdf', memberToken)).status,
       200,
   );
+  // UID-scoped resource thumbnails allow verified owner image uploads and block spoofing / invalid MIME.
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/thumb.png', Buffer.from('png'), 'image/png', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/spoof.png', Buffer.from('png'), 'image/png', otherMemberToken)).status,
+      403,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/bad.svg', Buffer.from('<svg/>'), 'image/svg+xml', memberToken)).status,
+      403,
+  );
   assert.equal(
       (await readObject('Riders_Photo/legacy-rider-no-uid', null)).status,
       200,
