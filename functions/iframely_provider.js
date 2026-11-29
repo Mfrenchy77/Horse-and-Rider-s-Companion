@@ -204,6 +204,34 @@ function inferIframelyResourceType(data, canonicalUrl, description) {
   return 'link';
 }
 
+function errorStatusToMetric(status) {
+  if (status === 403) return 'error403Count';
+  if (status === 404 || status === 410) return 'error404Count';
+  if (status === 429) return 'error429Count';
+  return 'error5xxCount';
+}
+
+function isNegativeCacheableStatus(status) {
+  return status === 403 || status === 404 || status === 410;
+}
+
+function extractIframelyError(data) {
+  if (!data || typeof data !== 'object') return null;
+  const status = Number(data.status);
+  const hasErrorStatus = Number.isInteger(status) && status >= 400;
+  const hasErrorField = typeof data.error === 'string' && data.error.trim().length > 0;
+  if (!hasErrorStatus && !hasErrorField) return null;
+  if (data.meta && typeof data.meta === 'object' && Object.keys(data.meta).length > 0) {
+    return null;
+  }
+  const rawOrigin = Number(data.origin_status);
+  return {
+    status: hasErrorStatus ? status : 502,
+    code: typeof data.code === 'string' ? data.code.slice(0, 80) : '',
+    originStatus: Number.isInteger(rawOrigin) ? rawOrigin : null,
+  };
+}
+
 function parseIframelyResponse(data, targetUrl, {apiKey = ''} = {}) {
   if (!data || typeof data !== 'object') return null;
 
@@ -567,12 +595,8 @@ function createIframelyAdapter({
           if (!resp.ok) {
             const status = resp.status;
             await resp.body?.cancel?.();
-            const metric =
-              status === 403 ? 'error403Count' :
-              status === 404 ? 'error404Count' :
-              status === 429 ? 'error429Count' : 'error5xxCount';
-            await quotaStore.recordMetric(reservation.monthKey, metric);
-            if (status === 403 || status === 404) {
+            await quotaStore.recordMetric(reservation.monthKey, errorStatusToMetric(status));
+            if (isNegativeCacheableStatus(status)) {
               await cacheBoth(null, negativeCacheTtlMs);
             }
             logSafe('info', 'Iframely upstream failure', {
@@ -596,6 +620,23 @@ function createIframelyAdapter({
             data = JSON.parse(payloadText);
           } catch {
             await quotaStore.recordMetric(reservation.monthKey, 'parseErrorCount');
+            return null;
+          }
+
+          const apiError = extractIframelyError(data);
+          if (apiError) {
+            await quotaStore.recordMetric(reservation.monthKey, errorStatusToMetric(apiError.status));
+            if (isNegativeCacheableStatus(apiError.status)) {
+              await cacheBoth(null, negativeCacheTtlMs);
+            }
+            const logMeta = {
+              provider: 'iframely',
+              status: apiError.status,
+              host: hostForLog,
+            };
+            if (apiError.code) logMeta.code = apiError.code;
+            if (apiError.originStatus !== null) logMeta.originStatus = apiError.originStatus;
+            logSafe('info', 'Iframely upstream failure', logMeta);
             return null;
           }
 
@@ -707,6 +748,7 @@ module.exports = {
   createIframelyAdapter,
   createMemoryIframelyCache,
   createMemoryMonthlyQuotaStore,
+  extractIframelyError,
   hashUrlKey,
   isEligibleForIframely,
   parseIframelyResponse,

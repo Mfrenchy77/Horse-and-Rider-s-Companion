@@ -10,6 +10,7 @@ const {
   createIframelyAdapter,
   createMemoryIframelyCache,
   createMemoryMonthlyQuotaStore,
+  extractIframelyError,
   isEligibleForIframely,
   parseIframelyResponse,
   redactSecret,
@@ -606,4 +607,130 @@ test('Firestore transaction quota store enforces budget atomically under real em
     await deleteApp(app).catch(() => {});
   }
   void admin;
+});
+
+test('handles Iframely HTTP 200 JSON error envelopes, metrics, logging, and negative caching accurately', async () => {
+  assert.equal(
+      extractIframelyError({
+        status: 403,
+        error: 'Blocked',
+        meta: {title: 'Usable Title'},
+      }),
+      null,
+  );
+  assert.deepEqual(
+      extractIframelyError({
+        code: 'origin.http.403',
+        status: 403,
+        origin_status: 403,
+        error: 'Forbidden',
+      }),
+      {status: 403, code: 'origin.http.403', originStatus: 403},
+  );
+
+  const quota = createMemoryMonthlyQuotaStore({nowFn: () => Date.UTC(2026, 10, 28)});
+  const cache = createMemoryIframelyCache({nowFn: () => Date.UTC(2026, 10, 28)});
+  const logged = [];
+  const logger = {
+    info: (m, meta) => logged.push({level: 'info', m, meta}),
+    warn: (m, meta) => logged.push({level: 'warn', m, meta}),
+  };
+
+  let upstreamCalls = 0;
+  const responsesByHost = {
+    'practicalhorseman.com': {
+      code: 'origin.http.403',
+      status: 403,
+      origin_status: 403,
+      title: 'Content is private or requires a login',
+      error: `Blocked for key ${DUMMY_KEY}`,
+    },
+    'www.instagram.com': {
+      code: 'iframely.http.404',
+      status: 404,
+      origin_status: 400,
+      error: 'Iframely detected a soft 404 error',
+    },
+    'ratelimit.example': {
+      code: 'iframely.http.429',
+      status: 429,
+      error: 'Rate limited',
+    },
+    'transient.example': {
+      code: 'origin.http.503',
+      status: 503,
+      error: 'Service unavailable',
+    },
+  };
+
+  const adapter = createIframelyAdapter({
+    enabled: true,
+    getApiKey: () => DUMMY_KEY,
+    quotaStore: quota,
+    memoryCache: cache,
+    lookupFn: PUBLIC_LOOKUP,
+    logger,
+    fetchFn: async (requestUrl) => {
+      upstreamCalls += 1;
+      const target = new URL(requestUrl).searchParams.get('url');
+      const host = new URL(target).hostname;
+      return jsonResp(responsesByHost[host], 200);
+    },
+  });
+
+  // 403 envelope -> error403Count, logged cleanly without key, and negatively cached on repeat
+  const ph1 = await adapter.lookup('https://practicalhorseman.com/why-self-carriage-matters-in-every-discipline/');
+  assert.equal(ph1, null);
+  const ph2 = await adapter.lookup('https://practicalhorseman.com/why-self-carriage-matters-in-every-discipline/');
+  assert.equal(ph2, null);
+  assert.equal(upstreamCalls, 1);
+
+  // 404 soft-404 envelope -> error404Count, logged cleanly, and negatively cached on repeat
+  const ig1 = await adapter.lookup('https://www.instagram.com/p/DdLOS68DdtA/');
+  assert.equal(ig1, null);
+  const ig2 = await adapter.lookup('https://www.instagram.com/p/DdLOS68DdtA/');
+  assert.equal(ig2, null);
+  assert.equal(upstreamCalls, 2);
+
+  // Transient 429 and 503 envelopes -> metric increments, NOT negatively cached (repeat hits upstream)
+  assert.equal(await adapter.lookup('https://ratelimit.example/post'), null);
+  assert.equal(await adapter.lookup('https://ratelimit.example/post'), null);
+  assert.equal(upstreamCalls, 4);
+
+  assert.equal(await adapter.lookup('https://transient.example/post'), null);
+  assert.equal(await adapter.lookup('https://transient.example/post'), null);
+  assert.equal(upstreamCalls, 6);
+
+  const snap = quota.snapshot('iframely_2026_11');
+  assert.equal(snap.error403Count, 1);
+  assert.equal(snap.error404Count, 1);
+  assert.equal(snap.error429Count, 2);
+  assert.equal(snap.error5xxCount, 2);
+  assert.equal(snap.emptyCount, undefined);
+  assert.equal(snap.cacheHitCount, 2);
+
+  assert.equal(logged.length, 6);
+  assert.deepEqual(logged[0], {
+    level: 'info',
+    m: 'Iframely upstream failure',
+    meta: {
+      provider: 'iframely',
+      status: 403,
+      host: 'practicalhorseman.com',
+      code: 'origin.http.403',
+      originStatus: 403,
+    },
+  });
+  assert.deepEqual(logged[1], {
+    level: 'info',
+    m: 'Iframely upstream failure',
+    meta: {
+      provider: 'iframely',
+      status: 404,
+      host: 'instagram.com',
+      code: 'iframely.http.404',
+      originStatus: 400,
+    },
+  });
+  assert.equal(JSON.stringify(logged).includes(DUMMY_KEY), false);
 });
