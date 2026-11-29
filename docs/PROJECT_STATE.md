@@ -1,27 +1,27 @@
 # Project State
 
-Last verified: 2026-11-29. Contact/Connection is published as `rev_000007`; the
-matching app is deployed as Hosting version `5f8d82cc82dd49f1` from `d9fcfaf`.
-This includes the earlier canonical naming and UI readability improvements.
-Disease-prevention teaching in Health Monitoring and Stable Care is implemented
-locally; it has not been published or deployed.
+Last verified: 2026-11-29. Disease-prevention teaching is published as `rev_000008`;
+the matching app is deployed as Hosting version `8cbc233061cb75ae` from `7ad5c3c`.
+This includes the earlier canonical naming, UI readability, and Contact/Connection
+improvements.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
 - Curriculum: **33 families, 84 skills, 187 difficulty standards, 84 legacy mappings**.
-  Active `rev_000007` checksum:
-  `09dbcd1dee7fd3ee830451ca00d2e1cb0e89195d12e72fc4f2f389777fb76d56`.
+  Active `rev_000008` checksum:
+  `8819404cf97b734e38a060a168efd97d3f37a17a805dc7ab06c4676f2d149e17`.
 - The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #7; read-back confirmed it is completed and
+  Draft workflow published revision #8; read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
   idle, and the saved draft is cleared.
-- Hosting `5f8d82cc82dd49f1` released at `2026-11-29T20:48:16.447Z`. Eight HTTP
+- Hosting `8cbc233061cb75ae` released at `2026-11-29T21:13:41.468Z`. Six HTTP
   artifact checks matched the reviewed build on both production domains. Live
-  browser review verified Contact search hints and the published explanation.
-- Current rollback: curriculum `rev_000006`; Hosting `54ecb304e4beadd8`, preserved
-  in `pre-contact-connection-20261129`. See [the release record](CONTACT_CONNECTION_UPDATE.md).
+  browser review verified biosecurity search, both teaching sections and scenarios,
+  and the guide link between Health Monitoring and Stable Care.
+- Current rollback: curriculum `rev_000007`; Hosting `5f8d82cc82dd49f1`, preserved
+  in `pre-disease-prevention-20261129`. See the disease-prevention release record below.
 - The release preserves IDs, canonical titles, assessment requirements and versions,
   Horse records, progress, and verifications. No Functions, rules, or claims changed.
 
@@ -177,7 +177,9 @@ review/authorization.
 ## Disease-prevention teaching update
 
 The owner authorized strengthening the existing skills while awaiting feedback
-from friends who drive. Two existing Rider/Husbandry records changed:
+from friends who drive, then explicitly authorized publication and deployment.
+The update is live as `rev_000008` with matching app `7ad5c3c`. Two existing
+Rider/Husbandry records changed:
 
 - **Health Monitoring:** an Introductory “Keep germs from spreading: notice and
   report” component, a pretend group-outing scenario, and search aliases for
@@ -197,12 +199,31 @@ from friends who drive. Two existing Rider/Husbandry records changed:
 - All **21 focused tests** passed, including three new cross-Category search and
   Rider/Horse separation tests. Flutter analysis of the new test is clean. No
   application Dart, Dictionary, backend, or permission changes were needed.
-- A validated import bundle is ready at
+- The published import bundle is at
   `build/curriculum/disease_prevention_import.json`, checksum
   `8819404cf97b734e38a060a168efd97d3f37a17a805dc7ab06c4676f2d149e17`.
-  Flutter bundles the source curriculum directly; no second asset copy was edited.
-  No new release build, production draft import, publication, or deployment was
-  performed for this local task. Production remains the last verified revision #7.
+  Flutter bundles the source curriculum directly; all eight built curriculum
+  assets byte-match the reviewed source and commit `7ad5c3c`.
+- A fresh WebAssembly/JavaScript release build passed with the established
+  production configuration. Import → Save Draft → Publish in the verified admin
+  session showed exactly two modified skills and no additions, retirements,
+  removals, or family changes. The preview's “standard” label includes the new
+  educational components; assessment requirements and versions are unchanged.
+- Read-only production checks confirmed active `rev_000008` is completed and
+  immutable, its checksum and compatibility collections match the reviewed
+  bundle, publication state is idle, and the draft is cleared.
+- Hosting `8cbc233061cb75ae` released at `2026-11-29T21:13:41.468Z` to project
+  `horse-and-riders-compani-d2bd4`. Six HTTP comparisons verified bootstrap,
+  JavaScript, and the changed Husbandry asset against local build bytes on both
+  production domains. Live browser review verified biosecurity discovery,
+  both teaching sections/scenarios, and Health Monitoring → Stable Care navigation.
+- Rollback: curriculum `rev_000007`, previous checksum
+  `09dbcd1dee7fd3ee830451ca00d2e1cb0e89195d12e72fc4f2f389777fb76d56`;
+  Hosting `5f8d82cc82dd49f1`, preserved in `pre-disease-prevention-20261129`.
+  Follow the [release runbook](RELEASE_AND_ROLLBACK_RUNBOOK.md) and versioned
+  curriculum workflow. Local release evidence is in
+  `build/release/disease_prevention_release.json` (not committed). No Functions,
+  rules, custom claims, progress, or verification writes were part of the release.
 
 Editorial guidance checked on 2026-11-29:
 [EDCC isolation and reporting](https://equinediseasecc.org/biosecurity/isolation),

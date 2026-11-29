@@ -1,6 +1,6 @@
 # Skill coverage review — 2026-11-29
 
-**Review status:** Contact/Connection is published as `rev_000007` with matching app `d9fcfaf`; see [the release update](CONTACT_CONNECTION_UPDATE.md). The owner subsequently authorized disease-prevention teaching within Health Monitoring and Stable Care; that update is implemented locally and not yet published. See [Project State](PROJECT_STATE.md#disease-prevention-teaching-update) for its scope, sources, and verification. Other curriculum expansions remain proposals, and Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
+**Review status:** Contact/Connection was published as `rev_000007` with matching app `d9fcfaf`; see [the release update](CONTACT_CONNECTION_UPDATE.md). The owner subsequently authorized disease-prevention teaching within Health Monitoring and Stable Care, followed by its production release. That update is now published as `rev_000008` with matching app `7ad5c3c`. See [Project State](PROJECT_STATE.md#disease-prevention-teaching-update) for its scope, sources, verification, and rollback record. Other curriculum expansions remain proposals, and Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
 This review uses the version-controlled curriculum at `d610f48`: 33 families, 84 skills, 187 difficulty-level standards, and 84 legacy mappings. It enumerates all skill records and compares the candidates below with the full relevant standards, components, and `learningGuide` content. It does not establish production publication status or provide veterinary or specialist training protocols.
 
@@ -8,7 +8,7 @@ The governing order is [Curriculum Guide, Section 3](SKILL_TREE_CURRICULUM_GUIDE
 
 ## Recommended focus
 
-The original first priority, **making Contact/Connection easier to find and learn**, is now published within existing skills. The next small teaching update, **preventing disease spread**, is implemented locally within Health Monitoring and Stable Care. Neither needed a new skill or additional assessment requirements.
+The original first priority, **making Contact/Connection easier to find and learn**, is now published within existing skills. The next small teaching update, **preventing disease spread**, is also published within Health Monitoring and Stable Care. Neither needed a new skill or additional assessment requirements.
 
 The other four candidates below are a short backlog, not a recommendation to implement five projects together. Preventing disease spread can first be strengthened inside existing content. Practical ambling gaits, jumping, and vehicle driving have more substantial assessment gaps and require the owner's curriculum decisions before authoring.
 
@@ -47,12 +47,12 @@ Evidence from [Rider Theory](../curriculum/v2/skills_rider_theory.json):
 
 **Classification:** educational component/application first. Separate Health Monitoring (notice and report illness) from Stable Care (carry out the established cleaning routine), without duplicating checklists. Do not invent isolation durations, disinfectant recipes, vaccination requirements, or treatment advice. A separate skill would require a broader owner-approved competency, such as planning and managing a whole facility's infection control; that is beyond this review.
 
-**Implemented locally:** each existing skill now has one additional Introductory
+**Published in revision #8:** each existing skill now has one additional Introductory
 component and one pretend scenario, with searchable disease-prevention aliases
 and guide links between the two. Existing content and all assessment standards
 are preserved. The content was checked against published EDCC and BHS guidance;
 the scenario does not require exposure to sick horses or handling chemicals.
-The validated bundle is ready for a separately authorized production publication.
+The owner explicitly authorized the versioned publication and matching app deployment.
 
 ## 3. Ambling gaits: knowledge exists, practical progress does not
 
