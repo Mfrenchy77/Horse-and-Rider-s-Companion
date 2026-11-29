@@ -2694,5 +2694,313 @@
         "horse.mounted.canter"
       ]
     }
+  },
+  {
+    "id": "horse.mounted.piaffe",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.gaits_rhythm_transitions",
+    "name": "Piaffe",
+    "aliases": [
+      "Piaffer",
+      "Piaffe under saddle"
+    ],
+    "summary": "The horse's ability to offer highly collected, alternating diagonal steps nearly in place, with balance, a supple back, and a willing forward exit.",
+    "purpose": "Records the horse's specialized near-place diagonal coordination separately from ordinary trot adjustability and the rider's ability to organize the cues.",
+    "safety": [
+      "Introduce this work with a capable rider and qualified specialist only after suitable physical preparation, on supportive footing with comfortable tack.",
+      "Use brief efforts and generous walking or rest breaks. Do not force a fixed outline, exaggerated leg lift, or stillness through conflicting pressure.",
+      "Stop or simplify for repeated hopping, backing, irregular steps, fatigue, or tension; persistent difficulty needs a soundness and comfort review."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "With a capable rider, maintaining rhythmic, highly collected diagonal steps nearly in place and responding willingly to a forward release.",
+        "components": [
+          {
+            "title": "Alternating diagonal steps nearly in place",
+            "description": "Lift and place alternating opposite front-and-hind leg pairs in a regular rhythm, giving the impression of remaining in place. This differs from the forward travel of passage and ordinary collected trot."
+          },
+          {
+            "title": "Carrying balance without bracing",
+            "description": "Carry more weight through the hindquarters while keeping the back supple and the steps coordinated, rather than hopping, spreading the legs to brace, or retreating backward."
+          },
+          {
+            "title": "Willing preparation and forward recovery",
+            "description": "Respond to light, clear requests and move forward calmly when released. Fixed step counts, exact immobility, and prescribed leg-lift heights are not assessment requirements."
+          }
+        ],
+        "learning": "With a capable rider, develops piaffe with occasional forward drift, uneven diagonal timing, or loss of balance before returning calmly to easier movement.",
+        "proficient": "With a capable rider, offers rhythmic, alternating diagonal steps in highly collected balance nearly in place, with a supple back and without sustained hopping, backing, or bracing. Answers light cues and moves forward willingly on release while maintaining composure.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.piaffe",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.trot",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "horse.mounted.transitions",
+        "relation": "foundation",
+        "level": "advanced"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Refinement Exercise",
+          "title": "Observe Regular Near-Place Diagonal Steps",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and specialist, invite a brief piaffe effort on suitable footing after comfortable preparation. Observe the diagonal pattern and release forward while the horse remains organized, then allow walking and recovery.",
+          "whatToNotice": "Do the opposite front and hind legs work in an even alternating pattern, without the horse retreating or hopping?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Keep the Forward Answer Available",
+          "focusLevel": "advanced",
+          "summary": "Use light, familiar cues for a brief piaffe effort followed by calm forward movement. Allow generous recovery and compare willingness before and after, without asking for a fixed number of steps.",
+          "whatToNotice": "Notice whether the horse moves forward softly on release instead of remaining trapped, hurrying away, or bracing through the back."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Diagonal rhythm breaks into hopping or uneven steps",
+          "guidance": "Leave piaffe with the rider and specialist and restore easier, comfortable movement. Review readiness and fatigue rather than repeating through irregularity."
+        },
+        {
+          "issue": "Backing or bracing instead of staying actively balanced",
+          "guidance": "Reduce the demand and check cue clarity, back comfort, and understanding. Rebuild a willing forward response; do not hold the horse more firmly in place."
+        }
+      ],
+      "trainerInsight": "Comfortable piaffe keeps active diagonal steps and a forward answer available; stillness alone proves neither.",
+      "welfareNote": "Piaffe requires substantial preparation and carrying strength. Stop for repeated irregularity, anxiety, or loss of willingness and seek appropriate professional help rather than increasing pressure.",
+      "relatedDictionaryTerms": [
+        "collection",
+        "diagonal-pairs",
+        "self-carriage",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.piaffe",
+        "horse.mounted.trot"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.passage",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.gaits_rhythm_transitions",
+    "name": "Passage",
+    "aliases": [
+      "Passage under saddle"
+    ],
+    "summary": "The horse's ability to travel forward in highly collected, elevated diagonal trot with prolonged suspension, regular rhythm, and willing transitions to easier movement.",
+    "purpose": "Records the horse's specialized suspended trot coordination separately from ordinary trot adjustability, piaffe, and rider cue organization.",
+    "safety": [
+      "Introduce passage with a capable rider and qualified specialist after appropriate conditioning and soundness preparation, with comfortable tack and supportive footing.",
+      "Keep efforts brief with generous easier movement and rest. Never force leg height, a fixed head position, or longer work through fatigue.",
+      "Simplify for uneven steps, bracing, loss of forward flow, or distress; persistent difficulty requires a professional comfort and readiness review."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "With a capable rider, maintaining highly collected forward diagonal movement with clear prolonged suspension, a supple back, and willing entries and exits.",
+        "components": [
+          {
+            "title": "Forward diagonal rhythm with suspension",
+            "description": "Move forward in regular alternating diagonal pairs with a pronounced airborne phase between supports. This distinguishes passage from piaffe nearly in place and from an ordinary slowed or shortened trot."
+          },
+          {
+            "title": "Carrying balance and elastic movement",
+            "description": "Maintain carrying strength behind and a supple back without swaying, crossing legs, rushing, or replacing regular suspension with tense front-leg lifting."
+          },
+          {
+            "title": "Responsive entry and easier movement",
+            "description": "Enter passage on light, clear cues and return willingly to easier trot. Prescribed leg height, distance, and competition combinations are not assessment requirements."
+          }
+        ],
+        "learning": "With a capable rider, develops passage with occasional uneven suspension, forward hesitation, or loss of regular diagonal rhythm before returning to easier work.",
+        "proficient": "With a capable rider, maintains regular, highly collected forward diagonal movement with clear prolonged suspension and a supple back, without sustained swaying, crossing, or bracing. Enters passage and returns to easier trot willingly on light cues while preserving balance and composure.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.passage",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.trot",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "horse.mounted.transitions",
+        "relation": "foundation",
+        "level": "advanced"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 70,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Refinement Exercise",
+          "title": "Watch for Forward Flow and Even Suspension",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and specialist, invite a brief passage effort after balanced preparation on an open line. Observe regular diagonal steps and clear suspension, then return to easier trot before the movement becomes uneven.",
+          "whatToNotice": "Does the horse keep travelling forward with an elastic back, rather than lifting the front legs while the hind steps lose rhythm?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Leave Passage With the Same Willing Rhythm",
+          "focusLevel": "advanced",
+          "summary": "Use brief passage efforts linked to easier trot and generous walking or rest breaks. Observe whether the horse answers the release calmly rather than extending the effort to a fixed distance.",
+          "whatToNotice": "Notice whether the return to easier trot stays regular and willing without a hurried surge or a stiffened neck."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Losing rhythm or becoming uneven behind",
+          "guidance": "Return to easier movement with the rider and specialist. Review strength, fatigue, cue clarity, and comfort instead of asking for greater suspension."
+        },
+        {
+          "issue": "Swaying sideways or lifting in front without carrying behind",
+          "guidance": "Reduce the demand and restore balanced forward trot. Revisit preparation and physical readiness rather than using stronger pressure to create more visible leg action."
+        }
+      ],
+      "trainerInsight": "Passage should retain forward flow and regular diagonal suspension, not just elevated front legs.",
+      "welfareNote": "This optional movement demands substantial conditioning and coordination. Brief efforts, suitable footing, and recovery protect comfort; persistent irregularity warrants appropriate professional assessment.",
+      "relatedDictionaryTerms": [
+        "collection",
+        "gait-suspension",
+        "diagonal-pairs",
+        "self-carriage"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.passage",
+        "horse.mounted.trot"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.sliding_stop",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.gaits_rhythm_transitions",
+    "name": "Sliding Stop",
+    "aliases": [
+      "Reining stop",
+      "Sliding stops"
+    ],
+    "summary": "The horse's ability to decelerate straight from canter (lope) with the hind feet gliding and front feet continuing to step, finishing calmly on clear cues.",
+    "purpose": "Records the horse's specialized sliding deceleration and balance separately from ordinary halting and the rider's approach and cue coordination.",
+    "safety": [
+      "Introduce sliding stops only with a capable rider and qualified reining specialist after appropriate conditioning and soundness preparation, on a suitable arena surface.",
+      "Confirm hoof comfort and suitability with qualified farrier and veterinary advice. Do not improvise trimming, shoeing, or slippery footing to make the horse slide.",
+      "Use brief efforts and generous recovery. Stop or simplify for irregular steps, slipping, fatigue, or distress instead of adding speed or stronger stopping pressure."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "With a capable rider, responding to familiar cues with straight, balanced sliding deceleration from canter (lope) and a calm finish on suitable footing.",
+        "components": [
+          {
+            "title": "Hind-foot glide and continuing front steps",
+            "description": "Bring the hind legs under the body so the hind feet glide along the surface while the front feet keep stepping during deceleration. This is specialized sliding footwork rather than merely a prompt lope-to-halt transition."
+          },
+          {
+            "title": "Straight balance through deceleration",
+            "description": "Maintain a straight body line and coordinated stopping posture without swinging the hindquarters, collapsing unevenly, or bracing through the neck and back."
+          },
+          {
+            "title": "Calm response and settled finish",
+            "description": "Answer light, familiar cues with a willing stop and settled recovery rather than rushing or anticipating. Approach speed, sliding distance, and competition marks are not assessed."
+          }
+        ],
+        "learning": "With a capable rider, develops sliding-stop coordination with occasional loss of straightness, uneven deceleration, or anticipation before returning to easier, comfortable work.",
+        "proficient": "With a capable rider on suitable footing, decelerates straight from canter (lope) with the hind feet gliding and front feet continuing to step, maintaining coordinated balance without sustained swinging, bracing, or irregularity. Answers clear, familiar cues willingly and finishes calmly without rushing or defensive tension.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.sliding_stop",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.canter",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "horse.mounted.transitions",
+        "relation": "foundation",
+        "level": "advanced"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 80,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Refinement Exercise",
+          "title": "Observe the Footwork Through a Controlled Stop",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and reining specialist, confirm preparation, hoof comfort, suitable footing, and clear stopping space before a brief effort from a controlled lope. Observe the hind-foot glide and front-leg stepping without seeking a distance target.",
+          "whatToNotice": "Do both hind feet glide in coordinated straight alignment while the front legs keep stepping, or does the horse swing, brace, or stop unevenly?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Protect a Calm Finish and Comfortable Recovery",
+          "focusLevel": "advanced",
+          "summary": "After a brief prepared effort, allow a settled finish followed by generous walking or rest as appropriate. Observe willingness and movement quality before the specialist and rider decide whether to continue.",
+          "whatToNotice": "Notice whether the horse recovers calmly and moves comfortably afterward rather than hurrying, resisting the next approach, or showing uneven steps."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Hindquarters swinging or stopping unevenly",
+          "guidance": "End the effort and review straightness, rider cues, surface, fatigue, and hoof comfort with the specialist. Return to easier work rather than asking for more speed."
+        },
+        {
+          "issue": "Anticipating, bracing, or rushing the stopping approach",
+          "guidance": "Use simpler balanced transitions and recovery with the rider and specialist. Review understanding and physical comfort before another sliding request; anticipation does not justify stronger pressure."
+        }
+      ],
+      "trainerInsight": "A coordinated slide ends in a calm, balanced horse; distance alone does not show quality.",
+      "welfareNote": "Protect soundness with specialist preparation, appropriate footing, professional hoof-care advice, and adequate recovery. Persistent irregularity or reluctance needs assessment rather than repeated stopping attempts.",
+      "relatedDictionaryTerms": [
+        "canter",
+        "transitions",
+        "hindquarters",
+        "forehand"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.sliding_stop",
+        "horse.mounted.canter"
+      ]
+    }
   }
 ]

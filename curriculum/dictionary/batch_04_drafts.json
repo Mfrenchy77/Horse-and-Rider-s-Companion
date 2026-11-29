@@ -1,0 +1,1445 @@
+[
+  {
+    "id": "bridle",
+    "slug": "bridle",
+    "term": "Bridle",
+    "definition": "Headgear connected to reins for communication while riding or driving. Many bridles hold a bit; bitless designs act on other parts of the head.",
+    "explanation": "The straps, attachments, and fit vary between designs. A bridle should suit the individual horse and allow comfortable movement. It is different from a halter used for everyday leading, and bridle reins are not a safe way to tie a horse.",
+    "synonyms": [
+      "bridles"
+    ],
+    "categories": [
+      "Tack",
+      "Communication"
+    ],
+    "examples": [
+      "The helper checked the bridle’s condition and fit before the rider mounted."
+    ],
+    "relatedTerms": [
+      "halter",
+      "noseband",
+      "snaffle-bit",
+      "curb-bit",
+      "sidepull"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function",
+      "horse.in_hand.daily_care_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "World Horse Welfare: Guidelines on Correct Bridle Fitting",
+          "url": "https://storage.googleapis.com/worldhorsewelfare-cloud/2022/04/2437d0cf-guidelines-for-correct-bridle-fitting.pdf"
+        },
+        {
+          "title": "British Horse Society: Bridle fit",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/features/bridle-fit/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.tack",
+          "phrase": "saddles, bridles, halters, and protective gear"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "halter",
+    "slug": "halter",
+    "term": "Halter / Headcollar",
+    "definition": "Headgear fitted around a horse’s head for everyday handling and leading, normally with a lead rope attached.",
+    "explanation": "Flat-strap and rope designs distribute pressure differently. Correct fit and condition matter, and not every halter has a breakaway safety feature. Use the equipment for its intended task and follow an experienced person’s safe handling plan.",
+    "synonyms": [
+      "halter",
+      "halters",
+      "headcollar",
+      "headcollars",
+      "head collar",
+      "head collars"
+    ],
+    "categories": [
+      "Tack",
+      "Handling"
+    ],
+    "examples": [
+      "The handler fitted a suitable halter and attached the lead rope before opening the gate."
+    ],
+    "relatedTerms": [
+      "breakaway-halter",
+      "bridle",
+      "quick-release-knot"
+    ],
+    "skillIds": [
+      "rider.in_hand.catch_halter_turnout",
+      "horse.in_hand.catching_turnout",
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Headcollar is common in Britain and Ireland; halter is common in North America and is also widely understood elsewhere.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Penn State Extension: Safe Horse Handling",
+          "url": "https://extension.psu.edu/safe-horse-handling"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.in_hand.catch_halter_turnout",
+          "phrase": "fitting crown/noseband snugly without rubbing cheekbone or pinching throatlatch"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "noseband",
+    "slug": "noseband",
+    "term": "Noseband",
+    "definition": "The part of headgear that passes around a horse’s nose, with its shape, position, and action depending on the design.",
+    "explanation": "Nosebands occur on many bridles, halters, and cavessons, so the same word does not imply the same function or fit. They must allow comfortable breathing and jaw movement. Tightening a noseband to hide mouth opening can conceal discomfort rather than resolve its cause.",
+    "synonyms": [
+      "nosebands",
+      "nose band",
+      "nose bands"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The fitter identified which noseband design was being used before checking its position and room."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "halter",
+      "cavesson",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function",
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Bridle fit",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/features/bridle-fit/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.leading",
+          "phrase": "poll/noseband comfort"
+        },
+        {
+          "skillId": "rider.theory.tack_fit_function",
+          "phrase": "cheekpiece/noseband breathing room"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "mouth-bars",
+    "slug": "mouth-bars",
+    "term": "Bars (Mouth)",
+    "definition": "The gum-covered ridges of the lower jaw in the gap between the front teeth and the cheek teeth, where a bit may apply pressure.",
+    "explanation": "There is bone beneath the soft tissue, and this area can be sensitive or injured. The bars are not the tongue, teeth, or the whole empty space inside the mouth. Ask an appropriate professional about soreness or headgear fit rather than testing pressure on the horse.",
+    "synonyms": [
+      "bars",
+      "mouth bars",
+      "bars of the mouth",
+      "mandibular bars"
+    ],
+    "categories": [
+      "Anatomy",
+      "Tack"
+    ],
+    "examples": [
+      "The student learned where the bars lie using a mouth diagram before discussing bit action."
+    ],
+    "relatedTerms": [
+      "interdental-space",
+      "snaffle-bit",
+      "curb-bit",
+      "mucous-membranes"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.medications",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Björnsdóttir et al.: Bit-related lesions in Icelandic competition horses",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4236600/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.tack_fit_function",
+          "phrase": "distribute pressure on bars, tongue, poll, and nose"
+        },
+        {
+          "skillId": "rider.husbandry.medications",
+          "phrase": "rather than jabbing bars/teeth"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "interdental-space",
+    "slug": "interdental-space",
+    "term": "Interdental Space",
+    "definition": "The gap along the jaws between a horse’s front cutting teeth and the cheek teeth used for grinding.",
+    "explanation": "It is commonly described as a toothless gap, but canine teeth may be present within this region. The bars are particular gum-covered ridges of the lower jaw within that gap. Learning the names does not make putting fingers or equipment into a horse’s mouth safe without appropriate instruction.",
+    "synonyms": [
+      "interdental gap",
+      "interdental spaces"
+    ],
+    "categories": [
+      "Anatomy",
+      "Health"
+    ],
+    "examples": [
+      "A labelled dental diagram helped the learner distinguish the interdental space from the bars of the lower jaw."
+    ],
+    "relatedTerms": [
+      "mouth-bars",
+      "mucous-membranes",
+      "bridle"
+    ],
+    "skillIds": [
+      "rider.husbandry.medications",
+      "rider.theory.tack_fit_function",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Merck Veterinary Manual: Overview of General Dentistry in Horses",
+          "url": "https://www.merckvetmanual.com/digestive-system/dentistry-in-horses/overview-of-general-dentistry-in-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.medications",
+          "phrase": "toothless interdental space"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-flocking",
+    "slug": "saddle-flocking",
+    "term": "Saddle Flocking",
+    "definition": "The loose fibre stuffing, often wool, placed inside the panels of some saddles to help shape their contact with the horse’s back.",
+    "explanation": "Not every saddle uses flocked panels. Stuffing can settle or become uneven; checking and adjusting it belongs to an appropriately trained saddler or fitter. Adding padding outside the saddle does not automatically correct a problem inside it.",
+    "synonyms": [
+      "flocking",
+      "reflocking",
+      "re-flocking",
+      "flocked panels"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The rider asked the fitter to check the flocking after noticing the saddle no longer sat evenly."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "saddle-gullet",
+      "saddle-bridging"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "World Horse Welfare and Animal Health Trust: Fitting, using and maintaining your saddle",
+          "url": "https://storage.googleapis.com/worldhorsewelfare-cloud/2021/11/9c136a57-saddlery-leaflet-2021.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.tack_fit_function",
+          "phrase": "saddle tree/flocking/bar requirements"
+        },
+        {
+          "skillId": "rider.theory.bend_flexion_straightness",
+          "phrase": "crooked saddle flocking"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-bridging",
+    "slug": "saddle-bridging",
+    "term": "Bridging (Saddle Fit)",
+    "definition": "Uneven saddle contact in which the front and back bear on the horse while a gap or reduced contact remains beneath the middle.",
+    "explanation": "This can concentrate load rather than spread it comfortably. The whole fit must be assessed, including the horse’s shape, the saddle, pad, rider, and movement. A visible gap or sweat pattern alone is not a complete diagnosis or a reason to improvise a correction.",
+    "synonyms": [
+      "bridging",
+      "saddle bridging",
+      "bridging saddle"
+    ],
+    "categories": [
+      "Tack",
+      "Welfare"
+    ],
+    "examples": [
+      "The fitter checked whether the saddle bridged instead of judging its fit from the front opening alone."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "saddle-flocking",
+      "saddle-gullet",
+      "loins"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Cooperative Extension: Saddle Fit for Horse and Rider",
+          "url": "https://horses.extension.org/saddle-fit-for-horse-and-rider/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.tack_fit_function",
+          "phrase": "pinching the withers, bridging, or tipping the rider back"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sacroiliac-joint",
+    "slug": "sacroiliac-joint",
+    "term": "Sacroiliac Joint",
+    "definition": "One of the paired joints joining the sacrum, the fused bones at the base of the spine, to the ilium, part of the pelvis.",
+    "explanation": "Often shortened to SI joint, it helps transfer forces between the trunk and the hind limbs and normally has little movement. It is different from the hip joint. Changed performance or back soreness does not identify an SI problem by itself; diagnosis needs veterinary assessment.",
+    "synonyms": [
+      "sacroiliac joints",
+      "SI joint",
+      "SI joints",
+      "sacroiliac"
+    ],
+    "categories": [
+      "Anatomy",
+      "Health"
+    ],
+    "examples": [
+      "The trainer described the observed change in movement without claiming that it proved sacroiliac pain."
+    ],
+    "relatedTerms": [
+      "hindquarters",
+      "lumbar-spine",
+      "ligament",
+      "lameness"
+    ],
+    "skillIds": [
+      "horse.mounted.canter",
+      "horse.mounted.counter_canter",
+      "horse.mounted.travers",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Large Animal Anatomy, Pelvic Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/pelvic-limb/"
+        },
+        {
+          "title": "Merck Veterinary Manual: Sacroiliac Joint Abnormalities in Horses",
+          "url": "https://www.merckvetmanual.com/musculoskeletal-system/disorders-of-the-back-and-pelvis-in-horses/sacroiliac-joint-abnormalities-in-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.travers",
+          "phrase": "SI joint"
+        },
+        {
+          "skillId": "horse.mounted.canter",
+          "phrase": "sacroiliac"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "lumbar-spine",
+    "slug": "lumbar-spine",
+    "term": "Lumbar Spine",
+    "definition": "The section of the backbone between the rib-bearing part of the spine and the sacrum at the pelvis.",
+    "explanation": "In a horse, it runs through the loins behind the last ribs. Riding descriptions may also refer to the rider’s lumbar spine, meaning the lower back. Identify whose back is being discussed, and do not force a horse’s back to test its flexibility.",
+    "synonyms": [
+      "lumbar vertebrae",
+      "lumbar region",
+      "lumbar"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The learner identified the lumbar region on a horse diagram and distinguished it from the sacroiliac joints."
+    ],
+    "relatedTerms": [
+      "loins",
+      "sacroiliac-joint",
+      "topline"
+    ],
+    "skillIds": [
+      "horse.mounted.rein_back",
+      "rider.mounted.trot",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Large Animal Anatomy, Neck and Thorax",
+          "url": "https://pressbooks.umn.edu/largeanimalanatomy/chapter/thorax/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.rein_back",
+          "phrase": "lumbar spine"
+        },
+        {
+          "skillId": "rider.mounted.trot",
+          "phrase": "Allowing lumbar joints, hips, and ankles to move elastically"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "topline",
+    "slug": "topline",
+    "term": "Topline",
+    "definition": "The upper outline along a horse’s back, loins, and croup; in training discussion, the word often also includes the neck and the muscles along this line.",
+    "explanation": "A topline is not one muscle. Its appearance depends on build, posture, body fat, and muscle development. A rounded-looking outline alone cannot establish strength, comfort, or correct movement.",
+    "synonyms": [
+      "top line",
+      "toplines"
+    ],
+    "categories": [
+      "Anatomy",
+      "Training"
+    ],
+    "examples": [
+      "The carer compared posture and body condition rather than assuming that a rounder topline meant better fitness."
+    ],
+    "relatedTerms": [
+      "loins",
+      "croup",
+      "body-condition-score",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "horse.mounted.walk",
+      "horse.mounted.transitions",
+      "rider.husbandry.feeding",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Kentucky Cooperative Extension: Relating Form to Function, Horse’s Topline",
+          "url": "https://horses.extension.org/relating-form-to-function-horses-topline/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.walk",
+          "phrase": "over the topline"
+        },
+        {
+          "skillId": "rider.husbandry.feeding",
+          "phrase": "Palpating ribs, crest, and topline"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "stride-phases",
+    "slug": "stride-phases",
+    "term": "Stride Phases",
+    "definition": "The parts of one complete movement cycle of a leg: stance while the hoof contacts the ground, and swing while it is off the ground.",
+    "explanation": "The phases repeat as the horse moves. Watching hoof contact and lift-off helps explain gait sequence and why the timing of a cue can matter. A leg’s swing phase is different from whole-horse suspension, when all four hooves are off the ground.",
+    "synonyms": [
+      "stance phase",
+      "stance phases",
+      "swing phase",
+      "swing phases"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "In slow-motion video, the learner identified stance and swing for one hind leg before discussing cue timing."
+    ],
+    "relatedTerms": [
+      "gait-suspension",
+      "diagonal-pairs",
+      "rhythm",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.theory.understanding_rider_aids",
+      "rider.theory.gaits_footfalls",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IFCE: The horse’s gaits, definitions and figures",
+          "url": "https://equipedia.ifce.fr/en/equipedia-the-universe-of-the-horse-ifce/equestrian-instruction-and-teaching/didactics-and-equestrian-techniques/interdisciplinary-principles/the-horses-gaits-definitions-and-figures"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.understanding_rider_aids",
+          "phrase": "hind-leg swing and stance phases"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sensitization-learning",
+    "slug": "sensitization-learning",
+    "term": "Sensitization (Learning)",
+    "definition": "An increase in a horse’s response to a stimulus after experience with it, rather than becoming less responsive through habituation.",
+    "explanation": "Repeated exposure does not always make something less worrying. An overwhelming experience can leave a horse more reactive the next time. Reduce demands, consider comfort, and use appropriate help instead of assuming that continuing exposure will make the response disappear.",
+    "synonyms": [
+      "sensitization",
+      "sensitisation"
+    ],
+    "categories": [
+      "Learning",
+      "Welfare"
+    ],
+    "examples": [
+      "The horse reacted more strongly each time the noisy object appeared, so the handler stopped and reviewed the setup."
+    ],
+    "relatedTerms": [
+      "habituation",
+      "desensitization",
+      "arousal-threshold",
+      "flooding"
+    ],
+    "skillIds": [
+      "rider.theory.how_horses_learn",
+      "rider.theory.stress_fear_confidence"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IFCE: Habituation and sensitization",
+          "url": "https://equipedia.ifce.fr/en/equipedia-the-universe-of-the-horse-ifce/health-and-animal-well-being/animal-behaviour-and-well-being/relationship-between-man-and-horse/habituation-and-sensitization"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.how_horses_learn",
+          "phrase": "Habituation vs sensitization"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "overshadowing-learning",
+    "slug": "overshadowing-learning",
+    "term": "Overshadowing (Learning)",
+    "definition": "When learning about one signal is reduced because another signal presented with it attracts more attention or has greater influence.",
+    "explanation": "A horse may respond to the more noticeable signal without learning the quieter one a handler intended to teach. Check which signals are actually present and keep teaching clear. The word describes a learning effect, not a reason to make cues stronger or more frightening.",
+    "synonyms": [
+      "overshadowing",
+      "over-shadowing"
+    ],
+    "categories": [
+      "Learning",
+      "Communication"
+    ],
+    "examples": [
+      "The coach checked whether a large body movement was overshadowing the quiet voice cue."
+    ],
+    "relatedTerms": [
+      "classical-conditioning",
+      "aids",
+      "shaping-learning"
+    ],
+    "skillIds": [
+      "rider.theory.how_horses_learn",
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Psychological Association: Overshadowing",
+          "url": "https://dictionary.apa.org/overshadowing"
+        },
+        {
+          "title": "International Society for Equitation Science: Training Principles",
+          "url": "https://www.equitationscience.com/ises-training-principles"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.how_horses_learn",
+          "phrase": "Identifying accidental overshadowing"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "poisoned-cue",
+    "slug": "poisoned-cue",
+    "term": "Poisoned Cue",
+    "definition": "A training term for a cue that has become linked with conflicting or worrying outcomes instead of a clear, predictable expectation.",
+    "explanation": "The term is used when a familiar signal begins to prompt hesitation, avoidance, or worry. Those observations also need checks for pain, fear, and unclear teaching. This label is not a diagnosis, and combining types of reinforcement does not automatically mean a cue has been poisoned.",
+    "synonyms": [
+      "poisoned cues"
+    ],
+    "categories": [
+      "Learning",
+      "Communication"
+    ],
+    "examples": [
+      "The trainer reviewed the cue’s history and the horse’s comfort instead of treating hesitation as deliberate disobedience."
+    ],
+    "relatedTerms": [
+      "classical-conditioning",
+      "reinforcement",
+      "arousal-threshold",
+      "shaping-learning"
+    ],
+    "skillIds": [
+      "rider.theory.how_horses_learn",
+      "rider.theory.timing_reinforcement"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Bradshaw-Wiley et al. (2025): Combined reinforcement, poisoned cue or a panacea for modern equine training? A narrative review",
+          "url": "https://researchoutput.csu.edu.au/ws/portalfiles/portal/607309817/606845898_published_article.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.how_horses_learn",
+          "phrase": "poisoned cues"
+        }
+      ],
+      "reviewNote": "A descriptive training label with limited and debated equine-specific evidence. Keep the distinction between an unpredictable cue history and a claim that combined reinforcement inevitably harms learning."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "marker-signal",
+    "slug": "marker-signal",
+    "term": "Marker Signal",
+    "definition": "A learned signal, such as a brief word or click, used to identify the moment a horse performed a response that will be reinforced.",
+    "explanation": "The signal gains meaning through a consistent connection with a valued outcome. It helps the handler identify a precise moment, but does not replace the reinforcement or make confusing timing harmless. It is different from a physical marker used to show an arena route.",
+    "synonyms": [
+      "marker signals",
+      "marker cue",
+      "marker cues",
+      "reward marker"
+    ],
+    "categories": [
+      "Learning",
+      "Training"
+    ],
+    "examples": [
+      "The handler marked the brief moment of quiet standing, then delivered the agreed reinforcement."
+    ],
+    "relatedTerms": [
+      "positive-reinforcement",
+      "reinforcement",
+      "shaping-learning"
+    ],
+    "skillIds": [
+      "rider.theory.timing_reinforcement",
+      "rider.theory.how_horses_learn"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "McCall and Burgin (2002): Equine utilization of secondary reinforcement during response extinction and acquisition",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0168159102001090"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.timing_reinforcement",
+          "phrase": "including marker signals"
+        },
+        {
+          "skillId": "rider.theory.timing_reinforcement",
+          "phrase": "timely release/marking"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaccination",
+    "slug": "vaccination",
+    "term": "Vaccination",
+    "definition": "Giving a vaccine to help the horse’s immune system, the body’s defence against disease, develop protection against a particular disease.",
+    "explanation": "Protection takes time to develop and may be incomplete. The appropriate products and timing depend on the individual horse and veterinary advice. Vaccination works alongside hygiene and other preventive care; it does not replace daily observation or guarantee that disease cannot spread.",
+    "synonyms": [
+      "vaccinations",
+      "vaccinating"
+    ],
+    "categories": [
+      "Health",
+      "Preventive Care"
+    ],
+    "examples": [
+      "The owner reviewed travel plans and health records with the veterinarian before updating the horse’s vaccination plan."
+    ],
+    "relatedTerms": [
+      "biosecurity",
+      "disinfection",
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.husbandry.preventive_care_planning",
+      "rider.husbandry.health_monitoring",
+      "rider.in_hand.travel_preparation_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AAEP: Principles of Vaccination",
+          "url": "https://aaep.org/guidelines-resources/vaccination-guidelines/principles-of-vaccination/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.preventive_care_planning",
+          "phrase": "Vaccination, parasite control, dental care, and hoof care"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "gut-motility",
+    "slug": "gut-motility",
+    "term": "Gut Motility",
+    "definition": "The movements of the digestive tract’s muscles that mix its contents and move them along.",
+    "explanation": "Gut sounds arise as contents move, but listening alone does not tell someone the cause of a change or prove that the horse is healthy. Report changes alongside appetite, manure, behaviour, and other observations, and seek veterinary advice promptly when illness is suspected.",
+    "synonyms": [
+      "intestinal motility",
+      "digestive motility"
+    ],
+    "categories": [
+      "Health",
+      "Anatomy"
+    ],
+    "examples": [
+      "The carer reported unusually quiet gut sounds together with the horse’s changed behaviour rather than guessing a cause."
+    ],
+    "relatedTerms": [
+      "colic",
+      "vital-signs-tpr",
+      "forage"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "horse.in_hand.vet_handling",
+      "rider.husbandry.first_aid"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Arkansas Cooperative Extension: Digestive System of the Horse and Feeding Management",
+          "url": "https://horses.extension.org/wp-content/uploads/2019/07/digestive_system.pdf"
+        },
+        {
+          "title": "Extension Horses: Knowing What’s Normal, Vital Signs",
+          "url": "https://horses.extension.org/wp-content/uploads/2024/01/vital-signs-final-1.6.23-Mastellar-Greene.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.health_monitoring",
+          "phrase": "quiet gut motility"
+        },
+        {
+          "skillId": "horse.in_hand.vet_handling",
+          "phrase": "listening to gut quadrants"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ground-pole",
+    "slug": "ground-pole",
+    "term": "Ground Pole",
+    "definition": "A pole laid flat on the ground for a horse to step over or to mark part of an exercise.",
+    "explanation": "It can support practice with direction, rhythm, coordination, or confidence without creating a raised jump. The setup must suit the horse’s stride, preparation, and footing. Poles remain optional training tools, not proof that an exercise or level has been mastered.",
+    "synonyms": [
+      "ground poles",
+      "groundpole",
+      "groundpoles",
+      "ground-pole",
+      "ground-poles"
+    ],
+    "categories": [
+      "Training",
+      "Equipment"
+    ],
+    "examples": [
+      "The trainer used one ground pole for a quiet walk exercise, then finished before the horse tired."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "rhythm",
+      "proprioception",
+      "flatwork"
+    ],
+    "skillIds": [
+      "horse.in_hand.sidepass_in_hand",
+      "horse.mounted.sidepass",
+      "rider.mounted.terrain_obstacles",
+      "rider.in_hand.longeing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: About the Rider, Bronze awards coach guidance",
+          "url": "https://www.bhs.org.uk/media/bkcgy1ix/bronze-about-the-rider-checklist-guidance.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.sidepass",
+          "phrase": "optional ground pole"
+        },
+        {
+          "skillId": "rider.in_hand.longeing",
+          "phrase": "Ground poles or specific props are optional"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "overreaching",
+    "slug": "overreaching",
+    "term": "Overreaching",
+    "definition": "When a hind hoof strikes the back of a front foot or its heel area during movement.",
+    "explanation": "This can cause injury and is different from simply stepping beyond a previous hoofprint. Hoof care, coordination, fatigue, and footing may matter. Suitable protective boots do not replace investigating the cause; report wounds, pain, or changed movement to the responsible person and veterinarian.",
+    "synonyms": [
+      "overreach",
+      "overreach injury",
+      "overreaching injury"
+    ],
+    "categories": [
+      "Hoof Care",
+      "Movement"
+    ],
+    "examples": [
+      "After noticing an overreach mark, the rider stopped to check the horse and informed the person responsible for care."
+    ],
+    "relatedTerms": [
+      "farrier",
+      "hoof-sole",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment",
+      "rider.husbandry.grooming",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Overreach and heel bulb injuries in horses",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/hoof-care/overreach-and-heel-bulb-injuries-in-horses/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.training_equipment",
+          "phrase": "brushing or overreaching risk"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "piaffe",
+    "slug": "piaffe",
+    "term": "Piaffe",
+    "definition": "A highly collected, rhythmic movement in which diagonal leg pairs lift and lower with very little forward travel.",
+    "explanation": "It gives an impression of trotting nearly in place while the horse stays active and coordinated. It is different from passage, which travels forward. Developing it requires substantial physical preparation and qualified guidance; brief suitable preparation is preferable to forcing a horse to remain on one spot.",
+    "synonyms": [
+      "piaffing"
+    ],
+    "categories": [
+      "Movement",
+      "Dressage",
+      "Training"
+    ],
+    "examples": [
+      "The trainer ended a brief piaffe preparation while the horse still felt willing and rhythmical."
+    ],
+    "relatedTerms": [
+      "passage",
+      "collection",
+      "diagonal-pairs",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.mounted.piaffe",
+      "horse.mounted.piaffe"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI: Dressage Movements 101, Advanced",
+          "url": "https://www.fei.org/stories/lifestyle/teach-me/dressage-movements-101-advanced-piaffe-passage-canter-pirouette"
+        },
+        {
+          "title": "FEI: Dressage Rules, Articles 414–415 movement definitions",
+          "url": "https://inside.fei.org/system/files/FEI_Dressage_Rules_2022_Clean_Version_V2.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.piaffe",
+          "phrase": "Preparing and guiding a reasonably prepared horse in highly collected, alternating diagonal steps nearly in place, with independent balance and clear, light cues."
+        },
+        {
+          "skillId": "horse.mounted.piaffe",
+          "phrase": "The horse's ability to offer highly collected, alternating diagonal steps nearly in place, with balance, a supple back, and a willing forward exit."
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "passage",
+    "slug": "passage",
+    "term": "Passage",
+    "definition": "A highly collected, elevated trot that travels forward with deliberate rhythm and a pronounced suspended moment between diagonal steps.",
+    "explanation": "The horse continues forward rather than giving the near-in-place impression of piaffe. The movement depends on coordinated carrying strength and comfortable preparation, not simply lifting the forelegs higher or slowing an ordinary trot. It is a specialised option, not a requirement for every horse or riding goal.",
+    "synonyms": [
+      "passaging",
+      "passage trot"
+    ],
+    "categories": [
+      "Movement",
+      "Dressage",
+      "Training"
+    ],
+    "examples": [
+      "The rider returned to ordinary balanced trot when passage preparation began to lose rhythm."
+    ],
+    "relatedTerms": [
+      "piaffe",
+      "trot",
+      "collection",
+      "gait-suspension",
+      "cadence"
+    ],
+    "skillIds": [
+      "rider.mounted.passage",
+      "horse.mounted.passage"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI: Dressage Movements 101, Advanced",
+          "url": "https://www.fei.org/stories/lifestyle/teach-me/dressage-movements-101-advanced-piaffe-passage-canter-pirouette"
+        },
+        {
+          "title": "FEI: Dressage Rules, Articles 414–415 movement definitions",
+          "url": "https://inside.fei.org/system/files/FEI_Dressage_Rules_2022_Clean_Version_V2.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.passage",
+          "phrase": "Guiding a reasonably prepared horse in highly collected, elevated forward trot with prolonged suspension, while maintaining independent balance, clear rhythm, and light communication."
+        },
+        {
+          "skillId": "horse.mounted.passage",
+          "phrase": "The horse's ability to travel forward in highly collected, elevated diagonal trot with prolonged suspension, regular rhythm, and willing transitions to easier movement."
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sliding-stop",
+    "slug": "sliding-stop",
+    "term": "Sliding Stop",
+    "definition": "A specialised stop from a lope or run in which the hind feet slide along the ground while the front legs continue stepping as the horse slows to a halt.",
+    "explanation": "This trained movement is associated with reining and is different from a horse accidentally slipping. It needs appropriate footing, hoof care, preparation, and qualified guidance. A long slide or greater speed is not a sensible goal when comfort, balance, or readiness is missing.",
+    "synonyms": [
+      "sliding stops",
+      "sliding-stop",
+      "sliding-stops"
+    ],
+    "categories": [
+      "Movement",
+      "Western",
+      "Training"
+    ],
+    "examples": [
+      "The trainer checked the surface and the horse’s preparation before planning any sliding-stop work."
+    ],
+    "relatedTerms": [
+      "canter",
+      "spin",
+      "farrier",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.mounted.sliding_stop",
+      "horse.mounted.sliding_stop"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA: 2026–2027 Handbook, maneuver descriptions",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.sliding_stop",
+          "phrase": "Preparing and guiding a reasonably prepared horse from canter (lope) into a straight sliding stop, with centered balance, clear timing, and sound readiness and footing judgment."
+        },
+        {
+          "skillId": "horse.mounted.sliding_stop",
+          "phrase": "The horse's ability to decelerate straight from canter (lope) with the hind feet gliding and front feet continuing to step, finishing calmly on clear cues."
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pasture",
+    "slug": "pasture",
+    "term": "Pasture",
+    "definition": "Land with growing plants that animals can graze, often grasses and suitable legumes.",
+    "explanation": "A field used for turnout does not necessarily provide enough suitable food for the horses in it. Plant quality, ground condition, season, stocking, and each horse’s health affect how the area can be used. Grazing access and supplementary forage should follow an appropriate care plan.",
+    "synonyms": [
+      "pastures",
+      "grazing pasture"
+    ],
+    "categories": [
+      "Nutrition",
+      "Land Management"
+    ],
+    "examples": [
+      "The carer checked the pasture and the horse’s feeding needs rather than assuming a green field supplied a complete diet."
+    ],
+    "relatedTerms": [
+      "forage",
+      "rotational-grazing",
+      "sacrifice-area",
+      "body-condition-score"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding",
+      "rider.husbandry.stable_care",
+      "rider.in_hand.catch_halter_turnout",
+      "rider.husbandry.pasture_grazing_management"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Penn State Extension: Basic Pasture Management for the Equine Owner",
+          "url": "https://extension.psu.edu/basic-pasture-management-for-the-equine-owner"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.in_hand.catch_halter_turnout",
+          "phrase": "stall, paddock, or pasture"
+        },
+        {
+          "skillId": "rider.husbandry.feeding",
+          "phrase": "lush pasture"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rotational-grazing",
+    "slug": "rotational-grazing",
+    "term": "Rotational Grazing",
+    "definition": "Managing grazing by moving horses between areas so that used sections can rest and regrow before being grazed again.",
+    "explanation": "The important feature is recovery for the plants, not a fixed calendar. Weather, growth, soil, available space, and the horses’ needs affect when a section is ready. Some horses need restricted grazing under veterinary guidance even when the grass has recovered.",
+    "synonyms": [
+      "grazing rotation",
+      "pasture rotation",
+      "rotational grazing system"
+    ],
+    "categories": [
+      "Land Management",
+      "Nutrition"
+    ],
+    "examples": [
+      "The manager rested the grazed section and checked recovery before deciding when horses could return."
+    ],
+    "relatedTerms": [
+      "pasture",
+      "sacrifice-area",
+      "forage",
+      "laminitis"
+    ],
+    "skillIds": [
+      "rider.husbandry.pasture_grazing_management",
+      "rider.husbandry.feeding",
+      "rider.husbandry.stable_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Penn State Extension: How to Make Rotational Grazing Work on Your Horse Farm",
+          "url": "https://extension.psu.edu/how-to-make-rotational-grazing-work-on-your-horse-farm"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.pasture_grazing_management",
+          "phrase": "Pasture rotation"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sacrifice-area",
+    "slug": "sacrifice-area",
+    "term": "Sacrifice Area / Dry Lot",
+    "definition": "A managed turnout area with little or no grass, used when horses need to be kept off grazing land.",
+    "explanation": "It can protect pasture during poor growing conditions or support a horse’s individual grazing restrictions. The word sacrifice refers to grass cover, not the horse’s welfare. The area still needs suitable footing, space, shelter, water, forage, safe fencing, and regular care; bare ground alone is not enough.",
+    "synonyms": [
+      "sacrifice area",
+      "sacrifice areas",
+      "sacrifice paddock",
+      "sacrifice paddocks",
+      "sacrifice lot",
+      "sacrifice lots",
+      "dry lot",
+      "dry lots",
+      "dry-lot",
+      "dry-lots"
+    ],
+    "categories": [
+      "Land Management",
+      "Welfare"
+    ],
+    "examples": [
+      "The manager used a prepared dry lot with suitable care arrangements while the pasture recovered."
+    ],
+    "relatedTerms": [
+      "pasture",
+      "rotational-grazing",
+      "forage",
+      "laminitis"
+    ],
+    "skillIds": [
+      "rider.husbandry.pasture_grazing_management",
+      "rider.husbandry.stable_care",
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 4 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota Extension: Horse dry lots and shelters",
+          "url": "https://extension.umn.edu/agriculture/animals-and-livestock/horse/horse-dry-lots-and-shelters"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.pasture_grazing_management",
+          "phrase": "A designated all-weather or dry-lot area may help"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  }
+]

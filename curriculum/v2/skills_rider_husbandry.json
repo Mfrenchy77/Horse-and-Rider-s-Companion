@@ -1435,5 +1435,112 @@
         "rider.in_hand.trailer_loading"
       ]
     }
+  },
+  {
+    "id": "rider.husbandry.pasture_grazing_management",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Husbandry",
+    "familyId": "rider.husbandry.feeding_stable",
+    "name": "Pasture & Grazing Management",
+    "aliases": [
+      "Horse pasture management",
+      "Grazing plans",
+      "Pasture rotation",
+      "Paddock rest and recovery"
+    ],
+    "summary": "Planning grazing, pasture rest, and alternative turnout so horses receive appropriate care while plants and soil can recover.",
+    "purpose": "Protects useful ground cover, horse welfare, and the surrounding environment through thoughtful land use rather than repeated overgrazing or damage.",
+    "safety": [
+      "Observe from a safe, permitted place. Do not enter among loose horses, handle electric fencing, operate machinery, or apply chemicals as part of an assessment.",
+      "Use local land-management advice for soil, plants, drainage, and pasture treatments. Individual grazing restrictions and dietary changes need the responsible care person's veterinary or nutrition advice."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Evaluating pasture use and preparing an adaptable grazing and recovery plan for a real site or supplied example; owning land is not required.",
+        "components": [
+          {
+            "title": "Read the ground and how it is used",
+            "description": "Observe grass cover, repeatedly grazed patches, bare or muddy ground, weeds, manure areas, and traffic around gates, water, and shelter. Consider seasonal growth, weather, and the demands placed on the land rather than relying on a universal acreage or grass-height rule."
+          },
+          {
+            "title": "Plan rest without losing essential care",
+            "description": "Plan when areas need rest and how horses will have suitable forage, water, shelter, movement, and social contact elsewhere. A designated all-weather or dry-lot area may help, but its suitability depends on local conditions and the horses' needs. Coordinate grazing access with each horse's established feeding plan."
+          },
+          {
+            "title": "Monitor recovery and ask the right people",
+            "description": "Review plant recovery and ground condition before changing access. Identify where soil testing, plant identification, manure management, erosion, or runoff needs local professional advice, and explain how wet weather, drought, or declining cover would change the plan."
+          }
+        ],
+        "learning": "Recognizes signs of overuse and sketches a grazing/rest plan, with help matching recovery needs to alternative horse care, local conditions, or professional advice.",
+        "proficient": "Independently evaluates a real or example pasture and prepares a coherent grazing, rest, and monitoring plan suited to its condition and the horses' care needs. Explains how changing weather or ground cover would alter access, protects essential care during rest periods, and identifies decisions needing local land-management, veterinary, or nutrition advice.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.husbandry.stable_care",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.feeding",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.preventive_care_planning",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.ethical_training",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 30,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Planning Exercise",
+          "title": "Map Use, Rest, and Essential Care",
+          "focusLevel": "intermediate",
+          "summary": "Use a supplied pasture sketch or permitted observations from a safe area. Mark grazing, worn ground, water, shelter, and busy gateways. Propose an area to rest and explain how horses will receive suitable care while it recovers. No horse movement or land ownership is needed.",
+          "whatToNotice": "Does the plan protect plants without leaving horses short of forage, water, shelter, movement, or company?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Change the Plan When the Ground Changes",
+          "focusLevel": "intermediate",
+          "summary": "Imagine prolonged wet weather or drought affecting the same site. Identify what you would reassess, a suitable alternative to continued grazing, and questions for a local land adviser and the responsible care person. Explain how you would monitor recovery before changing access.",
+          "whatToNotice": "Are your choices based on the site's condition rather than a fixed calendar or a copied stocking rule?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Resting one patch by overcrowding another",
+          "guidance": "Check the whole plan, including alternative forage, water, shelter, movement, and safe access. A different area is useful only if it can support the proposed use."
+        },
+        {
+          "issue": "Copying another region's pasture recipe",
+          "guidance": "Soils, plants, weather, and horse needs differ. Ask for local advice instead of prescribing acreage, treatment, or recovery dates from one example."
+        }
+      ],
+      "trainerInsight": "A useful grazing plan cares for the horse and gives the ground a chance to recover.",
+      "welfareNote": "Pasture rest must not remove essential care. Keep individual feeding and grazing safeguards agreed with the horse's care team.",
+      "relatedDictionaryTerms": [
+        "forage",
+        "five-domains-model",
+        "laminitis"
+      ],
+      "relatedSkillIds": [
+        "rider.husbandry.feeding",
+        "rider.husbandry.stable_care"
+      ]
+    }
   }
 ]

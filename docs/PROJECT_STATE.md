@@ -5,6 +5,8 @@ Last verified: 2026-11-29. Owner-authorized Batch 03 curriculum is published as
 `7c8fd11` is verified at 136 meanings/version 7. Hosting `8ddcbb53ea1c9365` is
 deployed; SDK, public asset, and live browser checks pass.
 The earlier revision-10 release is retained below as history.
+Local Batch 04 is verified and ready for review at 113 skills; it is not
+published or deployed and does not change this production release.
 
 ## Current production release
 
@@ -17,7 +19,7 @@ The earlier revision-10 release is retained below as history.
   Draft workflow published revision #11; SDK read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
   idle, and the saved draft is cleared. A fresh export at
-  `/tmp/hrc-batch-03-published/` is deeply equal to every source curriculum record.
+  `/tmp/hrc-batch-03-published/` is deeply equal to every Batch 03 release source record.
 - Dictionary: the existing additive publisher reported **25 created, 0 updated,
   and 111 unchanged**. SDK read-back confirmed **136 published meanings and
   catalogue version 7**. All 25 additions contain only public seed fields plus
@@ -42,10 +44,83 @@ The earlier revision-10 release is retained below as history.
   unchanged. No Cloud Functions deployment, security-rule changes, or custom-claim
   changes were needed. No learner progress or verifications were written.
 
+## Local Batch 04 — release preparation
+
+**Status: verified locally and ready for review; not published or deployed.** Local curriculum is
+**33 families, 113 skills, 225 standards, and 84 legacy mappings**. Production
+remains `rev_000011` at **33 / 104 / 215 / 84**, Dictionary **136/version 7**, and
+Hosting `8ddcbb53ea1c9365` as recorded above.
+
+| Capability | New records | Levels | Existing family |
+|---|---|---|---|
+| Pasture & Grazing Management | `rider.husbandry.pasture_grazing_management` | Intermediate | Husbandry → Feeding & Stable Management |
+| Rider Readiness & Responsibility | `rider.theory.rider_readiness_responsibility` | Introductory | Theory & Knowledge → Rider Knowledge & Equipment |
+| Riding with Others | `rider.mounted.riding_with_others` | Introductory, Intermediate | Mounted → Steering, Bend & Direction Changes |
+| Piaffe | `rider.mounted.piaffe`, `horse.mounted.piaffe` | Advanced | Mounted → Gaits, Rhythm & Transitions |
+| Passage | `rider.mounted.passage`, `horse.mounted.passage` | Advanced | Mounted → Gaits, Rhythm & Transitions |
+| Sliding Stop | `rider.mounted.sliding_stop`, `horse.mounted.sliding_stop` | Advanced | Mounted → Gaits, Rhythm & Transitions |
+
+- **Nine records / ten version-1 standards**, with five existing family-description
+  clarifications. No family/category counts, existing IDs, or legacy mappings
+  change. The automated preservation comparison confirms all 104 previous skill
+  records are deep-identical, including standards and versions. The legacy
+  mapping, public 136-entry Dictionary seed, and draft archives 01–03 are unchanged.
+- Pasture assesses a whole land-use/recovery plan beyond Stable Care's daily
+  hazards and Feeding's individual nutrition. A supplied site scenario is valid;
+  no land ownership, universal acreage/height/timeline rule, chemical procedure,
+  or independent veterinary nutrition decision is required. Readiness assesses
+  human judgment, suitable protective kit, and adapted support choices rather
+  than Mounting's horse/tack execution, fitness quotas, body size, or diagnosis.
+- Riding with Others assesses actual human observation, communication, spacing,
+  and coordinated riding beyond geometry. Introductory uses a quiet enclosure
+  at walk; Intermediate adds planned passing, position/pace coordination, and
+  decisions about optional gradual leaving/rejoining. Faster gaits, roads, a
+  ride-leader role, and forced separation are not required. No duplicate Theory
+  group record or automatic Horse counterpart was added; existing Horse responses
+  can be assessed in group contexts without creating a context-only skill.
+- Specialist records distinguish near-place diagonal Piaffe, forward suspended
+  Passage, and hind-foot glide/front-leg stepping in Sliding Stop from ordinary
+  shortened trot or halting. Rider standards use prepared horses; Horse standards
+  use capable riders. Specialist support, brief efforts, recovery, and comfort
+  boundaries apply without speed, distance, leg-height, or repetition quotas.
+- Rollback remains deferred until its assessment boundary is distinguished from
+  the compound of existing stopping, turning, and departure abilities. Driving
+  category placement and the separate Renvers boundary remain deferred.
+- [Dictionary Batch 04](../curriculum/dictionary/batch_04_drafts.json) contains
+  **25 finalized private draft meanings**, **nine manual-only**, with draft schema
+  and reference checks passed, including server validation of all 25. The
+  published seed and verified live catalogue remain **136 meanings/version 7**.
+  Guide footers use published slugs only. Canonical import checksum:
+  `2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`.
+- All **26 unique focused curriculum/Dictionary checks** pass, including the
+  three affected fallback/profile/all-113-guide rendering checks. The final three
+  Dictionary tests passed again after the alias/wording refinement; this repeat
+  does not increase the unique-test count. Focused Flutter analysis of all five
+  changed test files reports no issues.
+- The release WebAssembly/JavaScript build passes. All eight bundled curriculum
+  assets and the unchanged 136-meaning published Dictionary asset match source
+  byte-for-byte; private Dictionary drafts are absent from public assets. The
+  canonical checksum above was reconfirmed; it is not a raw-file SHA. Generated
+  evidence is retained at `build/curriculum/batch_04_review.json` and
+  `build/curriculum/batch_04_verification.json`. No checks remain pending, and no
+  Batch 04 production publication or deployment occurred or is authorized by this
+  local preparation.
+
+Sources: [UMN pasture management](https://extension.umn.edu/agriculture/animals-and-livestock/horse/managing-established-horse-pastures)
+and [site planning](https://extension.umn.edu/agriculture/animals-and-livestock/horse/pasture-site-planning);
+[BHS rider fitness](https://www.bhs.org.uk/go-riding-and-learn/stable-mates/rider-fitness/),
+[helmet fit](https://www.bhs.org.uk/go-riding-and-learn/riding-out-hacking/what-to-wear/hats-and-helmets/),
+[appropriate support/equipment](https://www.bhs.org.uk/media/sugngq1h/riding-centre-criteria-approved.pdf),
+and [group-riding communication](https://www.bhs.org.uk/bhs-professional-qualifications-and-careers/bhs-qualifications-and-stages/stage-2/stage-2-riding-out-syllabus/);
+[FEI advanced movement definitions](https://www.fei.org/node/36185) and
+[NRHA 2026 maneuver definitions](https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf).
+Use definitions without importing competition quotas, regional land prescriptions,
+or medical clearance requirements.
+
 ## Batch 03 release
 
 **Status: published, deployed, and verified with explicit owner authorization.**
-Source and production curriculum are **33 families, 104 skills, 215 standards,
+At this release, source and production curriculum were **33 families, 104 skills, 215 standards,
 and 84 legacy mappings**. Dictionary is **136 published meanings / version 7**.
 
 Pre-publication baseline was reconfirmed as `rev_000010` with checksum

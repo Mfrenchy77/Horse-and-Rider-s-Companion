@@ -31,7 +31,7 @@
     "subject": "rider",
     "realm": "Husbandry",
     "name": "Feeding & Stable Management",
-    "description": "Safe daily feeding routines and maintaining clean, hazard-free living spaces.",
+    "description": "Safe feeding and daily stable care, with pasture and grazing plans that protect the horse's needs and the land.",
     "sortOrder": 40,
     "schemaVersion": 2
   },
@@ -94,7 +94,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Gaits, Rhythm & Transitions",
-    "description": "Riding walk, trot, canter, gallop, and applicable natural ambling gaits with balance, rhythm, rebalancing, and clear transitions.",
+    "description": "Riding walk, trot, canter, gallop, applicable natural ambling gaits, and advanced trot work such as piaffe and passage, with balanced transitions and specialized sliding stops.",
     "sortOrder": 20,
     "schemaVersion": 2
   },
@@ -103,7 +103,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Steering, Bend & Direction Changes",
-    "description": "Guiding lines, figures, patterns, turns, and bend across gaits.",
+    "description": "Guiding lines, figures, turns, and bend while sharing space and coordinating movement with other riders.",
     "sortOrder": 30,
     "schemaVersion": 2
   },
@@ -184,7 +184,7 @@
     "subject": "rider",
     "realm": "Other",
     "name": "Rider Knowledge & Equipment",
-    "description": "Understanding rider aids, tack fit and function, and the purpose and limits of training equipment.",
+    "description": "Personal readiness and responsible participation, rider aids, tack fit and function, and the purpose and limits of protective and training equipment.",
     "sortOrder": 50,
     "schemaVersion": 2
   },
@@ -247,7 +247,7 @@
     "subject": "horse",
     "realm": "Mounted",
     "name": "Gaits, Rhythm & Transitions",
-    "description": "Carrying a rider in walk, trot, canter, gallop, and applicable natural ambling gaits with steady rhythm and responsive transitions.",
+    "description": "Carrying a rider in walk, trot, canter, gallop, applicable natural ambling gaits, and advanced trot movements, including piaffe and passage, with responsive transitions and sliding stops.",
     "sortOrder": 20,
     "schemaVersion": 2
   },

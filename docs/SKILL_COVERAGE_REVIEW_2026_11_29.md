@@ -4,6 +4,40 @@
 
 **Current production release:** Batch 03 is SDK-verified as `rev_000011` at **33 families, 104 skills, 215 standards, and 84 legacy mappings**, with **136 Dictionary meanings / catalogue version 7**. The additive publication created 25 meanings, updated none, and preserved all 111 earlier documents. Its 25-entry editorial archive stays private/draft; the new public projections exclude local editorial/private fields and retain all 13 manual-only flags. Hosting `8ddcbb53ea1c9365` is deployed; all 22 public artifact checks and live browser review pass. See [the Batch 03 release record](PROJECT_STATE.md#batch-03-release). The prior curriculum/Dictionary batch remains documented below as historical `rev_000010` at **33 / 96 / 205 / 84**, with 111 meanings/version 6.
 
+## Local Batch 04 review snapshot
+
+**Verified locally and ready for review, not published or deployed:** **33 families / 113 skills /
+225 standards / 84 legacy mappings**, adding nine records and ten version-1
+standards within existing families. Five family descriptions are clarified.
+Preservation checks confirm all 104 prior records are deep-identical, and legacy
+mappings, the public seed, and prior Dictionary archives are unchanged.
+Production remains the Batch 03 release above.
+
+| New capability | Subject/context and levels | Classification boundary |
+|---|---|---|
+| Pasture & Grazing Management | Rider, Husbandry, Intermediate | A whole grazing/rest/recovery plan differs from Stable Care's daily hazard checks and Feeding's individual diet. Site scenarios avoid requiring land ownership or universal regional prescriptions. |
+| Rider Readiness & Responsibility | Rider, Theory & Knowledge, Introductory | Personal participation judgment, protective equipment, and suitable support differ from Mounting's horse/tack execution and Seat & Balance's physical performance. No fitness, size, or disability quota. |
+| Riding with Others | Rider, Mounted, Introductory + Intermediate | Human communication and coordinated movement with companions go beyond steering geometry. Assess actual controlled riding; no separate Theory duplicate, compulsory faster gait, road outing, leadership role, or forced separation. |
+| Piaffe | Rider and Horse, Mounted, Advanced | Highly collected alternating diagonal steps nearly in place are distinct from ordinary shortened trot or holding still. |
+| Passage | Rider and Horse, Mounted, Advanced | Forward collected diagonal movement with prolonged suspension differs from slow trot, front-leg elevation alone, and near-place Piaffe. |
+| Sliding Stop | Rider and Horse, Mounted, Advanced | Hind-foot glide with continuing front steps differs from ordinary canter (lope)-to-halt. Prepared partners, specialist support, footing, and comfort take priority over slide length or speed. |
+
+**Deferred/excluded:** a Horse group record is not created automatically for
+context variations of existing equine responses. Social needs, body condition,
+feeding checks, and the Batch 03 anatomy/preventive/emergency/travel abilities
+remain covered. Rollback needs a distinct assessment boundary beyond a compound
+stop, turn, and departure. Driving and Renvers remain deferred.
+
+The [Batch 04 Dictionary archive](../curriculum/dictionary/batch_04_drafts.json)
+contains 25 finalized private drafts, nine manual-only, with schema/reference
+checks passed, including server validation; the public seed/live catalogue remain
+136/version 7. All 26 unique focused checks, five-file analysis, and the release
+WebAssembly/JavaScript build pass. All eight curriculum assets and Dictionary 136
+byte-match source; private drafts are excluded. The final Dictionary rerun also
+passes and the canonical import checksum is confirmed. See
+[Project State](PROJECT_STATE.md#local-batch-04--release-preparation) for source
+references and the local snapshot; this is not a publication or deployment.
+
 ## Batch 03 coverage and release snapshot
 
 **Published, deployed, and verified:** **33 families / 104 skills /
@@ -165,6 +199,6 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and the prior larger curriculum batch are published. Batch 03 is published as `rev_000011` with 136 Dictionary meanings/version 7, deployed as Hosting `8ddcbb53ea1c9365`, and verified by SDK, public artifacts, and live browser review. Driving remains open for community feedback; Renvers needs a precise capability boundary. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and the prior larger curriculum batch are published. Batch 03 is published as `rev_000011` with 136 Dictionary meanings/version 7, deployed as Hosting `8ddcbb53ea1c9365`, and verified by SDK, public artifacts, and live browser review. Batch 04 is verified locally and ready for review at 113 skills/225 standards, with no publication or deployment. Driving, Renvers, and the distinct Rollback boundary remain deferred. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.

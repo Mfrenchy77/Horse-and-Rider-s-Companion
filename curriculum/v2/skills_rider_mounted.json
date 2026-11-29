@@ -3286,5 +3286,461 @@
         "rider.mounted.canter"
       ]
     }
+  },
+  {
+    "id": "rider.mounted.piaffe",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.gaits_rhythm_transitions",
+    "name": "Piaffe",
+    "aliases": [
+      "Piaffer",
+      "Piaffe under saddle"
+    ],
+    "summary": "Preparing and guiding a reasonably prepared horse in highly collected, alternating diagonal steps nearly in place, with independent balance and clear, light cues.",
+    "purpose": "Develops specialized rider timing and feel for collected diagonal movement, beyond ordinary trot shortening or simply holding a horse still.",
+    "safety": [
+      "Learn with a qualified specialist on a horse already prepared for piaffe, with suitable conditioning, soundness, tack comfort, and footing.",
+      "Keep efforts brief with generous walking and rest breaks. Never trap the horse between continuous backward rein pressure and driving legs or force a fixed head position.",
+      "Return to easier forward movement when rhythm or comfort changes. Repeated hopping, backward steps, irregularity, or distress requires a pause and professional review."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Coordinating piaffe on a reasonably prepared horse while preserving rhythmic diagonal steps, centered balance, light communication, and a willing forward exit.",
+        "components": [
+          {
+            "title": "Near-place diagonal coordination",
+            "description": "Piaffe uses alternating diagonal leg pairs: each front leg works with the opposite hind leg. The highly collected steps give the impression of remaining in place, rather than travelling forward like passage or ordinary trot."
+          },
+          {
+            "title": "Balanced seat and well-timed cues",
+            "description": "Follow the prepared horse with a supple seat and quiet hands. Coordinate its familiar cues without blocking the back, leaning backward, or trying to create elevation by stronger pressure."
+          },
+          {
+            "title": "Preparation, exit, and readiness",
+            "description": "Prepare balanced collection, ask briefly, and release into clear forward movement. Collection means increased weight carrying behind, not just a slower tempo; fixed step counts and leg-lift heights are not required."
+          }
+        ],
+        "learning": "Practices piaffe on a prepared horse with coaching while refining personal balance, light cue timing, recognition of diagonal rhythm, or a smooth forward release.",
+        "proficient": "Independently prepares and guides a reasonably prepared horse in rhythmic piaffe nearly in place, maintaining centered, following balance and light, well-timed cues. Recognizes loss of diagonal coordination or comfort, guides a clear exit into easier forward movement, and allows recovery without forcing stillness or exaggerated elevation.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.piaffe",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.trot",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.mounted.transitions",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.theory.balance_weight",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Refinement Exercise",
+          "title": "Feel the Diagonal Steps Without Holding Still",
+          "focusLevel": "advanced",
+          "summary": "With a specialist and a horse already prepared for piaffe, organize comfortable collection and ask for a brief piaffe effort using familiar cues. Keep your seat supple and allow a clear forward exit before balance or rhythm fades.",
+          "whatToNotice": "Can you recognize alternating diagonal steps without leaning back or holding continuous rein pressure?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Prepare the Release Before Asking Again",
+          "focusLevel": "advanced",
+          "summary": "On a prepared horse, plan the forward exit before a brief piaffe request. Let the horse move forward calmly afterward, then walk and rest; use instructor feedback to refine timing rather than repeating until the movement looks larger.",
+          "whatToNotice": "Notice whether your hands and legs release clearly into forward movement, without a delayed surge or a backward step."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Leaning backward and blocking the forward exit",
+          "guidance": "Reset your balance with the specialist and prepared horse. Use a shorter request and a clearer release rather than holding the reins to keep the horse in place."
+        },
+        {
+          "issue": "Adding stronger cues when rhythm becomes uneven",
+          "guidance": "Leave the effort calmly and return to easier work. Review your timing, the horse’s understanding, fatigue, and comfort before another request."
+        }
+      ],
+      "trainerInsight": "Piaffe asks for active diagonal balance nearly in place; holding the horse still does not create it.",
+      "welfareNote": "This is optional, demanding work. Specialist guidance, a prepared horse, brief efforts, and recovery protect willingness; persistent irregularity or discomfort calls for appropriate professional assessment.",
+      "relatedDictionaryTerms": [
+        "collection",
+        "diagonal-pairs",
+        "independent-seat",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.piaffe",
+        "rider.mounted.trot"
+      ]
+    }
+  },
+  {
+    "id": "rider.mounted.passage",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.gaits_rhythm_transitions",
+    "name": "Passage",
+    "aliases": [
+      "Passage under saddle"
+    ],
+    "summary": "Guiding a reasonably prepared horse in highly collected, elevated forward trot with prolonged suspension, while maintaining independent balance, clear rhythm, and light communication.",
+    "purpose": "Develops rider coordination for a specialized suspended diagonal movement without treating slower trot or bigger leg action as passage.",
+    "safety": [
+      "Learn with a qualified specialist on a horse already prepared for passage, with suitable strength, soundness, tack comfort, and supportive footing.",
+      "Use brief efforts with easier movement and generous recovery between them. Do not manufacture elevation by pulling backward, gripping, or driving harder.",
+      "Simplify promptly for irregular diagonal steps, bracing, fatigue, or distress; persistent changes require a readiness and comfort review."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Preparing and guiding passage on a reasonably prepared horse with a supple independent seat, regular forward diagonal movement, and smooth entries and exits.",
+        "components": [
+          {
+            "title": "Forward movement with prolonged suspension",
+            "description": "Passage is highly collected forward trot with a more pronounced period when all feet leave the ground. It differs from piaffe nearly in place and from ordinary trot shortening; slow tempo alone is insufficient."
+          },
+          {
+            "title": "Following an elevated diagonal rhythm",
+            "description": "Absorb the movement through a supple seat while keeping hands quiet. Coordinate the prepared horse’s familiar cues without bouncing, gripping upward, or holding the horse’s neck in position."
+          },
+          {
+            "title": "Balanced preparation and return to easier trot",
+            "description": "Prepare collection, guide a clear forward line, and return smoothly to easier trot before coordination fades. Prescribed leg height, distance, and competition sequences are not required."
+          }
+        ],
+        "learning": "Practices passage on a prepared horse with coaching while refining seat absorption, familiar cue timing, recognition of suspension, or a calm transition back to easier trot.",
+        "proficient": "Independently prepares and guides a reasonably prepared horse in passage with regular forward diagonal rhythm and clear prolonged suspension, maintaining a supple independent seat and light, coordinated cues. Enters and leaves the movement smoothly and simplifies or rests promptly when rhythm, balance, or comfort changes.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.passage",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.trot",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.mounted.transitions",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.balance_weight",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 70,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Refinement Exercise",
+          "title": "Follow the Lift Without Adding Tension",
+          "focusLevel": "advanced",
+          "summary": "With a specialist on a horse already prepared for passage, ask briefly on an open, clear line after balanced preparation. Follow the elevated diagonal motion with supple hips and quiet hands, then return to easier trot.",
+          "whatToNotice": "Can you follow the suspension without bouncing or holding your breath, and distinguish passage from merely slowing the trot?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Make the Easier Trot Exit Clear",
+          "focusLevel": "advanced",
+          "summary": "On a prepared horse, plan brief passage efforts with smooth returns to easier trot and ample walking breaks. Use qualified feedback to refine preparation and release instead of asking for more height or a longer line.",
+          "whatToNotice": "Notice whether the exit stays regular and forward without a rein pull, sudden rush, or loss of your own balance."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Bouncing or gripping against the suspended stride",
+          "guidance": "Return to easier trot and reset your seat with the instructor. Shorten the passage effort until your hips can follow without gripping or balancing on the reins."
+        },
+        {
+          "issue": "Confusing a slow, tense trot with passage",
+          "guidance": "Use specialist feedback to identify regular diagonal rhythm, carrying balance, and clear suspension. Restore easier forward trot instead of slowing further or increasing pressure for leg lift."
+        }
+      ],
+      "trainerInsight": "Passage carries forward through a suspended diagonal rhythm; it is not ordinary trot made slower by the reins.",
+      "welfareNote": "Specialist preparation and recovery matter more than expression. Keep work brief and stop for repeated irregularity, fatigue, or tension rather than seeking exaggerated elevation.",
+      "relatedDictionaryTerms": [
+        "collection",
+        "gait-suspension",
+        "trot",
+        "cadence"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.passage",
+        "rider.mounted.trot"
+      ]
+    }
+  },
+  {
+    "id": "rider.mounted.sliding_stop",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.gaits_rhythm_transitions",
+    "name": "Sliding Stop",
+    "aliases": [
+      "Reining stop",
+      "Sliding stops"
+    ],
+    "summary": "Preparing and guiding a reasonably prepared horse from canter (lope) into a straight sliding stop, with centered balance, clear timing, and sound readiness and footing judgment.",
+    "purpose": "Develops specialized deceleration coordination and judgment beyond an ordinary canter-to-halt transition, without measuring proficiency by speed or sliding distance.",
+    "safety": [
+      "Learn with a qualified reining specialist on a horse already prepared for sliding stops. Confirm conditioning, soundness, appropriate arena footing, and safe space to decelerate.",
+      "Seek qualified farrier and veterinary advice about hoof comfort and the horse’s suitability; do not improvise trimming, shoeing, or slippery surfaces to create a slide.",
+      "Never jerk the reins or drive harder to lengthen a slide. Use brief efforts and generous breaks, and stop or return to easier work for slipping, irregular steps, fatigue, or distress."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Preparing, cueing, and following a controlled sliding stop on a reasonably prepared horse while judging conditions, maintaining straight balance, and allowing calm recovery.",
+        "components": [
+          {
+            "title": "Sliding footwork versus an ordinary halt",
+            "description": "In a sliding stop the hind legs come under the body and the hind feet glide along the surface while the front legs keep stepping through deceleration. An ordinary lope-to-halt transition does not establish this specialized footwork."
+          },
+          {
+            "title": "Clear preparation and centered following balance",
+            "description": "Choose a clear straight approach and use the prepared horse’s familiar stopping cues. Stay centered as movement decelerates without leaning heavily backward, bracing on the reins, or trapping the horse’s head."
+          },
+          {
+            "title": "Readiness, footing, and recovery decisions",
+            "description": "Work only when the specialist, horse preparation, hoof care, and arena surface support the task. Finish calmly, allow recovery, and simplify when quality changes; approach speed, slide distance, and competition marks are not requirements."
+          }
+        ],
+        "learning": "Practices sliding stops on a prepared horse with specialist feedback while refining approach judgment, straight preparation, cue timing, or balanced following through deceleration.",
+        "proficient": "Independently judges readiness and conditions with appropriate specialist input, then prepares and guides a reasonably prepared horse through a straight, controlled sliding stop using clear familiar cues and centered, following balance. Recognizes the hind-foot glide and continuing front-leg steps, allows calm recovery, and stops or simplifies promptly when balance, footing, or comfort changes.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.sliding_stop",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.canter",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.mounted.transitions",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.theory.balance_weight",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 80,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Refinement Exercise",
+          "title": "Check the Conditions Before the Stopping Request",
+          "focusLevel": "advanced",
+          "summary": "With a reining specialist and a horse already prepared for sliding stops, confirm the surface, clear stopping space, hoof-care advice, and horse readiness. Use the horse’s familiar cues from a controlled straight lope approach and follow the deceleration without pulling backward.",
+          "whatToNotice": "Can you stay centered and recognize the hind feet gliding while the front feet continue stepping, without chasing a longer slide?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Review Straightness and Finish With Recovery",
+          "focusLevel": "advanced",
+          "summary": "Plan a brief specialist-guided effort on a prepared horse, then allow a quiet finish and generous walking or rest. Discuss the approach, timing, and your balance before deciding whether conditions justify another request.",
+          "whatToNotice": "Notice whether you can identify a safe reason to stop practice, such as changed footing or irregular steps, even when the previous slide looked impressive."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Leaning heavily backward or jerking at the stop cue",
+          "guidance": "Return to easier transitions with the instructor and prepared horse. Rebuild centered balance and familiar cue timing; stronger backward rein pressure does not create correct sliding mechanics."
+        },
+        {
+          "issue": "Chasing distance after a short or uneven slide",
+          "guidance": "End the effort and review footing, preparation, timing, hoof comfort, and fatigue with qualified professionals. Do not accelerate harder or alter shoes or surfaces yourself to produce a longer slide."
+        }
+      ],
+      "trainerInsight": "The useful skill is a prepared, straight, controlled stop and the judgment to decline unsafe attempts—not the length of the slide.",
+      "welfareNote": "Sliding stops require specialist preparation and suitable footing and hoof care. Never force a slide on an unsuitable surface or continue through pain, irregularity, or fatigue.",
+      "relatedDictionaryTerms": [
+        "canter",
+        "transitions",
+        "hindquarters",
+        "forehand"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.sliding_stop",
+        "rider.mounted.canter"
+      ]
+    }
+  },
+  {
+    "id": "rider.mounted.riding_with_others",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.steering_bend_direction",
+    "name": "Riding with Others",
+    "aliases": [
+      "Group riding",
+      "Riding in company",
+      "Shared arena etiquette",
+      "Arena traffic",
+      "Passing other horses"
+    ],
+    "summary": "Coordinating observation, communication, spacing, and movement with other riders while guiding a prepared horse and adapting plans to everyone's safety and comfort.",
+    "purpose": "Helps people share riding space considerately, from quiet lessons to planned group outings, without relying on other horses to follow one routine.",
+    "safety": [
+      "Start with prepared horses, suitable companions, and qualified supervision appropriate to the riders. Agree the space, pace, passing arrangements, and a way to request a pause before moving off.",
+      "Keep room to slow or change plans. Never crowd, race past, force separation from companions, or create a fright to test group control.",
+      "If a horse or person becomes distressed, tell the group and choose a safe pause, simpler plan, or supported withdrawal rather than pushing on."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Sharing a familiar enclosed space with quiet companions, agreed movements, clear communication, and appropriate spacing at walk.",
+        "components": [
+          {
+            "title": "Agree the plan and observe others",
+            "description": "Check local passing and direction arrangements rather than assuming one universal convention. Look ahead and around, communicate intentions in an agreed way, and confirm others are ready before changing the plan."
+          },
+          {
+            "title": "Considerate movement and room to pause",
+            "description": "Guide a prepared horse through predictable starts, halts, direction changes, and agreed passing at walk while adjusting space to the horses and setting. Keep access and stopping areas clear."
+          }
+        ],
+        "learning": "Shares a quiet riding space with reminders to look around, explain a planned movement, wait for acknowledgement, or leave enough space for a comfortable pause.",
+        "proficient": "Independently follows an agreed plan with quiet companions in a familiar enclosure at walk, observes and communicates before changing line or pace, and guides a prepared horse with considerate spacing. Recognizes when to pause or ask for help rather than crowding another participant.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Coordinating planned passing, position and pace changes, and appropriate leaving or rejoining while adapting decisions to the group and surroundings.",
+        "components": [
+          {
+            "title": "Coordinate changes without surprises",
+            "description": "Communicate and confirm passing, position changes, and changes of pace before carrying them out. Choose movements suited to space, footing, and each partnership's preparation; faster gaits are not compulsory."
+          },
+          {
+            "title": "Adapt to companions and shared space",
+            "description": "Read developing tension and other users' needs. Plan any gradual leaving or rejoining with prepared companions, and change or decline the task if it would create distress or unsafe separation."
+          }
+        ],
+        "learning": "Coordinates routine group movement but needs guidance to confirm a change early, adapt spacing, or replace a plan that no longer suits a horse, rider, or setting.",
+        "proficient": "Independently coordinates planned passing and position or pace changes on a prepared horse, using clear agreed communication and space appropriate to the group and surroundings. Makes sound decisions about gradual leaving or rejoining, changes or declines an unsuitable task, and arranges a safe pause or supported withdrawal when needed. A faster gait, public road, or ride-leader role is not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.steering_navigation",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.mounted.emergency_control",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.equine_body_language",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.rider_readiness_responsibility",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Agree, Look, and Share a Quiet Space",
+          "focusLevel": "introductory",
+          "summary": "With suitable supervision and quiet prepared companions in an enclosed area, agree passing, direction, and pause signals. At walk, practise simple shared movements, looking around and confirming intentions before changing position.",
+          "whatToNotice": "Does everyone understand the plan? Notice whether your attention stays with the whole space rather than only your horse's ears."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Change the Group Plan Considerately",
+          "focusLevel": "intermediate",
+          "summary": "Plan a passing or position change with suitable companions, then carry it out only after agreement. Discuss an alternative if a horse worries or space narrows. Practise gradual leaving or rejoining only where preparation and conditions support it; declining an unsafe attempt is a useful decision.",
+          "whatToNotice": "Notice whether you communicate early enough for others to respond without rushing, squeezing past, or increasing tension."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Assuming everyone uses the same passing rule",
+          "guidance": "Clarify the local arrangement before riding and confirm any change. Give others time to acknowledge rather than insisting on an assumed convention."
+        },
+        {
+          "issue": "Following the group when the plan becomes unsuitable",
+          "guidance": "State the concern early and arrange a safe pause or supported alternative. Group agreement does not replace judgment about your own horse and circumstances."
+        }
+      ],
+      "trainerInsight": "Good group riding makes the next movement understandable to everyone who shares the space.",
+      "welfareNote": "Use prepared companions and small, manageable changes. Do not force a worried horse away from others or rehearse panic; simplify and seek skilled help.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "arousal-threshold",
+        "trigger-stacking",
+        "independent-seat"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.steering_navigation",
+        "rider.mounted.emergency_control",
+        "rider.theory.rider_readiness_responsibility"
+      ]
+    }
   }
 ]

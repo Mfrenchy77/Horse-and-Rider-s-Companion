@@ -2304,5 +2304,109 @@
         "rider.theory.tack_fit_function"
       ]
     }
+  },
+  {
+    "id": "rider.theory.rider_readiness_responsibility",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Other",
+    "familyId": "rider.theory.rider_equipment",
+    "name": "Rider Readiness & Responsibility",
+    "aliases": [
+      "Personal readiness",
+      "Rider safety planning",
+      "Choosing suitable support",
+      "Protective clothing and equipment"
+    ],
+    "summary": "Choosing how to participate responsibly by considering personal readiness, appropriate protective equipment, and suitable horse, activity, and support.",
+    "purpose": "Helps equestrians make honest, practical participation choices that protect themselves, the horse, and other people while using suitable individual support.",
+    "safety": [
+      "Use a correctly fitted, securely fastened equestrian helmet for riding and personal equipment suited to the activity. Ask a qualified person about fit, condition, and safe compatibility of footwear, stirrups, and any adapted equipment.",
+      "Pause or change plans when attention, comfort, confidence, or safe coordination is affected. Seek appropriate help for health questions rather than treating this skill as a medical assessment or clearance."
+    ],
+    "availableLevels": [
+      "introductory"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Explaining a sensible participation choice using personal readiness, appropriate equipment, and agreed support; a discussion or scenario can demonstrate the knowledge.",
+        "components": [
+          {
+            "title": "Check yourself as well as the plan",
+            "description": "Consider alertness, comfort, confidence, current experience, and what the proposed activity asks of you. Notice when tiredness, worry, or another change calls for an easier activity, a break, different support, or postponing. This is judgment about the situation, not an athletic test."
+          },
+          {
+            "title": "Choose suitable personal equipment and support",
+            "description": "Explain the role of well-fitted protective headgear and suitable clothing and footwear, including safe adapted arrangements where needed. Confirm with an appropriate instructor or responsible person that the horse, task, equipment, and support suit the planned participation; do not guess unfamiliar equipment fit."
+          },
+          {
+            "title": "Speak up and adjust responsibly",
+            "description": "State what you can do comfortably, what is unfamiliar, and what help you need. Agree how to pause or ask for a change. Choosing support or declining a task can show good judgment; proficiency does not require riding without assistance."
+          }
+        ],
+        "learning": "Identifies personal equipment and readiness questions with prompts, while building confidence explaining limits, asking for suitable support, or changing an unsuitable plan.",
+        "proficient": "Independently explains a sensible participation decision by considering personal readiness, the proposed horse and activity, suitable protective equipment, and agreed support. Clearly states limits or help needed, identifies when to adapt, pause, or decline, and explains whom to ask about unfamiliar equipment or health concerns without claiming medical clearance.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.mounting",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.mounted.emergency_control",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.session_planning",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.ethical_training",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 5,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Observation Exercise",
+          "title": "Explain a Ready-to-Take-Part Choice",
+          "focusLevel": "introductory",
+          "summary": "Discuss a familiar horse activity with an instructor or responsible person. Explain how you feel, what the activity needs, your protective equipment, and any support or adaptation. Choose to take part, change the plan, or wait, and give your reasons. No riding demonstration is needed.",
+          "whatToNotice": "Does the choice reflect the person and situation rather than pressure to do what someone else can do?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Speak Up When the Plan No Longer Fits",
+          "focusLevel": "introductory",
+          "summary": "Imagine arriving tired, being offered unfamiliar equipment, or finding the planned activity feels beyond your current confidence. Explain what you would say, who could help, and a sensible alternative. Keep the discussion about support and judgment, not diagnosing a health problem.",
+          "whatToNotice": "Can you ask clearly for a pause or change without treating assistance as failure?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Saying yes because others expect it",
+          "guidance": "Describe what feels unfamiliar and request a suitable change or support. A responsible decision can be to wait."
+        },
+        {
+          "issue": "Assuming protective equipment makes every task suitable",
+          "guidance": "Good equipment helps, but the horse, activity, readiness, and support must also fit. Ask a qualified person when unsure."
+        }
+      ],
+      "trainerInsight": "Good judgment includes choosing the support that lets you participate comfortably and responsibly.",
+      "welfareNote": "Honest readiness decisions protect the horse too. Adapt the plan before tiredness, fear, or unclear support creates avoidable strain.",
+      "relatedDictionaryTerms": [
+        "independent-seat",
+        "five-domains-model"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.mounting",
+        "rider.theory.session_planning"
+      ]
+    }
   }
 ]
