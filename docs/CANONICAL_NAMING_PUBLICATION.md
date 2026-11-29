@@ -1,6 +1,6 @@
 # Canonical Naming Publication Review
 
-Prepared 2026-11-29. Production is unchanged; publication requires owner approval.
+Published 2026-11-29 after explicit owner authorization. **Curriculum revision `rev_000006`** is completed and immutable; **Hosting version `648c9883a6337856`** serves client commit `d610f48`.
 
 - Target: `horse-and-riders-compani-d2bd4`.
 - Published baseline read-only export: **rev_000005**, 33 families / 84 skills / 187 standards.
@@ -44,10 +44,14 @@ Prepared 2026-11-29. Production is unchanged; publication requires owner approva
 | `rider.mounted.half_halt` | Half-Halt (Rebalancing) | **Half-Halt** |
 | `rider.mounted.travers` | Travers (Haunches-In) | **Travers** |
 
-## Publication Procedure After Approval
+## Release Evidence and Rollback
 
-After explicit owner authorization, import the bundle into Admin Draft mode, review the difference preview, save, and publish with release notes through the existing versioned workflow. Recheck that the active revision/checksum still matches this baseline first; a later live revision requires a fresh comparison. Do not use the direct-upsert seed publisher.
+The authenticated administrator imported the bundle through the application, reviewed 29 name/alias-only modifications (zero additions, retirements, removals, or family changes), saved the draft, and published through the versioned workflow. A read-only export verified the new revision checksum; the compatibility collections have that same checksum, publication state is idle, and the draft is cleared. The direct-upsert publisher was not used.
 
-Suggested release notes: "Standardize canonical skill titles across existing Rider/Horse and Mounted/In-Hand records. Preserve previous titles as searchable aliases; no assessment or progress changes."
+Publication notes: "Standardize 29 canonical skill titles across existing Rider/Horse and Mounted/In-Hand records. Preserve complete previous titles as searchable aliases. No changes to IDs, families, difficulty levels, assessments, standard versions, progress, or instructor verifications. Client commit d610f48."
 
-Use Revision History to restore the previous curriculum if needed. Coordinate the client release so matching names are visibly distinguished by Subject and Category. Production publication, Hosting deployment, and GitHub push have not been authorized by this naming implementation request.
+The release web build passed before deployment. Six HTTP artifact checks verified exact deployed bootstrap, JavaScript, and Horse In-Hand curriculum bytes against the build on both production domains. Live UI search verified an old name returns its canonical title and separate context.
+
+Rollback: restore curriculum `rev_000005` through Revision History; previous Hosting version `2cf8b53600518bb4` is preserved in channel `pre-canonical-naming-20261129`. No Functions, security rules, custom claims, profiles, progress, or verifications were changed by this release. Nothing was pushed to GitHub.
+
+Raw export `--check` reports JSON ordering differences in the source files; normalized content checksums and per-ID field comparison match. This is formatting, not an outstanding curriculum content difference.

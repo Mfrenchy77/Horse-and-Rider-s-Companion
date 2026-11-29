@@ -144,7 +144,7 @@ The Theory & Knowledge expansion was previously reported in production with:
 - 149 difficulty-level standards
 - 84 legacy skill mappings
 
-These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified locally on 2026-11-29 contains **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy skill mappings**. A read-only export on the same date verified active production revision `rev_000005` at those same counts, before the canonical naming publication. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
+These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified locally on 2026-11-29 contains **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy skill mappings**. A read-only export on the same date verified active production revision `rev_000006` at those same counts, after the approved canonical naming publication. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
 
 ### Existing Documentation
 

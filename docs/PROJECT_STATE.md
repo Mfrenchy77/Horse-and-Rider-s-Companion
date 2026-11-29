@@ -1,7 +1,7 @@
 # Project State
 
-Last verified: 2026-11-29. Canonical naming is implemented locally and prepared
-for publication; production is unchanged.
+Last verified: 2026-11-29. Canonical naming is published as `rev_000006`; the
+updated app is deployed as Hosting version `648c9883a6337856` from `d610f48`.
 
 ## Authority and settled decisions
 
@@ -32,7 +32,7 @@ Codex subagents contributed documentation and Resource label changes; the lead
 reviewed the integrated code and visual captures. No direct Antigravity session
 channel is available; coordinate before any concurrent resumed editing.
 
-- Branch: `main`; pre-implementation baseline: `4ab9975`.
+- Branch: `main`; implementation commit: `d610f48`; pre-implementation baseline: `4ab9975`.
 - 29 existing skill titles renamed. Includes Turn on the Forehand, Turn on the
   Haunches, Sidepass, Travers, Half-Halt, Leading, and Obstacles & Outings.
 - All complete previous titles retained as aliases; no aliases removed. Every
@@ -51,25 +51,30 @@ channel is available; coordinate before any concurrent resumed editing.
 ## Verified curriculum and publication preparation
 
 - Local curriculum: **33 families, 84 skills, 187 standards, 84/84 legacy mappings**.
-- Read-only production export verified active **rev_000005**, with the same counts
-  and the pre-change checksum:
+- Read-only pre-release export verified **rev_000005**, with the same counts
+  and the previous checksum:
   `c5cbc979a56e4835e08a249911b6b35e06a0ed2c16760228df081443f03ca2b9`.
-- Prepared bundle checksum:
+- Published **rev_000006** and bundled curriculum checksum:
   `e14916dc16064359eb3ab9e3453c93a5b8493d5e6302d3a62ea5eba058ee4d34`.
 - Import bundle generated at `build/curriculum/skill_tree_v2_import.json`, not committed.
   Regenerate with `node tool/export_curriculum_v2.js --bundle --write`.
 - [Publication review](CANONICAL_NAMING_PUBLICATION.md) lists all 29 renames,
-  protected-field comparison, revision baseline, release notes, and approval boundary.
-- Production data was only read. No draft import, publication, deployment, claims
-  changes, or GitHub push was performed. Hosting version `2cf8b53600518bb4` remains
-  a historical report; live Hosting was not independently verified.
+  protected-field comparison, revision baseline, release notes, deployment evidence, and rollback references.
+- The owner explicitly authorized publication and deployment. The existing verified
+  administrator session used normal Import → Save Draft → Publish controls. Revision
+  #6 is completed and immutable; compatibility collections match its checksum, the
+  publication state is idle, and the draft is cleared.
+- Hosting version `648c9883a6337856` deployed successfully. Six HTTP artifact checks
+  match the build on both production domains; live alias search returns the canonical
+  title with correct context. No Functions/rules/claims or profile-progress writes
+  were part of this release. No GitHub push was performed.
 
-After owner authorization, recheck the live revision/checksum, import into Admin
-Draft, save, review differences, and publish through the existing versioned
-workflow. Do not use the direct-upsert `tool/publish_curriculum_v2.js`. Coordinate
-the client release so identical titles have visible context; Hosting alone does
-not publish curriculum. See [administration Sections 13–14](ADMINISTRATION_ARCHITECTURE_PROPOSAL.md)
-and the [release runbook](RELEASE_AND_ROLLBACK_RUNBOOK.md).
+Rollback references: curriculum `rev_000005`; Hosting `2cf8b53600518bb4`, also
+preserved in channel `pre-canonical-naming-20261129`. Future publications still
+require owner authorization. Use the versioned workflow, not the direct-upsert
+publisher. Hosting alone does not publish curriculum. See
+[administration Sections 13–14](ADMINISTRATION_ARCHITECTURE_PROPOSAL.md) and the
+[release runbook](RELEASE_AND_ROLLBACK_RUNBOOK.md).
 
 ## Verification
 
@@ -91,7 +96,8 @@ and the [release runbook](RELEASE_AND_ROLLBACK_RUNBOOK.md).
 ## Environment and protected work
 
 - Checkout: `/home/matteo/Pictures/Projects/Horse-and-Rider-s-Companion`.
-- Existing `.firebase/hosting.YnVpbGQvd2Vi.cache` modification was left untouched.
+- The pre-existing `.firebase/hosting.YnVpbGQvd2Vi.cache` modification was excluded
+  from commits; the authorized deployment also updates this generated cache.
 - Separate worktree `codex/personal-first-rebuild` at `efebfa1` was not changed;
   its current owner/activity is unverified.
 - `AppTokens`, `AppGlassSurface`, and `AppGlassDialog` live in
@@ -103,6 +109,15 @@ and the [release runbook](RELEASE_AND_ROLLBACK_RUNBOOK.md).
   `https://horseandriderscompanion.com` (Firebase default domain also remains valid
   in configuration). Local Functions config enables Iframely with a 100-request
   monthly application budget; runtime configuration/usage was not queried.
+
+## Follow-up work requested while the owner is away
+
+The owner requested a review of missing skills and a UI review emphasizing a clear
+main focus and plain, respectful vocabulary suitable for younger users without
+simplifying away equestrian meaning. Codex is preparing evidence-backed curriculum
+recommendations and focused local UI improvements. This is separate from the
+completed naming release. New curriculum standards and additional deployment need
+review/authorization; do not infer approval from the naming release.
 
 ## Deferred questions
 

@@ -19,7 +19,7 @@ The Horse and Rider's Companion Skill Tree is an **open, approachable educationa
 - **Discovery Without Completion Pressure:** The Skill Tree does not use global or per-family completion percentages (`X% complete`). Expanding the curriculum to serve advanced or specialized riders must never penalize recreational riders or make existing users appear less accomplished.
 - **Suggestions, Never Locks:** Foundational relationships (`foundation`, `next`, `counterpart`, `theory`) guide learning and discovery; they never lock skills or restrict a rider, horse owner, or instructor from recording progress at any level.
 
-**Inventory checkpoint (2026-11-29):** The version-controlled files contain **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy mappings**. A separate read-only export verified active production revision `rev_000005` at the same counts. The earlier Theory & Knowledge release counts (32 families, 72 skills, 149 standards) are historical. The canonical naming update remains unpublished; see [the publication review](CANONICAL_NAMING_PUBLICATION.md). Recheck the active revision before future release claims.
+**Inventory checkpoint (2026-11-29):** The version-controlled files contain **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy mappings**. A separate read-only export verified active production revision `rev_000006` at the same counts. The earlier Theory & Knowledge release counts (32 families, 72 skills, 149 standards) are historical. The canonical naming update is published; see [the publication review](CANONICAL_NAMING_PUBLICATION.md). Recheck the active revision before future release claims.
 
 ---
 
