@@ -1,6 +1,7 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 /// Shared modern skill selector used by Quick Share and Edit Resource.
@@ -42,7 +43,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
     CategoryFilter.In_Hand => 'In-Hand',
     CategoryFilter.Husbandry => 'Husbandry',
     CategoryFilter.Mounted => 'Mounted',
-    CategoryFilter.Other => 'Other',
+    CategoryFilter.Other => 'Theory & Knowledge',
   };
 
   @override
@@ -77,14 +78,6 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
         state.title.trim().isNotEmpty ||
         state.description.trim().isNotEmpty ||
         state.url.value.trim().isNotEmpty;
-
-    String skillChipLabel(Skill skill) {
-      final role = skill.rider ? 'Rider' : 'Horse';
-      if (skill.skillName.contains('($role)')) {
-        return skill.skillName;
-      }
-      return '${skill.skillName} · $role';
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,13 +153,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
                       size: 16,
                       color: AppTokens.primaryTextColor(context),
                     ),
-                    label: Text(
-                      skillChipLabel(skill),
-                      style: TextStyle(
-                        color: AppTokens.primaryTextColor(context),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    label: ResourceSkillLabel(skill: skill, selected: true),
                     onDeleted: widget.enabled
                         ? () => widget.onToggleSkill(skill.id)
                         : null,
@@ -208,7 +195,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
                     tooltip: 'Add to selected skills',
                     avatar: Icon(Icons.add, size: 16, color: accent),
                     side: BorderSide(color: accent.withValues(alpha: 0.45)),
-                    label: Text(skillChipLabel(skill)),
+                    label: ResourceSkillLabel(skill: skill),
                     onPressed: widget.enabled
                         ? () => widget.onSelectSuggestedSkill(skill.id)
                         : null,
@@ -306,7 +293,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
                 for (final skill in visibleAvailable)
                   ActionChip(
                     key: Key('availableSkill_${skill.id}'),
-                    label: Text(skill.skillName),
+                    label: ResourceSkillLabel(skill: skill),
                     onPressed: widget.enabled
                         ? () => widget.onToggleSkill(skill.id)
                         : null,

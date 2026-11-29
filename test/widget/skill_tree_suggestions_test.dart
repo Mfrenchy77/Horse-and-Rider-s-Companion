@@ -277,8 +277,8 @@ void main() {
           'Yield the Forequarters',
         );
         await tester.pumpAndSettle();
-        expect(find.text('Turn on the Haunches (In-Hand)'), findsWidgets);
-        await tester.tap(find.text('Turn on the Haunches (In-Hand)').first);
+        expect(find.text('Turn on the Haunches'), findsWidgets);
+        await tester.tap(find.text('Turn on the Haunches').first);
         await tester.pumpAndSettle();
 
         final aliasesTextFinder = find.byKey(
@@ -290,7 +290,7 @@ void main() {
         expect(
           aliasesPlain,
           'Also known as: Yield the Forequarters (In-Hand) · '
-          'Move the shoulders over (in-hand)',
+          'Move the shoulders over (in-hand) · Turn on the Haunches (In-Hand)',
         );
         // Rendered as plain secondary text, not Material Chips.
         expect(

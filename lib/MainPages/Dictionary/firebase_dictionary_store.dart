@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:horseandriderscompanion/Initialization/firebase_emulators.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_store.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:http/http.dart' as http;
 
 /// Firebase (Cloud Firestore + Cloud Functions + App Check) adapter for
@@ -177,7 +178,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
       for (final skill in skills)
         skill.id:
             '${skill.subject.name == 'horse' ? 'Horse' : 'Rider'} · '
-            '${skill.name}',
+            '${realmDisplayLabel(skill.realm)} · ${skill.name}',
     };
   }
 

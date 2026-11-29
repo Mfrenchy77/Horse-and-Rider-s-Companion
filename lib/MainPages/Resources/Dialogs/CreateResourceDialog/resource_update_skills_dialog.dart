@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class UpdateResourceSkills extends StatefulWidget {
@@ -58,8 +60,7 @@ class _UpdateResourceSkillsState extends State<UpdateResourceSkills> {
           cubit.canEditResource(widget.resource));
 
   String _skillDetails(Skill skill) =>
-      '${skill.rider ? 'Rider' : 'Horse'} · '
-      '${skill.category.name.replaceAll('_', ' ')} · ${skill.difficulty.name}';
+      '${resourceSkillContextLabel(skill)} · ${skill.difficulty.name}';
 
   Future<void> _save() async {
     final id = widget.resource.id;
@@ -211,7 +212,7 @@ class _UpdateResourceSkillsState extends State<UpdateResourceSkills> {
                       for (final value in SkillCategory.values)
                         DropdownMenuItem(
                           value: value,
-                          child: Text(value.name.replaceAll('_', ' ')),
+                          child: Text(realmDisplayLabel(value)),
                         ),
                     ],
                     onChanged: (value) => setState(() => _category = value),

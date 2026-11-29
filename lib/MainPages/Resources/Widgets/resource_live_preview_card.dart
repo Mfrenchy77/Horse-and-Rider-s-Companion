@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 
@@ -204,7 +205,7 @@ class ResourceLivePreviewCard extends StatelessWidget {
                 for (final skill in skills)
                   Chip(
                     visualDensity: VisualDensity.compact,
-                    label: Text(skill.skillName),
+                    label: ResourceSkillLabel(skill: skill),
                   ),
               ],
             ),

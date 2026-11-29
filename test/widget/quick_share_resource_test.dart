@@ -147,8 +147,12 @@ void main() {
       await tester.pump();
       expect(tester.widget<FilledButton>(share).onPressed, isNull);
 
-      await tester.tap(find.widgetWithText(ActionChip, 'Grooming'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Article'));
+      final grooming = find.widgetWithText(ActionChip, 'Grooming');
+      await tester.ensureVisible(grooming);
+      await tester.tap(grooming);
+      final article = find.widgetWithText(ChoiceChip, 'Article');
+      await tester.ensureVisible(article);
+      await tester.tap(article);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 220));
       expect(

@@ -38,7 +38,7 @@ class RecordingDictionary extends DictionaryRepository {
   final List<(String, Map<String, dynamic>)> calls = [];
   @override
   Future<Map<String, String>> skillLabels() async => {
-    'rider.mounted.canter': 'Rider · Canter / Lope',
+    'rider.mounted.canter': 'Rider · Mounted · Canter',
   };
   @override
   Future<List<DictionaryEntry>> load() async => entries;
@@ -71,6 +71,47 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('related skills prefer canonical labels over legacy titles', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final entry = DictionaryEntry({
+      ...entries.firstWhere((e) => e.slug == 'canter').data,
+      'skillIds': ['rider.mounted.canter'],
+    });
+    harness.cubit.emit(
+      harness.cubit.state.copyWith(
+        allSkills: [
+          Skill(
+            id: 'rider.mounted.canter',
+            rider: true,
+            position: 0,
+            skillName: 'Old canter title',
+            lastEditBy: null,
+            lastEditDate: null,
+            description: '',
+            learningDescription: '',
+            proficientDescription: '',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      wrap(
+        DictionaryPage(
+          slug: 'canter',
+          repository: RecordingDictionary([entry]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rider · Mounted · Canter'), findsOneWidget);
+    expect(find.text('Old canter title'), findsNothing);
+  });
 
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',

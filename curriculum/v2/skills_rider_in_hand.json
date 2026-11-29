@@ -289,12 +289,13 @@
     "subject": "rider",
     "realm": "In_Hand",
     "familyId": "rider.in_hand.ground_control_yielding",
-    "name": "Turn on the Forehand (In-Hand)",
+    "name": "Turn on the Forehand",
     "aliases": [
       "Yield the Hindquarters",
       "Disengage the Hindquarters",
       "Move the Hips Over",
-      "Turn on the Forehand from the Ground"
+      "Turn on the Forehand from the Ground",
+      "Turn on the Forehand (In-Hand)"
     ],
     "summary": "Guiding a reasonably prepared horse from the ground to step its hindquarters laterally around a relatively steady forehand.",
     "purpose": "Teaches the handler clear timing and positioning to open space, align a horse at gates or trailers, and prepare for mounted lateral aids.",
@@ -414,10 +415,11 @@
     "subject": "rider",
     "realm": "In_Hand",
     "familyId": "rider.in_hand.ground_control_yielding",
-    "name": "Turn on the Haunches (In-Hand)",
+    "name": "Turn on the Haunches",
     "aliases": [
       "Yield the Forequarters (In-Hand)",
-      "Move the shoulders over (in-hand)"
+      "Move the shoulders over (in-hand)",
+      "Turn on the Haunches (In-Hand)"
     ],
     "summary": "Guiding a reasonably prepared horse from the ground to step its shoulders laterally around a relatively steady hindquarters.",
     "purpose": "Balances hindquarter control with shoulder control for straightness, personal space boundaries, and obstacle alignment.",
@@ -534,9 +536,10 @@
     "subject": "rider",
     "realm": "In_Hand",
     "familyId": "rider.in_hand.ground_control_yielding",
-    "name": "Sidepass (In-Hand)",
+    "name": "Sidepass",
     "aliases": [
-      "Sidepass from the ground"
+      "Sidepass from the ground",
+      "Sidepass (In-Hand)"
     ],
     "summary": "Guiding a reasonably prepared horse from the ground to step directly sideways with front and hind legs crossing evenly.",
     "purpose": "Combines shoulder and hindquarter control into coordinated lateral movement for gates, rails, and groundwork precision.",
@@ -937,11 +940,12 @@
     "subject": "rider",
     "realm": "In_Hand",
     "familyId": "rider.in_hand.obstacles_outings_travel",
-    "name": "In-Hand Obstacles & Outings",
+    "name": "Obstacles & Outings",
     "aliases": [
       "Lead through obstacles",
       "Hand-walk on trail or road",
-      "Despooking in hand"
+      "Despooking in hand",
+      "In-Hand Obstacles & Outings"
     ],
     "summary": "Leading a horse calmly through ground obstacles and hand-walking outside the arena in varied environments.",
     "purpose": "Develops handler timing, space management, and calm leadership when navigating unfamiliar surfaces, traffic, or trail features.",

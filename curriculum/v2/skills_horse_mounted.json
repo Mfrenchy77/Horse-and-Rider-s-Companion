@@ -123,11 +123,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.gaits_rhythm_transitions",
-    "name": "Walk (Under Saddle)",
+    "name": "Walk",
     "aliases": [
       "Walk under saddle",
       "Free walk (horse)",
-      "Working walk (horse)"
+      "Working walk (horse)",
+      "Walk (Under Saddle)"
     ],
     "summary": "The horse's ability to walk willingly under a rider's weight with pure four-beat rhythm, relaxation, and adjustable stride length.",
     "purpose": "Builds foundational under-saddle confidence, supple back movement, four-beat purity, and calm responsiveness.",
@@ -240,11 +241,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.gaits_rhythm_transitions",
-    "name": "Trot (Under Saddle)",
+    "name": "Trot",
     "aliases": [
       "Trot under saddle",
       "Jog under saddle",
-      "Working trot (horse)"
+      "Working trot (horse)",
+      "Trot (Under Saddle)"
     ],
     "summary": "The horse's ability to carry a rider in a symmetrical two-beat diagonal trot or jog—progressing from steady rhythm to balanced turns and adjustable self-carriage.",
     "purpose": "Develops under-saddle balance, two-beat symmetry, muscular stamina, and responsive tempo adjustment across English and Western styles.",
@@ -366,14 +368,15 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.gaits_rhythm_transitions",
-    "name": "Canter (Under Saddle)",
+    "name": "Canter",
     "aliases": [
       "Canter under saddle",
       "Lope under saddle",
       "Canter leads (horse)",
       "Lope leads (horse)",
       "Simple lead change (horse)",
-      "Balanced canter (horse)"
+      "Balanced canter (horse)",
+      "Canter (Under Saddle)"
     ],
     "summary": "The horse's calm comprehension, three-beat rhythm, lead reliability, simple lead changes, and adaptable self-carriage in canter or lope—prioritizing physical comfort and relaxation over speed or specialized maneuvers.",
     "purpose": "Builds relaxed three-beat balance, symmetrical lead strength, within-gait adjustability, and willing comfort under saddle.",
@@ -503,11 +506,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.gaits_rhythm_transitions",
-    "name": "Counter-Canter (Under Saddle)",
+    "name": "Counter-Canter",
     "aliases": [
       "Counter-canter (horse)",
       "Outside lead canter (horse)",
-      "Counter lope (horse)"
+      "Counter lope (horse)",
+      "Counter-Canter (Under Saddle)"
     ],
     "summary": "The horse's calm comprehension and balanced three-beat carriage when asked to stay on the outside canter lead through straight lines, shallow loops, and curved tracks without swapping early or losing composure.",
     "purpose": "Develops symmetrical hindquarter strength, lateral balance, and relaxed responsiveness to rider alignment as an optional extension beyond fundamental lead control.",
@@ -610,11 +614,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.gaits_rhythm_transitions",
-    "name": "Flying Lead Changes (Under Saddle)",
+    "name": "Flying Lead Changes",
     "aliases": [
       "Flying lead change (horse)",
       "Flying change (horse)",
-      "Single flying change (horse)"
+      "Single flying change (horse)",
+      "Flying Lead Changes (Under Saddle)"
     ],
     "summary": "The horse's calm comprehension, straightness, and coordinated balance when switching front and hind canter leads simultaneously in the air on light cues.",
     "purpose": "Demonstrates advanced symmetrical hind-leg strength, timing clarity, and mental relaxation in an optional specialized maneuver.",
@@ -708,12 +713,13 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.gaits_rhythm_transitions",
-    "name": "Transitions (Under Saddle)",
+    "name": "Transitions",
     "aliases": [
       "Halt on cue",
       "Upward transitions",
       "Downward transitions",
-      "Respond to half-halt"
+      "Respond to half-halt",
+      "Transitions (Under Saddle)"
     ],
     "summary": "The horse's responsiveness to upward, downward, halt, and rebalancing requests under saddle.",
     "purpose": "Reflects attentiveness, physical balance, and willingness to shift weight smoothly between gaits.",
@@ -845,11 +851,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.steering_bend_direction",
-    "name": "Steering & Navigation (Under Saddle)",
+    "name": "Steering & Navigation",
     "aliases": [
       "Maintain straightness under saddle",
       "Circle with balance and bend",
-      "Slalom obstacle (under saddle)"
+      "Slalom obstacle (under saddle)",
+      "Steering & Navigation (Under Saddle)"
     ],
     "summary": "The horse's ability to follow straight lines, curves, figures, and marker patterns calmly with appropriate alignment and bend.",
     "purpose": "Unifies straightness, bend, and pattern responsiveness under saddle across gaits.",
@@ -973,9 +980,10 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.pivots_body_control",
-    "name": "Turn on the Forehand (Under Saddle)",
+    "name": "Turn on the Forehand",
     "aliases": [
-      "Yield hindquarters (under saddle)"
+      "Yield hindquarters (under saddle)",
+      "Turn on the Forehand (Under Saddle)"
     ],
     "summary": "The horse's ability to step its hindquarters laterally around a relatively steady forehand in response to light rider requests.",
     "purpose": "Builds hindquarter responsiveness and relaxation for gating and lateral work.",
@@ -1084,11 +1092,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.pivots_body_control",
-    "name": "Turn on the Haunches (Under Saddle)",
+    "name": "Turn on the Haunches",
     "aliases": [
       "Turn on the hindquarters (under saddle)",
       "Turn around the hindquarters (under saddle)",
-      "Walk pirouette (early, horse)"
+      "Walk pirouette (early, horse)",
+      "Turn on the Haunches (Under Saddle)"
     ],
     "summary": "The horse's calm comprehension and balanced coordination when stepping its forehand around steadier hindquarters from walk on light requests.",
     "purpose": "Develops shoulder responsiveness, balance, and early collection.",
@@ -1206,12 +1215,13 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.pivots_body_control",
-    "name": "Rein Back (Under Saddle)",
+    "name": "Rein Back",
     "aliases": [
       "Back up (under saddle)",
       "Back through L obstacle (under saddle)",
       "Rein back (under saddle)",
-      "Reculer (horse)"
+      "Reculer (horse)",
+      "Rein Back (Under Saddle)"
     ],
     "summary": "The horse's calm comprehension, developing balance and diagonal coordination, and adaptable responsiveness when stepping backward under saddle—prioritizing physical comfort and composure.",
     "purpose": "Builds attentive softness to light under-saddle requests, balanced body coordination, hindquarter weight acceptance, and calm spatial confidence for everyday handling, gates, trails, and transitions.",
@@ -1356,9 +1366,10 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.lateral_movements",
-    "name": "Sidepass (Under Saddle)",
+    "name": "Sidepass",
     "aliases": [
-      "Sidepass over rail (under saddle)"
+      "Sidepass over rail (under saddle)",
+      "Sidepass (Under Saddle)"
     ],
     "summary": "The horse's ability to step directly sideways in open space or over a ground rail on light rider requests.",
     "purpose": "Enables calm, exact positioning at gates and obstacles.",
@@ -1454,9 +1465,10 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.lateral_movements",
-    "name": "Leg Yield (Under Saddle)",
+    "name": "Leg Yield",
     "aliases": [
-      "Yield laterally (Leg yield) under saddle"
+      "Yield laterally (Leg yield) under saddle",
+      "Leg Yield (Under Saddle)"
     ],
     "summary": "The horse's ability to move forward and sideways smoothly at walk or trot with steady rhythm and relaxed acceptance.",
     "purpose": "Supples the horse laterally and teaches calm responsiveness to lateral leg requests.",
@@ -1556,10 +1568,11 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.lateral_movements",
-    "name": "Shoulder-In (Under Saddle)",
+    "name": "Shoulder-In",
     "aliases": [
       "Shoulder-fore (horse)",
-      "Épaule en dedans (horse)"
+      "Épaule en dedans (horse)",
+      "Shoulder-In (Under Saddle)"
     ],
     "summary": "The horse's ability to travel along a straight line with shoulders slightly inward and uniform bend away from the direction of travel.",
     "purpose": "Develops hind-leg engagement, carrying power, and lateral suppleness.",
@@ -1663,9 +1676,11 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.lateral_movements",
-    "name": "Travers (Haunches-In, Under Saddle)",
+    "name": "Travers",
     "aliases": [
-      "Haunches-in (Travers) under saddle"
+      "Haunches-in (Travers) under saddle",
+      "Travers (Haunches-In, Under Saddle)",
+      "Haunches-In"
     ],
     "summary": "The horse's ability to travel along a straight line at walk or trot with slight inward bend (in the direction of travel) and hindquarters carried slightly inward.",
     "purpose": "Deepens collection, hindquarter carrying strength, and lateral suppleness.",
@@ -1757,11 +1772,12 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.terrain_obstacles",
-    "name": "Terrain & Obstacle Negotiation (Under Saddle)",
+    "name": "Terrain & Obstacle Negotiation",
     "aliases": [
       "Bridge obstacle (under saddle)",
       "Water crossing (under saddle)",
-      "Trail terrain (horse)"
+      "Trail terrain (horse)",
+      "Terrain & Obstacle Negotiation (Under Saddle)"
     ],
     "summary": "The horse's calm confidence when crossing poles, bridges, tarps, water, slopes, and varied terrain under saddle.",
     "purpose": "Develops footwork awareness, trust in the rider, and composure across unfamiliar footing.",
@@ -1885,10 +1901,11 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.object_handling",
-    "name": "Object Handling (Under Saddle)",
+    "name": "Object Handling",
     "aliases": [
       "Gate obstacle (under saddle)",
-      "Carry objects under saddle"
+      "Carry objects under saddle",
+      "Object Handling (Under Saddle)"
     ],
     "summary": "The horse's calm cooperation while the rider opens gates or handles, carries, or moves objects from the saddle.",
     "purpose": "Reflects trust, patience, and responsiveness to subtle seat/leg cues when the rider's hands are occupied.",

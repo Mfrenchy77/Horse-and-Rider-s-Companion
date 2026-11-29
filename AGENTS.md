@@ -135,16 +135,16 @@ Preserve stable skill IDs, legacy mappings, assessments, and instructor verifica
 
 Never reset existing progress when reorganizing curriculum categories or families.
 
-### Current Curriculum Baseline
+### Curriculum Inventory and Historical Baseline
 
-Following the Theory & Knowledge expansion, production contains:
+The Theory & Knowledge expansion was previously reported in production with:
 
 - 32 Skill Families
 - 72 Skills
 - 149 difficulty-level standards
 - 84 legacy skill mappings
 
-Verify current counts before relying on them in future changes.
+These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified locally on 2026-11-29 contains **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy skill mappings**. A read-only export on the same date verified active production revision `rev_000005` at those same counts, before the canonical naming publication. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
 
 ### Existing Documentation
 
@@ -215,17 +215,13 @@ Do not sacrifice text contrast or accessibility for decorative effects.
 - Authorized users can select Manage Links inside the dialog.
 - Do not reintroduce duplicate standalone editing buttons.
 
-## Current Visual Issue: Double Gradient
+## Deferred Visual Follow-up: Double Gradient
 
-A recent local commit, `18fca4c`, introduced an optional `useDoubleGradient` treatment in `AppSurfaceCard`, enabled for Skill Tree 2.0 detail panels.
+Historical commit `18fca4c` introduced an optional `useDoubleGradient` treatment in `AppSurfaceCard`, enabled for Skill Tree 2.0 detail panels. The owner liked the older interface's double-gradient appearance, but its visibility in the V2 screen remained a follow-up.
 
-The owner liked the double-gradient appearance of the older interface.
+**Naming consistency is the current priority. The owner accepts reduced background blur for now.** Do not reopen cosmetic polishing without a concrete need or renewed direction.
 
-However, the desired effect is not yet clearly visible in the correct V2 screen.
-
-Investigate which widgets actually paint the larger teal background around the Skill Tree 2.0 content.
-
-Reuse existing theme gradients rather than inventing unrelated styling.
+If this follow-up is resumed, inspect the widgets that actually paint the larger teal background around the Skill Tree 2.0 content and reuse existing theme gradients.
 
 **Do not replace or restore the legacy Skill Tree layout to achieve the gradient effect.**
 

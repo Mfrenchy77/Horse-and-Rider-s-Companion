@@ -604,7 +604,7 @@ void main() {
       );
       await tester.pump();
       expect(
-        find.text('Practical guidance for Horse · Rein Back (Under Saddle)'),
+        find.text('Practical guidance for Horse · Rein Back'),
         findsOneWidget,
       );
 

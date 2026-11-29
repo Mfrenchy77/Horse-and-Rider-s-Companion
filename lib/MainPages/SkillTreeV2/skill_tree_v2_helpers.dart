@@ -36,8 +36,8 @@ List<SkillCategory> realmsForSubject(SkillSubject subject) =>
       ]
     : const [SkillCategory.In_Hand, SkillCategory.Mounted];
 
-/// Returns all canonical, explicit legacy, and name/alias-matched legacy
-/// skill IDs that [Resource.skillTreeIds] may reference for [skill].
+/// Returns canonical and explicit legacy IDs, plus name/alias-matched legacy
+/// IDs within the same Subject and Category.
 Set<String> effectiveResourceLookupIds({
   required CurriculumSkill skill,
   List<Skill?> legacySkills = const [],
@@ -53,6 +53,7 @@ Set<String> effectiveResourceLookupIds({
 
   for (final legacy in legacySkills.whereType<Skill>()) {
     if (legacy.rider != isRiderSkill) continue;
+    if (legacy.category != skill.realm) continue;
     if (ids.contains(legacy.id)) continue;
     final normalizedLegacyName = normalizeSearchText(legacy.skillName);
     if (candidateNames.contains(normalizedLegacyName)) {

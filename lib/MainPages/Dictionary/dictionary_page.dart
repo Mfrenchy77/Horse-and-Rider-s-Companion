@@ -768,11 +768,11 @@ class _DictionaryPageState extends State<DictionaryPage> {
                                 size: 16,
                               ),
                               label: Text(
-                                app.allSkills
+                                _skillLabels[id] ??
+                                    app.allSkills
                                         .where((skill) => skill?.id == id)
                                         .firstOrNull
                                         ?.skillName ??
-                                    _skillLabels[id] ??
                                     'Explore related skill',
                               ),
                               onPressed: () => SkillTreePage.openSkill(

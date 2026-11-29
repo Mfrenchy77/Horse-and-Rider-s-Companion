@@ -1262,11 +1262,12 @@
     "subject": "rider",
     "realm": "Mounted",
     "familyId": "rider.mounted.gaits_rhythm_transitions",
-    "name": "Half-Halt (Rebalancing)",
+    "name": "Half-Halt",
     "aliases": [
       "Half-halt",
       "Rebalancing",
-      "Check and release"
+      "Check and release",
+      "Half-Halt (Rebalancing)"
     ],
     "summary": "Using a brief, coordinated rebalancing request to gather the horse's attention and balance before a turn, figure, or transition.",
     "purpose": "Allows the rider to shift balance back from the forehand and prepare the horse smoothly without breaking gait or pulling continuously.",
@@ -2212,10 +2213,12 @@
     "subject": "rider",
     "realm": "Mounted",
     "familyId": "rider.mounted.lateral_movements",
-    "name": "Travers (Haunches-In)",
+    "name": "Travers",
     "aliases": [
       "Haunches-in (Travers)",
-      "Travers"
+      "Travers",
+      "Travers (Haunches-In)",
+      "Haunches-In"
     ],
     "summary": "Guiding a reasonably prepared horse along a straight line at walk or trot with slight inward bend (in the direction of travel), keeping the forehand on the track while carrying the hindquarters slightly inward.",
     "purpose": "Advances rider coordination, independent seat control, and feel for lateral collection.",

@@ -151,18 +151,31 @@ void main() {
     test('prefers In-Hand vs Mounted counterpart based on realm context', () {
       final inHandIds = suggestIds(
         title: 'Teaching Turn on the Forehand from the Ground',
-        description:
-            'In-hand groundwork yielding the hindquarters politely.',
+        description: 'In-hand groundwork yielding the hindquarters politely.',
         url: 'https://example.com/groundwork-turn-forehand',
       );
-      expect(inHandIds.first, 'rider.in_hand.turn_on_forehand');
+      expect(v2ById[inHandIds.first]!.realm, SkillCategory.In_Hand);
+      expect(
+        inHandIds,
+        containsAll([
+          'rider.in_hand.turn_on_forehand',
+          'horse.in_hand.yield_hindquarters',
+        ]),
+      );
 
       final mountedIds = suggestIds(
         title: 'Mounted Turn on the Forehand Under Saddle',
         description: 'Refining quiet leg yields at the halt under saddle.',
         url: 'https://example.com/mounted-turn-forehand',
       );
-      expect(mountedIds.first, 'rider.mounted.turn_on_forehand');
+      expect(v2ById[mountedIds.first]!.realm, SkillCategory.Mounted);
+      expect(
+        mountedIds,
+        containsAll([
+          'rider.mounted.turn_on_forehand',
+          'horse.mounted.turn_on_forehand',
+        ]),
+      );
     });
 
     test('avoids false positives on unrelated barn posts and casual words', () {

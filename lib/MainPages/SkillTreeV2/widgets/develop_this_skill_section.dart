@@ -4,6 +4,7 @@ import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 /// Displays optional, non-assessed "Develop This Skill" practical learning
@@ -1053,12 +1054,12 @@ class _SkillFooterLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final subjectPrefix = skill.subject == SkillSubject.horse
-        ? 'Horse'
-        : 'Rider';
+    final contextLabel =
+        '${subjectDisplayLabel(skill.subject)} · '
+        '${realmDisplayLabel(skill.realm)}';
     return Semantics(
       button: true,
-      label: 'Open related skill $subjectPrefix · ${skill.name}',
+      label: 'Open related skill $contextLabel · ${skill.name}',
       child: InkWell(
         key: Key('developSkillRelatedSkill_${skill.id}'),
         borderRadius: BorderRadius.circular(6),
@@ -1072,7 +1073,7 @@ class _SkillFooterLink extends StatelessWidget {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  '$subjectPrefix · ${skill.name}',
+                  '$contextLabel · ${skill.name}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: palette.linkText,
                     fontWeight: FontWeight.w500,

@@ -6,12 +6,13 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.leading_manners",
-    "name": "Catching, Haltering & Turnout (Horse)",
+    "name": "Catching, Haltering & Turnout",
     "aliases": [
       "Catching and haltering (horse)",
       "Turnout manners",
       "Haltering manners",
-      "Gate manners at turnout"
+      "Gate manners at turnout",
+      "Catching, Haltering & Turnout (Horse)"
     ],
     "summary": "The horse's calm willingness and polite personal-space cooperation during approaching, haltering, gate passage, and turnout release.",
     "purpose": "Reflects emotional safety around humans, routine predictability, and mutual security at stall doors and turnout gates.",
@@ -126,10 +127,11 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.leading_manners",
-    "name": "Leading & Halter Response",
+    "name": "Leading",
     "aliases": [
       "Lead politely",
-      "Yield to halter pressure"
+      "Yield to halter pressure",
+      "Leading & Halter Response"
     ],
     "summary": "The horse's ability to yield politely to light halter requests and lead calmly beside a handler.",
     "purpose": "Forms the foundation for safe daily handling, veterinary/farrier care, and groundwork.",
@@ -739,12 +741,13 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.travel_environments",
-    "name": "In-Hand Obstacles & Outings (Horse)",
+    "name": "Obstacles & Outings",
     "aliases": [
       "In-hand obstacles (horse)",
       "Hand-walking outings (horse)",
       "Trail hand-walking (horse)",
-      "Confidence around novel objects"
+      "Confidence around novel objects",
+      "In-Hand Obstacles & Outings (Horse)"
     ],
     "summary": "The horse's calm curiosity, footwork coordination, and emotional recovery when investigating unfamiliar ground features, objects, and outdoor environments in-hand.",
     "purpose": "Builds resilient confidence and problem-solving trust alongside a handler before encountering new footing, sights, or trails under saddle.",
@@ -982,12 +985,13 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.work_on_line",
-    "name": "Longeing (In-Hand)",
+    "name": "Longeing",
     "aliases": [
       "Lunging (horse)",
       "Circle work on a line (horse)",
       "Longeing manners",
-      "Longing (horse)"
+      "Longing (horse)",
+      "Longeing (In-Hand)"
     ],
     "summary": "The horse's calm comprehension, balance, responsiveness, and willing participation when guided on a longe line.",
     "purpose": "Develops attentive voice/body responsiveness, balanced curved movement without a rider's weight, and calm confidence on a light line.",
@@ -1243,12 +1247,13 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.ground_control_yielding",
-    "name": "Yielding the Hindquarters (In-Hand)",
+    "name": "Turn on the Forehand",
     "aliases": [
       "Turn on the forehand (in-hand)",
       "Disengage the hindquarters (in-hand)",
       "Move the hips over (in-hand)",
-      "Yield hindquarters (in-hand)"
+      "Yield hindquarters (in-hand)",
+      "Yielding the Hindquarters (In-Hand)"
     ],
     "summary": "The horse's calm comprehension, emotional composure, and coordinated hindquarter crossing when asked from the ground to step its hips aside around steadier shoulders.",
     "purpose": "Builds respectful personal space, calmness during gating, saddling, and care routines, hindquarter balance awareness, and clear groundwork readiness for mounted lateral cues.",
@@ -1368,12 +1373,13 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.ground_control_yielding",
-    "name": "Yielding the Forequarters (In-Hand)",
+    "name": "Turn on the Haunches",
     "aliases": [
       "Turn on the haunches (in-hand)",
       "Move the shoulders over (in-hand)",
       "Forequarter yield (in-hand)",
-      "Yield shoulders in-hand"
+      "Yield shoulders in-hand",
+      "Yielding the Forequarters (In-Hand)"
     ],
     "summary": "The horse's calm comprehension and coordinated shoulder crossing when asked from the ground to step its forequarters aside around steadier hindquarters without crowding or rushing backward.",
     "purpose": "Develops respectful shoulder boundaries, forehand lightness, and balanced spatial responsiveness for trailer/gate alignment and mounted shoulder control.",
@@ -1493,12 +1499,13 @@
     "subject": "horse",
     "realm": "In_Hand",
     "familyId": "horse.in_hand.ground_control_yielding",
-    "name": "Lateral Yielding / Sidepass (In-Hand)",
+    "name": "Sidepass",
     "aliases": [
       "Sidepass (in-hand)",
       "Sidepass from the ground (horse)",
       "Full-body lateral yield (in-hand)",
-      "Yielding sideways (in-hand)"
+      "Yielding sideways (in-hand)",
+      "Lateral Yielding / Sidepass (In-Hand)"
     ],
     "summary": "The horse's calm comprehension and balanced full-body coordination when stepping sideways from the ground with shoulders and hindquarters moving evenly together.",
     "purpose": "Integrates front- and hind-end ground communication into smooth, parallel sideways movement for gates, mounting blocks, tight spaces, and future mounted lateral balance.",

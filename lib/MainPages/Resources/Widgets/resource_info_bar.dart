@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dar
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
@@ -534,16 +535,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                                       ? null
                                       : skill.difficulty,
                                 ),
-                                label: Text(
-                                  skill.skillName,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: AppTokens.primaryTextColor(
-                                          context,
-                                        ),
-                                      ),
-                                ),
+                                label: ResourceSkillLabel(skill: skill),
                                 visualDensity: VisualDensity.compact,
                               ),
                           ],

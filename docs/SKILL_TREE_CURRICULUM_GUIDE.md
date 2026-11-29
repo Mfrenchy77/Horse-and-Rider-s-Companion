@@ -15,9 +15,11 @@ The Horse and Rider's Companion Skill Tree is an **open, approachable educationa
 
 ### Core Tenets
 - **Capabilities Over Checklists:** The Skill Tree must never become an exhaustive checklist of every chore, tool, arena figure, or obstacle a person might encounter around horses. A skill represents a coherent, transferable horsemanship capability (e.g., *Grooming*, *Steering & Navigation*, *Terrain & Obstacle Negotiation*, *Object Handling*). Individual sub-tasks, tools, or patterns (e.g., picking hooves, riding a figure-eight, crossing a tarp) belong inside a skill as **educational components or examples**, not as separate checkable skills.
-- **Deliberately Incomplete & Built to Grow:** The initial curriculum (31 Skill Families, 57 Skills, 104 Difficulty Standards) is intentionally a foundational baseline—not a closed syllabus. Future growth through trainer authorship and community suggestions is expected and encouraged, provided new additions follow the classification rules in Section 3.
+- **Deliberately Incomplete & Built to Grow:** The original curriculum (historically 31 Skill Families, 57 Skills, 104 Difficulty Standards) was a foundational baseline, not a closed syllabus. Future growth through trainer authorship and community suggestions is expected and encouraged, provided new additions follow the classification rules in Section 3.
 - **Discovery Without Completion Pressure:** The Skill Tree does not use global or per-family completion percentages (`X% complete`). Expanding the curriculum to serve advanced or specialized riders must never penalize recreational riders or make existing users appear less accomplished.
 - **Suggestions, Never Locks:** Foundational relationships (`foundation`, `next`, `counterpart`, `theory`) guide learning and discovery; they never lock skills or restrict a rider, horse owner, or instructor from recording progress at any level.
+
+**Inventory checkpoint (2026-11-29):** The version-controlled files contain **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy mappings**. A separate read-only export verified active production revision `rev_000005` at the same counts. The earlier Theory & Knowledge release counts (32 families, 72 skills, 149 standards) are historical. The canonical naming update remains unpublished; see [the publication review](CANONICAL_NAMING_PUBLICATION.md). Recheck the active revision before future release claims.
 
 ---
 
@@ -106,10 +108,10 @@ flowchart TD
 | Classification | Decision Criteria | Practical Horsemanship Examples |
 | :--- | :--- | :--- |
 | **1. Already Covered (Add Alias Only)** | The proposed item is a discipline-specific, regional, or classical synonym for an ability and standard already described in the Skill Tree. | • *"Lope"* or *"Lope depart"* → Alias on `Canter`<br>• *"Jog"* or *"Rising trot"* → Alias on `Trot`<br>• *"Disengage the hindquarters"* → Alias on `Turn on the Forehand`<br>• *"Épaule en dedans"* / *"Shoulder-fore"* → Alias on `Shoulder-In`<br>• *"Long-reining"* / *"Double-lunging"* → Alias on `Ground Driving` |
-| **2. Educational Component** | It is a step, tool, check, or sub-task normally performed as part of a broader ability, and tracking it as a separate skill would create checklist bloat without changing a trainer's overall judgment. | • *"Pick hooves"* or *"Brush mane and tail"* → Component of `Grooming (Introductory)`<br>• *"Bathing a horse"* → Component of `Grooming (Intermediate)`<br>• *"Tie a quick-release knot"* → Component of `Safe Handling & Restraint (Introductory)`<br>• *"Check girth/cinch before mounting"* → Component of `Mounting & Dismounting` and `Tack Use, Fit & Care`<br>• *"Take temperature/pulse/respiration"* → Component of `Health Monitoring (Intermediate)` |
-| **3. Variation / Application of an Existing Skill** | It applies the *same underlying coordination and biomechanics* to a different arena pattern, marker layout, obstacle surface, or object. | • *"Pole bending"*, *"Cloverleaf barrels"*, *"Figure-eight"*, *"Serpentine"* → Applications of `Steering & Navigation` (`Intro` at walk, `Int` at trot, `Adv` at canter)<br>• *"Ride over a tarp"* vs. *"Ride across a wooden bridge"* → Applications of `Terrain & Obstacle Negotiation`<br>• *"Back through an L"* → Application of `Rein Back (Intermediate)`<br>• *"Sidepass over a ground pole"* → Application of `Sidepass (Intermediate)`<br>• *"Carry a flag/mail"* or *"Spear a ring"* → Applications of `Object Handling` |
-| **4. Additional Difficulty Level on an Existing Skill** | It represents a genuine, observable step down (entry point) or step up (refinement/complexity) of an existing skill that currently offers fewer than three levels. | • Adding `Introductory` (basic wound recognition & calling the vet) below `First Aid (Intermediate)`<br>• Separating `Shoulder-In` into `Intermediate` (walk shoulder-fore/shoulder-in) and `Advanced` (sustained trot shoulder-in along a full long side)<br>• Adding `Advanced` (ground-tying) above `Standing Quietly` (`Intro` tied in familiar spot, `Int` tied in busy venues) |
-| **5. Genuinely Distinct New Skill** | It requires **new biomechanics, spinal bend/footfall mechanics, independent rider coordination, or specialized safety knowledge** not implied by any existing skill, AND a trainer/rider would meaningfully ask *"Can this rider/horse do X?"* | • `Half-Pass (Appuyer)` vs. `Shoulder-In` or `Leg Yield`<br>• `Flying Lead Changes` vs. `Canter`<br>• `Jumping / Over Fences` vs. `Terrain & Obstacle Negotiation`<br>• `Walk/Canter Pirouette` or `Western Spin` vs. `Turn on the Haunches`<br>• `Equine Learning Theory (R- & R+)` in *Theory & Knowledge* |
+| **2. Educational Component** | It is a step, tool, check, or sub-task normally performed as part of a broader ability, and tracking it as a separate skill would create checklist bloat without changing a trainer's overall judgment. | • *"Pick hooves"* or *"Brush mane and tail"* → Component of `Grooming` (`Introductory`)<br>• *"Bathing a horse"* → Component of `Grooming` (`Intermediate`)<br>• *"Tie a quick-release knot"* → Component of `Safe Handling & Restraint` (`Introductory`)<br>• *"Check girth/cinch before mounting"* → Component of `Mounting & Dismounting` and `Tack Use, Fit & Care`<br>• *"Take temperature/pulse/respiration"* → Component of `Health Monitoring` (`Intermediate`) |
+| **3. Variation / Application of an Existing Skill** | It applies the *same underlying coordination and biomechanics* to a different arena pattern, marker layout, obstacle surface, or object. | • *"Pole bending"*, *"Cloverleaf barrels"*, *"Figure-eight"*, *"Serpentine"* → Applications of `Steering & Navigation` (`Intro` at walk, `Int` at trot, `Adv` at canter)<br>• *"Ride over a tarp"* vs. *"Ride across a wooden bridge"* → Applications of `Terrain & Obstacle Negotiation`<br>• *"Back through an L"* → Application of `Rein Back` (`Intermediate`)<br>• *"Sidepass over a ground pole"* → Application of `Sidepass` (`Intermediate`)<br>• *"Carry a flag/mail"* or *"Spear a ring"* → Applications of `Object Handling` |
+| **4. Additional Difficulty Level on an Existing Skill** | It represents a genuine, observable step down (entry point) or step up (refinement/complexity) of an existing skill that currently offers fewer than three levels. | • Adding `Introductory` (basic wound recognition & calling the vet) below `First Aid` (`Intermediate`)<br>• Separating `Shoulder-In` into `Intermediate` (walk shoulder-fore/shoulder-in) and `Advanced` (sustained trot shoulder-in along a full long side)<br>• Adding `Advanced` (ground-tying) above `Standing Quietly` (`Intro` tied in familiar spot, `Int` tied in busy venues) |
+| **5. Genuinely Distinct New Skill** | It requires **new biomechanics, spinal bend/footfall mechanics, independent rider coordination, or specialized safety knowledge** not implied by any existing skill, AND a trainer/rider would meaningfully ask *"Can this rider/horse do X?"* | • `Half-Pass` (AKA *Appuyer*) vs. `Shoulder-In` or `Leg Yield`<br>• `Flying Lead Changes` vs. `Canter`<br>• `Jumping / Over Fences` vs. `Terrain & Obstacle Negotiation`<br>• `Walk/Canter Pirouette` or `Western Spin` vs. `Turn on the Haunches`<br>• `Equine Learning Theory` (including R− and R+ terminology) in *Theory & Knowledge* |
 | **6. Skill Family Reorganization or Addition** | Multiple distinct skills emerge that blur an existing family's boundary or open a new domain not represented by current families. | • Clarifying `Horse → In-Hand → Travel & New Environments` so its boundary explicitly encompasses both transport (`Trailer Loading`) and unfamiliar ground obstacles/outings.<br>• Adding a future `Jumping & Over Fences` family under `Mounted` if multiple jumping skills are introduced. |
 
 ### 3.3 Worked Case Studies
@@ -161,7 +163,7 @@ The Skill Tree strictly separates **what standard is being attempted** (Difficul
    - `Mounting & Dismounting` offers only `["introductory"]`.
    - `Leg Yield` offers only `["intermediate"]`.
    - `Shoulder-In` offers `["intermediate", "advanced"]`.
-   - `Travers (Haunches-In)` offers only `["advanced"]`.
+   - `Travers` offers only `["advanced"]`.
    - `Steering & Navigation` offers `["introductory", "intermediate", "advanced"]`.
 
 ### 4.5 How Gait, Precision, Complexity, and Safety Influence Difficulty (Without Universal Gait Rules)
@@ -178,7 +180,7 @@ While gait progression (`Walk` → `Trot` → `Canter`) is a natural separator f
 ### 5.1 Independent Assessment Philosophy
 
 A horse-and-rider partnership consists of two distinct learners whose abilities develop at different rates:
-- A novice rider (`Introductory Learning` at `Turn on the Forehand`) may ride a seasoned schoolmaster (`Intermediate Proficient` at `Turn on the Forehand (Under Saddle)`).
+- A novice rider (`Introductory Learning` at `Turn on the Forehand`, Subject: Rider, Category: Mounted) may ride a seasoned schoolmaster (`Intermediate Proficient` at `Turn on the Forehand`, Subject: Horse, Category: Mounted).
 - An experienced trainer (`Advanced Proficient` at `Ground Driving`) may be introducing long lines to a green horse (`Introductory Learning` at `Ground Driving`).
 
 Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgress` and Horse progress lives exclusively under `Horse_Profile/{id}/SkillProgress`.
@@ -199,7 +201,7 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
    - *Canonical Example:* `horse.in_hand.ground_driving` offers `["introductory", "intermediate"]` (a green horse learning to accept lines and walk/trot calmly), whereas `rider.in_hand.ground_driving` offers `["intermediate", "advanced"]` (handling two long lines safely from behind a horse is never an `Introductory` human skill).
 2. **Never Create Counterparts Merely for Structural Symmetry:**
    - Only create a skill if it represents a meaningful, observable ability for that specific subject.
-   - *Rider-Only Skills:* All `Husbandry` skills (`Feeding`, `Stable Care`, `First Aid`, `Administering Medications`, `Leg Wraps`, `Tack Use, Fit & Care`), all `Theory & Knowledge` skills, and `Half-Halt (Rebalancing)` (whose equine counterpart is embedded as a component inside `horse.mounted.transitions`).
+   - *Rider-Only Skills:* All `Husbandry` skills (`Feeding`, `Stable Care`, `First Aid`, `Administering Medications`, `Leg Wraps`, `Tack Use, Fit & Care`), all `Theory & Knowledge` skills, and `Half-Halt` (whose equine counterpart is embedded as a component inside `horse.mounted.transitions`).
    - *Consolidated Horse Skills:* Three separate Rider Husbandry skills (`Grooming`, `Blanketing`, `Tack Use, Fit & Care`) map to a single Horse In-Hand counterpart (`horse.in_hand.daily_care_handling` — *Daily Care Handling*), because from the horse's perspective, standing calmly for brushes, blankets, and saddles is one unified cooperative behavior.
 
 ---
@@ -212,7 +214,7 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
    - Format: `<subject>.<realm_snake_case>.<concise_slug>` (e.g., `rider.mounted.shoulder_in`, `horse.in_hand.standing_quietly`).
    - Once published, a skill ID is **immutable forever**.
 2. **Skill Name (`name`):**
-   - One consistent, plain-language canonical display name for the underlying capability or movement (2–5 words), without parenthetical qualifiers or context tags (`Travers`, `Half-Halt`, `Obstacles & Outings`). See **Skill Name: Canonical Naming Convention** below.
+   - One concise, plain-language canonical display name for the underlying capability or movement, without parenthetical qualifiers or context tags (`Travers`, `Half-Halt`, `Obstacles & Outings`). See **Skill Name: Canonical Naming Convention** below.
 3. **Summary (`summary`):**
    - One sentence (15–30 words) stating **what the ability is**.
    - For Rider skills, begin with an active human verb (*"Guiding a reasonably prepared horse..."*, *"Safely checking tack, mounting..."*).
@@ -256,7 +258,7 @@ Alternative terminology, discipline-specific expressions, regional names, parent
 
 Examples:
 
-- **Turn on the Forehand** is the canonical title wherever that movement is represented.
+- **Turn on the Forehand** is the canonical title wherever that movement is represented; equivalent hindquarter-yielding terminology belongs in its aliases.
 - **Turn on the Haunches** is the canonical title for the corresponding forequarter-turning movement.
 - **Shoulder-In**, **Leg Yield**, **Sidepass**, **Walk**, **Trot**, **Canter**, **Travers**, and **Half-Halt** retain consistent core titles across Rider and Horse records.
 
@@ -267,6 +269,8 @@ Never merge skills based on their names alone. Validate that aliases describe th
 When renaming an existing skill, retain the previous title as a searchable alias in `aliases[]`. Never change or reuse a published skill ID.
 
 All Skill Tree search, Resource associations, recommendation displays, and curriculum navigation must present canonical titles while allowing lookup through validated aliases.
+
+Key selections, associations, and recommendation deduplication by skill ID. A naming-only correction preserves complete previous titles as aliases and does not alter assessments or increment `standardVersion`. Do not create missing counterparts to make canonical-name groups appear complete.
 
 ### 6.2 Reusable JSON Template for Future Skills
 
@@ -392,8 +396,8 @@ Evolving the curriculum over years must **never** corrupt or silently invalidate
 - **Never Reuse an ID for a Different Capability:** If a skill is retired, its ID remains reserved forever.
 
 ### 8.2 Renaming Skills and Adding Aliases
-- Changing a skill's display `name` (e.g., harmonizing `"Yielding the Hindquarters (In-Hand)"` to canonical `"Turn on the Forehand"`) or changing a family's display `name` (e.g., `"Cooperative Care"` → `"Handling & Care"`) is **100% non-breaking** as long as `id` and `familyId` remain unchanged.
-- Whenever a skill is renamed, **always add the previous `name` to `aliases[]`** so users searching for the old name still find it immediately.
+- Changing a skill's display `name` (e.g., harmonizing `"Yielding the Hindquarters (In-Hand)"` to canonical `"Turn on the Forehand"`) or changing a family's display `name` (e.g., `"Cooperative Care"` → `"Handling & Care"`) preserves identity and progress when `id` and `familyId` remain unchanged. Verify canonical displays, alias lookup, and ID-based associations across affected interfaces.
+- Whenever a skill is renamed, **always add the complete previous `name` to `aliases[]`** so users searching for the old name still find it immediately.
 
 ### 8.3 Changes to Proficiency Standards & `standardVersion`
 - **Editorial Clarifications (`standardVersion` Unchanged):** Fixing typos, clarifying wording, adding aliases, or adding educational components that **do not materially change what `Proficient` requires** keep the existing `standardVersion` (e.g., `1`).
@@ -425,7 +429,7 @@ Before any curriculum change is merged or published:
    - Valid retirement state: `replacedBy` is permitted only on `retired` skills and must point to an `active` skill of the same `subject`.
    - Published identity & progress protection: published skill IDs cannot be deleted (`status: "retired"` required), `subject` and published `availableLevels` cannot be removed, published `legacyIds` cannot be dropped, and material `proficient` standard edits require incrementing `standardVersion`.
    - All 84 legacy IDs in `migrate_working_dir/skills_snapshot.json` remain mapped **exactly once** across `legacyIds[]` and `legacy_mapping.json` (verified by CLI validation).
-   - Single-document draft size monitoring: warns above `700 KB` and blocks saves above `900 KB` (current baseline `~174.5 KB`) ahead of Firestore's `1 MiB` document limit.
+   - Single-document draft size monitoring: warns above `700 KB` and blocks saves above `900 KB` ahead of Firestore's `1 MiB` document limit. Measure the current export rather than relying on historical bundle sizes.
 3. Production publication (`SkillFamilies` and `SkillsV2`) is managed through the versioned draft-and-revision workflow below (never mutating `Rider_Profile`, `Horse_Profile`, `SkillProgress`, `SkillVerifications`, or `Resources`).
 
 ### 8.7 Editorial Import & Revision Publishing Workflow
@@ -445,21 +449,23 @@ When curated updates in `curriculum/v2/` are ready for administrator review and 
 
 ---
 
-## 9. Applying This Guide to Our Current Curriculum Organization
+## 9. Historical Curriculum Audit Findings
 
-Applying the principles in Sections 1–8 to the current version-controlled curriculum (`curriculum/v2/`) and the independent audit ([skill_tree_v2_curriculum_audit.md](file:///home/matteo/Pictures/Projects/Horse-and-Rider-s-Companion/docs/skill_tree_v2_curriculum_audit.md)) yields a clear distinction between **what is already sound**, **where family boundaries or skill definitions have genuine inconsistencies**, and **what requires trainer sign-off**.
+This section preserves findings from the earlier independent [curriculum audit](skill_tree_v2_curriculum_audit.md). Its inventories, quoted titles, empty-family observations, and proposed refinements describe that historical snapshot. They may already be resolved or superseded. Check current `curriculum/v2/` files, code, and the published revision before treating any finding as outstanding.
 
-### 9.1 Approved & Sound Organizational Decisions (No Changes Needed)
+The governing principles in Sections 1–8 and the owner's latest decisions control current work. Historical recommendations do not authorize new skills, counterpart creation, level additions, or assessment changes. Naming corrections follow Section 6; any material standards work needs separate scope and the Section 8 versioning process.
+
+### 9.1 Organizational Decisions Recorded in the Audit
 - **Single-Skill Families with Clear Domain Boundaries Are Valid:**
   - `rider.husbandry.safety_handling` (*Safety & Handling*), `rider.husbandry.tack_equipment` (*Tack & Equipment*), `rider.mounted.position_balance_safety` (*Position, Balance & Safety*), `*.mounted.steering_bend_direction` (*Steering, Bend & Direction Changes*), `*.mounted.terrain_obstacles` (*Terrain & Obstacles*), `*.mounted.object_handling` (*Object Handling*), `horse.in_hand.work_on_line` (*Work on the Line*), and `horse.mounted.standing_mounting_manners` (*Standing & Mounting Manners*) each represent a well-defined horsemanship domain where future skills can land naturally. Under Section 2.3, **they do not need to be merged or padded just because they currently contain one skill**.
 - **Empty Theory Families (`rider.theory.*`) Are Valid Placeholders:**
   - The four *Theory & Knowledge* families (`How Horses Learn`, `Behavior & Body Language`, `Movement & Training Principles`, `Welfare, Ethics & Ownership`) define clean, non-overlapping conceptual buckets. Under Section 1 and Section 9, we **do not add hastily written skills solely to populate empty families**; the UI can simply hide empty families or display an "Upcoming curriculum" note until trainer-reviewed Theory skills are authored.
 - **No Forced Horse/Rider Counterparts for Symmetry:**
-  - Rider-only Husbandry skills, Rider `Half-Halt (Rebalancing)`, and consolidated `Daily Care Handling` for horses intentionally differ in structure because human responsibilities and equine behaviors are different.
+  - Rider-only Husbandry skills, Rider `Half-Halt`, and consolidated `Daily Care Handling` for horses intentionally differ in structure because human responsibilities and equine behaviors are different.
 
-### 9.2 Genuine Family Boundary & Architectural Inconsistencies in Current V2 Files
+### 9.2 Historical Findings and Proposed Refinements (Recheck Before Acting)
 
-| Area | Current State in `curriculum/v2/` | Why It Is an Inconsistency Under This Guide | Recommended Refinement (Pending Trainer Approval) |
+| Area | State Reported at the Time of the Audit | Audit Rationale | Historical Proposed Refinement (Requires Current Review and Scope) |
 | :--- | :--- | :--- | :--- |
 | **1. `Horse → In-Hand → Travel & New Environments` (`horse.in_hand.travel_environments`)** | Family description states: *"Loading, unloading, and coping calmly with trailers and unfamiliar surroundings."* Contains only `Trailer Loading` (`horse.in_hand.trailer_loading`). Meanwhile, `horse.in_hand.leading` (`Intermediate`), `horse.in_hand.standing_quietly` (`Intermediate`), and `horse.in_hand.daily_care_handling` (`Intermediate`) all include *"in busier or unfamiliar environments"*. | **Boundary Overlap:** If *"coping with unfamiliar surroundings"* is the `Intermediate` axis of `Leading`, `Standing Quietly`, and `Daily Care Handling`, then `Travel & New Environments` has a blurry boundary unless its scope is specifically **transport and in-hand obstacle/outing negotiation** (matching `Rider → In-Hand → Obstacles, Outings & Travel`). | Clarify the description of `horse.in_hand.travel_environments` to focus on **trailering, outings, and negotiating unfamiliar ground obstacles in-hand** (mirroring `rider.in_hand.obstacles_outings_travel`), and decide whether `In-Hand Obstacles & Outings (Horse)` is a worthwhile future skill. |
 | **2. `rider.in_hand.leading` vs. `horse.in_hand.leading` (`Introductory` Trot Mismatch)** | `rider.in_hand.leading` (`Introductory`) requires leading at **both walk and trot** (plus backing up), and has a capitalization typo (`"turning Both ways"`). `horse.in_hand.leading` (`Introductory`) requires only walk, halt, turn, and back, placing trot-up in `Intermediate`. | **Violates Section 4.2 (`Introductory` definition):** A novice handler who can safely lead a horse at walk, halt, turn, and back up in a barn aisle cannot be marked `Proficient` at `Introductory` Leading until they also trot in-hand. | Move in-hand trot from `Introductory` to `Intermediate` in `rider.in_hand.leading` (and fix `"turning Both ways"` → `"turning both ways"`), incrementing `standardVersion` if already published. |
