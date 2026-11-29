@@ -126,16 +126,25 @@ for (const name of ['previewMeta', 'fetchReadable', 'resolveImage']) {
 }
 
 test('previewMeta extracts metadata and resolves relative image URLs after redirects', async () => {
-  const {handlers} = harness({fetch: async () => response({html: `
+  const {handlers} = harness({fetch: async (url) => {
+    if (String(url).endsWith('/cover.jpg')) {
+      return response({url: 'https://stable.example/cover.jpg', type: 'image/jpeg'});
+    }
+    return response({html: `
     <title>Fallback</title><meta property="og:title" content="Training guide">
     <meta name="description" content="Learn transitions">
-    <meta property="og:image" content="/cover.jpg">`})});
+    <meta property="og:image" content="/cover.jpg">`});
+  }});
   const result = await request(handlers.previewMeta, {body: {url: 'https://old.example'}});
   assert.deepEqual(result, {status: 200, body: {
     url: 'https://stable.example/guide', canonicalUrl: 'https://stable.example/guide',
     title: 'Training guide', description: 'Learn transitions',
-    image: 'https://stable.example/cover.jpg', siteName: 'stable.example',
+    image: 'https://stable.example/cover.jpg',
+    images: ['https://stable.example/cover.jpg'],
+    imageValidated: true,
+    siteName: 'stable.example',
     resourceType: 'link',
+    metadataSource: 'html',
   }});
 });
 

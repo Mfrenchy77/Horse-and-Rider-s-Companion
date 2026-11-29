@@ -10,8 +10,11 @@ const {
   applyCors,
   assertSafeRemoteUrl,
   createFetchReadableHandler,
+  createPreviewCache,
   createPreviewMetaHandler,
   createResolveImageHandler,
+  createSecondaryProviderAdapter,
+  decodeHtmlEntities,
   extractPageMetadata,
   isDisallowedIp,
   isLikelyChallengeResponse,
@@ -252,8 +255,17 @@ test('extractPageMetadata extracts Eliza Sydnor Open Graph & Yoast JSON-LD with 
   const handler = createPreviewMetaHandler({
     verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
     lookupFn: async () => [{address: '35.212.109.219', family: 4}],
-    fetchFn: async (_url, opts = {}) => {
+    fetchFn: async (fetchUrl, opts = {}) => {
       seenUserAgent = opts.headers?.['user-agent'] || '';
+      if (String(fetchUrl).endsWith('ElizaShoulderIn_lores.jpg')) {
+        return {
+          ok: true,
+          status: 200,
+          url: fetchUrl,
+          headers: {get: (k) => (k.toLowerCase() === 'content-type' ? 'image/jpeg' : null)},
+          body: {cancel: async () => {}},
+        };
+      }
       return {
         ok: true,
         status: 200,
@@ -281,8 +293,11 @@ test('extractPageMetadata extracts Eliza Sydnor Open Graph & Yoast JSON-LD with 
     description:
       'This course explains the shoulder-in, the aids for asking for this movement, and common errors made when doing a shoulder-in.',
     image: 'https://elizasydnordressage.com/wp-content/uploads/2023/05/ElizaShoulderIn_lores.jpg',
+    images: ['https://elizasydnordressage.com/wp-content/uploads/2023/05/ElizaShoulderIn_lores.jpg'],
+    imageValidated: true,
     siteName: 'Eliza Sydnor Dressage',
     resourceType: 'externalArticle',
+    metadataSource: 'html',
   });
 });
 
@@ -376,4 +391,329 @@ test('previewMeta detects anti-bot challenges and enforces rate limits and timeo
   await rateHandler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: 'https://example.com'}}, rateRes);
   assert.equal(rateRes.statusCode, 429);
   assert.equal(rateRes.headers['Retry-After'], '42');
+});
+
+test('extractPageMetadata prioritizes meta description over short JSON-LD caption & falls back to paragraph', () => {
+  const hhHtml = `
+    <html><head>
+      <title>How to nail the perfect half pass | Horse &amp; Hound</title>
+      <meta name="description" content="In the half pass the horse moves sideways along the diagonal line while looking in the direction of movement." />
+      <meta property="og:image" content="https://cdn.example/halfpass.jpg" />
+      <script type="application/ld+json">
+        {"@type":"ImageObject","description":"A good half pass"}
+      </script>
+      <script type="application/ld+json">
+        {"@type":"NewsArticle","headline":"How to nail the perfect half pass","description":"Short JSON-LD caption"}
+      </script>
+    </head></html>`;
+  const hh = extractPageMetadata(hhHtml, 'https://www.horseandhound.co.uk/dressage/how-to-ride-half-pass-40409');
+  assert.equal(hh.title, 'How to nail the perfect half pass');
+  assert.match(hh.description, /moves sideways along the diagonal/);
+
+  const hmHtml = `
+    <html><head>
+      <title>Collection and the Neck&#8230; &#8211; The Horse Magazine</title>
+      <link rel="alternate" type="application/json+oembed" href="https://www.horsemagazine.com/thm/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.horsemagazine.com%2Fthm%2F2023%2F03%2Fcollection-and-the-neck%2F" />
+    </head>
+    <body>
+      <header>
+        <img src="/thm/wp-content/themes/horse/header-logo.png" width="300" height="80" />
+        <img src="/thm/wp-content/uploads/2021/06/Heroes-Web-Banner1.jpg" />
+      </header>
+      <article>
+        <img src="/thm/wp-content/uploads/2023/03/Fig-1-Hilary-Clayton-1-1024x625.jpeg" />
+        <p>By Dr. Clayton</p>
+        <p>Careful analysis of head and neck posture shows how poll height affects balance, longitudinal suppleness, and collection.</p>
+      </article>
+    </body></html>`;
+  const hm = extractPageMetadata(hmHtml, 'https://www.horsemagazine.com/thm/2023/03/collection-and-the-neck/');
+  assert.equal(hm.title, 'Collection and the Neck… – The Horse Magazine');
+  assert.match(hm.description, /Careful analysis of head and neck posture/);
+  assert.equal(
+      hm.image,
+      'https://www.horsemagazine.com/thm/wp-content/uploads/2023/03/Fig-1-Hilary-Clayton-1-1024x625.jpeg',
+  );
+  assert.equal(decodeHtmlEntities('How To Groom &#8211; Guide &amp; Tips'), 'How To Groom – Guide & Tips');
+});
+
+test('previewMeta recovers WordPress metadata on 403 HTML and preserves unvalidated image on 403 media probe', async () => {
+  const pageUrl = 'https://systemequine.com/grooming-your-horse-guide/';
+  const thumbUrl = 'https://systemequine.com/wp-content/uploads/2021/06/grooming-horse-1200x801.jpg';
+  const handler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: async () => [{address: '93.184.216.34', family: 4}],
+    fetchFn: async (u) => {
+      if (u === pageUrl || u === thumbUrl) {
+        return {ok: false, status: 403, url: u, headers: {get: () => 'text/html'}, body: {cancel: async () => {}}};
+      }
+      if (u.includes('/wp-json/oembed/1.0/embed')) {
+        return {
+          ok: true,
+          status: 200,
+          url: u,
+          headers: {get: () => 'application/json'},
+          json: async () => ({
+            title: 'How To Groom Your Horse &#8211; Easy 8-Step Guide',
+            provider_name: 'System Equine',
+            thumbnail_url: thumbUrl,
+          }),
+        };
+      }
+      if (u.includes('/wp-json/wp/v2/posts')) {
+        return {
+          ok: true,
+          status: 200,
+          url: u,
+          headers: {get: () => 'application/json'},
+          json: async () => ([{
+            title: {rendered: 'How To Groom Your Horse &#8211; Easy 8-Step Guide'},
+            excerpt: {rendered: '<p>Step-by-step daily grooming routine for healthy coat and hooves.</p>'},
+            _embedded: {'wp:featuredmedia': [{source_url: thumbUrl}]},
+          }]),
+        };
+      }
+      return {ok: false, status: 404, url: u, headers: {get: () => 'text/plain'}, body: {cancel: async () => {}}};
+    },
+  });
+
+  const res = makeRes();
+  await handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: pageUrl}}, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.title, 'How To Groom Your Horse – Easy 8-Step Guide');
+  assert.equal(res.body.description, 'Step-by-step daily grooming routine for healthy coat and hooves.');
+  assert.equal(res.body.image, thumbUrl);
+  assert.equal(res.body.imageValidated, false);
+  assert.equal(res.body.siteName, 'System Equine');
+  assert.equal(res.body.metadataSource, 'wordpress-rest');
+});
+
+test('previewMeta falls back to YouTube oEmbed and blocks SSRF inside WordPress/oEmbed links', async () => {
+  const ytHandler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: async () => [{address: '93.184.216.34', family: 4}],
+    fetchFn: async (u) => {
+      if (u.startsWith('https://www.youtube.com/oembed')) {
+        return {
+          ok: true,
+          status: 200,
+          url: u,
+          headers: {get: () => 'application/json'},
+          json: async () => ({
+            title: 'Groundwork Leading Tutorial',
+            provider_name: 'YouTube',
+            thumbnail_url: 'https://i.ytimg.com/vi/r4eZ2UKPLvs/hqdefault.jpg',
+          }),
+        };
+      }
+      return {ok: false, status: 429, url: u, headers: {get: () => 'text/html'}, body: {cancel: async () => {}}};
+    },
+  });
+  const ytRes = makeRes();
+  await ytHandler({
+    method: 'POST',
+    headers: {authorization: 'Bearer ok'},
+    body: {url: 'https://www.youtube.com/watch?v=r4eZ2UKPLvs'},
+  }, ytRes);
+  assert.equal(ytRes.statusCode, 200);
+  assert.equal(ytRes.body.title, 'Groundwork Leading Tutorial');
+  assert.equal(ytRes.body.image, 'https://i.ytimg.com/vi/r4eZ2UKPLvs/hqdefault.jpg');
+  assert.equal(ytRes.body.resourceType, 'video');
+  assert.equal(ytRes.body.metadataSource, 'oembed');
+
+  // Ensure SSRF private-IP rejection applies when HTML redirects or links internal oEmbed hosts
+  const ssrfHandler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: async (host) => host === 'metadata.internal.example' ?
+      [{address: '169.254.169.254', family: 4}] :
+      [{address: '93.184.216.34', family: 4}],
+    fetchFn: async (u) => {
+      assert.equal(u.includes('metadata.internal.example'), false);
+      return {
+        ok: true,
+        status: 200,
+        url: 'https://stable.example/post',
+        headers: {get: () => 'text/html'},
+        text: async () => '<title>Safe</title><link rel="alternate" type="application/json+oembed" href="https://metadata.internal.example/wp-json/oembed" />',
+      };
+    },
+  });
+  const ssrfRes = makeRes();
+  await ssrfHandler({
+    method: 'POST',
+    headers: {authorization: 'Bearer ok'},
+    body: {url: 'https://stable.example/post'},
+  }, ssrfRes);
+  assert.equal(ssrfRes.statusCode, 200);
+});
+
+test('previewMeta cache deduplicates in-flight requests, supports force refresh, and skips auth/rate-limit errors', async () => {
+  let fetches = 0;
+  let now = 1000;
+  const cache = createPreviewCache({nowFn: () => now, successTtlMs: 60000});
+  const handler = createPreviewMetaHandler({
+    verifyIdToken: async (tok) => tok === 'ok' ? {uid: 'u1', email_verified: true} : (() => {
+      throw new Error('bad');
+    })(),
+    lookupFn: async () => [{address: '93.184.216.34', family: 4}],
+    cache,
+    fetchFn: async (u) => {
+      if (String(u).endsWith('.jpg')) {
+        return {ok: true, status: 200, url: u, headers: {get: () => 'image/jpeg'}, body: {cancel: async () => {}}};
+      }
+      fetches += 1;
+      await new Promise((r) => setTimeout(r, 15));
+      return {
+        ok: true,
+        status: 200,
+        url: u,
+        headers: {get: () => 'text/html'},
+        text: async () => `<title>Cached ${fetches}</title><meta name="description" content="Complete summary for test case."><meta property="og:image" content="https://stable.example/pic.jpg">`,
+      };
+    },
+  });
+
+  const unauth = makeRes();
+  await handler({method: 'POST', headers: {}, body: {url: 'https://stable.example/cached'}}, unauth);
+  assert.equal(unauth.statusCode, 401);
+
+  const [r1, r2] = [makeRes(), makeRes()];
+  await Promise.all([
+    handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: 'https://stable.example/cached'}}, r1),
+    handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: 'https://stable.example/cached'}}, r2),
+  ]);
+  assert.equal(fetches, 1);
+  assert.equal(r1.body.title, 'Cached 1');
+  assert.equal(r2.body.title, 'Cached 1');
+
+  const r3 = makeRes();
+  await handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: 'https://stable.example/cached'}}, r3);
+  assert.equal(fetches, 1);
+
+  const rRefresh = makeRes();
+  await handler({
+    method: 'POST',
+    headers: {authorization: 'Bearer ok'},
+    body: {url: 'https://stable.example/cached', refresh: true},
+  }, rRefresh);
+  assert.equal(fetches, 2);
+  assert.equal(rRefresh.body.title, 'Cached 2');
+});
+
+test('createSecondaryProviderAdapter isolates credentials, enforces timeout, and rescues 422 challenges', async () => {
+  const seenInputs = [];
+  const adapter = createSecondaryProviderAdapter({
+    name: 'mock-provider',
+    timeoutMs: 100,
+    fetchMetadata: async (input) => {
+      seenInputs.push(input);
+      return {
+        title: 'Shoulder-In Course &#8211; Rescued',
+        description: 'Clear aids for riding shoulder-in.',
+        image: 'javascript:alert(1)',
+        canonicalUrl: 'https://elizasydnordressage.com/project/shoulder-in-course/',
+        resourceType: 'externalArticle',
+      };
+    },
+  });
+  const handler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: async () => [{address: '93.184.216.34', family: 4}],
+    secondaryProvider: adapter,
+    fetchFn: async () => ({
+      ok: true,
+      status: 200,
+      url: 'https://elizasydnordressage.com/project/shoulder-in-course/',
+      headers: {get: () => 'text/html'},
+      text: async () => '<html><head><title>Just a moment...</title></head><body>sgcaptcha</body></html>',
+    }),
+  });
+
+  const res = makeRes();
+  await handler({
+    method: 'POST',
+    headers: {authorization: 'Bearer ok', cookie: 'secret=123'},
+    body: {url: 'https://elizasydnordressage.com/project/shoulder-in-course/'},
+  }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.title, 'Shoulder-In Course – Rescued');
+  assert.equal(res.body.image, '');
+  assert.equal(res.body.metadataSource, 'secondary:mock-provider');
+  assert.deepEqual(Object.keys(seenInputs[0]).sort(), ['signal', 'url']);
+
+  const throwingAdapter = createSecondaryProviderAdapter({
+    name: 'failing',
+    fetchMetadata: async () => {
+      throw new Error('upstream down');
+    },
+  });
+  const fallbackHandler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: async () => [{address: '93.184.216.34', family: 4}],
+    secondaryProvider: throwingAdapter,
+    fetchFn: async () => ({
+      ok: true,
+      status: 200,
+      url: 'https://restricted.example/page',
+      headers: {get: () => 'text/html'},
+      text: async () => '<html><head><title>Just a moment...</title></head><body>sgcaptcha</body></html>',
+    }),
+  });
+  const restricted = makeRes();
+  await fallbackHandler({
+    method: 'POST',
+    headers: {authorization: 'Bearer ok'},
+    body: {url: 'https://restricted.example/page'},
+  }, restricted);
+  assert.equal(restricted.statusCode, 422);
+  assert.equal(restricted.body.restricted, true);
+});
+
+test('resolveImage excludes header logos, prioritizes Tier-1 og:image, and reserves WordPress probes', async () => {
+  const page = 'https://www.horsemagazine.com/thm/2023/03/collection-and-the-neck/';
+  const goodPhoto = 'https://www.horsemagazine.com/thm/wp-content/uploads/2023/03/PBfeat.jpg';
+  const handler = createResolveImageHandler({
+    lookupFn: async () => [{address: '93.184.216.34', family: 4}],
+    fetchFn: async (u) => {
+      if (u === page) {
+        return {
+          ok: true,
+          status: 200,
+          url: page,
+          headers: {get: () => 'text/html'},
+          text: async () => `
+            <html><head>
+              <link rel="alternate" type="application/json+oembed" href="https://www.horsemagazine.com/thm/wp-json/oembed/1.0/embed?url=x" />
+            </head><body>
+              <img src="/thm/wp-content/themes/horse/header-logo.png" />
+              <img src="/thm/wp-content/uploads/broken-1-1024x683.jpg" />
+              <img src="/thm/wp-content/uploads/broken-2.jpg" />
+              <img src="/thm/wp-content/uploads/broken-3.jpg" />
+              <img src="/thm/wp-content/uploads/broken-4.jpg" />
+              <img src="/thm/wp-content/uploads/broken-5.jpg" />
+              <img src="/thm/wp-content/uploads/broken-6.jpg" />
+            </body></html>`,
+        };
+      }
+      if (u.includes('/thm/wp-json/oembed/')) {
+        return {ok: true, status: 200, url: u, headers: {get: () => 'application/json'}, json: async () => ({})};
+      }
+      if (u.includes('/thm/wp-json/wp/v2/media?search=broken-1')) {
+        return {
+          ok: true,
+          status: 200,
+          url: u,
+          headers: {get: () => 'application/json'},
+          json: async () => ([{source_url: goodPhoto}]),
+        };
+      }
+      if (u === goodPhoto) {
+        return {ok: true, status: 200, url: u, headers: {get: () => 'image/jpeg'}, body: {cancel: async () => {}}};
+      }
+      return {ok: false, status: 404, url: u, headers: {get: () => 'text/plain'}, body: {cancel: async () => {}}};
+    },
+  });
+  const res = makeRes();
+  await handler({method: 'POST', headers: {}, body: {url: page}}, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.resolvedUrl, goodPhoto);
 });

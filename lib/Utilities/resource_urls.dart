@@ -155,3 +155,109 @@ Uri? youtubeWatchUri(String? raw) {
     return null;
   }
 }
+
+/// Derives a readable fallback title suggestion from the last meaningful path
+/// segment of [raw], or an empty string when none can be inferred cleanly.
+String suggestedTitleFromUrl(String? raw) {
+  final uri = resourceWebUri(raw);
+  if (uri == null) return '';
+
+  // Do not synthesize titles from video player watch URLs or bare domains.
+  if (youtubeWatchUri(raw) != null) return '';
+
+  final segments = uri.pathSegments
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+  if (segments.isEmpty) return '';
+
+  var candidate = segments.last;
+  try {
+    candidate = Uri.decodeComponent(candidate);
+  } catch (_) {}
+
+  // Strip common document extensions and trailing numeric ID suffixes (-40409).
+  candidate = candidate
+      .replaceFirst(RegExp(r'\.[a-zA-Z0-9]{1,5}$'), '')
+      .replaceFirst(RegExp(r'[-_]\d{4,}$'), '')
+      .replaceAll(RegExp('[-_]+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  if (candidate.length < 3 || !RegExp('[a-zA-Z]{2,}').hasMatch(candidate)) {
+    return '';
+  }
+
+  // Reject opaque IDs like single unspaced tokens with mixed digits/hex.
+  if (!candidate.contains(' ') &&
+      RegExp(r'^[a-zA-Z0-9]{10,}$').hasMatch(candidate) &&
+      RegExp(r'\d').hasMatch(candidate)) {
+    return '';
+  }
+
+  return candidate
+      .split(' ')
+      .where((w) => w.isNotEmpty)
+      .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+      .join(' ');
+}
+
+/// Values captured from a Web Share Target (`/Resources/share`) or external
+/// browser-assisted share invocation.
+class SharedResourcePrefill {
+  const SharedResourcePrefill({
+    this.url = '',
+    this.title = '',
+    this.description = '',
+    this.imageUrl = '',
+  });
+
+  final String url;
+  final String title;
+  final String description;
+  final String imageUrl;
+
+  bool get hasAnyValue =>
+      url.isNotEmpty ||
+      title.isNotEmpty ||
+      description.isNotEmpty ||
+      imageUrl.isNotEmpty;
+}
+
+final _embeddedHttpUrlRegex = RegExp(r'https?://[^\s<>"\x27\])]+');
+
+/// Extracts URL, title, description, and optional preview image from
+/// URL query parameters (such as PWA `share_target` params).
+SharedResourcePrefill extractSharedResourcePrefill(
+  Map<String, String> queryParams,
+) {
+  final rawUrl = queryParams['url']?.trim() ?? '';
+  final rawText = queryParams['text']?.trim() ?? '';
+  var url = normalizeResourceUrlInput(rawUrl) ?? '';
+
+  var remainingText = rawText;
+  if (url.isEmpty && rawText.isNotEmpty) {
+    final match = _embeddedHttpUrlRegex.firstMatch(rawText);
+    if (match != null) {
+      final candidate = normalizeResourceUrlInput(match.group(0));
+      if (candidate != null) {
+        url = candidate;
+        remainingText = rawText.replaceFirst(match.group(0)!, '').trim();
+      }
+    }
+  }
+
+  final rawDesc = queryParams['description']?.trim() ?? '';
+  final description = rawDesc.isNotEmpty
+      ? rawDesc
+      : (rawUrl.isNotEmpty || remainingText != rawText ? remainingText : '');
+  final title = (queryParams['title'] ?? '').trim();
+  final imageUrl = imageSourceUrl(queryParams['image'])?.toString() ?? '';
+
+  return SharedResourcePrefill(
+    url: url,
+    title: title,
+    description: description,
+    imageUrl: imageUrl,
+  );
+}

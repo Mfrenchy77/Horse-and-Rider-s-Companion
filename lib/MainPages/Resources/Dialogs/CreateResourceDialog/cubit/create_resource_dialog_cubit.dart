@@ -1,7 +1,6 @@
 // ignore_for_file: public_member_api_docs, constant_identifier_names
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:database_repository/database_repository.dart';
@@ -15,7 +14,6 @@ import 'package:horseandriderscompanion/Utilities/Constants/string_constants.dar
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:horseandriderscompanion/Utilities/view_utils.dart';
-import 'package:http/http.dart' as http;
 
 part 'create_resource_dialog_state.dart';
 
@@ -27,37 +25,57 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     required RiderProfile? usersProfile,
     required this._resourcesRepository,
     MediaStorageRepository? mediaStorage,
-    this._linkMetadataService,
+    LinkMetadataService? linkMetadataService,
     SkillTreeV2Repository? skillTreeV2Repository,
     Future<List<CurriculumSkill>> Function()? skillsLoader,
     this._thumbnailPicker,
     ResourceInputType initialInputType = ResourceInputType.link,
+    SharedResourcePrefill? initialPrefill,
 
     /// Optional overrides (handy for emulator/local testing)
     String? previewMetaEndpoint,
-    String? fetchReadableEndpoint,
     String? resolveImageEndpoint,
-    this._idTokenProvider,
+    Future<String?> Function()? idTokenProvider,
     this._currentUid,
   }) : _debounce = null,
        _storage = mediaStorage,
        _skillTreeV2Repository = skillTreeV2Repository,
        _skillsLoader = skillsLoader,
-       _previewMetaUrl = (previewMetaEndpoint?.trim().isEmpty ?? true)
-           ? resourcePreviewMetaEndpoint
-           : previewMetaEndpoint!.trim(),
-       _fetchReadableUrl = (fetchReadableEndpoint?.trim().isEmpty ?? true)
-           ? _kDefaultFetchReadableUrl
-           : fetchReadableEndpoint!.trim(),
-       _resolveImageUrl = (resolveImageEndpoint?.trim().isEmpty ?? true)
-           ? resourceImageResolverEndpoint
-           : resolveImageEndpoint!.trim(),
+       _linkMetadataService =
+           linkMetadataService ??
+           CloudFunctionsLinkMetadataService(
+             previewMetaEndpoint: (previewMetaEndpoint?.trim().isEmpty ?? true)
+                 ? resourcePreviewMetaEndpoint
+                 : previewMetaEndpoint!.trim(),
+             resolveImageEndpoint:
+                 (resolveImageEndpoint?.trim().isEmpty ?? true)
+                 ? resourceImageResolverEndpoint
+                 : resolveImageEndpoint!.trim(),
+             idTokenProvider: idTokenProvider,
+           ),
        super(const CreateResourceDialogState()) {
     final seedSkills = skills ?? const <Skill?>[];
-    final initialUrl = resource?.url ?? '';
+    final prefillUrl = !isEdit && initialPrefill != null
+        ? initialPrefill.url.trim()
+        : '';
+    final initialUrl = prefillUrl.isNotEmpty
+        ? prefillUrl
+        : (resource?.url ?? '');
+    final initialTitle = !isEdit && (initialPrefill?.title.isNotEmpty ?? false)
+        ? initialPrefill!.title
+        : (resource?.name ?? '');
+    final initialDesc =
+        !isEdit && (initialPrefill?.description.isNotEmpty ?? false)
+        ? initialPrefill!.description
+        : (resource?.description ?? '');
+    final initialImage =
+        !isEdit && (initialPrefill?.imageUrl.isNotEmpty ?? false)
+        ? initialPrefill!.imageUrl
+        : (resource?.thumbnail ?? '');
     final initialLinkType = resource?.type == ResourceType.externalArticle
         ? ResourceType.externalArticle
-        : resource?.type == ResourceType.video
+        : resource?.type == ResourceType.video ||
+              youtubeWatchUri(initialUrl) != null
         ? ResourceType.video
         : ResourceType.link;
     final initialSource = (resource?.sourceName?.trim().isNotEmpty ?? false)
@@ -71,7 +89,15 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       _userEditedImage = resource?.thumbnail?.trim().isNotEmpty ?? false;
       _userEditedSourceName = resource?.sourceName?.trim().isNotEmpty ?? false;
       _userEditedLinkType = resource?.type != null;
+    } else if (initialPrefill != null) {
+      _userEditedTitle = initialTitle.trim().isNotEmpty;
+      _userEditedDescription = initialDesc.trim().isNotEmpty;
+      _userEditedImage = initialImage.trim().isNotEmpty;
     }
+
+    final initialImageOrigin = initialImage.trim().isNotEmpty
+        ? ResourceImageOrigin.publisher
+        : ResourceImageOrigin.none;
 
     final useProvidedSyncOnly =
         seedSkills.isNotEmpty &&
@@ -88,12 +114,16 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
             ? SkillsCatalogStatus.loaded
             : SkillsCatalogStatus.loading,
         usersProfile: usersProfile,
-        title: resource?.name ?? '',
-        imageUrl: resource?.thumbnail ?? '',
+        title: initialTitle,
+        imageUrl: initialImage,
+        imageOrigin: initialImageOrigin,
+        suggestedTitle: !isEdit && initialUrl.isNotEmpty
+            ? suggestedTitleFromUrl(initialUrl)
+            : '',
         sourceName: initialSource,
         canonicalUrl: initialUrl,
         url: Url.dirty(initialUrl),
-        description: resource?.description ?? '',
+        description: initialDesc,
         linkType: initialLinkType,
         urlFetchedStatus: isEdit
             ? UrlFetchedStatus.fetched
@@ -119,10 +149,11 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     if (!useProvidedSyncOnly) {
       unawaited(loadSkillsCatalog(fallbackLegacySkills: seedSkills));
     }
-  }
 
-  static const String _kDefaultFetchReadableUrl =
-      'https://us-central1-horse-and-riders-compani-d2bd4.cloudfunctions.net/fetchReadable';
+    if (!isEdit && prefillUrl.isNotEmpty) {
+      unawaited(getMetadata(prefillUrl));
+    }
+  }
 
   Timer? _debounce;
   final ResourcesStore _resourcesRepository;
@@ -144,11 +175,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   String? _metadataDescription;
   String? _metadataSourceName;
 
-  final String _previewMetaUrl;
-  final String _fetchReadableUrl;
-  final String _resolveImageUrl;
-  final LinkMetadataService? _linkMetadataService;
-  final Future<String?> Function()? _idTokenProvider;
+  final LinkMetadataService _linkMetadataService;
   final String? _currentUid;
 
   static int _seq = 0;
@@ -269,11 +296,27 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
               : state.linkType)
         : state.linkType;
 
+    final canReplaceUrlSource =
+        !_userEditedSourceName &&
+        (state.sourceName.trim().isEmpty ||
+            state.sourceName == _metadataSourceName ||
+            state.sourceName == cleanResourceHost(state.canonicalUrl));
+    final nextHostSource = normalized != null
+        ? cleanResourceHost(normalized)
+        : '';
+    if (canReplaceUrlSource) {
+      _metadataSourceName = nextHostSource.isEmpty ? null : nextHostSource;
+    }
+
     final clearedState = state.copyWith(
       url: url,
       urlFetchedStatus: UrlFetchedStatus.initial,
       metadataStatusMessage: '',
+      metadataSource: '',
       canRetryMetadata: false,
+      candidateImages: const [],
+      suggestedTitle:
+          normalized != null ? suggestedTitleFromUrl(normalized) : '',
       title: !_userEditedTitle && state.title == _metadataTitle
           ? ''
           : state.title,
@@ -284,10 +327,10 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       imageUrl: !_userEditedImage && state.imageUrl == _metadataImage
           ? ''
           : state.imageUrl,
-      sourceName:
-          !_userEditedSourceName && state.sourceName == _metadataSourceName
-          ? (normalized != null ? cleanResourceHost(normalized) : '')
-          : state.sourceName,
+      imageOrigin: !_userEditedImage && state.imageUrl == _metadataImage
+          ? ResourceImageOrigin.none
+          : state.imageOrigin,
+      sourceName: canReplaceUrlSource ? nextHostSource : state.sourceName,
       canonicalUrl: normalized ?? '',
       linkType: inferredType,
       isError: false,
@@ -334,11 +377,39 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     emit(
       state.copyWith(
         imageUrl: trimmed,
+        imageOrigin: trimmed.isEmpty
+            ? ResourceImageOrigin.none
+            : ResourceImageOrigin.customUrl,
         imageUrlError: validationError ?? '',
         thumbnailError: '',
         clearPickedThumbnail: trimmed.isNotEmpty,
       ),
     );
+  }
+
+  void selectCandidateImage(String candidateUrl) {
+    final clean = imageSourceUrl(candidateUrl)?.toString() ?? '';
+    if (clean.isEmpty) return;
+    _userEditedImage = true;
+    _metadataImage = clean;
+    emit(
+      state.copyWith(
+        imageUrl: clean,
+        imageOrigin: ResourceImageOrigin.publisher,
+        imageUrlError: '',
+        thumbnailError: '',
+        clearPickedThumbnail: true,
+      ),
+    );
+  }
+
+  void applySuggestedTitle() {
+    final suggestion = state.suggestedTitle.trim();
+    if (suggestion.isEmpty) return;
+    _userEditedTitle = true;
+    _metadataTitle = suggestion;
+    final next = state.copyWith(title: suggestion);
+    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
   }
 
   void removeThumbnail() {
@@ -347,6 +418,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     emit(
       state.copyWith(
         imageUrl: '',
+        imageOrigin: ResourceImageOrigin.none,
         imageUrlError: '',
         thumbnailError: '',
         clearPickedThumbnail: true,
@@ -388,6 +460,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
         state.copyWith(
           thumbnailPicking: false,
           imageUrl: '',
+          imageOrigin: ResourceImageOrigin.uploaded,
           imageUrlError: '',
           thumbnailError: '',
           pickedThumbnailName: prepared.fileName,
@@ -481,101 +554,15 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   bool _checkUrlValid(String url) => normalizeResourceUrlInput(url) != null;
 
-  // ---------- HTTP helper ----------
-  static const _jsonHeaders = {'Content-Type': 'application/json'};
-
-  Future<http.Response?> _postRaw(
-    String endpoint, {
-    required Map<String, dynamic> body,
-    Duration timeout = const Duration(seconds: 12),
-    String? trace,
-    bool includeAuth = false,
-  }) async {
-    final sw = Stopwatch()..start();
-    _d('HTTP', 'POST $endpoint trace=$trace bodyKeys=${body.keys.toList()}');
-    final uri = Uri.parse(endpoint);
-    var headers = _jsonHeaders;
-    if (includeAuth && _idTokenProvider != null) {
-      final token = (await _idTokenProvider())?.trim();
-      if (token != null && token.isNotEmpty) {
-        headers = {..._jsonHeaders, 'Authorization': 'Bearer $token'};
-      }
-    }
-    final resp = await http
-        .post(uri, headers: headers, body: jsonEncode(body))
-        .timeout(timeout);
-    _d(
-      'HTTP',
-      '← $endpoint status=${resp.statusCode} '
-          'len=${resp.body.length}B '
-          'elapsed=${sw.elapsedMilliseconds}ms trace=$trace',
-    );
-    return resp;
-  }
-
-  Future<Map<String, dynamic>?> _postJson(
-    String endpoint, {
-    required Map<String, dynamic> body,
-    Duration timeout = const Duration(seconds: 12),
-    String? trace,
-    bool includeAuth = false,
-  }) async {
-    try {
-      final resp = await _postRaw(
-        endpoint,
-        body: body,
-        timeout: timeout,
-        trace: trace,
-        includeAuth: includeAuth,
-      );
-      if (resp != null && resp.statusCode >= 200 && resp.statusCode < 300) {
-        return jsonDecode(resp.body) as Map<String, dynamic>?;
-      }
-    } catch (e, st) {
-      _d('HTTP', 'ERROR $endpoint trace=$trace error=$e\n$st');
-    }
-    return null;
-  }
-
   String _clip(String s, [int max = 420]) {
     final clean = s.trim();
     return clean.length <= max ? clean : '${clean.substring(0, max - 1)}…';
-  }
-
-  String _absUrl(String maybeRelative, String pageUrl) {
-    if (maybeRelative.isEmpty) return '';
-    try {
-      final base = Uri.parse(pageUrl);
-      final u = Uri.parse(maybeRelative);
-      return u.hasScheme ? u.toString() : base.resolveUri(u).toString();
-    } catch (_) {
-      return maybeRelative;
-    }
   }
 
   static bool _isProxyUrl(String? raw) {
     final uri = Uri.tryParse(raw?.trim() ?? '');
     if (uri == null) return false;
     return uri.host == 'wsrv.nl' || uri.host == 'images.weserv.nl';
-  }
-
-  /// Resolves a preview to its original image URL via `resolveImage`.
-  Future<String?> _resolveImage(
-    String pageUrl, {
-    String? hint,
-    String? trace,
-  }) async {
-    _d('resolveImage', '→ $pageUrl hint="${_clipForLog(hint)}" trace=$trace');
-    final source = imageSourceUrl(hint);
-    final resp = await _postJson(
-      _resolveImageUrl,
-      body: {'url': pageUrl, if (source != null) 'hint': source.toString()},
-      timeout: const Duration(seconds: 15),
-      trace: trace,
-    );
-    return (imageSourceUrl(resp?['resolvedUrl'] as String?) ??
-            imageSourceUrl(resp?['proxiedUrl'] as String?))
-        ?.toString();
   }
 
   Future<void> getMetadata(String rawUrl, {bool forceRefresh = false}) async {
@@ -607,9 +594,31 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     bool isCurrent() => !isClosed && request == _metadataRequest;
     final trace = _newTrace();
     _d('getMetadata', 'start url=$normalized trace=$trace');
+
+    final immediateHost = cleanResourceHost(normalized);
+    final immediateType =
+        !_userEditedLinkType && youtubeWatchUri(normalized) != null
+        ? ResourceType.video
+        : state.linkType;
+    final canPrefillSource =
+        !_userEditedSourceName &&
+        (state.sourceName.trim().isEmpty ||
+            state.sourceName == _metadataSourceName ||
+            state.sourceName == cleanResourceHost(state.canonicalUrl));
+    final immediateSource = canPrefillSource ? immediateHost : state.sourceName;
+    if (canPrefillSource) {
+      _metadataSourceName = immediateHost.isEmpty ? null : immediateHost;
+    }
+
     emit(
       state.copyWith(
         url: Url.dirty(trimmed),
+        canonicalUrl: normalized,
+        sourceName: immediateSource,
+        linkType: immediateType,
+        suggestedTitle: suggestedTitleFromUrl(normalized),
+        candidateImages: const [],
+        metadataSource: '',
         urlFetchedStatus: UrlFetchedStatus.fetching,
         metadataStatusMessage: 'Fetching resource details…',
         canRetryMetadata: false,
@@ -619,260 +628,73 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     );
 
     try {
-      final metadataService = _linkMetadataService;
-      if (metadataService != null) {
-        final result = await metadataService.fetchMetadata(normalized);
-        if (!isCurrent()) return;
-        if (result == null) {
-          _lastFetchedNormalizedUrl = normalized;
-          emit(
-            state.copyWith(
-              urlFetchedStatus: UrlFetchedStatus.manual,
-              metadataStatusMessage:
-                  'No preview details were advertised for this page. '
-                  'You can enter details manually.',
-              canRetryMetadata: true,
-            ),
-          );
-          return;
-        }
-        if (result.blocksEmbedding) {
-          _restrictedPage = resourceWebUri(normalized);
-        }
-        var finalImg = (result.imageUrl ?? '').trim();
-        final shouldResolveImage =
-            metadataService is! CloudFunctionsLinkMetadataService ||
-            finalImg.isEmpty ||
-            _isProxyUrl(finalImg);
-        if (shouldResolveImage) {
-          try {
-            final resolved = await metadataService.resolveImage(
-              normalized,
-              imageHint: finalImg,
-            );
-            if (resolved != null && resolved.isNotEmpty) {
-              finalImg = resolved;
-            }
-          } catch (e, st) {
-            _d('resolveImage', 'ERROR trace=$trace $e\n$st');
-          }
-        }
-        if (!isCurrent()) return;
-        _lastFetchedNormalizedUrl = normalized;
-        _applyMetadata(
-          url: state.url.value,
-          canonicalUrl: result.canonicalUrl ?? normalized,
-          title: (result.title ?? '').trim(),
-          description: _clip(result.description ?? ''),
-          image: finalImg,
-          siteName: (result.siteName ?? '').trim(),
-          inferredType: result.resourceType,
-        );
-        return;
-      }
-
-      // Direct Cloud Functions previewMeta call (single-hop primary).
-      http.Response? previewResp;
-      try {
-        previewResp = await _postRaw(
-          _previewMetaUrl,
-          body: {'url': normalized},
-          trace: trace,
-          includeAuth: true,
-        );
-      } on TimeoutException {
-        if (!isCurrent()) return;
-        emit(
-          state.copyWith(
-            urlFetchedStatus: UrlFetchedStatus.manual,
-            metadataStatusMessage:
-                'The website took too long to respond. '
-                'Retry or enter details manually.',
-            canRetryMetadata: true,
-          ),
-        );
-        return;
-      } catch (e, st) {
-        _d('getMetadata', 'previewMeta HTTP error trace=$trace $e\n$st');
-        previewResp = null;
-      }
-
+      final result = await _linkMetadataService.fetchMetadata(
+        normalized,
+        forceRefresh: forceRefresh,
+      );
       if (!isCurrent()) return;
-
-      if (previewResp != null &&
-          (previewResp.statusCode == 401 || previewResp.statusCode == 403)) {
+      if (result == null) {
+        _lastFetchedNormalizedUrl = normalized;
         emit(
           state.copyWith(
             urlFetchedStatus: UrlFetchedStatus.manual,
             metadataStatusMessage:
-                'Sign in with a verified account to auto-fetch page details, '
-                'or fill in the title manually.',
+                'No preview details were advertised for this page. '
+                'You can enter details manually.',
             canRetryMetadata: true,
           ),
         );
         return;
       }
-      if (previewResp != null && previewResp.statusCode == 422) {
-        emit(
-          state.copyWith(
-            urlFetchedStatus: UrlFetchedStatus.manual,
-            metadataStatusMessage:
-                'This website restricts automated previews. Enter the details '
-                'below, or add an image URL or upload an image you have '
-                'permission to use.',
-            canRetryMetadata: true,
-          ),
-        );
-        return;
-      }
-      if (previewResp != null && previewResp.statusCode == 429) {
-        emit(
-          state.copyWith(
-            urlFetchedStatus: UrlFetchedStatus.manual,
-            metadataStatusMessage:
-                'Preview lookup limit reached. Wait a moment and retry.',
-            canRetryMetadata: true,
-          ),
-        );
-        return;
-      }
-      if (previewResp != null && previewResp.statusCode == 504) {
-        emit(
-          state.copyWith(
-            urlFetchedStatus: UrlFetchedStatus.manual,
-            metadataStatusMessage:
-                'The website timed out. You can retry '
-                'or enter details manually.',
-            canRetryMetadata: true,
-          ),
-        );
-        return;
-      }
-
-      Map<String, dynamic>? p;
-      if (previewResp != null &&
-          previewResp.statusCode >= 200 &&
-          previewResp.statusCode < 300) {
-        final decoded = jsonDecode(previewResp.body);
-        if (decoded is Map<String, dynamic>) {
-          p = decoded;
-        }
-      }
-
-      if (p?['blocksEmbedding'] == true) {
+      if (result.blocksEmbedding) {
         _restrictedPage = resourceWebUri(normalized);
       }
 
-      if (p != null) {
-        String pick(dynamic v) =>
-            (v is String && v.trim().isNotEmpty) ? v.trim() : '';
-
-        final finalPageUrl = pick(p['url']).isNotEmpty
-            ? pick(p['url'])
-            : normalized;
-        final canonicalUrl = pick(p['canonicalUrl']).isNotEmpty
-            ? pick(p['canonicalUrl'])
-            : finalPageUrl;
-        final pTitle = pick(p['title']);
-        final pDesc = pick(p['description']);
-        final pSite = pick(p['siteName']);
-        final rawImg = _absUrl(pick(p['image']), finalPageUrl);
-        final rawType = pick(p['resourceType']);
-        final inferredType = switch (rawType) {
-          'video' => ResourceType.video,
-          'externalArticle' => ResourceType.externalArticle,
-          'link' => ResourceType.link,
-          _ => null,
-        };
-
-        // Only resolve image asynchronously when previewMeta gave no image or
-        // a legacy proxy wrapper.
-        var finalImg = rawImg;
-        if (finalImg.isEmpty || _isProxyUrl(finalImg)) {
-          try {
-            final resolved = await _resolveImage(
-              normalized,
-              hint: finalImg,
-              trace: trace,
-            );
-            if (resolved != null && resolved.isNotEmpty) {
-              finalImg = resolved;
-            }
-          } catch (e, st) {
-            _d('resolveImage', 'ERROR trace=$trace $e\n$st');
+      final rawImg = (result.imageUrl ?? '').trim();
+      var finalImg = rawImg;
+      final unwrappedHint = imageSourceUrl(rawImg)?.toString() ?? rawImg;
+      final shouldResolveImage =
+          _linkMetadataService is! CloudFunctionsLinkMetadataService ||
+          finalImg.isEmpty ||
+          _isProxyUrl(finalImg);
+      if (shouldResolveImage) {
+        try {
+          final resolved = await _linkMetadataService.resolveImage(
+            normalized,
+            imageHint: unwrappedHint,
+          );
+          if (resolved != null && resolved.isNotEmpty) {
+            finalImg = resolved;
           }
+        } catch (e, st) {
+          _d('resolveImage', 'ERROR trace=$trace $e\n$st');
         }
-        if (!isCurrent()) return;
-
-        final hasUseful =
-            pTitle.isNotEmpty || pDesc.isNotEmpty || finalImg.isNotEmpty;
-        if (!hasUseful) {
-          _lastFetchedNormalizedUrl = normalized;
-          emit(
-            state.copyWith(
-              urlFetchedStatus: UrlFetchedStatus.manual,
-              canonicalUrl: canonicalUrl,
-              sourceName: !_userEditedSourceName && pSite.isNotEmpty
-                  ? pSite
-                  : state.sourceName,
-              metadataStatusMessage:
-                  'This page did not expose preview metadata. '
-                  'Enter the resource title manually.',
-              canRetryMetadata: true,
-            ),
-          );
-          return;
-        }
-
-        _lastFetchedNormalizedUrl = normalized;
-        _applyMetadata(
-          url: state.url.value,
-          canonicalUrl: canonicalUrl,
-          title: pTitle,
-          description: _clip(pDesc),
-          image: finalImg,
-          siteName: pSite,
-          inferredType: inferredType,
-        );
-        return;
       }
-
-      // Optional readable fallback when previewMeta returned a 5xx/404.
-      final r = await _postJson(
-        _fetchReadableUrl,
-        body: {'url': normalized},
-        trace: trace,
-        includeAuth: true,
-      );
       if (!isCurrent()) return;
-      if (r != null) {
-        final rTitle = (r['title'] as String? ?? '').trim();
-        final rDesc = (r['description'] as String? ?? '').trim();
-        final rSite = (r['siteName'] as String? ?? '').trim();
-        final rImg = _absUrl((r['image'] as String? ?? '').trim(), normalized);
-        if (rTitle.isNotEmpty || rDesc.isNotEmpty || rImg.isNotEmpty) {
-          _lastFetchedNormalizedUrl = normalized;
-          _applyMetadata(
-            url: state.url.value,
-            canonicalUrl: normalized,
-            title: rTitle,
-            description: _clip(rDesc),
-            image: rImg,
-            siteName: rSite,
-            inferredType: ResourceType.externalArticle,
-          );
-          return;
+
+      final candidates = <String>[];
+      for (final entry in result.candidateImages) {
+        final clean = imageSourceUrl(entry)?.toString();
+        if (clean != null && !candidates.contains(clean)) {
+          candidates.add(clean);
         }
       }
+      final cleanPrimary = imageSourceUrl(finalImg)?.toString() ?? '';
+      if (cleanPrimary.isNotEmpty && !candidates.contains(cleanPrimary)) {
+        candidates.insert(0, cleanPrimary);
+      }
 
-      emit(
-        state.copyWith(
-          urlFetchedStatus: UrlFetchedStatus.manual,
-          metadataStatusMessage:
-              'Preview details are unavailable right now. '
-              'You can retry or enter a title below.',
-          canRetryMetadata: true,
-        ),
+      _lastFetchedNormalizedUrl = normalized;
+      _applyMetadata(
+        url: state.url.value,
+        canonicalUrl: result.canonicalUrl ?? normalized,
+        title: (result.title ?? '').trim(),
+        description: _clip(result.description ?? ''),
+        image: finalImg,
+        candidateImages: candidates,
+        siteName: (result.siteName ?? '').trim(),
+        metadataSource: (result.metadataSource ?? '').trim(),
+        inferredType: result.resourceType,
       );
     } on LinkMetadataFetchException catch (e) {
       if (!isCurrent()) return;
@@ -881,6 +703,17 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
           urlFetchedStatus: UrlFetchedStatus.manual,
           metadataStatusMessage: e.message,
           canRetryMetadata: e.reason != LinkMetadataFailureReason.invalidUrl,
+        ),
+      );
+    } on TimeoutException {
+      if (!isCurrent()) return;
+      emit(
+        state.copyWith(
+          urlFetchedStatus: UrlFetchedStatus.manual,
+          metadataStatusMessage:
+              'The website took too long to respond. '
+              'Retry or enter details manually.',
+          canRetryMetadata: true,
         ),
       );
     } catch (e, st) {
@@ -904,7 +737,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     required String title,
     required String description,
     required String image,
+    List<String> candidateImages = const [],
     required String siteName,
+    String metadataSource = '',
     ResourceType? inferredType,
   }) {
     final canReplaceTitle =
@@ -937,7 +772,8 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
         !_userEditedSourceName &&
         (state.sourceName.trim().isEmpty ||
             state.sourceName == _metadataSourceName ||
-            state.sourceName == cleanResourceHost(url));
+            state.sourceName == cleanResourceHost(url) ||
+            state.sourceName == cleanResourceHost(canonicalUrl));
     if (canReplaceSource) {
       _metadataSourceName = cleanSite;
     }
@@ -945,6 +781,10 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     final nextType = !_userEditedLinkType && inferredType != null
         ? inferredType
         : state.linkType;
+
+    final nextImageOrigin = canReplaceImage && cleanImage.isNotEmpty
+        ? ResourceImageOrigin.publisher
+        : state.imageOrigin;
 
     final sourceLabel = cleanSite.isNotEmpty
         ? cleanSite
@@ -955,6 +795,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       title: canReplaceTitle ? title : state.title,
       description: canReplaceDescription ? description : state.description,
       imageUrl: canReplaceImage ? cleanImage : state.imageUrl,
+      candidateImages: candidateImages,
+      imageOrigin: nextImageOrigin,
+      metadataSource: metadataSource,
       sourceName: canReplaceSource ? cleanSite : state.sourceName,
       linkType: nextType,
       urlFetchedStatus: UrlFetchedStatus.fetched,

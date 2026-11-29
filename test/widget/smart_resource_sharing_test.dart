@@ -77,7 +77,10 @@ class _FakeMetadataService implements LinkMetadataService {
   final Future<LinkMetadataResult?> Function(String url) _handler;
 
   @override
-  Future<LinkMetadataResult?> fetchMetadata(String url) => _handler(url);
+  Future<LinkMetadataResult?> fetchMetadata(
+    String url, {
+    bool forceRefresh = false,
+  }) => _handler(url);
 
   @override
   Future<String?> resolveImage(String pageUrl, {String? imageHint}) async =>
@@ -530,6 +533,81 @@ void main() {
       // Suggested chip moved to selected InputChip and Submit enabled
       expect(find.byType(InputChip), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'displays Choose thumbnail gallery for multiple publisher candidates '
+    'and suggested title chip on restricted URLs',
+    (tester) async {
+      debugNetworkImageHttpClientProvider = () => _StubImageHttpClient(
+        (_) async => _StubImageHttpResponse(200, samplePng),
+      );
+      try {
+        const altImage =
+            'https://elizasydnordressage.com/wp-content/uploads/2023/05/'
+            'ShoulderInDiagram.jpg';
+        var restrictedMode = false;
+        final service = _FakeMetadataService((_) async {
+          if (restrictedMode) {
+            throw const LinkMetadataFetchException(
+              LinkMetadataFailureReason.restricted,
+              'Restricted by challenge',
+            );
+          }
+          return const LinkMetadataResult(
+            url: elizaUrl,
+            canonicalUrl: elizaUrl,
+            title: 'Shoulder-In Course',
+            description: 'Explains shoulder-in aids.',
+            imageUrl: elizaImage,
+            candidateImages: [elizaImage, altImage],
+            siteName: 'Eliza Sydnor Dressage',
+            resourceType: ResourceType.externalArticle,
+          );
+        });
+
+        await buildAppAndOpenQuickShare(tester, metadataService: service);
+
+        await tester.enterText(find.byKey(const Key('resourceUrl')), elizaUrl);
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('chooseThumbnailGallery')), findsOneWidget);
+        expect(find.text('Publisher image'), findsOneWidget);
+
+        // Select second candidate image
+        await tester.ensureVisible(
+          find.byKey(const Key('candidateThumbnail_1')),
+        );
+        await tester.tap(find.byKey(const Key('candidateThumbnail_1')));
+        await tester.pumpAndSettle();
+
+        // Switch to a restricted URL and confirm suggested title chip appears
+        restrictedMode = true;
+        await tester.enterText(
+          find.byKey(const Key('resourceUrl')),
+          'https://protected.example/course/lateral-work-basics',
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+
+        final suggestedTitleChip = find.byKey(
+          const Key('applySuggestedTitleChip'),
+        );
+        expect(suggestedTitleChip, findsOneWidget);
+        await tester.ensureVisible(suggestedTitleChip);
+        await tester.tap(suggestedTitleChip);
+        await tester.pumpAndSettle();
+
+        final titleField = tester.widget<TextField>(
+          find.byKey(const Key('resourceTitle')),
+        );
+        expect(titleField.controller?.text, 'Lateral Work Basics');
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+      }
     },
   );
 }

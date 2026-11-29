@@ -9,6 +9,7 @@ import 'package:form_inputs/form_inputs.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
+import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
@@ -669,6 +670,105 @@ void main() {
         expect(cleared.thumbnail, isNull);
       },
     );
+
+    test(
+      'provides immediate partial preview, candidate image selection, '
+      'URL-derived title suggestion, and Web Share prefill support',
+      () async {
+        expect(
+          suggestedTitleFromUrl(
+            'https://www.horseandhound.co.uk/dressage/how-to-ride-half-pass-40409',
+          ),
+          'How To Ride Half Pass',
+        );
+        expect(
+          suggestedTitleFromUrl('https://www.youtube.com/watch?v=r4eZ2UKPLvs'),
+          isEmpty,
+        );
+
+        final prefill = extractSharedResourcePrefill({
+          'title': 'Shoulder-In Course',
+          'text':
+              'Great dressage notes '
+              'https://elizasydnordressage.com/project/shoulder-in-course/',
+        });
+        expect(
+          prefill.url,
+          'https://elizasydnordressage.com/project/shoulder-in-course/',
+        );
+        expect(prefill.title, 'Shoulder-In Course');
+        expect(prefill.description, 'Great dressage notes');
+
+        await cubit.close();
+        final completer = Completer<LinkMetadataResult?>();
+        final service = _FakeMetadataService((_) => completer.future);
+        cubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: skills,
+          usersProfile: user,
+          resourcesRepository: repo,
+          linkMetadataService: service,
+        );
+
+        final pending = cubit.getMetadata('https://youtu.be/znawaCZDwTs');
+        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetching);
+        expect(cubit.state.sourceName, 'youtu.be');
+        expect(cubit.state.linkType, ResourceType.video);
+
+        completer.complete(
+          const LinkMetadataResult(
+            url: 'https://youtu.be/znawaCZDwTs',
+            canonicalUrl: 'https://www.youtube.com/watch?v=znawaCZDwTs',
+            title: 'Masters Dressage',
+            siteName: 'YouTube',
+            imageUrl: 'https://i.ytimg.com/vi/znawaCZDwTs/hqdefault.jpg',
+            candidateImages: [
+              'https://i.ytimg.com/vi/znawaCZDwTs/hqdefault.jpg',
+              'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
+            ],
+            resourceType: ResourceType.video,
+            metadataSource: 'oembed',
+          ),
+        );
+        await pending;
+
+        expect(cubit.state.sourceName, 'YouTube');
+        expect(cubit.state.metadataSource, 'oembed');
+        expect(cubit.state.imageOrigin, ResourceImageOrigin.publisher);
+        expect(cubit.state.candidateImages, hasLength(2));
+
+        cubit.selectCandidateImage(
+          'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
+        );
+        expect(
+          cubit.state.imageUrl,
+          'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
+        );
+        expect(cubit.state.imageOrigin, ResourceImageOrigin.publisher);
+
+        final manualService = _FakeMetadataService(
+          (_) async => throw const LinkMetadataFetchException(
+            LinkMetadataFailureReason.restricted,
+            'Restricted',
+          ),
+        );
+        final manualCubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: skills,
+          usersProfile: user,
+          resourcesRepository: repo,
+          linkMetadataService: manualService,
+        );
+        addTearDown(manualCubit.close);
+        await manualCubit.getMetadata(elizaUrl);
+        expect(manualCubit.state.urlFetchedStatus, UrlFetchedStatus.manual);
+        expect(manualCubit.state.suggestedTitle, 'Shoulder In Course');
+        manualCubit.applySuggestedTitle();
+        expect(manualCubit.state.title, 'Shoulder In Course');
+      },
+    );
   });
 }
 
@@ -680,7 +780,10 @@ class _FakeMetadataService implements LinkMetadataService {
   final Future<LinkMetadataResult?> Function(String url) _handler;
 
   @override
-  Future<LinkMetadataResult?> fetchMetadata(String url) => _handler(url);
+  Future<LinkMetadataResult?> fetchMetadata(
+    String url, {
+    bool forceRefresh = false,
+  }) => _handler(url);
 
   @override
   Future<String?> resolveImage(String pageUrl, {String? imageHint}) async =>

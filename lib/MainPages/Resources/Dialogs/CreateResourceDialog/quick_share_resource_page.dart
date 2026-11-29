@@ -3,12 +3,16 @@ import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
+import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
+import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
@@ -16,7 +20,9 @@ import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 
 class QuickShareResourcePage extends StatefulWidget {
-  const QuickShareResourcePage({super.key});
+  const QuickShareResourcePage({super.key, this.onShared});
+
+  final VoidCallback? onShared;
 
   static T? _tryRead<T>(BuildContext context) {
     try {
@@ -33,6 +39,7 @@ class QuickShareResourcePage extends StatefulWidget {
     SkillTreeV2Repository? skillTreeV2Repository,
     LinkMetadataService? linkMetadataService,
     ResourceThumbnailPicker? thumbnailPicker,
+    SharedResourcePrefill? initialPrefill,
   }) async {
     final repository =
         _tryRead<ResourcesStore?>(context) ??
@@ -61,6 +68,7 @@ class QuickShareResourcePage extends StatefulWidget {
             skillTreeV2Repository: v2Repo,
             linkMetadataService: metadataSvc,
             thumbnailPicker: thumbnailPicker,
+            initialPrefill: initialPrefill,
             idTokenProvider: () =>
                 authGateway?.getAccessToken() ??
                 authRepository?.getAccessToken() ??
@@ -82,6 +90,132 @@ class QuickShareResourcePage extends StatefulWidget {
   State<QuickShareResourcePage> createState() => _QuickShareResourcePageState();
 }
 
+/// Route wrapper backing `/Resources/share` (PWA Web Share Target and deep links).
+class QuickShareRoutePage extends StatelessWidget {
+  const QuickShareRoutePage({super.key, required this.prefill});
+
+  static const path = 'share';
+  static const name = 'ResourceShare';
+
+  final SharedResourcePrefill prefill;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AppCubit, AppState>(
+      builder: (context, appState) {
+        final profile = appState.usersProfile;
+        final repository =
+            QuickShareResourcePage._tryRead<ResourcesStore?>(context) ??
+            QuickShareResourcePage._tryRead<ResourcesRepository?>(context);
+        if (appState.isGuest || profile == null || repository == null) {
+          final isLoading =
+              !appState.isGuest &&
+              appState.pageStatus == AppPageStatus.loading;
+          return Scaffold(
+            backgroundColor:
+                Theme.of(context).extension<SurfaceGradients>()?.chrome != null
+                ? Colors.transparent
+                : Theme.of(context).colorScheme.surface,
+            appBar: ThemedAppBar(title: const Text('Share resource')),
+            body: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: GradientCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.share_outlined, size: 36),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Sign in to share this resource',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (prefill.url.isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    prefill.url,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
+                                ],
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: () => context.goNamed(
+                                    AuthPage.name,
+                                    queryParameters: {'mode': 'login'},
+                                  ),
+                                  child: const Text('Sign in'),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        final mediaStorage =
+            QuickShareResourcePage._tryRead<MediaStorageRepository?>(context) ??
+            QuickShareResourcePage._tryRead<CloudRepository?>(context);
+        final v2Repo = QuickShareResourcePage._tryRead<SkillTreeV2Repository?>(
+          context,
+        );
+        final metadataSvc =
+            QuickShareResourcePage._tryRead<LinkMetadataService?>(context);
+        final authGateway = QuickShareResourcePage._tryRead<AuthGateway?>(
+          context,
+        );
+        final authRepo =
+            QuickShareResourcePage._tryRead<AuthenticationRepository?>(context);
+        final currentUid =
+            authGateway?.currentUser.id ?? authRepo?.currentUser.id;
+
+        return BlocProvider(
+          create: (_) => CreateResourceDialogCubit(
+            isEdit: false,
+            resource: null,
+            skills: appState.allSkills,
+            usersProfile: profile,
+            resourcesRepository: repository,
+            mediaStorage: mediaStorage,
+            skillTreeV2Repository: v2Repo,
+            linkMetadataService: metadataSvc,
+            initialPrefill: prefill,
+            idTokenProvider: () =>
+                authGateway?.getAccessToken() ??
+                authRepo?.getAccessToken() ??
+                Future<String?>.value(),
+            currentUid: currentUid,
+          ),
+          child: QuickShareResourcePage(
+            onShared: () {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Resource shared')));
+              context.goNamed(ResourcesPage.name);
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
 const _linkTypes = {
   ResourceType.externalArticle: 'Article',
   ResourceType.video: 'Video',
@@ -89,12 +223,23 @@ const _linkTypes = {
 };
 
 class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
-  final _url = TextEditingController();
-  final _title = TextEditingController();
-  final _description = TextEditingController();
-  final _sourceName = TextEditingController();
-  final _imageUrl = TextEditingController();
+  late final TextEditingController _url;
+  late final TextEditingController _title;
+  late final TextEditingController _description;
+  late final TextEditingController _sourceName;
+  late final TextEditingController _imageUrl;
   bool _showImageField = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = context.read<CreateResourceDialogCubit>().state;
+    _url = TextEditingController(text: initial.url.value);
+    _title = TextEditingController(text: initial.title);
+    _description = TextEditingController(text: initial.description);
+    _sourceName = TextEditingController(text: initial.sourceName);
+    _imageUrl = TextEditingController(text: initial.imageUrl);
+  }
 
   @override
   void dispose() {
@@ -147,7 +292,11 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
         _syncController(_sourceName, state.sourceName);
         _syncController(_imageUrl, state.imageUrl);
         if (state.submitStatus == ResourceSubmitStatus.success) {
-          Navigator.of(context).pop(true);
+          if (widget.onShared != null) {
+            widget.onShared!();
+          } else {
+            Navigator.of(context).pop(true);
+          }
         }
       },
       builder: (context, state) {
@@ -417,6 +566,24 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(labelText: 'Title (required)'),
         ),
+        if (state.title.trim().isEmpty &&
+            state.suggestedTitle.isNotEmpty &&
+            state.urlFetchedStatus == UrlFetchedStatus.manual) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ActionChip(
+              key: const Key('applySuggestedTitleChip'),
+              avatar: Icon(
+                Icons.auto_fix_high,
+                size: 16,
+                color: AppTokens.accentColor(context),
+              ),
+              label: Text('Use suggested title: ${state.suggestedTitle}'),
+              onPressed: saving ? null : cubit.applySuggestedTitle,
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         TextField(
           key: const Key('resourceDescription'),
@@ -452,9 +619,13 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
             Icon(Icons.image_outlined, size: 18, color: secondary),
             Text(
               state.pickedThumbnailName != null
-                  ? 'Selected image: ${state.pickedThumbnailName}'
+                  ? 'Uploaded image: ${state.pickedThumbnailName}'
                   : hasThumb
-                  ? 'Preview image ready'
+                  ? switch (state.imageOrigin) {
+                      ResourceImageOrigin.customUrl => 'Custom image URL',
+                      ResourceImageOrigin.uploaded => 'Uploaded image',
+                      _ => 'Publisher image',
+                    }
                   : 'No preview image',
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
@@ -496,6 +667,60 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
               ),
           ],
         ),
+        if (state.candidateImages.length > 1 &&
+            state.pickedThumbnailBytes == null) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Choose thumbnail',
+            style: theme.textTheme.labelMedium?.copyWith(color: secondary),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            key: const Key('chooseThumbnailGallery'),
+            height: 60,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: state.candidateImages.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final candidate = state.candidateImages[index];
+                final isSelected =
+                    imageSourceUrl(state.imageUrl)?.toString() == candidate;
+                return InkWell(
+                  key: Key('candidateThumbnail_$index'),
+                  onTap: saving
+                      ? null
+                      : () => cubit.selectCandidateImage(candidate),
+                  borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                  child: Container(
+                    width: 96,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppTokens.accentColor(context)
+                            : colors.outlineVariant,
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SmartImage(
+                      candidate,
+                      resourceUrl: state.canonicalUrl,
+                      width: 96,
+                      height: 60,
+                      fit: BoxFit.contain,
+                      maxLogicalWidth: 160,
+                      config: const SmartImageConfig(
+                        allowWebHtmlFallback: false,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
         if (state.thumbnailError.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),

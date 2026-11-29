@@ -14,6 +14,8 @@ enum CategoryFilter { All, In_Hand, Husbandry, Mounted, Other }
 
 enum ResourceInputType { link, pdf }
 
+enum ResourceImageOrigin { none, publisher, customUrl, uploaded }
+
 class CreateResourceDialogState extends Equatable {
   const CreateResourceDialogState({
     this.resource,
@@ -21,6 +23,10 @@ class CreateResourceDialogState extends Equatable {
     this.error = '',
     this.usersProfile,
     this.imageUrl = '',
+    this.candidateImages = const [],
+    this.suggestedTitle = '',
+    this.imageOrigin = ResourceImageOrigin.none,
+    this.metadataSource = '',
     this.sourceName = '',
     this.canonicalUrl = '',
     this.metadataStatusMessage = '',
@@ -69,6 +75,10 @@ class CreateResourceDialogState extends Equatable {
   final bool isError;
   final String title;
   final String imageUrl;
+  final List<String> candidateImages;
+  final String suggestedTitle;
+  final ResourceImageOrigin imageOrigin;
+  final String metadataSource;
   final String imageUrlError;
   final String thumbnailError;
   final String sourceName;
@@ -122,6 +132,10 @@ class CreateResourceDialogState extends Equatable {
     String? error,
     bool? isError,
     String? imageUrl,
+    List<String>? candidateImages,
+    String? suggestedTitle,
+    ResourceImageOrigin? imageOrigin,
+    String? metadataSource,
     String? imageUrlError,
     String? thumbnailError,
     String? sourceName,
@@ -183,6 +197,10 @@ class CreateResourceDialogState extends Equatable {
       isError: isError ?? this.isError,
       resource: resource ?? this.resource,
       imageUrl: imageUrl ?? this.imageUrl,
+      candidateImages: candidateImages ?? this.candidateImages,
+      suggestedTitle: suggestedTitle ?? this.suggestedTitle,
+      imageOrigin: imageOrigin ?? this.imageOrigin,
+      metadataSource: metadataSource ?? this.metadataSource,
       imageUrlError: imageUrlError ?? this.imageUrlError,
       thumbnailError: thumbnailError ?? this.thumbnailError,
       sourceName: sourceName ?? this.sourceName,
@@ -241,6 +259,10 @@ class CreateResourceDialogState extends Equatable {
     isError,
     resource,
     imageUrl,
+    candidateImages,
+    suggestedTitle,
+    imageOrigin,
+    metadataSource,
     imageUrlError,
     thumbnailError,
     sourceName,

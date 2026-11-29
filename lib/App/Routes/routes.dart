@@ -19,6 +19,7 @@ import 'package:horseandriderscompanion/MainPages/Privacy%20Policy/privacy_polic
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/viewing_profile_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/quick_share_resource_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
@@ -26,6 +27,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_view.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 
 class Routes {
   GoRouter router({
@@ -383,6 +385,21 @@ class Routes {
                           key: state.pageKey,
                           name: state.name,
                           child: ResourceWebPage.fromState(state),
+                        );
+                      },
+                    ),
+                    // Resource → Web Share Target / Deep-Link Share
+                    GoRoute(
+                      name: QuickShareRoutePage.name,
+                      path: QuickShareRoutePage.path,
+                      pageBuilder: (context, state) {
+                        final prefill = extractSharedResourcePrefill(
+                          state.uri.queryParameters,
+                        );
+                        return _horizontalSlidePage(
+                          key: state.pageKey,
+                          name: state.name,
+                          child: QuickShareRoutePage(prefill: prefill),
                         );
                       },
                     ),

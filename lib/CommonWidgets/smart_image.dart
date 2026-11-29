@@ -151,7 +151,7 @@ class _SmartImageState extends State<SmartImage> {
       widget.linkMetadataService,
     );
     final resolver =
-        widget.linkMetadataService ?? const CloudFunctionsLinkMetadataService();
+        widget.linkMetadataService ?? CloudFunctionsLinkMetadataService();
     final preview =
         SmartImage._previews.remove(key) ??
         _Preview(

@@ -392,7 +392,7 @@ function pathLooksLikeWpUpload(u) {
   }
 }
 
-async function isImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupFn} = {}) {
+async function probeImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupFn} = {}) {
   try {
     let r = await safeFetch(u, {
       method: 'HEAD',
@@ -401,7 +401,9 @@ async function isImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupF
       fetchFn,
       lookupFn,
     });
-    let ok = r.ok && String(r.headers?.get?.('content-type') || '').toLowerCase().startsWith('image/');
+    let ct = String(r.headers?.get?.('content-type') || '').toLowerCase();
+    let ok = r.ok && ct.startsWith('image/');
+    let status = r.status;
     await r.body?.cancel?.();
     if (!ok) {
       r = await safeFetch(u, {
@@ -411,28 +413,102 @@ async function isImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupF
         fetchFn,
         lookupFn,
       });
-      ok = r.ok && String(r.headers?.get?.('content-type') || '').toLowerCase().startsWith('image/');
+      ct = String(r.headers?.get?.('content-type') || '').toLowerCase();
+      ok = r.ok && ct.startsWith('image/');
+      status = r.status;
       await r.body?.cancel?.();
     }
-    return ok;
+    return {ok, status};
+  } catch {
+    return {ok: false, status: 0};
+  }
+}
+
+async function isImageUrl(u, signal, {fetchFn = fetch, lookupFn = defaultLookupFn} = {}) {
+  const res = await probeImageUrl(u, signal, {fetchFn, lookupFn});
+  return res.ok;
+}
+
+function isPlausibleImageUrl(resolvedUrl) {
+  if (!resolvedUrl) return false;
+  try {
+    const parsed = new URL(resolvedUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const pathname = parsed.pathname.toLowerCase();
+    if (pathname.endsWith('.svg')) return false;
+    if (/(favicon|emoji|spacer|pixel|1x1|blank\.gif|sprite|gravatar|avatar)/.test(pathname)) {
+      return false;
+    }
+    const badName = new RegExp(
+        '(^|[/_-])(logo|custom-logo|header[-_]?logo|web[-_]?banner|ad[-_]?banner|advert|sponsor|promo[-_]?banner)([/_.-]|$)',
+    );
+    if (badName.test(pathname)) {
+      return false;
+    }
+    if (pathname.includes('/wp-content/themes/') && /(logo|header|icon|badge)/.test(pathname)) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
 }
 
-function collectImageCandidates(html, baseUrl) {
-  const cheerio = getCheerio();
-  const $ = cheerio.load(html);
-  const list = [];
+function isPlausibleContentImg($el, resolvedUrl) {
+  if (!isPlausibleImageUrl(resolvedUrl)) return false;
+  try {
+    const alt = String($el.attr('alt') || '').toLowerCase();
+    const cls = String($el.attr('class') || '').toLowerCase();
+    const id = String($el.attr('id') || '').toLowerCase();
+    const combined = `${alt} ${cls} ${id}`;
+    if (/(favicon|emoji|spacer|pixel|1x1|blank\.gif|sprite|gravatar|avatar)/.test(combined)) {
+      return false;
+    }
+    if (cls.includes('custom-logo')) return false;
+    const w = Number($el.attr('width'));
+    const h = Number($el.attr('height'));
+    if (Number.isFinite(w) && w > 0 && w < 80) return false;
+    if (Number.isFinite(h) && h > 0 && h < 80) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-  $('meta[property="og:image"], meta[name="twitter:image"], meta[property="og:image:secure_url"]').each((_, el) => {
-    const content = $(el).attr('content');
-    if (content) list.push(absUrl(content, baseUrl));
-  });
+function dedupUrls(urls) {
+  const seen = Object.create(null);
+  const out = [];
+  for (const u of urls) {
+    if (!u || seen[u]) continue;
+    seen[u] = true;
+    out.push(u);
+  }
+  return out;
+}
+
+function collectTieredImageCandidates(html, baseUrl, {filterPlausible = true} = {}) {
+  const cheerio = getCheerio();
+  const $ = cheerio.load(html || '');
+  const tier1 = [];
+
+  const metaSelectors = [
+    'meta[property="og:image:secure_url"]',
+    'meta[property="og:image"]',
+    'meta[name="og:image"]',
+    'meta[name="twitter:image"]',
+    'meta[name="twitter:image:src"]',
+    'meta[property="twitter:image"]',
+  ];
+  for (const sel of metaSelectors) {
+    $(sel).each((_, el) => {
+      const content = $(el).attr('content');
+      if (content) tier1.push(absUrl(content, baseUrl));
+    });
+  }
 
   $('link[rel="image_src"]').each((_, el) => {
     const href = $(el).attr('href');
-    if (href) list.push(absUrl(href, baseUrl));
+    if (href) tier1.push(absUrl(href, baseUrl));
   });
 
   $('script[type="application/ld+json"]').each((_, el) => {
@@ -444,62 +520,92 @@ function collectImageCandidates(html, baseUrl) {
         if (Array.isArray(x)) return x.forEach(walk);
         if (typeof x === 'object') {
           if (x.image) images.push(x.image);
+          if (x.thumbnailUrl) images.push(x.thumbnailUrl);
           Object.values(x).forEach(walk);
         }
       })(data);
       const flattened = (images.flat && images.flat(99)) || images;
       flattened.forEach((v) => {
-        if (typeof v === 'string') list.push(absUrl(v, baseUrl));
-        else if (v && typeof v.url === 'string') list.push(absUrl(v.url, baseUrl));
+        if (typeof v === 'string') tier1.push(absUrl(v, baseUrl));
+        else if (v && typeof v.url === 'string') tier1.push(absUrl(v.url, baseUrl));
+        else if (v && typeof v.contentUrl === 'string') tier1.push(absUrl(v.contentUrl, baseUrl));
       });
     } catch {
       // ignore JSON parse issues
     }
   });
 
-  $('img').each((_, el) => {
-    const src = $(el).attr('src');
-    if (src) list.push(absUrl(src, baseUrl));
+  const collectScopeImages = (selector) => {
+    const scopeList = [];
+    $(selector).each((_, el) => {
+      const $el = $(el);
+      const rawCandidates = [
+        $el.attr('src'),
+        $el.attr('data-src'),
+        $el.attr('data-lazy-src'),
+      ];
+      for (const raw of rawCandidates) {
+        const u = safeHttpUrl(raw, baseUrl);
+        if (u && (!filterPlausible || isPlausibleContentImg($el, u))) {
+          scopeList.push(u);
+          break;
+        }
+      }
+      const srcset = $el.attr('srcset') || $el.attr('data-srcset');
+      if (srcset) {
+        srcset
+            .split(',')
+            .map((s) => s.trim().split(' ')[0])
+            .forEach((uStr) => {
+              const u = safeHttpUrl(uStr, baseUrl);
+              if (u && (!filterPlausible || isPlausibleContentImg($el, u))) {
+                scopeList.push(u);
+              }
+            });
+      }
+    });
+    return scopeList;
+  };
 
-    const srcset = $(el).attr('srcset');
-    if (srcset) {
-      srcset
-          .split(',')
-          .map((s) => s.trim().split(' ')[0])
-          .forEach((u) => {
-            if (u) list.push(absUrl(u, baseUrl));
-          });
-    }
-  });
+  const articleImgs = collectScopeImages('article img, .entry-content img, .post-content img, figure img');
+  const mainImgs = collectScopeImages('main img');
+  const generalImgs = collectScopeImages('img');
 
-  $('source[srcset]').each((_, el) => {
+  const sourceList = [];
+  $('article source[srcset], main source[srcset], source[srcset]').each((_, el) => {
     const srcset = $(el).attr('srcset');
     if (!srcset) return;
     srcset
         .split(',')
         .map((s) => s.trim().split(' ')[0])
-        .forEach((u) => {
-          if (u) list.push(absUrl(u, baseUrl));
+        .forEach((uStr) => {
+          const u = safeHttpUrl(uStr, baseUrl);
+          if (u && (!filterPlausible || isPlausibleImageUrl(u))) sourceList.push(u);
         });
   });
 
   $('a[href]').each((_, el) => {
     const href = $(el).attr('href');
     if (href && looksLikeDirectImage(href)) {
-      list.push(absUrl(href, baseUrl));
+      const u = safeHttpUrl(href, baseUrl);
+      if (u && (!filterPlausible || isPlausibleImageUrl(u))) sourceList.push(u);
     }
   });
 
-  const seen = Object.create(null);
-  const out = [];
-  for (const u of list) {
-    if (!u) continue;
-    if (!seen[u]) {
-      seen[u] = true;
-      out.push(u);
-    }
-  }
-  return out;
+  const cleanTier1 = dedupUrls(tier1.map((u) => safeHttpUrl(u, baseUrl)).filter(Boolean));
+  const tier3 = dedupUrls([
+    ...sortCandidatesHeuristically(dedupUrls(articleImgs), baseUrl),
+    ...sortCandidatesHeuristically(dedupUrls(mainImgs), baseUrl),
+    ...sortCandidatesHeuristically(dedupUrls(generalImgs), baseUrl),
+    ...sourceList,
+  ]).filter((u) => !cleanTier1.includes(u));
+
+  return {tier1: cleanTier1, tier3};
+}
+
+function collectImageCandidates(html, baseUrl) {
+  const {tier1, tier3} = collectTieredImageCandidates(html, baseUrl, {filterPlausible: true});
+  return [...tier1, ...tier3];
 }
 
 function sortCandidatesHeuristically(candidates, pageUrl) {
@@ -531,17 +637,40 @@ function sortCandidatesHeuristically(candidates, pageUrl) {
       .map(({u}) => u);
 }
 
+function wpBaseOrigins(pageUrl, oembedLink) {
+  const bases = [];
+  if (oembedLink) {
+    try {
+      const u = new URL(oembedLink);
+      const idx = u.pathname.indexOf('/wp-json/');
+      if (idx !== -1) {
+        bases.push(`${u.origin}${u.pathname.slice(0, idx)}`);
+      }
+    } catch {
+      // ignore
+    }
+  }
+  try {
+    const u = new URL(pageUrl);
+    bases.push(u.origin);
+    const segs = u.pathname.split('/').filter(Boolean);
+    if (segs.length >= 2 && segs[0] !== 'wp-json' && segs[0] !== 'wp-content') {
+      bases.push(`${u.origin}/${segs[0]}`);
+    }
+  } catch {
+    // ignore
+  }
+  return Array.from(new Set(bases));
+}
+
 async function wpMediaCandidates(
     pageUrl,
     originalUrl,
     signal,
-    {fetchFn = fetch, lookupFn = defaultLookupFn} = {},
+    {oembedLink = '', fetchFn = fetch, lookupFn = defaultLookupFn} = {},
 ) {
   const out = [];
   try {
-    const base = new URL(pageUrl);
-    const origin = base.origin;
-
     const from = (u) => {
       try {
         return new URL(u).pathname.split('/').pop() || '';
@@ -550,56 +679,61 @@ async function wpMediaCandidates(
       }
     };
     const file = from(originalUrl || pageUrl);
-    const nameNoExt = file.replace(/\.[a-z0-9]+$/i, '');
+    const nameNoExt = decodeURIComponent(file).replace(/\.[a-z0-9]+$/i, '');
 
     const variants = Array.from(new Set([
       nameNoExt,
+      nameNoExt.replace(/[-_]\d+x\d+$/i, ''),
       nameNoExt.replace(/[_-]\d+$/, ''),
       nameNoExt.replace(/_/g, '-'),
       nameNoExt.replace(/-/g, '_'),
       nameNoExt.toLowerCase(),
-      nameNoExt.toUpperCase(),
     ])).filter(Boolean);
 
+    const bases = wpBaseOrigins(pageUrl, oembedLink);
+    const primaryBase = bases[0] || new URL(pageUrl).origin;
+
     try {
-      const oembed = `${origin}/wp-json/oembed/1.0/embed?url=${encodeURIComponent(pageUrl)}`;
+      const oembed = oembedLink ||
+        `${primaryBase}/wp-json/oembed/1.0/embed?url=${encodeURIComponent(pageUrl)}`;
       const r = await safeFetch(oembed, {headers: DEFAULT_HEADERS, signal, fetchFn, lookupFn});
-      if (r.ok) {
+      if (r.ok && String(r.headers?.get?.('content-type') || '').toLowerCase().includes('json')) {
         const j = await r.json();
-        if (j && j.thumbnail_url) out.push(j.thumbnail_url);
+        const thumb = safeHttpUrl(j?.thumbnail_url, pageUrl);
+        if (thumb) out.push(thumb);
+      } else {
+        await r.body?.cancel?.();
       }
     } catch {
       // ignore
     }
 
     for (const v of variants.slice(0, 2)) {
-      if (signal.aborted) break;
-      const api = `${origin}/wp-json/wp/v2/media?search=${encodeURIComponent(v)}`;
-      const r = await safeFetch(api, {headers: DEFAULT_HEADERS, signal, fetchFn, lookupFn});
-      if (!r.ok) continue;
-      const arr = await r.json();
-      for (const item of (Array.isArray(arr) ? arr : [])) {
-        if (item && item.source_url) out.push(item.source_url);
-        const sizes = (item && item.media_details && item.media_details.sizes) || {};
-        if (sizes.full && sizes.full.source_url) out.push(sizes.full.source_url);
+      if (signal?.aborted) break;
+      const api = `${primaryBase}/wp-json/wp/v2/media?search=${encodeURIComponent(v)}`;
+      try {
+        const r = await safeFetch(api, {headers: DEFAULT_HEADERS, signal, fetchFn, lookupFn});
+        if (!r.ok || !String(r.headers?.get?.('content-type') || '').toLowerCase().includes('json')) {
+          await r.body?.cancel?.();
+          continue;
+        }
+        const arr = await r.json();
+        for (const item of (Array.isArray(arr) ? arr : [])) {
+          const direct = safeHttpUrl(item?.source_url, pageUrl);
+          if (direct) out.push(direct);
+          const full = safeHttpUrl(item?.media_details?.sizes?.full?.source_url, pageUrl);
+          if (full) out.push(full);
+        }
+        if (out.length >= 6) break;
+      } catch {
+        // ignore
       }
-      if (out.length >= 6) break;
     }
   } catch {
     // ignore
   }
 
-  const seen = Object.create(null);
-  const dedup = [];
-  for (const u of out) {
-    if (!u) continue;
-    const abs = absUrl(u, pageUrl);
-    if (!seen[abs]) {
-      seen[abs] = true;
-      dedup.push(abs);
-    }
-  }
-  return dedup;
+  return dedupUrls(out.map((u) => absUrl(u, pageUrl)).filter(Boolean));
 }
 
 function proxied(u) {
@@ -627,17 +761,53 @@ function handleEndpointError(res, logger, err) {
   return res.status(500).json({error: String(err?.message || err)});
 }
 
+const NAMED_HTML_ENTITIES = {
+  amp: '&',
+  apos: '\'',
+  quot: '"',
+  lt: '<',
+  gt: '>',
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+};
+
+function decodeHtmlEntities(raw) {
+  if (typeof raw !== 'string' || !raw.includes('&')) return String(raw || '');
+  return raw
+      .replace(/&#(\d+);/g, (m, dec) => {
+        const code = Number.parseInt(dec, 10);
+        return Number.isFinite(code) && code >= 32 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+      })
+      .replace(/&#x([0-9a-f]+);/gi, (m, hex) => {
+        const code = Number.parseInt(hex, 16);
+        return Number.isFinite(code) && code >= 32 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+      })
+      .replace(/&([a-z]+);/gi, (m, name) => NAMED_HTML_ENTITIES[name.toLowerCase()] ?? m);
+}
+
 function sanitizeMetaText(raw, maxLen) {
   if (typeof raw !== 'string') return '';
+  const decoded = decodeHtmlEntities(raw);
   let collapsed = '';
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    collapsed += (code < 32 || code === 127) ? ' ' : raw[i];
+  for (let i = 0; i < decoded.length; i++) {
+    const code = decoded.charCodeAt(i);
+    collapsed += (code < 32 || code === 127) ? ' ' : decoded[i];
   }
   const clean = collapsed.replace(/\s+/g, ' ').trim();
   if (!clean) return '';
   if (clean.length <= maxLen) return clean;
   return `${clean.slice(0, maxLen - 1).trim()}…`;
+}
+
+function stripHtmlToText(rawHtml, maxLen) {
+  if (typeof rawHtml !== 'string' || !rawHtml.trim()) return '';
+  return sanitizeMetaText(rawHtml.replace(/<[^>]*>/g, ' '), maxLen);
 }
 
 function safeHttpUrl(maybeRelative, baseUrl) {
@@ -729,7 +899,9 @@ function extractJsonLdMeta(nodes, finalUrl) {
     if (types.some((t) => articleTypes.has(t))) return 4;
     if (types.some((t) => t === 'webpage' || t === 'itempage')) return 3;
     if (types.some((t) => t === 'website')) return 2;
-    if (types.some((t) => t === 'organization' || t === 'person' || t === 'breadcrumblist')) return 0;
+    if (types.some((t) => t === 'organization' || t === 'person' || t === 'breadcrumblist' || t === 'imageobject')) {
+      return 0;
+    }
     return 1;
   };
 
@@ -743,7 +915,7 @@ function extractJsonLdMeta(nodes, finalUrl) {
       if (!title && typeof (node.headline || node.name) === 'string') {
         title = sanitizeMetaText(node.headline || node.name, 240);
       }
-      if (!description && typeof node.description === 'string') {
+      if (priority >= 3 && !description && typeof node.description === 'string') {
         description = sanitizeMetaText(node.description, 500);
       }
       if (!image) {
@@ -767,30 +939,18 @@ function extractJsonLdMeta(nodes, finalUrl) {
   return {title, description, image, siteName, resourceType};
 }
 
-function isPlausibleContentImg($el, resolvedUrl) {
-  if (!resolvedUrl) return false;
-  try {
-    const parsed = new URL(resolvedUrl);
-    const pathname = parsed.pathname.toLowerCase();
-    if (pathname.endsWith('.svg')) return false;
-    const alt = String($el.attr('alt') || '').toLowerCase();
-    const cls = String($el.attr('class') || '').toLowerCase();
-    const id = String($el.attr('id') || '').toLowerCase();
-    const combined = `${pathname} ${alt} ${cls} ${id}`;
-    if (/(favicon|emoji|spacer|pixel|1x1|blank\.gif|sprite|gravatar|avatar)/.test(combined)) {
-      return false;
-    }
-    if (/(^|[/_-])logo([/_.-]|$)/.test(pathname) || cls.includes('custom-logo')) {
-      return false;
-    }
-    const w = Number($el.attr('width'));
-    const h = Number($el.attr('height'));
-    if (Number.isFinite(w) && w > 0 && w < 80) return false;
-    if (Number.isFinite(h) && h > 0 && h < 80) return false;
-    return true;
-  } catch {
-    return false;
+function extractFirstParagraphExcerpt($) {
+  const scopes = ['article p', '.entry-content p, .post-content p', 'main p', 'p'];
+  for (const selector of scopes) {
+    let found = '';
+    $(selector).each((_, el) => {
+      if (found) return;
+      const text = sanitizeMetaText($(el).text(), 500);
+      if (text.length >= 40) found = text;
+    });
+    if (found) return found;
   }
+  return '';
 }
 
 function isVideoPageUrl(urlStr) {
@@ -810,7 +970,7 @@ function isVideoPageUrl(urlStr) {
   }
 }
 
-function extractPageMetadata(html, finalUrl) {
+function extractPageDetails(html, finalUrl) {
   const cheerio = getCheerio();
   const $ = cheerio.load(html || '');
   const metaAttr = (selectors) => {
@@ -827,49 +987,17 @@ function extractPageMetadata(html, finalUrl) {
     sanitizeMetaText(metaAttr(['meta[property="og:title"]', 'meta[name="og:title"]']), 240) ||
     sanitizeMetaText(metaAttr(['meta[name="twitter:title"]', 'meta[property="twitter:title"]']), 240) ||
     jsonLd.title ||
-    sanitizeMetaText($('title').first().text(), 240);
+    sanitizeMetaText($('title').first().text(), 240) ||
+    sanitizeMetaText($('article h1, main h1, h1').first().text(), 240);
 
-  const description =
+  const metaDescription =
     sanitizeMetaText(metaAttr(['meta[property="og:description"]', 'meta[name="og:description"]']), 500) ||
     sanitizeMetaText(metaAttr(['meta[name="twitter:description"]', 'meta[property="twitter:description"]']), 500) ||
-    jsonLd.description ||
     sanitizeMetaText(metaAttr(['meta[name="description"]']), 500);
 
-  let image =
-    safeHttpUrl(
-        metaAttr([
-          'meta[property="og:image:secure_url"]',
-          'meta[property="og:image"]',
-          'meta[name="og:image"]',
-        ]),
-        finalUrl,
-    ) ||
-    safeHttpUrl(
-        metaAttr([
-          'meta[name="twitter:image"]',
-          'meta[name="twitter:image:src"]',
-          'meta[property="twitter:image"]',
-        ]),
-        finalUrl,
-    ) ||
-    jsonLd.image ||
-    safeHttpUrl($('link[rel="image_src"]').attr('href'), finalUrl);
-
-  if (!image) {
-    $('article img, main img, img').each((_, el) => {
-      if (image) return;
-      const $el = $(el);
-      const rawSrc =
-        $el.attr('src') ||
-        $el.attr('data-src') ||
-        ($el.attr('srcset') || '').split(',')[0]?.trim().split(' ')[0] ||
-        '';
-      const candidate = safeHttpUrl(rawSrc, finalUrl);
-      if (isPlausibleContentImg($el, candidate)) {
-        image = candidate;
-      }
-    });
-  }
+  const description = metaDescription || jsonLd.description || extractFirstParagraphExcerpt($);
+  const {tier1, tier3} = collectTieredImageCandidates(html, finalUrl, {filterPlausible: true});
+  const image = tier1[0] || tier3[0] || '';
 
   const canonicalUrl =
     safeHttpUrl($('link[rel="canonical"]').attr('href'), finalUrl) ||
@@ -891,14 +1019,29 @@ function extractPageMetadata(html, finalUrl) {
     resourceType = 'externalArticle';
   }
 
+  const oembedUrl = safeHttpUrl(
+      $('link[rel="alternate"][type="application/json+oembed"]').attr('href'),
+      finalUrl,
+  );
+
   return {
-    canonicalUrl,
-    title,
-    description,
-    image,
-    siteName,
-    resourceType,
+    meta: {
+      canonicalUrl,
+      title,
+      description,
+      image,
+      siteName,
+      resourceType,
+    },
+    metaDescription,
+    tier1,
+    tier3,
+    oembedUrl,
   };
+}
+
+function extractPageMetadata(html, finalUrl) {
+  return extractPageDetails(html, finalUrl).meta;
 }
 
 function isLikelyChallengeResponse(html, headers, meta) {
@@ -921,19 +1064,341 @@ function isLikelyChallengeResponse(html, headers, meta) {
   );
 }
 
+async function fetchVideoOembed(urlStr, signal, {fetchFn = fetch, lookupFn = defaultLookupFn} = {}) {
+  try {
+    const u = new URL(urlStr);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    let endpoint = '';
+    let defaultSite = '';
+    if (host === 'youtu.be' || host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (!isVideoPageUrl(urlStr)) return null;
+      endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(urlStr)}&format=json`;
+      defaultSite = 'YouTube';
+    } else if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      if (!isVideoPageUrl(urlStr)) return null;
+      endpoint = `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(urlStr)}`;
+      defaultSite = 'Vimeo';
+    } else {
+      return null;
+    }
+    const r = await safeFetch(endpoint, {headers: DEFAULT_HEADERS, signal, fetchFn, lookupFn});
+    if (!r.ok || !String(r.headers?.get?.('content-type') || '').toLowerCase().includes('json')) {
+      await r.body?.cancel?.();
+      return null;
+    }
+    const j = await r.json();
+    const title = sanitizeMetaText(j?.title || '', 240);
+    const image = safeHttpUrl(j?.thumbnail_url, urlStr);
+    const siteName = sanitizeMetaText(j?.provider_name || defaultSite, 120) || defaultSite;
+    if (!title && !image) return null;
+    return {
+      title,
+      description: '',
+      image,
+      siteName,
+      resourceType: 'video',
+      metadataSource: 'oembed',
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchWordPressMetadata(
+    pageUrl,
+    {oembedLink = '', signal, fetchFn = fetch, lookupFn = defaultLookupFn} = {},
+) {
+  const out = {
+    title: '',
+    description: '',
+    image: '',
+    siteName: '',
+    resourceType: '',
+    metadataSource: '',
+  };
+  let bases;
+  let slug = '';
+  let pathLower = '';
+  try {
+    const parsed = new URL(pageUrl);
+    pathLower = parsed.pathname.toLowerCase();
+    const segs = parsed.pathname.split('/').filter(Boolean);
+    slug = segs[segs.length - 1] || '';
+    bases = wpBaseOrigins(pageUrl, oembedLink);
+  } catch {
+    return null;
+  }
+  const primaryBase = bases[0];
+  if (!primaryBase) return null;
+
+  // Step 2a: Official WordPress oEmbed endpoint (1 bounded request)
+  try {
+    const endpoint = oembedLink ||
+      `${primaryBase}/wp-json/oembed/1.0/embed?url=${encodeURIComponent(pageUrl)}`;
+    const r = await safeFetch(endpoint, {headers: DEFAULT_HEADERS, signal, fetchFn, lookupFn});
+    if (r.ok && String(r.headers?.get?.('content-type') || '').toLowerCase().includes('json')) {
+      const j = await r.json();
+      out.title = sanitizeMetaText(j?.title || '', 240);
+      out.image = safeHttpUrl(j?.thumbnail_url, pageUrl);
+      out.siteName = sanitizeMetaText(j?.provider_name || '', 120);
+      if (out.title || out.image) out.metadataSource = 'oembed';
+    } else {
+      await r.body?.cancel?.();
+    }
+  } catch {
+    // ignore
+  }
+
+  // Step 2b: WordPress REST v2 post/page/project slug query (at most 2 bounded requests)
+  if (slug && !signal?.aborted) {
+    const postTypes = pathLower.includes('/project/') ?
+      ['project', 'posts'] :
+      ['posts', 'pages'];
+    let probes = 0;
+    outer:
+    for (const base of bases) {
+      for (const type of postTypes) {
+        if (signal?.aborted || probes >= 2) break outer;
+        probes += 1;
+        const api = `${base}/wp-json/wp/v2/${type}?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia`;
+        try {
+          const r = await safeFetch(api, {headers: DEFAULT_HEADERS, signal, fetchFn, lookupFn});
+          if (!r.ok || !String(r.headers?.get?.('content-type') || '').toLowerCase().includes('json')) {
+            await r.body?.cancel?.();
+            continue;
+          }
+          const arr = await r.json();
+          if (Array.isArray(arr) && arr.length > 0) {
+            const item = arr[0];
+            const restTitle = stripHtmlToText(item?.title?.rendered || '', 240);
+            const restDesc = stripHtmlToText(item?.excerpt?.rendered || '', 500);
+            const media = item?._embedded?.['wp:featuredmedia']?.[0];
+            const restImg =
+              safeHttpUrl(media?.source_url, pageUrl) ||
+              safeHttpUrl(media?.media_details?.sizes?.full?.source_url, pageUrl);
+            if (restTitle && !out.title) out.title = restTitle;
+            if (restDesc) out.description = restDesc;
+            if (restImg) out.image = restImg;
+            out.resourceType = 'externalArticle';
+            out.metadataSource = 'wordpress-rest';
+            break outer;
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }
+
+  if (!out.title && !out.description && !out.image) return null;
+  return out;
+}
+
+function createPreviewCache({
+  maxEntries = 300,
+  successTtlMs = 15 * 60 * 1000,
+  restrictedTtlMs = 2 * 60 * 1000,
+  nowFn = Date.now,
+} = {}) {
+  const store = new Map();
+  const inFlight = new Map();
+
+  const normalizeKey = (rawUrl) => {
+    try {
+      const u = new URL(rawUrl);
+      u.hash = '';
+      return u.toString();
+    } catch {
+      return rawUrl;
+    }
+  };
+
+  return {
+    get(rawUrl) {
+      const key = normalizeKey(rawUrl);
+      const entry = store.get(key);
+      if (!entry) return null;
+      if (nowFn() >= entry.expiresAt) {
+        store.delete(key);
+        return null;
+      }
+      return entry;
+    },
+    set(rawUrl, status, body) {
+      if (status !== 200 && status !== 422) return;
+      const ttl = status === 200 ? successTtlMs : restrictedTtlMs;
+      if (ttl <= 0) return;
+      const key = normalizeKey(rawUrl);
+      if (store.has(key)) store.delete(key);
+      while (store.size >= maxEntries) {
+        const oldest = store.keys().next().value;
+        if (oldest === undefined) break;
+        store.delete(oldest);
+      }
+      store.set(key, {status, body, expiresAt: nowFn() + ttl});
+    },
+    async runExclusive(rawUrl, fn) {
+      const key = normalizeKey(rawUrl);
+      const pending = inFlight.get(key);
+      if (pending) return pending;
+      const promise = Promise.resolve().then(fn);
+      inFlight.set(key, promise);
+      try {
+        return await promise;
+      } finally {
+        if (inFlight.get(key) === promise) {
+          inFlight.delete(key);
+        }
+      }
+    },
+  };
+}
+
+function createSecondaryProviderAdapter({
+  name,
+  fetchMetadata,
+  timeoutMs = 5000,
+} = {}) {
+  if (!name || typeof fetchMetadata !== 'function') {
+    throw new Error('Secondary provider adapter requires name and fetchMetadata');
+  }
+  return {
+    name: String(name),
+    async lookup(url, {parentSignal} = {}) {
+      const timeoutSignal = AbortSignal.timeout(timeoutMs);
+      const signal = parentSignal && typeof AbortSignal.any === 'function' ?
+        AbortSignal.any([parentSignal, timeoutSignal]) :
+        timeoutSignal;
+      try {
+        // Security boundary: NEVER forward user auth tokens, cookies, or UIDs.
+        const raw = await fetchMetadata({url, signal});
+        if (!raw || typeof raw !== 'object') return null;
+        const canonicalUrl = safeHttpUrl(raw.canonicalUrl || raw.url, url) || url;
+        const title = sanitizeMetaText(raw.title || '', 240);
+        const description = sanitizeMetaText(raw.description || '', 500);
+        const image = safeHttpUrl(raw.image || raw.imageUrl, canonicalUrl);
+        const siteName = sanitizeMetaText(raw.siteName || cleanHostname(canonicalUrl), 120);
+        if (!title && !description && !image) return null;
+        const allowedTypes = new Set(['link', 'video', 'externalArticle']);
+        return {
+          url: canonicalUrl,
+          canonicalUrl,
+          title,
+          description,
+          image,
+          images: image ? [image] : [],
+          imageValidated: Boolean(image && raw.imageValidated === true),
+          siteName,
+          resourceType: allowedTypes.has(raw.resourceType) ? raw.resourceType : 'link',
+          metadataSource: `secondary:${name}`,
+        };
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
+async function selectAndValidateImages({
+  tier1 = [],
+  stage2Image = '',
+  tier3 = [],
+  pageUrl,
+  oembedLink = '',
+  signal,
+  fetchFn = fetch,
+  lookupFn = defaultLookupFn,
+}) {
+  const ordered = dedupUrls([
+    ...tier1,
+    stage2Image,
+    ...tier3,
+  ].filter(Boolean));
+  if (ordered.length === 0) {
+    return {image: '', images: [], imageValidated: false};
+  }
+
+  const probeBatch = ordered.slice(0, 4);
+  const probeResults = await Promise.all(
+      probeBatch.map(async (candidate) => ({
+        candidate,
+        ...(await probeImageUrl(candidate, signal, {fetchFn, lookupFn})),
+      })),
+  );
+
+  const validated = [];
+  let sawForbiddenOrRateLimit = false;
+  const brokenUrls = new Set();
+  for (const res of probeResults) {
+    if (res.ok) {
+      validated.push(res.candidate);
+    } else {
+      brokenUrls.add(res.candidate);
+      if (res.status === 403 || res.status === 429) {
+        sawForbiddenOrRateLimit = true;
+      }
+    }
+  }
+
+  // Stage 3 fallback: if all probed candidates failed and none passed, try WP media search once
+  // (skip if Stage 2 already retrieved a publisher image whose origin returned 403/429 to probes).
+  if (validated.length === 0 && !signal?.aborted && !(sawForbiddenOrRateLimit && stage2Image)) {
+    const wpCands = await wpMediaCandidates(
+        pageUrl,
+        ordered[0],
+        signal,
+        {oembedLink, fetchFn, lookupFn},
+    );
+    const freshWp = wpCands.filter((u) => !brokenUrls.has(u)).slice(0, 2);
+    for (const u of freshWp) {
+      if (signal?.aborted) break;
+      const check = await probeImageUrl(u, signal, {fetchFn, lookupFn});
+      if (check.ok) {
+        validated.push(u);
+      } else if (check.status === 403 || check.status === 429) {
+        sawForbiddenOrRateLimit = true;
+      }
+    }
+  }
+
+  if (validated.length > 0) {
+    const gallery = dedupUrls([
+      ...validated,
+      ...ordered.filter((u) => !brokenUrls.has(u)),
+    ]).slice(0, 6);
+    return {image: validated[0], images: gallery, imageValidated: true};
+  }
+
+  // If the primary declared publisher image returned 403/429 (CDN blocks server probe,
+  // e.g. systemequine.com), still surface it with imageValidated: false so client UI
+  // or SmartImage can attempt a normal browser render.
+  const publisherDeclared = stage2Image || tier1[0] || '';
+  if (publisherDeclared && sawForbiddenOrRateLimit) {
+    return {
+      image: publisherDeclared,
+      images: [publisherDeclared],
+      imageValidated: false,
+    };
+  }
+
+  return {image: '', images: [], imageValidated: false};
+}
+
 function createPreviewMetaHandler({
   verifyIdToken,
   fetchFn = fetch,
   lookupFn = defaultLookupFn,
   logger,
   rateLimiter = createRateLimiter(),
+  cache = createPreviewCache(),
+  secondaryProvider = null,
   allowLocalhostCors = process.env.FUNCTIONS_EMULATOR === 'true',
 } = {}) {
   return async (req, res) => {
     if (!applyCors(req, res, {allowLocalhost: allowLocalhostCors})) return;
     try {
       if (req.method !== 'POST') return badRequest(res, 'Use POST');
-      const {url} = req.body || {};
+      const {url, refresh} = req.body || {};
       if (!url || typeof url !== 'string') return badRequest(res, 'Missing url');
 
       const user = await requireVerifiedUser(req, verifyIdToken);
@@ -943,34 +1408,243 @@ function createPreviewMetaHandler({
         return res.status(429).json({error: 'Too many requests'});
       }
 
-      const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-      const r = await safeFetch(url, {fetchFn, lookupFn, signal});
-      if (!r.ok) {
-        await r.body?.cancel?.();
-        return res.status(502).json({error: `Fetch failed: ${r.status}`});
+      const forceRefresh = refresh === true;
+      if (!forceRefresh && cache) {
+        const cached = cache.get(url);
+        if (cached) {
+          return res.status(cached.status).json(cached.body);
+        }
       }
 
-      const contentType = (r.headers?.get?.('content-type') || '').toLowerCase();
-      if (!contentType.includes('text/html') && !contentType.includes('application/xhtml+xml')) {
-        await r.body?.cancel?.();
-        return res.status(415).json({error: 'URL is not HTML content'});
-      }
+      const computeResult = async () => {
+        const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+        const videoOembedPromise = isVideoPageUrl(url) ?
+          fetchVideoOembed(url, signal, {fetchFn, lookupFn}) :
+          Promise.resolve(null);
 
-      const html = await readTextWithLimit(r, MAX_HTML_BYTES);
-      const finalUrl = r.url || url;
-      const meta = extractPageMetadata(html, finalUrl);
-      if (isLikelyChallengeResponse(html, r.headers, meta)) {
-        return res.status(422).json({
-          error: 'Publisher restricted automated preview',
-          restricted: true,
+        let htmlResp = null;
+        let fetchErr = null;
+        try {
+          htmlResp = await safeFetch(url, {fetchFn, lookupFn, signal});
+        } catch (err) {
+          fetchErr = err;
+        }
+
+        const videoOembed = await videoOembedPromise;
+
+        // If HTML request threw (except SSRF 400 validation errors which must fail loudly)
+        if (fetchErr) {
+          if (fetchErr instanceof HttpStatusError && fetchErr.status === 400) {
+            throw fetchErr;
+          }
+          if (videoOembed) {
+            return {
+              status: 200,
+              body: {
+                url,
+                canonicalUrl: url,
+                title: videoOembed.title,
+                description: videoOembed.description,
+                image: videoOembed.image,
+                images: videoOembed.image ? [videoOembed.image] : [],
+                imageValidated: Boolean(videoOembed.image),
+                siteName: videoOembed.siteName,
+                resourceType: 'video',
+                metadataSource: 'oembed',
+              },
+            };
+          }
+          throw fetchErr;
+        }
+
+        if (!htmlResp.ok) {
+          const upstreamStatus = htmlResp.status;
+          await htmlResp.body?.cancel?.();
+
+          if (videoOembed) {
+            return {
+              status: 200,
+              body: {
+                url,
+                canonicalUrl: url,
+                title: videoOembed.title,
+                description: videoOembed.description,
+                image: videoOembed.image,
+                images: videoOembed.image ? [videoOembed.image] : [],
+                imageValidated: Boolean(videoOembed.image),
+                siteName: videoOembed.siteName,
+                resourceType: 'video',
+                metadataSource: 'oembed',
+              },
+            };
+          }
+
+          if (upstreamStatus === 403 || upstreamStatus >= 500) {
+            const wp = await fetchWordPressMetadata(url, {signal, fetchFn, lookupFn});
+            if (wp) {
+              const imgRes = await selectAndValidateImages({
+                stage2Image: wp.image,
+                pageUrl: url,
+                signal,
+                fetchFn,
+                lookupFn,
+              });
+              return {
+                status: 200,
+                body: {
+                  url,
+                  canonicalUrl: url,
+                  title: wp.title,
+                  description: wp.description,
+                  image: imgRes.image,
+                  images: imgRes.images,
+                  imageValidated: imgRes.imageValidated,
+                  siteName: wp.siteName || cleanHostname(url),
+                  resourceType: wp.resourceType || 'link',
+                  metadataSource: wp.metadataSource || 'oembed',
+                },
+              };
+            }
+          }
+
+          if (secondaryProvider) {
+            const sec = await secondaryProvider.lookup(url, {parentSignal: signal});
+            if (sec) return {status: 200, body: sec};
+          }
+
+          return {
+            status: 502,
+            body: {error: `Fetch failed: ${upstreamStatus}`},
+          };
+        }
+
+        const contentType = (htmlResp.headers?.get?.('content-type') || '').toLowerCase();
+        if (!contentType.includes('text/html') && !contentType.includes('application/xhtml+xml')) {
+          await htmlResp.body?.cancel?.();
+          return {status: 415, body: {error: 'URL is not HTML content'}};
+        }
+
+        const html = await readTextWithLimit(htmlResp, MAX_HTML_BYTES);
+        const finalUrl = htmlResp.url || url;
+        const details = extractPageDetails(html, finalUrl);
+        const blocksEmbedding = requiresTopLevelBrowser(htmlResp.headers);
+
+        if (isLikelyChallengeResponse(html, htmlResp.headers, details.meta)) {
+          const wp = await fetchWordPressMetadata(finalUrl, {
+            oembedLink: details.oembedUrl,
+            signal,
+            fetchFn,
+            lookupFn,
+          });
+          if (wp) {
+            const imgRes = await selectAndValidateImages({
+              stage2Image: wp.image,
+              pageUrl: finalUrl,
+              oembedLink: details.oembedUrl,
+              signal,
+              fetchFn,
+              lookupFn,
+            });
+            return {
+              status: 200,
+              body: {
+                url: finalUrl,
+                canonicalUrl: finalUrl,
+                title: wp.title,
+                description: wp.description,
+                image: imgRes.image,
+                images: imgRes.images,
+                imageValidated: imgRes.imageValidated,
+                siteName: wp.siteName || cleanHostname(finalUrl),
+                resourceType: wp.resourceType || 'link',
+                metadataSource: wp.metadataSource || 'oembed',
+                ...(blocksEmbedding ? {blocksEmbedding: true} : {}),
+              },
+            };
+          }
+          if (secondaryProvider) {
+            const sec = await secondaryProvider.lookup(finalUrl, {parentSignal: signal});
+            if (sec) {
+              return {
+                status: 200,
+                body: {
+                  ...sec,
+                  ...(blocksEmbedding ? {blocksEmbedding: true} : {}),
+                },
+              };
+            }
+          }
+          return {
+            status: 422,
+            body: {
+              error: 'Publisher restricted automated preview',
+              restricted: true,
+            },
+          };
+        }
+
+        let title = details.meta.title;
+        let description = details.meta.description;
+        let siteName = details.meta.siteName;
+        let resourceType = details.meta.resourceType;
+        let stage2Image = videoOembed?.image || '';
+        let metadataSource = 'html';
+
+        if (videoOembed) {
+          title = title || videoOembed.title;
+          siteName = siteName || videoOembed.siteName;
+          resourceType = 'video';
+          metadataSource = 'html+oembed';
+        } else if (!details.metaDescription || details.tier1.length === 0) {
+          const wp = await fetchWordPressMetadata(finalUrl, {
+            oembedLink: details.oembedUrl,
+            signal,
+            fetchFn,
+            lookupFn,
+          });
+          if (wp) {
+            if (!title && wp.title) title = wp.title;
+            if (!details.metaDescription && wp.description) description = wp.description;
+            if (wp.image) stage2Image = wp.image;
+            if (!siteName && wp.siteName) siteName = wp.siteName;
+            metadataSource = `html+${wp.metadataSource || 'oembed'}`;
+          }
+        }
+
+        const imgRes = await selectAndValidateImages({
+          tier1: details.tier1,
+          stage2Image,
+          tier3: details.tier3,
+          pageUrl: finalUrl,
+          oembedLink: details.oembedUrl,
+          signal,
+          fetchFn,
+          lookupFn,
         });
-      }
 
-      return res.json({
-        url: finalUrl,
-        ...meta,
-        ...(requiresTopLevelBrowser(r.headers) ? {blocksEmbedding: true} : {}),
-      });
+        return {
+          status: 200,
+          body: {
+            url: finalUrl,
+            canonicalUrl: details.meta.canonicalUrl,
+            title,
+            description,
+            image: imgRes.image,
+            images: imgRes.images,
+            imageValidated: imgRes.imageValidated,
+            siteName,
+            resourceType,
+            metadataSource,
+            ...(blocksEmbedding ? {blocksEmbedding: true} : {}),
+          },
+        };
+      };
+
+      const outcome = cache ? await cache.runExclusive(url, computeResult) : await computeResult();
+      if (cache && outcome) {
+        cache.set(url, outcome.status, outcome.body);
+      }
+      return res.status(outcome.status).json(outcome.body);
     } catch (e) {
       return handleEndpointError(res, logger, e);
     }
@@ -1090,34 +1764,32 @@ function createResolveImageHandler({
       }
 
       const html = await readTextWithLimit(resp, MAX_HTML_BYTES);
+      const details = extractPageDetails(html, finalUrl);
       const seen = new Set();
-      let totalProbes = 0;
-      const maxTotalProbes = 6;
 
       const findImage = async (candidates, limit) => {
         let checked = 0;
         for (const candidate of candidates) {
-          if (signal.aborted || checked >= limit || totalProbes >= maxTotalProbes) break;
+          if (signal.aborted || checked >= limit) break;
           const image = absUrl(candidate, finalUrl);
           if (!image || seen.has(image)) continue;
           seen.add(image);
           checked += 1;
-          totalProbes += 1;
           if (await isImageUrl(image, signal, {fetchFn, lookupFn})) return image;
         }
         return null;
       };
 
-      const candidates = collectImageCandidates(html, finalUrl);
-      let image = await findImage([...candidates.slice(0, 5), hint], 6);
-      if (!image && !signal.aborted && totalProbes < maxTotalProbes) {
+      const orderedHtmlCandidates = [...details.tier1, ...details.tier3, hint];
+      let image = await findImage(orderedHtmlCandidates, 6);
+      if (!image && !signal.aborted) {
         const wp = await wpMediaCandidates(
             finalUrl,
-            hint || candidates[0] || url,
+            hint || details.tier1[0] || details.tier3[0] || url,
             signal,
-            {fetchFn, lookupFn},
+            {oembedLink: details.oembedUrl, fetchFn, lookupFn},
         );
-        image = await findImage(sortCandidatesHeuristically(wp, finalUrl), maxTotalProbes - totalProbes);
+        image = await findImage(sortCandidatesHeuristically(wp, finalUrl), 3);
       }
       if (image) {
         res.set?.('Cache-Control', 'public, max-age=1800, s-maxage=3600');
@@ -1140,15 +1812,24 @@ module.exports = {
   applyCors,
   assertSafeRemoteUrl,
   collectImageCandidates,
+  collectTieredImageCandidates,
   createFetchReadableHandler,
+  createPreviewCache,
   createPreviewMetaHandler,
   createRateLimiter,
   createResolveImageHandler,
+  createSecondaryProviderAdapter,
+  decodeHtmlEntities,
   extractPageMetadata,
+  fetchVideoOembed,
+  fetchWordPressMetadata,
   isDisallowedIp,
   isImageUrl,
   isLikelyChallengeResponse,
   isOriginAllowed,
+  isPlausibleContentImg,
+  isPlausibleImageUrl,
+  probeImageUrl,
   readTextWithLimit,
   requiresTopLevelBrowser,
   safeFetch,

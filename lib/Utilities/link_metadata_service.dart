@@ -36,9 +36,12 @@ class LinkMetadataResult {
     this.title,
     this.description,
     this.imageUrl,
+    this.candidateImages = const [],
+    this.imageValidated = true,
     this.siteName,
     this.resourceType,
     this.blocksEmbedding = false,
+    this.metadataSource,
   });
 
   final String? url;
@@ -46,43 +49,80 @@ class LinkMetadataResult {
   final String? title;
   final String? description;
   final String? imageUrl;
+  final List<String> candidateImages;
+  final bool imageValidated;
   final String? siteName;
   final ResourceType? resourceType;
   final bool blocksEmbedding;
+  final String? metadataSource;
 
   bool get hasUsefulMetadata =>
       (title?.trim().isNotEmpty ?? false) ||
       (description?.trim().isNotEmpty ?? false) ||
-      (imageUrl?.trim().isNotEmpty ?? false);
+      (imageUrl?.trim().isNotEmpty ?? false) ||
+      candidateImages.isNotEmpty;
 }
 
 /// Backend-neutral interface for fetching link metadata and resolving preview
 /// images without coupling Cubits to specific Cloud Functions endpoints.
 abstract interface class LinkMetadataService {
   /// Fetches metadata for [url], returning `null` if unavailable.
-  Future<LinkMetadataResult?> fetchMetadata(String url);
+  Future<LinkMetadataResult?> fetchMetadata(
+    String url, {
+    bool forceRefresh = false,
+  });
 
   /// Resolves a direct image URL for [pageUrl] using an optional [imageHint].
   Future<String?> resolveImage(String pageUrl, {String? imageHint});
 }
 
+class _CachedMetadataEntry {
+  const _CachedMetadataEntry({
+    required this.result,
+    required this.expiresAt,
+  });
+
+  final LinkMetadataResult? result;
+  final DateTime expiresAt;
+}
+
 /// Default [LinkMetadataService] backed by Firebase Cloud Functions
-/// (`previewMeta` and `resolveImage`).
+/// (`previewMeta` and `resolveImage`) with bounded client caching and
+/// in-flight request deduplication.
 class CloudFunctionsLinkMetadataService implements LinkMetadataService {
-  const CloudFunctionsLinkMetadataService({
+  CloudFunctionsLinkMetadataService({
     this.previewMetaEndpoint = resourcePreviewMetaEndpoint,
     this.resolveImageEndpoint = resourceImageResolverEndpoint,
     this.idTokenProvider,
     this.timeout = const Duration(seconds: 12),
+    this.cacheTtl = const Duration(minutes: 10),
+    this.maxCacheEntries = 100,
   });
 
   final String previewMetaEndpoint;
   final String resolveImageEndpoint;
   final Future<String?> Function()? idTokenProvider;
   final Duration timeout;
+  final Duration cacheTtl;
+  final int maxCacheEntries;
+
+  final _cache = <String, _CachedMetadataEntry>{};
+  final _inFlight = <String, Future<LinkMetadataResult?>>{};
+
+  /// Clears the in-memory metadata cache for this service instance.
+  void clearCache() {
+    _cache.clear();
+    _inFlight.clear();
+  }
+
+  String _cacheKey(String normalizedUrl) =>
+      '$previewMetaEndpoint::$normalizedUrl';
 
   @override
-  Future<LinkMetadataResult?> fetchMetadata(String url) async {
+  Future<LinkMetadataResult?> fetchMetadata(
+    String url, {
+    bool forceRefresh = false,
+  }) async {
     final normalized = normalizeResourceUrlInput(url);
     if (normalized == null) {
       throw const LinkMetadataFetchException(
@@ -91,6 +131,52 @@ class CloudFunctionsLinkMetadataService implements LinkMetadataService {
       );
     }
 
+    final key = _cacheKey(normalized);
+    if (!forceRefresh) {
+      final cached = _cache[key];
+      if (cached != null) {
+        if (DateTime.now().isBefore(cached.expiresAt)) {
+          return cached.result;
+        }
+        _cache.remove(key);
+      }
+      final existing = _inFlight[key];
+      if (existing != null) {
+        return existing;
+      }
+    }
+
+    final future = _performFetchMetadata(
+      normalized,
+      forceRefresh: forceRefresh,
+    );
+    if (!forceRefresh) {
+      _inFlight[key] = future;
+    }
+
+    try {
+      final result = await future;
+      if (cacheTtl > Duration.zero && maxCacheEntries > 0) {
+        if (_cache.length >= maxCacheEntries && !_cache.containsKey(key)) {
+          _cache.remove(_cache.keys.first);
+        }
+        _cache[key] = _CachedMetadataEntry(
+          result: result,
+          expiresAt: DateTime.now().add(cacheTtl),
+        );
+      }
+      return result;
+    } finally {
+      if (_inFlight[key] == future) {
+        unawaited(_inFlight.remove(key));
+      }
+    }
+  }
+
+  Future<LinkMetadataResult?> _performFetchMetadata(
+    String normalized, {
+    required bool forceRefresh,
+  }) async {
     var headers = const {'Content-Type': 'application/json'};
     if (idTokenProvider != null) {
       final token = (await idTokenProvider!())?.trim();
@@ -105,7 +191,10 @@ class CloudFunctionsLinkMetadataService implements LinkMetadataService {
           .post(
             Uri.parse(previewMetaEndpoint),
             headers: headers,
-            body: jsonEncode({'url': normalized}),
+            body: jsonEncode({
+              'url': normalized,
+              if (forceRefresh) 'refresh': true,
+            }),
           )
           .timeout(timeout);
     } on TimeoutException {
@@ -171,8 +260,25 @@ class CloudFunctionsLinkMetadataService implements LinkMetadataService {
     final title = (decoded['title'] as String?)?.trim();
     final description = (decoded['description'] as String?)?.trim();
     final rawImage = (decoded['image'] as String?)?.trim();
+    final rawImages = decoded['images'];
+    final candidates = <String>[];
+    if (rawImages is List) {
+      for (final entry in rawImages) {
+        if (entry is String) {
+          final clean = imageSourceUrl(entry)?.toString();
+          if (clean != null && !candidates.contains(clean)) {
+            candidates.add(clean);
+          }
+        }
+      }
+    }
+    final normalizedPrimary = imageSourceUrl(rawImage)?.toString();
+    if (normalizedPrimary != null && !candidates.contains(normalizedPrimary)) {
+      candidates.insert(0, normalizedPrimary);
+    }
     final siteName = (decoded['siteName'] as String?)?.trim();
     final rawType = (decoded['resourceType'] as String?)?.trim();
+    final metadataSource = (decoded['metadataSource'] as String?)?.trim();
     final resolvedType = switch (rawType) {
       'video' => ResourceType.video,
       'externalArticle' => ResourceType.externalArticle,
@@ -184,10 +290,17 @@ class CloudFunctionsLinkMetadataService implements LinkMetadataService {
       canonicalUrl: (canonicalUrl?.isNotEmpty ?? false) ? canonicalUrl : null,
       title: (title?.isNotEmpty ?? false) ? title : null,
       description: (description?.isNotEmpty ?? false) ? description : null,
-      imageUrl: (rawImage?.isNotEmpty ?? false) ? rawImage : null,
+      imageUrl: (rawImage?.isNotEmpty ?? false)
+          ? rawImage
+          : (candidates.isNotEmpty ? candidates.first : null),
+      candidateImages: candidates,
+      imageValidated: decoded['imageValidated'] != false,
       siteName: (siteName?.isNotEmpty ?? false) ? siteName : null,
       resourceType: resolvedType,
       blocksEmbedding: decoded['blocksEmbedding'] == true,
+      metadataSource: (metadataSource?.isNotEmpty ?? false)
+          ? metadataSource
+          : null,
     );
     if (!result.hasUsefulMetadata) {
       throw const LinkMetadataFetchException(
@@ -210,7 +323,8 @@ class CloudFunctionsLinkMetadataService implements LinkMetadataService {
           .timeout(timeout);
       if (response.statusCode != 200) return null;
       final result = jsonDecode(response.body) as Map<String, dynamic>;
-      return imageSourceUrl(result['resolvedUrl'] as String?)?.toString();
+      return imageSourceUrl(result['resolvedUrl'] as String?)?.toString() ??
+          imageSourceUrl(result['proxiedUrl'] as String?)?.toString();
     } catch (_) {
       return null;
     }

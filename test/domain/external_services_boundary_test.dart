@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:authentication_repository/authentication_repository.dart';
 import 'package:database_repository/database_repository.dart';
@@ -11,6 +12,8 @@ import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/location_lookup_service.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/push_notification_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,7 +49,10 @@ class _FakeLinkMetadataService implements LinkMetadataService {
   final List<(String, String?)> resolveCalls = [];
 
   @override
-  Future<LinkMetadataResult?> fetchMetadata(String url) async => result;
+  Future<LinkMetadataResult?> fetchMetadata(
+    String url, {
+    bool forceRefresh = false,
+  }) async => result;
 
   @override
   Future<String?> resolveImage(String pageUrl, {String? imageHint}) async {
@@ -210,6 +216,66 @@ void main() {
             'https://broken.example.com/missing.jpg',
           ),
         ]);
+      },
+    );
+
+    test(
+      'CloudFunctionsLinkMetadataService deduplicates concurrent calls, '
+      'caches results, supports forceRefresh, and parses gallery candidates',
+      () async {
+        var httpCalls = 0;
+        final service = CloudFunctionsLinkMetadataService();
+
+        await http.runWithClient(
+          () async {
+            final results = await Future.wait([
+              service.fetchMetadata('https://example.com/shoulder-in'),
+              service.fetchMetadata('https://example.com/shoulder-in'),
+            ]);
+            expect(httpCalls, 1);
+            expect(results[0]?.title, 'Shoulder-In Guide');
+            expect(results[0]?.candidateImages, [
+              'https://example.com/hero.jpg',
+              'https://example.com/diagram.jpg',
+            ]);
+            expect(results[0]?.metadataSource, 'html+wordpress-rest');
+
+            // Cached call avoids extra HTTP request
+            final cached = await service.fetchMetadata(
+              'https://example.com/shoulder-in',
+            );
+            expect(cached?.title, 'Shoulder-In Guide');
+            expect(httpCalls, 1);
+
+            // forceRefresh bypasses cache
+            final refreshed = await service.fetchMetadata(
+              'https://example.com/shoulder-in',
+              forceRefresh: true,
+            );
+            expect(refreshed?.title, 'Shoulder-In Guide #2');
+            expect(httpCalls, 2);
+          },
+          () => MockClient((request) async {
+            httpCalls += 1;
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            final isRefresh = body['refresh'] == true;
+            return http.Response(
+              jsonEncode({
+                'title': isRefresh
+                    ? 'Shoulder-In Guide #2'
+                    : 'Shoulder-In Guide',
+                'image': 'https://example.com/hero.jpg',
+                'images': [
+                  'https://example.com/hero.jpg',
+                  'https://wsrv.nl/?url=https%3A%2F%2Fexample.com%2Fdiagram.jpg',
+                ],
+                'imageValidated': true,
+                'metadataSource': 'html+wordpress-rest',
+              }),
+              200,
+            );
+          }),
+        );
       },
     );
   });

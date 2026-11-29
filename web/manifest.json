@@ -9,6 +9,15 @@
     "description": "A Site to Record Riders and Horses's progress. Allows you to let trainers and others to update your progress or your horses. As well, it provides resources to further educaion.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "share_target": {
+        "action": "/Resources/share",
+        "method": "GET",
+        "params": {
+            "title": "title",
+            "text": "text",
+            "url": "url"
+        }
+    },
     "icons": [
         {
             "src": "icons/Icon-192.png",
