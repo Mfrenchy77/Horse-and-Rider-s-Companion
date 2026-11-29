@@ -1208,5 +1208,232 @@
         "rider.theory.tack_fit_function"
       ]
     }
+  },
+  {
+    "id": "rider.husbandry.preventive_care_planning",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Husbandry",
+    "familyId": "rider.husbandry.health_first_aid",
+    "name": "Preventive Care Planning",
+    "aliases": [
+      "Routine health care planning",
+      "Preventative care planning",
+      "Horse care calendar",
+      "Health care records"
+    ],
+    "summary": "Organizing an individual horse's planned veterinary, dental, hoof, and parasite care with the appropriate professionals and keeping clear records.",
+    "purpose": "Helps a care team arrange routine support before problems develop and keep responsibilities clear when more than one person cares for a horse.",
+    "safety": [
+      "Vaccination, parasite control, dental care, and hoof care must suit the individual horse. Follow the veterinarian's and other appropriate professionals' advice rather than copying another horse's treatment or calendar.",
+      "Planning does not authorize diagnosis, prescribing, injections, dentistry, or hoof treatment. Children should work with the responsible adult and report concerns promptly."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Maintaining a usable, horse-specific preventive-care plan agreed with the responsible person and appropriate professionals.",
+        "components": [
+          {
+            "title": "Individual care and professional roles",
+            "description": "Organizing veterinary review, vaccination and parasite-control advice, dental assessment, and farrier or other qualified hoof-care support. Consider age, health history, living conditions, travel, and use when preparing questions; professionals set the clinical plan."
+          },
+          {
+            "title": "Records, responsibilities, and follow-up",
+            "description": "Keeping agreed appointments, care records, named responsibilities, and review reminders clear. Record what was actually done, who advised it, and any follow-up. Ask for review when circumstances change rather than choosing new products, doses, or intervals yourself."
+          }
+        ],
+        "learning": "Keeps some care records and follows reminders, with help finding gaps, confirming professional advice, or making responsibilities clear to other carers.",
+        "proficient": "Independently organizes an accurate, individual preventive-care plan agreed with the responsible person and appropriate professionals, maintains clear records and follow-up responsibilities, and requests timely review when care is overdue or the horse's circumstances change without inventing treatment instructions.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.husbandry.health_monitoring",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.grooming",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.medications",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.ethical_training",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Planning Exercise",
+          "title": "Build a Clear Care Overview",
+          "focusLevel": "intermediate",
+          "summary": "With permission, use a horse's existing professional advice and records to make one overview of planned care, who arranges it, and when review is due. Mark missing information as a question rather than filling it with a guessed schedule.",
+          "whatToNotice": "Could another authorised carer find the latest advice and tell what still needs arranging?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Update Questions When Life Changes",
+          "focusLevel": "intermediate",
+          "summary": "Use a pretend horse moving to a new yard or changing travel plans. Explain which professionals need an update, what records to share, and which care questions need review. Do not choose a vaccine, dewormer, dose, or treatment interval.",
+          "whatToNotice": "Can you distinguish arranging a review from deciding clinical care yourself?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Copying one calendar for every horse",
+          "guidance": "Use individual professional advice. Age, health, environment, and exposure can change what a horse needs."
+        },
+        {
+          "issue": "Assuming another helper has arranged the visit",
+          "guidance": "Name the responsible person, confirm arrangements, and record completion and follow-up in the shared care record."
+        }
+      ],
+      "trainerInsight": "A useful plan makes the next responsibility clear without pretending to replace the care team.",
+      "welfareNote": "Routine planning complements daily observation. Report new illness, pain, or injury promptly rather than waiting for a planned visit.",
+      "relatedDictionaryTerms": [
+        "biosecurity",
+        "five-domains-model",
+        "digital-pulse"
+      ],
+      "relatedSkillIds": [
+        "rider.husbandry.health_monitoring",
+        "rider.husbandry.medications",
+        "rider.theory.ethical_training"
+      ]
+    }
+  },
+  {
+    "id": "rider.husbandry.emergency_preparedness",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Husbandry",
+    "familyId": "rider.husbandry.safety_handling",
+    "name": "Emergency Preparedness",
+    "aliases": [
+      "Barn emergency plan",
+      "Horse evacuation planning",
+      "Disaster preparedness",
+      "Fire and storm planning"
+    ],
+    "summary": "Preparing for barn or wider emergencies by understanding safe roles, communication, and an agreed plan for horses and people.",
+    "purpose": "Supports calm decisions before fire, severe weather, or other hazards disrupt ordinary horse care.",
+    "safety": [
+      "Human safety comes first. Never enter smoke, fire, floodwater, unstable buildings, or another dangerous area to retrieve a horse or equipment; follow emergency services and local instructions.",
+      "Practice with paper scenarios or a safe, agreed walk-through. Children follow a responsible adult's directions; rescue, evacuation decisions, and vehicle operation belong to appropriately capable adults and professionals."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Knowing a familiar facility's emergency plan and rehearsing a safe, assigned role without creating a real emergency.",
+        "components": [
+          {
+            "title": "Raise the alarm and reach safety",
+            "description": "Knowing how to alert the responsible adult or staff and emergency services, give the facility location, and reach the agreed safe meeting place. Explain why nobody goes back into danger for horses or belongings."
+          },
+          {
+            "title": "Know the plan before acting",
+            "description": "Identifying the person directing the response, one's own safe role, and where horse identification, emergency contacts, and essential care information are kept. Leave horse movement and transport to the people assigned and prepared for those tasks."
+          }
+        ],
+        "learning": "Finds the meeting place and key contacts with reminders, and is learning to explain the limits of their assigned role during a pretend emergency.",
+        "proficient": "Independently explains and safely rehearses their assigned role in a familiar facility's emergency plan, including raising the alarm, giving the location, reaching the meeting place, and respecting no-entry and task boundaries.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Helping prepare and review a practical horse emergency plan with the responsible adults and appropriate local professionals.",
+        "components": [
+          {
+            "title": "Plan for local hazards and realistic options",
+            "description": "Considering likely hazards, early warnings, decision responsibilities, safe destinations, suitable transport capacity and capable helpers, and essential horse identification, records, feed, water, and medicines. Prepare evacuation or shelter arrangements appropriate to local advice; do not assume one option is safe for every hazard."
+          },
+          {
+            "title": "Test communication and backup arrangements",
+            "description": "Using a paper scenario to check who contacts whom, who can act if the usual carer is absent, and what happens if a route, destination, vehicle, or phone is unavailable. Update gaps with responsible adults and professionals rather than attempting technical rescue."
+          }
+        ],
+        "learning": "Helps assemble an emergency plan but needs guidance to check capacity, agree responsibilities, or provide usable backup arrangements.",
+        "proficient": "Independently prepares a clear horse emergency plan for review by responsible adults and appropriate local professionals, checks roles, communication, care needs, transport and destination options, and uses a safe scenario rehearsal to identify and resolve practical gaps without attempting rescue or directing action beyond their competence.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.husbandry.safe_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.first_aid",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.husbandry.stable_care",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.in_hand.trailer_loading",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Scenario Check",
+          "title": "Say Your Role Before You Move",
+          "focusLevel": "introductory",
+          "summary": "In a pretend emergency, point out the alarm contact, facility address, and safe meeting place. Explain your assigned role and who directs horse movement. Use paper or a safe walk-through agreed by the responsible adult; no horses need moving.",
+          "whatToNotice": "Can you reach safety and share clear information without returning for belongings?"
+        },
+        {
+          "badge": "Planning Exercise",
+          "title": "Test the Backup Plan on Paper",
+          "focusLevel": "intermediate",
+          "summary": "Review an agreed horse emergency plan with the responsible person. Pretend the usual driver, route, or destination is unavailable. Check communication, safe alternatives, horse identification, and essential care supplies, then record gaps for the right people to resolve.",
+          "whatToNotice": "Are the helpers, capacity, destination, and decisions confirmed rather than assumed?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Rushing to fetch a horse before raising the alarm",
+          "guidance": "Follow the agreed plan, alert the right people, and protect human safety. Do not enter a hazardous area."
+        },
+        {
+          "issue": "Listing a trailer or destination without checking availability",
+          "guidance": "Confirm capacity, capable helpers, destination arrangements, and a backup with responsible adults before an emergency."
+        }
+      ],
+      "trainerInsight": "A plan becomes useful when everyone knows their role and its limits before stress arrives.",
+      "welfareNote": "Use safe pretend scenarios. Never create smoke, alarm horses, rehearse in dangerous weather, or attempt technical rescue.",
+      "relatedDictionaryTerms": [
+        "blind-spot",
+        "biosecurity",
+        "forage"
+      ],
+      "relatedSkillIds": [
+        "rider.husbandry.first_aid",
+        "rider.in_hand.trailer_loading"
+      ]
+    }
   }
 ]

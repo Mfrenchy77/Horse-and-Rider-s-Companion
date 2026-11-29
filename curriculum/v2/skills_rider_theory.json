@@ -2185,5 +2185,124 @@
         "rider.in_hand.longeing"
       ]
     }
+  },
+  {
+    "id": "rider.theory.anatomy_conformation",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Other",
+    "familyId": "rider.theory.movement_training",
+    "name": "Equine Anatomy & Conformation",
+    "aliases": [
+      "Horse anatomy",
+      "Points of the horse",
+      "Functional anatomy",
+      "Horse structure"
+    ],
+    "summary": "Understanding the horse's main body structures and how individual build, called conformation, relates to movement and care.",
+    "purpose": "Helps equestrians describe what they see clearly, understand everyday care, and discuss a horse's needs with qualified professionals.",
+    "safety": [
+      "Learn from diagrams, photographs, or a calm horse with suitable supervision; do not force a limb or press a sore area to identify a structure.",
+      "A horse's shape alone cannot diagnose pain or guarantee future ability or soundness. Refer concerns to a veterinarian or other appropriate professional."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Finding useful body landmarks and explaining how the main movement structures work together.",
+        "components": [
+          {
+            "title": "Body landmarks for clear communication",
+            "description": "Locating main body regions and familiar care landmarks, such as the poll, withers, shoulder, back, hock, stifle, fetlock, and hoof. Use these names to describe an observation rather than memorizing a separate checklist."
+          },
+          {
+            "title": "Structures and their jobs",
+            "description": "Explaining that bones provide support, joints allow movement, muscles produce movement, tendons connect muscle to bone, and ligaments connect bones and support joints. Connect the explanation to a simple everyday movement."
+          }
+        ],
+        "learning": "Finds familiar landmarks and explains some basic functions, with help distinguishing nearby joints or the roles of tendons and ligaments.",
+        "proficient": "Accurately locates main body regions and useful care landmarks on a horse or image, explains how bones, joints, muscles, tendons, and ligaments support movement, and describes a simple observation clearly without claiming a diagnosis.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Comparing individual structure thoughtfully and connecting observations to movement, care, and questions for professionals.",
+        "components": [
+          {
+            "title": "Structure, condition, and posture",
+            "description": "Distinguishing conformation from fat cover, muscle development, and how a horse happens to stand. Consider age, breed or type, and the task rather than judging every horse against one ideal outline."
+          },
+          {
+            "title": "Useful observations with clear limits",
+            "description": "Observing body proportions and limb alignment from safe views, then considering comfortable movement and relevant care or tack questions. Explain why still photographs or a visible difference alone cannot establish pain, fitness, or a horse's future performance."
+          }
+        ],
+        "learning": "Describes obvious structural differences but needs reminders to separate build from posture, muscle, or body condition and avoid predicting ability from appearance alone.",
+        "proficient": "Compares individual build using accurate terms, distinguishes structure from condition and posture, and explains reasonable movement or care considerations while identifying what needs professional assessment rather than a beauty score or diagnosis.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.balance_weight",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.tack_fit_function",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.pain_discomfort_fatigue",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 5,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Observation Exercise",
+          "title": "Describe Where and What",
+          "focusLevel": "introductory",
+          "summary": "Use a labelled diagram, then an unlabelled image. Locate a care landmark and explain its place in a familiar movement, such as bending a leg to lift a hoof. Give a clear location report without guessing an injury.",
+          "whatToNotice": "Can another person find the same area from your description?"
+        },
+        {
+          "badge": "Observation Exercise",
+          "title": "Compare Build Without Ranking Horses",
+          "focusLevel": "intermediate",
+          "summary": "Compare side, front, and rear images of different horse types, with safe walking video if available. Separate structure from stance, fat cover, and muscle. Choose one useful care question to discuss with a qualified professional.",
+          "whatToNotice": "What can you observe directly, and what remains unknown from these views?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Treating anatomy as a list of names",
+          "guidance": "Connect a landmark to movement, gentle care, or a clear observation report. Naming alone is not the whole ability."
+        },
+        {
+          "issue": "Predicting soundness from one photograph",
+          "guidance": "Stance and camera angle can mislead. Describe what you see, consider the individual, and leave diagnosis and suitability decisions to appropriate assessment."
+        }
+      ],
+      "trainerInsight": "Useful anatomy helps you ask better questions about the horse in front of you.",
+      "welfareNote": "Observe without forcing a pose or movement. Different builds deserve thoughtful care, not a single ideal shape.",
+      "relatedDictionaryTerms": [
+        "conformation",
+        "stifle",
+        "tendon",
+        "ligament"
+      ],
+      "relatedSkillIds": [
+        "rider.theory.gaits_footfalls",
+        "rider.theory.tack_fit_function"
+      ]
+    }
   }
 ]

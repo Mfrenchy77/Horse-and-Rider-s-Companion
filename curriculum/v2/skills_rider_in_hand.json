@@ -1403,5 +1403,112 @@
         "rider.theory.timing_reinforcement"
       ]
     }
+  },
+  {
+    "id": "rider.in_hand.travel_preparation_care",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "In_Hand",
+    "familyId": "rider.in_hand.obstacles_outings_travel",
+    "name": "Travel Preparation & Care",
+    "aliases": [
+      "Horse travel care",
+      "Horse transport planning",
+      "Journey planning with horses",
+      "Transport readiness",
+      "Post-travel care"
+    ],
+    "summary": "Preparing a horse's journey-care plan, recognizing when travel should be delayed, and organizing safe monitoring and recovery before, during, and after transport.",
+    "purpose": "Protects the horse's comfort and health across a journey, beyond the separate ability to load and unload safely.",
+    "safety": [
+      "Ask a veterinarian about illness, injury, exhaustion, or doubtful fitness before travel; arranging urgent veterinary transport needs professional direction.",
+      "Use suitable transport and a competent driver following manufacturer guidance and current local requirements. Check horses only from safe places; never enter a moving trailer or distract the driver.",
+      "For a breakdown or travel emergency, protect people first and contact appropriate emergency, recovery, or veterinary help; do not unload beside moving traffic."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Coordinating a realistic journey plan, departure and arrival checks, safe monitoring, and clear decisions to delay travel or seek help.",
+        "components": [
+          {
+            "title": "Travel readiness and responsibilities",
+            "description": "Review the horse's health, loading preparation, and previous travel response; identify who checks transport suitability, supplies, records, and emergency contacts."
+          },
+          {
+            "title": "Journey care and safe monitoring",
+            "description": "Plan suitable weather, routes, safe stops, water and forage, ventilation, and observation. Adapt care to the horse and journey rather than copying one fixed schedule."
+          },
+          {
+            "title": "Arrival care and escalation",
+            "description": "Arrange a safe destination, clean water, appropriate forage, rest, and observation after arrival; recognize distress or health changes that need veterinary advice."
+          }
+        ],
+        "learning": "Builds a journey-care plan with reminders about readiness, safe observation, supplies, arrival arrangements, or when a change means delaying travel and seeking help.",
+        "proficient": "Independently prepares and explains an appropriate journey-care plan for a prepared horse, demonstrates departure and arrival checks, and assigns safe monitoring and emergency responsibilities. Recognizes reasons to delay travel or seek veterinary help and adapts water, forage, rest, and observation to the individual journey.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.in_hand.trailer_loading",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.husbandry.health_monitoring",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 30,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Planning Exercise",
+          "title": "Walk Through a Journey Before Departure",
+          "focusLevel": "intermediate",
+          "summary": "With an experienced helper and parked transport, work through a proposed trip: the horse's readiness, weather, route, safe stops, care supplies, destination, and contacts. Decide who will monitor the horse safely and what would make you postpone. A calm planning rehearsal needs no road journey.",
+          "whatToNotice": "Can another responsible person use the plan? Check that loading success has not replaced a separate readiness decision."
+        },
+        {
+          "badge": "Scenario Exercise",
+          "title": "Plan for Arrival and a Change of Circumstances",
+          "focusLevel": "intermediate",
+          "summary": "Describe arrival checks, water, forage, rest, and continued observation. Then discuss a delayed route, warmer weather, a breakdown, or a horse showing distress. Identify safe help and changes to the plan without practicing a hazardous roadside response.",
+          "whatToNotice": "Look for decisions that protect people and the horse, including delaying or stopping a journey when appropriate."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Assuming easy loading means easy travel",
+          "guidance": "Loading is one part of preparation. Review previous journeys and plan observation and recovery even when the horse enters willingly."
+        },
+        {
+          "issue": "Making a deadline the main decision",
+          "guidance": "Recheck readiness and conditions when circumstances change. Ask for professional advice rather than using the event schedule as a reason to continue."
+        }
+      ],
+      "trainerInsight": "A useful travel plan includes permission to change it when the horse or conditions need something different.",
+      "welfareNote": "Give the horse time to settle after travel. Unexpected breathing changes, injury, marked distress, or illness need prompt veterinary advice rather than immediate work.",
+      "relatedDictionaryTerms": [
+        "biosecurity",
+        "forage",
+        "vital-signs-tpr",
+        "arousal-threshold"
+      ],
+      "relatedSkillIds": [
+        "rider.in_hand.trailer_loading",
+        "rider.husbandry.health_monitoring",
+        "rider.husbandry.emergency_preparedness"
+      ]
+    }
   }
 ]

@@ -4,7 +4,7 @@
     "subject": "rider",
     "realm": "Husbandry",
     "name": "Safety & Handling",
-    "description": "Moving around horses safely, reading basic body language, and restraining horses securely.",
+    "description": "Moving around horses safely, reading basic body language, using safe restraint, and preparing for emergencies.",
     "sortOrder": 10,
     "schemaVersion": 2
   },
@@ -22,7 +22,7 @@
     "subject": "rider",
     "realm": "Husbandry",
     "name": "Health & First Aid",
-    "description": "Recognizing normal health, noticing changes early, basic first aid, and safe care procedures.",
+    "description": "Recognizing health changes, planning individual preventive care, giving basic first aid, and following safe care procedures.",
     "sortOrder": 30,
     "schemaVersion": 2
   },
@@ -76,7 +76,7 @@
     "subject": "rider",
     "realm": "In_Hand",
     "name": "Obstacles, Outings & Travel",
-    "description": "Negotiating ground obstacles, hand-walking outside the arena, and trailer loading safely.",
+    "description": "Negotiating ground obstacles and outings, loading trailers safely, and preparing for horse travel and journey care.",
     "sortOrder": 40,
     "schemaVersion": 2
   },
@@ -112,7 +112,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Pivots & Body Control",
-    "description": "Controlling and repositioning the horse's shoulders, hindquarters, and body through turns and backing.",
+    "description": "Controlling the shoulders, hindquarters, and whole body through walking turns and backing, with spins and canter pirouettes for advanced turning work.",
     "sortOrder": 40,
     "schemaVersion": 2
   },
@@ -166,7 +166,7 @@
     "subject": "rider",
     "realm": "Other",
     "name": "Equine Biomechanics & Movement",
-    "description": "Gaits, footfall patterns, balance, weight distribution, bend, flexion, and straightness.",
+    "description": "Horse anatomy and conformation, gaits, footfall patterns, balance, weight distribution, bend, flexion, and straightness.",
     "sortOrder": 30,
     "schemaVersion": 2
   },
@@ -265,7 +265,7 @@
     "subject": "horse",
     "realm": "Mounted",
     "name": "Pivots & Body Control",
-    "description": "Controlling and repositioning the horse's shoulders, hindquarters, and body through turns and backing.",
+    "description": "Repositioning the shoulders, hindquarters, and whole body through walking turns and backing, with spins and canter pirouettes for advanced turning work.",
     "sortOrder": 40,
     "schemaVersion": 2
   },

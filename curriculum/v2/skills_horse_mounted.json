@@ -2484,5 +2484,215 @@
         "horse.mounted.sidepass"
       ]
     }
+  },
+  {
+    "id": "horse.mounted.spin",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.pivots_body_control",
+    "name": "Spin",
+    "aliases": [
+      "Western spin",
+      "Reining spin",
+      "Spins",
+      "Reining turnaround"
+    ],
+    "summary": "The horse's ability to turn its shoulders through coordinated front-leg crossing around relatively stable hindquarters, with controlled rhythm and calm starts and finishes.",
+    "purpose": "Records the horse's specialized spin coordination and responsiveness separately from an ordinary walk turn or the rider's ability to organize the cues.",
+    "safety": [
+      "Introduce spins only with a capable rider and qualified specialist guidance after suitable physical preparation, on footing that supports safe turning.",
+      "Keep efforts brief and controlled with walking breaks. Never force a hind hoof to stay planted, chase maximum speed, or continue through fatigue.",
+      "Stop for slipping, irregular crossing, marked tension, or persistent one-sided difficulty and review soundness, tack comfort, and readiness."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Responding to a capable rider with controlled spins in both directions, organized crossing, relatively stable hindquarters, and willing starts and finishes.",
+        "components": [
+          {
+            "title": "Coordinated spin footwork",
+            "description": "Turn the shoulders through continuous front-leg crossing while the hindquarters remain in a small, consistent area. This specialized pattern differs from a forward four-beat walk turn on the haunches."
+          },
+          {
+            "title": "Controlled pace and comfortable balance",
+            "description": "Keep an even, unhurried turning rhythm without rushing outward, crowding the inside shoulder, or twisting around a forced, fixed hoof. The feet must be free to adjust for balance and comfort."
+          },
+          {
+            "title": "Calm response and recovery",
+            "description": "Begin and finish on light, familiar cues and walk straight willingly afterward. Maximum speed, full-turn counts, and competition patterns are not required."
+          }
+        ],
+        "learning": "With a capable rider, develops spin coordination with occasional uneven crossing, drifting hindquarters, hurried steps, or delayed finishes before returning calmly to simpler work.",
+        "proficient": "With a capable rider, performs controlled spins in both directions with continuous, coordinated front-leg crossing, hindquarters remaining in a small area, and a steady turning rhythm. Begins and finishes willingly on light cues and returns calmly to straight walking without sustained rushing, bracing, or loss of balance.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.spin",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.turn_on_haunches",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "horse.mounted.standing",
+        "relation": "foundation",
+        "level": "introductory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Organized Crossing Without Chasing Speed",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and specialist guidance, invite a brief spin on suitable footing, observing how the front legs cross and whether the hindquarters remain in a small area. Finish while the horse remains organized and allow relaxed straight walking before another request.",
+          "whatToNotice": "Does the horse stay balanced and attentive, or do the crossing steps become hurried, tangled, or uneven as the turn continues?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Quiet Starts, Finishes, and Walking Breaks",
+          "focusLevel": "advanced",
+          "summary": "Use light, familiar start and finish cues in both directions, keeping the turning pace comfortable. Observe the response to release and allow an unhurried walk between efforts instead of repeating turns to a fixed count.",
+          "whatToNotice": "Notice whether the horse finishes willingly without continuing to whirl, leaning heavily, or hurrying away from the turn."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Hindquarters drifting or front legs losing organized crossing",
+          "guidance": "Have the rider and specialist reduce the turning demand and check balance and cue clarity. Return to easier shoulder-control work if needed rather than forcing a tighter turning area."
+        },
+        {
+          "issue": "Rushing through the finish or becoming tense before the cue",
+          "guidance": "Use calm pauses and straight walking with fewer, shorter efforts. Review rider timing, understanding, and physical comfort before asking again; anticipation is not a reason to add force."
+        }
+      ],
+      "trainerInsight": "The horse's coordination and willingness matter more than how fast or how many times it turns.",
+      "welfareNote": "A spin should not be forced around a locked hoof. Choose supportive footing, keep efforts brief, and investigate repeated irregular steps or one-sided discomfort with appropriate professional help.",
+      "relatedDictionaryTerms": [
+        "turn-on-the-haunches",
+        "forehand",
+        "hindquarters",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.spin",
+        "horse.mounted.turn_on_haunches"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.canter_pirouette",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.pivots_body_control",
+    "name": "Canter Pirouette",
+    "aliases": [
+      "Pirouette in canter",
+      "Canter half-pirouette",
+      "Half-pirouette in canter",
+      "Working canter pirouette"
+    ],
+    "summary": "The horse's ability to turn its shoulders around actively stepping hindquarters in collected canter, with slight inward bend, balance, and willing entries and exits.",
+    "purpose": "Records the horse's specialized collected turning coordination separately from ordinary canter, a walk turn on the haunches, or the rider's cue organization.",
+    "safety": [
+      "Introduce this demanding work with a capable rider and qualified specialist only after appropriate conditioning, soundness, and preparation for collected canter.",
+      "Use supportive footing, brief efforts, and generous walking or rest breaks. Keep hind feet actively stepping rather than forcing a fixed pivot or a smaller turning area.",
+      "Return to easier work for fatigue, lost canter rhythm, repeated hopping, or tension; persistent irregularity or one-sided difficulty requires a comfort and readiness review."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "With a capable rider, turning in collected canter in both directions around actively stepping hindquarters, with slight inward bend and balanced canter entries and exits.",
+        "components": [
+          {
+            "title": "Carrying power and active hind steps",
+            "description": "Collection shortens the strides while the hindquarters carry more weight. Turn the shoulders around a small hindquarter circle, with the inside hind foot continuing to lift and step rather than anchoring to the ground. The forehand travels on a larger arc while the hindquarters keep stepping in a smaller area near the centre of the turn."
+          },
+          {
+            "title": "Clear canter and slight inward bend",
+            "description": "Maintain recognizable canter strides on the same lead and slight bend toward the turn, without both hind legs hopping together, falling sideways, or twisting only the neck. This is not a walk turn or an ordinary canter circle."
+          },
+          {
+            "title": "Willing preparation and forward exit",
+            "description": "Enter from balanced collected canter and leave willingly into balanced canter on light, familiar cues. A full turn, prescribed stride count, and competition-size radius are not required."
+          }
+        ],
+        "learning": "With a capable rider, develops collected canter turning with occasional loss of bend, uneven turning steps, drifting hindquarters, or a less balanced exit before returning to easier work.",
+        "proficient": "With a capable rider, performs canter pirouette work in both directions with collected balance, slight inward bend, and the shoulders turning around hindquarters that keep actively stepping in a small area. Maintains recognizable canter on the same lead, enters and exits in balance, and responds willingly without sustained hopping, rushing, or bracing. The forehand travels on a larger arc while the hindquarters keep stepping in a smaller area near the centre of the turn. A full turn and competition-size radius are not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.canter_pirouette",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.canter",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "horse.mounted.turn_on_haunches",
+        "relation": "foundation",
+        "level": "intermediate"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Collected Canter With Room to Keep Stepping",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and specialist guidance, establish comfortable collected canter and invite a brief working pirouette segment with enough room for active hind steps. Return to an open canter line before rhythm fades, then allow walking and recovery.",
+          "whatToNotice": "Does the inside hind foot continue lifting and stepping while the shoulders turn, or does the horse stall, hop, or lose its canter lead?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Calm Turns With Clear Canter Exits",
+          "focusLevel": "advanced",
+          "summary": "Observe brief canter pirouette efforts in both directions with a capable rider, choosing turning size and length that preserve balance. Leave each turn into an organized canter line and give generous rest instead of repeating full turns to a quota.",
+          "whatToNotice": "Notice whether the horse keeps slight inward bend and a willing canter exit without falling sideways, rushing, or bracing through the neck."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Hopping behind or losing the canter as the turn tightens",
+          "guidance": "Enlarge or leave the turn with the rider and specialist, restore comfortable forward canter, and check fatigue and preparation. Do not repeat smaller turns through irregular steps."
+        },
+        {
+          "issue": "Hindquarters drifting outward or neck bending without the body",
+          "guidance": "Use a more generous working turn and review rider cue clarity and the horse's strength. If the same direction remains difficult, pause for a comfort review instead of adding pressure."
+        }
+      ],
+      "trainerInsight": "A balanced working turn with active canter steps teaches more than a tiny turn that the horse cannot carry comfortably.",
+      "welfareNote": "Collected turning puts high demands on strength and joint comfort. Keep practice brief, allow recovery, and seek appropriate professional assessment for persistent irregularity or loss of willingness.",
+      "relatedDictionaryTerms": [
+        "collection",
+        "canter",
+        "hindquarters",
+        "self-carriage"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.canter_pirouette",
+        "horse.mounted.canter"
+      ]
+    }
   }
 ]

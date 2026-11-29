@@ -5,6 +5,8 @@ Last verified: 2026-11-29. The larger curriculum batch is published as
 published additively from `c2c6ee9`. The matching client, including read-only
 Horse browsing from a Rider profile (`c831923`), is deployed as Hosting
 `d636297fdb34a803`. SDK read-back, public asset checks, and live browser review passed.
+The next local Batch 03 is verified and ready for owner review at 104 skills;
+it has not changed that production release.
 
 ## Current production release
 
@@ -16,7 +18,7 @@ Horse browsing from a Rider profile (`c831923`), is deployed as Hosting
 - The owner explicitly authorized publication and deployment. The normal Admin
   Draft workflow published revision #10; read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
-  idle, and the saved draft is cleared. Exported production records match source
+  idle, and the saved draft is cleared. Exported production records match the release source snapshot
   semantically; byte-only differences are JSON property ordering, not record changes.
 - Dictionary: the existing additive publisher reported **27 created, 0 updated,
   and 84 unchanged**. SDK read-back confirmed **111 published meanings and
@@ -41,12 +43,89 @@ Horse browsing from a Rider profile (`c831923`), is deployed as Hosting
 - The release preserves all 88 pre-existing skill records, assessment requirements,
   progress, and verifications. No Functions, rules, or custom claims changed.
 
+## Local Batch 03 — release preparation
+
+**Status: verified locally and ready for review; not published or deployed.** Local curriculum is
+**33 families, 104 skills, 215 standards, and 84 legacy mappings**. Production
+remains `rev_000010` at **33 / 96 / 205 / 84**, Dictionary 111/version 6, and
+Hosting `d636297fdb34a803` as recorded above.
+
+| Capability | New records | Levels | Existing family |
+|---|---|---|---|
+| Spin | `rider.mounted.spin`, `horse.mounted.spin` | Advanced | Mounted → Pivots & Body Control |
+| Canter Pirouette | `rider.mounted.canter_pirouette`, `horse.mounted.canter_pirouette` | Advanced | Mounted → Pivots & Body Control |
+| Travel Preparation & Care | `rider.in_hand.travel_preparation_care` | Intermediate | In-Hand → Obstacles, Outings & Travel |
+| Equine Anatomy & Conformation | `rider.theory.anatomy_conformation` | Introductory, Intermediate | Theory & Knowledge → Equine Biomechanics & Movement |
+| Preventive Care Planning | `rider.husbandry.preventive_care_planning` | Intermediate | Husbandry → Health & First Aid |
+| Emergency Preparedness | `rider.husbandry.emergency_preparedness` | Introductory, Intermediate | Husbandry → Safety & Handling |
+
+- **Eight records / ten version-1 standards**, with separate Rider/Horse outcomes
+  only where both subjects have a distinct capability. Six existing family
+  descriptions are clarified; no family/category IDs, family counts, legacy
+  mappings, Driving records, or existing assessment standards change. The scope
+  retains all 96 previous skill records; an automated comparison against `7193572`
+  confirmed they are identical, including standards, versions, links, and aliases.
+  The legacy mapping file and 111-entry published Dictionary seed are byte-identical
+  to that baseline, as are the earlier Dictionary draft archives.
+- Spin assesses controlled crossing and a clear finish without fixing a hind hoof
+  or imposing speed/rotation quotas. Canter Pirouette requires the forehand's
+  larger arc around a smaller, actively stepping hindquarter area, collected
+  canter, and clear entries/exits; an ordinary canter circle does not qualify.
+  Neither specialist movement is compulsory for general horsemanship.
+- Travel assesses journey care beyond loading, using parked transport and safe
+  scenarios without requiring a road trip or vehicle operation. Anatomy connects
+  structure to function and careful observation without diagnosing or scoring
+  appearance. Preventive plans follow individual professional advice without
+  fixed treatment calendars or doses. Emergency work uses safe assigned roles
+  and pretend scenarios, never hazardous entry or technical rescue.
+- Social behavior/daily needs, Rein Back, Simple Lead Changes, and emergency
+  dismount/recovery were rejected as new records because current standards,
+  components, aliases, or guides already cover them. See the
+  [coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md#local-batch-03-review-snapshot)
+  for the assessed boundaries.
+- [Dictionary Batch 03](../curriculum/dictionary/batch_03_drafts.json) contains
+  **25 private draft meanings**, including **13 with contextual matching disabled**.
+  The public seed and verified live catalogue remain **111 published meanings**;
+  these drafts are not public payloads or release authorization. New skill guide
+  footers reference already-published meanings only.
+- The shared validator reports zero errors and a **576.2 KB** payload. Canonical
+  import bundle: `build/curriculum/batch_03_import.json` (generated, not committed),
+  checksum `4efd3c517a995dedd693938e6dad3b512bfc3ca83d4ad88b047d72fe0bb8d47d`.
+  All 26 focused checks passed after correcting the new Anatomy guide to use the
+  existing theory badge/four-term footer convention and adding the Emergency
+  Preparedness advisory theory link. Checks cover curriculum relationships,
+  standards and legacy integrity, Dictionary draft privacy and lookup behavior,
+  independent progress, offline fallback, and rendering all 104 guides. Analysis
+  of the five changed Dart files is clean. The local WebAssembly/JavaScript release
+  build passed; all eight bundled curriculum assets and the unchanged public
+  Dictionary asset match source, and the private Batch 03 archive is absent.
+  Generated evidence is in `build/curriculum/batch_03_review.json` and
+  `build/curriculum/batch_03_verification.json`. No Batch 03 production writes or
+  deployment occurred; use the established release workflow only after explicit
+  release authorization.
+
+Authoring references for the new care/theory scope: [UMN anatomy](https://open.lib.umn.edu/largeanimalanatomy/chapter/distal-limb/),
+[UGA conformation education](https://fieldreport.caes.uga.edu/publications/B1400/evaluating-horse-conformation/),
+[AAEP vaccination principles](https://aaep.org/guidelines-resources/vaccination-guidelines/principles-of-vaccination/),
+[AAEP parasite-control guidance](https://aaep.org/guidelines-resources/internal-parasite-control-guidelines/),
+[UMN hoof care](https://extension.umn.edu/horse/caring-your-horses-hooves),
+[BHS dental care](https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/horse-health/teeth-and-equine-dentistry/),
+and [UF/IFAS emergency planning](https://ask.ifas.ufl.edu/publication/VM252.pdf).
+Mounted definitions use the [NRHA 2026 Handbook, pp. 146–147](https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf),
+[FEI 2025 Judging Manual, pp. 20–21](https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf),
+and [FEI's pirouette explanation](https://www.fei.org/node/36185), without importing
+competition quotas. Travel boundaries use World Horse Welfare's
+[fitness-to-travel guidance](https://int.worldhorsewelfare.org/advice/travelling-safely-is-your-horse-fit-to-travel)
+and [journey-care planning](https://int.worldhorsewelfare.org/advice/travelling-your-horse-safely),
+plus [BHS transport guidance](https://www.bhs.org.uk/go-riding-and-learn/riding-out-hacking/transporting-your-horse/).
+Entry-specific Dictionary sources remain in the private draft archive.
+
 ## Larger curriculum and Dictionary batch release
 
 **Status: published, deployed, and verified with explicit owner authorization.**
 The owner requested larger coherent
 batches across existing families and clearer definitions for horse terminology.
-Local and published curriculum inventory is **33 families, 96 skills, 205 standards,
+At this release, local and published curriculum inventory was **33 families, 96 skills, 205 standards,
 and 84 legacy mappings**. Prior `rev_000009` was **33 / 88 / 195 / 84**.
 
 | Capability | Independent new records | Available levels | Existing families |
