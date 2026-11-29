@@ -16,8 +16,9 @@ void main() {
   setUp(() {
     repo = MockResources();
     when(repo.newId).thenReturn('article-id');
-    when(() => repo.createArticle(resource: any(named: 'resource')))
-        .thenAnswer((_) async {});
+    when(
+      () => repo.createArticle(resource: any(named: 'resource')),
+    ).thenAnswer((_) async {});
     cubit = CreateArticleCubit(
       resourcesRepository: repo,
       mediaStorage: CloudRepository(storage: MockStorage()),
@@ -67,25 +68,34 @@ void main() {
     expect(cubit.state.tags, hasLength(5));
   });
   for (final publish in [true, false]) {
-    test('saves article as ${publish ? 'published' : 'pending'} with author',
-        () async {
-      validForm();
-      await cubit.submit(publishNow: publish);
-      final saved = verify(
-        () => repo.createArticle(resource: captureAny(named: 'resource')),
-      ).captured.single as Resource;
-      expect(saved.id, 'article-id');
-      expect(saved.name, 'Training guide');
-      expect(saved.description, 'A useful guide');
-      expect(saved.type, ResourceType.article);
-      expect(
-        saved.status,
-        publish ? ResourceStatus.published : ResourceStatus.pending,
-      );
-      expect(saved.authorId, user.email);
-      expect(saved.authorName, user.name);
-      expect(cubit.state.status, ArticleCreateStatus.success);
-    });
+    test(
+      'saves article as ${publish ? 'published' : 'pending'} with author',
+      () async {
+        validForm();
+        await cubit.submit(publishNow: publish);
+        final saved =
+            verify(
+                  () => repo.createArticle(
+                    resource: captureAny(named: 'resource'),
+                  ),
+                ).captured.single
+                as Resource;
+        expect(saved.id, 'article-id');
+        expect(saved.name, 'Training guide');
+        expect(saved.description, 'A useful guide');
+        expect(saved.type, ResourceType.article);
+        expect(
+          saved.status,
+          publish ? ResourceStatus.published : ResourceStatus.pending,
+        );
+        expect(saved.authorUid, user.id);
+        expect(saved.authorId, isNull);
+        expect(saved.authorName, user.name);
+        expect(saved.lastEditBy, user.name);
+        expect(saved.publicContributorLabel, user.name);
+        expect(cubit.state.status, ArticleCreateStatus.success);
+      },
+    );
   }
   test('guests cannot submit', () async {
     await cubit.close();
@@ -100,8 +110,9 @@ void main() {
   });
   test('reports database failures', () async {
     validForm();
-    when(() => repo.createArticle(resource: any(named: 'resource')))
-        .thenAnswer((_) async => throw Exception('offline'));
+    when(
+      () => repo.createArticle(resource: any(named: 'resource')),
+    ).thenAnswer((_) async => throw Exception('offline'));
     await cubit.submit();
     expect(cubit.state.status, ArticleCreateStatus.failure);
     expect(cubit.state.errorMessage, contains('Could not save'));

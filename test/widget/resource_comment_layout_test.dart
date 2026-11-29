@@ -130,7 +130,7 @@ void main() {
 
     await tester.tap(count);
     await tester.tap(count);
-    await tester.tap(find.byKey(const Key('ResourceImage')));
+    await tester.tap(find.byKey(const Key('ResourceTypeBadge')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithIcon(IconButton, Icons.arrow_back));
     await tester.pumpAndSettle();
@@ -262,24 +262,21 @@ void main() {
   });
 
   testWidgets('comment page applies the selected sort order', (tester) async {
-    final low = comment('low').copyWith(
-      date: DateTime.utc(2025, 1, 2),
-      rating: 1,
-    );
-    final high = comment('high').copyWith(
-      date: DateTime.utc(2025),
-      rating: 5,
-    );
+    final low = comment(
+      'low',
+    ).copyWith(date: DateTime.utc(2025, 1, 2), rating: 1);
+    final high = comment('high').copyWith(date: DateTime.utc(2025), rating: 5);
     final value = resource([low, high]);
     await pumpPage(tester, value);
 
     List<String?> order() {
-      final ids = ['low', 'high']..sort(
-        (a, b) => tester
-            .getTopLeft(row(a))
-            .dy
-            .compareTo(tester.getTopLeft(row(b)).dy),
-      );
+      final ids = ['low', 'high']
+        ..sort(
+          (a, b) => tester
+              .getTopLeft(row(a))
+              .dy
+              .compareTo(tester.getTopLeft(row(b)).dy),
+        );
       return ids;
     }
 
@@ -307,14 +304,12 @@ void main() {
   testWidgets(
     'ResourceCommentList uses ListView.builder and sorts without mutating',
     (tester) async {
-      final older = comment('older').copyWith(
-        date: DateTime.utc(2025),
-        rating: 1,
-      );
-      final higherRated = comment('higher').copyWith(
-        date: DateTime.utc(2025, 1, 2),
-        rating: 5,
-      );
+      final older = comment(
+        'older',
+      ).copyWith(date: DateTime.utc(2025), rating: 1);
+      final higherRated = comment(
+        'higher',
+      ).copyWith(date: DateTime.utc(2025, 1, 2), rating: 5);
       final value = resource([older, higherRated]);
       harness.cubit.emit(
         harness.cubit.state.copyWith(

@@ -19,6 +19,8 @@ import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/visual_test_helpers.dart';
+
 class _MockAppCubit extends MockCubit<AppState> implements AppCubit {}
 
 class _CountingSkillTreeV2Store implements SkillTreeV2Store {
@@ -177,6 +179,10 @@ DictionaryEntry _dictEntry({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUpAll(() async {
+    await loadPortableTestFonts();
+  });
+
   late SettingsController settings;
   late InMemorySkillTreeV2Store baseStore;
   late List<DictionaryEntry> sampleEntries;
@@ -275,58 +281,64 @@ void main() {
     );
   }
 
-  testWidgets('hides cleanly when learningGuide is null or partial fields omit empty headings', (
-    tester,
-  ) async {
-    final skills = await baseStore.fetchSkills();
-    final reinBack = skills.firstWhere((s) => s.id == 'rider.mounted.rein_back');
-    final withoutGuide = reinBack.copyWith(clearLearningGuide: true);
+  testWidgets(
+    'hides cleanly when learningGuide is null or partial fields omit empty headings',
+    (tester) async {
+      final skills = await baseStore.fetchSkills();
+      final reinBack = skills.firstWhere(
+        (s) => s.id == 'rider.mounted.rein_back',
+      );
+      final withoutGuide = reinBack.copyWith(clearLearningGuide: true);
 
-    await tester.pumpWidget(
-      wrapIsolated(
-        theme: HorseAndRidersTheme().getDarkTheme(),
-        child: DevelopThisSkillSection(
-          skill: withoutGuide,
-          allSkills: skills,
-          dictionaryEntriesOverride: sampleEntries,
+      await tester.pumpWidget(
+        wrapIsolated(
+          theme: HorseAndRidersTheme().getDarkTheme(),
+          child: DevelopThisSkillSection(
+            skill: withoutGuide,
+            allSkills: skills,
+            dictionaryEntriesOverride: sampleEntries,
+          ),
         ),
-      ),
-    );
-    expect(find.byKey(const Key('developThisSkillSection')), findsNothing);
+      );
+      expect(find.byKey(const Key('developThisSkillSection')), findsNothing);
 
-    final partialSkill = reinBack.copyWith(
-      learningGuide: const SkillLearningGuide(
-        trainerInsight: 'Notice timing before adding aid pressure.',
-      ),
-    );
-    await tester.pumpWidget(
-      wrapIsolated(
-        theme: HorseAndRidersTheme().getDarkTheme(),
-        child: DevelopThisSkillSection(
-          skill: partialSkill,
-          allSkills: skills,
-          dictionaryEntriesOverride: sampleEntries,
+      final partialSkill = reinBack.copyWith(
+        learningGuide: const SkillLearningGuide(
+          trainerInsight: 'Notice timing before adding aid pressure.',
         ),
-      ),
-    );
-    expect(find.byKey(const Key('developThisSkillSection')), findsOneWidget);
-    expect(
-      find.byKey(const Key('developSkillTrainerInsightCard')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('developSkillWelfareCard')), findsNothing);
-    expect(
-      find.byKey(const Key('developSkillFeaturedExerciseCard')),
-      findsNothing,
-    );
-    expect(
-      find.byKey(const Key('developSkillCommonDifficultiesToggle')),
-      findsNothing,
-    );
-    expect(find.text('What to notice'), findsNothing);
-    expect(find.text('Related:'), findsNothing);
-    expect(find.byKey(const Key('developSkillEducationalBadge')), findsOneWidget);
-  });
+      );
+      await tester.pumpWidget(
+        wrapIsolated(
+          theme: HorseAndRidersTheme().getDarkTheme(),
+          child: DevelopThisSkillSection(
+            skill: partialSkill,
+            allSkills: skills,
+            dictionaryEntriesOverride: sampleEntries,
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('developThisSkillSection')), findsOneWidget);
+      expect(
+        find.byKey(const Key('developSkillTrainerInsightCard')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('developSkillWelfareCard')), findsNothing);
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('developSkillCommonDifficultiesToggle')),
+        findsNothing,
+      );
+      expect(find.text('What to notice'), findsNothing);
+      expect(find.text('Related:'), findsNothing);
+      expect(
+        find.byKey(const Key('developSkillEducationalBadge')),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
     'supports responsive Dark & Light layouts, progressive disclosure, Dictionary modal, and related skill navigation',
@@ -382,7 +394,8 @@ void main() {
       expect(
         (desktopInsightTop - desktopWelfareTop).abs(),
         lessThan(2.0),
-        reason: 'Desktop layout places Trainer Insight & Horse Welfare side-by-side',
+        reason:
+            'Desktop layout places Trainer Insight & Horse Welfare side-by-side',
       );
 
       // Expand progressive disclosure toggles
@@ -397,10 +410,7 @@ void main() {
         find.byKey(const Key('developSkillCommonDifficultiesToggle')),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Maintaining rein tension'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Maintaining rein tension'), findsOneWidget);
 
       // Tap Dictionary footer link -> opens quick definition dialog
       await tester.ensureVisible(
@@ -408,7 +418,10 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('developSkillDictTerm_half-halt')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dictionaryDefinitionDialog')), findsOneWidget);
+      expect(
+        find.byKey(const Key('dictionaryDefinitionDialog')),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
 
@@ -429,13 +442,27 @@ void main() {
       expect(find.text('Straight Line, Quiet Reset Forward'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // Mobile Light: stacked 1-column cards without overflow
+      // Mobile Light: collapsed by default below 600px, then stacked 1-column cards on expand
       await pumpSection(
         size: const Size(390, 844),
         theme: HorseAndRidersTheme().getLightTheme(),
       );
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('developSkillTrainerInsightCard')),
+        findsNothing,
+      );
+      await tester.tap(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pumpAndSettle();
       final mobileInsightBottom = tester
-          .getBottomLeft(find.byKey(const Key('developSkillTrainerInsightCard')))
+          .getBottomLeft(
+            find.byKey(const Key('developSkillTrainerInsightCard')),
+          )
           .dy;
       final mobileWelfareTop = tester
           .getTopLeft(find.byKey(const Key('developSkillWelfareCard')))
@@ -477,10 +504,7 @@ void main() {
       );
       await tester.pump();
       expect(find.byKey(const Key('developThisSkillSection')), findsOneWidget);
-      expect(
-        find.textContaining('Practical guidance for '),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Practical guidance for '), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });
@@ -561,7 +585,10 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('developSkillDictTerm_half-halt')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dictionaryDefinitionDialog')), findsOneWidget);
+      expect(
+        find.byKey(const Key('dictionaryDefinitionDialog')),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
 
@@ -610,7 +637,9 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.byKey(const Key('developSkillMoreExercisesToggle')));
+      await tester.tap(
+        find.byKey(const Key('developSkillMoreExercisesToggle')),
+      );
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('developSkillSecondaryExercise_0')),
@@ -670,10 +699,7 @@ void main() {
       );
       expect(find.text('OBSERVATION EXERCISE'), findsOneWidget);
       expect(find.text('Additional explorations (2)'), findsOneWidget);
-      expect(
-        find.text('Optional ways to observe and apply'),
-        findsOneWidget,
-      );
+      expect(find.text('Optional ways to observe and apply'), findsOneWidget);
       expect(
         find.text('2 common misconceptions & perspectives'),
         findsOneWidget,
@@ -742,6 +768,314 @@ void main() {
           reason: 'Missing section for ${skill.id}',
         );
       }
+    },
+  );
+
+  testWidgets(
+    'parent accordion defaults to collapsed below 600px, expanded at >=600px, toggles cleanly, and preserves state across level changes',
+    (tester) async {
+      final skills = await baseStore.fetchSkills();
+      final reinBack = skills.firstWhere(
+        (s) => s.id == 'rider.mounted.rein_back',
+      );
+      final leading = skills.firstWhere((s) => s.id == 'rider.in_hand.leading');
+      final darkTheme = HorseAndRidersTheme().getDarkTheme();
+
+      Future<void> pumpAt({
+        required Size size,
+        required CurriculumSkill skill,
+        DifficultyState? level = DifficultyState.Introductory,
+      }) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          wrapIsolated(
+            surfaceSize: size,
+            theme: darkTheme,
+            child: DevelopThisSkillSection(
+              skill: skill,
+              selectedLevel: level,
+              allSkills: skills,
+              dictionaryEntriesOverride: sampleEntries,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      // Just below 600px breakpoint -> collapsed by default
+      await pumpAt(size: const Size(599, 900), skill: reinBack);
+      expect(find.text('Develop This Skill'), findsOneWidget);
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('developSkillEducationalBadge')),
+        findsNothing,
+      );
+
+      // Exactly at 600px breakpoint -> expanded by default
+      await pumpAt(size: const Size(600, 900), skill: reinBack);
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('developSkillEducationalBadge')),
+        findsOneWidget,
+      );
+
+      // Desktop user toggle collapses then re-expands
+      await pumpAt(size: const Size(1280, 860), skill: reinBack);
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      await tester.tap(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+
+      // Mobile (390px): switch skill so override resets -> collapsed
+      await pumpAt(size: const Size(390, 844), skill: leading);
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+
+      // User expands on mobile -> nested toggles & footer work identically
+      await tester.tap(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('developSkillTrainerInsightCard')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('developSkillWelfareCard')), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('developSkillMoreExercisesToggle')),
+      );
+      await tester.tap(
+        find.byKey(const Key('developSkillMoreExercisesToggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('developSkillSecondaryExercise_0')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('developSkillEducationalBadge')),
+        findsOneWidget,
+      );
+
+      // Changing difficulty level on the same skill preserves parent expansion
+      await pumpAt(
+        size: const Size(390, 844),
+        skill: leading,
+        level: DifficultyState.Intermediate,
+      );
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('developSkillSecondaryExercise_0')),
+        findsNothing,
+      );
+
+      // Switching to a different skill resets mobile back to collapsed default
+      await pumpAt(size: const Size(390, 844), skill: reinBack);
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+
+      // Collapse after explicit expand works cleanly
+      await tester.tap(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'captures Develop This Skill mobile collapsed, mobile expanded, mobile light, and desktop expanded visuals',
+    (tester) async {
+      const shotKey = Key('developAccordionVisualBoundary');
+      final countingRepo = SkillTreeV2Repository(store: baseStore);
+      DictionaryRepository.invalidateCache();
+      DictionaryRepository.defaultStore = InMemoryDictionaryStore(
+        publishedEntries: sampleEntries,
+      );
+
+      final mockAppCubit = _MockAppCubit();
+      final appState = authenticatedState();
+      when(() => mockAppCubit.state).thenReturn(appState);
+
+      ThemeData withRoboto(ThemeData base) => base.copyWith(
+        textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
+        primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Roboto'),
+        appBarTheme: base.appBarTheme.copyWith(
+          titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(
+            fontFamily: 'Roboto',
+          ),
+        ),
+        chipTheme: base.chipTheme.copyWith(
+          labelStyle: (base.chipTheme.labelStyle ?? base.textTheme.labelLarge)
+              ?.copyWith(fontFamily: 'Roboto'),
+        ),
+      );
+
+      Future<void> pumpSkillView({
+        required Size size,
+        required ThemeData theme,
+      }) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        await tester.pumpWidget(
+          SettingsControllerScope(
+            controller: settings,
+            child: BlocProvider<AppCubit>.value(
+              value: mockAppCubit,
+              child: RepaintBoundary(
+                key: shotKey,
+                child: MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  theme: withRoboto(theme),
+                  home: SkillTreeV2View(
+                    repository: countingRepo,
+                    initialSkillId: 'rider.mounted.rein_back',
+                    enableLocalInstructorPreview: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump();
+          if (find
+              .byKey(const Key('developThisSkillSection'))
+              .evaluate()
+              .isNotEmpty) {
+            break;
+          }
+        }
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      // 1. Mobile Dark (collapsed default)
+      await pumpSkillView(
+        size: const Size(390, 844),
+        theme: HorseAndRidersTheme().getDarkTheme(),
+      );
+      final toggle = find.byKey(const Key('developThisSkillAccordionToggle'));
+      await tester.ensureVisible(toggle);
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(shotKey),
+        'develop_skill_accordion_mobile_collapsed_dark.png',
+      );
+
+      // 2. Mobile Dark (expanded after user tap)
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.ensureVisible(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(shotKey),
+        'develop_skill_accordion_mobile_expanded_dark.png',
+      );
+
+      // 3. Mobile Light (collapsed default, clean contrast)
+      await pumpSkillView(
+        size: const Size(390, 844),
+        theme: HorseAndRidersTheme().getLightTheme(),
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('developThisSkillAccordionToggle')),
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(shotKey),
+        'develop_skill_accordion_mobile_collapsed_light.png',
+      );
+
+      // 4. Desktop Dark (expanded default >= 600px)
+      await pumpSkillView(
+        size: const Size(1280, 860),
+        theme: HorseAndRidersTheme().getDarkTheme(),
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(shotKey),
+        'develop_skill_accordion_desktop_expanded_dark.png',
+      );
     },
   );
 }

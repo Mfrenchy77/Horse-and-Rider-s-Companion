@@ -1,4 +1,5 @@
 // lib/Resources/articles/create_article_page.dart
+import 'package:authentication_repository/authentication_repository.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +27,9 @@ class CreateArticlePage extends StatelessWidget {
             context.read<CloudRepository?>() ??
             CloudRepository(),
         user: context.read<AppCubit>().state.usersProfile,
+        currentUid:
+            context.read<AuthGateway?>()?.currentUser.id ??
+            context.read<AuthenticationRepository?>()?.currentUser.id,
       ),
       child: CreateArticleView(onCreated: onCreated),
     );

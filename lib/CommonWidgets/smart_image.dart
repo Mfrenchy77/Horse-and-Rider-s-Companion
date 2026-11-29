@@ -25,7 +25,7 @@ class SmartImageConfig {
 
 /// Loads the original image, then optionally tries one proxy and one
 /// replacement discovered from the resource page.
-class SmartImage extends StatelessWidget {
+class SmartImage extends StatefulWidget {
   const SmartImage(
     this.url, {
     super.key,
@@ -39,6 +39,7 @@ class SmartImage extends StatelessWidget {
     this.maxLogicalWidth = 600,
     this.config = const SmartImageConfig(),
     this.linkMetadataService,
+    this.onLoadFailed,
   });
 
   final String? url;
@@ -52,133 +53,13 @@ class SmartImage extends StatelessWidget {
   final double maxLogicalWidth;
   final SmartImageConfig config;
   final LinkMetadataService? linkMetadataService;
+  final VoidCallback? onLoadFailed;
 
   // Share the current candidate, resolver request and terminal outcome across
   // resource cards and detail pages. Flutter's ImageCache shares image loads.
   static final _previews =
       <(Uri, Uri?, Uri?, bool, bool, LinkMetadataService?), _Preview>{};
   static const _cacheLimit = 512;
-
-  @override
-  Widget build(BuildContext context) {
-    final source = _normalizedSource(url);
-    if (source == null) return _placeholder(context, 'Invalid image URL');
-
-    final page = resourceWebUri(resourceUrl);
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final targetWidth = max(1, (maxLogicalWidth * dpr).round());
-    final proxyEnabled = switch (config.proxyMode) {
-      SmartImageProxyMode.none => false,
-      SmartImageProxyMode.webOnly => kIsWeb,
-      SmartImageProxyMode.always => true,
-    };
-    final isPhoton = const [
-      'i0.wp.com',
-      'i1.wp.com',
-      'i2.wp.com',
-    ].contains(source.host);
-
-    Uri proxyFor(Uri uri) => Uri.parse(
-      'https://wsrv.nl/?url=${Uri.encodeComponent(uri.toString())}'
-      '&w=${max(1, maxLogicalWidth.round())}&dpr=${dpr.toStringAsFixed(2)}&we=1'
-      '${config.forceWebP ? '&output=webp' : ''}',
-    );
-
-    final proxy = proxyEnabled && !isPhoton ? proxyFor(source) : null;
-    final key = (
-      source,
-      page,
-      proxy,
-      config.preferDirectFirst,
-      config.allowWebHtmlFallback,
-      linkMetadataService,
-    );
-    final resolver =
-        linkMetadataService ?? const CloudFunctionsLinkMetadataService();
-    final preview =
-        _previews.remove(key) ??
-        _Preview(
-          [
-            if (proxy != null && !config.preferDirectFirst) proxy,
-            source,
-            if (proxy != null && config.preferDirectFirst) proxy,
-          ],
-          page == null || page == source
-              ? null
-              : () async {
-                  final replacement = await _resolveReplacement(
-                    resolver,
-                    page,
-                    source,
-                  );
-                  if (replacement == null || replacement == source) return null;
-                  return proxyEnabled && replacement.scheme == 'http'
-                      ? proxyFor(replacement)
-                      : replacement;
-                },
-        );
-    _previews[key] = preview;
-    if (_previews.length > _cacheLimit) {
-      _previews.remove(_previews.keys.first)?.disposeIfUnused();
-    }
-
-    return ValueListenableBuilder<Uri?>(
-      valueListenable: preview,
-      builder: (context, candidate, child) {
-        if (candidate == null) {
-          return _placeholder(context, 'Image unavailable');
-        }
-
-        return Image.network(
-          candidate.toString(),
-          key: ValueKey(candidate),
-          width: width,
-          height: height,
-          fit: fit,
-          alignment: alignment,
-          // HTML platform views sit outside Flutter's backdrop blur.
-          webHtmlElementStrategy:
-              config.allowWebHtmlFallback && candidate.host != 'wsrv.nl'
-              ? WebHtmlElementStrategy.fallback
-              : WebHtmlElementStrategy.never,
-          cacheWidth: targetWidth,
-          frameBuilder: loadingPlaceholder == null
-              ? null
-              : (context, child, frame, wasSynchronouslyLoaded) {
-                  if (wasSynchronouslyLoaded || frame != null) {
-                    return child;
-                  }
-                  return loadingPlaceholder!;
-                },
-          errorBuilder: (context, error, stack) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              unawaited(preview.advance(candidate));
-            });
-            return _placeholder(context, 'Image unavailable');
-          },
-        );
-      },
-    );
-  }
-
-  Widget _placeholder(BuildContext context, String message) =>
-      fallback ??
-      Container(
-        width: width,
-        height: height,
-        alignment: Alignment.center,
-        color: Theme.of(
-          context,
-        ).colorScheme.surfaceContainerHigh.withValues(alpha: .40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.broken_image, size: 32),
-            const SizedBox(height: 6),
-            Text(message, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      );
 
   static Uri? _normalizedSource(String? raw) {
     final uri = imageSourceUrl(raw);
@@ -211,6 +92,153 @@ class SmartImage extends StatelessWidget {
       return null;
     }
   }
+
+  @override
+  State<SmartImage> createState() => _SmartImageState();
+}
+
+class _SmartImageState extends State<SmartImage> {
+  String? _reportedFailureKey;
+
+  void _notifyLoadFailed(String failureKey) {
+    if (widget.onLoadFailed == null || _reportedFailureKey == failureKey) {
+      return;
+    }
+    _reportedFailureKey = failureKey;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onLoadFailed?.call();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = SmartImage._normalizedSource(widget.url);
+    if (source == null) {
+      _notifyLoadFailed('invalid:${widget.url}');
+      return _placeholder(context, 'Invalid image URL');
+    }
+
+    final page = resourceWebUri(widget.resourceUrl);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final targetWidth = max(1, (widget.maxLogicalWidth * dpr).round());
+    final proxyEnabled = switch (widget.config.proxyMode) {
+      SmartImageProxyMode.none => false,
+      SmartImageProxyMode.webOnly => kIsWeb,
+      SmartImageProxyMode.always => true,
+    };
+    final isPhoton = const [
+      'i0.wp.com',
+      'i1.wp.com',
+      'i2.wp.com',
+    ].contains(source.host);
+
+    Uri proxyFor(Uri uri) {
+      final w = max(1, widget.maxLogicalWidth.round());
+      final forceWebp = widget.config.forceWebP ? '&output=webp' : '';
+      return Uri.parse(
+        'https://wsrv.nl/?url=${Uri.encodeComponent(uri.toString())}'
+        '&w=$w&dpr=${dpr.toStringAsFixed(2)}&we=1$forceWebp',
+      );
+    }
+
+    final proxy = proxyEnabled && !isPhoton ? proxyFor(source) : null;
+    final key = (
+      source,
+      page,
+      proxy,
+      widget.config.preferDirectFirst,
+      widget.config.allowWebHtmlFallback,
+      widget.linkMetadataService,
+    );
+    final resolver =
+        widget.linkMetadataService ?? const CloudFunctionsLinkMetadataService();
+    final preview =
+        SmartImage._previews.remove(key) ??
+        _Preview(
+          [
+            if (proxy != null && !widget.config.preferDirectFirst) proxy,
+            source,
+            if (proxy != null && widget.config.preferDirectFirst) proxy,
+          ],
+          page == null || page == source
+              ? null
+              : () async {
+                  final replacement = await SmartImage._resolveReplacement(
+                    resolver,
+                    page,
+                    source,
+                  );
+                  if (replacement == null || replacement == source) return null;
+                  return proxyEnabled && replacement.scheme == 'http'
+                      ? proxyFor(replacement)
+                      : replacement;
+                },
+        );
+    SmartImage._previews[key] = preview;
+    if (SmartImage._previews.length > SmartImage._cacheLimit) {
+      SmartImage._previews
+          .remove(SmartImage._previews.keys.first)
+          ?.disposeIfUnused();
+    }
+
+    return ValueListenableBuilder<Uri?>(
+      valueListenable: preview,
+      builder: (context, candidate, child) {
+        if (candidate == null) {
+          _notifyLoadFailed('exhausted:$source');
+          return _placeholder(context, 'Image unavailable');
+        }
+
+        return Image.network(
+          candidate.toString(),
+          key: ValueKey(candidate),
+          width: widget.width,
+          height: widget.height,
+          fit: widget.fit,
+          alignment: widget.alignment,
+          // HTML platform views sit outside Flutter's backdrop blur.
+          webHtmlElementStrategy:
+              widget.config.allowWebHtmlFallback && candidate.host != 'wsrv.nl'
+              ? WebHtmlElementStrategy.fallback
+              : WebHtmlElementStrategy.never,
+          cacheWidth: targetWidth,
+          frameBuilder: widget.loadingPlaceholder == null
+              ? null
+              : (context, child, frame, wasSynchronouslyLoaded) {
+                  if (wasSynchronouslyLoaded || frame != null) {
+                    return child;
+                  }
+                  return widget.loadingPlaceholder!;
+                },
+          errorBuilder: (context, error, stack) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              unawaited(preview.advance(candidate));
+            });
+            return _placeholder(context, 'Image unavailable');
+          },
+        );
+      },
+    );
+  }
+
+  Widget _placeholder(BuildContext context, String message) =>
+      widget.fallback ??
+      Container(
+        width: widget.width,
+        height: widget.height,
+        alignment: Alignment.center,
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHigh.withValues(alpha: .40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.broken_image, size: 32),
+            const SizedBox(height: 6),
+            Text(message, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      );
 }
 
 class _Preview extends ValueNotifier<Uri?> {

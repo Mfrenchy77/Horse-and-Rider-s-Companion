@@ -40,7 +40,7 @@ class _HeroFlightScope extends InheritedWidget {
   bool updateShouldNotify(_HeroFlightScope oldWidget) => false;
 }
 
-class ResourceInfoBar extends StatelessWidget {
+class ResourceInfoBar extends StatefulWidget {
   const ResourceInfoBar({
     super.key,
     required this.resource,
@@ -52,41 +52,60 @@ class ResourceInfoBar extends StatelessWidget {
   final bool canOpenArticle;
   final bool isDetailHeader;
 
-  bool get _isArticle => resource.type == ResourceType.article;
-
-  String _titleOrUntitled() {
-    final t = resource.name?.trim();
-    return (t == null || t.isEmpty) ? 'Untitled' : t;
-  }
-
-  /// Prefer coverImageUrl for articles; otherwise thumbnail.
-  String? _primaryImageUrl() {
-    if (_isArticle) {
-      return (resource.coverImageUrl?.isNotEmpty ?? false)
-          ? resource.coverImageUrl
-          : (resource.thumbnail?.isNotEmpty ?? false)
-          ? resource.thumbnail
-          : null;
-    }
-    return (resource.thumbnail?.isNotEmpty ?? false)
-        ? resource.thumbnail
-        : null;
-  }
-
   /// Bounded in-memory cache of extracted Quill plain-text article snippets so
   /// scrolling through large resource lists never re-parses JSON every frame.
   static final _articleSnippetCache = <String, String>{};
   static const _maxSnippetCacheEntries = 200;
 
+  @override
+  State<ResourceInfoBar> createState() => _ResourceInfoBarState();
+}
+
+class _ResourceInfoBarState extends State<ResourceInfoBar> {
+  String? _failedImageUrl;
+
+  bool get _isArticle => widget.resource.type == ResourceType.article;
+
+  @override
+  void didUpdateWidget(covariant ResourceInfoBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldUrl = _primaryImageUrlFor(oldWidget.resource);
+    final nextUrl = _primaryImageUrl();
+    if (oldUrl != nextUrl && _failedImageUrl != null) {
+      _failedImageUrl = null;
+    }
+  }
+
+  String _titleOrUntitled() {
+    final t = widget.resource.name?.trim();
+    return (t == null || t.isEmpty) ? 'Untitled' : t;
+  }
+
+  String? _primaryImageUrl() => _primaryImageUrlFor(widget.resource);
+
+  static String? _primaryImageUrlFor(Resource resource) {
+    final candidate = resource.type == ResourceType.article
+        ? ((resource.coverImageUrl?.trim().isNotEmpty ?? false)
+              ? resource.coverImageUrl!.trim()
+              : (resource.thumbnail?.trim().isNotEmpty ?? false)
+              ? resource.thumbnail!.trim()
+              : null)
+        : ((resource.thumbnail?.trim().isNotEmpty ?? false)
+              ? resource.thumbnail!.trim()
+              : null);
+    if (candidate == null || imageSourceUrl(candidate) == null) return null;
+    return candidate;
+  }
+
   /// Plain-text snippet for articles (from stored Quill Delta).
   String _articleSnippet() {
-    final jsonStr = resource.content;
+    final jsonStr = widget.resource.content;
     if (jsonStr == null || jsonStr.trim().isEmpty) return 'Article';
     final cacheKey =
-        '${resource.id ?? ''}:${jsonStr.length}:${jsonStr.hashCode}';
-    final cached = _articleSnippetCache.remove(cacheKey);
+        '${widget.resource.id ?? ''}:${jsonStr.length}:${jsonStr.hashCode}';
+    final cached = ResourceInfoBar._articleSnippetCache.remove(cacheKey);
     if (cached != null) {
-      _articleSnippetCache[cacheKey] = cached;
+      ResourceInfoBar._articleSnippetCache[cacheKey] = cached;
       return cached;
     }
     String result;
@@ -102,9 +121,12 @@ class ResourceInfoBar extends StatelessWidget {
     } catch (_) {
       result = 'Article';
     }
-    _articleSnippetCache[cacheKey] = result;
-    if (_articleSnippetCache.length > _maxSnippetCacheEntries) {
-      _articleSnippetCache.remove(_articleSnippetCache.keys.first);
+    ResourceInfoBar._articleSnippetCache[cacheKey] = result;
+    if (ResourceInfoBar._articleSnippetCache.length >
+        ResourceInfoBar._maxSnippetCacheEntries) {
+      ResourceInfoBar._articleSnippetCache.remove(
+        ResourceInfoBar._articleSnippetCache.keys.first,
+      );
     }
     return result;
   }
@@ -112,7 +134,7 @@ class ResourceInfoBar extends StatelessWidget {
   void _openLinkOrArticle(BuildContext context) {
     final cubit = context.read<AppCubit>();
     if (_isArticle) {
-      final id = resource.id;
+      final id = widget.resource.id;
       if (id == null || id.isEmpty) {
         cubit.createError('Missing article id');
         return;
@@ -124,11 +146,11 @@ class ResourceInfoBar extends StatelessWidget {
       return;
     }
 
-    final link = resource.url;
+    final link = widget.resource.url;
     if (youtubeWatchUri(link) != null ||
         shouldOpenResourceExternally(
           link,
-          blocksEmbedding: resource.blocksEmbedding,
+          blocksEmbedding: widget.resource.blocksEmbedding,
         )) {
       cubit.openResource(url: link);
     } else if (link != null && link.isNotEmpty) {
@@ -139,7 +161,7 @@ class ResourceInfoBar extends StatelessWidget {
           ResourceWebPage.titlePathParams: _titleOrUntitled(),
         },
         queryParameters: {
-          if (resource.id case final id? when id.isNotEmpty)
+          if (widget.resource.id case final id? when id.isNotEmpty)
             ResourceWebPage.resourceIdQueryParam: id,
         },
       );
@@ -148,8 +170,22 @@ class ResourceInfoBar extends StatelessWidget {
     }
   }
 
+  IconData _iconForType({required bool isVideo}) {
+    if (_isArticle || widget.resource.type == ResourceType.externalArticle) {
+      return Icons.article_outlined;
+    }
+    if (widget.resource.type == ResourceType.pdf) {
+      return Icons.picture_as_pdf_outlined;
+    }
+    if (isVideo) {
+      return Icons.ondemand_video_outlined;
+    }
+    return Icons.language_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final resource = widget.resource;
     return Hero(
       tag: resourceInfoHeroTag(resource),
       // A linear rectangle tween prevents the Hero from arcing away from the
@@ -182,6 +218,7 @@ class ResourceInfoBar extends StatelessWidget {
               (AppCubit c) => c.canEditResource(resource) && c.state.isEdit,
             );
             final imageUrl = _primaryImageUrl();
+            final hasImage = imageUrl != null && _failedImageUrl != imageUrl;
             final title = _titleOrUntitled();
             final isVideo =
                 !_isArticle && youtubeWatchUri(resource.url) != null;
@@ -190,7 +227,10 @@ class ResourceInfoBar extends StatelessWidget {
                 ? _articleSnippet()
                 : resource.description?.trim() ?? '';
             final source = _isArticle
-                ? resource.authorName?.trim() ?? ''
+                ? (Resource.sanitizePublicContributorName(
+                        resource.authorName,
+                      ) ??
+                      '')
                 : ((resource.sourceName?.trim().isNotEmpty ?? false)
                       ? resource.sourceName!.trim()
                       : cleanResourceHost(resource.url));
@@ -213,52 +253,76 @@ class ResourceInfoBar extends StatelessWidget {
                 ? ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
                 : null;
 
-            final canOpenImage = !_isArticle || canOpenArticle;
-            final image = InkWell(
-              key: const Key('ResourceImage'),
-              hoverColor: AppTokens.hoverOverlay(context),
-              highlightColor: AppTokens.pressOverlay(context),
-              focusColor: AppTokens.focusOverlay(context),
-              splashColor: AppTokens.pressOverlay(context),
-              onLongPress: () => cubit.openResource(url: resource.url),
-              onTap: canOpenImage ? () => _openLinkOrArticle(context) : null,
-              child: Tooltip(
-                message: _isArticle
-                    ? (canOpenArticle ? 'Read article' : '')
-                    : isVideo
-                    ? 'Watch on YouTube'
-                    : (resource.url?.isNotEmpty ?? false)
-                    ? 'Open link'
-                    : 'No link',
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SizedBox(
-                    height: (constraints.maxWidth * 9 / 16).clamp(120.0, 240.0),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      alignment: Alignment.center,
-                      children: [
-                        ResourceImage(
-                          url: imageUrl ?? '',
-                          resourceUrl: resource.url,
-                          borderRadius: BorderRadius.zero,
-                        ),
-                        if (isVideo)
-                          const Center(
-                            child: CircleAvatar(
-                              backgroundColor: Colors.black54,
-                              foregroundColor: Colors.white,
-                              child: Icon(Icons.play_arrow),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
+            final typeIcon = _iconForType(isVideo: isVideo);
+            final canOpenLink =
+                (!_isArticle || widget.canOpenArticle) &&
+                (_isArticle || (resource.url?.trim().isNotEmpty ?? false));
+            final openTooltip = _isArticle
+                ? (widget.canOpenArticle ? 'Read article' : '')
+                : isVideo
+                ? 'Watch on YouTube'
+                : widget.resource.type == ResourceType.pdf
+                ? 'Open PDF'
+                : (resource.url?.isNotEmpty ?? false)
+                ? 'Open link'
+                : 'No link';
+
             final isDark = Theme.of(context).brightness == Brightness.dark;
+            final colors = Theme.of(context).colorScheme;
+            final secondary = AppTokens.secondaryTextColor(context);
+
+            final Widget? imageBanner = hasImage
+                ? InkWell(
+                    key: const Key('ResourceImage'),
+                    hoverColor: AppTokens.hoverOverlay(context),
+                    highlightColor: AppTokens.pressOverlay(context),
+                    focusColor: AppTokens.focusOverlay(context),
+                    splashColor: AppTokens.pressOverlay(context),
+                    onLongPress: () => cubit.openResource(url: resource.url),
+                    onTap: canOpenLink
+                        ? () => _openLinkOrArticle(context)
+                        : null,
+                    child: Tooltip(
+                      message: openTooltip,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => SizedBox(
+                          height: (constraints.maxWidth * 9 / 16).clamp(
+                            120.0,
+                            240.0,
+                          ),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            alignment: Alignment.center,
+                            children: [
+                              ResourceImage(
+                                url: imageUrl,
+                                resourceUrl: resource.url,
+                                borderRadius: BorderRadius.zero,
+                                fallbackIcon: typeIcon,
+                                onLoadFailed: () {
+                                  if (mounted && _failedImageUrl != imageUrl) {
+                                    setState(() => _failedImageUrl = imageUrl);
+                                  }
+                                },
+                              ),
+                              if (isVideo)
+                                const Center(
+                                  child: CircleAvatar(
+                                    backgroundColor: Colors.black54,
+                                    foregroundColor: Colors.white,
+                                    child: Icon(Icons.play_arrow),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : null;
+
             final canAttachTourSkillKey =
-                isDetailHeader && !_HeroFlightScope.isInFlight(context);
+                widget.isDetailHeader && !_HeroFlightScope.isInFlight(context);
             final detailsContent = Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppTokens.spaceMd,
@@ -272,16 +336,97 @@ class ResourceInfoBar extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (!hasImage) ...[
+                        Material(
+                          color: isDark
+                              ? AppTokens.midnightButtonFill
+                              : colors.surfaceContainerHighest.withValues(
+                                  alpha: 0.85,
+                                ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusMd,
+                            ),
+                            side: BorderSide(
+                              color: isDark
+                                  ? AppTokens.midnightButtonBorder
+                                  : colors.outlineVariant,
+                            ),
+                          ),
+                          child: InkWell(
+                            key: const Key('ResourceTypeBadge'),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusMd,
+                            ),
+                            onLongPress: () =>
+                                cubit.openResource(url: resource.url),
+                            onTap: canOpenLink
+                                ? () => _openLinkOrArticle(context)
+                                : null,
+                            child: Tooltip(
+                              message: openTooltip,
+                              child: SizedBox.square(
+                                dimension: 42,
+                                child: Icon(
+                                  typeIcon,
+                                  size: 21,
+                                  color: AppTokens.accentColor(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm + 4),
+                      ],
                       Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTokens.sectionTitleStyle(
-                            context,
-                          ).copyWith(fontSize: 18, height: 1.25),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTokens.sectionTitleStyle(
+                                context,
+                              ).copyWith(fontSize: 18, height: 1.25),
+                            ),
+                            if (source.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  if (hasImage) ...[
+                                    Icon(typeIcon, size: 13, color: secondary),
+                                    const SizedBox(width: 5),
+                                  ],
+                                  Expanded(
+                                    child: Text(
+                                      source,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(color: secondary),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                      if (!hasImage && canOpenLink)
+                        IconButton(
+                          key: const Key('ResourceOpenLink'),
+                          tooltip: openTooltip,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _openLinkOrArticle(context),
+                          icon: Icon(
+                            Icons.open_in_new_rounded,
+                            size: 18,
+                            color: AppTokens.accentColor(context),
+                          ),
+                        ),
                       Visibility(
                         visible: isEditMode && canEdit,
                         child: PopupMenuButton<String>(
@@ -328,39 +473,14 @@ class ResourceInfoBar extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (source.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                          _isArticle
-                              ? Icons.article_outlined
-                              : Icons.language_rounded,
-                          size: 13,
-                          color: AppTokens.secondaryTextColor(context),
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            source,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: AppTokens.secondaryTextColor(context),
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                   if (description.isNotEmpty) ...[
                     const SizedBox(height: AppTokens.spaceSm),
-                    if (isDetailHeader && !_HeroFlightScope.isInFlight(context))
+                    if (widget.isDetailHeader &&
+                        !_HeroFlightScope.isInFlight(context))
                       ContextualDictionaryText(
                         text: description,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppTokens.secondaryTextColor(context),
+                          color: secondary,
                           height: 1.4,
                         ),
                       )
@@ -370,7 +490,7 @@ class ResourceInfoBar extends StatelessWidget {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppTokens.secondaryTextColor(context),
+                          color: secondary,
                           height: 1.4,
                         ),
                       ),
@@ -465,19 +585,23 @@ class ResourceInfoBar extends StatelessWidget {
             final layout = ResourceLayoutScope.of(context);
             return LayoutBuilder(
               builder: (context, constraints) {
-                if (layout == ResourceLayout.horizontal &&
+                if (imageBanner != null &&
+                    layout == ResourceLayout.horizontal &&
                     constraints.maxWidth >= 480) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(width: constraints.maxWidth * .4, child: image),
+                      SizedBox(
+                        width: constraints.maxWidth * .4,
+                        child: imageBanner,
+                      ),
                       Expanded(child: details),
                     ],
                   );
                 }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [image, details],
+                  children: [?imageBanner, details],
                 );
               },
             );

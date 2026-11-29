@@ -90,6 +90,8 @@ class ResourceFirestoreMapper {
       if (resource.content != null) 'content': resource.content,
       if (resource.status != null) 'status': resource.status!.name,
       if (resource.authorId != null) 'authorId': resource.authorId,
+      if (resource.authorUid != null && resource.authorUid!.isNotEmpty)
+        'authorUid': resource.authorUid,
       if (resource.thumbnail != null) 'thumbnail': resource.thumbnail,
       if (resource.lastEditBy != null) 'lastEditBy': resource.lastEditBy,
       if (resource.authorName != null) 'authorName': resource.authorName,

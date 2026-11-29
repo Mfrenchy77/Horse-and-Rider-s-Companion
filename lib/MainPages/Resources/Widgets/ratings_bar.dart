@@ -30,7 +30,7 @@ class RatingsBar extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Submitted by: ${resource.lastEditBy}',
+            'Submitted by: ${resource.publicContributorLabel}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

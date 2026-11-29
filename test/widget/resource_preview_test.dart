@@ -133,36 +133,28 @@ void main() {
     expect(find.text('Image unavailable'), findsOneWidget);
   });
 
-  testWidgets('missing, invalid and failed previews show the decoded shield', (
-    tester,
-  ) async {
-    const asset = AssetImage('assets/horse_logo.png');
-    await tester.pumpWidget(const MaterialApp(home: Center()));
-    final context = tester.element(find.byType(Center));
-    await tester.runAsync(() => precacheImage(asset, context));
+  testWidgets(
+    'missing, invalid and failed previews show neutral icon fallback',
+    (tester) async {
+      for (final url in [
+        '',
+        'https://wsrv.nl/?w=840',
+        'https://media.example.com/missing-resource-preview.jpg',
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Center(child: ResourceImage(url: url)),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-    for (final url in [
-      '',
-      'https://wsrv.nl/?w=840',
-      'https://media.example.com/missing-resource-preview.jpg',
-    ]) {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Center(child: ResourceImage(url: url)),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final image = tester.widget<Image>(find.byType(Image));
-      expect(image.image, asset);
-      expect(image.fit, BoxFit.contain);
-      expect(image.semanticLabel, contains('Preview unavailable'));
-      final rendered = find.byType(RawImage);
-      expect(tester.widget<RawImage>(rendered).image, isNotNull);
-      expect(tester.getSize(rendered), const Size(200, 150));
-      expect(tester.getSize(find.byType(ClipRRect)), const Size(200, 150));
-    }
-  });
+        expect(find.byType(Image), findsNothing);
+        expect(find.bySemanticsLabel('Preview unavailable'), findsOneWidget);
+        expect(find.byIcon(Icons.language_rounded), findsOneWidget);
+        expect(tester.getSize(find.byType(ClipRRect)), const Size(200, 150));
+      }
+    },
+  );
 
   testWidgets('a decoded photo center-crops to fill wide and narrow frames', (
     tester,

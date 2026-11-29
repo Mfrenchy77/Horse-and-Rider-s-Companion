@@ -741,21 +741,68 @@ async function cleanupLegacyMessaging(db, uid, email, emailSet, departingName) {
   }
 }
 
-async function cleanupResourcesAndSuggestions(db, uid, email, emailSet) {
+async function cleanupResourcesAndSuggestions(
+    db,
+    uid,
+    email,
+    emailSet,
+    departingName = '',
+) {
   const marker = deletedMarker(uid);
   const allSnap = await db.collection('Resources').get();
   for (const doc of allSnap.docs) {
     const data = doc.data() || {};
     const patch = {};
     const authorId = typeof data.authorId === 'string' ? data.authorId : '';
-    if (authorId === uid || emailSet.has(emailKey(authorId))) {
-      patch.authorId = marker;
+    const authorUid = typeof data.authorUid === 'string' ? data.authorUid : '';
+    const lastEditBy = typeof data.lastEditBy === 'string' ? data.lastEditBy : '';
+    const ownsByLastEditBy =
+      !authorUid &&
+      !authorId &&
+      (lastEditBy === uid || emailSet.has(emailKey(lastEditBy)));
+    const ownsResource =
+      authorUid === uid ||
+      authorId === uid ||
+      emailSet.has(emailKey(authorId)) ||
+      ownsByLastEditBy;
+    if (ownsResource) {
+      if (authorUid === uid || 'authorUid' in data) {
+        patch.authorUid = marker;
+      }
+      if ('authorId' in data) {
+        patch.authorId = marker;
+      }
       patch.authorName = DELETED_NAME;
       patch.authorPhoto = '';
+      if (typeof data.thumbnail === 'string') {
+        const rawPrefix = `resources/thumbnails/${uid}/`;
+        const encodedPrefix = `resources%2Fthumbnails%2F${uid}%2F`;
+        if (
+          data.thumbnail.includes(rawPrefix) ||
+          data.thumbnail.includes(encodedPrefix)
+        ) {
+          patch.thumbnail = '';
+        }
+      }
     }
-    if (typeof data.lastEditBy === 'string' &&
-        (data.lastEditBy === uid || emailSet.has(emailKey(data.lastEditBy)))) {
+    if (
+      lastEditBy &&
+      (lastEditBy === uid ||
+        emailSet.has(emailKey(lastEditBy)) ||
+        (ownsResource &&
+          departingName &&
+          emailKey(lastEditBy) === emailKey(departingName)))
+    ) {
       patch.lastEditBy = DELETED_NAME;
+    }
+    if (Array.isArray(data.usersWhoRated)) {
+      const filtered = data.usersWhoRated.filter((r) => {
+        const rid = typeof r?.id === 'string' ? r.id : '';
+        return rid !== uid && !emailSet.has(emailKey(rid));
+      });
+      if (filtered.length !== data.usersWhoRated.length) {
+        patch.usersWhoRated = filtered;
+      }
     }
 
     if (Array.isArray(data.comments)) {
@@ -886,6 +933,7 @@ async function cleanupStorage(bucket, uid, email) {
     const prefixes = [
       `Riders_Photo/${uid}/`,
       `Horses_Photo/${uid}/`,
+      `resources/thumbnails/${uid}/`,
       `resources/pdfs/users/${uid}/`,
       `dictionary_submissions/${uid}/`,
       `covers/${email}/`,
@@ -1084,7 +1132,9 @@ function accountDeletionHandler(db, auth, bucket = null, options = {}) {
       await runStep('legacyMessaging', () =>
         cleanupLegacyMessaging(db, uid, email, emailSet, departingName),
       );
-      await runStep('resources', () => cleanupResourcesAndSuggestions(db, uid, email, emailSet));
+      await runStep('resources', () =>
+        cleanupResourcesAndSuggestions(db, uid, email, emailSet, departingName),
+      );
       await runStep('profileAndTokens', () => cleanupProfileAndTokens(db, uid, email));
       await runStep('storage', () => cleanupStorage(bucket, uid, email));
       await runStep('revokeTokens', () => revokeTokens(auth, uid));

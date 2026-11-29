@@ -1,4 +1,5 @@
-import 'package:authentication_repository/authentication_repository.dart' show User;
+import 'package:authentication_repository/authentication_repository.dart'
+    show User;
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
@@ -288,79 +289,72 @@ void main() {
     },
   );
 
-  test(
-    'resetFromHorseProfile, resetFromViewingProfile, and resetFromResource '
-    'clear only their target state and preserve parent state',
-    () {
-      final horse = HorseProfile(id: 'h', name: 'Horse');
-      final viewed = RiderProfile(
-        id: 'v',
-        name: 'Viewed',
-        email: 'v@example.com',
-      );
-      final owner = RiderProfile(
-        id: 'o',
-        name: 'Owner',
-        email: 'o@example.com',
-      );
-      final resource = Resource(id: 'res', name: 'Resource');
-      final comment = Comment(
-        id: 'c1',
-        comment: 'Great',
-        rating: 5,
-        date: DateTime.utc(2025),
-        user: BaseListItem(id: 'u1', name: 'User'),
-        parentId: null,
-        editedDate: null,
-        resourceId: 'res',
-        usersWhoRated: const [],
-      );
+  test('resetFromHorseProfile, resetFromViewingProfile, and resetFromResource '
+      'clear only their target state and preserve parent state', () {
+    final horse = HorseProfile(id: 'h', name: 'Horse');
+    final viewed = RiderProfile(
+      id: 'v',
+      name: 'Viewed',
+      email: 'v@example.com',
+    );
+    final owner = RiderProfile(id: 'o', name: 'Owner', email: 'o@example.com');
+    final resource = Resource(id: 'res', name: 'Resource');
+    final comment = Comment(
+      id: 'c1',
+      comment: 'Great',
+      rating: 5,
+      date: DateTime.utc(2025),
+      user: BaseListItem(id: 'u1', name: 'User'),
+      parentId: null,
+      editedDate: null,
+      resourceId: 'res',
+      usersWhoRated: const [],
+    );
 
-      harness.cubit.emit(
-        harness.cubit.state.copyWith(
-          usersProfile: rider,
-          viewingProfile: viewed,
-          viewingProfielEmail: viewed.email,
-          horseProfile: horse,
-          horseId: horse.id,
-          ownersProfile: owner,
-          isViewing: false,
-          isForRider: false,
-          resource: resource,
-          resourceComments: [comment],
-        ),
-      );
+    harness.cubit.emit(
+      harness.cubit.state.copyWith(
+        usersProfile: rider,
+        viewingProfile: viewed,
+        viewingProfielEmail: viewed.email,
+        horseProfile: horse,
+        horseId: horse.id,
+        ownersProfile: owner,
+        isViewing: false,
+        isForRider: false,
+        resource: resource,
+        resourceComments: [comment],
+      ),
+    );
 
-      // While isViewing is false (viewing a horse), determineCurrentProfile
-      // returns usersProfile rather than the cached parent viewingProfile.
-      expect(harness.cubit.determineCurrentProfile(), rider);
+    // While isViewing is false (viewing a horse), determineCurrentProfile
+    // returns usersProfile rather than the cached parent viewingProfile.
+    expect(harness.cubit.determineCurrentProfile(), rider);
 
-      // Resetting from horse profile clears horse state but preserves
-      // viewingProfile and restores isViewing: true.
-      harness.cubit.resetFromHorseProfile();
-      expect(harness.cubit.state.horseProfile, isNull);
-      expect(harness.cubit.state.ownersProfile, isNull);
-      expect(harness.cubit.state.horseId, isEmpty);
-      expect(harness.cubit.state.isForRider, isTrue);
-      expect(harness.cubit.state.isViewing, isTrue);
-      expect(harness.cubit.state.viewingProfile, viewed);
-      expect(harness.cubit.determineCurrentProfile(), viewed);
+    // Resetting from horse profile clears horse state but preserves
+    // viewingProfile and restores isViewing: true.
+    harness.cubit.resetFromHorseProfile();
+    expect(harness.cubit.state.horseProfile, isNull);
+    expect(harness.cubit.state.ownersProfile, isNull);
+    expect(harness.cubit.state.horseId, isEmpty);
+    expect(harness.cubit.state.isForRider, isTrue);
+    expect(harness.cubit.state.isViewing, isTrue);
+    expect(harness.cubit.state.viewingProfile, viewed);
+    expect(harness.cubit.determineCurrentProfile(), viewed);
 
-      // Resetting from viewing profile clears viewingProfile and restores
-      // determineCurrentProfile() to usersProfile.
-      harness.cubit.resetFromViewingProfile();
-      expect(harness.cubit.state.viewingProfile, isNull);
-      expect(harness.cubit.state.viewingProfielEmail, isEmpty);
-      expect(harness.cubit.state.isViewing, isFalse);
-      expect(harness.cubit.state.isForRider, isTrue);
-      expect(harness.cubit.determineCurrentProfile(), rider);
+    // Resetting from viewing profile clears viewingProfile and restores
+    // determineCurrentProfile() to usersProfile.
+    harness.cubit.resetFromViewingProfile();
+    expect(harness.cubit.state.viewingProfile, isNull);
+    expect(harness.cubit.state.viewingProfielEmail, isEmpty);
+    expect(harness.cubit.state.isViewing, isFalse);
+    expect(harness.cubit.state.isForRider, isTrue);
+    expect(harness.cubit.determineCurrentProfile(), rider);
 
-      // Resetting from resource clears resource and resourceComments.
-      harness.cubit.resetFromResource();
-      expect(harness.cubit.state.resource, isNull);
-      expect(harness.cubit.state.resourceComments, isEmpty);
-    },
-  );
+    // Resetting from resource clears resource and resourceComments.
+    harness.cubit.resetFromResource();
+    expect(harness.cubit.state.resource, isNull);
+    expect(harness.cubit.state.resourceComments, isEmpty);
+  });
 
   test('deleteAccount clears sensitive profile state', () async {
     when(
@@ -373,11 +367,7 @@ void main() {
       name: 'Viewed',
       email: 'v@example.com',
     );
-    final owner = RiderProfile(
-      id: 'o',
-      name: 'Owner',
-      email: 'o@example.com',
-    );
+    final owner = RiderProfile(id: 'o', name: 'Owner', email: 'o@example.com');
 
     harness.cubit
       ..emit(
@@ -475,100 +465,89 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(harness.cubit.state.isError, isTrue);
-      expect(
-        harness.cubit.state.errorMessage,
-        contains('Failed to update'),
-      );
+      expect(harness.cubit.state.errorMessage, contains('Failed to update'));
     },
   );
 
-  test(
-    'sortComments does not mutate state lists in place '
-    'and safely handle null comment ratings',
-    () {
-      final c1 = Comment(
-        id: 'c1',
-        comment: 'First',
-        rating: null,
-        date: DateTime.utc(2025),
-        user: BaseListItem(id: 'u1', name: 'User 1'),
-        parentId: null,
-        editedDate: null,
-        resourceId: 'res-1',
-        usersWhoRated: const [],
-      );
-      final c2 = Comment(
-        id: 'c2',
-        comment: 'Second',
-        rating: 10,
-        date: DateTime.utc(2025, 1, 2),
-        user: BaseListItem(id: 'u2', name: 'User 2'),
-        parentId: null,
-        editedDate: null,
-        resourceId: 'res-1',
-        usersWhoRated: const [],
-      );
-      final originalComments = <Comment>[c1, c2];
+  test('sortComments does not mutate state lists in place '
+      'and safely handle null comment ratings', () {
+    final c1 = Comment(
+      id: 'c1',
+      comment: 'First',
+      rating: null,
+      date: DateTime.utc(2025),
+      user: BaseListItem(id: 'u1', name: 'User 1'),
+      parentId: null,
+      editedDate: null,
+      resourceId: 'res-1',
+      usersWhoRated: const [],
+    );
+    final c2 = Comment(
+      id: 'c2',
+      comment: 'Second',
+      rating: 10,
+      date: DateTime.utc(2025, 1, 2),
+      user: BaseListItem(id: 'u2', name: 'User 2'),
+      parentId: null,
+      editedDate: null,
+      resourceId: 'res-1',
+      usersWhoRated: const [],
+    );
+    final originalComments = <Comment>[c1, c2];
 
-      harness.cubit.emit(
-        harness.cubit.state.copyWith(resourceComments: originalComments),
-      );
+    harness.cubit.emit(
+      harness.cubit.state.copyWith(resourceComments: originalComments),
+    );
 
-      // Sorting comments by Best handles null rating as 0 without crashing
-      // and does not mutate originalComments in place.
-      harness.cubit.sortComments(CommentSortState.Best);
-      expect(
-        harness.cubit.state.resourceComments.map((c) => c.id).toList(),
-        ['c2', 'c1'],
-      );
-      expect(originalComments.map((c) => c.id).toList(), ['c1', 'c2']);
-      expect(
-        identical(harness.cubit.state.resourceComments, originalComments),
-        isFalse,
-      );
+    // Sorting comments by Best handles null rating as 0 without crashing
+    // and does not mutate originalComments in place.
+    harness.cubit.sortComments(CommentSortState.Best);
+    expect(harness.cubit.state.resourceComments.map((c) => c.id).toList(), [
+      'c2',
+      'c1',
+    ]);
+    expect(originalComments.map((c) => c.id).toList(), ['c1', 'c2']);
+    expect(
+      identical(harness.cubit.state.resourceComments, originalComments),
+      isFalse,
+    );
 
-      harness.cubit.sortComments(CommentSortState.Worst);
-      expect(
-        harness.cubit.state.resourceComments.map((c) => c.id).toList(),
-        ['c1', 'c2'],
-      );
-    },
-  );
+    harness.cubit.sortComments(CommentSortState.Worst);
+    expect(harness.cubit.state.resourceComments.map((c) => c.id).toList(), [
+      'c1',
+      'c2',
+    ]);
+  });
 
-  test(
-    'reccomendResource handles null rating and const usersWhoRated '
-    'without mutating original Resource in place',
-    () async {
-      Resource? savedResource;
-      when(
-        () => harness.resources.createOrUpdateResource(
-          resource: any(named: 'resource'),
-        ),
-      ).thenAnswer((invocation) async {
-        savedResource = invocation.namedArguments[#resource] as Resource;
-      });
+  test('reccomendResource handles null rating and const usersWhoRated '
+      'without mutating original Resource in place', () async {
+    Resource? savedResource;
+    when(
+      () => harness.resources.createOrUpdateResource(
+        resource: any(named: 'resource'),
+      ),
+    ).thenAnswer((invocation) async {
+      savedResource = invocation.namedArguments[#resource] as Resource;
+    });
 
-      final resource = Resource(
-        id: 'res-1',
-        name: 'Test Resource',
-        usersWhoRated: const [],
-      );
+    final resource = Resource(
+      id: 'res-1',
+      name: 'Test Resource',
+      usersWhoRated: const [],
+    );
 
-      harness.cubit.emit(
-        harness.cubit.state.copyWith(usersProfile: rider),
-      );
+    harness.cubit.emit(harness.cubit.state.copyWith(usersProfile: rider));
 
-      await harness.cubit.reccomendResource(resource: resource);
+    await harness.cubit.reccomendResource(resource: resource);
 
-      expect(savedResource, isNotNull);
-      expect(savedResource!.rating, 1);
-      expect(savedResource!.usersWhoRated, hasLength(1));
-      expect(savedResource!.usersWhoRated!.single.id, rider.email);
-      // Original resource was not mutated in place
-      expect(resource.rating, isNull);
-      expect(resource.usersWhoRated, isEmpty);
-    },
-  );
+    expect(savedResource, isNotNull);
+    expect(savedResource!.rating, 1);
+    expect(savedResource!.usersWhoRated, hasLength(1));
+    expect(savedResource!.usersWhoRated!.single.id, rider.email);
+    // Original resource was not mutated in place
+    expect(resource.rating, isNull);
+    expect(resource.usersWhoRated, isEmpty);
+  });
 
   group('Custom claims authorization & role refresh', () {
     test(
@@ -711,9 +690,7 @@ void main() {
         );
 
         when(
-          () => harness.riders.getRiderProfile(
-            email: 'staff@example.com',
-          ),
+          () => harness.riders.getRiderProfile(email: 'staff@example.com'),
         ).thenAnswer((_) => Stream.value(null));
         when(
           () => harness.auth.refreshRoles(),
@@ -732,66 +709,109 @@ void main() {
       },
     );
 
-    test(
-      'canEditSkill and canEditResource honor editor claim and legacy '
-      'case-insensitive email allowlist',
-      () {
-        final sampleSkill = Skill(
-          id: 's1',
-          skillName: 'Halt',
-          rider: true,
-          position: 0,
-          description: 'Balanced halt',
-          learningDescription: 'Practicing halt',
-          proficientDescription: 'Square halt',
-          lastEditBy: 'someone@example.com',
-          lastEditDate: DateTime.utc(2025),
-        );
-        const editorUser = User(
-          id: 'ed-1',
-          name: 'Editor',
-          email: 'ed@example.com',
-          isGuest: false,
-          emailVerified: true,
-          isEditor: true,
-        );
-        harness.cubit.emit(
-          harness.cubit.state.copyWith(user: editorUser, isGuest: false),
-        );
-        expect(harness.cubit.canEditSkill(sampleSkill), isTrue);
-        expect(
-          harness.cubit.canEditResource(Resource(id: 'r1', name: 'Guide')),
-          isTrue,
-        );
+    test('canEditSkill and canEditResource honor editor claim and legacy '
+        'case-insensitive email allowlist', () {
+      final sampleSkill = Skill(
+        id: 's1',
+        skillName: 'Halt',
+        rider: true,
+        position: 0,
+        description: 'Balanced halt',
+        learningDescription: 'Practicing halt',
+        proficientDescription: 'Square halt',
+        lastEditBy: 'someone@example.com',
+        lastEditDate: DateTime.utc(2025),
+      );
+      const editorUser = User(
+        id: 'ed-1',
+        name: 'Editor',
+        email: 'ed@example.com',
+        isGuest: false,
+        emailVerified: true,
+        isEditor: true,
+      );
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(user: editorUser, isGuest: false),
+      );
+      expect(harness.cubit.canEditSkill(sampleSkill), isTrue);
+      expect(
+        harness.cubit.canEditResource(Resource(id: 'r1', name: 'Guide')),
+        isTrue,
+      );
 
-        // Legacy email allowlist compatibility (mixed-case profile email).
-        const ordinaryUser = User(
-          id: 'leg-1',
-          name: 'Legacy',
-          email: 'HorseAndRidersCompanion@gmail.com',
+      // Legacy email allowlist compatibility (mixed-case profile email).
+      const ordinaryUser = User(
+        id: 'leg-1',
+        name: 'Legacy',
+        email: 'HorseAndRidersCompanion@gmail.com',
+        isGuest: false,
+        emailVerified: true,
+      );
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(
+          user: ordinaryUser,
           isGuest: false,
-          emailVerified: true,
-        );
-        harness.cubit.emit(
-          harness.cubit.state.copyWith(
-            user: ordinaryUser,
-            isGuest: false,
-            usersProfile: RiderProfile(
-              id: 'leg-1',
-              name: 'Legacy',
-              email: 'HorseAndRidersCompanion@gmail.com',
-            ),
+          usersProfile: RiderProfile(
+            id: 'leg-1',
+            name: 'Legacy',
+            email: 'HorseAndRidersCompanion@gmail.com',
           ),
-        );
-        expect(harness.cubit.canEditSkill(sampleSkill), isTrue);
-        expect(
-          harness.cubit.canEditResource(Resource(id: 'r1', name: 'Guide')),
-          isTrue,
-        );
-        // Legacy allowlist alone does NOT grant Administration access.
-        expect(harness.cubit.state.isAdmin, isFalse);
-        expect(harness.cubit.state.canAccessAdministration, isFalse);
-      },
-    );
+        ),
+      );
+      expect(harness.cubit.canEditSkill(sampleSkill), isTrue);
+      expect(
+        harness.cubit.canEditResource(Resource(id: 'r1', name: 'Guide')),
+        isTrue,
+      );
+      // Legacy allowlist alone does NOT grant Administration access.
+      expect(harness.cubit.state.isAdmin, isFalse);
+      expect(harness.cubit.state.canAccessAdministration, isFalse);
+
+      // UID-scoped authorUid ownership grants edit to matching verified user
+      // and denies unrelated users even without emails on the document.
+      final uidOwned = Resource(
+        id: 'r-uid',
+        name: 'Shoulder-In Course',
+        authorUid: 'owner-uid-1',
+        authorName: 'Matthew French',
+        lastEditBy: 'Matthew French',
+      );
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(
+          user: const User(
+            id: 'owner-uid-1',
+            name: 'Matthew French',
+            email: 'owner@example.com',
+            isGuest: false,
+            emailVerified: true,
+          ),
+          usersProfile: RiderProfile(
+            id: 'owner-uid-1',
+            name: 'Matthew French',
+            email: 'owner@example.com',
+          ),
+          isGuest: false,
+        ),
+      );
+      expect(harness.cubit.canEditResource(uidOwned), isTrue);
+
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(
+          user: const User(
+            id: 'other-uid-2',
+            name: 'Other Rider',
+            email: 'other@example.com',
+            isGuest: false,
+            emailVerified: true,
+          ),
+          usersProfile: RiderProfile(
+            id: 'other-uid-2',
+            name: 'Other Rider',
+            email: 'other@example.com',
+          ),
+        ),
+      );
+      expect(harness.cubit.canEditResource(uidOwned), isFalse);
+    });
   });
 }

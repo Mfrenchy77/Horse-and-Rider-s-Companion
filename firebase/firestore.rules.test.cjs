@@ -368,6 +368,93 @@ test('Legacy Skills require editor claim and Resources protect ownership while p
   await assertSucceeds(updateDoc(doc(otherDb, 'Resources/r1'), {comments: [{id: 'c1'}]}));
   await assertSucceeds(setDoc(doc(otherDb, 'Resources/r1/usersWhoRated/u-2'), {helpful: true}));
   await assertFails(setDoc(doc(otherDb, 'Resources/r1/usersWhoRated/u-1'), {helpful: false}));
+
+  // UID-owned resources avoid storing email in public attribution fields.
+  await assertSucceeds(setDoc(doc(userDb, 'Resources/r-uid'), {
+    id: 'r-uid',
+    name: 'No Email Exposure',
+    authorUid: 'u-1',
+    authorName: 'Rider One',
+    lastEditBy: 'Rider One',
+    comments: [],
+  }));
+  await assertFails(setDoc(doc(userDb, 'Resources/r-spoof'), {
+    id: 'r-spoof',
+    name: 'Spoofed',
+    authorUid: 'u-2',
+    authorName: 'Rider Two',
+    lastEditBy: 'Rider Two',
+  }));
+  await assertSucceeds(updateDoc(doc(userDb, 'Resources/r-uid'), {
+    thumbnail: 'https://cdn.example.com/thumb.jpg',
+    lastEditBy: 'Rider One',
+  }));
+  await assertFails(updateDoc(doc(otherDb, 'Resources/r-uid'), {
+    thumbnail: 'https://evil.example/hack.jpg',
+  }));
+  await assertFails(updateDoc(doc(userDb, 'Resources/r-uid'), {
+    authorUid: 'u-2',
+  }));
+  await assertFails(updateDoc(doc(userDb, 'Resources/r-uid'), {
+    comments: 'not-a-list',
+  }));
+
+  // Legacy doc with explicit null authorId + email lastEditBy (matches 28xhpp... shape)
+  await environment.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await Promise.all([
+      setDoc(doc(db, 'Resources/r-legacy-lastedit'), {
+        id: 'r-legacy-lastedit',
+        name: 'Legacy Forehand Guide',
+        authorId: null,
+        authorName: null,
+        lastEditBy: 'u1@example.com',
+      }),
+      setDoc(doc(db, 'Resources/r-legacy-authorid'), {
+        id: 'r-legacy-authorid',
+        name: 'Legacy Dressage 101',
+        authorUid: null,
+        authorId: 'u1@example.com',
+        authorName: 'Rider One',
+        lastEditBy: 'Rider One',
+      }),
+    ]);
+  });
+
+  const guestDb = environment.unauthenticatedContext().firestore();
+  const unverifiedDb = environment.authenticatedContext('u-1', {
+    email: 'u1@example.com', email_verified: false,
+  }).firestore();
+  await assertSucceeds(getDoc(doc(guestDb, 'Resources/r-legacy-lastedit')));
+  await assertFails(setDoc(doc(guestDb, 'Resources/r-guest'), {id: 'r-guest', name: 'Guest'}));
+  await assertFails(setDoc(doc(unverifiedDb, 'Resources/r-unverified'), {
+    id: 'r-unverified', name: 'Unverified', authorUid: 'u-1',
+  }));
+
+  // Non-owner blocked from editing or deleting legacy resources, but allowed to comment/rate.
+  await assertFails(updateDoc(doc(otherDb, 'Resources/r-legacy-lastedit'), {name: 'Stolen'}));
+  await assertFails(deleteDoc(doc(otherDb, 'Resources/r-legacy-lastedit')));
+  await assertSucceeds(updateDoc(doc(otherDb, 'Resources/r-legacy-lastedit'), {rating: 2}));
+
+  // Owner preserves update access on null authorId legacy doc, cannot spoof another user, and can self-migrate to authorUid.
+  await assertFails(updateDoc(doc(userDb, 'Resources/r-legacy-lastedit'), {
+    authorUid: 'u-2',
+  }));
+  await assertFails(updateDoc(doc(userDb, 'Resources/r-legacy-lastedit'), {
+    comments: 'bad-type',
+  }));
+  await assertSucceeds(updateDoc(doc(userDb, 'Resources/r-legacy-lastedit'), {
+    thumbnail: 'https://cdn.example.com/forehand.jpg',
+    authorUid: 'u-1',
+    authorName: 'Rider One',
+    lastEditBy: 'Rider One',
+  }));
+  await assertSucceeds(updateDoc(doc(userDb, 'Resources/r-legacy-authorid'), {
+    authorUid: 'u-1',
+    authorId: null,
+    thumbnail: 'https://cdn.example.com/101.jpg',
+  }));
+  await assertSucceeds(deleteDoc(doc(userDb, 'Resources/r-legacy-authorid')));
 });
 
 test('Horse SkillProgress ownership follows ownerUid transfer and revokes old owner access', async () => {

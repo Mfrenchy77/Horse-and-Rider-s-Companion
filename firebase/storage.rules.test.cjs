@@ -402,6 +402,85 @@ test('legacy profiles without ownerUid remain compatible and dictionary_submissi
       (await uploadObject('resources/pdfs/users/member-1/uncreated-resource-doc/guide.pdf', Buffer.from('%PDF'), 'application/pdf', memberToken)).status,
       200,
   );
+  // Legacy resource docs with explicit null authorId or UID-only ownership keep Storage PDF access.
+  await seedFirestoreDoc('Resources', 'res-uid-doc', {
+    authorUid: {stringValue: 'member-1'},
+    authorName: {stringValue: 'Member One'},
+    lastEditBy: {stringValue: 'Member One'},
+  });
+  await seedFirestoreDoc('Resources', 'res-null-authorid', {
+    authorId: {nullValue: null},
+    lastEditBy: {stringValue: 'member@example.com'},
+  });
+  assert.equal(
+      (await uploadObject('resources/pdfs/res-uid-doc/guide.pdf', Buffer.from('%PDF'), 'application/pdf', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/pdfs/res-null-authorid/guide.pdf', Buffer.from('%PDF'), 'application/pdf', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/pdfs/res-null-authorid/guide.pdf', Buffer.from('%PDF'), 'application/pdf', otherMemberToken)).status,
+      403,
+  );
+
+  // UID-scoped resource thumbnails: public read, verified owner image types, deny unauth/unverified/spoof/oversized/SVG, owner+admin delete.
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/thumb.png', Buffer.from('png'), 'image/png', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/thumb.jpg', Buffer.from('jpg'), 'image/jpeg', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/thumb.webp', Buffer.from('webp'), 'image/webp', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/thumb.gif', Buffer.from('gif'), 'image/gif', memberToken)).status,
+      200,
+  );
+  assert.equal(
+      (await readObject('resources/thumbnails/member-1/res-1/thumb.png', null)).status,
+      200,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/unverified-1/res-1/thumb.png', Buffer.from('png'), 'image/png', unverifiedMemberToken)).status,
+      403,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/anon.png', Buffer.from('png'), 'image/png', null)).status,
+      403,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/spoof.png', Buffer.from('png'), 'image/png', otherMemberToken)).status,
+      403,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/bad.svg', Buffer.from('<svg/>'), 'image/svg+xml', memberToken)).status,
+      403,
+  );
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/bad.pdf', Buffer.from('%PDF'), 'application/pdf', memberToken)).status,
+      403,
+  );
+  const bigThumb = Buffer.alloc(10 * 1024 * 1024 + 1, 0x42);
+  assert.equal(
+      (await uploadObject('resources/thumbnails/member-1/res-1/huge.png', bigThumb, 'image/png', memberToken)).status,
+      403,
+  );
+  assert.equal(
+      (await deleteObject('resources/thumbnails/member-1/res-1/thumb.png', otherMemberToken)).status,
+      403,
+  );
+  assert.ok([200, 204].includes(
+      (await deleteObject('resources/thumbnails/member-1/res-1/thumb.png', memberToken)).status,
+  ));
+  assert.ok([200, 204].includes(
+      (await deleteObject('resources/thumbnails/member-1/res-1/thumb.jpg', verifiedAdminToken)).status,
+  ));
   assert.equal(
       (await readObject('Riders_Photo/legacy-rider-no-uid', null)).status,
       200,

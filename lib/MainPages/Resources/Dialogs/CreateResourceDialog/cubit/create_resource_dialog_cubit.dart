@@ -10,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:form_inputs/form_inputs.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/string_constants.dart';
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
@@ -29,6 +30,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     this._linkMetadataService,
     SkillTreeV2Repository? skillTreeV2Repository,
     Future<List<CurriculumSkill>> Function()? skillsLoader,
+    this._thumbnailPicker,
     ResourceInputType initialInputType = ResourceInputType.link,
 
     /// Optional overrides (handy for emulator/local testing)
@@ -127,6 +129,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   final MediaStorageRepository? _storage;
   final SkillTreeV2Repository? _skillTreeV2Repository;
   final Future<List<CurriculumSkill>> Function()? _skillsLoader;
+  final ResourceThumbnailPicker? _thumbnailPicker;
   int _metadataRequest = 0;
   String? _lastFetchedNormalizedUrl;
 
@@ -324,15 +327,86 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   }
 
   void imageUrlChanged(String value) {
+    final trimmed = value.trim();
     _userEditedImage = true;
     _metadataImage = null;
-    emit(state.copyWith(imageUrl: value.trim()));
+    final validationError = validateResourceThumbnailUrl(trimmed);
+    emit(
+      state.copyWith(
+        imageUrl: trimmed,
+        imageUrlError: validationError ?? '',
+        thumbnailError: '',
+        clearPickedThumbnail: trimmed.isNotEmpty,
+      ),
+    );
   }
 
   void removeThumbnail() {
     _userEditedImage = true;
     _metadataImage = null;
-    emit(state.copyWith(imageUrl: ''));
+    emit(
+      state.copyWith(
+        imageUrl: '',
+        imageUrlError: '',
+        thumbnailError: '',
+        clearPickedThumbnail: true,
+      ),
+    );
+  }
+
+  Future<void> pickThumbnailImage() async {
+    if (state.thumbnailPicking ||
+        state.submitStatus == ResourceSubmitStatus.submitting) {
+      return;
+    }
+    emit(state.copyWith(thumbnailPicking: true, thumbnailError: ''));
+    try {
+      ({String name, Uint8List bytes})? picked;
+      if (_thumbnailPicker != null) {
+        picked = await _thumbnailPicker();
+      } else {
+        final file = await FilePicker.pickFile(type: FileType.image);
+        if (file != null) {
+          final bytes = await file.readAsBytes();
+          picked = (name: file.name, bytes: bytes);
+        }
+      }
+      if (isClosed) return;
+      if (picked == null) {
+        emit(state.copyWith(thumbnailPicking: false));
+        return;
+      }
+
+      final prepared = await prepareResourceThumbnailUpload(
+        fileName: picked.name,
+        bytes: picked.bytes,
+      );
+      if (isClosed) return;
+      _userEditedImage = true;
+      _metadataImage = null;
+      emit(
+        state.copyWith(
+          thumbnailPicking: false,
+          imageUrl: '',
+          imageUrlError: '',
+          thumbnailError: '',
+          pickedThumbnailName: prepared.fileName,
+          pickedThumbnailBytes: prepared.bytes,
+          pickedThumbnailContentType: prepared.contentType,
+        ),
+      );
+    } on ResourceThumbnailValidationException catch (e) {
+      if (isClosed) return;
+      emit(state.copyWith(thumbnailPicking: false, thumbnailError: e.message));
+    } catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          thumbnailPicking: false,
+          thumbnailError: 'Could not read the selected image: $e',
+        ),
+      );
+    }
   }
 
   void descriptionChanged(String value) {
@@ -392,6 +466,10 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       thumbnail: imageSourceUrl(state.imageUrl)?.toString(),
       sourceName: cleanSource.isEmpty ? null : cleanSource,
       description: combinedDesc,
+      authorUid: _resolvedAuthorUid,
+      authorName: _publicContributorName,
+      lastEditBy:
+          _publicContributorName ?? Resource.defaultPublicContributorLabel,
       skillTreeIds: state.resourceSkills
           ?.whereType<Skill>()
           .map((skill) => skill.id)
@@ -639,8 +717,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
           state.copyWith(
             urlFetchedStatus: UrlFetchedStatus.manual,
             metadataStatusMessage:
-                'This site restricted automated previews. Enter a title below '
-                'or retry later.',
+                'This website restricts automated previews. Enter the details '
+                'below, or add an image URL or upload an image you have '
+                'permission to use.',
             canRetryMetadata: true,
           ),
         );
@@ -1075,10 +1154,81 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   void clearPickedPdf() => emit(state.copyWith(clearPdf: true));
 
+  String? get _resolvedAuthorUid {
+    final explicit = _currentUid?.trim() ?? '';
+    if (explicit.isNotEmpty) return explicit;
+    final profileId = state.usersProfile?.id.trim() ?? '';
+    if (profileId.isNotEmpty && !Resource.looksLikeEmail(profileId)) {
+      return profileId;
+    }
+    return null;
+  }
+
+  String? get _publicContributorName =>
+      Resource.sanitizePublicContributorName(state.usersProfile?.name);
+
+  Future<String?> _uploadThumbnailIfPicked(String resourceId) async {
+    final bytes = state.pickedThumbnailBytes;
+    if (bytes == null) return null;
+    final uid = _resolvedAuthorUid;
+    if (uid == null || uid.isEmpty) {
+      throw const MediaStorageException(
+        'Sign in with a verified account before uploading a thumbnail.',
+        code: 'unauthenticated',
+      );
+    }
+    final name = state.pickedThumbnailName ?? 'thumbnail.jpg';
+    final contentType = state.pickedThumbnailContentType ?? 'image/jpeg';
+    emit(state.copyWith(thumbnailUploading: true, thumbnailUploadProgress: 0));
+    try {
+      final url = await (_storage ?? CloudRepository()).uploadBytes(
+        path: 'resources/thumbnails/$uid/$resourceId/$name',
+        bytes: bytes,
+        contentType: contentType,
+        onProgress: (p) {
+          if (!isClosed) {
+            emit(state.copyWith(thumbnailUploadProgress: p));
+          }
+        },
+      );
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            thumbnailUploading: false,
+            imageUrl: url,
+            clearPickedThumbnail: true,
+          ),
+        );
+      }
+      return url;
+    } catch (_) {
+      if (!isClosed) {
+        emit(state.copyWith(thumbnailUploading: false));
+      }
+      rethrow;
+    }
+  }
+
   // ----------------- Edit Resource ------------------
   Future<void> editResource() async {
     if (state.submitStatus == ResourceSubmitStatus.submitting) return;
-    emit(state.copyWith(submitStatus: ResourceSubmitStatus.submitting));
+    if (state.imageUrlError.isNotEmpty) {
+      emit(
+        state.copyWith(
+          isError: true,
+          error: state.imageUrlError,
+          submitStatus: ResourceSubmitStatus.error,
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        submitStatus: ResourceSubmitStatus.submitting,
+        error: '',
+        isError: false,
+      ),
+    );
     final normalizedUrl = normalizeResourceUrlInput(state.url.value);
     if (normalizedUrl == null) {
       emit(
@@ -1090,44 +1240,85 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       );
       return;
     }
-    final cleanSource = state.sourceName.trim();
-    final editedResource = (state.resource ?? Resource()).copyWith(
-      comments: state.resource?.comments ?? [],
-      lastEditDate: DateTime.now(),
-      name: state.title.isEmpty ? state.resource?.name : state.title,
-      rating: state.resource?.rating ?? 1,
-      lastEditBy: state.usersProfile?.email,
-      sourceName: cleanSource.isEmpty ? null : cleanSource,
-      description: state.description.isEmpty
-          ? state.resource?.description
-          : state.description,
-      usersWhoRated:
-          state.resource?.usersWhoRated ??
-          [
-            BaseListItem(
-              isSelected: true,
-              isCollapsed: false,
-              id: state.usersProfile?.email,
-            ),
-          ],
-      id: state.resource?.id ?? ViewUtils.createId(),
-      numberOfRates: state.resource?.numberOfRates ?? 0,
-      url: normalizedUrl,
-      blocksEmbedding: _blocksEmbedding(normalizedUrl),
-      skillTreeIds:
-          state.resourceSkills
-              ?.map((e) => e?.id)
-              .whereType<String>()
-              .toList() ??
-          [],
-      thumbnail: imageSourceUrl(state.imageUrl)?.toString(),
-    );
+    final resourceId = state.resource?.id ?? ViewUtils.createId();
     try {
+      final uploadedThumbnail = await _uploadThumbnailIfPicked(resourceId);
+      final resolvedThumb =
+          uploadedThumbnail ?? imageSourceUrl(state.imageUrl)?.toString();
+      final cleanSource = state.sourceName.trim();
+      final original = state.resource;
+      final editorPublicName = _publicContributorName;
+      final existingAuthorUid = original?.authorUid?.trim() ?? '';
+      final currentEmail = state.usersProfile?.email.trim().toLowerCase() ?? '';
+      final isLegacyOwner =
+          original == null ||
+          (currentEmail.isNotEmpty &&
+              ((original.authorId?.trim().toLowerCase() == currentEmail) ||
+                  (original.lastEditBy?.trim().toLowerCase() == currentEmail)));
+      final resolvedUid = existingAuthorUid.isNotEmpty
+          ? existingAuthorUid
+          : (isLegacyOwner ? _resolvedAuthorUid : null);
+      final existingAuthorName = Resource.sanitizePublicContributorName(
+        original?.authorName,
+      );
+      final preservedLegacyAuthor = Resource.sanitizePublicContributorName(
+        original?.lastEditBy,
+      );
+      final canAttributeToEditor =
+          original == null ||
+          (existingAuthorUid.isNotEmpty &&
+              existingAuthorUid == _resolvedAuthorUid) ||
+          isLegacyOwner;
+      final effectiveAuthorName =
+          existingAuthorName ??
+          (canAttributeToEditor ? editorPublicName : preservedLegacyAuthor);
+      final effectiveLastEditBy =
+          editorPublicName ??
+          existingAuthorName ??
+          preservedLegacyAuthor ??
+          Resource.defaultPublicContributorLabel;
+      final editedResource = (original ?? Resource()).copyWith(
+        id: resourceId,
+        comments: original?.comments ?? [],
+        lastEditDate: DateTime.now(),
+        name: state.title.trim().isEmpty ? original?.name : state.title.trim(),
+        rating: original?.rating ?? 1,
+        authorUid: resolvedUid,
+        authorName: effectiveAuthorName,
+        lastEditBy: effectiveLastEditBy,
+        sourceName: cleanSource.isEmpty ? null : cleanSource,
+        description: state.description.isEmpty
+            ? original?.description
+            : state.description,
+        usersWhoRated:
+            original?.usersWhoRated ??
+            [
+              BaseListItem(
+                isSelected: true,
+                isCollapsed: false,
+                id: resolvedUid ?? state.usersProfile?.id,
+              ),
+            ],
+        numberOfRates: original?.numberOfRates ?? 0,
+        url: normalizedUrl,
+        blocksEmbedding: _blocksEmbedding(normalizedUrl),
+        skillTreeIds:
+            state.resourceSkills
+                ?.map((e) => e?.id)
+                .whereType<String>()
+                .toList() ??
+            [],
+        thumbnail: resolvedThumb,
+        clearThumbnail: resolvedThumb == null,
+      );
       await _resourcesRepository.createOrUpdateResource(
         resource: editedResource,
       );
-      emit(state.copyWith(submitStatus: ResourceSubmitStatus.success));
+      if (!isClosed) {
+        emit(state.copyWith(submitStatus: ResourceSubmitStatus.success));
+      }
     } catch (e) {
+      if (isClosed) return;
       final msg = switch (e) {
         RepositoryException(:final message) => message,
         MediaStorageException(:final message) => message,
@@ -1205,8 +1396,14 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   Future<void> _saveLink() async {
     final id = state.resource?.id ?? _resourcesRepository.newId();
+    final uploadedThumbnail = await _uploadThumbnailIfPicked(id);
+    final resolvedThumb =
+        uploadedThumbnail ?? imageSourceUrl(state.imageUrl)?.toString();
+    final publicName = _publicContributorName;
     final resource = linkPreview.copyWith(
       id: id,
+      thumbnail: resolvedThumb,
+      clearThumbnail: resolvedThumb == null,
       createdAt: DateTime.now(),
       rating: 0,
       numberOfRates: 0,
@@ -1214,9 +1411,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       usersWhoRated: [],
       comments: [],
       lastEditDate: DateTime.now(),
-      authorId: state.usersProfile?.email,
-      lastEditBy: state.usersProfile?.email,
-      authorName: state.usersProfile?.name,
+      authorUid: _resolvedAuthorUid,
+      lastEditBy: publicName ?? Resource.defaultPublicContributorLabel,
+      authorName: publicName,
       authorPhoto: state.usersProfile?.picUrl,
     );
     await _resourcesRepository.createResourceWithServerTimestamps(
@@ -1228,7 +1425,8 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     final bytes = state.pdfBytes!;
     final name = state.pdfName ?? 'document.pdf';
     final id = state.resource?.id ?? _resourcesRepository.newId();
-    final uid = _currentUid?.trim();
+    final uid = _resolvedAuthorUid;
+    final publicName = _publicContributorName;
     final storagePath = (uid != null && uid.isNotEmpty)
         ? 'resources/pdfs/users/$uid/$id/$name'
         : 'resources/pdfs/$id/$name';
@@ -1255,9 +1453,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       name: state.title,
       createdAt: DateTime.now(),
       lastEditDate: DateTime.now(),
-      authorId: state.usersProfile?.email,
-      lastEditBy: state.usersProfile?.email,
-      authorName: state.usersProfile?.name,
+      authorUid: uid,
+      lastEditBy: publicName ?? Resource.defaultPublicContributorLabel,
+      authorName: publicName,
       authorPhoto: state.usersProfile?.picUrl,
       description: state.description.isNotEmpty ? state.description : null,
       skillTreeIds:
@@ -1282,6 +1480,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   bool isFormValidForLink() =>
       state.title.trim().isNotEmpty &&
       normalizeResourceUrlInput(state.url.value) != null &&
+      state.imageUrlError.isEmpty &&
       hasSelectedSkills;
   bool isFormValidForPdf() => state.title.isNotEmpty && state.pdfBytes != null;
 

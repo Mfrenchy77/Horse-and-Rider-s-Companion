@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class ResourceImage extends StatelessWidget {
   const ResourceImage({
@@ -7,20 +8,39 @@ class ResourceImage extends StatelessWidget {
     required this.url,
     this.resourceUrl,
     this.borderRadius = const BorderRadius.all(Radius.circular(10)),
+    this.fit = BoxFit.cover,
+    this.fallbackIcon = Icons.language_rounded,
+    this.onLoadFailed,
   });
 
   final String url;
   final String? resourceUrl;
   final BorderRadius borderRadius;
+  final BoxFit fit;
+  final IconData fallbackIcon;
+  final VoidCallback? onLoadFailed;
 
   @override
   Widget build(BuildContext context) {
-    final fallback = ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Image.asset(
-        'assets/horse_logo.png',
-        fit: BoxFit.contain,
-        semanticLabel: 'Preview unavailable. Horse & Rider logo.',
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = AppTokens.secondaryTextColor(context);
+    final stageColor = isDark
+        ? AppTokens.midnightDeep.withValues(alpha: 0.72)
+        : Theme.of(
+            context,
+          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.7);
+
+    final fallback = Semantics(
+      label: 'Preview unavailable',
+      child: ColoredBox(
+        color: stageColor,
+        child: Center(
+          child: Icon(
+            fallbackIcon,
+            size: 32,
+            color: secondary.withValues(alpha: 0.75),
+          ),
+        ),
       ),
     );
 
@@ -34,7 +54,9 @@ class ResourceImage extends StatelessWidget {
             : SmartImage(
                 url,
                 resourceUrl: resourceUrl,
+                fit: fit,
                 fallback: fallback,
+                onLoadFailed: onLoadFailed,
                 maxLogicalWidth: 480,
                 config: const SmartImageConfig(
                   forceWebP: true,

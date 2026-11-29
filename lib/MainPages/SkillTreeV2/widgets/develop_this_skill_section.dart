@@ -22,6 +22,10 @@ class DevelopThisSkillSection extends StatefulWidget {
     this.dictionaryEntriesOverride,
   });
 
+  /// Screen width below which the parent "Develop This Skill" accordion starts
+  /// collapsed so mobile learners see assessments and standards first.
+  static const double mobileCollapseBreakpoint = 600;
+
   final CurriculumSkill skill;
   final List<CurriculumSkill> allSkills;
   final DifficultyState? selectedLevel;
@@ -33,13 +37,27 @@ class DevelopThisSkillSection extends StatefulWidget {
       _DevelopThisSkillSectionState();
 }
 
-class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection> {
+class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection>
+    with SingleTickerProviderStateMixin {
+  bool? _userExpandedOverride;
   bool _showMoreExercises = false;
   bool _showCommonDifficulties = false;
+  bool _hasInitializedAccordion = false;
+  late final AnimationController _accordionController;
+  late final Animation<double> _accordionAnimation;
 
   @override
   void initState() {
     super.initState();
+    _accordionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+    _accordionAnimation = CurvedAnimation(
+      parent: _accordionController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
     if (widget.dictionaryEntriesOverride == null &&
         DictionaryRepository.peekCachedEntries == null) {
       unawaited(DictionaryRepository.cachedEntries());
@@ -47,13 +65,52 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isMobile =
+        MediaQuery.sizeOf(context).width <
+        DevelopThisSkillSection.mobileCollapseBreakpoint;
+    final targetExpanded = _userExpandedOverride ?? !isMobile;
+    _accordionController.duration = AppTokens.motionDuration(context);
+    if (!_hasInitializedAccordion || !_accordionController.isAnimating) {
+      _accordionController.value = targetExpanded ? 1.0 : 0.0;
+      _hasInitializedAccordion = true;
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant DevelopThisSkillSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.skill.id != widget.skill.id) {
+      _userExpandedOverride = null;
       _showMoreExercises = false;
       _showCommonDifficulties = false;
+      final isMobile =
+          MediaQuery.sizeOf(context).width <
+          DevelopThisSkillSection.mobileCollapseBreakpoint;
+      _accordionController.value = isMobile ? 0.0 : 1.0;
     } else if (oldWidget.selectedLevel != widget.selectedLevel) {
       _showMoreExercises = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _accordionController.dispose();
+    super.dispose();
+  }
+
+  void _toggleAccordion(bool currentlyExpanded) {
+    final nextExpanded = !currentlyExpanded;
+    final duration = AppTokens.motionDuration(context);
+    setState(() => _userExpandedOverride = nextExpanded);
+    _accordionController.duration = duration;
+    if (duration == Duration.zero) {
+      _accordionController.value = nextExpanded ? 1.0 : 0.0;
+    } else if (nextExpanded) {
+      unawaited(_accordionController.forward());
+    } else {
+      unawaited(_accordionController.reverse());
     }
   }
 
@@ -139,7 +196,10 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection> {
               ? 'Optional ways to observe and apply'
               : 'Optional ways to vary and progress');
     final relatedSkills = _resolveRelatedSkills(guide);
-    final isNarrow = MediaQuery.sizeOf(context).width < 440;
+    final width = MediaQuery.sizeOf(context).width;
+    final isMobile = width < DevelopThisSkillSection.mobileCollapseBreakpoint;
+    final isExpanded = _userExpandedOverride ?? !isMobile;
+    final isNarrow = width < 440;
     final outerPadding = isNarrow ? 12.0 : 18.0;
     final gapAfterHeader = isNarrow ? 11.0 : 14.0;
     final gapBetweenDisclosures = isNarrow ? 8.0 : 10.0;
@@ -152,121 +212,180 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection> {
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         border: Border.all(color: palette.outerBorder),
       ),
-      padding: EdgeInsets.all(outerPadding),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(
-            subjectLabel: subjectLabel,
-            skillName: widget.skill.name,
-            palette: palette,
-          ),
-          if (featuredExercise != null) ...[
-            SizedBox(height: gapAfterHeader),
-            _ExerciseCard(
-              key: const Key('developSkillFeaturedExerciseCard'),
-              exercise: featuredExercise,
-              entriesOverride: widget.dictionaryEntriesOverride,
-              palette: palette,
-              isCompact: isNarrow,
-              isTheory: isTheory,
+          Semantics(
+            button: true,
+            expanded: isExpanded,
+            label:
+                'Develop This Skill, practical guidance for $subjectLabel, '
+                '${widget.skill.name}',
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: const Key('developThisSkillAccordionToggle'),
+                onTap: () => _toggleAccordion(isExpanded),
+                child: Padding(
+                  padding: EdgeInsets.all(outerPadding),
+                  child: _Header(
+                    subjectLabel: subjectLabel,
+                    skillName: widget.skill.name,
+                    palette: palette,
+                    expanded: isExpanded,
+                  ),
+                ),
+              ),
             ),
-          ],
-          if (secondaryExercises.isNotEmpty) ...[
-            SizedBox(height: gapBetweenDisclosures),
-            _DisclosureCard(
-              toggleKey: const Key('developSkillMoreExercisesToggle'),
-              icon: Icons.add_circle_outline,
-              title: moreExercisesTitle,
-              subtitle: moreExercisesSubtitle,
-              expanded: _showMoreExercises,
-              onToggle: () =>
-                  setState(() => _showMoreExercises = !_showMoreExercises),
-              palette: palette,
-              expandedChild: Column(
+          ),
+          AnimatedBuilder(
+            animation: _accordionAnimation,
+            builder: (context, child) {
+              if (_accordionAnimation.value == 0.0) {
+                return const SizedBox.shrink();
+              }
+              return ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: _accordionAnimation.value,
+                  child: Opacity(
+                    opacity: _accordionAnimation.value.clamp(0.0, 1.0),
+                    child: child,
+                  ),
+                ),
+              );
+            },
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                outerPadding,
+                0,
+                outerPadding,
+                outerPadding,
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
                 children: [
-                  for (var i = 0; i < secondaryExercises.length; i++)
+                  Divider(height: 1, thickness: 1, color: palette.dividerColor),
+                  SizedBox(height: gapAfterHeader),
+                  if (featuredExercise != null)
                     _ExerciseCard(
-                      key: Key('developSkillSecondaryExercise_$i'),
-                      exercise: secondaryExercises[i],
+                      key: const Key('developSkillFeaturedExerciseCard'),
+                      exercise: featuredExercise,
                       entriesOverride: widget.dictionaryEntriesOverride,
                       palette: palette,
                       isCompact: isNarrow,
                       isTheory: isTheory,
                     ),
+                  if (secondaryExercises.isNotEmpty) ...[
+                    SizedBox(
+                      height: featuredExercise != null
+                          ? gapBetweenDisclosures
+                          : 0,
+                    ),
+                    _DisclosureCard(
+                      toggleKey: const Key('developSkillMoreExercisesToggle'),
+                      icon: Icons.add_circle_outline,
+                      title: moreExercisesTitle,
+                      subtitle: moreExercisesSubtitle,
+                      expanded: _showMoreExercises,
+                      onToggle: () => setState(
+                        () => _showMoreExercises = !_showMoreExercises,
+                      ),
+                      palette: palette,
+                      expandedChild: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 10,
+                        children: [
+                          for (var i = 0; i < secondaryExercises.length; i++)
+                            _ExerciseCard(
+                              key: Key('developSkillSecondaryExercise_$i'),
+                              exercise: secondaryExercises[i],
+                              entriesOverride: widget.dictionaryEntriesOverride,
+                              palette: palette,
+                              isCompact: isNarrow,
+                              isTheory: isTheory,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (guide.hasCommonDifficulties) ...[
+                    SizedBox(height: gapBetweenDisclosures),
+                    _DisclosureCard(
+                      toggleKey: const Key(
+                        'developSkillCommonDifficultiesToggle',
+                      ),
+                      icon: Icons.help_outline_rounded,
+                      title: 'Common difficulties',
+                      subtitle: guide.commonDifficulties.length == 1
+                          ? (isTheory
+                                ? '1 common misconception & perspective'
+                                : '1 typical snag & humane reset')
+                          : (isTheory
+                                ? '${guide.commonDifficulties.length} '
+                                      'common misconceptions & '
+                                      'perspectives'
+                                : '${guide.commonDifficulties.length} '
+                                      'typical snags & humane resets'),
+                      expanded: _showCommonDifficulties,
+                      onToggle: () => setState(
+                        () =>
+                            _showCommonDifficulties = !_showCommonDifficulties,
+                      ),
+                      palette: palette,
+                      expandedChild: _CommonDifficultiesList(
+                        difficulties: guide.commonDifficulties,
+                        entriesOverride: widget.dictionaryEntriesOverride,
+                        palette: palette,
+                      ),
+                    ),
+                  ],
+                  if (guide.hasTrainerInsight || guide.hasWelfareNote) ...[
+                    SizedBox(height: gapBeforePrinciples),
+                    _InsightAndWelfareRow(
+                      trainerInsight: guide.trainerInsight,
+                      welfareNote: guide.welfareNote,
+                      entriesOverride: widget.dictionaryEntriesOverride,
+                      palette: palette,
+                      isCompact: isNarrow,
+                    ),
+                  ],
+                  SizedBox(height: gapAfterHeader),
+                  if (widget.dictionaryEntriesOverride
+                      case final overrideEntries?)
+                    _FooterRow(
+                      dictionaryEntries: _resolveDictionaryEntries(
+                        guide,
+                        overrideEntries,
+                      ),
+                      relatedSkills: relatedSkills,
+                      onSelectRelatedSkill: widget.onSelectRelatedSkill,
+                      palette: palette,
+                    )
+                  else
+                    ValueListenableBuilder<List<DictionaryEntry>?>(
+                      valueListenable: DictionaryRepository.entriesNotifier,
+                      builder: (context, cachedEntries, _) {
+                        final effectiveEntries =
+                            cachedEntries ??
+                            DictionaryRepository.peekCachedEntries ??
+                            const <DictionaryEntry>[];
+                        return _FooterRow(
+                          dictionaryEntries: _resolveDictionaryEntries(
+                            guide,
+                            effectiveEntries,
+                          ),
+                          relatedSkills: relatedSkills,
+                          onSelectRelatedSkill: widget.onSelectRelatedSkill,
+                          palette: palette,
+                        );
+                      },
+                    ),
                 ],
               ),
             ),
-          ],
-          if (guide.hasCommonDifficulties) ...[
-            SizedBox(height: gapBetweenDisclosures),
-            _DisclosureCard(
-              toggleKey: const Key('developSkillCommonDifficultiesToggle'),
-              icon: Icons.help_outline_rounded,
-              title: 'Common difficulties',
-              subtitle: guide.commonDifficulties.length == 1
-                  ? (isTheory
-                        ? '1 common misconception & perspective'
-                        : '1 typical snag & humane reset')
-                  : (isTheory
-                        ? '${guide.commonDifficulties.length} common '
-                              'misconceptions & perspectives'
-                        : '${guide.commonDifficulties.length} typical snags & '
-                              'humane resets'),
-              expanded: _showCommonDifficulties,
-              onToggle: () => setState(
-                () => _showCommonDifficulties = !_showCommonDifficulties,
-              ),
-              palette: palette,
-              expandedChild: _CommonDifficultiesList(
-                difficulties: guide.commonDifficulties,
-                entriesOverride: widget.dictionaryEntriesOverride,
-                palette: palette,
-              ),
-            ),
-          ],
-          if (guide.hasTrainerInsight || guide.hasWelfareNote) ...[
-            SizedBox(height: gapBeforePrinciples),
-            _InsightAndWelfareRow(
-              trainerInsight: guide.trainerInsight,
-              welfareNote: guide.welfareNote,
-              entriesOverride: widget.dictionaryEntriesOverride,
-              palette: palette,
-              isCompact: isNarrow,
-            ),
-          ],
-          SizedBox(height: gapAfterHeader),
-          if (widget.dictionaryEntriesOverride case final overrideEntries?)
-            _FooterRow(
-              dictionaryEntries: _resolveDictionaryEntries(
-                guide,
-                overrideEntries,
-              ),
-              relatedSkills: relatedSkills,
-              onSelectRelatedSkill: widget.onSelectRelatedSkill,
-              palette: palette,
-            )
-          else
-            ValueListenableBuilder<List<DictionaryEntry>?>(
-              valueListenable: DictionaryRepository.entriesNotifier,
-              builder: (context, cachedEntries, _) {
-                final effectiveEntries =
-                    cachedEntries ??
-                    DictionaryRepository.peekCachedEntries ??
-                    const <DictionaryEntry>[];
-                return _FooterRow(
-                  dictionaryEntries: _resolveDictionaryEntries(
-                    guide,
-                    effectiveEntries,
-                  ),
-                  relatedSkills: relatedSkills,
-                  onSelectRelatedSkill: widget.onSelectRelatedSkill,
-                  palette: palette,
-                );
-              },
-            ),
+          ),
         ],
       ),
     );
@@ -289,40 +408,62 @@ class _Header extends StatelessWidget {
     required this.subjectLabel,
     required this.skillName,
     required this.palette,
+    required this.expanded,
   });
 
   final String subjectLabel;
   final String skillName;
   final _DevelopSkillPalette palette;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Row(
-          children: [
-            Icon(Icons.menu_book_outlined, size: 22, color: palette.coral),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                'Develop This Skill',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
-                  letterSpacing: 0.1,
-                  color: palette.primaryText,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.menu_book_outlined,
+                    size: 22,
+                    color: palette.coral,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'Develop This Skill',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        letterSpacing: 0.1,
+                        color: palette.primaryText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Practical guidance for $subjectLabel · $skillName',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 13,
+                  color: palette.secondaryText,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          'Practical guidance for $subjectLabel · $skillName',
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 13,
+        const SizedBox(width: 10),
+        AnimatedRotation(
+          turns: expanded ? 0.5 : 0.0,
+          duration: AppTokens.motionDuration(context),
+          child: Icon(
+            Icons.expand_more,
+            size: 22,
             color: palette.secondaryText,
           ),
         ),

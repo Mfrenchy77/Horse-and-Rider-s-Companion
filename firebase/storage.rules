@@ -80,14 +80,26 @@ service firebase.storage {
         );
     }
 
+    function hasNoResourceAuthorUid(data) {
+      return !('authorUid' in data) || data.authorUid == null || data.authorUid == '';
+    }
+
+    function ownsResourceData(data) {
+      return ('authorUid' in data && data.authorUid is string && data.authorUid == request.auth.uid)
+        || (
+          hasNoResourceAuthorUid(data)
+          && (
+            ('authorId' in data && data.authorId is string && data.authorId.lower() == verifiedLowerEmail())
+            || ('lastEditBy' in data && data.lastEditBy is string && data.lastEditBy.lower() == verifiedLowerEmail())
+          )
+        );
+    }
+
     function ownsResource(resourceId) {
       let path = /databases/(default)/documents/Resources/$(resourceId);
       return verifiedUser()
         && firestore.exists(path)
-        && (
-          firestore.get(path).data.get('authorId', '').lower() == verifiedLowerEmail()
-          || firestore.get(path).data.get('lastEditBy', '').lower() == verifiedLowerEmail()
-        );
+        && ownsResourceData(firestore.get(path).data);
     }
 
     // New UID-scoped rider photos
@@ -142,6 +154,16 @@ service firebase.storage {
             && request.auth.token.email.lower() == userEmail.lower()
           )
         );
+    }
+
+    // New UID-scoped resource thumbnails
+    match /resources/thumbnails/{uid}/{resourceId}/{fileName} {
+      allow read: if true;
+      allow create, update: if verifiedUser()
+        && request.auth.uid == uid
+        && isValidImageUpload();
+      allow delete: if verifiedUser()
+        && (request.auth.uid == uid || isAdmin());
     }
 
     // New UID-scoped resource PDFs

@@ -138,5 +138,61 @@ void main() {
         );
       },
     );
+
+    test(
+      'authorUid round-trips, clearThumbnail clears thumbnail, and contributor '
+      'sanitization never exposes emails or internal markers',
+      () {
+        final full = Resource(
+          id: 'shoulder-in',
+          name: 'Shoulder-In Course',
+          thumbnail: 'https://cdn.example.com/shoulder-in.jpg',
+          authorUid: 'uid-matt-123',
+          authorName: 'Matthew French',
+          lastEditBy: 'mfrenchy77@gmail.com',
+        );
+        final roundTripped = Resource.fromMap(full.toMap());
+        expect(roundTripped.authorUid, 'uid-matt-123');
+        expect(roundTripped.publicContributorLabel, 'Matthew French');
+
+        final cleared = roundTripped.copyWith(clearThumbnail: true);
+        expect(cleared.thumbnail, isNull);
+
+        expect(Resource.looksLikeEmail('mfrenchy77@gmail.com'), isTrue);
+        expect(Resource.looksLikeEmail('Matthew French'), isFalse);
+        expect(Resource.sanitizePublicContributorName('  '), isNull);
+        expect(
+          Resource.sanitizePublicContributorName('mfrenchy77@gmail.com'),
+          isNull,
+        );
+        expect(
+          Resource.sanitizePublicContributorName('deleted_abc123'),
+          isNull,
+        );
+        expect(
+          Resource.sanitizePublicContributorName('Anonymous'),
+          'Anonymous',
+        );
+
+        final emailOnlyLegacy = Resource(
+          id: 'legacy',
+          lastEditBy: 'mfrenchy77@gmail.com',
+        );
+        expect(
+          emailOnlyLegacy.publicContributorLabel,
+          Resource.defaultPublicContributorLabel,
+        );
+
+        final blankContributor = Resource(
+          id: 'blank',
+          authorName: '  ',
+          lastEditBy: '',
+        );
+        expect(
+          blankContributor.publicContributorLabel,
+          Resource.defaultPublicContributorLabel,
+        );
+      },
+    );
   });
 }

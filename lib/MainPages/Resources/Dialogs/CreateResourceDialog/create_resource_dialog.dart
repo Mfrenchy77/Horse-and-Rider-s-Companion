@@ -14,7 +14,9 @@ import 'package:horseandriderscompanion/CommonWidgets/skill_type_icon.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 
 class CreateResourcDialog extends StatefulWidget {
   const CreateResourcDialog({
@@ -23,12 +25,14 @@ class CreateResourcDialog extends StatefulWidget {
     required this.resource,
     required this.userProfile,
     this.initialInputType = ResourceInputType.link,
+    this.thumbnailPicker,
   });
 
   final Resource? resource;
   final List<Skill?>? skills;
   final RiderProfile userProfile;
   final ResourceInputType initialInputType;
+  final ResourceThumbnailPicker? thumbnailPicker;
 
   @override
   State<CreateResourcDialog> createState() => _CreateResourcDialogState();
@@ -40,6 +44,11 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
   );
   late final descController = TextEditingController(
     text: widget.resource?.description,
+  );
+  late final sourceController = TextEditingController(
+    text: (widget.resource?.sourceName?.trim().isNotEmpty ?? false)
+        ? widget.resource!.sourceName!.trim()
+        : cleanResourceHost(widget.resource?.url),
   );
   late final imageController = TextEditingController(
     text: widget.resource?.thumbnail,
@@ -55,6 +64,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
   void dispose() {
     titleController.dispose();
     descController.dispose();
+    sourceController.dispose();
     imageController.dispose();
     super.dispose();
   }
@@ -76,6 +86,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
           initialInputType: widget.initialInputType,
           usersProfile: widget.userProfile,
           skillTreeV2Repository: v2Repo,
+          thumbnailPicker: widget.thumbnailPicker,
           resourcesRepository:
               context.read<ResourcesStore?>() ??
               context.read<ResourcesRepository>(),
@@ -95,6 +106,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
         listenWhen: (p, c) =>
             p.title != c.title ||
             p.imageUrl != c.imageUrl ||
+            p.sourceName != c.sourceName ||
             p.description != c.description ||
             p.submitStatus != c.submitStatus ||
             p.urlFetchedStatus != c.urlFetchedStatus ||
@@ -102,10 +114,16 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
         listener: (context, state) {
           final cubit = context.read<CreateResourceDialogCubit>();
 
-          // Autofill fields after parsing link
-          if (state.urlFetchedStatus == UrlFetchedStatus.fetched) {
+          if (state.title != titleController.text) {
             titleController.text = state.title;
+          }
+          if (state.description != descController.text) {
             descController.text = state.description;
+          }
+          if (state.sourceName != sourceController.text) {
+            sourceController.text = state.sourceName;
+          }
+          if (state.imageUrl != imageController.text) {
             imageController.text = state.imageUrl;
           }
 
@@ -236,29 +254,80 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                         state.urlFetchedStatus ==
                                             UrlFetchedStatus.manual) ...[
                                       // Quick visual preview
+                                      if (state.pickedThumbnailBytes != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 10,
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              AppTokens.radiusMd,
+                                            ),
+                                            child: ConstrainedBox(
+                                              constraints: const BoxConstraints(
+                                                maxHeight: 180,
+                                              ),
+                                              child: Image.memory(
+                                                state.pickedThumbnailBytes!,
+                                                fit: BoxFit.contain,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ResourcesItem(
                                         isResourceList: false,
                                         resource: Resource(
-                                          type: ResourceType.link,
+                                          id: state.resource?.id,
+                                          type:
+                                              state.resource?.type ??
+                                              ResourceType.link,
+                                          url: state.url.value.trim(),
                                           name: state.title,
                                           description: state.description,
-                                          thumbnail: state.imageUrl,
+                                          sourceName:
+                                              state.sourceName.trim().isEmpty
+                                              ? null
+                                              : state.sourceName.trim(),
+                                          authorUid: state.resource?.authorUid,
+                                          authorName:
+                                              state.resource?.authorName ??
+                                              Resource.sanitizePublicContributorName(
+                                                state.usersProfile?.name,
+                                              ),
+                                          lastEditBy:
+                                              state.resource?.lastEditBy ??
+                                              Resource.sanitizePublicContributorName(
+                                                state.usersProfile?.name,
+                                              ) ??
+                                              Resource
+                                                  .defaultPublicContributorLabel,
+                                          thumbnail:
+                                              state.pickedThumbnailBytes != null
+                                              ? ''
+                                              : state.imageUrl,
+                                          skillTreeIds:
+                                              state.resourceSkills
+                                                  ?.whereType<Skill>()
+                                                  .map((s) => s.id)
+                                                  .where((id) => id.isNotEmpty)
+                                                  .toList() ??
+                                              const [],
                                           lastEditDate: DateTime.now(),
                                         ),
                                       ),
                                       gap(),
 
-                                      // Details collapsed by default to reduce clutter
+                                      // Details expanded for edit or when title missing
                                       ExpansionTile(
-                                        initiallyExpanded: state.title.isEmpty,
+                                        initiallyExpanded:
+                                            state.isEdit || state.title.isEmpty,
                                         title: const Text('Details'),
-                                        childrenPadding: const EdgeInsets.only(
-                                          left: 8,
-                                          right: 8,
-                                          bottom: 8,
+                                        childrenPadding: const EdgeInsets.all(
+                                          8,
                                         ),
                                         children: [
                                           TextFormField(
+                                            key: const Key('editResourceTitle'),
                                             controller: titleController,
                                             minLines: 1,
                                             maxLines: 3,
@@ -279,6 +348,9 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                           ),
                                           gap(),
                                           TextFormField(
+                                            key: const Key(
+                                              'editResourceDescription',
+                                            ),
                                             controller: descController,
                                             minLines: 1,
                                             maxLines: 5,
@@ -294,14 +366,158 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                           ),
                                           gap(),
                                           TextFormField(
+                                            key: const Key(
+                                              'editResourceSourceName',
+                                            ),
+                                            controller: sourceController,
+                                            onChanged: cubit.sourceNameChanged,
+                                            textCapitalization:
+                                                TextCapitalization.words,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Website / source',
+                                              hintText:
+                                                  'Publisher or website name (optional)',
+                                              icon: Icon(Icons.public),
+                                            ),
+                                          ),
+                                          gap(),
+                                          TextFormField(
+                                            key: const Key(
+                                              'editResourceImageUrl',
+                                            ),
                                             controller: imageController,
                                             onChanged: cubit.imageUrlChanged,
                                             keyboardType: TextInputType.url,
-                                            decoration: const InputDecoration(
+                                            decoration: InputDecoration(
                                               labelText: 'Image URL',
                                               hintText:
-                                                  'Enter an image URL (optional)',
-                                              icon: Icon(Icons.image),
+                                                  'Enter an HTTPS image URL (optional)',
+                                              icon: const Icon(Icons.image),
+                                              errorText:
+                                                  state.imageUrlError.isEmpty
+                                                  ? null
+                                                  : state.imageUrlError,
+                                            ),
+                                          ),
+                                          smallGap(),
+                                          Wrap(
+                                            spacing: 8,
+                                            runSpacing: 6,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            children: [
+                                              OutlinedButton.icon(
+                                                key: const Key(
+                                                  'editUploadThumbnailButton',
+                                                ),
+                                                onPressed:
+                                                    state.thumbnailPicking ||
+                                                        state.submitStatus ==
+                                                            ResourceSubmitStatus
+                                                                .submitting
+                                                    ? null
+                                                    : cubit.pickThumbnailImage,
+                                                icon: state.thumbnailPicking
+                                                    ? const SizedBox.square(
+                                                        dimension: 14,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                            ),
+                                                      )
+                                                    : const Icon(
+                                                        Icons
+                                                            .upload_file_outlined,
+                                                        size: 16,
+                                                      ),
+                                                label: const Text(
+                                                  'Upload image',
+                                                ),
+                                              ),
+                                              if (state.pickedThumbnailBytes !=
+                                                      null ||
+                                                  state.imageUrl
+                                                      .trim()
+                                                      .isNotEmpty)
+                                                TextButton.icon(
+                                                  key: const Key(
+                                                    'editRemoveThumbnailButton',
+                                                  ),
+                                                  onPressed:
+                                                      state.submitStatus ==
+                                                          ResourceSubmitStatus
+                                                              .submitting
+                                                      ? null
+                                                      : () {
+                                                          imageController
+                                                              .clear();
+                                                          cubit
+                                                              .removeThumbnail();
+                                                        },
+                                                  icon: const Icon(
+                                                    Icons.delete_outline,
+                                                    size: 16,
+                                                  ),
+                                                  label: const Text(
+                                                    'Remove image',
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                          if (state.pickedThumbnailName != null)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 4,
+                                              ),
+                                              child: Text(
+                                                'Selected upload: ${state.pickedThumbnailName}',
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodySmall,
+                                              ),
+                                            ),
+                                          if (state.thumbnailError.isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 4,
+                                              ),
+                                              child: Text(
+                                                state.thumbnailError,
+                                                style: TextStyle(
+                                                  color: Theme.of(
+                                                    context,
+                                                  ).colorScheme.error,
+                                                ),
+                                              ),
+                                            ),
+                                          if (state.thumbnailUploading) ...[
+                                            smallGap(),
+                                            LinearProgressIndicator(
+                                              value:
+                                                  state.thumbnailUploadProgress ==
+                                                      0
+                                                  ? null
+                                                  : state
+                                                        .thumbnailUploadProgress,
+                                            ),
+                                          ],
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 4,
+                                            ),
+                                            child: Text(
+                                              'PNG, JPEG, WebP, or GIF up to 10 MB. '
+                                              'Only upload images you created or '
+                                              'have permission to share.',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        AppTokens.secondaryTextColor(
+                                                          context,
+                                                        ),
+                                                  ),
                                             ),
                                           ),
                                         ],

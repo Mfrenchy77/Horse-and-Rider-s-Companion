@@ -18,6 +18,10 @@ class MockResources extends Mock implements ResourcesRepository {}
 class MockStorage extends Mock implements FirebaseStorage {}
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(Uint8List(0));
+  });
+
   late MockResources repo;
   late CreateResourceDialogCubit cubit;
   final user = RiderProfile(id: 'u', name: 'Rider', email: 'r@example.com');
@@ -92,8 +96,11 @@ void main() {
     expect(saved.id, 'new-id');
     expect(saved.url, 'https://example.com');
     expect(saved.skillTreeIds, ['s0']);
-    expect(saved.authorId, user.email);
-    expect(saved.lastEditBy, user.email);
+    expect(saved.authorUid, user.id);
+    expect(saved.authorName, user.name);
+    expect(saved.authorId, isNull);
+    expect(saved.lastEditBy, user.name);
+    expect(saved.publicContributorLabel, user.name);
     expect(cubit.state.submitStatus, ResourceSubmitStatus.success);
   });
   test('unwraps resolver hints and saves the original image URL', () async {
@@ -269,7 +276,9 @@ void main() {
       expect(saved.type, ResourceType.pdf);
       expect(saved.tags, ['health']);
       expect(saved.createdAt, original.createdAt);
-      expect(saved.lastEditBy, user.email);
+      expect(saved.authorUid, user.id);
+      expect(saved.authorName, user.name);
+      expect(saved.lastEditBy, user.name);
     },
   );
 
@@ -521,10 +530,149 @@ void main() {
         expect(saved.sourceName, 'Eliza Sydnor Dressage');
         expect(saved.description, elizaMeta.description);
         expect(saved.type, ResourceType.externalArticle);
+        expect(saved.authorUid, user.id);
+        expect(saved.authorId, isNull);
+        expect(saved.authorName, user.name);
+        expect(saved.lastEditBy, user.name);
+      },
+    );
+
+    test(
+      'validates thumbnail URLs, rejects non-image uploads, and uploads valid '
+      'thumbnails under UID-scoped storage while editing preserves records',
+      () async {
+        await cubit.close();
+        final mediaStorage = _MockMediaStorage();
+        when(
+          () => mediaStorage.uploadBytes(
+            path: any(named: 'path'),
+            bytes: any(named: 'bytes'),
+            contentType: any(named: 'contentType'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              'https://firebasestorage.googleapis.com/v0/b/app/o/thumb.gif',
+        );
+
+        var pickAttempt = 0;
+        final validGif = Uint8List.fromList([
+          0x47, 0x49, 0x46, 0x38, 0x39, 0x61, // GIF89a header
+          0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x3B,
+        ]);
+
+        final existing = Resource(
+          id: '8P1lQH1CnAXU4umLzLnC',
+          name: 'Shoulder-In Course',
+          url: elizaUrl,
+          type: ResourceType.link,
+          status: ResourceStatus.published,
+          authorId: user.email,
+          lastEditBy: user.email,
+          authorName: user.name,
+          rating: 5,
+          numberOfRates: 2,
+          comments: [
+            Comment.fromMap({
+              'id': 'c1',
+              'comment': 'Great drill',
+              'rating': 1,
+              'date': DateTime.utc(2026),
+              'userId': 'u1',
+              'user': user.toMap(),
+            }),
+          ],
+          usersWhoRated: [BaseListItem(id: 'u', isSelected: true)],
+          skillTreeIds: ['s0'],
+          createdAt: DateTime.utc(2025, 11, 28),
+        );
+
+        cubit = CreateResourceDialogCubit(
+          isEdit: true,
+          resource: existing,
+          skills: skills,
+          usersProfile: user,
+          currentUid: 'uid-matt-123',
+          resourcesRepository: repo,
+          mediaStorage: mediaStorage,
+          thumbnailPicker: () async {
+            pickAttempt++;
+            if (pickAttempt == 1) {
+              return (
+                name: 'bad.svg',
+                bytes: Uint8List.fromList('<svg/>'.codeUnits),
+              );
+            }
+            return (name: 'Shoulder In.gif', bytes: validGif);
+          },
+        )..imageUrlChanged('javascript:alert(1)');
+        expect(cubit.state.imageUrlError, isNotEmpty);
+        await cubit.editResource();
+        verifyNever(
+          () => repo.createOrUpdateResource(resource: any(named: 'resource')),
+        );
+
+        // Reject invalid SVG upload
+        await cubit.pickThumbnailImage();
+        expect(cubit.state.thumbnailError, isNotEmpty);
+        expect(cubit.state.pickedThumbnailBytes, isNull);
+
+        // Accept valid GIF upload without uploading until user saves
+        await cubit.pickThumbnailImage();
+        expect(cubit.state.thumbnailError, isEmpty);
+        expect(cubit.state.imageUrlError, isEmpty);
+        expect(cubit.state.pickedThumbnailName, 'Shoulder_In.gif');
+        verifyZeroInteractions(mediaStorage);
+
+        await cubit.editResource();
+        verify(
+          () => mediaStorage.uploadBytes(
+            path:
+                'resources/thumbnails/uid-matt-123/8P1lQH1CnAXU4umLzLnC/'
+                'Shoulder_In.gif',
+            bytes: validGif,
+            contentType: 'image/gif',
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(1);
+
+        final saved =
+            verify(
+                  () => repo.createOrUpdateResource(
+                    resource: captureAny(named: 'resource'),
+                  ),
+                ).captured.single
+                as Resource;
+        expect(
+          saved.thumbnail,
+          'https://firebasestorage.googleapis.com/v0/b/app/o/thumb.gif',
+        );
+        expect(saved.authorUid, 'uid-matt-123');
+        expect(saved.authorName, user.name);
+        expect(saved.lastEditBy, user.name);
+        expect(saved.createdAt, existing.createdAt);
+        expect(saved.comments?.single.comment, 'Great drill');
+        expect(saved.rating, 5);
+        expect(saved.numberOfRates, 2);
+        expect(saved.skillTreeIds, ['s0']);
+
+        // Removing thumbnail explicitly clears it on save
+        cubit.removeThumbnail();
+        await cubit.editResource();
+        final cleared =
+            verify(
+                  () => repo.createOrUpdateResource(
+                    resource: captureAny(named: 'resource'),
+                  ),
+                ).captured.last
+                as Resource;
+        expect(cleared.thumbnail, isNull);
       },
     );
   });
 }
+
+class _MockMediaStorage extends Mock implements MediaStorageRepository {}
 
 class _FakeMetadataService implements LinkMetadataService {
   _FakeMetadataService(this._handler);
