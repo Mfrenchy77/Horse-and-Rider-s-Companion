@@ -1254,6 +1254,122 @@ function createPreviewCache({
   };
 }
 
+const GENERIC_STUB_TITLES = new Set([
+  'facebook',
+  'instagram',
+  'twitter',
+  'x',
+  'tiktok',
+  'youtube',
+  'log in',
+  'login',
+  'log in or sign up to view',
+  'log into facebook',
+  'sign in',
+  'just a moment...',
+  'attention required!',
+  'robot or human?',
+  'access denied',
+]);
+
+function isGenericStubTitle(title) {
+  const clean = sanitizeMetaText(String(title || ''), 240)
+      .replace(/\s*[•|·–—-]\s*(instagram|facebook)\s*$/i, '')
+      .trim()
+      .toLowerCase();
+  if (!clean) return true;
+  if (GENERIC_STUB_TITLES.has(clean)) return true;
+  if (/^(log\s*in|sign\s*in)\b/.test(clean) && clean.length <= 45) return true;
+  return false;
+}
+
+function isMateriallyIncompletePreview(preview) {
+  if (!preview || typeof preview !== 'object') return true;
+  const title = String(preview.title || '').trim();
+  const description = String(preview.description || '').trim();
+  const image = String(preview.image || '').trim();
+  return !title || isGenericStubTitle(title) || !description || !image;
+}
+
+function mergeSecondaryMetadata(primary, secondary) {
+  if (!secondary || typeof secondary !== 'object') return primary;
+  if (!primary || typeof primary !== 'object') return secondary;
+
+  let changed = false;
+  let title = primary.title || '';
+  if (secondary.title && (!title || isGenericStubTitle(title)) && !isGenericStubTitle(secondary.title)) {
+    title = secondary.title;
+    changed = true;
+  }
+
+  let description = primary.description || '';
+  if (!description && secondary.description) {
+    description = secondary.description;
+    changed = true;
+  }
+
+  let image = primary.image || '';
+  let imageValidated = Boolean(image && primary.imageValidated === true);
+  if ((!image || (!imageValidated && secondary.imageValidated)) && secondary.image) {
+    image = secondary.image;
+    imageValidated = Boolean(secondary.imageValidated);
+    changed = true;
+  }
+
+  const combinedImages = dedupUrls([
+    ...(image ? [image] : []),
+    ...(Array.isArray(primary.images) ? primary.images : []),
+    ...(Array.isArray(secondary.images) ? secondary.images : []),
+  ]).slice(0, 6);
+  if (combinedImages.length > (Array.isArray(primary.images) ? primary.images.length : 0)) {
+    changed = true;
+  }
+
+  let siteName = primary.siteName || '';
+  const primaryHost = cleanHostname(primary.canonicalUrl || primary.url || '');
+  if (secondary.siteName && (!siteName || siteName.toLowerCase() === primaryHost.toLowerCase())) {
+    if (secondary.siteName.toLowerCase() !== primaryHost.toLowerCase()) {
+      siteName = secondary.siteName;
+      changed = true;
+    }
+  }
+
+  let resourceType = primary.resourceType || 'link';
+  if (resourceType === 'link' && (secondary.resourceType === 'video' || secondary.resourceType === 'externalArticle')) {
+    resourceType = secondary.resourceType;
+    changed = true;
+  }
+
+  let metadataSource = primary.metadataSource || 'html';
+  if (changed && secondary.metadataSource) {
+    metadataSource = `${metadataSource}+${secondary.metadataSource}`;
+  }
+
+  return {
+    ...primary,
+    title,
+    description,
+    image,
+    images: combinedImages,
+    imageValidated,
+    siteName,
+    resourceType,
+    metadataSource,
+  };
+}
+
+function stripSensitiveUrlParams(rawUrl) {
+  if (!rawUrl) return '';
+  try {
+    const u = new URL(rawUrl);
+    if (/(^|\.)(iframe\.ly|iframely\.net)$/i.test(u.hostname)) return '';
+    if (u.searchParams.has('api_key') || u.searchParams.has('key')) return '';
+    return u.toString();
+  } catch {
+    return '';
+  }
+}
+
 function createSecondaryProviderAdapter({
   name,
   fetchMetadata,
@@ -1273,10 +1389,15 @@ function createSecondaryProviderAdapter({
         // Security boundary: NEVER forward user auth tokens, cookies, or UIDs.
         const raw = await fetchMetadata({url, signal});
         if (!raw || typeof raw !== 'object') return null;
-        const canonicalUrl = safeHttpUrl(raw.canonicalUrl || raw.url, url) || url;
+        const canonicalUrl = stripSensitiveUrlParams(safeHttpUrl(raw.canonicalUrl || raw.url, url)) || url;
         const title = sanitizeMetaText(raw.title || '', 240);
         const description = sanitizeMetaText(raw.description || '', 500);
-        const image = safeHttpUrl(raw.image || raw.imageUrl, canonicalUrl);
+        const rawImages = Array.isArray(raw.images) ? raw.images : [];
+        const images = dedupUrls([
+          stripSensitiveUrlParams(safeHttpUrl(raw.image || raw.imageUrl, canonicalUrl)),
+          ...rawImages.map((entry) => stripSensitiveUrlParams(safeHttpUrl(entry, canonicalUrl))),
+        ].filter(Boolean)).slice(0, 6);
+        const image = images[0] || '';
         const siteName = sanitizeMetaText(raw.siteName || cleanHostname(canonicalUrl), 120);
         if (!title && !description && !image) return null;
         const allowedTypes = new Set(['link', 'video', 'externalArticle']);
@@ -1286,7 +1407,7 @@ function createSecondaryProviderAdapter({
           title,
           description,
           image,
-          images: image ? [image] : [],
+          images,
           imageValidated: Boolean(image && raw.imageValidated === true),
           siteName,
           resourceType: allowedTypes.has(raw.resourceType) ? raw.resourceType : 'link',
@@ -1489,25 +1610,27 @@ function createPreviewMetaHandler({
                 fetchFn,
                 lookupFn,
               });
-              return {
-                status: 200,
-                body: {
-                  url,
-                  canonicalUrl: url,
-                  title: wp.title,
-                  description: wp.description,
-                  image: imgRes.image,
-                  images: imgRes.images,
-                  imageValidated: imgRes.imageValidated,
-                  siteName: wp.siteName || cleanHostname(url),
-                  resourceType: wp.resourceType || 'link',
-                  metadataSource: wp.metadataSource || 'oembed',
-                },
+              let wpBody = {
+                url,
+                canonicalUrl: url,
+                title: wp.title,
+                description: wp.description,
+                image: imgRes.image,
+                images: imgRes.images,
+                imageValidated: imgRes.imageValidated,
+                siteName: wp.siteName || cleanHostname(url),
+                resourceType: wp.resourceType || 'link',
+                metadataSource: wp.metadataSource || 'oembed',
               };
+              if (secondaryProvider && isMateriallyIncompletePreview(wpBody)) {
+                const sec = await secondaryProvider.lookup(url, {parentSignal: signal});
+                if (sec) wpBody = mergeSecondaryMetadata(wpBody, sec);
+              }
+              return {status: 200, body: wpBody};
             }
           }
 
-          if (secondaryProvider) {
+          if (secondaryProvider && upstreamStatus !== 404 && upstreamStatus !== 410) {
             const sec = await secondaryProvider.lookup(url, {parentSignal: signal});
             if (sec) return {status: 200, body: sec};
           }
@@ -1622,21 +1745,33 @@ function createPreviewMetaHandler({
           lookupFn,
         });
 
+        let body = {
+          url: finalUrl,
+          canonicalUrl: details.meta.canonicalUrl,
+          title,
+          description,
+          image: imgRes.image,
+          images: imgRes.images,
+          imageValidated: imgRes.imageValidated,
+          siteName,
+          resourceType,
+          metadataSource,
+          ...(blocksEmbedding ? {blocksEmbedding: true} : {}),
+        };
+
+        if (secondaryProvider && isMateriallyIncompletePreview(body)) {
+          const sec = await secondaryProvider.lookup(finalUrl, {parentSignal: signal});
+          if (sec) {
+            body = {
+              ...mergeSecondaryMetadata(body, sec),
+              ...(blocksEmbedding ? {blocksEmbedding: true} : {}),
+            };
+          }
+        }
+
         return {
           status: 200,
-          body: {
-            url: finalUrl,
-            canonicalUrl: details.meta.canonicalUrl,
-            title,
-            description,
-            image: imgRes.image,
-            images: imgRes.images,
-            imageValidated: imgRes.imageValidated,
-            siteName,
-            resourceType,
-            metadataSource,
-            ...(blocksEmbedding ? {blocksEmbedding: true} : {}),
-          },
+          body,
         };
       };
 
@@ -1811,6 +1946,7 @@ module.exports = {
   absUrl,
   applyCors,
   assertSafeRemoteUrl,
+  cleanHostname,
   collectImageCandidates,
   collectTieredImageCandidates,
   createFetchReadableHandler,
@@ -1820,19 +1956,26 @@ module.exports = {
   createResolveImageHandler,
   createSecondaryProviderAdapter,
   decodeHtmlEntities,
+  dedupUrls,
   extractPageMetadata,
   fetchVideoOembed,
   fetchWordPressMetadata,
   isDisallowedIp,
+  isGenericStubTitle,
   isImageUrl,
   isLikelyChallengeResponse,
+  isMateriallyIncompletePreview,
   isOriginAllowed,
   isPlausibleContentImg,
   isPlausibleImageUrl,
+  isVideoPageUrl,
+  mergeSecondaryMetadata,
   probeImageUrl,
   readTextWithLimit,
   requiresTopLevelBrowser,
   safeFetch,
+  safeHttpUrl,
+  sanitizeMetaText,
   sortCandidatesHeuristically,
   wpMediaCandidates,
 };

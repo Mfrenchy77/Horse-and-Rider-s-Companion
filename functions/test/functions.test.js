@@ -75,6 +75,7 @@ function harness({fetch, conversation, tokens = ['token-1'], existingRequestIds 
       id === './dictionary' ? require('../dictionary') :
       id === './invitations' ? require('../invitations') :
       id === './link_preview' ? linkPreviewMock :
+      id === './iframely_provider' ? require('../iframely_provider') :
       id === './curriculum_drafts' ? require('../curriculum_drafts') :
       id === './curriculum_revisions' ? require('../curriculum_revisions') :
       id === './share_preview' ? require('../share_preview') :

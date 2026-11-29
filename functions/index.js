@@ -30,6 +30,7 @@ const {
 } = require('./dictionary');
 const {defineSecret} = require('firebase-functions/params');
 const dictionaryRateSecret = defineSecret('DICTIONARY_RATE_SECRET');
+const iframelyApiKeySecret = defineSecret('IFRAMELY_API_KEY');
 
 exports.submitDictionarySuggestion = onCall(
     {region: 'us-central1', enforceAppCheck: !dictionaryEmulator, secrets: [dictionaryRateSecret]},
@@ -179,9 +180,31 @@ let resolveImageFn = null;
 function getPreviewMetaFn() {
   if (!previewMetaFn) {
     const {createPreviewMetaHandler} = require('./link_preview');
+    const {
+      DEFAULT_IFRAMELY_MONTHLY_BUDGET,
+      createFirestoreIframelyCache,
+      createFirestoreMonthlyQuotaStore,
+      createIframelyAdapter,
+      parseMonthlyBudget,
+    } = require('./iframely_provider');
+    const env = typeof process !== 'undefined' && process?.env ? process.env : {};
+    const firestore = admin.firestore();
+    const secondaryProvider = createIframelyAdapter({
+      enabled: env.IFRAMELY_FALLBACK_ENABLED === 'true',
+      getApiKey: () => iframelyApiKeySecret.value(),
+      monthlyBudget: parseMonthlyBudget(
+          env.IFRAMELY_MONTHLY_BUDGET,
+          DEFAULT_IFRAMELY_MONTHLY_BUDGET,
+      ),
+      quotaStore: createFirestoreMonthlyQuotaStore(firestore),
+      cacheStore: createFirestoreIframelyCache(firestore),
+      fetchFn: (...args) => fetch(...args),
+      logger,
+    });
     previewMetaFn = createPreviewMetaHandler({
       verifyIdToken: (token) => admin.auth().verifyIdToken(token),
       fetchFn: (...args) => fetch(...args),
+      secondaryProvider,
       logger,
     });
   }
@@ -212,7 +235,12 @@ function getResolveImageFn() {
 }
 
 exports.previewMeta = onRequest(
-    {region: 'us-central1', timeoutSeconds: 20, memory: '256MiB'},
+    {
+      region: 'us-central1',
+      timeoutSeconds: 20,
+      memory: '256MiB',
+      secrets: [iframelyApiKeySecret],
+    },
     (req, res) => getPreviewMetaFn()(req, res),
 );
 

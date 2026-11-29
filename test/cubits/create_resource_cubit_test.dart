@@ -769,6 +769,86 @@ void main() {
         expect(manualCubit.state.title, 'Shoulder In Course');
       },
     );
+
+    test(
+      'accepts Iframely secondary fallback previews, fills missing thumbnail '
+      'from secondary without overwriting manual edits, and preserves existing '
+      'Resource records on edit',
+      () async {
+        const fbUrl = 'https://www.facebook.com/TamarackHillFarm/posts/123';
+        const fbPhoto = 'https://scontent.fbcdn.example/tamarack-post.jpg';
+        final service = _FakeMetadataService(
+          (url) async => LinkMetadataResult(
+            url: url,
+            canonicalUrl: url,
+            title: 'Tamarack Hill Farm on Facebook',
+            description: 'Balanced cavaletti progressions for young horses.',
+            imageUrl: fbPhoto,
+            candidateImages: const [fbPhoto],
+            imageValidated: false,
+            siteName: 'Facebook',
+            resourceType: ResourceType.link,
+            metadataSource: 'secondary:iframely',
+          ),
+        );
+
+        await cubit.close();
+        cubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: skills,
+          usersProfile: user,
+          resourcesRepository: repo,
+          linkMetadataService: service,
+        )..titleChanged('User Kept Custom Title');
+
+        await cubit.getMetadata(fbUrl);
+        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetched);
+        expect(cubit.state.title, 'User Kept Custom Title');
+        expect(
+          cubit.state.description,
+          'Balanced cavaletti progressions for young horses.',
+        );
+        expect(cubit.state.imageUrl, fbPhoto);
+        expect(cubit.state.metadataSource, 'secondary:iframely');
+        expect(cubit.state.sourceName, 'Facebook');
+
+        // Edit mode preserves existing Resource title/thumbnail even if edited
+        final existing = Resource(
+          id: 'r-fb',
+          name: 'Saved Facebook Post',
+          url: fbUrl,
+          description: 'Original description',
+          thumbnail: fbPhoto,
+          sourceName: 'Facebook',
+          type: ResourceType.link,
+          skillTreeIds: ['s0'],
+          authorUid: user.id,
+          authorName: user.name,
+          lastEditBy: user.name,
+        );
+        final editCubit = CreateResourceDialogCubit(
+          isEdit: true,
+          resource: existing,
+          skills: skills,
+          usersProfile: user,
+          resourcesRepository: repo,
+          linkMetadataService: service,
+        );
+        addTearDown(editCubit.close);
+        await editCubit.editResource();
+        final updated =
+            verify(
+                  () => repo.createOrUpdateResource(
+                    resource: captureAny(named: 'resource'),
+                  ),
+                ).captured.single
+                as Resource;
+        expect(updated.id, 'r-fb');
+        expect(updated.name, 'Saved Facebook Post');
+        expect(updated.thumbnail, fbPhoto);
+      },
+    );
   });
 }
 

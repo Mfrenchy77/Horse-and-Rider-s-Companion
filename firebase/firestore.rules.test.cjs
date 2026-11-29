@@ -1389,3 +1389,36 @@ test('SkillProgress saves cleanly against encoded Rider_Profile docIds and legac
     },
   ));
 });
+
+test('server-only link preview quota and cache collections deny all client reads and writes', async () => {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'LinkPreviewProviderQuotas/iframely_2026_11'), {
+      provider: 'iframely',
+      used: 5,
+      budget: 400,
+    });
+    await setDoc(doc(db, 'LinkPreviewProviderCache/abc123'), {
+      expiresAtMs: Date.now() + 60000,
+      payload: {title: 'Cached preview'},
+    });
+  });
+
+  const guestDb = environment.unauthenticatedContext().firestore();
+  const riderDb = environment.authenticatedContext('uid-rider-quota', {
+    email: 'rider-quota@example.com',
+    email_verified: true,
+  }).firestore();
+  const adminDb = environment.authenticatedContext('uid-admin-quota', {
+    email: 'admin-quota@example.com',
+    email_verified: true,
+    admin: true,
+  }).firestore();
+
+  for (const db of [guestDb, riderDb, adminDb]) {
+    await assertFails(getDoc(doc(db, 'LinkPreviewProviderQuotas/iframely_2026_11')));
+    await assertFails(setDoc(doc(db, 'LinkPreviewProviderQuotas/iframely_2026_11'), {used: 0}));
+    await assertFails(getDoc(doc(db, 'LinkPreviewProviderCache/abc123')));
+    await assertFails(setDoc(doc(db, 'LinkPreviewProviderCache/abc123'), {negative: true}));
+  }
+});

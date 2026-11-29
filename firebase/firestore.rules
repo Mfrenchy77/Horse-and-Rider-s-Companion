@@ -612,6 +612,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /LinkPreviewProviderQuotas/{monthId} {
+      allow read, write: if false;
+    }
+
+    match /LinkPreviewProviderCache/{urlHash} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -610,4 +610,45 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'populates Instagram fallback preview from Iframely response cleanly',
+    (tester) async {
+      debugNetworkImageHttpClientProvider = () => _StubImageHttpClient(
+        (_) async => _StubImageHttpResponse(200, samplePng),
+      );
+      try {
+        const igUrl = 'https://www.instagram.com/p/C9NavarroTest/';
+        const igImg = 'https://scontent.igcdn.example/v/navarro.jpg';
+        final service = _FakeMetadataService(
+          (_) async => const LinkMetadataResult(
+            url: igUrl,
+            canonicalUrl: igUrl,
+            title:
+                'Abigail Anne Martinez on Instagram: "Matt French & Navarro"',
+            description: 'Calm in-hand transitions and straightness.',
+            imageUrl: igImg,
+            candidateImages: [igImg],
+            siteName: 'Instagram',
+            resourceType: ResourceType.link,
+            metadataSource: 'secondary:iframely',
+          ),
+        );
+
+        await buildAppAndOpenQuickShare(tester, metadataService: service);
+        await tester.enterText(find.byKey(const Key('resourceUrl')), igUrl);
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+
+        final titleField = tester.widget<TextField>(
+          find.byKey(const Key('resourceTitle')),
+        );
+        expect(titleField.controller?.text, contains('Matt French & Navarro'));
+        expect(find.text('Publisher image'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+      }
+    },
+  );
 }
