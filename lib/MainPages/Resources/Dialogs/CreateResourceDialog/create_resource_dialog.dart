@@ -14,8 +14,10 @@ import 'package:horseandriderscompanion/CommonWidgets/skill_type_icon.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_thumbnail_candidate_strip.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 
 class CreateResourcDialog extends StatefulWidget {
@@ -26,6 +28,7 @@ class CreateResourcDialog extends StatefulWidget {
     required this.userProfile,
     this.initialInputType = ResourceInputType.link,
     this.thumbnailPicker,
+    this.linkMetadataService,
   });
 
   final Resource? resource;
@@ -33,6 +36,7 @@ class CreateResourcDialog extends StatefulWidget {
   final RiderProfile userProfile;
   final ResourceInputType initialInputType;
   final ResourceThumbnailPicker? thumbnailPicker;
+  final LinkMetadataService? linkMetadataService;
 
   @override
   State<CreateResourcDialog> createState() => _CreateResourcDialogState();
@@ -86,6 +90,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
           initialInputType: widget.initialInputType,
           usersProfile: widget.userProfile,
           skillTreeV2Repository: v2Repo,
+          linkMetadataService: widget.linkMetadataService,
           thumbnailPicker: widget.thumbnailPicker,
           resourcesRepository:
               context.read<ResourcesStore?>() ??
@@ -222,8 +227,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                     _UrlField(
                                       state: state,
                                       onChanged: cubit.urlChanged,
-                                      onFetch: () =>
-                                          cubit.getMetadata(state.url.value),
+                                      onFetch: cubit.retryMetadata,
                                       onClear: () => cubit.urlChanged(''),
                                       onPasteFromClipboard: () async {
                                         final data = await Clipboard.getData(
@@ -241,15 +245,36 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                       const _InlineProgress(
                                         message:
                                             'Fetching website information...',
-                                      ),
-                                    if (state.urlFetchedStatus ==
+                                      )
+                                    else if (state.urlFetchedStatus ==
                                         UrlFetchedStatus.error)
                                       const _InlineError(
                                         message:
                                             'Failed to fetch details.'
                                             ' You can fill in the fields below manually.',
+                                      )
+                                    else if (state
+                                        .metadataStatusMessage
+                                        .isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 8,
+                                        ),
+                                        child: Text(
+                                          state.metadataStatusMessage,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color:
+                                                    AppTokens.secondaryTextColor(
+                                                      context,
+                                                    ),
+                                              ),
+                                        ),
                                       ),
-                                    if (state.urlFetchedStatus ==
+                                    if (state.isEdit ||
+                                        state.urlFetchedStatus ==
                                             UrlFetchedStatus.fetched ||
                                         state.urlFetchedStatus ==
                                             UrlFetchedStatus.manual) ...[
@@ -408,6 +433,39 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                             children: [
                                               OutlinedButton.icon(
                                                 key: const Key(
+                                                  'editRefreshMetadataButton',
+                                                ),
+                                                onPressed:
+                                                    state.urlFetchedStatus ==
+                                                            UrlFetchedStatus
+                                                                .fetching ||
+                                                        state.submitStatus ==
+                                                            ResourceSubmitStatus
+                                                                .submitting ||
+                                                        state.url.isNotValid
+                                                    ? null
+                                                    : cubit.retryMetadata,
+                                                icon:
+                                                    state.urlFetchedStatus ==
+                                                        UrlFetchedStatus
+                                                            .fetching
+                                                    ? const SizedBox.square(
+                                                        dimension: 14,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                            ),
+                                                      )
+                                                    : const Icon(
+                                                        Icons.refresh,
+                                                        size: 16,
+                                                      ),
+                                                label: const Text(
+                                                  'Refresh metadata',
+                                                ),
+                                              ),
+                                              OutlinedButton.icon(
+                                                key: const Key(
                                                   'editUploadThumbnailButton',
                                                 ),
                                                 onPressed:
@@ -464,6 +522,26 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                                                 ),
                                             ],
                                           ),
+                                          if (ResourceThumbnailCandidateStrip.shouldShow(
+                                            candidates: state.candidateImages,
+                                            selectedImageUrl: state.imageUrl,
+                                            hasPickedUpload:
+                                                state.pickedThumbnailBytes !=
+                                                null,
+                                          )) ...[
+                                            smallGap(),
+                                            ResourceThumbnailCandidateStrip(
+                                              candidates: state.candidateImages,
+                                              selectedImageUrl: state.imageUrl,
+                                              canonicalUrl: state.canonicalUrl,
+                                              enabled:
+                                                  state.submitStatus !=
+                                                  ResourceSubmitStatus
+                                                      .submitting,
+                                              onSelect:
+                                                  cubit.selectCandidateImage,
+                                            ),
+                                          ],
                                           if (state.pickedThumbnailName != null)
                                             Padding(
                                               padding: const EdgeInsets.only(
@@ -797,9 +875,9 @@ class _UrlField extends StatelessWidget {
                 icon: const Icon(Icons.content_paste),
               ),
               IconButton(
-                tooltip: 'Fetch',
+                tooltip: 'Refresh metadata',
                 onPressed: isBusy ? null : onFetch,
-                icon: const Icon(Icons.download),
+                icon: const Icon(Icons.refresh),
               ),
               IconButton(
                 tooltip: 'Clear',

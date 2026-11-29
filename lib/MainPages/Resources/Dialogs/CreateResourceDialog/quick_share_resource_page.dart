@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_thumbnail_candidate_strip.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -109,8 +110,7 @@ class QuickShareRoutePage extends StatelessWidget {
             QuickShareResourcePage._tryRead<ResourcesRepository?>(context);
         if (appState.isGuest || profile == null || repository == null) {
           final isLoading =
-              !appState.isGuest &&
-              appState.pageStatus == AppPageStatus.loading;
+              !appState.isGuest && appState.pageStatus == AppPageStatus.loading;
           return Scaffold(
             backgroundColor:
                 Theme.of(context).extension<SurfaceGradients>()?.chrome != null
@@ -667,55 +667,18 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
               ),
           ],
         ),
-        if (state.candidateImages.length > 1 &&
-            state.pickedThumbnailBytes == null) ...[
+        if (ResourceThumbnailCandidateStrip.shouldShow(
+          candidates: state.candidateImages,
+          selectedImageUrl: state.imageUrl,
+          hasPickedUpload: state.pickedThumbnailBytes != null,
+        )) ...[
           const SizedBox(height: 8),
-          Text(
-            'Choose thumbnail',
-            style: theme.textTheme.labelMedium?.copyWith(color: secondary),
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            key: const Key('chooseThumbnailGallery'),
-            height: 60,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: state.candidateImages.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final candidate = state.candidateImages[index];
-                final isSelected =
-                    imageSourceUrl(state.imageUrl)?.toString() == candidate;
-                return InkWell(
-                  key: Key('candidateThumbnail_$index'),
-                  onTap: saving
-                      ? null
-                      : () => cubit.selectCandidateImage(candidate),
-                  borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                  child: Container(
-                    width: 96,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppTokens.accentColor(context)
-                            : colors.outlineVariant,
-                        width: isSelected ? 2 : 1,
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: SmartImage(
-                      candidate,
-                      resourceUrl: state.canonicalUrl,
-                      width: 96,
-                      height: 60,
-                      fit: BoxFit.contain,
-                      maxLogicalWidth: 160,
-                    ),
-                  ),
-                );
-              },
-            ),
+          ResourceThumbnailCandidateStrip(
+            candidates: state.candidateImages,
+            selectedImageUrl: state.imageUrl,
+            canonicalUrl: state.canonicalUrl,
+            enabled: !saving,
+            onSelect: cubit.selectCandidateImage,
           ),
         ],
         if (state.thumbnailError.isNotEmpty)

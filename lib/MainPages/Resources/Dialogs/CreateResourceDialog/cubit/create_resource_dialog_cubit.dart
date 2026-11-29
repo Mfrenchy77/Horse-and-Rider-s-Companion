@@ -83,12 +83,13 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
         : cleanResourceHost(initialUrl);
 
     if (isEdit) {
-      _userEditedTitle = resource?.name?.trim().isNotEmpty ?? false;
-      _userEditedDescription =
-          resource?.description?.trim().isNotEmpty ?? false;
-      _userEditedImage = resource?.thumbnail?.trim().isNotEmpty ?? false;
-      _userEditedSourceName = resource?.sourceName?.trim().isNotEmpty ?? false;
-      _userEditedLinkType = resource?.type != null;
+      // Protect saved/user-edited text, type, and existing thumbnails across
+      // explicit metadata refreshes in Edit Resource.
+      _userEditedTitle = true;
+      _userEditedDescription = true;
+      _userEditedSourceName = true;
+      _userEditedLinkType = true;
+      _userEditedImage = initialImage.trim().isNotEmpty;
     } else if (initialPrefill != null) {
       _userEditedTitle = initialTitle.trim().isNotEmpty;
       _userEditedDescription = initialDesc.trim().isNotEmpty;
@@ -315,8 +316,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       metadataSource: '',
       canRetryMetadata: false,
       candidateImages: const [],
-      suggestedTitle:
-          normalized != null ? suggestedTitleFromUrl(normalized) : '',
+      suggestedTitle: normalized != null
+          ? suggestedTitleFromUrl(normalized)
+          : '',
       title: !_userEditedTitle && state.title == _metadataTitle
           ? ''
           : state.title,
@@ -363,7 +365,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   }
 
   void titleChanged(String value) {
-    _userEditedTitle = value.trim().isNotEmpty;
+    _userEditedTitle = state.isEdit || value.trim().isNotEmpty;
     if (!_userEditedTitle) _metadataTitle = null;
     final next = state.copyWith(title: value);
     emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
@@ -483,14 +485,14 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   }
 
   void descriptionChanged(String value) {
-    _userEditedDescription = value.trim().isNotEmpty;
+    _userEditedDescription = state.isEdit || value.trim().isNotEmpty;
     if (!_userEditedDescription) _metadataDescription = null;
     final next = state.copyWith(description: value);
     emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
   }
 
   void sourceNameChanged(String value) {
-    _userEditedSourceName = value.trim().isNotEmpty;
+    _userEditedSourceName = state.isEdit || value.trim().isNotEmpty;
     if (!_userEditedSourceName) _metadataSourceName = null;
     final next = state.copyWith(sourceName: value);
     emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
@@ -683,6 +685,14 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       if (cleanPrimary.isNotEmpty && !candidates.contains(cleanPrimary)) {
         candidates.insert(0, cleanPrimary);
       }
+      if (state.isEdit &&
+          state.pickedThumbnailBytes == null &&
+          candidates.isNotEmpty) {
+        final existingImage = imageSourceUrl(state.imageUrl)?.toString() ?? '';
+        if (existingImage.isNotEmpty && !candidates.contains(existingImage)) {
+          candidates.add(existingImage);
+        }
+      }
 
       _lastFetchedNormalizedUrl = normalized;
       _applyMetadata(
@@ -759,6 +769,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
     final cleanImage = imageSourceUrl(image)?.toString() ?? '';
     final canReplaceImage =
+        state.pickedThumbnailBytes == null &&
         !_userEditedImage &&
         (state.imageUrl.trim().isEmpty || state.imageUrl == _metadataImage);
     if (canReplaceImage) {
