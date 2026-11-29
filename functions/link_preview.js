@@ -1291,11 +1291,43 @@ function isMateriallyIncompletePreview(preview) {
   return !title || isGenericStubTitle(title) || !description || !image;
 }
 
+const AUTH_OR_LOGIN_PATH_RE =
+  /^\/(login|signin|sign-in|accounts\/(login|signin|sign-in)|checkpoint|challenge|auth\/login)(\/|$)/i;
+
+function isAuthOrLoginUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  try {
+    return AUTH_OR_LOGIN_PATH_RE.test(new URL(rawUrl).pathname);
+  } catch {
+    return false;
+  }
+}
+
+function selectSecondaryLookupUrl(originalUrl, finalUrl) {
+  if (!finalUrl || isAuthOrLoginUrl(finalUrl)) return originalUrl;
+  return finalUrl;
+}
+
 function mergeSecondaryMetadata(primary, secondary) {
   if (!secondary || typeof secondary !== 'object') return primary;
   if (!primary || typeof primary !== 'object') return secondary;
 
   let changed = false;
+  let url = primary.url || '';
+  let canonicalUrl = primary.canonicalUrl || url;
+  if (isAuthOrLoginUrl(url) && secondary.url && !isAuthOrLoginUrl(secondary.url)) {
+    url = secondary.url;
+    changed = true;
+  }
+  if (
+    isAuthOrLoginUrl(canonicalUrl) &&
+    secondary.canonicalUrl &&
+    !isAuthOrLoginUrl(secondary.canonicalUrl)
+  ) {
+    canonicalUrl = secondary.canonicalUrl;
+    changed = true;
+  }
+
   let title = primary.title || '';
   if (secondary.title && (!title || isGenericStubTitle(title)) && !isGenericStubTitle(secondary.title)) {
     title = secondary.title;
@@ -1347,6 +1379,8 @@ function mergeSecondaryMetadata(primary, secondary) {
 
   return {
     ...primary,
+    url,
+    canonicalUrl,
     title,
     description,
     image,
@@ -1575,6 +1609,10 @@ function createPreviewMetaHandler({
               },
             };
           }
+          if (secondaryProvider && !signal.aborted) {
+            const sec = await secondaryProvider.lookup(url, {parentSignal: signal});
+            if (sec) return {status: 200, body: sec};
+          }
           throw fetchErr;
         }
 
@@ -1686,7 +1724,8 @@ function createPreviewMetaHandler({
             };
           }
           if (secondaryProvider) {
-            const sec = await secondaryProvider.lookup(finalUrl, {parentSignal: signal});
+            const secUrl = selectSecondaryLookupUrl(url, finalUrl);
+            const sec = await secondaryProvider.lookup(secUrl, {parentSignal: signal});
             if (sec) {
               return {
                 status: 200,
@@ -1760,7 +1799,8 @@ function createPreviewMetaHandler({
         };
 
         if (secondaryProvider && isMateriallyIncompletePreview(body)) {
-          const sec = await secondaryProvider.lookup(finalUrl, {parentSignal: signal});
+          const secUrl = selectSecondaryLookupUrl(url, finalUrl);
+          const sec = await secondaryProvider.lookup(secUrl, {parentSignal: signal});
           if (sec) {
             body = {
               ...mergeSecondaryMetadata(body, sec),

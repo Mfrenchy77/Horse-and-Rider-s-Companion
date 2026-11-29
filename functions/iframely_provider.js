@@ -58,7 +58,7 @@ const INELIGIBLE_EXTENSIONS = new Set([
 ]);
 
 const PRIVATE_OR_AUTH_PATH_RE = new RegExp(
-    '^/(login|signin|sign-in|logout|signout|wp-admin|account|checkout|cart|settings|messages)(/|$)',
+    '^/(login|signin|sign-in|logout|signout|wp-admin|account|accounts/(login|signin|sign-in)|checkout|cart|settings|messages)(/|$)',
     'i',
 );
 const MEDIA_DISALLOWED_REL_RE = /\b(logo|icon|favicon|avatar|badge|brand)\b/i;

@@ -734,3 +734,148 @@ test('handles Iframely HTTP 200 JSON error envelopes, metrics, logging, and nega
   });
   assert.equal(JSON.stringify(logged).includes(DUMMY_KEY), false);
 });
+
+test('preserves original Facebook and Instagram post URLs across login-wall redirects for Iframely fallback', async () => {
+  const fbPost = 'https://www.facebook.com/TamarackHillFarm/posts/12345';
+  const fbLogin = 'https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2FTamarackHillFarm%2Fposts%2F12345';
+  const igPost = 'https://www.instagram.com/p/AbCdEf123/';
+  const igLogin = 'https://www.instagram.com/accounts/login/?next=%2Fp%2FAbCdEf123%2F';
+  const fbThumb = 'https://cdn.example/fb-post.jpg';
+  const igThumb = 'https://cdn.example/ig-post.jpg';
+
+  assert.equal(isEligibleForIframely(igLogin), false);
+
+  const requestedIframelyUrls = [];
+  const quota = createMemoryMonthlyQuotaStore({nowFn: () => Date.UTC(2026, 10, 28)});
+  const adapter = createIframelyAdapter({
+    enabled: true,
+    getApiKey: () => DUMMY_KEY,
+    quotaStore: quota,
+    lookupFn: PUBLIC_LOOKUP,
+    fetchFn: async (u) => {
+      if (String(u).startsWith('https://iframe.ly/api/iframely')) {
+        const target = new URL(u).searchParams.get('url');
+        requestedIframelyUrls.push(target);
+        if (target === fbPost) {
+          return jsonResp({
+            url: fbPost,
+            meta: {
+              title: 'Tamarack Hill Farm Clinic Notes',
+              description: 'Helpful balance and rhythm exercise over ground poles.',
+              site: 'Facebook',
+            },
+            links: {thumbnail: [{href: fbThumb, type: 'image/jpeg', media: {width: 800, height: 600}}]},
+          });
+        }
+        if (target === igPost) {
+          return jsonResp({
+            url: igPost,
+            meta: {
+              title: 'Abigail Anne Martinez',
+              description: 'Caption from Instagram post about half-pass.',
+              site: 'Instagram',
+            },
+            links: {thumbnail: [{href: igThumb, type: 'image/jpeg', media: {width: 800, height: 800}}]},
+          });
+        }
+        return jsonResp({error: 'Not found'}, 404);
+      }
+      if (u === fbThumb || u === igThumb) return imgResp(u, 200);
+      return imgResp(u, 404);
+    },
+  });
+
+  const handler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: PUBLIC_LOOKUP,
+    secondaryProvider: adapter,
+    cache: null,
+    fetchFn: async (u) => {
+      if (u === fbPost) {
+        return htmlResp(
+            fbLogin,
+            '<html><head><title>Log into Facebook</title></head><body>Log in to continue</body></html>',
+        );
+      }
+      if (u === igPost) {
+        return htmlResp(
+            igLogin,
+            '<html><head><meta property="og:title" content="Login • Instagram" /></head><body>Sign in</body></html>',
+        );
+      }
+      return htmlResp(u, 'Not found', 404);
+    },
+  });
+
+  const fbRes = makeRes();
+  await handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: fbPost}}, fbRes);
+  assert.equal(fbRes.statusCode, 200);
+  assert.equal(fbRes.body.url, fbPost);
+  assert.equal(fbRes.body.canonicalUrl, fbPost);
+  assert.equal(fbRes.body.title, 'Tamarack Hill Farm Clinic Notes');
+  assert.equal(fbRes.body.image, fbThumb);
+  assert.equal(fbRes.body.imageValidated, true);
+
+  const igRes = makeRes();
+  await handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: igPost}}, igRes);
+  assert.equal(igRes.statusCode, 200);
+  assert.equal(igRes.body.url, igPost);
+  assert.equal(igRes.body.canonicalUrl, igPost);
+  assert.equal(igRes.body.title, 'Abigail Anne Martinez');
+  assert.equal(igRes.body.image, igThumb);
+  assert.equal(igRes.body.imageValidated, true);
+
+  assert.deepEqual(requestedIframelyUrls, [fbPost, igPost]);
+});
+
+test('falls back to Iframely on non-SSRF primary network errors while failing loudly on SSRF 400', async () => {
+  const articleUrl = 'https://restricted.example/shoulder-in';
+  let iframelyCalls = 0;
+  const quota = createMemoryMonthlyQuotaStore({nowFn: () => Date.UTC(2026, 10, 28)});
+  const adapter = createIframelyAdapter({
+    enabled: true,
+    getApiKey: () => DUMMY_KEY,
+    quotaStore: quota,
+    lookupFn: PUBLIC_LOOKUP,
+    fetchFn: async (u) => {
+      if (String(u).startsWith('https://iframe.ly/api/iframely')) {
+        iframelyCalls += 1;
+        return jsonResp({
+          url: articleUrl,
+          meta: {
+            title: 'Recovered From Network Reset',
+            description: 'Iframely rescued when direct origin socket dropped.',
+            site: 'Restricted Example',
+          },
+        });
+      }
+      return imgResp(u, 404);
+    },
+  });
+
+  const handler = createPreviewMetaHandler({
+    verifyIdToken: async () => ({uid: 'u1', email_verified: true}),
+    lookupFn: PUBLIC_LOOKUP,
+    secondaryProvider: adapter,
+    cache: null,
+    fetchFn: async () => {
+      throw new Error('ECONNRESET');
+    },
+  });
+
+  const netRes = makeRes();
+  await handler({method: 'POST', headers: {authorization: 'Bearer ok'}, body: {url: articleUrl}}, netRes);
+  assert.equal(netRes.statusCode, 200);
+  assert.equal(netRes.body.title, 'Recovered From Network Reset');
+  assert.equal(netRes.body.metadataSource, 'secondary:iframely');
+  assert.equal(iframelyCalls, 1);
+
+  const ssrfRes = makeRes();
+  await handler({
+    method: 'POST',
+    headers: {authorization: 'Bearer ok'},
+    body: {url: 'http://127.0.0.1/internal'},
+  }, ssrfRes);
+  assert.equal(ssrfRes.statusCode, 400);
+  assert.equal(iframelyCalls, 1);
+});
