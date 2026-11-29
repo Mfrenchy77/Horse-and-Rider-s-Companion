@@ -842,6 +842,22 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   SkillTreeV2Repository _resolveDefaultRepository() =>
       SkillTreeV2View.defaultRepository();
 
+  void _selectRelatedSkill(String skillId) {
+    final state = _cubit.state;
+    final target = state.skills.where((s) => s.id == skillId).firstOrNull;
+    if (target == null) return;
+    if (target.subject == state.subject) {
+      _cubit.selectSkill(skillId);
+      return;
+    }
+
+    // Keep the app's learner context aligned with the destination. Without
+    // this, build() restores the previous Subject and replaces the selection.
+    _pendingInitialSkillId = skillId;
+    _pendingInitialLevel = state.effectiveSelectedLevel;
+    _applyPendingInitialSkillIfReady(context.read<AppCubit>(), state);
+  }
+
   Future<void> _handleLogPracticeForSkill({
     required BuildContext context,
     required AppState appState,
@@ -1659,8 +1675,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                                           appState: appState,
                                                         ),
                                                     onSelectRelatedSkill:
-                                                        (id) => _cubit
-                                                            .selectSkill(id),
+                                                        _selectRelatedSkill,
                                                     onChangeResourceSort:
                                                         _cubit.setResourceSort,
                                                     onLogPractice:
@@ -1924,8 +1939,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                                   profileDocId: profileDocId,
                                                   appState: appState,
                                                 ),
-                                            onSelectRelatedSkill: (id) =>
-                                                _cubit.selectSkill(id),
+                                            onSelectRelatedSkill:
+                                                _selectRelatedSkill,
                                             onChangeResourceSort:
                                                 _cubit.setResourceSort,
                                             onLogPractice:

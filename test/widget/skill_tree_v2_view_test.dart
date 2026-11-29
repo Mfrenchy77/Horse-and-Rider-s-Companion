@@ -1298,6 +1298,136 @@ void main() {
     },
   );
 
+  for (final surfaceSize in [const Size(390, 844), const Size(1200, 900)]) {
+    testWidgets(
+      'Counterpart footer opens Horse skill without a selected horse at '
+      '${surfaceSize.width}',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = surfaceSize;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final mockAppCubit = _MockAppCubit();
+        final controller = StreamController<AppState>.broadcast();
+        addTearDown(controller.close);
+        var currentState = authenticatedRiderState();
+        whenListen(mockAppCubit, controller.stream, initialState: currentState);
+        when(() => mockAppCubit.state).thenAnswer((_) => currentState);
+        when(
+          () => mockAppCubit.setSkillSubject(
+            isForRider: any(named: 'isForRider'),
+          ),
+        ).thenAnswer((invocation) {
+          currentState = currentState.copyWith(
+            isForRider: invocation.namedArguments[#isForRider] as bool,
+          );
+          controller.add(currentState);
+        });
+        await repository.setLevelProgress(
+          subject: SkillSubject.rider,
+          profileDocId: 'alex@example.com',
+          skillId: 'rider.mounted.jumping',
+          level: DifficultyState.Intermediate,
+          state: LevelState.PROFICIENT,
+          actorUid: 'uid-alex',
+        );
+
+        await tester.pumpWidget(
+          wrapV2(
+            appCubit: mockAppCubit,
+            surfaceSize: surfaceSize,
+            enableLocalInstructorPreview: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('skillTreeV2SearchField')),
+          'jumping',
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        final riderSkill = find.byKey(
+          const Key('skillCard_rider.mounted.jumping'),
+        );
+        await tester.ensureVisible(riderSkill);
+        await tester.tap(riderSkill);
+        await tester.pumpAndSettle();
+
+        final cubit =
+            tester
+                .element(
+                  find.byKey(const Key('skillDetailV2_rider.mounted.jumping')),
+                )
+                .read<SkillTreeV2Cubit>()
+              ..selectLevel(DifficultyState.Intermediate);
+        await tester.pumpAndSettle();
+        if (find
+            .byKey(const Key('developSkillFeaturedExerciseCard'))
+            .evaluate()
+            .isEmpty) {
+          final guidance = find.byKey(
+            const Key('developThisSkillAccordionToggle'),
+          );
+          await tester.ensureVisible(guidance);
+          await tester.tap(guidance);
+          await tester.pumpAndSettle();
+        }
+        final counterpart = find.byKey(
+          const Key('developSkillRelatedSkill_horse.mounted.jumping'),
+        );
+        await tester.ensureVisible(counterpart);
+        await tester.tap(counterpart);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Horse Skills'), findsOneWidget);
+        expect(
+          find.byKey(const Key('skillDetailV2_horse.mounted.jumping')),
+          findsOneWidget,
+        );
+        expect(cubit.state.subject, SkillSubject.horse);
+        expect(cubit.state.realm, SkillCategory.Mounted);
+        expect(
+          cubit.state.effectiveSelectedLevel,
+          DifficultyState.Intermediate,
+        );
+        expect(cubit.state.loadedProfileKey, 'horse:none');
+        expect(cubit.state.progressBySkillId, isEmpty);
+        expect(currentState.isForRider, isFalse);
+        expect(currentState.horseProfile, isNull);
+        expect(
+          tester
+              .widget<ChoiceChip>(
+                find.byKey(
+                  const Key(
+                    'assessProficient_horse.mounted.jumping_Intermediate',
+                  ),
+                ),
+              )
+              .onSelected,
+          isNull,
+        );
+        expect(
+          find.text('Select or add a horse profile to record Horse progress.'),
+          findsOneWidget,
+        );
+        expect(cubit.state.searchQuery, isEmpty);
+        if (surfaceSize.width >= 900) {
+          expect(
+            tester
+                .widget<TextField>(
+                  find.byKey(const Key('skillTreeV2SearchField')),
+                )
+                .controller!
+                .text,
+            isEmpty,
+          );
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'SkillTreePage.openSkill routes Rider and Horse links (including legacy '
     'IDs and level) into Skill Tree at top of detail and legacy URLs redirect',
