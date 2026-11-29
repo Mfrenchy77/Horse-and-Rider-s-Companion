@@ -1,54 +1,63 @@
 # Project State
 
-Last verified: 2026-11-29. The larger curriculum batch is published as
-`rev_000010` from skill commit `487e1d8`. The approved Dictionary batch was
-published additively from `c2c6ee9`. The matching client, including read-only
-Horse browsing from a Rider profile (`c831923`), is deployed as Hosting
-`d636297fdb34a803`. SDK read-back, public asset checks, and live browser review passed.
-The next local Batch 03 is verified and ready for owner review at 104 skills;
-it has not changed that production release.
+Last verified: 2026-11-29. Owner-authorized Batch 03 curriculum is published as
+`rev_000011` from skill commit `b116faa`. The additive Dictionary publication from
+`7c8fd11` is verified at 136 meanings/version 7. Hosting `8ddcbb53ea1c9365` is
+deployed; SDK, public asset, and live browser checks pass.
+The earlier revision-10 release is retained below as history.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 96 skills, 205 difficulty standards, 84 legacy mappings**.
-  Active `rev_000010` checksum:
-  `098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`.
+- Curriculum: **33 families, 104 skills, 215 difficulty standards, 84 legacy mappings**.
+  Active `rev_000011` checksum:
+  `4efd3c517a995dedd693938e6dad3b512bfc3ca83d4ad88b047d72fe0bb8d47d`.
 - The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #10; read-back confirmed it is completed and
+  Draft workflow published revision #11; SDK read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
-  idle, and the saved draft is cleared. Exported production records match the release source snapshot
-  semantically; byte-only differences are JSON property ordering, not record changes.
-- Dictionary: the existing additive publisher reported **27 created, 0 updated,
-  and 84 unchanged**. SDK read-back confirmed **111 published meanings and
-  catalogue version 6**. All 27 additions have public-only fields, published
-  status, and revision 1; all 84 previous documents remain exact, including
+  idle, and the saved draft is cleared. A fresh export at
+  `/tmp/hrc-batch-03-published/` is deeply equal to every source curriculum record.
+- Dictionary: the existing additive publisher reported **25 created, 0 updated,
+  and 111 unchanged**. SDK read-back confirmed **136 published meanings and
+  catalogue version 7**. All 25 additions contain only public seed fields plus
+  server timestamps, with no editorial/private fields; all 111 previous documents remain exact, including
   timestamps, media, and attributions.
-- Hosting `d636297fdb34a803` from `c2c6ee9` released at
-  `2026-11-29T22:00:58.200Z`. Twenty HTTP byte/hash comparisons across both domains
-  match the reviewed build. Live review on the owner domain confirmed canonical
-  Appuyer → Half-Pass search, the published definition popover, distinct In-Hand
-  and Mounted Leg Yield results, and Rider/Horse navigation with level retained.
-- Rider-origin Horse browsing shows **Browsing Horse Skills**, disables Learning
-  and Proficient, and offers no Log Practice or verification action. Returning
-  to the original Rider context restores its normal assessment controls and Log
-  Practice; following the Horse counterpart again restores read-only browsing.
-  Live screenshots were inspected. No progress was recorded during verification.
-- Current rollback: curriculum `rev_000009`, checksum
-  `857f250ddac32dd1cec89ccfd3bb53f9dec3b10e7c9c1900cb181ede19df98dd`;
-  Hosting `bbd56e801cd43c64`, confirmed in `pre-batch-02-20261129`. Dictionary
-  backup: `build/release/batch_02_dictionary_before.json` (84 entries, catalogue
-  version 5; original also at `/tmp/hrc-batch-02-dictionary-before.json`).
-- The release preserves all 88 pre-existing skill records, assessment requirements,
-  progress, and verifications. No Functions, rules, or custom claims changed.
+- Hosting `8ddcbb53ea1c9365` from `7c8fd11` released at
+  `2026-11-29T22:35:02.508Z`. Twenty-two HTTP byte/hash comparisons across both
+  production domains match bootstrap, JavaScript, WASM/module, families, the five
+  changed skill assets, and Dictionary 136 to the reviewed build. Live review
+  passed new Canter Pirouette and Emergency Preparedness search, the contextual
+  definition, and Rider/Horse navigation with Advanced retained. **Browsing Horse
+  Skills** remains read-only; returning to Rider restores the correct profile
+  and normal controls. No assessment, known-term, or progress writes were made.
+- Rollback baseline: curriculum `rev_000010`, checksum
+  `098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`;
+  Hosting `d636297fdb34a803`, with the `pre-batch-03-20261129` clone read-back
+  confirmed. Dictionary backup: `build/release/batch_03_dictionary_before.json`
+  (111 entries, catalogue version 6; original at
+  `/tmp/hrc-batch-03-dictionary-before.json`). Curriculum backup:
+  `build/release/batch_03_curriculum_before/` (96 records).
+- All 96 pre-existing skill records and their assessment requirements remain
+  unchanged. No Cloud Functions deployment, security-rule changes, or custom-claim
+  changes were needed. No learner progress or verifications were written.
 
-## Local Batch 03 — release preparation
+## Batch 03 release
 
-**Status: verified locally and ready for review; not published or deployed.** Local curriculum is
-**33 families, 104 skills, 215 standards, and 84 legacy mappings**. Production
-remains `rev_000010` at **33 / 96 / 205 / 84**, Dictionary 111/version 6, and
-Hosting `d636297fdb34a803` as recorded above.
+**Status: published, deployed, and verified with explicit owner authorization.**
+Source and production curriculum are **33 families, 104 skills, 215 standards,
+and 84 legacy mappings**. Dictionary is **136 published meanings / version 7**.
+
+Pre-publication baseline was reconfirmed as `rev_000010` with checksum
+`098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`,
+idle publication state, and no saved draft. The curriculum export is retained at
+`/tmp/hrc-batch-03-release-baseline/`; Dictionary backup
+`/tmp/hrc-batch-03-dictionary-before.json` contains 111 entries and catalogue
+version 6. The Hosting baseline `d636297fdb34a803` was cloned successfully to
+`pre-batch-03-20261129` and read back. Retained release backups are
+`build/release/batch_03_curriculum_before/` and
+`build/release/batch_03_dictionary_before.json`. Source skills: `b116faa`;
+public Dictionary seed: `7c8fd11`.
 
 | Capability | New records | Levels | Existing family |
 |---|---|---|---|
@@ -65,8 +74,8 @@ Hosting `d636297fdb34a803` as recorded above.
   mappings, Driving records, or existing assessment standards change. The scope
   retains all 96 previous skill records; an automated comparison against `7193572`
   confirmed they are identical, including standards, versions, links, and aliases.
-  The legacy mapping file and 111-entry published Dictionary seed are byte-identical
-  to that baseline, as are the earlier Dictionary draft archives.
+  The legacy mapping file and earlier Dictionary draft archives are also
+  unchanged. Dictionary publication preserved all 111 earlier documents in full.
 - Spin assesses controlled crossing and a clear finish without fixing a hind hoof
   or imposing speed/rotation quotas. Canter Pirouette requires the forehand's
   larger arc around a smaller, actively stepping hindquarter area, collected
@@ -81,28 +90,51 @@ Hosting `d636297fdb34a803` as recorded above.
 - Social behavior/daily needs, Rein Back, Simple Lead Changes, and emergency
   dismount/recovery were rejected as new records because current standards,
   components, aliases, or guides already cover them. See the
-  [coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md#local-batch-03-review-snapshot)
+  [coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md#batch-03-coverage-and-release-snapshot)
   for the assessed boundaries.
 - [Dictionary Batch 03](../curriculum/dictionary/batch_03_drafts.json) contains
   **25 private draft meanings**, including **13 with contextual matching disabled**.
-  The public seed and verified live catalogue remain **111 published meanings**;
-  these drafts are not public payloads or release authorization. New skill guide
-  footers reference already-published meanings only.
+  Their approved public projections were published additively: **25 created,
+  0 updated, 111 unchanged**, verified by SDK at **136 meanings / version 7**.
+  New documents contain public seed fields and server timestamps only; local
+  editorial/private fields remain excluded. All 13 manual-only flags are retained.
+  The archive stays private/draft and is not the public payload. New skill guide
+  footers reference published meanings only.
 - The shared validator reports zero errors and a **576.2 KB** payload. Canonical
   import bundle: `build/curriculum/batch_03_import.json` (generated, not committed),
   checksum `4efd3c517a995dedd693938e6dad3b512bfc3ca83d4ad88b047d72fe0bb8d47d`.
-  All 26 focused checks passed after correcting the new Anatomy guide to use the
-  existing theory badge/four-term footer convention and adding the Emergency
-  Preparedness advisory theory link. Checks cover curriculum relationships,
+  Curriculum preparation passed **26 focused checks**; Dictionary publication
+  preparation passed **41 Flutter Dictionary checks, 13 Node checks, and the
+  isolated additive-publisher emulator**, with focused Dart analysis clean.
+  Checks cover curriculum relationships,
   standards and legacy integrity, Dictionary draft privacy and lookup behavior,
-  independent progress, offline fallback, and rendering all 104 guides. Analysis
-  of the five changed Dart files is clean. The local WebAssembly/JavaScript release
-  build passed; all eight bundled curriculum assets and the unchanged public
+  independent progress, offline fallback, and rendering all 104 guides.
+  The final matching WebAssembly/JavaScript release build passed in **2.117 seconds**;
+  all eight bundled curriculum assets and the 136-meaning public
   Dictionary asset match source, and the private Batch 03 archive is absent.
   Generated evidence is in `build/curriculum/batch_03_review.json` and
-  `build/curriculum/batch_03_verification.json`. No Batch 03 production writes or
-  deployment occurred; use the established release workflow only after explicit
-  release authorization.
+  `build/curriculum/batch_03_verification.json`. The normal Admin workflow
+  published revision #11; SDK checks confirm completed/immutable status,
+  idle publication state, cleared draft, and identical compatibility checksum.
+  A fresh production export is deeply equal to source. Hosting `8ddcbb53ea1c9365`
+  from `7c8fd11` released at `2026-11-29T22:35:02.508Z`; all 22 public artifact
+  comparisons across both domains match the reviewed build.
+- Live browser review after reloading the deployed client on the custom domain
+  passed: Rider Canter Pirouette search opened the new Advanced Pivots & Body
+  Control record, and its contextual popover showed the correct published
+  definition, including the larger forehand arc, smaller hindquarter stepping
+  area, and same canter lead. Following the Horse counterpart retained Advanced,
+  showed **Browsing Horse Skills**, disabled Learning/Proficient, and exposed no
+  Log Practice. Returning to Rider restored the Tester profile, Advanced, and
+  normal Log Practice controls. Emergency Preparedness search opened the new
+  Rider Husbandry → Safety & Handling record with Introductory/Intermediate and
+  the safe **Say Your Role Before You Move** scenario. Live screenshots were
+  inspected and clear; no assessment, known-term, or progress writes occurred.
+- Combined evidence is retained at `build/release/batch_03_release.json`, including
+  publication checks, backups, rollback references, 22 artifact comparisons, and
+  live review. No Cloud Functions deployment, security-rule changes, or custom-claim
+  changes were needed; no learner progress or verifications were written.
+  Generated evidence and backups stay outside Git.
 
 Authoring references for the new care/theory scope: [UMN anatomy](https://open.lib.umn.edu/largeanimalanatomy/chapter/distal-limb/),
 [UGA conformation education](https://fieldreport.caes.uga.edu/publications/B1400/evaluating-horse-conformation/),
