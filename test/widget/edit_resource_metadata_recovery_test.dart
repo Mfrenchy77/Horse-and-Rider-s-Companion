@@ -193,6 +193,7 @@ Future<void> _pumpEditDialog(
   Size viewport = const Size(1280, 900),
   Brightness brightness = Brightness.dark,
   Key? boundaryKey,
+  bool busyBackground = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = viewport;
@@ -212,6 +213,58 @@ Future<void> _pumpEditDialog(
     brightness == Brightness.dark
         ? HorseAndRidersTheme().getDarkTheme()
         : HorseAndRidersTheme().getLightTheme(),
+  );
+
+  final isDark = brightness == Brightness.dark;
+  final busyBackdropContent = ListView(
+    padding: const EdgeInsets.all(24),
+    children: [
+      for (var i = 0; i < 6; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: AppSurfaceCard(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 96,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: AppTokens.coralAccent.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'High-Contrast Underlying Resource Card #${i + 1}',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Busy background card text should remain softly '
+                        'behind the frosted glass surface without bleeding '
+                        'through the Edit Resource form controls.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white70 : Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
   );
 
   await tester.pumpWidget(
@@ -236,23 +289,29 @@ Future<void> _pumpEditDialog(
               home: Builder(
                 builder: (context) => Scaffold(
                   backgroundColor: Colors.transparent,
-                  body: Center(
-                    child: ElevatedButton(
-                      key: const Key('openEditDialog'),
-                      onPressed: () {
-                        showAppGlassDialog<void>(
-                          context: context,
-                          builder: (_) => CreateResourcDialog(
-                            skills: const [],
-                            resource: resource,
-                            userProfile: userProfile,
-                            linkMetadataService: metadataService,
-                            thumbnailPicker: thumbnailPicker,
-                          ),
-                        );
-                      },
-                      child: const Text('Open Edit'),
-                    ),
+                  body: Stack(
+                    children: [
+                      if (busyBackground)
+                        Positioned.fill(child: busyBackdropContent),
+                      Center(
+                        child: ElevatedButton(
+                          key: const Key('openEditDialog'),
+                          onPressed: () {
+                            showAppGlassDialog<void>(
+                              context: context,
+                              builder: (_) => CreateResourcDialog(
+                                skills: const [],
+                                resource: resource,
+                                userProfile: userProfile,
+                                linkMetadataService: metadataService,
+                                thumbnailPicker: thumbnailPicker,
+                              ),
+                            );
+                          },
+                          child: const Text('Open Edit'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -684,6 +743,140 @@ void main() {
 
         expect(find.text('Selected upload: custom.png'), findsOneWidget);
         expect(find.byKey(const Key('chooseThumbnailGallery')), findsNothing);
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+      }
+    },
+  );
+
+  testWidgets(
+    'displays 3-section Associated Skills UX, dense glass contrast over busy '
+    'cards, empty-recommendation fallback, and light/dark captures',
+    (tester) async {
+      debugNetworkImageHttpClientProvider = () =>
+          _StubImageClient(_samplePngBytes);
+      try {
+        final harness = await AppTestHarness.create();
+        addTearDown(harness.close);
+        final mediaStorage = _MockMediaStorage();
+        final metadataService = _FakeMetadataService(
+          (url, {required forceRefresh}) async => null,
+        );
+
+        // 1. Desktop Dark over busy Resource cards + Leg-Yield recommendation
+        const desktopDarkKey = Key('editResourceContrastDesktopDark');
+        await _pumpEditDialog(
+          tester,
+          harness: harness,
+          mediaStorage: mediaStorage,
+          v2Repo: v2Repo,
+          resource: buildFacebookResource().copyWith(
+            name: 'Understanding Leg-Yielding Balance',
+            description: 'Helping horses yield laterally calmly.',
+            skillTreeIds: const ['rider.mounted.leg_yield'],
+          ),
+          metadataService: metadataService,
+          boundaryKey: desktopDarkKey,
+          busyBackground: true,
+        );
+
+        final glassDialog = tester.widget<AppGlassDialog>(
+          find.byType(AppGlassDialog),
+        );
+        expect(glassDialog.density, AppGlassDensity.dense);
+
+        expect(find.text('Selected skills (1)'), findsOneWidget);
+        expect(find.text('Recommended for this Resource'), findsOneWidget);
+        expect(find.text('Browse all skills'), findsOneWidget);
+        expect(
+          find.byKey(const Key('selectedSkill_rider.mounted.leg_yield')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('suggestedSkill_horse.mounted.leg_yield')),
+          findsOneWidget,
+        );
+
+        // Expand Show all -> Show fewer works smoothly
+        final showAllBtn = find.byKey(const Key('showMoreSkillsButton'));
+        await tester.ensureVisible(showAllBtn);
+        await tester.tap(showAllBtn);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('showFewerSkillsButton')), findsOneWidget);
+        await tester.ensureVisible(
+          find.byKey(const Key('showFewerSkillsButton')),
+        );
+        await tester.tap(find.byKey(const Key('showFewerSkillsButton')));
+        await tester.pumpAndSettle();
+
+        await captureBoundaryArtifact(
+          tester,
+          find.byKey(desktopDarkKey),
+          'edit_resource_contrast_desktop_dark.png',
+        );
+
+        // 2. Desktop Light over busy Resource cards + unrelated Resource shows
+        // subtle no-matches message rather than fake suggestions.
+        const desktopLightKey = Key('editResourceContrastDesktopLight');
+        await _pumpEditDialog(
+          tester,
+          harness: harness,
+          mediaStorage: mediaStorage,
+          v2Repo: v2Repo,
+          resource: buildFacebookResource().copyWith(
+            name: 'Barn Tour & Open House Schedule',
+            description: 'Contact us for summer camp dates and directions.',
+            url: 'https://example.com/barn-tour',
+            skillTreeIds: const <String>[],
+          ),
+          metadataService: metadataService,
+          brightness: Brightness.light,
+          boundaryKey: desktopLightKey,
+          busyBackground: true,
+        );
+
+        expect(find.text('Selected skills (0)'), findsOneWidget);
+        expect(find.text('No skills selected yet.'), findsOneWidget);
+        expect(
+          find.byKey(const Key('noRecommendedSkillsMessage')),
+          findsOneWidget,
+        );
+        await captureBoundaryArtifact(
+          tester,
+          find.byKey(desktopLightKey),
+          'edit_resource_contrast_desktop_light.png',
+        );
+
+        // 3. Mobile Dark over busy Resource cards
+        const mobileDarkKey = Key('editResourceContrastMobileDark');
+        await _pumpEditDialog(
+          tester,
+          harness: harness,
+          mediaStorage: mediaStorage,
+          v2Repo: v2Repo,
+          resource: buildFacebookResource().copyWith(
+            name: 'Understanding Contact and Connection',
+            description:
+                'Elastic rein contact, rhythm, and relaxation in the '
+                'Training Pyramid.',
+            skillTreeIds: const ['rider.mounted.shoulder_in'],
+          ),
+          metadataService: metadataService,
+          viewport: const Size(390, 844),
+          boundaryKey: mobileDarkKey,
+          busyBackground: true,
+        );
+
+        expect(
+          find.byKey(const Key('suggestedSkill_rider.theory.training_pyramid')),
+          findsOneWidget,
+        );
+        await captureBoundaryArtifact(
+          tester,
+          find.byKey(mobileDarkKey),
+          'edit_resource_contrast_mobile_dark.png',
+        );
+        expect(tester.takeException(), isNull);
       } finally {
         debugNetworkImageHttpClientProvider = null;
       }

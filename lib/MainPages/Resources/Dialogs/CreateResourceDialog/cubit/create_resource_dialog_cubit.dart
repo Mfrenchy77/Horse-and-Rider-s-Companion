@@ -37,6 +37,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     String? resolveImageEndpoint,
     Future<String?> Function()? idTokenProvider,
     this._currentUid,
+    this.suggestionDebounceDuration = const Duration(milliseconds: 220),
   }) : _debounce = null,
        _storage = mediaStorage,
        _skillTreeV2Repository = skillTreeV2Repository,
@@ -157,6 +158,8 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   }
 
   Timer? _debounce;
+  Timer? _suggestionDebounce;
+  final Duration suggestionDebounceDuration;
   final ResourcesStore _resourcesRepository;
   final MediaStorageRepository? _storage;
   final SkillTreeV2Repository? _skillTreeV2Repository;
@@ -175,6 +178,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   String? _metadataImage;
   String? _metadataDescription;
   String? _metadataSourceName;
+  String _lastFetchedMetaTitle = '';
+  String _lastFetchedMetaDescription = '';
+  String _lastFetchedMetaSiteName = '';
 
   final LinkMetadataService _linkMetadataService;
   final String? _currentUid;
@@ -288,6 +294,10 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
     _metadataRequest++;
     _lastFetchedNormalizedUrl = null;
+    _lastFetchedMetaTitle = '';
+    _lastFetchedMetaDescription = '';
+    _lastFetchedMetaSiteName = '';
+    _suggestionDebounce?.cancel();
     final normalized = normalizeResourceUrlInput(trimmed);
     _d('urlChanged', 'value="${_clipForLog(value)}" normalized=$normalized');
 
@@ -367,8 +377,8 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   void titleChanged(String value) {
     _userEditedTitle = state.isEdit || value.trim().isNotEmpty;
     if (!_userEditedTitle) _metadataTitle = null;
-    final next = state.copyWith(title: value);
-    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
+    emit(state.copyWith(title: value));
+    _scheduleSuggestionRefresh();
   }
 
   void imageUrlChanged(String value) {
@@ -410,6 +420,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     if (suggestion.isEmpty) return;
     _userEditedTitle = true;
     _metadataTitle = suggestion;
+    _suggestionDebounce?.cancel();
     final next = state.copyWith(title: suggestion);
     emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
   }
@@ -487,15 +498,15 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   void descriptionChanged(String value) {
     _userEditedDescription = state.isEdit || value.trim().isNotEmpty;
     if (!_userEditedDescription) _metadataDescription = null;
-    final next = state.copyWith(description: value);
-    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
+    emit(state.copyWith(description: value));
+    _scheduleSuggestionRefresh();
   }
 
   void sourceNameChanged(String value) {
     _userEditedSourceName = state.isEdit || value.trim().isNotEmpty;
     if (!_userEditedSourceName) _metadataSourceName = null;
-    final next = state.copyWith(sourceName: value);
-    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
+    emit(state.copyWith(sourceName: value));
+    _scheduleSuggestionRefresh();
   }
 
   void recommendationChanged(String value) =>
@@ -503,7 +514,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   void linkTypeChanged(ResourceType type) {
     _userEditedLinkType = true;
-    emit(state.copyWith(linkType: type));
+    _suggestionDebounce?.cancel();
+    final next = state.copyWith(linkType: type);
+    emit(next.copyWith(suggestedSkills: _computeSuggestions(next)));
   }
 
   Future<void> retryMetadata() async {
@@ -752,6 +765,11 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     String metadataSource = '',
     ResourceType? inferredType,
   }) {
+    _lastFetchedMetaTitle = title.trim();
+    _lastFetchedMetaDescription = description.trim();
+    _lastFetchedMetaSiteName = siteName.trim();
+    _suggestionDebounce?.cancel();
+
     final canReplaceTitle =
         !_userEditedTitle &&
         (state.title.trim().isEmpty || state.title == _metadataTitle);
@@ -820,6 +838,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
 
   // ----------------- Skill picking ------------------
   void resourceSkillsChanged(String skillId) {
+    _suggestionDebounce?.cancel();
     final base = state.resource ?? Resource();
     final updated = List<String>.from(base.skillTreeIds);
     if (updated.contains(skillId)) {
@@ -889,8 +908,26 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
     return list;
   }
 
+  void _scheduleSuggestionRefresh() {
+    _suggestionDebounce?.cancel();
+    if (suggestionDebounceDuration <= Duration.zero) {
+      _refreshSuggestionsNow();
+      return;
+    }
+    _suggestionDebounce = Timer(
+      suggestionDebounceDuration,
+      _refreshSuggestionsNow,
+    );
+  }
+
+  void _refreshSuggestionsNow() {
+    if (isClosed) return;
+    final nextSuggestions = _computeSuggestions(state);
+    if (listEquals(nextSuggestions, state.suggestedSkills)) return;
+    emit(state.copyWith(suggestedSkills: nextSuggestions));
+  }
+
   List<Skill> _computeSuggestions(CreateResourceDialogState s) {
-    if (s.inputType != ResourceInputType.link) return const [];
     final available = s.skills.whereType<Skill>().toList();
     if (available.isEmpty) return const [];
     final selectedIds = {
@@ -905,6 +942,12 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       description: s.description,
       url: s.url.value,
       siteName: s.sourceName,
+      resourceType: s.inputType == ResourceInputType.pdf
+          ? ResourceType.pdf
+          : s.linkType,
+      metadataTitle: _lastFetchedMetaTitle,
+      metadataDescription: _lastFetchedMetaDescription,
+      metadataSiteName: _lastFetchedMetaSiteName,
     );
   }
 
@@ -1355,6 +1398,7 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
   @override
   Future<void> close() {
     _debounce?.cancel();
+    _suggestionDebounce?.cancel();
     return super.close();
   }
 }

@@ -395,6 +395,9 @@ enum AppGlassDensity {
 
   /// Higher-opacity frosting for dense forms over bright photographic pages.
   frosted,
+
+  /// High-readability frosted surface for complex editors over busy pages.
+  dense,
 }
 
 /// Translucent frosted-glass surface for floating dialogs.
@@ -421,13 +424,11 @@ class AppGlassSurface extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final radius = customBorderRadius ?? BorderRadius.circular(borderRadius);
-    final isFrosted = density == AppGlassDensity.frosted;
-    final topAlpha = isDark
-        ? (isFrosted ? 0.91 : 0.80)
-        : (isFrosted ? 0.94 : 0.86);
-    final bottomAlpha = isDark
-        ? (isFrosted ? 0.87 : 0.72)
-        : (isFrosted ? 0.90 : 0.78);
+    final (topAlpha, bottomAlpha) = switch (density) {
+      AppGlassDensity.standard => isDark ? (0.80, 0.72) : (0.86, 0.78),
+      AppGlassDensity.frosted => isDark ? (0.91, 0.87) : (0.94, 0.90),
+      AppGlassDensity.dense => isDark ? (0.97, 0.95) : (0.98, 0.96),
+    };
     final gradient = isDark
         ? LinearGradient(
             begin: Alignment.topLeft,

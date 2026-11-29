@@ -718,9 +718,11 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
         ResourceSkillSelector(
           state: state,
           enabled: !saving,
+          showCategoryFilter: true,
           helperText: 'Select at least one skill.',
           onSearchChanged: cubit.searchSkills,
           onSubjectFilterChanged: cubit.skillSubjectFilterChanged,
+          onCategoryFilterChanged: cubit.categoryFilterChanged,
           onToggleSkill: cubit.resourceSkillsChanged,
           onSelectSuggestedSkill: cubit.selectSuggestedSkill,
           onRetryLoadSkills: cubit.retryLoadSkills,

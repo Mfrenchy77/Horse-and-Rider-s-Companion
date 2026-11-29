@@ -675,100 +675,99 @@ void main() {
       'provides immediate partial preview, candidate image selection, '
       'URL-derived title suggestion, and Web Share prefill support',
       () async {
-        expect(
-          suggestedTitleFromUrl(
-            'https://www.horseandhound.co.uk/dressage/how-to-ride-half-pass-40409',
-          ),
-          'How To Ride Half Pass',
-        );
-        expect(
-          suggestedTitleFromUrl('https://www.youtube.com/watch?v=r4eZ2UKPLvs'),
-          isEmpty,
-        );
+      expect(
+        suggestedTitleFromUrl(
+          'https://www.horseandhound.co.uk/dressage/how-to-ride-half-pass-40409',
+        ),
+        'How To Ride Half Pass',
+      );
+      expect(
+        suggestedTitleFromUrl('https://www.youtube.com/watch?v=r4eZ2UKPLvs'),
+        isEmpty,
+      );
 
-        final prefill = extractSharedResourcePrefill({
-          'title': 'Shoulder-In Course',
-          'text':
-              'Great dressage notes '
-              'https://elizasydnordressage.com/project/shoulder-in-course/',
-        });
-        expect(
-          prefill.url,
-          'https://elizasydnordressage.com/project/shoulder-in-course/',
-        );
-        expect(prefill.title, 'Shoulder-In Course');
-        expect(prefill.description, 'Great dressage notes');
+      final prefill = extractSharedResourcePrefill({
+        'title': 'Shoulder-In Course',
+        'text':
+            'Great dressage notes '
+            'https://elizasydnordressage.com/project/shoulder-in-course/',
+      });
+      expect(
+        prefill.url,
+        'https://elizasydnordressage.com/project/shoulder-in-course/',
+      );
+      expect(prefill.title, 'Shoulder-In Course');
+      expect(prefill.description, 'Great dressage notes');
 
-        await cubit.close();
-        final completer = Completer<LinkMetadataResult?>();
-        final service = _FakeMetadataService((_) => completer.future);
-        cubit = CreateResourceDialogCubit(
-          isEdit: false,
-          resource: null,
-          skills: skills,
-          usersProfile: user,
-          resourcesRepository: repo,
-          linkMetadataService: service,
-        );
+      await cubit.close();
+      final completer = Completer<LinkMetadataResult?>();
+      final service = _FakeMetadataService((_) => completer.future);
+      cubit = CreateResourceDialogCubit(
+        isEdit: false,
+        resource: null,
+        skills: skills,
+        usersProfile: user,
+        resourcesRepository: repo,
+        linkMetadataService: service,
+      );
 
-        final pending = cubit.getMetadata('https://youtu.be/znawaCZDwTs');
-        expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetching);
-        expect(cubit.state.sourceName, 'youtu.be');
-        expect(cubit.state.linkType, ResourceType.video);
+      final pending = cubit.getMetadata('https://youtu.be/znawaCZDwTs');
+      expect(cubit.state.urlFetchedStatus, UrlFetchedStatus.fetching);
+      expect(cubit.state.sourceName, 'youtu.be');
+      expect(cubit.state.linkType, ResourceType.video);
 
-        completer.complete(
-          const LinkMetadataResult(
-            url: 'https://youtu.be/znawaCZDwTs',
-            canonicalUrl: 'https://www.youtube.com/watch?v=znawaCZDwTs',
-            title: 'Masters Dressage',
-            siteName: 'YouTube',
-            imageUrl: 'https://i.ytimg.com/vi/znawaCZDwTs/hqdefault.jpg',
-            candidateImages: [
-              'https://i.ytimg.com/vi/znawaCZDwTs/hqdefault.jpg',
-              'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
-            ],
-            resourceType: ResourceType.video,
-            metadataSource: 'oembed',
-          ),
-        );
-        await pending;
+      completer.complete(
+        const LinkMetadataResult(
+          url: 'https://youtu.be/znawaCZDwTs',
+          canonicalUrl: 'https://www.youtube.com/watch?v=znawaCZDwTs',
+          title: 'Masters Dressage',
+          siteName: 'YouTube',
+          imageUrl: 'https://i.ytimg.com/vi/znawaCZDwTs/hqdefault.jpg',
+          candidateImages: [
+            'https://i.ytimg.com/vi/znawaCZDwTs/hqdefault.jpg',
+            'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
+          ],
+          resourceType: ResourceType.video,
+          metadataSource: 'oembed',
+        ),
+      );
+      await pending;
 
-        expect(cubit.state.sourceName, 'YouTube');
-        expect(cubit.state.metadataSource, 'oembed');
-        expect(cubit.state.imageOrigin, ResourceImageOrigin.publisher);
-        expect(cubit.state.candidateImages, hasLength(2));
+      expect(cubit.state.sourceName, 'YouTube');
+      expect(cubit.state.metadataSource, 'oembed');
+      expect(cubit.state.imageOrigin, ResourceImageOrigin.publisher);
+      expect(cubit.state.candidateImages, hasLength(2));
 
-        cubit.selectCandidateImage(
-          'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
-        );
-        expect(
-          cubit.state.imageUrl,
-          'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
-        );
-        expect(cubit.state.imageOrigin, ResourceImageOrigin.publisher);
+      cubit.selectCandidateImage(
+        'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
+      );
+      expect(
+        cubit.state.imageUrl,
+        'https://i.ytimg.com/vi/znawaCZDwTs/mqdefault.jpg',
+      );
+      expect(cubit.state.imageOrigin, ResourceImageOrigin.publisher);
 
-        final manualService = _FakeMetadataService(
-          (_) async => throw const LinkMetadataFetchException(
-            LinkMetadataFailureReason.restricted,
-            'Restricted',
-          ),
-        );
-        final manualCubit = CreateResourceDialogCubit(
-          isEdit: false,
-          resource: null,
-          skills: skills,
-          usersProfile: user,
-          resourcesRepository: repo,
-          linkMetadataService: manualService,
-        );
-        addTearDown(manualCubit.close);
-        await manualCubit.getMetadata(elizaUrl);
-        expect(manualCubit.state.urlFetchedStatus, UrlFetchedStatus.manual);
-        expect(manualCubit.state.suggestedTitle, 'Shoulder In Course');
-        manualCubit.applySuggestedTitle();
-        expect(manualCubit.state.title, 'Shoulder In Course');
-      },
-    );
+      final manualService = _FakeMetadataService(
+        (_) async => throw const LinkMetadataFetchException(
+          LinkMetadataFailureReason.restricted,
+          'Restricted',
+        ),
+      );
+      final manualCubit = CreateResourceDialogCubit(
+        isEdit: false,
+        resource: null,
+        skills: skills,
+        usersProfile: user,
+        resourcesRepository: repo,
+        linkMetadataService: manualService,
+      );
+      addTearDown(manualCubit.close);
+      await manualCubit.getMetadata(elizaUrl);
+      expect(manualCubit.state.urlFetchedStatus, UrlFetchedStatus.manual);
+      expect(manualCubit.state.suggestedTitle, 'Shoulder In Course');
+      manualCubit.applySuggestedTitle();
+      expect(manualCubit.state.title, 'Shoulder In Course');
+    });
 
     test(
       'accepts Iframely secondary fallback previews, fills missing thumbnail '
@@ -847,6 +846,118 @@ void main() {
         expect(updated.id, 'r-fb');
         expect(updated.name, 'Saved Facebook Post');
         expect(updated.thumbnail, fbPhoto);
+      },
+    );
+
+    test(
+      'refreshes skill recommendations locally with debouncing on title/desc '
+      'edits without extra metadata calls, and Refresh Metadata updates '
+      'recommendations while preserving existing Edit Resource fields & skills',
+      () async {
+        await cubit.close();
+        final v2Store = await const AssetCurriculumV2Loader()
+            .loadInMemoryStore();
+        final v2Repo = SkillTreeV2Repository(store: v2Store);
+        var metadataCallCount = 0;
+        final service = _FakeMetadataService((url) async {
+          metadataCallCount++;
+          return LinkMetadataResult(
+            url: url,
+            canonicalUrl: url,
+            title: 'Trailer Loading Step by Step',
+            description: 'Teach a nervous horse to load into a trailer calmly.',
+            siteName: 'Equine School',
+            imageUrl: '',
+            metadataSource: 'secondary:iframely',
+          );
+        });
+
+        // 1. Quick Share debounced local refresh on title/description edits
+        final quickCubit = CreateResourceDialogCubit(
+          isEdit: false,
+          resource: null,
+          skills: const [],
+          usersProfile: user,
+          resourcesRepository: repo,
+          skillTreeV2Repository: v2Repo,
+          linkMetadataService: service,
+          suggestionDebounceDuration: const Duration(milliseconds: 60),
+        );
+        addTearDown(quickCubit.close);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(quickCubit.state.skillsStatus, SkillsCatalogStatus.loaded);
+        expect(quickCubit.state.suggestedSkills, isEmpty);
+
+        quickCubit
+          ..titleChanged('Leg Yield')
+          ..titleChanged('Leg-Yielding Exercises')
+          ..descriptionChanged('Moving sideways and forward smoothly.');
+        expect(metadataCallCount, 0);
+
+        await Future<void>.delayed(const Duration(milliseconds: 90));
+        expect(metadataCallCount, 0);
+        expect(
+          quickCubit.state.suggestedSkills.map((s) => s.id),
+          containsAll(['rider.mounted.leg_yield', 'horse.mounted.leg_yield']),
+        );
+
+        // Selecting a recommendation moves it out of suggestions and preserves
+        // manual edits while Cancel leaves repository untouched.
+        quickCubit.selectSuggestedSkill('rider.mounted.leg_yield');
+        expect(quickCubit.state.resource?.skillTreeIds, [
+          'rider.mounted.leg_yield',
+        ]);
+        expect(
+          quickCubit.state.suggestedSkills.map((s) => s.id),
+          isNot(contains('rider.mounted.leg_yield')),
+        );
+        verifyNever(
+          () => repo.createResourceWithServerTimestamps(
+            resource: any(named: 'resource'),
+          ),
+        );
+
+        // 2. Edit Resource: Refresh Metadata updates recommendations from
+        // fetched metadata without erasing user title/description or existing
+        // selected skills.
+        final existing = Resource(
+          id: 'res-edit-1',
+          name: 'Saved Clinic Notes',
+          url: 'https://example.com/posts/clinic-1',
+          description: 'User kept description notes.',
+          type: ResourceType.externalArticle,
+          skillTreeIds: ['rider.mounted.shoulder_in'],
+          authorUid: user.id,
+          authorName: user.name,
+          lastEditBy: user.name,
+        );
+        final editCubit = CreateResourceDialogCubit(
+          isEdit: true,
+          resource: existing,
+          skills: const [],
+          usersProfile: user,
+          resourcesRepository: repo,
+          skillTreeV2Repository: v2Repo,
+          linkMetadataService: service,
+          suggestionDebounceDuration: const Duration(milliseconds: 40),
+        );
+        addTearDown(editCubit.close);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        await editCubit.retryMetadata();
+        expect(metadataCallCount, 1);
+        expect(editCubit.state.title, 'Saved Clinic Notes');
+        expect(editCubit.state.description, 'User kept description notes.');
+        expect(editCubit.state.resource?.skillTreeIds, [
+          'rider.mounted.shoulder_in',
+        ]);
+        expect(
+          editCubit.state.suggestedSkills.map((s) => s.id),
+          containsAll([
+            'rider.in_hand.trailer_loading',
+            'horse.in_hand.trailer_loading',
+          ]),
+        );
       },
     );
   });

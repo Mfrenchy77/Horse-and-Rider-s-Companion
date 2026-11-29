@@ -233,7 +233,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
             canPop: !saving,
             child: AppGlassDialog(
               maxWidth: isDesktopScreen ? 1040 : 620,
-              density: AppGlassDensity.frosted,
+              density: AppGlassDensity.dense,
               highlightFocusedFields: true,
               insetPadding: isDesktopScreen
                   ? const EdgeInsets.symmetric(horizontal: 28, vertical: 24)
