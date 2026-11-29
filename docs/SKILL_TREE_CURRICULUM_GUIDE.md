@@ -212,8 +212,7 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
    - Format: `<subject>.<realm_snake_case>.<concise_slug>` (e.g., `rider.mounted.shoulder_in`, `horse.in_hand.standing_quietly`).
    - Once published, a skill ID is **immutable forever**.
 2. **Skill Name (`name`):**
-   - Plain, widely understood horsemanship English (2–5 words).
-   - For Horse skills whose name would otherwise be identical to a Rider skill, append `(Under Saddle)` or `(In-Hand)` where helpful for clarity in search and logs (e.g., `Walk (Under Saddle)`).
+   - One consistent, plain-language canonical display name for the underlying capability or movement (2–5 words), without parenthetical qualifiers or context tags (`Travers`, `Half-Halt`, `Obstacles & Outings`). See **Skill Name: Canonical Naming Convention** below.
 3. **Summary (`summary`):**
    - One sentence (15–30 words) stating **what the ability is**.
    - For Rider skills, begin with an active human verb (*"Guiding a reasonably prepared horse..."*, *"Safely checking tack, mounting..."*).
@@ -244,6 +243,30 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
       - `"theory"`: Links a practical skill to a relevant `Theory & Knowledge` skill.
 12. **Technique Neutrality (Mandatory):**
     - Describe **what** successful communication, biomechanics, and safety look like—never prescribe a single trainer's proprietary method, bit/bridle/halter type, pressure-escalation count, or reinforcement quadrant as the only way to be `Proficient`. Specific instructional methods belong in linked **Resources**.
+
+### Skill Name: Canonical Naming Convention
+
+Every skill must use one consistent, plain-language canonical name for its underlying capability or movement.
+
+Skills representing the same movement must share the same canonical display name across Rider, Horse, Mounted, and In-Hand contexts, where the underlying movement is genuinely equivalent.
+
+Do not append `(Rider)`, `(Horse)`, `(Under Saddle)`, `(In-Hand)`, difficulty designations, or descriptive parentheticals to canonical skill titles. All context and parenthetical clarifiers must be omitted from `name` (for example: use `Travers`, `Half-Halt`, and `Obstacles & Outings`, rather than `Travers (Haunches-In)`, `Half-Halt (Rebalancing)`, or `In-Hand Obstacles & Outings (Horse)`). Context distinctions are represented by existing structured fields (`subject`, `realm`/Category, `availableLevels`) and must be displayed separately in the user interface.
+
+Alternative terminology, discipline-specific expressions, regional names, parenthetical clarifiers (`Haunches-In`, `Rebalancing`), and previous canonical titles belong in the existing searchable `aliases[]` field.
+
+Examples:
+
+- **Turn on the Forehand** is the canonical title wherever that movement is represented.
+- **Turn on the Haunches** is the canonical title for the corresponding forequarter-turning movement.
+- **Shoulder-In**, **Leg Yield**, **Sidepass**, **Walk**, **Trot**, **Canter**, **Travers**, and **Half-Halt** retain consistent core titles across Rider and Horse records.
+
+Identical canonical names do not imply identical skill identities. Each record retains its stable ID, Subject, Category, Difficulty Levels, learning objectives, and assessment standards.
+
+Never merge skills based on their names alone. Validate that aliases describe the same capability rather than a merely related movement.
+
+When renaming an existing skill, retain the previous title as a searchable alias in `aliases[]`. Never change or reuse a published skill ID.
+
+All Skill Tree search, Resource associations, recommendation displays, and curriculum navigation must present canonical titles while allowing lookup through validated aliases.
 
 ### 6.2 Reusable JSON Template for Future Skills
 
@@ -369,7 +392,7 @@ Evolving the curriculum over years must **never** corrupt or silently invalidate
 - **Never Reuse an ID for a Different Capability:** If a skill is retired, its ID remains reserved forever.
 
 ### 8.2 Renaming Skills and Adding Aliases
-- Changing a skill's display `name` (e.g., refining `"Turn on the Forehand (In-Hand)"` to `"Yield the Hindquarters / Turn on the Forehand (In-Hand)"`) or changing a family's display `name` (e.g., `"Cooperative Care"` → `"Handling & Care"`) is **100% non-breaking** as long as `id` and `familyId` remain unchanged.
+- Changing a skill's display `name` (e.g., harmonizing `"Yielding the Hindquarters (In-Hand)"` to canonical `"Turn on the Forehand"`) or changing a family's display `name` (e.g., `"Cooperative Care"` → `"Handling & Care"`) is **100% non-breaking** as long as `id` and `familyId` remain unchanged.
 - Whenever a skill is renamed, **always add the previous `name` to `aliases[]`** so users searching for the old name still find it immediately.
 
 ### 8.3 Changes to Proficiency Standards & `standardVersion`

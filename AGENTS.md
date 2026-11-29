@@ -105,6 +105,14 @@ The Training Pyramid is included as a useful framework, not the only legitimate 
 
 Theory proficiency must be achievable regardless of riding discipline.
 
+### Skill Name: Canonical Naming Convention
+
+- Every skill must use one consistent, plain-language canonical display name shared across Rider, Horse, Mounted, and In-Hand contexts where the underlying movement is genuinely equivalent (e.g., **Turn on the Forehand**, **Turn on the Haunches**, **Shoulder-In**, **Leg Yield**, **Sidepass**, **Walk**, **Trot**, **Canter**, **Travers**, **Half-Halt**).
+- Do not append `(Rider)`, `(Horse)`, `(Under Saddle)`, `(In-Hand)`, difficulty tags, or descriptive parentheticals to skill names (use `Travers`, `Half-Halt`, `Obstacles & Outings`). Structured fields (`subject`, `realm`/Category, `availableLevels`) represent those distinctions and must be displayed separately in the UI.
+- Store alternative terminology, discipline/regional names, removed parentheticals (`Haunches-In`, `Rebalancing`), and prior canonical titles in searchable `aliases[]`.
+- Identical canonical names never imply identical identities: keep each record's stable ID, Subject, Category, Difficulty Levels, learning objectives, and assessment standards independent, and never merge skills by name alone or reuse published IDs.
+- All Skill Tree search, Resource associations, recommendations, and curriculum navigation must present canonical titles while allowing lookup via validated aliases. See `docs/SKILL_TREE_CURRICULUM_GUIDE.md`.
+
 ### Curriculum Storage
 
 The live curriculum is stored in Firestore:
