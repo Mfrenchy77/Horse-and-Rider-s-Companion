@@ -362,6 +362,135 @@
     }
   },
   {
+    "id": "horse.mounted.ambling_gaits",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.gaits_rhythm_transitions",
+    "name": "Ambling Gaits",
+    "aliases": [
+      "Natural ambling gaits",
+      "Smooth gaits",
+      "Running walk",
+      "Rack",
+      "Tölt",
+      "Tolt",
+      "Fox trot",
+      "Paso llano"
+    ],
+    "summary": "The horse's ability to carry a capable rider in its own natural ambling gait with recognizable footfalls, comfortable balance, and responsive transitions.",
+    "purpose": "Recognizes useful gaited-horse abilities while respecting natural differences in gait, conformation, and rhythm instead of imposing trot or a uniform movement pattern.",
+    "safety": [
+      "Keep work within the horse's natural gait, fitness, and comfort on suitable footing; do not force a breed-specific gait the horse does not offer.",
+      "Do not use pain, restrictive head position, or action devices to manufacture a gait. Special shoeing is not required; allow head and neck movement appropriate to the gait.",
+      "Pause for sudden movement changes, persistent bracing, or distress and check soundness, tack comfort, and workload with qualified help."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Offering one applicable natural ambling gait willingly for short stretches, with recognizable gait-specific footfalls and calm returns to walk under a capable rider.",
+        "components": [
+          {
+            "title": "The horse's own recognizable gait",
+            "description": "The horse may perform running walk, rack, tölt, fox trot, paso llano, or another natural ambling gait. Assess the applicable four-beat gait, not every example or one identical spacing of beats."
+          },
+          {
+            "title": "Comfortable movement and willing transitions",
+            "description": "Move forward on light familiar requests, carry the rider without sustained bracing or rushing, and return calmly to walk. A natural head nod or other gait-appropriate movement is allowed."
+          },
+          {
+            "title": "Different gaits remain distinct",
+            "description": "An ordinary walk, a two-beat diagonal trot, and a two-beat pace are different capabilities, not alternative names for the ambling gait being assessed."
+          }
+        ],
+        "learning": "Offers its applicable natural gait briefly with occasional loss of gait, tension, hurried steps, or delayed response to walk requests while developing confidence under a capable rider.",
+        "proficient": "With a capable rider, willingly offers its applicable natural ambling gait for short stretches on straightforward lines, showing recognizable gait-specific footfalls, comfortable unhurried movement, and calm returns to walk on light requests. Only the gait this horse naturally performs is assessed; trot and other ambling gaits are not required.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Maintaining the applicable natural ambling gait through generous curves and walk transitions, with modest pace adjustments and coordinated, relaxed responsiveness.",
+        "components": [
+          {
+            "title": "Balance on curves in both directions",
+            "description": "Keep the chosen gait recognizable on generous curves without sustained rushing or bracing, adjusting balance comfortably to the path and rider."
+          },
+          {
+            "title": "Responsive transitions and pace adjustment",
+            "description": "Move smoothly between walk and the chosen ambling gait and answer modest pace requests within a comfortable range. Neither increased speed nor collection defines this level."
+          },
+          {
+            "title": "Gait-specific regularity and genuine ease",
+            "description": "Show repeatable footfall timing appropriate to the chosen gait, relaxed breathing, and willing responses. Smoothness for the rider alone is not proof of the horse's comfort."
+          }
+        ],
+        "learning": "Maintains its applicable gait on simple lines while developing more consistent balance on curves, prompt walk transitions, and pace changes without tension or unwanted gait changes.",
+        "proficient": "With a capable rider, reliably maintains its applicable natural ambling gait through generous curves in both directions and smooth walk transitions, makes modest pace adjustments within its comfortable range, and stays coordinated and responsive without sustained bracing or rushing. No additional gait, fixed head position, or collected posture is required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.ambling_gaits",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.walk",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 25,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "A Willing Gait and a Settled Walk Return",
+          "focusLevel": "introductory",
+          "summary": "With a capable rider in a familiar enclosure, observe a short stretch of the horse's known natural ambling gait and its response to a light walk request. Keep space and footing easy so its understanding, movement, and comfort can be seen without chasing speed.",
+          "whatToNotice": "Look for the gait's recognizable footfalls, easy breathing, and a willing walk return. Does the horse stay responsive rather than rigidly still or hurried?"
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Steady Gait Around Generous Curves",
+          "focusLevel": "intermediate",
+          "summary": "With a capable rider on suitable footing, use generous curves in both directions and walk transitions to explore the horse's balance. Invite a modest pace adjustment where comfortable, then give an easy walk break if rhythm or willingness changes.",
+          "whatToNotice": "Observe whether the horse carries its natural gait around the curve without rushing. Does it answer a pace change without losing gait or bracing?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Unwanted gait changes when the task becomes harder",
+          "guidance": "Simplify to straight lines and easy walk returns. Check the horse's comfort, fitness, and understanding with qualified help before asking for tighter curves or a different pace."
+        },
+        {
+          "issue": "Mistaking a smooth ride for a comfortable horse",
+          "guidance": "Read breathing, posture, footfalls, and willingness together. A rider may feel little bounce while the horse braces; persistent tension needs a comfort check rather than more pressure."
+        }
+      ],
+      "trainerInsight": "A useful ambling gait stays recognizable and comfortable for this horse, not just smooth for the person riding.",
+      "welfareNote": "Watch for genuine ease, not a fixed neck or quiet shutdown. Repeated reluctance or gait changes warrant checking comfort and fatigue before continuing.",
+      "relatedDictionaryTerms": [
+        "ambling-gait",
+        "rhythm",
+        "tempo",
+        "rein-contact"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.ambling_gaits",
+        "horse.mounted.walk"
+      ]
+    }
+  },
+  {
     "id": "horse.mounted.canter",
     "schemaVersion": 2,
     "status": "active",
@@ -1891,6 +2020,127 @@
       "relatedSkillIds": [
         "rider.mounted.terrain_obstacles",
         "horse.in_hand.obstacles_outings"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.jumping",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.terrain_obstacles",
+    "name": "Jumping",
+    "aliases": [
+      "Over fences",
+      "Jumping basics",
+      "Show jumping basics"
+    ],
+    "summary": "The horse's ability to approach, jump, land, and move away from suitable fences with coordination, confidence, and responsiveness under saddle.",
+    "purpose": "Records the horse's developing coordination and confidence for intentional jumping, separately from the rider's ability.",
+    "safety": [
+      "Introduce jumping with a qualified trainer and a capable rider, on safe footing and fences matched to the horse's maturity, fitness, experience, and comfort. Preparation on the flat and suitable equipment come first.",
+      "Treat stopping, rushing, or changed movement as reasons to pause and investigate comfort, fear, fatigue, or the setup. Do not chase, punish, or repeatedly force the horse over a fence.",
+      "Technical combinations, fixed fences, and cross-country obstacles need additional specialist preparation. These levels do not prescribe height, repetition counts, or a fixed training timeline."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Approaching and jumping a suitable individual schooling fence with coordinated movement and a settled, responsive ride away.",
+        "components": [
+          {
+            "title": "Confidence and coordinated effort",
+            "description": "Approaching a clear, suitable fence without persistent fear, organizing takeoff and flight, and using the head, neck, back, and limbs freely rather than rushing or bracing."
+          },
+          {
+            "title": "Landing and recovery",
+            "description": "Landing in balance, continuing on the rider's chosen line, and responding to a familiar pace request. Quiet movement is read alongside breathing and body language, not assumed from stillness alone."
+          }
+        ],
+        "learning": "With a capable rider, learns suitable individual fences with occasional hesitation, hurried approaches, or loss of balance after landing; benefits from a simpler setup and trainer guidance.",
+        "proficient": "With a capable rider, willingly approaches and jumps a suitable individual schooling fence with coordinated movement, lands with balance, and moves away responsively without persistent rushing, bracing, or fear.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Maintaining confidence, rhythm, and responsiveness through a short course of suitable simple fences, including the turns and recovery between them.",
+        "components": [
+          {
+            "title": "Balance between fences",
+            "description": "Following planned lines and turns, responding to appropriate changes of pace, and recovering after landing without building tension toward the next effort."
+          },
+          {
+            "title": "Adaptability within a suitable task",
+            "description": "Negotiating modest changes in line or familiar schooling-fence appearance while keeping movement organized. Greater height, speed, or a specialist fence type is not required."
+          }
+        ],
+        "learning": "Negotiates linked simple fences with intermittent rushing, loss of rhythm on turns, or hesitation as the line or fence appearance changes.",
+        "proficient": "With a capable rider, negotiates a short course of suitable simple fences with regular rhythm, balanced turns and landings, and soft responses to direction and pace requests between efforts, without persistent tension.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.jumping",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.terrain_obstacles",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.mounted.transitions",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "A Comfortable Approach and Recovery",
+          "focusLevel": "introductory",
+          "summary": "With a qualified trainer and capable rider, introduce a suitable simple schooling fence after familiar flatwork on safe footing. Allow time to understand the task, notice the movement before and after it, and return to an easier exercise if tension grows.",
+          "whatToNotice": "Look for organized steps, freedom of the neck, and a settled response after landing; a hurried leap or a quiet freeze does not show confidence."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Linking Settled Jumping Efforts",
+          "focusLevel": "intermediate",
+          "summary": "Use a trainer-planned short course of simple fences that leaves room for balanced turns and recovery. Notice the horse's rhythm and responses between efforts, then simplify or finish while movement remains comfortable instead of adding height or repetitions.",
+          "whatToNotice": "Does the horse stay responsive between fences, or do turns, fatigue, or growing anticipation begin to disturb the rhythm and willingness?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Rushing toward or away from a fence",
+          "guidance": "Pause with the trainer to review confidence, comfort, and the approach. Return to a simpler task with room to recover rather than holding harder or chasing a faster effort."
+        },
+        {
+          "issue": "Losing confidence as the course changes",
+          "guidance": "Reduce complexity and check that the new line or fence is clear and suitable. Give time to understand, and seek a comfort check when hesitation or uneven movement persists."
+        }
+      ],
+      "trainerInsight": "The strides between fences show whether the horse is ready for the next jumping question.",
+      "welfareNote": "Match jumping work to maturity, fitness, and confidence. Persistent stopping, unevenness, or loss of willingness calls for a comfort review and a simpler plan.",
+      "relatedDictionaryTerms": [
+        "rhythm",
+        "proprioception",
+        "arousal-threshold",
+        "lameness"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.jumping",
+        "horse.mounted.terrain_obstacles"
       ]
     }
   },

@@ -4,6 +4,8 @@ Last verified: 2026-11-29. Disease-prevention teaching is published as `rev_0000
 the matching app is deployed as Hosting version `8cbc233061cb75ae` from `7ad5c3c`.
 This includes the earlier canonical naming, UI readability, and Contact/Connection
 improvements.
+The next Mounted increment is implemented locally: Ambling Gaits and Jumping,
+with independent Rider/Horse records. It is not yet published or deployed.
 
 ## Current production release
 
@@ -234,9 +236,11 @@ to the people responsible for care and their veterinarian.
 
 ## Deferred questions
 
+- The owner authorized moving ahead with Ambling Gaits and Jumping locally, and
+  confirmed **Mounted → Terrain & Obstacles → Jumping**, with jumping explicit
+  in the family description. A sport's breadth alone does not require a family.
 - Driving category placement is open while the owner seeks feedback from friends
-  who drive. Driving and Jumping have been discussed as families containing
-  meaningful skills; no new records or category/schema changes are implemented.
+  who drive. No Driving records or category/schema changes are implemented.
 - Contact/Connection has been reviewed through the classification rules; the
   existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.
@@ -245,3 +249,51 @@ to the people responsible for care and their veterinarian.
   UI/server require signed-in, verified-email contributors. Recover the prior
   decision before changing policy or behavior; unrelated to naming.
 - Instagram reliability and Iframely retention clarification remain reported follow-ups.
+
+## Local Mounted expansion
+
+Two capabilities are implemented as four independent, canonically named records:
+
+- **Ambling Gaits** (`rider.mounted.ambling_gaits`, `horse.mounted.ambling_gaits`)
+  uses the existing Gaits, Rhythm & Transitions families. Introductory covers the
+  applicable natural gait on simple lines and walk transitions; Intermediate
+  adds broad curves and modest pace adjustment. Each horse's appropriate footfall
+  pattern is assessed; no all-breed mastery, Trot prerequisite, fixed headset,
+  collection, special shoeing, or action devices are required.
+- **Jumping** (`rider.mounted.jumping`, `horse.mounted.jumping`) uses the existing
+  Terrain & Obstacles families. Introductory covers an individual suitable
+  schooling fence; Intermediate adds a short simple course and recovery between
+  efforts. Assessment emphasizes coordination, following, confidence, and judgment
+  rather than a height quota. Technical combinations and fixed cross-country
+  fences require additional specialist preparation beyond this scope.
+- Rider criteria evaluate the person's ability on a prepared horse; Horse criteria
+  evaluate that horse's movement and responses with a capable rider. Each new
+  skill has two levels at standard version 1, educational components, a concise
+  practical guide, validated aliases, and optional relationships/Dictionary links.
+- Exactly four existing family descriptions were clarified to include natural
+  ambling gaits or jumping. All family IDs, names, categories, and ordering remain.
+  All **84 pre-existing skill records** compare unchanged against `36c1cd1`,
+  including standards, versions, links, aliases, and legacy mappings.
+- Local totals: **33 families, 88 skills, 195 level standards, 84 legacy mappings**.
+  Node validation passes. All **43 focused tests** passed for discovery, canonical
+  identity, learner separation, progress/verification, draft/offline loading,
+  navigation, and guide rendering. Analysis of the five new/updated test files is clean.
+  The local WebAssembly/JavaScript release build passed, and all eight bundled
+  curriculum assets byte-match source.
+- Validated import bundle: `build/curriculum/mounted_expansion_import.json`,
+  checksum `857f250ddac32dd1cec89ccfd3bb53f9dec3b10e7c9c1900cb181ede19df98dd`.
+  Preservation evidence: `build/curriculum/mounted_expansion_review.json`.
+  Generated artifacts are not committed. Production remains the last verified
+  `rev_000008`; no production draft, publication, or deployment is part of this increment.
+
+Editorial sources checked on 2026-11-29 include
+[FEIF gait distinctions](https://www.feif.org/ride/),
+[MFTHBA fox trot/running walk comparison](https://mfthba.com/education/fox-trot-or-running-walk/),
+[TWHBEA natural gaits](https://twhbea.com/the-breed/gaits/),
+[NAPHA breed overview](https://www.napha.net/about-the-peruvian-horse/),
+and [FEIF welfare](https://www.feif.org/horse-welfare/).
+Jumping scope uses [BHS coach guidance](https://www.bhs.org.uk/media/egufhctq/silver-about-the-rider-checklist-guidance-v2-08062020.pdf),
+[USPC rider balance](https://blog.ponyclub.org/2022/09/09/developing-rider-position-through-pony-club-levels/),
+[FEI following hands](https://www.fei.org/node/47234), and
+[USHJA welfare and workload guidance](https://www.ushja.org/education/safe-sport-horse-welfare).
+Their competition height/format requirements are not imported into these general standards.

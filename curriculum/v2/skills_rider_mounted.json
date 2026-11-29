@@ -707,6 +707,145 @@
     }
   },
   {
+    "id": "rider.mounted.ambling_gaits",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.gaits_rhythm_transitions",
+    "name": "Ambling Gaits",
+    "aliases": [
+      "Gaited riding",
+      "Natural ambling gaits",
+      "Smooth gaits",
+      "Running walk",
+      "Rack",
+      "Tölt",
+      "Tolt",
+      "Fox trot",
+      "Paso llano"
+    ],
+    "summary": "Following and guiding an experienced horse's natural ambling gait with balanced posture, clear cues, and soft hands, using the footfall pattern appropriate to that gait.",
+    "purpose": "Gives gaited-horse riders a place to develop practical balance and communication without treating ambling as trot or requiring a particular riding tradition.",
+    "safety": [
+      "Learn on an experienced, appropriately gaited horse in a clear enclosure with suitable footing; seek qualified in-person help when unfamiliar with the gait.",
+      "Do not pull the head into position or force speed to create a gait. Special shoeing, action devices, and a collected outline are not requirements.",
+      "Slow to walk or stop when rhythm changes suddenly, discomfort appears, or control becomes uncertain; check comfort and seek appropriate help rather than increasing pressure."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Recognizing and following one applicable natural ambling gait on an experienced horse, with simple walk transitions and balance independent of the reins.",
+        "components": [
+          {
+            "title": "Knowing the gait you are riding",
+            "description": "Identify the natural gait being assessed, such as running walk, rack, tölt, fox trot, or paso llano. These are examples, not a list to complete; their footfall timing differs."
+          },
+          {
+            "title": "Following motion and making clear requests",
+            "description": "Let the seat follow the horse's motion without gripping or leaning on the reins. Use the experienced horse's familiar cues for short gait stretches and returns to walk, on light contact or a loose rein."
+          },
+          {
+            "title": "Recognizing when to simplify",
+            "description": "Notice loss of your own balance, unexpected footfall changes, or signs of tension. Return to walk, reset, and ask for help if needed instead of trying to force a different gait."
+          }
+        ],
+        "learning": "Practices the horse's applicable ambling gait with guidance, sometimes gripping, missing cue timing, or using the reins for balance while learning to recognize the gait.",
+        "proficient": "Independently identifies the experienced horse's applicable natural ambling gait, asks for short stretches from walk and returns to walk with clear, timely cues, follows the motion in balance without relying on the reins, and recognizes when to simplify or seek help. One applicable gait is sufficient; trot proficiency and other breeds' gaits are not required.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Coordinating independent aids through broad curves, walk transitions, and modest pace adjustments within the horse's comfortable ambling range.",
+        "components": [
+          {
+            "title": "Curves and transitions without blocking",
+            "description": "Stay centered on broad curves in both directions, coordinate familiar aids for walk transitions, and let hands follow naturally without holding the neck still."
+          },
+          {
+            "title": "Adjusting pace while reading rhythm",
+            "description": "Ask for modest pace changes suited to the horse and the chosen gait. Judge regularity against that gait's footfall pattern, not a universal equal-beat rule or competition speed."
+          },
+          {
+            "title": "Adapting to the horse in front of you",
+            "description": "Notice changes in breathing, balance, or willingness, and simplify the task or take a walk break. Neither collecting the gait nor demonstrating another breed's gait is required."
+          }
+        ],
+        "learning": "Rides the applicable gait confidently on simple lines while refining independent cue timing, balance on curves, and prompt adjustments when rhythm or comfort changes.",
+        "proficient": "Independently rides the applicable ambling gait through broad curves in both directions and smooth walk transitions, adjusts pace within the horse's comfortable range using coordinated quiet aids, and keeps a balanced seat and following hands while noticing rhythm changes or tension and reducing demands appropriately. Higher speed, collection, and additional gaits are not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.ambling_gaits",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.seat_balance",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.mounted.walk",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.understanding_rider_aids",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 25,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Follow the Gait Without Pulling",
+          "focusLevel": "introductory",
+          "summary": "In a familiar enclosure on an experienced gaited horse, ride a short stretch of its natural ambling gait, then return to walk. Let your hips follow the movement and keep hands soft; ask a knowledgeable helper to confirm the gait rather than guessing from smoothness alone.",
+          "whatToNotice": "Can you follow the motion without gripping or pulling? Notice the sound and feel of this gait, rather than expecting every ambling gait to feel identical."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Keep Your Balance Through a Broad Curve",
+          "focusLevel": "intermediate",
+          "summary": "On clear, suitable footing, ride broad curves in both directions and simple walk transitions in the horse's familiar ambling gait. Add a modest pace change only within its comfortable range, keeping your balance and giving a clear release after each request.",
+          "whatToNotice": "Do your shoulders stay centered and your hands follow as the path changes? Notice whether simplifying the request restores your timing and balance."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Using the reins to steady your seat",
+          "guidance": "Return to walk and let hips and elbows move freely again. Use an optional neck strap and qualified help while finding a balanced seat that does not depend on rein pressure."
+        },
+        {
+          "issue": "Expecting every ambling gait to have the same beat",
+          "guidance": "Confirm which gait this horse naturally performs with a knowledgeable helper. Use that gait's own footfall pattern; a smooth ride alone does not identify it."
+        }
+      ],
+      "trainerInsight": "Learn the rhythm of the horse underneath you; a familiar natural gait matters more than copying another breed.",
+      "welfareNote": "A sudden change in movement or repeated discomfort calls for a pause and a comfort check, not stronger cues or a forced head position.",
+      "relatedDictionaryTerms": [
+        "ambling-gait",
+        "rhythm",
+        "independent-seat",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.ambling_gaits",
+        "rider.theory.gaits_footfalls"
+      ]
+    }
+  },
+  {
     "id": "rider.mounted.canter",
     "schemaVersion": 2,
     "status": "active",
@@ -2456,6 +2595,127 @@
       "relatedSkillIds": [
         "horse.mounted.terrain_obstacles",
         "rider.theory.balance_weight"
+      ]
+    }
+  },
+  {
+    "id": "rider.mounted.jumping",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.terrain_obstacles",
+    "name": "Jumping",
+    "aliases": [
+      "Over fences",
+      "Jumping basics",
+      "Show jumping basics"
+    ],
+    "summary": "Riding a suitable jump in balance, following the horse through takeoff and flight, and riding away with clear direction and control.",
+    "purpose": "Develops the rider's independent coordination and judgment for intentional jumping within Terrain & Obstacles.",
+    "safety": [
+      "Begin with an instructor, an experienced jumping horse, suitable protective headgear and footwear, and correctly fitted tack. Have the instructor select safe footing and fences matched to horse and rider; do not pair an inexperienced jumper with an inexperienced rider.",
+      "Pause when fear, pain, fatigue, or loss of control appears. Simplify with qualified help instead of chasing, punishing a stop, or repeating a fence to exhaustion.",
+      "Technical combinations, fixed fences, and cross-country obstacles need additional specialist preparation. These levels assess coordination and judgment, not a required fence height."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Maintaining personal balance through the approach, takeoff, flight, landing, and ride away over a suitable individual schooling fence.",
+        "components": [
+          {
+            "title": "Approach and following position",
+            "description": "Planning a straight, balanced approach at a suitable pace, allowing the horse's motion to bring the rider into a light jumping position, and giving the neck freedom without using the reins for support."
+          },
+          {
+            "title": "Landing and a thoughtful ride away",
+            "description": "Absorbing landing through a stable, flexible position, looking toward the planned line, and recovering direction and pace without an abrupt pull. Knowing when to stop and ask for help is part of the skill."
+          }
+        ],
+        "learning": "Rides a suitable individual fence on a prepared horse with coaching to organize the approach, follow the jump, or regain balanced direction after landing.",
+        "proficient": "On a prepared, experienced horse, independently rides a suitable individual schooling fence with a balanced approach, follows takeoff and flight without relying on the reins for balance, and rides away on the planned line with control. Recognizes when to pause or simplify.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Planning and riding a short course of suitable simple fences while organizing turns, approach pace, and balanced recovery between efforts.",
+        "components": [
+          {
+            "title": "Connecting efforts",
+            "description": "Choosing lines and turns that leave room to prepare, maintaining independent balance over each fence, and making timely pace adjustments between efforts rather than pulling at the base of a fence."
+          },
+          {
+            "title": "Course judgment",
+            "description": "Explaining how the horse's experience, footing, space, and recovery affect the plan. A cross-pole, upright, or other suitable schooling fence is an application, not a separate assessment."
+          }
+        ],
+        "learning": "Rides linked simple fences with reminders about planning turns, settling approach pace, or recovering a balanced position before the next effort.",
+        "proficient": "Independently plans and rides a short course of suitable simple fences on a prepared horse, coordinates lines and pace, follows each jumping effort with independent hands, and recovers balance between fences. Adjusts or ends the plan when conditions or the horse's response call for it.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.jumping",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.seat_balance",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.mounted.steering_navigation",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Following a Small Jump Without Pulling",
+          "focusLevel": "introductory",
+          "summary": "With an instructor and an experienced horse, use a suitable simple schooling fence in a safe enclosure. Focus on your own balance and allowing the neck to move, then ride away on the agreed line. Simplify to ground-pole work if your balance needs support.",
+          "whatToNotice": "Notice whether your hands allow the neck forward and whether you can recover your position after landing without catching the horse's mouth."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Plan the Route Between Fences",
+          "focusLevel": "intermediate",
+          "summary": "Walk through a short course with your instructor and identify room for turns, approach preparation, and a safe finish. Ride the agreed simple fences on a prepared horse, reviewing your decisions between efforts before adding complexity.",
+          "whatToNotice": "Can you explain where you prepared your line and pace, and whether a simpler route or a break would have made the next effort clearer?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Moving ahead of the horse at takeoff",
+          "guidance": "Ask an instructor to check your balance and timing on the flat and over ground poles. Return to an easier task rather than throwing your upper body toward the fence."
+        },
+        {
+          "issue": "Catching the horse's mouth after landing",
+          "guidance": "Review your base of support and hand follow with an instructor on a prepared horse. Choose a simpler effort and enough space to recover without an abrupt rein check."
+        }
+      ],
+      "trainerInsight": "A useful jumping effort begins before the fence and ends with a balanced ride away.",
+      "welfareNote": "Rushing, stopping, or changes in movement deserve a pause to check comfort, fatigue, fear, footing, and setup; repeated attempts are not the goal.",
+      "relatedDictionaryTerms": [
+        "two-point-position",
+        "independent-seat",
+        "rein-contact",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.jumping",
+        "rider.mounted.seat_balance"
       ]
     }
   },

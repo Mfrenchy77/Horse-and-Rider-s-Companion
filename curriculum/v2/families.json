@@ -94,7 +94,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Gaits, Rhythm & Transitions",
-    "description": "Riding walk, trot, and canter with balance, rhythm, rebalancing, and clear transitions.",
+    "description": "Riding walk, trot, canter, and applicable natural ambling gaits with balance, rhythm, rebalancing, and clear transitions.",
     "sortOrder": 20,
     "schemaVersion": 2
   },
@@ -130,7 +130,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Terrain & Obstacles",
-    "description": "Negotiating environmental surfaces, ground poles, bridges, water, and terrain safely.",
+    "description": "Negotiating terrain, physical surfaces, ground poles, bridges, water, and jumping obstacles with appropriate balance and judgment.",
     "sortOrder": 60,
     "schemaVersion": 2
   },
@@ -247,7 +247,7 @@
     "subject": "horse",
     "realm": "Mounted",
     "name": "Gaits, Rhythm & Transitions",
-    "description": "Carrying a rider in walk, trot, and canter with steady rhythm and responsive transitions.",
+    "description": "Carrying a rider in walk, trot, canter, and applicable natural ambling gaits with steady rhythm and responsive transitions.",
     "sortOrder": 20,
     "schemaVersion": 2
   },
@@ -283,7 +283,7 @@
     "subject": "horse",
     "realm": "Mounted",
     "name": "Terrain & Obstacles",
-    "description": "Negotiating surfaces, poles, bridges, water, and varied terrain calmly under saddle.",
+    "description": "Negotiating terrain, physical surfaces, ground poles, bridges, water, and jumping obstacles calmly and coordinately under saddle.",
     "sortOrder": 60,
     "schemaVersion": 2
   },

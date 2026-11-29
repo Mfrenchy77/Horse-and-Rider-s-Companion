@@ -708,10 +708,10 @@ void main() {
   );
 
   testWidgets(
-    'handles unknown links gracefully and smoke-renders all 84 active skills without errors',
+    'handles unknown links gracefully and smoke-renders all active skills without errors',
     (tester) async {
       final allSkills = await baseStore.fetchSkills();
-      expect(allSkills.length, 84);
+      expect(allSkills.length, 88);
 
       final sampleSkill = allSkills.first;
       final baseGuide = sampleSkill.learningGuide!;

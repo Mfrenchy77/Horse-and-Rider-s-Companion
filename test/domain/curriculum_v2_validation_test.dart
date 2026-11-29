@@ -66,12 +66,12 @@ void main() {
 
     test('contains expected families, skills, and level standards', () {
       expect(families.length, 33);
-      expect(skills.length, 84);
+      expect(skills.length, 88);
       final totalLevels = skills.fold<int>(
         0,
         (sum, s) => sum + s.availableLevels.length,
       );
-      expect(totalLevels, 187);
+      expect(totalLevels, 195);
 
       // Wave 1, Wave 2, Wave 3 & Batch 1/2 3-level progression checks
       for (final id in [
@@ -578,7 +578,7 @@ void main() {
     });
 
     test(
-      'Develop This Skill guides populate all 84 active skills with valid Dictionary & skill links',
+      'Develop This Skill guides populate all active skills with valid Dictionary & skill links',
       () {
         final dictRaw =
             jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
@@ -634,7 +634,7 @@ void main() {
           }
         }
 
-        expect(skills.length, 84);
+        expect(skills.length, 88);
         for (final skill in skills) {
           final id = skill.id;
           final guide = skill.learningGuide;

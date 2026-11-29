@@ -156,7 +156,7 @@ The Theory & Knowledge expansion was previously reported in production with:
 - 149 difficulty-level standards
 - 84 legacy skill mappings
 
-These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified locally on 2026-11-29 contains **33 Skill Families, 84 Skills, 187 difficulty-level standards, and 84 legacy skill mappings**. A read-only production check on the same date verified active revision `rev_000008` at those same counts, after the approved disease-prevention teaching publication. See `docs/PROJECT_STATE.md` for the current release and rollback record. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
+These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified locally on 2026-11-29 contains **33 Skill Families, 88 Skills, 195 difficulty-level standards, and 84 legacy skill mappings**, including the authorized local Ambling Gaits and Jumping additions. The last read-only production check on the same date verified active revision `rev_000008` at **33 families, 84 skills, and 187 standards**, after the approved disease-prevention teaching publication. The Mounted additions are not yet published. See `docs/PROJECT_STATE.md` for current local and production status and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
 
 ### Existing Documentation
 
