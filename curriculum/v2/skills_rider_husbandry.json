@@ -390,7 +390,10 @@
       "Basic health check",
       "Vital signs",
       "TPR",
-      "Temperature pulse respiration"
+      "Temperature pulse respiration",
+      "Preventing disease spread",
+      "Biosecurity",
+      "Reporting illness"
     ],
     "summary": "Assessing a horse's daily appearance, demeanor, and vital signs to establish baselines and spot illness or injury early.",
     "purpose": "Early recognition of colic, fever, lameness, or infection improves treatment outcomes and welfare.",
@@ -413,6 +416,10 @@
           {
             "title": "Recognizing urgent red flags",
             "description": "Identifying acute colic signs (pawing, flank-watching, repeated lying down/rolling, absent manure), choke (nasal feed/saliva), acute lameness or refusal to bear weight, labored breathing at rest, or active bleeding—and notifying a supervisor or vet promptly."
+          },
+          {
+            "title": "Keep germs from spreading: notice and report",
+            "description": "Biosecurity means reducing the chance of bringing disease in or passing it between horses. Report a new cough, fever, nasal discharge, or diarrhea promptly to the person responsible for care and a veterinarian. Follow the agreed separation plan and keep the horse's buckets and tools separate; do not guess a diagnosis."
           }
         ],
         "learning": "Completes daily visual checks and spots major abnormalities with guidance on distinguishing minor quirks from urgent veterinary red flags.",
@@ -474,6 +481,13 @@
           "focusLevel": "intermediate",
           "summary": "On a relaxed day at rest, practice checking resting heart rate, breathing rate, gum color, capillary refill time, gut sounds, digital pulses, and rectal temperature from safe hip positioning, then sanitize the thermometer and record the numbers.",
           "whatToNotice": "Notice how calm resting numbers feel under your fingers and stethoscope so elevated pulses or quiet gut quadrants stand out immediately when a veterinarian asks."
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "A Cough Before a Group Outing",
+          "focusLevel": "introductory",
+          "summary": "Imagine noticing a new cough before a group outing. Explain who you would notify, what observations you would record, and how you would follow the barn's separation plan while getting veterinary advice. Seek help rather than moving a sick horse through other horses.",
+          "whatToNotice": "Can you report what changed without naming a disease, identify the person to contact, and avoid sharing the horse's water or equipment?"
         }
       ],
       "commonDifficulties": [
@@ -496,7 +510,8 @@
       ],
       "relatedSkillIds": [
         "horse.in_hand.vet_handling",
-        "rider.husbandry.first_aid"
+        "rider.husbandry.first_aid",
+        "rider.husbandry.stable_care"
       ]
     }
   },
@@ -957,7 +972,11 @@
     "aliases": [
       "Stall cleaning basics",
       "Mucking",
-      "Bedding and turnout safety"
+      "Bedding and turnout safety",
+      "Preventing disease spread",
+      "Biosecurity",
+      "Equipment hygiene",
+      "Barn hygiene"
     ],
     "summary": "Maintaining clean, dry, hazard-free stalls, shelters, and turnout areas.",
     "purpose": "Protects respiratory and hoof health while preventing injuries from sharp hardware, toxic plants, or damaged fencing.",
@@ -979,6 +998,10 @@
           {
             "title": "Daily facility and turnout hazard checks",
             "description": "Checking stall doors/latches, broken boards, exposed nails, bucket-snap openings that could snag lips/eyelids, loose wire, slick ice/mud bottlenecks, and pasture weeds."
+          },
+          {
+            "title": "Keep germs from spreading: everyday hygiene",
+            "description": "Biosecurity is everyday disease prevention. Use designated buckets, brushes, and tools, wash hands between horses, and follow the barn's hygiene plan for shared items and new, returning, or unwell horses. Remove dirt before any disinfection, follow product labels, and keep horses away from chemicals. Children should have a responsible adult handle disinfectants."
           }
         ],
         "learning": "Cleans stalls and checks waterers with reminders on wet spots, tool placement, dust control, or latch inspection.",
@@ -1024,6 +1047,13 @@
           "focusLevel": "introductory",
           "summary": "Organize deep cleaning and aisle sweeping while horses are turned out whenever possible, keep walkways free of wheelbarrows and cords, and test trough heaters or automatic waterers for steady flow and safe footing around drinking zones.",
           "whatToNotice": "Watch whether fresher barn air and drier resting corners improve coughing, hoof comfort, or how willingly horses lie down to sleep."
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Shared Brushes and Buckets",
+          "focusLevel": "introductory",
+          "summary": "Use a pretend example with labelled buckets, brushes, and tools to trace how they move between horses. Explain the barn's hygiene plan: keep designated equipment separate, wash hands between horses, and remove dirt before any disinfection. No chemicals are needed for this exercise.",
+          "whatToNotice": "Notice when a shared item could carry germs to another horse and when you need an adult or supervisor to clarify the cleaning plan."
         }
       ],
       "commonDifficulties": [
@@ -1046,7 +1076,8 @@
       ],
       "relatedSkillIds": [
         "rider.husbandry.safe_handling",
-        "rider.theory.ethical_training"
+        "rider.theory.ethical_training",
+        "rider.husbandry.health_monitoring"
       ]
     }
   },

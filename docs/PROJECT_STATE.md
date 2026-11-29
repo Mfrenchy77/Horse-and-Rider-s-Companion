@@ -3,6 +3,8 @@
 Last verified: 2026-11-29. Contact/Connection is published as `rev_000007`; the
 matching app is deployed as Hosting version `5f8d82cc82dd49f1` from `d9fcfaf`.
 This includes the earlier canonical naming and UI readability improvements.
+Disease-prevention teaching in Health Monitoring and Stable Care is implemented
+locally; it has not been published or deployed.
 
 ## Current production release
 
@@ -172,8 +174,48 @@ bundled curriculum files match source.
 Other capability expansions and further production publication require their own
 review/authorization.
 
+## Disease-prevention teaching update
+
+The owner authorized strengthening the existing skills while awaiting feedback
+from friends who drive. Two existing Rider/Husbandry records changed:
+
+- **Health Monitoring:** an Introductory “Keep germs from spreading: notice and
+  report” component, a pretend group-outing scenario, and search aliases for
+  biosecurity, preventing disease spread, and reporting illness.
+- **Stable Care:** an Introductory “Keep germs from spreading: everyday hygiene”
+  component, a pretend shared-equipment scenario, and aliases for biosecurity,
+  preventing disease spread, equipment hygiene, and barn hygiene.
+- The guides link to each other. Existing teaching, aliases, and links remain.
+  Components explain biosecurity in plain language; handling concerns follows the
+  established barn/veterinary plan. No isolation durations, disinfectant mixtures,
+  treatment instructions, or new assessment requirements were added.
+- Curriculum validation passed: **33 families, 84 skills, 187 standards, 84 legacy
+  mappings**. Protected-field comparison against `95033ac` confirmed exactly two
+  existing records changed, limited to aliases, additional educational components,
+  scenarios, and guide links. All IDs/names, levels, assessment text/versions,
+  safety notes, families, and Horse records remain unchanged.
+- All **21 focused tests** passed, including three new cross-Category search and
+  Rider/Horse separation tests. Flutter analysis of the new test is clean. No
+  application Dart, Dictionary, backend, or permission changes were needed.
+- A validated import bundle is ready at
+  `build/curriculum/disease_prevention_import.json`, checksum
+  `8819404cf97b734e38a060a168efd97d3f37a17a805dc7ab06c4676f2d149e17`.
+  Flutter bundles the source curriculum directly; no second asset copy was edited.
+  No new release build, production draft import, publication, or deployment was
+  performed for this local task. Production remains the last verified revision #7.
+
+Editorial guidance checked on 2026-11-29:
+[EDCC isolation and reporting](https://equinediseasecc.org/biosecurity/isolation),
+[EDCC facility hygiene](https://www.equinediseasecc.org/biosecurity/facilities),
+and [BHS disease prevention](https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/horse-health/disease-prevention/).
+The additions use general prevention principles and defer case-specific decisions
+to the people responsible for care and their veterinarian.
+
 ## Deferred questions
 
+- Driving category placement is open while the owner seeks feedback from friends
+  who drive. Driving and Jumping have been discussed as families containing
+  meaningful skills; no new records or category/schema changes are implemented.
 - Contact/Connection has been reviewed through the classification rules; the
   existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.

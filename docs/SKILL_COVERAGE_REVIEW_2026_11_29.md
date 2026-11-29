@@ -1,6 +1,6 @@
 # Skill coverage review — 2026-11-29
 
-**Review status:** The owner subsequently authorized the Contact/Connection teaching route within existing skills and its production release. It is published as `rev_000007` with matching app `d9fcfaf`; see [the release update](CONTACT_CONNECTION_UPDATE.md). Other coverage proposals remain unapproved. This review itself changed no curriculum records or progress.
+**Review status:** Contact/Connection is published as `rev_000007` with matching app `d9fcfaf`; see [the release update](CONTACT_CONNECTION_UPDATE.md). The owner subsequently authorized disease-prevention teaching within Health Monitoring and Stable Care; that update is implemented locally and not yet published. See [Project State](PROJECT_STATE.md#disease-prevention-teaching-update) for its scope, sources, and verification. Other curriculum expansions remain proposals, and Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
 This review uses the version-controlled curriculum at `d610f48`: 33 families, 84 skills, 187 difficulty-level standards, and 84 legacy mappings. It enumerates all skill records and compares the candidates below with the full relevant standards, components, and `learningGuide` content. It does not establish production publication status or provide veterinary or specialist training protocols.
 
@@ -8,7 +8,7 @@ The governing order is [Curriculum Guide, Section 3](SKILL_TREE_CURRICULUM_GUIDE
 
 ## Recommended focus
 
-Start with making **Contact/Connection easier to find and learn**, using existing skills. Much of the teaching already exists; the missing piece is a clear route through it. A new Rider/Horse pair is not justified merely because there is no skill with that title.
+The original first priority, **making Contact/Connection easier to find and learn**, is now published within existing skills. The next small teaching update, **preventing disease spread**, is implemented locally within Health Monitoring and Stable Care. Neither needed a new skill or additional assessment requirements.
 
 The other four candidates below are a short backlog, not a recommendation to implement five projects together. Preventing disease spread can first be strengthened inside existing content. Practical ambling gaits, jumping, and vehicle driving have more substantial assessment gaps and require the owner's curriculum decisions before authoring.
 
@@ -46,6 +46,13 @@ Evidence from [Rider Theory](../curriculum/v2/skills_rider_theory.json):
 **Proposed addition:** a short, reviewed component or practical scenario connecting those existing responsibilities: recognizing when shared equipment, visiting horses, or a sick horse call for a barn's disease-prevention plan; knowing who to notify; and following the veterinarian/barn manager's instructions. Child-friendly heading: **Keep Germs From Spreading**, with *biosecurity* explained as the technical term.
 
 **Classification:** educational component/application first. Separate Health Monitoring (notice and report illness) from Stable Care (carry out the established cleaning routine), without duplicating checklists. Do not invent isolation durations, disinfectant recipes, vaccination requirements, or treatment advice. A separate skill would require a broader owner-approved competency, such as planning and managing a whole facility's infection control; that is beyond this review.
+
+**Implemented locally:** each existing skill now has one additional Introductory
+component and one pretend scenario, with searchable disease-prevention aliases
+and guide links between the two. Existing content and all assessment standards
+are preserved. The content was checked against published EDCC and BHS guidance;
+the scenario does not require exposure to sick horses or handling chemicals.
+The validated bundle is ready for a separately authorized production publication.
 
 ## 3. Ambling gaits: knowledge exists, practical progress does not
 
