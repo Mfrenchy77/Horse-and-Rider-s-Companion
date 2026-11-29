@@ -44,6 +44,7 @@ async function run() {
 
   // Seed 28 pre-release live entries with live media, attributions, and revision 2 on sample docs.
   const first28 = seed.slice(0, 28);
+  const addedCount = seed.length - first28.length;
   const now = admin.firestore.Timestamp.now();
   const batch = db.batch();
   for (const entry of first28) {
@@ -99,25 +100,26 @@ async function run() {
       '--project',
       PROJECT_ID,
     ]);
-    assert.match(drySyncOut, /would create=56/);
+    assert.match(drySyncOut, new RegExp(`would create=${addedCount}`));
     assert.match(drySyncOut, /preservedLiveMedia=2/);
     assert.match(drySyncOut, /preservedLiveAttributions=1/);
     const beforeCount = (await db.collection('DictionaryEntries').get()).size;
     assert.equal(beforeCount, 28);
 
-    // 3. Apply editorial sync -> creates 56, updates changed existing while preserving live media/attributions.
+    // 3. Create the remaining seed entries and update changed editorial fields,
+    // preserving live media and attributions.
     const applyOut = runCli([
       '--sync-editorial',
       '--apply',
       '--project',
       PROJECT_ID,
     ]);
-    assert.match(applyOut, /created=56/);
+    assert.match(applyOut, new RegExp(`created=${addedCount}`));
     assert.match(applyOut, /preservedLiveMedia=2/);
     assert.match(applyOut, /preservedLiveAttributions=1/);
 
     const afterSnap = await db.collection('DictionaryEntries').get();
-    assert.equal(afterSnap.size, 84);
+    assert.equal(afterSnap.size, seed.length);
 
     const leadSnap = await db
       .collection('DictionaryEntries')
@@ -141,7 +143,8 @@ async function run() {
     ).data();
     assert.equal(catAfterSync.version, 2);
 
-    // 4. Restore from backup -> removes 56 added entries, restores 28 original docs, bumps catalogue version.
+    // 4. Restore removes the added entries, restores the original 28 docs,
+    // and bumps the catalogue version.
     const restoreOut = runCli([
       '--restore',
       backupFile,
@@ -150,7 +153,7 @@ async function run() {
       PROJECT_ID,
     ]);
     assert.match(restoreOut, /RESTORED: 28 DictionaryEntries/);
-    assert.match(restoreOut, /deleted 56 extra/);
+    assert.match(restoreOut, new RegExp(`deleted ${addedCount} extra`));
 
     const restoredSnap = await db.collection('DictionaryEntries').get();
     assert.equal(restoredSnap.size, 28);
@@ -174,8 +177,27 @@ async function run() {
     ).data();
     assert.equal(catAfterRestore.version, 3);
 
+    // 5. Additive publication skips every existing document completely.
+    const createMissingOut = runCli([
+      '--apply',
+      '--project',
+      PROJECT_ID,
+    ]);
+    assert.match(createMissingOut, new RegExp(`created=${addedCount}`));
+    assert.match(createMissingOut, /updated=0/);
+    assert.match(createMissingOut, /unchanged=28/);
+    const additiveSnap = await db.collection('DictionaryEntries').get();
+    assert.equal(additiveSnap.size, seed.length);
+    for (const originalDoc of restoredSnap.docs) {
+      assert.deepEqual(
+        additiveSnap.docs.find((doc) => doc.id === originalDoc.id).data(),
+        originalDoc.data(),
+        `Create-missing must preserve the full live ${originalDoc.id} document`,
+      );
+    }
+
     console.log(
-      'Dictionary seed sync, live-media preservation, backup, and restore emulator test passed.',
+      'Dictionary seed sync, additive publication, live-media preservation, backup, and restore emulator test passed.',
     );
   } finally {
     fs.rmSync(tmpDir, {recursive: true, force: true});

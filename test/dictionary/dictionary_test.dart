@@ -183,7 +183,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(84));
+      expect(entries, hasLength(111));
       const starterTerms = [
         'Green',
         'Green Broke',
@@ -246,12 +246,19 @@ void main() {
         'half-halt',
       );
       expect(
-        DictionaryRepository.search(entries, query: 'loping').single.slug,
+        DictionaryRepository.resolve(entries, 'loping')?.slug,
         'canter',
       );
       expect(
+        DictionaryRepository.search(
+          entries,
+          query: 'loping',
+        ).map((entry) => entry.slug),
+        contains('canter'),
+      );
+      expect(
         DictionaryRepository.search(entries, category: 'Anatomy'),
-        hasLength(5),
+        hasLength(16),
       );
       expect(
         DictionaryRepository.search(

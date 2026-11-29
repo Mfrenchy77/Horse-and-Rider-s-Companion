@@ -27,58 +27,58 @@ void main() {
     };
   });
 
-  test('new draft meanings have stable unique identities and valid links', () {
-    expect(drafts, isNotEmpty);
-    final allEntries = [...published, ...drafts];
-    expect(
-      allEntries.map((entry) => entry.id).toSet(),
-      hasLength(allEntries.length),
-    );
-    expect(
-      allEntries.map((entry) => entry.slug).toSet(),
-      hasLength(allEntries.length),
-    );
-    final allIds = allEntries.map((entry) => entry.id).toSet();
-    final nameOwners = <String, String>{};
-    for (final entry in allEntries) {
-      for (final rawName in [entry.term, ...entry.strings('synonyms')]) {
-        final name = rawName.trim().toLowerCase();
-        if (nameOwners.containsKey(name)) {
+  test(
+    'archived draft meanings have stable unique identities and valid links',
+    () {
+      expect(drafts, hasLength(27));
+      final allEntries = [...published, ...drafts];
+      expect(drafts.map((entry) => entry.id).toSet(), hasLength(drafts.length));
+      expect(
+        drafts.map((entry) => entry.slug).toSet(),
+        hasLength(drafts.length),
+      );
+      final allIds = allEntries.map((entry) => entry.id).toSet();
+      final nameOwners = <String, String>{};
+      for (final entry in allEntries) {
+        for (final rawName in [entry.term, ...entry.strings('synonyms')]) {
+          final name = rawName.trim().toLowerCase();
+          if (nameOwners.containsKey(name)) {
+            expect(
+              nameOwners[name],
+              entry.id,
+              reason: 'The name "$name" belongs to another meaning.',
+            );
+          }
+          nameOwners[name] = entry.id;
+        }
+      }
+      for (final entry in drafts) {
+        expect(entry.id, matches(RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')));
+        expect(entry.slug, matches(RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')));
+        expect(entry.definition.trim(), isNotEmpty);
+        expect(entry.definition.length, lessThanOrEqualTo(500));
+        expect(entry.explanation.trim(), isNotEmpty);
+        expect(entry.strings('categories'), isNotEmpty);
+        expect(entry.strings('examples'), isNotEmpty);
+        expect(entry.strings('skillIds'), isNotEmpty);
+        for (final id in entry.strings('skillIds')) {
           expect(
-            nameOwners[name],
-            entry.id,
-            reason: 'The name "$name" belongs to another meaning.',
+            skillIds,
+            contains(id),
+            reason: '${entry.id}: unknown skill $id',
           );
         }
-        nameOwners[name] = entry.id;
+        for (final id in entry.strings('relatedTerms')) {
+          expect(
+            allIds,
+            contains(id),
+            reason: '${entry.id}: unknown meaning $id',
+          );
+        }
+        expect(entry.data['attributions'], isEmpty);
       }
-    }
-    for (final entry in drafts) {
-      expect(entry.id, matches(RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')));
-      expect(entry.slug, matches(RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')));
-      expect(entry.definition.trim(), isNotEmpty);
-      expect(entry.definition.length, lessThanOrEqualTo(500));
-      expect(entry.explanation.trim(), isNotEmpty);
-      expect(entry.strings('categories'), isNotEmpty);
-      expect(entry.strings('examples'), isNotEmpty);
-      expect(entry.strings('skillIds'), isNotEmpty);
-      for (final id in entry.strings('skillIds')) {
-        expect(
-          skillIds,
-          contains(id),
-          reason: '${entry.id}: unknown skill $id',
-        );
-      }
-      for (final id in entry.strings('relatedTerms')) {
-        expect(
-          allIds,
-          contains(id),
-          reason: '${entry.id}: unknown meaning $id',
-        );
-      }
-      expect(entry.data['attributions'], isEmpty);
-    }
-  });
+    },
+  );
 
   test(
     'draft wording never enters contextual matches or manual definitions',
@@ -89,40 +89,77 @@ void main() {
         expect(
           matchDictionaryTerms(label, drafts),
           isEmpty,
-          reason: '${entry.id} is still an editorial draft.',
+          reason: '${entry.id}: archived draft data must remain private.',
         );
         expect(lookupSelectedDictionaryTerm(label, drafts).hasMatch, isFalse);
-        expect(published.any((live) => live.id == entry.id), isFalse);
       }
     },
   );
 
   test(
-    'review simulation respects ambiguous terms and specific vocabulary',
+    'approved meanings preserve reviewed content and exclude private fields',
     () {
-      final simulated = [
-        ...published,
-        for (final entry in drafts)
-          DictionaryEntry({...entry.data, 'status': 'published'}),
-      ];
+      const publicFields = {
+        'id',
+        'slug',
+        'schemaVersion',
+        'term',
+        'definition',
+        'explanation',
+        'synonyms',
+        'categories',
+        'usage',
+        'regionalUsage',
+        'examples',
+        'relatedTerms',
+        'skillIds',
+        'resourceIds',
+        'contextual',
+        'media',
+        'status',
+        'revision',
+        'attributions',
+      };
       for (final draft in drafts) {
-        final lookup = lookupSelectedDictionaryTerm(draft.term, simulated);
-        expect(
-          lookup.exactMatch?.id,
-          draft.id,
-          reason: 'Exact lookup should resolve the reviewed meaning.',
-        );
-        final matches = matchDictionaryTerms(draft.term, simulated);
-        if (draft.contextual) {
-          expect(matches.map((match) => match.entry.id), contains(draft.id));
-        } else {
-          expect(
-            matches.any((match) => match.entry.id == draft.id),
-            isFalse,
-            reason: 'Ambiguous vocabulary must remain manual-only.',
-          );
-        }
+        final live = published.singleWhere((entry) => entry.id == draft.id);
+        expect(live.published, isTrue);
+        expect(live.data['revision'], 1);
+        expect(live.data.keys.toSet().difference(publicFields), isEmpty);
+        expect(live.data, {
+          for (final field in draft.data.entries)
+            if (publicFields.contains(field.key)) field.key: field.value,
+          'status': 'published',
+        });
+        expect(draft.data['editorial'], isNotEmpty);
+        // An archive with the same ID must never replace the public record.
+        final mixedLookup = lookupSelectedDictionaryTerm(draft.term, [
+          ...drafts,
+          ...published,
+        ]);
+        expect(mixedLookup.exactMatch?.published, isTrue);
+        expect(mixedLookup.exactMatch?.data, live.data);
       }
     },
   );
+
+  test('published batch respects ambiguous terms and specific vocabulary', () {
+    for (final draft in drafts) {
+      final lookup = lookupSelectedDictionaryTerm(draft.term, published);
+      expect(
+        lookup.exactMatch?.id,
+        draft.id,
+        reason: 'Exact lookup should resolve the reviewed meaning.',
+      );
+      final matches = matchDictionaryTerms(draft.term, published);
+      if (draft.contextual) {
+        expect(matches.map((match) => match.entry.id), contains(draft.id));
+      } else {
+        expect(
+          matches.any((match) => match.entry.id == draft.id),
+          isFalse,
+          reason: 'Ambiguous vocabulary must remain manual-only.',
+        );
+      }
+    }
+  });
 }
