@@ -6,6 +6,10 @@ navigation fix `de8bf7d`, is deployed as Hosting `bbd56e801cd43c64`.
 This includes the earlier canonical naming, UI readability, Contact/Connection,
 and disease-prevention improvements.
 
+Local work is ahead of production: the larger curriculum/Dictionary batch below
+is integrated and verified locally, together with read-only Horse browsing from
+a Rider profile. These changes are **not published or deployed**.
+
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
@@ -26,6 +30,76 @@ and disease-prevention improvements.
 - The release preserves all pre-existing skill records, assessment requirements,
   progress, and verifications. No Functions, rules, or claims changed.
 
+## Larger local curriculum and Dictionary batch
+
+**Status: integrated locally, unpublished.** The owner requested larger coherent
+batches across existing families and clearer definitions for horse terminology.
+Local inventory is **33 families, 96 skills, 205 standards, and 84 legacy mappings**;
+verified production remains `rev_000009` at **33 / 88 / 195 / 84**.
+
+| Capability | Independent new records | Available levels | Existing families |
+|---|---|---|---|
+| Half-Pass | `rider.mounted.half_pass`, `horse.mounted.half_pass` | Advanced | Mounted → Lateral Movements |
+| Leg Yield | `rider.in_hand.leg_yield`, `horse.in_hand.leg_yield` | Introductory, Intermediate | In-Hand → Ground Control & Yielding |
+| Shoulder-In | `rider.in_hand.shoulder_in`, `horse.in_hand.shoulder_in` | Intermediate | In-Hand → Ground Control & Yielding |
+| Gallop | `rider.mounted.gallop`, `horse.mounted.gallop` | Advanced | Mounted → Gaits, Rhythm & Transitions |
+
+- The batch adds **8 skill records and 10 standards at version 1**. Rider criteria
+  assess human judgment, position, timing, and communication on prepared horses;
+  Horse criteria assess the horse's movement and responses with capable partners.
+  Ground work does not require trot; Half-Pass uses walk preparation and balanced
+  trot without compulsory canter; Gallop assesses control and judgment without
+  speed or distance quotas. Hand gallop is not treated as a universal Gallop alias.
+- Exactly four existing family descriptions clarify the two In-Hand Ground Control
+  & Yielding families and the two Mounted Gaits, Rhythm & Transitions families.
+  All **88 pre-existing skill records are preserved**, including assessments,
+  versions, aliases, links, and legacy mappings. No families, Driving records,
+  category/schema changes, or Renvers records were added.
+- Curriculum checksum:
+  `098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`.
+- [Dictionary batch 2](../curriculum/dictionary/batch_02_drafts.json) contains
+  **27 local editorial drafts**, all with `status: "draft"`. They are private
+  editorial material, not published Dictionary entries. The 84-entry published
+  seed, existing meaning IDs/slugs, and public content remain unchanged. Skill
+  guide footers link only to existing published meanings, so draft Half-Pass and
+  Gallop entries do not create unresolved public links.
+- Automatic contextual matching is disabled in six drafts: Stifle, Frog (Hoof),
+  Curb Bit, Suspension (Gait), Rack (Gait), and Fox Trot. Their ambiguous everyday
+  or equipment/movement usage must not cause unsolicited inline highlighting.
+- All **26 focused curriculum/Dictionary checks** passed, including the
+  database-independence, offline-fallback, and all-96-guides rendering checks.
+  The three Dictionary draft tests passed again after the final Hock/Stifle edits,
+  and focused analysis of six files is clean. The web release build passed with
+  WebAssembly and JavaScript output. All eight bundled curriculum JSON files
+  match source byte-for-byte; private Dictionary drafts are absent from public
+  assets. This is local verification, not a production release.
+- New owner decision: Horse skills are browsable from a Rider profile without a
+  Horse recording target. The interface uses **Browsing Horse Skills**; recording
+  stays disabled in that context. Horse progress may be recorded only from an
+  explicit Horse profile with the appropriate permissions. Browsing or following
+  a counterpart never implicitly assigns Horse progress to a Rider or selects a
+  horse as a recording target. Local commit `c831923` implements this behavior.
+  All 22 V2 view tests passed, including phone/desktop browsing with and without a
+  cached horse, direct links, Rider return, and explicit Horse-profile recording.
+  Focused UI analysis is clean. The lead inspected both dark-theme preview
+  captures; the notice is readable with no overflow. Captures use in-memory test
+  data and are not evidence of a new production deployment.
+
+Authoring references: [FEI movement geometry](https://inside.fei.org/system/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202024.pdf),
+[FEI Half-Pass explanation](https://www.fei.org/stories/lifestyle/teach-me/perfect-half-pass-dressage),
+[FEI in-hand lateral-work example](https://www.fei.org/node/35009), and
+[University of Georgia gait distinctions](https://fieldreport.caes.uga.edu/publications/B1401/evaluating-common-equine-performance-classes/).
+Use movement definitions without importing competition angles, equipment rules,
+scoring, collection demands, or timed exercise prescriptions. Dictionary drafts
+record entry-specific sources, including
+[University of Minnesota limb anatomy](https://open.lib.umn.edu/largeanimalanatomy/chapter/distal-limb/),
+[the current pelvic-limb source for Hock](https://pressbooks.umn.edu/largeanimalanatomy/chapter/pelvic-limb/),
+[Oregon State tack education](https://extension.oregonstate.edu/sites/extd8/files/2023-07/pnw587-04.pdf),
+[the equipment manufacturer's Sidepull explanation](https://incaequestrian.com/blogs/hub/sidepulls-explained),
+[University of Florida gait genetics](https://ask.ifas.ufl.edu/publication/AN332), and
+[University of Nebraska biosecurity](https://animalscience.unl.edu/biosecurity-horses/).
+These references support local editorial drafts; they do not authorize publication.
+
 ## Authority and settled decisions
 
 - The owner's latest explicit decisions govern conflicting older examples. Read
@@ -34,6 +108,9 @@ and disease-prevention improvements.
 - Preserve Subject → Category → Skill Family → Skill → Difficulty Level.
   `realm` is internal. Rider and Horse are independent learners; difficulty,
   self-assessment, and instructor verification remain separate.
+- Browsing Horse skills from a Rider profile does not require a Horse recording
+  target. Show **Browsing Horse Skills** and disable recording until an explicit
+  Horse profile is the authorized progress target.
 - Equivalent capabilities share canonical titles across existing contexts. Subject
   and Category appear separately. Complete previous titles and valid alternatives
   remain searchable through `aliases[]`. Equal names never imply equal identities.
@@ -47,9 +124,10 @@ and disease-prevention improvements.
   See the [Dictionary principles](EQUESTRIAN_DICTIONARY_GUIDING_PRINCIPLES.md).
 - The owner accepts reduced web background blur. Double-gradient polishing is deferred.
 - Development pace (owner confirmed 2026-11-29): the app is not actively used.
-  Move quickly through small working increments, focused verification, and local
-  commits; fix issues as they appear. Continue routine local work autonomously
-  and avoid repeated audits or prolonged polishing before feedback.
+  Move quickly through working increments, focused verification, and local
+  commits; batch related curriculum and Dictionary additions coherently when the
+  owner requests larger increments. Fix issues as they appear, continue routine
+  local work autonomously, and avoid repeated audits or prolonged polishing before feedback.
 
 ## Ownership and implementation
 

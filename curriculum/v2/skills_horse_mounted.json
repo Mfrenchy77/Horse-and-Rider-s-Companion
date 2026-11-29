@@ -629,6 +629,113 @@
     }
   },
   {
+    "id": "horse.mounted.gallop",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.gaits_rhythm_transitions",
+    "name": "Gallop",
+    "aliases": [
+      "Controlled gallop",
+      "Galloping under saddle"
+    ],
+    "summary": "The horse's ability to carry a capable rider in a recognizable four-beat gallop with coordinated movement, an appropriate pace, and responsive returns to slower gaits.",
+    "purpose": "Records comfortable, responsive galloping as a distinct gait without equating greater speed, racing results, or exhaustion with proficiency.",
+    "safety": [
+      "Introduce controlled galloping with qualified help and a capable rider only when the horse is physically prepared, comfortable, and responsive in slower work.",
+      "Choose suitable footing, clear sightlines, generous space, and a planned slowing area; avoid tight turns, crowded routes, roads, or sudden demands near hazards.",
+      "Stop for distress, fatigue, irregular movement, or loss of control. Do not chase a frightened horse forward or repeat fast work to exhaustion."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Offering a controlled four-beat gallop under a capable rider, maintaining coordinated movement and answering pace and downward requests on a suitable route.",
+        "components": [
+          {
+            "title": "Recognizable four-beat movement",
+            "description": "Show the gallop's separate footfalls rather than only a lengthened three-beat canter. Irregular or strained canter is not counted as gallop simply because four sounds are heard."
+          },
+          {
+            "title": "Coordinated carriage and composure",
+            "description": "Carry the rider in organized forward movement without sustained rushing, bracing, or loss of attention. Judge relaxation with posture, breathing, and responsiveness together."
+          },
+          {
+            "title": "Responsive pace and downward recovery",
+            "description": "Answer appropriate pace and direction requests on a clear line and return smoothly through slower gaits when asked. Racing speed, a measured distance, or abrupt stopping is not required."
+          }
+        ],
+        "learning": "With a capable rider, develops controlled galloping with occasional hurried acceleration, uneven balance, or delayed downward response while readiness and workload are carefully managed.",
+        "proficient": "With a capable rider on suitable ground, maintains a recognizable controlled four-beat gallop with coordinated, comfortable movement and attention to appropriate pace and direction requests, then returns smoothly through slower gaits when asked without persistent rushing or bracing. No maximum speed, distance quota, or racing performance is required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.gallop",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.canter",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "horse.mounted.transitions",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 32,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Observe Readiness Before Faster Work",
+          "focusLevel": "advanced",
+          "summary": "With a qualified trainer and capable rider, review the horse's comfortable movement and clear responses in slower gaits on suitable ground. Confirm the route and recovery space, leaving galloping for a day when fitness, confidence, and conditions support it.",
+          "whatToNotice": "Does the horse stay willing, coordinated, and responsive before speed is added? Notice stiffness, fatigue, or worry that calls for an easier session."
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "A Responsive Gallop With an Easy Recovery",
+          "focusLevel": "advanced",
+          "summary": "On a trainer-approved clear route, observe a brief controlled gallop with a capable rider and a planned return through slower gaits. Allow ample space to recover and finish or simplify when the horse's balance, attention, or comfort changes.",
+          "whatToNotice": "Look for recognizable four-beat movement and a willing downward response. Does the horse remain attentive rather than building speed or bracing against the cue?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Building speed instead of answering pace requests",
+          "guidance": "Review preparation, understanding, and the environment with the trainer. Return to comfortable slower work rather than holding harder or repeating a fast effort."
+        },
+        {
+          "issue": "Losing coordination as fatigue appears",
+          "guidance": "End the faster task and review fitness, recovery, footing, and comfort with qualified help. Another gallop is not the answer to tiring or irregular movement."
+        }
+      ],
+      "trainerInsight": "A useful gallop remains coordinated and responsive; more speed is not proof of greater ability.",
+      "welfareNote": "Persistent gait changes, uneven steps, or reluctance to slow needs a comfort and readiness review; do not assume the horse is simply being difficult.",
+      "relatedDictionaryTerms": [
+        "canter",
+        "rhythm",
+        "tempo",
+        "self-carriage"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.gallop",
+        "horse.mounted.canter"
+      ]
+    }
+  },
+  {
     "id": "horse.mounted.counter_canter",
     "schemaVersion": 2,
     "status": "active",
@@ -1891,6 +1998,113 @@
       "relatedSkillIds": [
         "rider.mounted.travers",
         "horse.mounted.shoulder_in"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.half_pass",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.lateral_movements",
+    "name": "Half-Pass",
+    "aliases": [
+      "Half pass",
+      "Appuyer"
+    ],
+    "summary": "The horse's ability to move diagonally forward and sideways with bend toward the movement, coordinated crossing, and balanced transitions back to straight travel.",
+    "purpose": "Records the horse's developing bent diagonal coordination separately from a rider's ability to organize the aids.",
+    "safety": [
+      "Introduce the movement with a capable rider and qualified help after appropriate physical preparation, on suitable footing with frequent straight breaks.",
+      "Adapt the angle and length to the horse's comfort and strength; never force a tucked head, exaggerated crossing, or sustained work through fatigue.",
+      "Walk and balanced trot are sufficient at this level. Canter, competition collection, and fixed arena patterns are not assessment requirements."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Carrying slight, even bend into diagonal movement at walk and balanced trot in both directions, with organized alignment and willing straight recovery.",
+        "components": [
+          {
+            "title": "Bent diagonal movement",
+            "description": "Move forward and sideways with the body bent toward the movement, the forehand slightly ahead of the quarters, and coordinated crossing appropriate to walk or trot."
+          },
+          {
+            "title": "Rhythm and comfortable alignment",
+            "description": "Maintain recognizable gait rhythm and freedom through the body without rushing sideways, dragging the quarters, or twisting only the neck."
+          },
+          {
+            "title": "Willing entry and return straight",
+            "description": "Enter a shallow half-pass from organized forward movement and return straight on light, clear requests. Longer lines and steeper angles are optional applications, not extra checklists."
+          }
+        ],
+        "learning": "With a capable rider, develops half-pass with occasional loss of bend, quarters leading, hurried crossing, or uneven rhythm before returning to simpler preparation.",
+        "proficient": "With a capable rider, executes balanced half-pass at walk and trot in both directions with slight, even bend toward the diagonal movement, the forehand slightly leading, coordinated crossing, and steady rhythm. Enters and returns straight willingly without sustained rushing or bracing. Canter and competition collection are not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.half_pass",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.travers",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "horse.mounted.leg_yield",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Comfortable Bent Steps on a Shallow Line",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and qualified help on sound footing, allow a short, shallow walk half-pass followed by straight steps. Observe the horse's bend, crossing, and willingness before increasing the sideways demand or moving into trot.",
+          "whatToNotice": "Look for shoulders slightly leading and bend through the body, not just the neck. Does the horse keep a willing walk rhythm as it returns straight?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Balanced Trot With Clear Straight Recoveries",
+          "focusLevel": "advanced",
+          "summary": "Use brief trot half-pass lines in both directions with a capable rider, leaving space to straighten and recover. Keep the angle modest enough for coordinated movement, and simplify if the horse hurries, braces, or loses its bend.",
+          "whatToNotice": "Does the horse keep its rhythm while carrying the diagonal line? Notice whether shoulders and quarters stay organized without a stiff neck or rushing."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Hindquarters moving ahead of the shoulders",
+          "guidance": "Reduce the sideways demand with the rider and trainer. Return to a shallow line that permits forward steps, then observe whether alignment becomes more coordinated."
+        },
+        {
+          "issue": "Losing rhythm as the diagonal becomes steeper",
+          "guidance": "Use easier straight stretches and a shallower angle, checking readiness and fatigue. More crossing is not progress if the horse loses comfortable, willing movement."
+        }
+      ],
+      "trainerInsight": "A useful half-pass carries bend and rhythm across a diagonal; steep crossing alone does not show balance.",
+      "welfareNote": "Persistent one-sided stiffness, irregular steps, or loss of willingness needs a comfort review and easier work rather than stronger requests.",
+      "relatedDictionaryTerms": [
+        "lateral-movement",
+        "bend",
+        "suppleness",
+        "straightness"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.half_pass",
+        "horse.mounted.travers"
       ]
     }
   },

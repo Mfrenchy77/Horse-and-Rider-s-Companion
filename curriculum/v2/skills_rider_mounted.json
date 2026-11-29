@@ -1021,6 +1021,117 @@
     }
   },
   {
+    "id": "rider.mounted.gallop",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.gaits_rhythm_transitions",
+    "name": "Gallop",
+    "aliases": [
+      "Controlled gallop",
+      "Galloping under saddle"
+    ],
+    "summary": "Riding a prepared horse in a controlled four-beat gallop with independent balance, thoughtful route and pace choices, and a planned return to slower gaits.",
+    "purpose": "Develops the rider's balance and risk judgment for galloping without making racing speed, distance, or competition performance the goal.",
+    "safety": [
+      "Learn with qualified in-person help on an experienced, prepared horse. Use a planned route with suitable footing, visibility, clear space, and ample room to slow down gradually.",
+      "Check protective headgear, footwear, tack, horse fitness, and reliable slower-gait responses first. Do not practise on roads, crowded routes, tight turns, or unsuitable ground.",
+      "Never chase maximum speed, provoke a bolt, or use an abrupt turn as a universal stopping method. Slow early and stop the session if control, comfort, or footing becomes uncertain."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Planning and riding a controlled gallop on suitable ground with adaptable independent balance, clear communication, and safe downward recovery.",
+        "components": [
+          {
+            "title": "Recognizing the actual gait",
+            "description": "A gallop has four separate footfalls as the canter's middle diagonal pair separates. A longer three-beat canter is still canter; a stiff, irregular four-beat canter is not the goal."
+          },
+          {
+            "title": "Independent balance and following hands",
+            "description": "Adapt a balanced light seat to the horse and terrain without using rein pressure to support your body. Keep hands able to follow and communicate clearly."
+          },
+          {
+            "title": "Planning pace, route, and recovery",
+            "description": "Choose a clear line and an appropriate pace for the horse and footing, allowing plenty of room to return smoothly to slower gaits. No maximum speed, timed distance, or racing task is required."
+          }
+        ],
+        "learning": "Practices controlled galloping on a prepared horse with qualified support while refining route choices, balanced light seat, pace awareness, or early downward preparation.",
+        "proficient": "Independently assesses a suitable route and conditions, rides a prepared horse in a recognizable controlled four-beat gallop with independent balance and following hands, chooses pace and line thoughtfully, and prepares a smooth return through slower gaits before space or control is compromised. Recognizes when not to gallop or to end the session. No maximum speed or distance quota is required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.gallop",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.canter",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.mounted.emergency_control",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 32,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Plan the Line and the Slowing Space",
+          "focusLevel": "advanced",
+          "summary": "With a qualified instructor and an experienced horse, inspect a suitable route and agree on pace and ample room to slow down. Rehearse your position and downward preparation in slower gaits first; choose not to gallop if the conditions or responses are uncertain.",
+          "whatToNotice": "Can you explain why the footing, visibility, space, and horse are suitable today? Notice whether your plan leaves time to act before a hazard is close."
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "Follow a Controlled Gallop and Return Smoothly",
+          "focusLevel": "advanced",
+          "summary": "On the agreed clear route with qualified supervision, follow a brief controlled gallop on a prepared horse with a balanced light seat and soft hands. Begin the return to slower gaits while there is ample room, and review your timing before another effort.",
+          "whatToNotice": "Do you stay balanced without holding yourself up on the reins? Notice whether looking ahead and preparing early lets you slow smoothly without an abrupt pull."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Using the reins to brace your body at speed",
+          "guidance": "Review light-seat balance and following hands with an instructor at slower gaits. Return to that work until you can stay centered without pulling on the horse for support."
+        },
+        {
+          "issue": "Waiting too long to prepare the downward transition",
+          "guidance": "Walk the plan through with your instructor and leave more room for recovery. Practise clear slower-gait responses before considering another controlled gallop."
+        }
+      ],
+      "trainerInsight": "Good galloping judgment includes a clear plan for slowing down, and the choice not to gallop today.",
+      "welfareNote": "Unexpected loss of rhythm, repeated reluctance, or fatigue calls for a pause and assessment of comfort and readiness rather than another faster effort.",
+      "relatedDictionaryTerms": [
+        "canter",
+        "rhythm",
+        "tempo",
+        "independent-seat"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.gallop",
+        "rider.theory.progressive_conditioning"
+      ]
+    }
+  },
+  {
     "id": "rider.mounted.counter_canter",
     "schemaVersion": 2,
     "status": "active",
@@ -2462,6 +2573,113 @@
       "relatedSkillIds": [
         "horse.mounted.travers",
         "rider.mounted.shoulder_in"
+      ]
+    }
+  },
+  {
+    "id": "rider.mounted.half_pass",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.lateral_movements",
+    "name": "Half-Pass",
+    "aliases": [
+      "Half pass",
+      "Appuyer"
+    ],
+    "summary": "Guiding a prepared horse diagonally forward and sideways with bend toward the movement, while keeping personal balance, clear aid timing, and steady rhythm.",
+    "purpose": "Develops coordinated control of bend, direction, and alignment without treating bent diagonal movement as leg yield or requiring a competition pattern.",
+    "safety": [
+      "Learn with qualified help on a horse already prepared for the movement; use suitable footing and allow room to return straight before tension grows.",
+      "Keep the angle and length suited to the horse's strength. Do not pull the neck sideways, force crossing, or continue when fatigue or discomfort changes movement.",
+      "Walk preparation and balanced trot are assessed here. Canter, competition collection, fixed head position, and a prescribed diagonal angle are not required."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Preparing at walk and riding balanced trot half-pass in both directions with coordinated bend, diagonal travel, and clear straight entries and exits.",
+        "components": [
+          {
+            "title": "Bend toward the direction of movement",
+            "description": "Half-pass moves diagonally forward and sideways with slight, even body bend toward the movement. It differs from the nearly straight body and slight opposite flexion of leg yield."
+          },
+          {
+            "title": "Keeping shoulders and quarters organized",
+            "description": "Keep the forehand slightly ahead of the hindquarters while guiding the diagonal line. Coordinate the prepared horse's familiar aids without leaning sideways or dragging the neck across."
+          },
+          {
+            "title": "Straight preparation and recovery",
+            "description": "Use brief walk preparation before balanced trot. Straighten when balance or rhythm fades; accuracy of communication matters more than steep angles, long diagonals, or show-ring marks."
+          }
+        ],
+        "learning": "Practices half-pass on a prepared horse while refining personal alignment, bend and sideways timing, or a smooth return to straight movement without losing rhythm.",
+        "proficient": "Independently prepares and guides a reasonably prepared horse in half-pass at walk and balanced trot in both directions, coordinating bend toward the diagonal movement with the forehand slightly leading. Maintains centered balance and following hands, makes clear straight entries and exits, and simplifies promptly when rhythm or comfort changes. Canter and competition collection are not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.half_pass",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.travers",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.mounted.leg_yield",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Find Bend and Diagonal Direction at Walk",
+          "focusLevel": "advanced",
+          "summary": "With qualified help and a prepared horse on level footing, explore a short, shallow half-pass at walk, then return straight. Keep your body centered and let familiar cues guide the diagonal line instead of pulling the neck toward the destination.",
+          "whatToNotice": "Can you feel the difference from leg yield: bend toward the movement, with shoulders slightly leading? Notice if your own torso starts leaning sideways."
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Carry the Same Clarity Into Trot",
+          "focusLevel": "advanced",
+          "summary": "On a prepared horse, use brief half-pass lines in balanced trot in both directions, with straight stretches between them. Choose a shallow line and end the sideways request while your hands, seat, and cue timing still feel organized.",
+          "whatToNotice": "Notice whether you can straighten smoothly without a last-moment rein pull. If rhythm changes, simplify the line before asking for more sideways reach."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Leaning sideways to move the horse across",
+          "guidance": "Return to walk and check your own alignment with an instructor. Guide a shallower diagonal from a centered seat rather than shifting your torso toward the destination."
+        },
+        {
+          "issue": "Quarters leading or the neck bending alone",
+          "guidance": "Use a prepared horse and qualified feedback to check your aid timing. Return straight, reduce the angle, and rebuild even body bend without stronger sideways pulling."
+        }
+      ],
+      "trainerInsight": "Half-pass asks you to coordinate bend and direction; a shallower, clearer line is often the better lesson.",
+      "welfareNote": "A stiff neck, hurried steps, or repeated one-sided difficulty calls for a pause to check comfort and readiness, not a steeper line.",
+      "relatedDictionaryTerms": [
+        "lateral-movement",
+        "bend",
+        "flexion",
+        "straightness"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.half_pass",
+        "rider.mounted.travers"
       ]
     }
   },

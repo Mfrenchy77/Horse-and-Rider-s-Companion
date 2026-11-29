@@ -158,7 +158,7 @@ The Theory & Knowledge expansion was previously reported in production with:
 - 149 difficulty-level standards
 - 84 legacy skill mappings
 
-These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified on 2026-11-29 contains **33 Skill Families, 88 Skills, 195 difficulty-level standards, and 84 legacy skill mappings**. A read-only production check on the same date verified active revision `rev_000009` at those counts, after the approved Ambling Gaits and Jumping publication. See `docs/PROJECT_STATE.md` for current local and production status and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
+These are historical release counts, not a verified current production inventory. The integrated local curriculum on 2026-11-29 contains **33 Skill Families, 96 Skills, 205 difficulty-level standards, and 84 legacy skill mappings**. The larger local batch is **not published**. A separate read-only production check verified active revision `rev_000009` at **33 families, 88 skills, 195 standards, and 84 legacy mappings**, after the approved Ambling Gaits and Jumping publication. The 27 new local Dictionary drafts are private editorial material; the 84-entry published seed is unchanged. See `docs/PROJECT_STATE.md` for the local batch, verification, current production status, and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
 
 ### Existing Documentation
 
@@ -177,6 +177,8 @@ Linked skills from Resources, profile skill lists, and associated-skill dialogs 
 Legacy IDs must resolve through existing mappings.
 
 Preserve Rider/Horse context and difficulty-level selection.
+
+Horse skills must remain browsable from a Rider profile without a Horse recording target. Show **Browsing Horse Skills** in that context and keep recording disabled. Record Horse progress only from an explicit Horse profile with the appropriate permissions; browsing must never attach Horse progress to a Rider or silently select a horse as the recording target.
 
 Newly selected skills should open at the top of their details.
 

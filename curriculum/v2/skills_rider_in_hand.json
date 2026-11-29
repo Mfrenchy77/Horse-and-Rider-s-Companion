@@ -646,6 +646,247 @@
     }
   },
   {
+    "id": "rider.in_hand.leg_yield",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "In_Hand",
+    "familyId": "rider.in_hand.ground_control_yielding",
+    "name": "Leg Yield",
+    "aliases": [
+      "In-hand leg yield",
+      "Leg yield from the ground",
+      "Forward and sideways in-hand"
+    ],
+    "summary": "Guiding a prepared horse forward and sideways from the ground with an almost straight body, safe handler positioning, and timely release.",
+    "purpose": "Develops clear ground communication for diagonal movement, distinct from purely sideways sidepass and stationary body turns.",
+    "safety": [
+      "Learn positioning with qualified in-person help on a prepared horse in a clear enclosure with sound footing; begin at walk.",
+      "Keep yourself beside the shoulder with room to follow the movement and step clear. Do not stand in front of the crossing feet or trap yourself between horse and wall.",
+      "Organize lead or lines without wrapping them around hands or body. Pause if crowding, confusion, or tension increases; no particular headgear, whip, or pressure sequence is required."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Choosing a safe working position and asking a prepared horse for brief forward-and-sideways walk steps before releasing back to straight leading.",
+        "components": [
+          {
+            "title": "Forward and sideways, rather than sideways only",
+            "description": "Leg yield combines forward and sideways travel with the body almost straight and any slight poll flexion away from the sideways direction. Sidepass travels sideways without that forward line."
+          },
+          {
+            "title": "Safe position and a clear release",
+            "description": "Follow beside the shoulder, with an exit and freely organized lead or lines. Use cues the prepared horse understands and soften as it offers the requested diagonal step."
+          }
+        ],
+        "learning": "Practices short walk leg-yield requests with guidance on positioning, following the feet, or releasing before the horse crowds or turns instead of stepping diagonally.",
+        "proficient": "Independently chooses a safe position beside a prepared horse, keeps lead or lines organized, and uses clear, light ground cues for brief forward-and-sideways walk steps in both directions with an almost straight body. Follows without entering the feet's path and releases back to straight leading before balance or personal space is lost. Trot is not required.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Coordinating entries, alignment adjustments, and straight exits from walk leg yield in both directions while keeping safe, adaptable handler spacing.",
+        "components": [
+          {
+            "title": "Changing between straight and diagonal lines",
+            "description": "Begin from forward leading, guide the chosen shallow diagonal, and return straight without dragging the head sideways or blocking the forward steps."
+          },
+          {
+            "title": "Adjusting shoulders and quarters thoughtfully",
+            "description": "Notice which end leads too far and adapt position and cue timing without escalating pressure. Keep shoulders slightly ahead of, rather than behind, the quarters."
+          },
+          {
+            "title": "Keeping the task comfortable",
+            "description": "Choose line and angle for the space and horse, simplify when rhythm or willingness changes, and keep the exercise at walk; trot is an optional later application."
+          }
+        ],
+        "learning": "Guides walk leg yields on both sides while refining entries, separate shoulder and quarter adjustments, or a prompt return straight when the path or rhythm changes.",
+        "proficient": "Independently guides a prepared horse between straight leading and balanced forward-and-sideways walk lines in both directions, adapts handler spacing safely, and makes timely shoulder or quarter adjustments while preserving an almost straight body and forward rhythm. Gives a clear release and straight exit, and simplifies when tension or crowding appears. Trot is not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.in_hand.leg_yield",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.in_hand.leading",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.in_hand.sidepass_in_hand",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.mounted.leg_yield",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Follow a Short Walk Diagonal Safely",
+          "focusLevel": "introductory",
+          "summary": "With qualified help and a prepared horse in a clear enclosure, choose a safe place beside the shoulder and invite a brief forward-and-sideways step. Follow without entering the feet's path, then soften and return to straight leading.",
+          "whatToNotice": "Notice whether you leave room for forward steps and keep your own exit clear. Are you following the diagonal rather than pulling the horse toward you?"
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Change From Straight to Diagonal and Back",
+          "focusLevel": "intermediate",
+          "summary": "On level footing, link straight leading with a shallow walk leg yield in each direction, then return straight. Ask a knowledgeable helper to watch your position and timing, and simplify before the horse crowds or loses its forward rhythm.",
+          "whatToNotice": "Can you spot whether shoulders or quarters lead too much and adjust your timing? Notice if a softer, earlier release makes the straight exit clearer."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Blocking forward steps while asking sideways",
+          "guidance": "Return to ordinary walk leading with qualified feedback. Open enough space for the diagonal and change your position rather than pulling the head across or asking harder."
+        },
+        {
+          "issue": "Getting ahead of the shoulder or too close to the feet",
+          "guidance": "Pause and reset your own position with a knowledgeable helper. Use a shallower line and clear exits so you can follow beside the horse without backing into its path."
+        }
+      ],
+      "trainerInsight": "Keep somewhere forward to go: leg yield joins forward and sideways, while your own feet stay safely clear.",
+      "welfareNote": "Crowding, rushing, or repeated one-sided difficulty is a reason to simplify and check understanding and comfort, not to increase pressure.",
+      "relatedDictionaryTerms": [
+        "leg-yield",
+        "lateral-movement",
+        "straightness",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "horse.in_hand.leg_yield",
+        "rider.in_hand.leading"
+      ]
+    }
+  },
+  {
+    "id": "rider.in_hand.shoulder_in",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "In_Hand",
+    "familyId": "rider.in_hand.ground_control_yielding",
+    "name": "Shoulder-In",
+    "aliases": [
+      "In-hand shoulder-in",
+      "Shoulder-in from the ground",
+      "Épaule en dedans in-hand"
+    ],
+    "summary": "Guiding a prepared horse forward at walk with slight, even body bend and the shoulders brought inward from the hindquarters' track, using safe ground positioning and clear release.",
+    "purpose": "Develops the handler's coordination of forward movement, shoulder placement, and bend beyond stationary shoulder turns or sideways yielding.",
+    "safety": [
+      "Learn working positions with qualified in-person help on a prepared horse in a clear enclosure with suitable footing, and keep the exercise at walk.",
+      "Leave room beside the horse and a safe exit. Never stand directly ahead of the crossing forefeet, under the neck, or trapped between horse and wall.",
+      "Use familiar, light cues and organized lead or lines without wrapping them around hands or body. Do not pull the neck into a shape or force a fixed angle."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Coordinating walk shoulder-in from the ground in both directions, with safe handler spacing, slight body bend, and clear forward entries and straight exits.",
+        "components": [
+          {
+            "title": "Shoulder placement with real body bend",
+            "description": "Bring the shoulders slightly inward from the hindquarters' line while continuing forward. Recognizable three-track alignment means the feet travel along three lines, rather than only bending the neck."
+          },
+          {
+            "title": "Following safely while timing requests",
+            "description": "Choose a working position with qualified help, stay clear of the forefeet, and coordinate familiar shoulder and forward cues without blocking the horse or hauling on the lead."
+          },
+          {
+            "title": "Shallow preparation and straight recovery",
+            "description": "Use shoulder-fore, a smaller shoulder displacement, as preparation if helpful. Return straight before rhythm or spacing deteriorates; trot and a fixed competition angle are not required."
+          }
+        ],
+        "learning": "Practices ground shoulder-in with feedback on safe positioning, matching forward steps, distinguishing body bend from neck flexion, or timing a clear straight exit.",
+        "proficient": "Independently guides a prepared horse in recognizable shoulder-in at walk in both directions, coordinating slight, even body bend and inward shoulder placement with continuing forward movement and three-track alignment. Keeps safe working space and freely organized lead or lines, releases clearly, and returns straight before rhythm or personal space is lost. Trot is not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.in_hand.shoulder_in",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.in_hand.leg_yield",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.in_hand.yield_forequarters",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.mounted.shoulder_in",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Follow the Shoulder Without Blocking the Walk",
+          "focusLevel": "intermediate",
+          "summary": "With qualified help on a prepared horse, choose a safe working position on level footing and explore a shallow shoulder displacement at walk. Keep room for forward steps and a clear exit, returning straight before your position becomes crowded.",
+          "whatToNotice": "Can you follow beside the horse without stepping into the forefeet's path? Notice whether your hands allow forward movement while guiding the shoulders."
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "Find Body Bend and a Clear Straight Exit",
+          "focusLevel": "intermediate",
+          "summary": "From a settled walk in clear space, guide a brief shoulder-in on each side with a prepared horse and qualified feedback. Match your own footwork to the forward rhythm, then release into a straight line rather than holding the bend in place.",
+          "whatToNotice": "Ask a helper whether the body bends evenly and the feet follow three tracks. Notice whether a timely straight exit protects your spacing and cue clarity."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Bending only the neck while the body stays straight",
+          "guidance": "Ask a qualified helper to check shoulder placement and body bend. Reduce the angle, refresh forward walk, and change your timing rather than drawing the nose farther inward."
+        },
+        {
+          "issue": "Losing safe space while following the shoulders",
+          "guidance": "Pause before your feet enter the horse's path. Reset the working position with qualified help and use a shorter, shallower request with room to return straight."
+        }
+      ],
+      "trainerInsight": "Guide shoulders and forward steps together; your own safe position makes a small, clear shoulder-in possible.",
+      "welfareNote": "Crowding, shortened steps, or persistent one-sided difficulty calls for simpler work and a comfort check, not a sharper angle or stronger hold.",
+      "relatedDictionaryTerms": [
+        "shoulder-in",
+        "shoulder-fore",
+        "bend",
+        "straightness"
+      ],
+      "relatedSkillIds": [
+        "horse.in_hand.shoulder_in",
+        "rider.in_hand.leg_yield"
+      ]
+    }
+  },
+  {
     "id": "rider.in_hand.longeing",
     "schemaVersion": 2,
     "status": "active",

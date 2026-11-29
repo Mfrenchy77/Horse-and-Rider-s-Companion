@@ -58,7 +58,7 @@
     "subject": "rider",
     "realm": "In_Hand",
     "name": "Ground Control & Yielding",
-    "description": "Guiding the hindquarters, forequarters, and full body sideways from the ground.",
+    "description": "Guiding the shoulders, hindquarters, and whole body through turns, sideways steps, and forward-and-sideways work with appropriate bend from the ground.",
     "sortOrder": 20,
     "schemaVersion": 2
   },
@@ -94,7 +94,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Gaits, Rhythm & Transitions",
-    "description": "Riding walk, trot, canter, and applicable natural ambling gaits with balance, rhythm, rebalancing, and clear transitions.",
+    "description": "Riding walk, trot, canter, gallop, and applicable natural ambling gaits with balance, rhythm, rebalancing, and clear transitions.",
     "sortOrder": 20,
     "schemaVersion": 2
   },
@@ -202,7 +202,7 @@
     "subject": "horse",
     "realm": "In_Hand",
     "name": "Ground Control & Yielding",
-    "description": "Responding calmly and coordinately from the ground to yield the hindquarters, forequarters, and full body sideways.",
+    "description": "Responding calmly to ground cues for turns, sideways steps, and forward-and-sideways movement with appropriate bend and comfortable handler space.",
     "sortOrder": 15,
     "schemaVersion": 2
   },
@@ -247,7 +247,7 @@
     "subject": "horse",
     "realm": "Mounted",
     "name": "Gaits, Rhythm & Transitions",
-    "description": "Carrying a rider in walk, trot, canter, and applicable natural ambling gaits with steady rhythm and responsive transitions.",
+    "description": "Carrying a rider in walk, trot, canter, gallop, and applicable natural ambling gaits with steady rhythm and responsive transitions.",
     "sortOrder": 20,
     "schemaVersion": 2
   },

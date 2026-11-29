@@ -1,0 +1,1238 @@
+[
+  {
+    "id": "fetlock",
+    "slug": "fetlock",
+    "term": "Fetlock",
+    "definition": "The lower-leg joint between the cannon bone and the pastern, found above each hoof.",
+    "explanation": "It bends as the leg carries weight. Nearby tendons and ligaments help support it.",
+    "synonyms": [
+      "fetlocks",
+      "fetlock joint",
+      "fetlock joints"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The handler noticed swelling around the left front fetlock."
+    ],
+    "relatedTerms": [
+      "cannon-bone",
+      "pastern",
+      "tendon",
+      "ligament"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.husbandry.leg_wraps"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Distal Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/distal-limb/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hock",
+    "slug": "hock",
+    "term": "Hock",
+    "definition": "The prominent joint region in a horse's hind leg between the shin bone (tibia) and the cannon bone, below the stifle.",
+    "explanation": "The hock and the higher stifle are different parts. Both help the hind leg bend and straighten.",
+    "synonyms": [
+      "hocks",
+      "hock joint",
+      "hock joints"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The vet compared movement in the horse’s left and right hocks."
+    ],
+    "relatedTerms": [
+      "stifle",
+      "cannon-bone",
+      "lameness"
+    ],
+    "skillIds": [
+      "horse.in_hand.hoof_handling",
+      "rider.husbandry.leg_wraps",
+      "rider.mounted.turn_on_haunches"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Pelvic Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/pelvic-limb/"
+        },
+        {
+          "title": "University of Minnesota CVM: Pelvic Limb (current host)",
+          "url": "https://pressbooks.umn.edu/largeanimalanatomy/chapter/pelvic-limb/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pastern",
+    "slug": "pastern",
+    "term": "Pastern",
+    "definition": "The sloping part of a horse’s lower leg between the fetlock and the top of the hoof.",
+    "explanation": "This region contains the long and short pastern bones and their joints; the word does not name just one joint.",
+    "synonyms": [
+      "pasterns"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The groom checked the skin around both pasterns."
+    ],
+    "relatedTerms": [
+      "fetlock",
+      "coronary-band"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming",
+      "rider.husbandry.leg_wraps"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Distal Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/distal-limb/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "stifle",
+    "slug": "stifle",
+    "term": "Stifle",
+    "definition": "The large joint high in a horse’s hind leg, where the thigh bone meets the shin bone; it corresponds to a human knee.",
+    "explanation": "It lies below the hip and above the hock. The stifle and hock work together during hind-leg movement.",
+    "synonyms": [
+      "stifles",
+      "stifle joint",
+      "stifle joints"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The trainer asked the vet to assess persistent stiffness around the stifle."
+    ],
+    "relatedTerms": [
+      "hock",
+      "lameness"
+    ],
+    "skillIds": [
+      "horse.in_hand.yield_hindquarters",
+      "rider.mounted.leg_yield",
+      "horse.mounted.canter"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Pelvic Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/pelvic-limb/"
+        }
+      ],
+      "contextualDecision": "Manual lookup preserves the anatomy meaning without highlighting the ordinary verb stifle."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cannon-bone",
+    "slug": "cannon-bone",
+    "term": "Cannon Bone",
+    "definition": "The main long bone between the knee or hock and the fetlock in a horse’s lower leg.",
+    "explanation": "Each front and hind leg has one. Smaller splint bones lie beside it.",
+    "synonyms": [
+      "cannon bones"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The cannon bone is above the fetlock."
+    ],
+    "relatedTerms": [
+      "fetlock",
+      "hock",
+      "tendon"
+    ],
+    "skillIds": [
+      "rider.husbandry.leg_wraps"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Distal Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/distal-limb/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "coronary-band",
+    "slug": "coronary-band",
+    "term": "Coronary Band",
+    "definition": "The ring of growth-producing tissue around the top of the hoof, just beneath the border where skin meets hoof.",
+    "explanation": "It produces most of the hoof wall. The visible skin-to-hoof border is the coronet; these nearby structures are often confused.",
+    "synonyms": [
+      "coronary bands"
+    ],
+    "categories": [
+      "Anatomy",
+      "Hoof Care"
+    ],
+    "examples": [
+      "The wrap must not bind tightly around the coronary band."
+    ],
+    "relatedTerms": [
+      "pastern",
+      "hoof-frog"
+    ],
+    "skillIds": [
+      "rider.husbandry.leg_wraps"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension: Care of Your Horse’s Feet",
+          "url": "https://extension.missouri.edu/publications/g2839"
+        },
+        {
+          "title": "University of Minnesota CVM: Thoracic Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/thoracic-limb-forelimb/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-frog",
+    "slug": "hoof-frog",
+    "term": "Frog (Hoof)",
+    "definition": "The wedge-shaped, springy structure on the underside of a horse’s hoof, toward the heels.",
+    "explanation": "The frog is part of the foot’s supporting and cushioning system. It is living hoof tissue, not debris to dig away.",
+    "synonyms": [
+      "frog",
+      "frogs",
+      "hoof frog",
+      "hoof frogs"
+    ],
+    "categories": [
+      "Anatomy",
+      "Hoof Care"
+    ],
+    "examples": [
+      "The handler cleaned packed dirt from beside the frog."
+    ],
+    "relatedTerms": [
+      "thrush",
+      "coronary-band"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Here frog means part of the hoof, not the animal.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension: Care of Your Horse’s Feet",
+          "url": "https://extension.missouri.edu/publications/g2839"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "conformation",
+    "slug": "conformation",
+    "term": "Conformation",
+    "definition": "A horse’s body structure and proportions, including the shape and alignment of its limbs.",
+    "explanation": "Conformation describes how the horse is built. It differs from body condition, which concerns fat cover, and from fitness developed through exercise.",
+    "synonyms": [
+      "equine conformation"
+    ],
+    "categories": [
+      "Anatomy",
+      "Training"
+    ],
+    "examples": [
+      "The trainer adapted the work to the horse’s conformation and comfort."
+    ],
+    "relatedTerms": [
+      "asymmetry",
+      "scapula"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.mounted.seat_balance",
+      "horse.mounted.ambling_gaits"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota Extension: Conformation of the Horse",
+          "url": "https://extension.umn.edu/agriculture/animals-and-livestock/horse/conformation-of-the-horse"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "scapula",
+    "slug": "scapula",
+    "term": "Scapula",
+    "definition": "The shoulder blade: the broad, flat bone at the upper part of each front limb.",
+    "explanation": "Its movement forms part of the horse’s shoulder action. The term is useful when discussing anatomy and saddle position.",
+    "synonyms": [
+      "scapulae",
+      "shoulder blade",
+      "shoulder blades"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The saddle fitter checked clearance behind the scapula."
+    ],
+    "relatedTerms": [
+      "withers",
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Thoracic Limb",
+          "url": "https://open.lib.umn.edu/largeanimalanatomy/chapter/thoracic-limb-forelimb/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "tendon",
+    "slug": "tendon",
+    "term": "Tendon",
+    "definition": "A strong band of tissue that connects muscle to bone and carries muscle force into movement.",
+    "explanation": "Tendons also help support the limbs. A tendon is different from the fluid-lined sheath that surrounds some tendons.",
+    "synonyms": [
+      "tendons"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The vet examined the tendons at the back of the lower leg."
+    ],
+    "relatedTerms": [
+      "ligament",
+      "synovial-structure"
+    ],
+    "skillIds": [
+      "rider.husbandry.first_aid",
+      "rider.husbandry.leg_wraps",
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Tendon and Ligament Physiology",
+          "url": "https://open.lib.umn.edu/largeanimalsurgery/chapter/tendon-and-ligament-structure-and-function/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ligament",
+    "slug": "ligament",
+    "term": "Ligament",
+    "definition": "A strong band of tissue that joins or supports body structures, often connecting bones and helping stabilize a joint.",
+    "explanation": "Ligaments help guide and limit movement. Unlike tendons, they do not connect muscles to bones; individual ligaments can have specialized jobs.",
+    "synonyms": [
+      "ligaments"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The lesson explained how ligaments support a joint."
+    ],
+    "relatedTerms": [
+      "tendon",
+      "fetlock"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM: Tendon and Ligament Physiology",
+          "url": "https://open.lib.umn.edu/largeanimalsurgery/chapter/tendon-and-ligament-structure-and-function/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cantle",
+    "slug": "cantle",
+    "term": "Cantle",
+    "definition": "The raised back edge of a saddle’s seat.",
+    "explanation": "Cantle shape varies between saddles. It is a saddle part, not part of the horse’s back.",
+    "synonyms": [
+      "cantles"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The instructor pointed out the cantle behind the seat."
+    ],
+    "relatedTerms": [
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.mounted.mounting",
+      "rider.mounted.seat_balance",
+      "rider.mounted.trot"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Stage 1 Syllabus, March 2025",
+          "url": "https://www.bhs.org.uk/media/2bdjqflg/stage-1-syllabus-march-2025.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-tree",
+    "slug": "saddle-tree",
+    "term": "Saddle Tree",
+    "definition": "The supporting framework inside many saddles, around which the rest of the saddle is built.",
+    "explanation": "Tree shape affects fit. Different saddle designs use different frameworks; some saddles are treeless.",
+    "synonyms": [
+      "saddle trees"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The fitter checked whether the saddle tree suited the horse."
+    ],
+    "relatedTerms": [
+      "wither-clearance",
+      "cantle"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function",
+      "rider.mounted.mounting"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: The 4-H Horse Project, Tack and Equipment",
+          "url": "https://extension.oregonstate.edu/sites/extd8/files/2023-07/pnw587-04.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "billet-strap",
+    "slug": "billet-strap",
+    "term": "Billet Strap",
+    "definition": "A strap attached to a saddle that connects it to a girth or cinch.",
+    "explanation": "English saddles have girth billets. Western saddles also use billets in their cinch attachments.",
+    "synonyms": [
+      "billet",
+      "billets",
+      "billet straps",
+      "girth billet",
+      "girth billets"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The rider checked each billet strap for damage."
+    ],
+    "relatedTerms": [
+      "girth-cinch",
+      "latigo"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: The 4-H Horse Project, Tack and Equipment",
+          "url": "https://extension.oregonstate.edu/sites/extd8/files/2023-07/pnw587-04.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "latigo",
+    "slug": "latigo",
+    "term": "Latigo",
+    "definition": "In Western tack, the long strap that connects the saddle’s rigging to the cinch and allows adjustment.",
+    "explanation": "The rigging is the saddle’s cinch-attachment system. A latigo is not the cinch itself.",
+    "synonyms": [
+      "latigos",
+      "latigo strap",
+      "latigo straps"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The rider inspected the latigo before saddling."
+    ],
+    "relatedTerms": [
+      "girth-cinch",
+      "billet-strap"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Common Western saddle terminology.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: The 4-H Horse Project, Tack and Equipment",
+          "url": "https://extension.oregonstate.edu/sites/extd8/files/2023-07/pnw587-04.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "martingale",
+    "slug": "martingale",
+    "term": "Martingale",
+    "definition": "An additional piece of tack that limits how high a horse can raise its head, with different designs acting through the reins or noseband.",
+    "explanation": "A running martingale acts through rings around the reins. A standing martingale connects to the noseband. Their actions differ, so identification and suitable fitting matter.",
+    "synonyms": [
+      "martingales",
+      "running martingale",
+      "standing martingale"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The instructor explained the difference between running and standing martingales."
+    ],
+    "relatedTerms": [
+      "aids",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Equipment identification does not mean every horse needs this equipment.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: About the Horse, Gold Awards Coach Guidance",
+          "url": "https://www.bhs.org.uk/media/sh1icqzt/gold-about-the-horse-checklist-guidance.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "snaffle-bit",
+    "slug": "snaffle-bit",
+    "term": "Snaffle Bit",
+    "definition": "A bit that applies rein pressure directly, without the leverage action of a curb bit.",
+    "explanation": "Snaffles can have jointed or solid mouthpieces. A jointed mouthpiece alone does not make a bit a snaffle, and the name does not guarantee gentle use.",
+    "synonyms": [
+      "snaffle",
+      "snaffles",
+      "snaffle bits"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The instructor identified the snaffle by its direct rein attachment."
+    ],
+    "relatedTerms": [
+      "curb-bit",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Utah State University Extension: Bitting the Horse, Snaffles",
+          "url": "https://extension.usu.edu/equine/research/bitting-the-horse-snaffles"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "curb-bit",
+    "slug": "curb-bit",
+    "term": "Curb Bit",
+    "definition": "A bit that uses leverage: rein action turns its cheek pieces and can apply pressure to the mouth, chin, and poll.",
+    "explanation": "A curb may have a solid or jointed mouthpiece. Its leverage action, rather than the mouthpiece’s shape alone, distinguishes it from a snaffle.",
+    "synonyms": [
+      "curb",
+      "curbs",
+      "curb bits",
+      "leverage bit",
+      "leverage bits"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The lesson compared how a curb bit and a snaffle act."
+    ],
+    "relatedTerms": [
+      "snaffle-bit",
+      "poll",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Here curb means the bit, not a roadside edge or the verb meaning to restrain.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Georgia Cooperative Extension: Bits 101",
+          "url": "https://fieldreport.caes.uga.edu/publications/B1379/bits-101/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sidepull",
+    "slug": "sidepull",
+    "term": "Sidepull",
+    "definition": "A bitless bridle with reins attached at the sides of its noseband, communicating through pressure around the nose.",
+    "explanation": "A conventional sidepull uses direct rein action rather than long leverage shanks. Bitless equipment still needs suitable fitting and careful handling.",
+    "synonyms": [
+      "sidepulls",
+      "side-pull",
+      "side-pulls",
+      "side pull",
+      "side pulls"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The instructor showed where the sidepull’s reins attach."
+    ],
+    "relatedTerms": [
+      "hackamore-bosal",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Plymouth: Comparison of Behaviour Exhibited by Horses Ridden in Conventional Bitted and Bitless Bridles, R. M. Scofield",
+          "url": "https://researchportal.plymouth.ac.uk/files/49394531/2014scofield398746ResM.pdf"
+        },
+        {
+          "title": "Inca Equestrian: Sidepulls explained (equipment manufacturer)",
+          "url": "https://incaequestrian.com/blogs/hub/sidepulls-explained"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "gait-suspension",
+    "slug": "gait-suspension",
+    "term": "Suspension (Gait)",
+    "definition": "The part of a stride when all four hooves are off the ground at once.",
+    "explanation": "Suspension describes a moment in movement, not a horse’s overall quality. Some gaits include it; four separate hoof beats do not automatically mean suspension occurs.",
+    "synonyms": [
+      "suspension",
+      "suspension phase",
+      "moment of suspension",
+      "suspension in a gait"
+    ],
+    "categories": [
+      "Gaits"
+    ],
+    "examples": [
+      "The video showed a moment of suspension between supported steps."
+    ],
+    "relatedTerms": [
+      "trot",
+      "canter",
+      "gallop",
+      "ambling-gait"
+    ],
+    "skillIds": [
+      "horse.mounted.trot",
+      "rider.theory.gaits_footfalls",
+      "rider.mounted.flying_lead_changes"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Here suspension concerns hoof contact, not equipment or a temporary ban.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Florida IFAS: Genetic Selection for Gaits in the Horse",
+          "url": "https://ask.ifas.ufl.edu/publication/AN332"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rack-gait",
+    "slug": "rack-gait",
+    "term": "Rack (Gait)",
+    "definition": "An ambling gait with four distinct, evenly spaced hoof beats, rather than two same-side feet landing together as in a pace.",
+    "explanation": "The rack is one particular gait, not a name for every smooth ambling gait. Smoothness alone does not identify the footfall pattern.",
+    "synonyms": [
+      "rack",
+      "racking",
+      "racking gait"
+    ],
+    "categories": [
+      "Gaits"
+    ],
+    "examples": [
+      "The helper listened for four separate beats in the rack."
+    ],
+    "relatedTerms": [
+      "ambling-gait",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.ambling_gaits",
+      "horse.mounted.ambling_gaits",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Here rack names a gait, not a saddle rack or storage stand.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota: Gaits, Pace",
+          "url": "https://vanat.ahc.umn.edu/gaits/pace.html"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "fox-trot-gait",
+    "slug": "fox-trot-gait",
+    "term": "Fox Trot",
+    "definition": "A four-beat ambling gait in which each front hoof lands just before the opposite hind hoof, separating the diagonal pair of an ordinary trot.",
+    "explanation": "The diagonal partners move nearly together but land separately. This gives a different beat from the paired footfalls of a two-beat trot.",
+    "synonyms": [
+      "fox trot",
+      "fox-trot",
+      "foxtrot",
+      "fox trotting",
+      "fox-trotting"
+    ],
+    "categories": [
+      "Gaits"
+    ],
+    "examples": [
+      "The trainer distinguished the fox trot from the horse’s ordinary trot."
+    ],
+    "relatedTerms": [
+      "ambling-gait",
+      "trot",
+      "diagonal-pairs"
+    ],
+    "skillIds": [
+      "rider.mounted.ambling_gaits",
+      "horse.mounted.ambling_gaits"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Associated especially with Missouri Fox Trotting Horses; here the term names the gait, not the dance.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Missouri Fox Trotting Horse Breed Association: Fox Trot or Running Walk",
+          "url": "https://mfthba.com/education/fox-trot-or-running-walk/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "paso-llano",
+    "slug": "paso-llano",
+    "term": "Paso Llano",
+    "definition": "An even, four-beat ambling gait associated with the Peruvian Horse, in which each hoof lands separately in a repeating lateral sequence.",
+    "explanation": "Lateral sequence means hind foot then front foot on one side, followed by the same order on the other side. The beats are evenly spaced.",
+    "synonyms": [
+      "paso llano"
+    ],
+    "categories": [
+      "Gaits"
+    ],
+    "examples": [
+      "The Peruvian Horse maintained a steady paso llano on a broad curve."
+    ],
+    "relatedTerms": [
+      "ambling-gait",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.ambling_gaits",
+      "horse.mounted.ambling_gaits"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Peruvian Horse terminology; not another name for the distinct Paso Fino gait.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "North American Peruvian Horse Association: Official Show Rules, Gait/Pisos",
+          "url": "https://www.napha.net/wp-content/uploads/2024/03/NAPHA_Show-Rules-3.21.2024.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cross-pole",
+    "slug": "cross-pole",
+    "term": "Cross-Pole",
+    "definition": "A schooling jump made from two poles crossing in an X, with the middle lower than the outer ends.",
+    "explanation": "It is a type of fence used in jumping lessons, not a separate movement or a guarantee of safety. An instructor should choose a suitable setup.",
+    "synonyms": [
+      "cross pole",
+      "cross poles",
+      "cross-poles",
+      "cross rail",
+      "cross rails",
+      "cross-rail",
+      "cross-rails",
+      "X pole",
+      "X-pole"
+    ],
+    "categories": [
+      "Jumping"
+    ],
+    "examples": [
+      "The instructor selected a suitable cross-pole for the lesson."
+    ],
+    "relatedTerms": [
+      "two-point-position"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Silver Riding Jump Session Plans",
+          "url": "https://www.bhs.org.uk/media/rs1czhki/silver-riding-jump.pdf"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "biosecurity",
+    "slug": "biosecurity",
+    "term": "Biosecurity",
+    "definition": "Practical steps that reduce the chance of infectious disease entering a horse group or spreading between horses.",
+    "explanation": "Examples include keeping equipment separate, following cleaning routines, and reporting signs of illness promptly. Follow the yard’s and veterinarian’s plan rather than guessing a diagnosis or treatment.",
+    "synonyms": [
+      "equine biosecurity",
+      "horse biosecurity"
+    ],
+    "categories": [
+      "Horse Care",
+      "Health"
+    ],
+    "examples": [
+      "The yard’s biosecurity routine keeps one horse’s water bucket from being shared."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.husbandry.stable_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Nebraska–Lincoln: Biosecurity for Horses",
+          "url": "https://animalscience.unl.edu/biosecurity-horses/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "half-pass",
+    "slug": "half-pass",
+    "term": "Half-Pass",
+    "definition": "A lateral movement in which the horse travels forward and sideways on a diagonal line while bent in the direction it is moving.",
+    "explanation": "The shoulders lead the hindquarters slightly. Unlike leg yield, half-pass includes bend toward the direction of travel; it is not simply a sideways drift or a turn.",
+    "synonyms": [
+      "half pass",
+      "half passes",
+      "half-passes",
+      "appuyer"
+    ],
+    "categories": [
+      "Riding",
+      "Lateral Movements"
+    ],
+    "examples": [
+      "In left half-pass, the horse moves forward-left with a gentle left bend."
+    ],
+    "relatedTerms": [
+      "travers",
+      "leg-yield",
+      "lateral-movement",
+      "bend"
+    ],
+    "skillIds": [
+      "rider.mounted.half_pass",
+      "horse.mounted.half_pass"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Often described in dressage; the movement’s meaning is separate from any particular competition score or required distance.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI: Riding the Perfect Half-Pass",
+          "url": "https://www.fei.org/node/36314"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "gallop",
+    "slug": "gallop",
+    "term": "Gallop",
+    "definition": "A fast, four-beat gait in which the hooves land separately, rather than sharing the middle paired beat found in canter.",
+    "explanation": "Speed alone does not prove a gallop: an extended canter can remain three-beat. Galloping needs suitable space, footing, fitness, and control; it is not required for every rider or horse.",
+    "synonyms": [
+      "gallops",
+      "galloping"
+    ],
+    "categories": [
+      "Gaits"
+    ],
+    "examples": [
+      "The observer checked the footfalls instead of naming the gait only by speed."
+    ],
+    "relatedTerms": [
+      "canter",
+      "gait-suspension",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.gallop",
+      "horse.mounted.gallop"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Hand gallop sometimes describes a controlled gallop and sometimes an extended canter; the actual footfalls distinguish them.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 2 curriculum vocabulary draft — original wording, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Georgia Cooperative Extension: Evaluating Common Equine Performance Classes",
+          "url": "https://fieldreport.caes.uga.edu/publications/B1401/evaluating-common-equine-performance-classes/"
+        }
+      ]
+    },
+    "schemaVersion": 1
+  }
+]

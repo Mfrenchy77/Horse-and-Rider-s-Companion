@@ -1617,5 +1617,246 @@
         "horse.mounted.sidepass"
       ]
     }
+  },
+  {
+    "id": "horse.in_hand.leg_yield",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "In_Hand",
+    "familyId": "horse.in_hand.ground_control_yielding",
+    "name": "Leg Yield",
+    "aliases": [
+      "In-hand leg yield",
+      "Leg yield from the ground",
+      "Forward and sideways in-hand"
+    ],
+    "summary": "The horse's understanding and coordination when moving forward and sideways from ground cues with an almost straight body and comfortable handler space.",
+    "purpose": "Records diagonal ground movement separately from sidepass, leading, and pivoting, while supporting clear body awareness and responsive communication.",
+    "safety": [
+      "Introduce with a capable handler and qualified help in a clear space on suitable footing; begin with easy walk requests.",
+      "Keep the handler's escape path open and avoid trapping the horse against a wall. Never force crossing steps or pull the neck sharply sideways.",
+      "Stop and investigate persistent crowding, fear, irregular steps, or one-sided discomfort instead of repeating stronger requests."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Understanding brief walk requests to move forward and sideways with an almost straight body, then returning willingly to straight leading.",
+        "components": [
+          {
+            "title": "Recognizable diagonal movement",
+            "description": "Step forward and sideways together instead of only pivoting or stepping purely sideways. The body stays almost straight, with any slight flexion away from the sideways direction."
+          },
+          {
+            "title": "Comprehension and respectful space",
+            "description": "Answer light familiar ground requests without rushing into the handler, freezing, or swinging one end away in alarm, and settle into forward leading when the cue releases."
+          }
+        ],
+        "learning": "With a capable handler, begins diagonal walk steps with occasional turning, shoulder or quarter lag, uncertainty about forward travel, or uneven release responses.",
+        "proficient": "With a capable handler, calmly understands light requests for brief forward-and-sideways walk steps in both directions with an almost straight body, coordinated crossing, and respectful personal space. Returns willingly to straight leading when requested without rushing, crowding, or sustained bracing. Trot is not required.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Maintaining coordinated walk leg yield through clear entries, alignment adjustments, and straight exits on both sides without losing forward flow.",
+        "components": [
+          {
+            "title": "Balanced shoulders and quarters",
+            "description": "Keep both ends moving along the diagonal together, with the forehand slightly leading rather than the quarters swinging ahead or lagging far behind."
+          },
+          {
+            "title": "Transitions in line and direction",
+            "description": "Respond to clear requests from straight leading into diagonal steps and back, maintaining regular walk rhythm and space around the handler."
+          },
+          {
+            "title": "Adaptable, comfortable coordination",
+            "description": "Stay responsive on varied shallow lines suited to the available space, with relaxed movement rather than merely quiet stillness. Trot is not a requirement."
+          }
+        ],
+        "learning": "Answers walk leg-yield requests on both sides while developing consistent alignment, forward rhythm, and clear changes between diagonal and straight lines.",
+        "proficient": "With a capable handler, reliably moves between straight leading and coordinated walk leg yield in both directions, keeping an almost straight body, forehand slightly leading, regular forward rhythm, and respectful handler space. Responds softly to alignment adjustments and returns straight without sustained rushing or bracing. Trot is not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.in_hand.leg_yield",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.in_hand.leading",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.in_hand.sidepass_in_hand",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.mounted.leg_yield",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Understand Forward-and-Sideways Steps",
+          "focusLevel": "introductory",
+          "summary": "With a capable handler and qualified help on safe footing, invite a brief walk leg yield and return to straight leading. Observe whether the horse understands a diagonal step without turning its whole body or rushing into the handler.",
+          "whatToNotice": "Look for forward steps joined to sideways crossing and a soft return straight. Does the horse keep personal space while beginning to understand the cue?"
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Keep Walk Rhythm Through Changes of Line",
+          "focusLevel": "intermediate",
+          "summary": "In clear space with a capable handler, link a straight walk line to a shallow diagonal and back again in each direction. Keep the task easy enough to observe shoulder and quarter coordination, and pause if tension replaces willing movement.",
+          "whatToNotice": "Do both ends follow the diagonal together while the walk stays regular? Notice whether the horse accepts a small alignment change without bracing or rushing."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Turning or swinging the quarters instead of yielding",
+          "guidance": "Simplify with the handler and trainer to a brief diagonal step with room ahead. Pause and clarify the task rather than holding the head still and increasing pressure."
+        },
+        {
+          "issue": "Crowding the handler as sideways movement begins",
+          "guidance": "Return to straightforward leading and restore comfortable space with qualified help. A shallower line can let the horse understand the request without feeling trapped."
+        }
+      ],
+      "trainerInsight": "A clear leg yield keeps forward movement alive; coordinated steps and personal space matter more than distance.",
+      "welfareNote": "Repeated reluctance, tight posture, or uneven steps calls for an understanding and comfort check before adding angle, duration, or pace.",
+      "relatedDictionaryTerms": [
+        "leg-yield",
+        "lateral-movement",
+        "straightness",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.in_hand.leg_yield",
+        "horse.in_hand.leading"
+      ]
+    }
+  },
+  {
+    "id": "horse.in_hand.shoulder_in",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "In_Hand",
+    "familyId": "horse.in_hand.ground_control_yielding",
+    "name": "Shoulder-In",
+    "aliases": [
+      "In-hand shoulder-in",
+      "Shoulder-in from the ground",
+      "Épaule en dedans in-hand"
+    ],
+    "summary": "The horse's ability to continue forward at walk with slight, even bend and inward shoulder placement from ground cues, while maintaining rhythm and comfortable handler space.",
+    "purpose": "Records bent forward coordination of shoulders and body separately from turning in place, leading, or stepping sideways.",
+    "safety": [
+      "Introduce with a capable handler and qualified help on suitable footing with enough room to move forward and for the handler to step clear.",
+      "Use modest shoulder displacement and brief work matched to strength and understanding; never hold the neck rigidly or force a prescribed angle.",
+      "Pause for crowding, fear, loss of rhythm, or repeated stiffness and investigate comfort and understanding before increasing the task."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Carrying a recognizable walk shoulder-in from ground cues in both directions with slight body bend, three-track alignment, and willing straight recovery.",
+        "components": [
+          {
+            "title": "Shoulders inward while continuing forward",
+            "description": "Keep the hindquarters on their line while bringing the shoulders slightly inward, with uniform body bend. In recognizable shoulder-in the feet follow three tracks, not a stationary pivot."
+          },
+          {
+            "title": "Rhythm, balance, and personal space",
+            "description": "Answer familiar ground cues with regular walk steps and coordinated shoulder movement, remaining responsive without crowding the handler or bracing through the neck."
+          },
+          {
+            "title": "Clear return to straight movement",
+            "description": "Leave the shoulder-in willingly on release and continue forward in balance. Shoulder-fore may prepare the task; trot and a fixed competition angle are not required."
+          }
+        ],
+        "learning": "With a capable handler, develops walk shoulder-in with occasional neck-only bending, loss of forward rhythm, shoulder drift, or uncertainty about straightening.",
+        "proficient": "With a capable handler, performs recognizable shoulder-in at walk in both directions with slight, even body bend, inward shoulder placement, three-track alignment, and continuing regular forward steps. Keeps comfortable handler space and returns straight willingly on light requests without sustained rushing or bracing. Trot is not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.in_hand.shoulder_in",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.in_hand.leg_yield",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "horse.in_hand.yield_forequarters",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "horse.mounted.shoulder_in",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Willing Forward Steps With Shoulders Inward",
+          "focusLevel": "intermediate",
+          "summary": "With a capable handler and qualified help in clear space, explore a shallow walk shoulder-in followed by straight steps. Observe whether the horse moves its shoulders while continuing forward, rather than twisting its neck or turning around planted feet.",
+          "whatToNotice": "Look for slight bend through the body and a regular walk. Does the horse keep comfortable space and soften back to straight movement when invited?"
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "Keep Three Tracks Without Losing the Walk",
+          "focusLevel": "intermediate",
+          "summary": "On suitable footing with a capable handler, repeat the idea on the other side using brief, clear lines and straight breaks. Notice body alignment and the walk rhythm, simplifying whenever the horse becomes crowded, tense, or unsure.",
+          "whatToNotice": "Can a knowledgeable observer recognize three tracks while the horse keeps walking willingly? Notice whether the straight return stays relaxed and responsive."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Neck turning inward without shoulder displacement",
+          "guidance": "Simplify with the handler and trainer to shallow shoulder placement and forward steps. Do not hold the neck farther inward to imitate body bend."
+        },
+        {
+          "issue": "Stopping forward steps or crowding the handler",
+          "guidance": "Return to ordinary leading with room to breathe and move. Review the working position and cues with qualified help before asking again for a smaller shoulder displacement."
+        }
+      ],
+      "trainerInsight": "The horse needs somewhere forward to go; a quiet neck alone does not show a balanced shoulder-in.",
+      "welfareNote": "Repeated loss of rhythm, short steps, or one-sided tension deserves a check of comfort and readiness before adding angle, duration, or speed.",
+      "relatedDictionaryTerms": [
+        "shoulder-in",
+        "bend",
+        "straightness",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.in_hand.shoulder_in",
+        "horse.in_hand.leg_yield"
+      ]
+    }
   }
 ]

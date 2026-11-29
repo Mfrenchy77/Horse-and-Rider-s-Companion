@@ -19,7 +19,7 @@ The Horse and Rider's Companion Skill Tree is an **open, approachable educationa
 - **Discovery Without Completion Pressure:** The Skill Tree does not use global or per-family completion percentages (`X% complete`). Expanding the curriculum to serve advanced or specialized riders must never penalize recreational riders or make existing users appear less accomplished.
 - **Suggestions, Never Locks:** Foundational relationships (`foundation`, `next`, `counterpart`, `theory`) guide learning and discovery; they never lock skills or restrict a rider, horse owner, or instructor from recording progress at any level.
 
-**Inventory checkpoint (2026-11-29):** The version-controlled files contain **33 Skill Families, 88 Skills, 195 difficulty-level standards, and 84 legacy mappings**. A read-only production check verified active revision `rev_000009` at those counts, after the approved Ambling Gaits and Jumping publication. The earlier Theory & Knowledge release counts (32 families, 72 skills, 149 standards) are historical. See [the naming publication review](CANONICAL_NAMING_PUBLICATION.md), [Contact release record](CONTACT_CONNECTION_UPDATE.md), and [current Project State](PROJECT_STATE.md) for release history. Recheck the active revision before future release claims.
+**Inventory checkpoint (2026-11-29):** The integrated local files contain **33 Skill Families, 96 Skills, 205 difficulty-level standards, and 84 legacy mappings**. The eight-record larger batch remains **local and unpublished**. A separate read-only production check verified active revision `rev_000009` at **33 families, 88 skills, 195 standards, and 84 legacy mappings**, after the approved Ambling Gaits and Jumping publication. The earlier Theory & Knowledge release counts (32 families, 72 skills, 149 standards) are historical. See [the local batch and current production status](PROJECT_STATE.md#larger-local-curriculum-and-dictionary-batch), [naming publication review](CANONICAL_NAMING_PUBLICATION.md), and [Contact release record](CONTACT_CONNECTION_UPDATE.md). Recheck the active revision before future release claims.
 
 ---
 
@@ -40,7 +40,7 @@ flowchart LR
 
 | Layer | User-Facing Term | Internal / Schema Identifier | Purpose & Boundary | Tracks Progress? |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Subject** | **Rider** or **Horse** | `subject`: `"rider"` \| `"horse"`<br>Profile context (`isForRider`) | Derived automatically from the profile being viewed. Separates human competencies from equine competencies. | No |
+| **1. Subject** | **Rider** or **Horse** | `subject`: `"rider"` \| `"horse"`<br>Browse Subject (`SkillTreeV2State.subject`) | Separates human competencies from equine competencies. Horse skills may be browsed from a Rider profile without a Horse recording target; recording still belongs to an explicit learner profile. | No |
 | **2. Category** | **Category** | JSON/Firestore: `realm`<br>Dart enum: `SkillCategory` | Top-level domain within a Subject:<br>• **Rider Categories (4):** `Husbandry`, `In-Hand` (`In_Hand`), `Mounted`, `Theory & Knowledge` (`Other`)<br>• **Horse Categories (2):** `In-Hand` (`In_Hand`), `Mounted` | No |
 | **3. Skill Family** | **Skill Family** | Collection: `SkillFamilies`<br>Field: `familyId` | Groups skills that share a clear functional or biomechanical theme for collapsible browsing. Never tracks completion or percentages. | **No** |
 | **4. Skill** | **Skill** | Collection: `SkillsV2`<br>Field: `id` (`<subject>.<realm>.<slug>`) | A single meaningful, standalone ability that a rider, owner, or trainer would reasonably assess as a capability on a profile. | Container only |
@@ -49,6 +49,8 @@ flowchart LR
 
 > [!IMPORTANT]
 > **Terminology Rule (`Category` vs. `realm`):** Always use **"Category"** in user-facing UI labels, headings, filter chips, empty states, and accessibility text. Preserve `"realm"` in `curriculum/v2/*.json`, Firestore documents (`SkillFamilies`, `SkillsV2`), and `SkillCategory` (`Husbandry`, `In_Hand`, `Mounted`, `Other`) in internal Dart/backend code.
+
+**Browsing and recording are separate:** Horse skills remain available from a Rider profile even when no Horse profile is selected. Show **Browsing Horse Skills** and disable recording in that context. Record Horse progress only from an explicit Horse profile with the appropriate permissions; selecting a browsing Subject or following a counterpart link must not create or infer a recording target. Preserve difficulty selection while navigating and keep Rider and Horse progress independent.
 
 ### 2.2 Category Boundaries
 
