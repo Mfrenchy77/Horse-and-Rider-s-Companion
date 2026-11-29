@@ -51,6 +51,8 @@ and a short feedback loop.
 - Avoid repeated audits, speculative cleanup, and prolonged polishing before feedback.
 - Prefer a small working improvement, a local commit, and a clear result over lengthy planning.
 - Preserve curriculum identities, separate learner contexts, privacy, and permissions as development continues.
+- Batch related curriculum additions across existing families and review/publish coherent groups rather than treating each skill as a separate project. Scope by distinct useful abilities, not an arbitrary skill-count quota.
+- Include Dictionary coverage in curriculum work: explain technical horse terminology plainly, reuse existing meanings, and prepare missing meanings together. Only published meanings belong in live contextual links; keep editorial drafts private until publication.
 
 ## Git Workflow
 
@@ -156,7 +158,7 @@ The Theory & Knowledge expansion was previously reported in production with:
 - 149 difficulty-level standards
 - 84 legacy skill mappings
 
-These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified locally on 2026-11-29 contains **33 Skill Families, 88 Skills, 195 difficulty-level standards, and 84 legacy skill mappings**, including the authorized local Ambling Gaits and Jumping additions. The last read-only production check on the same date verified active revision `rev_000008` at **33 families, 84 skills, and 187 standards**, after the approved disease-prevention teaching publication. The Mounted additions are not yet published. See `docs/PROJECT_STATE.md` for current local and production status and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
+These are historical release counts, not a verified current production inventory. The version-controlled curriculum verified on 2026-11-29 contains **33 Skill Families, 88 Skills, 195 difficulty-level standards, and 84 legacy skill mappings**. A read-only production check on the same date verified active revision `rev_000009` at those counts, after the approved Ambling Gaits and Jumping publication. See `docs/PROJECT_STATE.md` for current local and production status and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
 
 ### Existing Documentation
 

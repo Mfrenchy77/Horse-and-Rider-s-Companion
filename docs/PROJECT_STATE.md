@@ -1,31 +1,30 @@
 # Project State
 
-Last verified: 2026-11-29. Disease-prevention teaching is published as `rev_000008`;
-the matching app is deployed as Hosting version `8cbc233061cb75ae` from `7ad5c3c`.
-This includes the earlier canonical naming, UI readability, and Contact/Connection
-improvements.
-The next Mounted increment is implemented locally: Ambling Gaits and Jumping,
-with independent Rider/Horse records. It is not yet published or deployed.
+Last verified: 2026-11-29. Ambling Gaits and Jumping are published as `rev_000009`
+from curriculum commit `b2d7b70`. The matching app, including the counterpart
+navigation fix `de8bf7d`, is deployed as Hosting `bbd56e801cd43c64`.
+This includes the earlier canonical naming, UI readability, Contact/Connection,
+and disease-prevention improvements.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 84 skills, 187 difficulty standards, 84 legacy mappings**.
-  Active `rev_000008` checksum:
-  `8819404cf97b734e38a060a168efd97d3f37a17a805dc7ab06c4676f2d149e17`.
+- Curriculum: **33 families, 88 skills, 195 difficulty standards, 84 legacy mappings**.
+  Active `rev_000009` checksum:
+  `857f250ddac32dd1cec89ccfd3bb53f9dec3b10e7c9c1900cb181ede19df98dd`.
 - The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #8; read-back confirmed it is completed and
+  Draft workflow published revision #9; read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
   idle, and the saved draft is cleared.
-- Hosting `8cbc233061cb75ae` released at `2026-11-29T21:13:41.468Z`. Six HTTP
+- Hosting `bbd56e801cd43c64` released at `2026-11-29T21:41:29.731Z`. Fourteen HTTP
   artifact checks matched the reviewed build on both production domains. Live
-  browser review verified biosecurity search, both teaching sections and scenarios,
-  and the guide link between Health Monitoring and Stable Care.
-- Current rollback: curriculum `rev_000007`; Hosting `5f8d82cc82dd49f1`, preserved
-  in `pre-disease-prevention-20261129`. See the disease-prevention release record below.
-- The release preserves IDs, canonical titles, assessment requirements and versions,
-  Horse records, progress, and verifications. No Functions, rules, or claims changed.
+  browser review verified both new skills for Rider and Horse, family placement,
+  running-walk alias search, and counterpart navigation with difficulty retained.
+- Current rollback: curriculum `rev_000008`; Hosting `8cbc233061cb75ae`, preserved
+  in `pre-mounted-expansion-20261129`. See the Mounted release record below.
+- The release preserves all pre-existing skill records, assessment requirements,
+  progress, and verifications. No Functions, rules, or claims changed.
 
 ## Authority and settled decisions
 
@@ -250,9 +249,10 @@ to the people responsible for care and their veterinarian.
   decision before changing policy or behavior; unrelated to naming.
 - Instagram reliability and Iframely retention clarification remain reported follow-ups.
 
-## Local Mounted expansion
+## Mounted expansion release
 
-Two capabilities are implemented as four independent, canonically named records:
+The owner explicitly authorized publication and deployment of two capabilities
+as four independent, canonically named records:
 
 - **Ambling Gaits** (`rider.mounted.ambling_gaits`, `horse.mounted.ambling_gaits`)
   uses the existing Gaits, Rhythm & Transitions families. Introductory covers the
@@ -274,7 +274,7 @@ Two capabilities are implemented as four independent, canonically named records:
   ambling gaits or jumping. All family IDs, names, categories, and ordering remain.
   All **84 pre-existing skill records** compare unchanged against `36c1cd1`,
   including standards, versions, links, aliases, and legacy mappings.
-- Local totals: **33 families, 88 skills, 195 level standards, 84 legacy mappings**.
+- Published totals: **33 families, 88 skills, 195 level standards, 84 legacy mappings**.
   Node validation passes. All **43 focused tests** passed for discovery, canonical
   identity, learner separation, progress/verification, draft/offline loading,
   navigation, and guide rendering. Analysis of the five new/updated test files is clean.
@@ -283,8 +283,26 @@ Two capabilities are implemented as four independent, canonically named records:
 - Validated import bundle: `build/curriculum/mounted_expansion_import.json`,
   checksum `857f250ddac32dd1cec89ccfd3bb53f9dec3b10e7c9c1900cb181ede19df98dd`.
   Preservation evidence: `build/curriculum/mounted_expansion_review.json`.
-  Generated artifacts are not committed. Production remains the last verified
-  `rev_000008`; no production draft, publication, or deployment is part of this increment.
+  Generated artifacts are not committed.
+- The normal Import → Save Draft → Publish workflow showed four additions, no
+  modified/removed/retired skills, and four family-description changes. Read-only
+  checks confirmed `rev_000009` is completed and immutable, compatibility
+  collections match its checksum, publication state is idle, and the draft is cleared.
+- Live checks exposed a pre-existing counterpart-link issue: only the V2 Subject
+  changed, so AppCubit reset Horse navigation to Rider. Fix `de8bf7d` uses the
+  existing context-sync path. All 19 V2 view tests passed, including mobile/desktop
+  regressions for an absent Horse profile, retained difficulty, isolated progress,
+  and disabled assessment; targeted analysis is clean.
+- The corrected WebAssembly/JavaScript app build is Hosting `bbd56e801cd43c64`,
+  released at `2026-11-29T21:41:29.731Z`. Fourteen HTTP checks verify bootstrap,
+  JavaScript, WASM/module, and all three changed curriculum assets on both domains.
+  Live review confirms Rider/Horse Jumping and Ambling Gaits, canonical titles,
+  family placement, running-walk discovery, and the corrected counterpart link.
+- Rollback: curriculum `rev_000008`, checksum
+  `8819404cf97b734e38a060a168efd97d3f37a17a805dc7ab06c4676f2d149e17`;
+  Hosting `8cbc233061cb75ae` in `pre-mounted-expansion-20261129`. Local release
+  evidence is in `build/release/mounted_expansion_release.json`. No progress,
+  verification, Functions, rules, or custom-claim writes were part of this release.
 
 Editorial sources checked on 2026-11-29 include
 [FEIF gait distinctions](https://www.feif.org/ride/),

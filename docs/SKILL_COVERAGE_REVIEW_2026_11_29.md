@@ -1,6 +1,6 @@
 # Skill coverage review — 2026-11-29
 
-**Review status:** Contact/Connection was published as `rev_000007` with matching app `d9fcfaf`; see [the release update](CONTACT_CONNECTION_UPDATE.md). Disease-prevention teaching is published as `rev_000008` with matching app `7ad5c3c`. The owner then authorized the next two local additions: Ambling Gaits and Jumping, and confirmed Jumping belongs in the existing Terrain & Obstacles family. These are implemented locally and not yet published; see [Project State](PROJECT_STATE.md#local-mounted-expansion). Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
+**Review status:** Contact/Connection was published as `rev_000007` and disease-prevention teaching as `rev_000008`. Ambling Gaits and Jumping are now published as `rev_000009`, with curriculum `b2d7b70` and matching app/navigation fix `de8bf7d`. Jumping belongs in the existing Terrain & Obstacles family. See [Project State](PROJECT_STATE.md#mounted-expansion-release) for the verified release and rollback record. Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
 This review uses the version-controlled curriculum at `d610f48`: 33 families, 84 skills, 187 difficulty-level standards, and 84 legacy mappings. It enumerates all skill records and compares the candidates below with the full relevant standards, components, and `learningGuide` content. It does not establish production publication status or provide veterinary or specialist training protocols.
 
@@ -10,7 +10,7 @@ The governing order is [Curriculum Guide, Section 3](SKILL_TREE_CURRICULUM_GUIDE
 
 The original first priority, **making Contact/Connection easier to find and learn**, is now published within existing skills. The next small teaching update, **preventing disease spread**, is also published within Health Monitoring and Stable Care. Neither needed a new skill or additional assessment requirements.
 
-The evidence below records the original backlog. Contact and disease prevention are published; the authorized Ambling Gaits and Jumping additions are now implemented locally. Vehicle driving remains deferred for the owner's category decision.
+The evidence below records the original backlog. Contact, disease prevention, Ambling Gaits, and Jumping are published. Vehicle driving remains deferred for the owner's category decision.
 
 | Priority | Candidate | Existing coverage | Recommended classification |
 |---|---|---|---|
@@ -60,7 +60,7 @@ The owner explicitly authorized the versioned publication and matching app deplo
 
 In contrast, `horse.mounted.trot` defines a “symmetrical two-beat diagonal trot or jog,” and `rider.mounted.trot` assesses riding that movement, with posting diagonals at Intermediate. Adding *tölt* or *running walk* as aliases on Trot would misrepresent those standards. General seat/balance and gait theory do not provide a place to record performing the additional gait itself.
 
-**Implemented local scope:** **Ambling Gaits** in the existing Rider/Horse `*.mounted.gaits_rhythm_transitions` families, whose descriptions now explicitly include applicable natural ambling gaits. Human assessment covers balanced following, cues, and judgment on an experienced gaited horse. Horse assessment covers recognizable, comfortable movement and responsiveness with a capable rider. Walk, Trot, and Canter records and standards remain unchanged.
+**Published scope:** **Ambling Gaits** in the existing Rider/Horse `*.mounted.gaits_rhythm_transitions` families, whose descriptions now explicitly include applicable natural ambling gaits. Human assessment covers balanced following, cues, and judgment on an experienced gaited horse. Horse assessment covers recognizable, comfortable movement and responsiveness with a capable rider. Walk, Trot, and Canter records and standards remain unchanged.
 
 **Bounded first increment:** one applicable natural gait is sufficient; gait-specific footfall patterns are respected. Introductory covers simple lines and walk transitions; Intermediate adds broad curves and modest pace adjustments. Additional gaits, speed, and collection are not requirements. Primary breed/education sources support these distinctions; these are optional practical capabilities rather than a universal progression requirement.
 
@@ -70,7 +70,7 @@ In contrast, `horse.mounted.trot` defines a “symmetrical two-beat diagonal tro
 
 The [Curriculum Guide, Section 3.2](SKILL_TREE_CURRICULUM_GUIDE.md) already identifies “Jumping / Over Fences” as a possible genuinely distinct skill. This supports a proposal; it does not authorize publication.
 
-**Implemented local scope:** **Jumping**, with separate Rider/Horse outcomes. Rider: maintain an appropriate approach, independent balance and following hands, and a controlled ride away on a prepared horse. Horse: approach, jump, land, and recover with coordination, confidence, and responsiveness under a capable rider. Introductory covers an individual suitable schooling fence; Intermediate adds a short simple course and recovery between efforts. No height quota or advanced specialist fence requirement was added.
+**Published scope:** **Jumping**, with separate Rider/Horse outcomes. Rider: maintain an appropriate approach, independent balance and following hands, and a controlled ride away on a prepared horse. Horse: approach, jump, land, and recover with coordination, confidence, and responsiveness under a capable rider. Introductory covers an individual suitable schooling fence; Intermediate adds a short simple course and recovery between efforts. No height quota or advanced specialist fence requirement was added.
 
 **Owner-confirmed placement:** **Mounted → Terrain & Obstacles → Jumping**. The family descriptions now explicitly include jumping. The breadth of a sport or discipline alone does not justify another family; revisit family structure only if separately assessable capabilities emerge that no longer fit the functional boundary. Existing terrain records and all their standards remain intact. Fence types and course formats are examples/applications rather than automatic new skills.
 
@@ -92,6 +92,6 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection and disease-prevention teaching routes** are published. The next authorized local increment covers **Ambling Gaits and Jumping** without adding families. Driving remains open for community feedback. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help or Dictionary links rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** are published. The owner has requested larger coherent skill and Dictionary batches across existing families. Driving remains open for community feedback. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.
