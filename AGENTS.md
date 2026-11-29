@@ -40,6 +40,18 @@ Do not turn a minor UI request into a large refactor.
 
 Do not repeatedly request approval for routine local development.
 
+### Current development pace
+
+The owner confirmed on 2026-11-29 that the app is not actively used and wants to
+move quickly, fixing issues as they appear. Prioritize useful working increments
+and a short feedback loop.
+
+- Make reasonable implementation choices and continue routine local work autonomously.
+- Use focused checks appropriate to the change; move forward once they pass.
+- Avoid repeated audits, speculative cleanup, and prolonged polishing before feedback.
+- Prefer a small working improvement, a local commit, and a clear result over lengthy planning.
+- Preserve curriculum identities, separate learner contexts, privacy, and permissions as development continues.
+
 ## Git Workflow
 
 For each completed development task:

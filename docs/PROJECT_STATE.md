@@ -43,6 +43,10 @@ This includes the earlier canonical naming and UI readability improvements.
   meaning IDs/slugs, private submissions/drafts/history, and recognition consent.
   See the [Dictionary principles](EQUESTRIAN_DICTIONARY_GUIDING_PRINCIPLES.md).
 - The owner accepts reduced web background blur. Double-gradient polishing is deferred.
+- Development pace (owner confirmed 2026-11-29): the app is not actively used.
+  Move quickly through small working increments, focused verification, and local
+  commits; fix issues as they appear. Continue routine local work autonomously
+  and avoid repeated audits or prolonged polishing before feedback.
 
 ## Ownership and implementation
 
