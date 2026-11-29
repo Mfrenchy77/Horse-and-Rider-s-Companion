@@ -33,6 +33,7 @@ They prefer:
 - Small, focused changes.
 - Troubleshooting one step at a time.
 - Clear explanations without unnecessary technical jargon.
+- Brief updates after meaningful batches: what changed, why it helps, and whether it is live or still local.
 - Minimal repeated audits and prolonged revision cycles.
 - Proactive recommendations when they genuinely improve the application.
 
@@ -158,7 +159,7 @@ The Theory & Knowledge expansion was previously reported in production with:
 - 149 difficulty-level standards
 - 84 legacy skill mappings
 
-These are historical release counts, not a verified current production inventory. The integrated local curriculum on 2026-11-29 contains **33 Skill Families, 96 Skills, 205 difficulty-level standards, and 84 legacy skill mappings**. The larger local batch is **not published**. A separate read-only production check verified active revision `rev_000009` at **33 families, 88 skills, 195 standards, and 84 legacy mappings**, after the approved Ambling Gaits and Jumping publication. The 27 new local Dictionary drafts are private editorial material; the 84-entry published seed is unchanged. See `docs/PROJECT_STATE.md` for the local batch, verification, current production status, and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
+These are historical release counts, not a verified current production inventory. A read-only production check on 2026-11-29 verified active curriculum revision `rev_000010` at **33 Skill Families, 96 Skills, 205 difficulty-level standards, and 84 legacy mappings**, matching the local curriculum. The prior Ambling Gaits/Jumping revision `rev_000009` had 33 families, 88 skills, and 195 standards. The approved Dictionary batch added 27 meanings without updating the original 84; the seed now contains 111 meanings. The 27 new public projections omit local editorial source/private fields; the original 84 seed objects retain their unchanged generic starter metadata. The 27-entry editorial archive remains draft/private. The matching app is deployed as Hosting `d636297fdb34a803`; live search, Dictionary definitions, and read-only Horse browsing were verified. See `docs/PROJECT_STATE.md` for deployment evidence and rollback references. Local files and a Hosting deployment alone do not establish the published revision. Recount the local files and recheck the active revision before making new inventory or release claims.
 
 ### Existing Documentation
 

@@ -1,18 +1,18 @@
 # Skill coverage review — 2026-11-29
 
-**Review status:** Contact/Connection was published as `rev_000007` and disease-prevention teaching as `rev_000008`. Ambling Gaits and Jumping are now published as `rev_000009`, with curriculum `b2d7b70` and matching app/navigation fix `de8bf7d`. Jumping belongs in the existing Terrain & Obstacles family. See [Project State](PROJECT_STATE.md#mounted-expansion-release) for the verified release and rollback record. Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
+**Earlier review outcomes:** Contact/Connection was published as `rev_000007` and disease-prevention teaching as `rev_000008`. Ambling Gaits and Jumping were published as `rev_000009`, with curriculum `b2d7b70` and matching app/navigation fix `de8bf7d`. Jumping belongs in the existing Terrain & Obstacles family. See [Project State](PROJECT_STATE.md#mounted-expansion-release) for the verified release and rollback record. Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
-**Current local increment:** A separate larger batch is integrated locally at **33 families, 96 skills, 205 standards, and 84 legacy mappings**, and remains **unpublished**. Production `rev_000009` remains at **33 families, 88 skills, 195 standards, and 84 legacy mappings**. The 27 new Dictionary drafts remain local/private; the 84-entry published seed is unchanged. See [the batch checkpoint](PROJECT_STATE.md#larger-local-curriculum-and-dictionary-batch) for scope, sources, checksum, passing focused checks, and verified local UI/build.
+**Current release:** The larger batch is published as `rev_000010` at **33 families, 96 skills, 205 standards, and 84 legacy mappings**, matching source. Prior `rev_000009` had **33 families, 88 skills, 195 standards, and 84 legacy mappings**. The approved Dictionary publication added 27 meanings, updated none, and preserved the earlier 84; the seed contains 111 meanings. The 27 new public projections omit local editorial source/private fields; the original 84 seed objects retain their unchanged generic starter metadata. The 27-entry editorial archive stays draft/private. The matching app is deployed as Hosting `d636297fdb34a803`; SDK checks confirm 111 published meanings and catalogue version 6, and live browser review verified canonical search, published definition popovers, and read-only Horse browsing with difficulty retained. See [the batch release record](PROJECT_STATE.md#larger-curriculum-and-dictionary-batch-release) for scope, sources, checksum, verification, and rollback references.
 
 This review uses the version-controlled curriculum at `d610f48`: 33 families, 84 skills, 187 difficulty-level standards, and 84 legacy mappings. It enumerates all skill records and compares the candidates below with the full relevant standards, components, and `learningGuide` content. It does not establish production publication status or provide veterinary or specialist training protocols.
 
 The governing order is [Curriculum Guide, Section 3](SKILL_TREE_CURRICULUM_GUIDE.md): **alias → educational component → variation/application → difficulty level → new skill → family**. Rider and Horse remain separate learners. No counterpart is added just to fill a gap in a table, and no discipline becomes compulsory.
 
-## Larger batch: local implementation after the original review
+## Larger batch: publication after the original review
 
-A bounded pass against all 88 current production records found the following
-missing assessed capabilities. The separate local increment adds eight records
-and ten version-1 standards within existing families:
+A bounded pass against the 88 then-published records found the following missing
+assessed capabilities. The authorized batch added eight records and ten version-1
+standards within existing families:
 
 | Capability and context | Independent records | Levels | Existing coverage boundary |
 |---|---|---|---|
@@ -28,10 +28,14 @@ remains deferred pending a precise distinction from the existing Travers scope.
 Simple Lead Changes remain inside Canter Intermediate, where both subjects
 already have explicit assessment, component, alias, and guide coverage.
 
-The vocabulary batch supplies 27 local Dictionary drafts, including unfamiliar
-anatomy, equipment, movement, and care terms with entry-specific sources. Drafts
-are not public definitions and are not linked as published guide-footer meanings.
-Existing canonical IDs/slugs and all 84 published seed meanings remain intact.
+The approved vocabulary publication adds 27 meanings for anatomy, equipment,
+movement, and care terms, bringing the public seed to 111. The archive retains
+27 private drafts and entry-specific sources; the 27 new public records omit
+local editorial source/private fields. The earlier 84 seed objects retain their
+unchanged generic starter metadata. Existing canonical IDs/slugs and all 84 earlier meanings remain intact,
+and guide-footer and skill-association links resolve. Stifle, Frog (Hoof), Curb Bit,
+Suspension (Gait), Rack (Gait), and Fox Trot keep automatic contextual matching
+disabled because of ambiguity.
 
 ## Recommended focus
 
@@ -119,6 +123,6 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** are published. The larger skill/Dictionary batch above is verified locally and awaits editorial review and a separately authorized release. Driving remains open for community feedback; Renvers needs a precise capability boundary. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** are published. The larger curriculum batch above is now published as `rev_000010`, and its approved Dictionary meanings were published additively; the matching app is deployed and SDK, asset, and live browser checks pass. Driving remains open for community feedback; Renvers needs a precise capability boundary. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.

@@ -1,41 +1,53 @@
 # Project State
 
-Last verified: 2026-11-29. Ambling Gaits and Jumping are published as `rev_000009`
-from curriculum commit `b2d7b70`. The matching app, including the counterpart
-navigation fix `de8bf7d`, is deployed as Hosting `bbd56e801cd43c64`.
-This includes the earlier canonical naming, UI readability, Contact/Connection,
-and disease-prevention improvements.
-
-Local work is ahead of production: the larger curriculum/Dictionary batch below
-is integrated and verified locally, together with read-only Horse browsing from
-a Rider profile. These changes are **not published or deployed**.
+Last verified: 2026-11-29. The larger curriculum batch is published as
+`rev_000010` from skill commit `487e1d8`. The approved Dictionary batch was
+published additively from `c2c6ee9`. The matching client, including read-only
+Horse browsing from a Rider profile (`c831923`), is deployed as Hosting
+`d636297fdb34a803`. SDK read-back, public asset checks, and live browser review passed.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 88 skills, 195 difficulty standards, 84 legacy mappings**.
-  Active `rev_000009` checksum:
-  `857f250ddac32dd1cec89ccfd3bb53f9dec3b10e7c9c1900cb181ede19df98dd`.
+- Curriculum: **33 families, 96 skills, 205 difficulty standards, 84 legacy mappings**.
+  Active `rev_000010` checksum:
+  `098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`.
 - The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #9; read-back confirmed it is completed and
+  Draft workflow published revision #10; read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
-  idle, and the saved draft is cleared.
-- Hosting `bbd56e801cd43c64` released at `2026-11-29T21:41:29.731Z`. Fourteen HTTP
-  artifact checks matched the reviewed build on both production domains. Live
-  browser review verified both new skills for Rider and Horse, family placement,
-  running-walk alias search, and counterpart navigation with difficulty retained.
-- Current rollback: curriculum `rev_000008`; Hosting `8cbc233061cb75ae`, preserved
-  in `pre-mounted-expansion-20261129`. See the Mounted release record below.
-- The release preserves all pre-existing skill records, assessment requirements,
-  progress, and verifications. No Functions, rules, or claims changed.
+  idle, and the saved draft is cleared. Exported production records match source
+  semantically; byte-only differences are JSON property ordering, not record changes.
+- Dictionary: the existing additive publisher reported **27 created, 0 updated,
+  and 84 unchanged**. SDK read-back confirmed **111 published meanings and
+  catalogue version 6**. All 27 additions have public-only fields, published
+  status, and revision 1; all 84 previous documents remain exact, including
+  timestamps, media, and attributions.
+- Hosting `d636297fdb34a803` from `c2c6ee9` released at
+  `2026-11-29T22:00:58.200Z`. Twenty HTTP byte/hash comparisons across both domains
+  match the reviewed build. Live review on the owner domain confirmed canonical
+  Appuyer → Half-Pass search, the published definition popover, distinct In-Hand
+  and Mounted Leg Yield results, and Rider/Horse navigation with level retained.
+- Rider-origin Horse browsing shows **Browsing Horse Skills**, disables Learning
+  and Proficient, and offers no Log Practice or verification action. Returning
+  to the original Rider context restores its normal assessment controls and Log
+  Practice; following the Horse counterpart again restores read-only browsing.
+  Live screenshots were inspected. No progress was recorded during verification.
+- Current rollback: curriculum `rev_000009`, checksum
+  `857f250ddac32dd1cec89ccfd3bb53f9dec3b10e7c9c1900cb181ede19df98dd`;
+  Hosting `bbd56e801cd43c64`, confirmed in `pre-batch-02-20261129`. Dictionary
+  backup: `build/release/batch_02_dictionary_before.json` (84 entries, catalogue
+  version 5; original also at `/tmp/hrc-batch-02-dictionary-before.json`).
+- The release preserves all 88 pre-existing skill records, assessment requirements,
+  progress, and verifications. No Functions, rules, or custom claims changed.
 
-## Larger local curriculum and Dictionary batch
+## Larger curriculum and Dictionary batch release
 
-**Status: integrated locally, unpublished.** The owner requested larger coherent
+**Status: published, deployed, and verified with explicit owner authorization.**
+The owner requested larger coherent
 batches across existing families and clearer definitions for horse terminology.
-Local inventory is **33 families, 96 skills, 205 standards, and 84 legacy mappings**;
-verified production remains `rev_000009` at **33 / 88 / 195 / 84**.
+Local and published curriculum inventory is **33 families, 96 skills, 205 standards,
+and 84 legacy mappings**. Prior `rev_000009` was **33 / 88 / 195 / 84**.
 
 | Capability | Independent new records | Available levels | Existing families |
 |---|---|---|---|
@@ -57,13 +69,26 @@ verified production remains `rev_000009` at **33 / 88 / 195 / 84**.
   category/schema changes, or Renvers records were added.
 - Curriculum checksum:
   `098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`.
-- [Dictionary batch 2](../curriculum/dictionary/batch_02_drafts.json) contains
-  **27 local editorial drafts**, all with `status: "draft"`. They are private
-  editorial material, not published Dictionary entries. The 84-entry published
-  seed, existing meaning IDs/slugs, and public content remain unchanged. Skill
-  guide footers link only to existing published meanings, so draft Half-Pass and
-  Gallop entries do not create unresolved public links.
-- Automatic contextual matching is disabled in six drafts: Stifle, Frog (Hoof),
+- Import bundle: `build/curriculum/batch_02_import.json` (generated, not committed).
+  The normal Admin Import → Save Draft → Publish workflow confirmed revision #10.
+  SDK read-back verified completion, immutability, idle publication state, a cleared
+  draft, and compatibility collections with the same canonical checksum. A fresh
+  export matches all source records semantically; property ordering explains the
+  byte-only export difference.
+- The approved wording from [Dictionary batch 2](../curriculum/dictionary/batch_02_drafts.json)
+  is now published through the existing additive publisher: **27 created, 0 updated,
+  84 unchanged**. The seed from `c2c6ee9` contains **111 published meanings**.
+  The 27 new public projections omit local editorial source/private fields; the
+  original 84 seed objects retain their unchanged generic starter metadata. The
+  27-entry archive retains `status: "draft"` and private editorial provenance; it
+  is not the public payload. Existing meaning
+  IDs/slugs and all 84 earlier public meanings remain unchanged. Skill guide footer
+  links resolve to published meanings and all Dictionary skill associations resolve.
+- SDK verification confirmed 111 published Dictionary meanings at catalogue
+  version 6. All 27 new public documents contain only allowed public fields at
+  revision 1; all 84 older documents are unchanged, including their timestamps,
+  media, and attributions.
+- Automatic contextual matching is disabled in six new meanings: Stifle, Frog (Hoof),
   Curb Bit, Suspension (Gait), Rack (Gait), and Fox Trot. Their ambiguous everyday
   or equipment/movement usage must not cause unsolicited inline highlighting.
 - All **26 focused curriculum/Dictionary checks** passed, including the
@@ -72,18 +97,51 @@ verified production remains `rev_000009` at **33 / 88 / 195 / 84**.
   and focused analysis of six files is clean. The web release build passed with
   WebAssembly and JavaScript output. All eight bundled curriculum JSON files
   match source byte-for-byte; private Dictionary drafts are absent from public
-  assets. This is local verification, not a production release.
+  assets. The final matching build passed in 59.2 seconds with the established
+  production configuration, producing WebAssembly and JavaScript fallback.
+  All eight curriculum assets and the 111-meaning Dictionary asset are byte-exact
+  to source; the private draft archive is absent from public assets.
+- Dictionary publication checks passed: 13 Node tests, focused Flutter Dictionary
+  tests and analysis, and the isolated publisher emulator covering additive
+  publication, complete existing-document preservation, backup, and restore.
 - New owner decision: Horse skills are browsable from a Rider profile without a
   Horse recording target. The interface uses **Browsing Horse Skills**; recording
   stays disabled in that context. Horse progress may be recorded only from an
   explicit Horse profile with the appropriate permissions. Browsing or following
   a counterpart never implicitly assigns Horse progress to a Rider or selects a
-  horse as a recording target. Local commit `c831923` implements this behavior.
+  horse as a recording target. Commit `c831923` implements this behavior.
   All 22 V2 view tests passed, including phone/desktop browsing with and without a
   cached horse, direct links, Rider return, and explicit Horse-profile recording.
   Focused UI analysis is clean. The lead inspected both dark-theme preview
   captures; the notice is readable with no overflow. Captures use in-memory test
   data and are not evidence of a new production deployment.
+- The release includes skills `487e1d8`, Rider-origin Horse browsing `c831923`,
+  and public Dictionary seed `c2c6ee9`. Hosting `d636297fdb34a803` released at
+  `2026-11-29T22:00:58.200Z`. Twenty HTTP byte/hash checks on both production
+  domains verify bootstrap, JavaScript, WASM/module, the four changed skill assets,
+  families, and Dictionary against the reviewed build. No Functions, rules, custom
+  claims, progress, or verification writes were part of this release.
+- Final live browser review after reloading the new client on the owner domain
+  confirmed Appuyer search returns canonical Half-Pass at Advanced and its
+  contextual popover opens the correct published definition. Rider Half-Pass →
+  Horse Half-Pass retained Advanced and showed read-only Horse browsing.
+  Horse Leg Yield search returned distinct In-Hand (Introductory/Intermediate)
+  and Mounted (Intermediate) records. Selecting In-Hand Intermediate and following
+  the Rider counterpart restored the original Rider context, retained Intermediate,
+  and restored normal assessment controls and Log Practice. Following back to Horse
+  retained Intermediate, showed the browsing notice, disabled Learning/Proficient,
+  and exposed no Log Practice or verification action. Live screenshots were clear;
+  no progress was recorded.
+- Rollback baseline: curriculum `rev_000009` and Hosting `bbd56e801cd43c64`, with
+  the client confirmed in `pre-batch-02-20261129`. Pre-publication Dictionary backup
+  `build/release/batch_02_dictionary_before.json` contains 84 entries and manifest
+  version 5, with its original retained at `/tmp/hrc-batch-02-dictionary-before.json`.
+  The pre-publication curriculum export is retained in
+  `build/release/batch_02_curriculum_before/`. Combined release evidence is in
+  `build/release/batch_02_release.json`, including verification, twenty artifact
+  hashes, rollback references, and live review. Keep these generated backups and
+  evidence outside version control and use the established versioned curriculum
+  workflow and release runbook for any authorized rollback.
 
 Authoring references: [FEI movement geometry](https://inside.fei.org/system/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202024.pdf),
 [FEI Half-Pass explanation](https://www.fei.org/stories/lifestyle/teach-me/perfect-half-pass-dressage),
@@ -98,7 +156,8 @@ record entry-specific sources, including
 [the equipment manufacturer's Sidepull explanation](https://incaequestrian.com/blogs/hub/sidepulls-explained),
 [University of Florida gait genetics](https://ask.ifas.ufl.edu/publication/AN332), and
 [University of Nebraska biosecurity](https://animalscience.unl.edu/biosecurity-horses/).
-These references support local editorial drafts; they do not authorize publication.
+These references support the reviewed wording; future publications still require
+owner authorization.
 
 ## Authority and settled decisions
 
@@ -128,6 +187,9 @@ These references support local editorial drafts; they do not authorize publicati
   commits; batch related curriculum and Dictionary additions coherently when the
   owner requests larger increments. Fix issues as they appear, continue routine
   local work autonomously, and avoid repeated audits or prolonged polishing before feedback.
+- Communication preference (owner confirmed 2026-11-29): give brief updates after
+  meaningful batches, explaining what changed, why it helps, and whether it is live
+  or still local. Keep detailed release evidence in this record.
 
 ## Ownership and implementation
 
@@ -225,9 +287,10 @@ the matching update. UI improvements and Contact teaching changes are **live**:
 
 - [Skill coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md): Contact/Connection and
   disease-spread prevention were identified for clearer teaching/discovery within existing coverage;
-  practical ambling gaits, jumping, and vehicle driving have genuine gaps needing
-  owner scope/meaning decisions. The review itself changed no curriculum; the
-  separate Contact teaching release is recorded below.
+  practical ambling gaits, jumping, and vehicle driving were identified as gaps.
+  Ambling Gaits and Jumping were subsequently published in `rev_000009`; Driving
+  placement remains open. The review itself changed no curriculum; the separate
+  releases are recorded below.
 - [UI readability review](UI_READABILITY_REVIEW_2026_11_29.md): Dictionary search
   comes first with optional category/alphabet browsing; Resource forms use plain
   labels; Skill Tree uses clear learning/progress headings and optional long alias
@@ -321,8 +384,8 @@ to the people responsible for care and their veterinarian.
 - Contact/Connection has been reviewed through the classification rules; the
   existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.
-- Dictionary seed has 84 published meanings locally; the implementation document's
-  initial 11 is historical. Principles promise guest suggestions, but current
+- Dictionary seed and verified live catalogue now have 111 published meanings;
+  the implementation document's initial 11 is historical. Principles promise guest suggestions, but current
   UI/server require signed-in, verified-email contributors. Recover the prior
   decision before changing policy or behavior; unrelated to naming.
 - Instagram reliability and Iframely retention clarification remain reported follow-ups.
