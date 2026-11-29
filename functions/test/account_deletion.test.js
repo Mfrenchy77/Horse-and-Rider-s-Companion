@@ -366,6 +366,30 @@ test('transfers multiple active/archived/for-sale/private horses, preserves hist
       authorName: 'Rider',
       lastEditBy: 'Rider',
     }],
+    ['Resources/res-legacy-lastedit', {
+      authorId: null,
+      authorName: 'Rider',
+      lastEditBy: riderEmail,
+    }],
+    ['Resources/res-uid-thumb', {
+      authorUid: 'u-rider',
+      authorName: 'Rider',
+      lastEditBy: 'Rider',
+      thumbnail: 'https://firebasestorage.googleapis.com/v0/b/app/o/resources%2Fthumbnails%2Fu-rider%2Fres-uid-thumb%2Ft.png?alt=media',
+      usersWhoRated: [{id: 'u-rider', isSelected: true}, {id: coachEmail, isSelected: true}],
+    }],
+    ['Resources/res-ext-thumb', {
+      authorUid: 'u-rider',
+      authorName: 'Rider',
+      lastEditBy: 'Rider',
+      thumbnail: 'https://cdn.example.com/public.jpg',
+    }],
+    ['Resources/res-third-party', {
+      authorUid: 'u-coach',
+      authorName: 'Coach',
+      lastEditBy: 'Coach',
+      thumbnail: 'https://cdn.example.com/coach.jpg',
+    }],
     ['Resources/res-1/usersWhoRated/rider@example.com', {id: riderEmail, isSelected: true}],
     [`RiderProfiles/${riderEmail}/tokens/tok-1`, {token: 'tok-1'}],
   ]);
@@ -502,6 +526,23 @@ test('transfers multiple active/archived/for-sale/private horses, preserves hist
   assert.equal(uidOnlyRes.authorUid, 'deleted:u-rider');
   assert.equal(uidOnlyRes.authorName, DELETED_NAME);
   assert.equal(uidOnlyRes.lastEditBy, DELETED_NAME);
+
+  const legacyLastEditRes = db.docs.get('Resources/res-legacy-lastedit');
+  assert.equal(legacyLastEditRes.authorName, DELETED_NAME);
+  assert.equal(legacyLastEditRes.lastEditBy, DELETED_NAME);
+
+  const uidThumbRes = db.docs.get('Resources/res-uid-thumb');
+  assert.equal(uidThumbRes.authorUid, 'deleted:u-rider');
+  assert.equal(uidThumbRes.thumbnail, '');
+  assert.deepEqual(uidThumbRes.usersWhoRated, [{id: coachEmail, isSelected: true}]);
+
+  const extThumbRes = db.docs.get('Resources/res-ext-thumb');
+  assert.equal(extThumbRes.thumbnail, 'https://cdn.example.com/public.jpg');
+
+  const thirdPartyRes = db.docs.get('Resources/res-third-party');
+  assert.equal(thirdPartyRes.authorUid, 'u-coach');
+  assert.equal(thirdPartyRes.authorName, 'Coach');
+  assert.equal(thirdPartyRes.thumbnail, 'https://cdn.example.com/coach.jpg');
 
   const res = db.docs.get('Resources/res-1');
   assert.equal(res.authorName, DELETED_NAME);
@@ -798,6 +839,7 @@ test('cleanupStorage removes legacy and UID-scoped Storage prefixes including ho
   assert.ok(deletedFiles.includes('Riders_Photo/u-clean'));
   assert.ok(deletedPrefixes.includes('Riders_Photo/u-clean/'));
   assert.ok(deletedPrefixes.includes('Horses_Photo/u-clean/'));
+  assert.ok(deletedPrefixes.includes('resources/thumbnails/u-clean/'));
   assert.ok(deletedPrefixes.includes('resources/pdfs/users/u-clean/'));
   assert.ok(deletedPrefixes.includes('dictionary_submissions/u-clean/'));
   assert.ok(deletedPrefixes.includes(`covers/${normalized}/`));

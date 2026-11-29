@@ -80,20 +80,26 @@ service firebase.storage {
         );
     }
 
+    function hasNoResourceAuthorUid(data) {
+      return !('authorUid' in data) || data.authorUid == null || data.authorUid == '';
+    }
+
+    function ownsResourceData(data) {
+      return ('authorUid' in data && data.authorUid is string && data.authorUid == request.auth.uid)
+        || (
+          hasNoResourceAuthorUid(data)
+          && (
+            ('authorId' in data && data.authorId is string && data.authorId.lower() == verifiedLowerEmail())
+            || ('lastEditBy' in data && data.lastEditBy is string && data.lastEditBy.lower() == verifiedLowerEmail())
+          )
+        );
+    }
+
     function ownsResource(resourceId) {
       let path = /databases/(default)/documents/Resources/$(resourceId);
       return verifiedUser()
         && firestore.exists(path)
-        && (
-          firestore.get(path).data.get('authorUid', '') == request.auth.uid
-          || (
-            firestore.get(path).data.get('authorUid', null) == null
-            && (
-              firestore.get(path).data.get('authorId', '').lower() == verifiedLowerEmail()
-              || firestore.get(path).data.get('lastEditBy', '').lower() == verifiedLowerEmail()
-            )
-          )
-        );
+        && ownsResourceData(firestore.get(path).data);
     }
 
     // New UID-scoped rider photos

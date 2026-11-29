@@ -235,13 +235,25 @@ service cloud.firestore {
       allow write: if isVerifiedEditor();
     }
 
+    function nonEmptyString(data, field) {
+      return (field in data) && (data[field] is string) && data[field].size() > 0;
+    }
+
+    function hasNoAuthorUid(data) {
+      return !('authorUid' in data) || data.authorUid == null || data.authorUid == '';
+    }
+
+    function validResourceComments(data) {
+      return !('comments' in data) || data.comments == null || data.comments is list;
+    }
+
     function ownsResourceData(data) {
-      return (data.get('authorUid', '') is string && data.authorUid == request.auth.uid)
+      return (nonEmptyString(data, 'authorUid') && data.authorUid == request.auth.uid)
         || (
-          data.get('authorUid', null) == null
+          hasNoAuthorUid(data)
           && (
-            (data.get('authorId', '') is string && data.authorId.lower() == verifiedLowerEmail())
-            || (data.get('lastEditBy', '') is string && data.lastEditBy.lower() == verifiedLowerEmail())
+            (nonEmptyString(data, 'authorId') && data.authorId.lower() == verifiedLowerEmail())
+            || (nonEmptyString(data, 'lastEditBy') && data.lastEditBy.lower() == verifiedLowerEmail())
           )
         );
     }
@@ -249,20 +261,26 @@ service cloud.firestore {
     match /Resources/{resourceId} {
       allow read: if true;
       allow create: if verifiedAuth()
+        && validResourceComments(request.resource.data)
         && (
           isAdmin()
           || isVerifiedEditor()
           || (
-            request.resource.data.get('authorUid', '') is string
+            nonEmptyString(request.resource.data, 'authorUid')
             && request.resource.data.authorUid == request.auth.uid
           )
           || (
-            request.resource.data.get('authorUid', null) == null
-            && request.resource.data.get('lastEditBy', '') is string
-            && request.resource.data.lastEditBy.lower() == verifiedLowerEmail()
+            hasNoAuthorUid(request.resource.data)
+            && (
+              (nonEmptyString(request.resource.data, 'lastEditBy')
+                && request.resource.data.lastEditBy.lower() == verifiedLowerEmail())
+              || (nonEmptyString(request.resource.data, 'authorId')
+                && request.resource.data.authorId.lower() == verifiedLowerEmail())
+            )
           )
         );
       allow update: if verifiedAuth()
+        && validResourceComments(request.resource.data)
         && (
           isAdmin()
           || isVerifiedEditor()
@@ -270,16 +288,33 @@ service cloud.firestore {
             ownsResourceData(resource.data)
             && (
               (
-                resource.data.get('authorUid', null) != null
+                nonEmptyString(resource.data, 'authorUid')
                 && request.resource.data.get('authorUid', '') == resource.data.authorUid
               )
               || (
-                resource.data.get('authorUid', null) == null
+                hasNoAuthorUid(resource.data)
                 && (
-                  request.resource.data.get('authorUid', '') == request.auth.uid
+                  (
+                    nonEmptyString(request.resource.data, 'authorUid')
+                    && request.resource.data.authorUid == request.auth.uid
+                    && (
+                      !nonEmptyString(request.resource.data, 'authorId')
+                      || request.resource.data.authorId == resource.data.get('authorId', null)
+                      || request.resource.data.authorId.lower() == verifiedLowerEmail()
+                    )
+                  )
                   || (
-                    request.resource.data.get('authorUid', null) == null
-                    && request.resource.data.get('lastEditBy', '') == resource.data.get('lastEditBy', '')
+                    hasNoAuthorUid(request.resource.data)
+                    && (
+                      request.resource.data.get('lastEditBy', null) == resource.data.get('lastEditBy', null)
+                      || (nonEmptyString(request.resource.data, 'lastEditBy')
+                        && request.resource.data.lastEditBy.lower() == verifiedLowerEmail())
+                    )
+                    && (
+                      !nonEmptyString(request.resource.data, 'authorId')
+                      || request.resource.data.authorId == resource.data.get('authorId', null)
+                      || request.resource.data.authorId.lower() == verifiedLowerEmail()
+                    )
                   )
                 )
               )
