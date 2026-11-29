@@ -656,16 +656,18 @@ function createIframelyAdapter({
           );
 
           const validated = [];
-          const broken = new Set();
-          let sawForbiddenOrRateLimit = false;
+          const definitelyBroken = new Set();
+          const unconfirmed = [];
           for (const check of probeResults) {
             if (check.ok) {
               validated.push(check.candidate);
+            } else if (check.status === 400 || check.status === 404 || check.status === 410) {
+              definitelyBroken.add(check.candidate);
             } else {
-              broken.add(check.candidate);
-              if (check.status === 403 || check.status === 429) {
-                sawForbiddenOrRateLimit = true;
-              }
+              // SiteGround/WAFs on GCP can answer image probes with 202/200 HTML challenges,
+              // 403, 429, or 503. Keep the Iframely-reported thumbnail as unvalidated so the
+              // user's browser can load or proxy it normally.
+              unconfirmed.push(check.candidate);
             }
           }
 
@@ -676,12 +678,15 @@ function createIframelyAdapter({
             image = validated[0];
             images = dedupUrls([
               ...validated,
-              ...parsed.candidateImages.filter((u) => !broken.has(u)),
+              ...parsed.candidateImages.filter((u) => !definitelyBroken.has(u)),
             ]).slice(0, 6);
             imageValidated = true;
-          } else if (parsed.candidateImages.length > 0 && sawForbiddenOrRateLimit) {
-            image = parsed.candidateImages[0];
-            images = [image];
+          } else if (unconfirmed.length > 0) {
+            image = unconfirmed[0];
+            images = dedupUrls([
+              ...unconfirmed,
+              ...parsed.candidateImages.filter((u) => !definitelyBroken.has(u)),
+            ]).slice(0, 6);
             imageValidated = false;
           }
 

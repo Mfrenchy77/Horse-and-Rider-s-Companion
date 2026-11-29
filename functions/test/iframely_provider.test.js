@@ -879,3 +879,48 @@ test('falls back to Iframely on non-SSRF primary network errors while failing lo
   assert.equal(ssrfRes.statusCode, 400);
   assert.equal(iframelyCalls, 1);
 });
+
+test('preserves Iframely thumbnail as unvalidated when GCP image probe receives 202 or 200 HTML challenge', async () => {
+  const brokenUrl = 'https://elizasydnordressage.com/wp-content/uploads/2023/05/missing-404.jpg';
+  const challengedThumb = 'https://elizasydnordressage.com/wp-content/uploads/2023/05/ElizaShoulderIn_lores.jpg';
+  const quota = createMemoryMonthlyQuotaStore({nowFn: () => Date.UTC(2026, 10, 28)});
+
+  for (const challengeProbe of [
+    () => imgResp(challengedThumb, 202, 'text/html'),
+    () => imgResp(challengedThumb, 200, 'text/html; charset=utf-8'),
+  ]) {
+    const adapter = createIframelyAdapter({
+      enabled: true,
+      getApiKey: () => DUMMY_KEY,
+      quotaStore: quota,
+      memoryCache: createMemoryIframelyCache(),
+      lookupFn: PUBLIC_LOOKUP,
+      fetchFn: async (u) => {
+        if (String(u).startsWith('https://iframe.ly/api/iframely')) {
+          return jsonResp({
+            url: 'https://elizasydnordressage.com/project/shoulder-in-course/',
+            meta: {
+              title: 'Shoulder-In Course - Eliza Sydnor Dressage',
+              description: 'Shoulder-in guide.',
+              site: 'Eliza Sydnor Dressage',
+            },
+            links: {
+              thumbnail: [
+                {href: brokenUrl, type: 'image/jpeg', media: {width: 1000, height: 800}},
+                {href: challengedThumb, type: 'image/jpeg', media: {width: 800, height: 600}},
+              ],
+            },
+          });
+        }
+        if (u === challengedThumb) return challengeProbe();
+        return imgResp(u, 404);
+      },
+    });
+
+    const out = await adapter.lookup('https://elizasydnordressage.com/project/shoulder-in-course/');
+    assert.equal(out.image, challengedThumb);
+    assert.deepEqual(out.images, [challengedThumb]);
+    assert.equal(out.imageValidated, false);
+    assert.equal(out.metadataSource, 'secondary:iframely');
+  }
+});
