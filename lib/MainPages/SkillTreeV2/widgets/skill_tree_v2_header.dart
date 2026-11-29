@@ -198,7 +198,7 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
               fillColor: theme.brightness == Brightness.dark
                   ? AppTokens.midnightInputFill
                   : ClassicBlueGray.surface.withValues(alpha: 0.82),
-              hintText: 'Search skills, aliases, or components...',
+              hintText: 'Search skills or other names',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: state.searchQuery.isEmpty
                   ? null

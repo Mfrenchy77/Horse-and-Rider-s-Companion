@@ -51,6 +51,7 @@ class RecordingDictionary extends DictionaryRepository {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadPortableTestFonts);
   late List<DictionaryEntry> entries;
   late AppTestHarness harness;
   setUp(() async {
@@ -60,17 +61,83 @@ void main() {
   });
   tearDown(() => harness.close());
 
-  Widget wrap(Widget child) => RepaintBoundary(
+  Widget wrap(Widget child, {ThemeData? theme}) => RepaintBoundary(
     key: const Key('dictionaryCaptureBoundary'),
     child: BlocProvider<AppCubit>.value(
       value: harness.cubit,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: mainThemeDark,
+        theme: theme ?? mainThemeDark,
         home: child,
       ),
     ),
   );
+
+  for (final size in [const Size(390, 844), const Size(1200, 900)]) {
+    for (final dark in [true, false]) {
+      final layout = size.width < 600 ? 'mobile' : 'desktop';
+      final brightness = dark ? 'dark' : 'light';
+      testWidgets('Dictionary puts search first on $layout $brightness', (
+        tester,
+      ) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          wrap(
+            DictionaryPage(repository: RecordingDictionary(entries)),
+            theme: dark ? mainThemeDark : mainThemeLight,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final search = find.byType(TextField);
+        final browse = find.byKey(const Key('dictionaryBrowseFiltersToggle'));
+        final suggest = find.byKey(const Key('dictionarySuggestNewTermButton'));
+        expect(
+          tester.getTopLeft(search).dy,
+          lessThan(tester.getTopLeft(suggest).dy),
+        );
+        expect(find.widgetWithText(ChoiceChip, 'All categories'), findsNothing);
+        final firstTerm = DictionaryRepository.search(entries).first.term;
+        expect(
+          tester.getTopLeft(find.text(firstTerm)).dy,
+          lessThan(size.height),
+        );
+        await _captureView(
+          tester,
+          'dictionary_search_first_${layout}_$brightness.png',
+        );
+
+        await tester.tap(browse);
+        await tester.pumpAndSettle();
+        expect(
+          find.widgetWithText(ChoiceChip, 'All categories'),
+          findsOneWidget,
+        );
+        final letterC = find.widgetWithText(TextButton, 'C');
+        await tester.ensureVisible(letterC);
+        await tester.tap(letterC);
+        await tester.pumpAndSettle();
+        expect(find.text('Canter'), findsOneWidget);
+        await tester.ensureVisible(browse);
+        await tester.tap(browse);
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(ChoiceChip, 'All categories'), findsNothing);
+        expect(find.text('Showing: C'), findsOneWidget);
+        final clear = find.textContaining('Clear filters (');
+        await tester.ensureVisible(clear);
+        await tester.tap(clear);
+        await tester.pumpAndSettle();
+        expect(find.text('Showing: C'), findsNothing);
+        await tester.ensureVisible(search);
+        await tester.enterText(search, 'loping');
+        await tester.pumpAndSettle();
+        expect(find.text('Canter'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('related skills prefer canonical labels over legacy titles', (
     tester,

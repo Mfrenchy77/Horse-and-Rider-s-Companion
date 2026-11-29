@@ -133,7 +133,7 @@ void main() {
 
       await tester.enterText(url, 'wrong');
       await tester.pump();
-      expect(find.text('Enter a valid web URL'), findsOneWidget);
+      expect(find.text('Enter a valid web link'), findsOneWidget);
       expect(tester.widget<FilledButton>(share).onPressed, isNull);
       await tester.enterText(url, 'https://example.com/training');
       await tester.enterText(

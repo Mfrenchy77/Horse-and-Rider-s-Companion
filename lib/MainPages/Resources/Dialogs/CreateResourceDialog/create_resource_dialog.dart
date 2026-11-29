@@ -129,7 +129,9 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
     } on PlatformException {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Paste directly into the URL field.')),
+        const SnackBar(
+          content: Text('Paste directly into the web link field.'),
+        ),
       );
       return;
     }
@@ -416,19 +418,20 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
             onChanged: cubit.urlChanged,
             onFieldSubmitted: (_) => cubit.retryMetadata(),
             decoration: InputDecoration(
-              labelText: 'Resource URL',
+              labelText: 'Web link',
               hintText: 'https://',
               prefixIcon: const Icon(Icons.link),
               errorText: state.urlFetchedStatus == UrlFetchedStatus.error
-                  ? 'Please enter a valid URL'
+                  ? 'Please enter a valid web link'
                   : null,
               suffixIcon: IconButton(
-                tooltip: 'Paste URL',
+                tooltip: 'Paste link',
                 onPressed: saving || fetching ? null : () => _pasteUrl(cubit),
                 icon: const Icon(Icons.content_paste, size: 18),
               ),
             ),
-            validator: (_) => state.url.isNotValid ? 'Enter a valid URL' : null,
+            validator: (_) =>
+                state.url.isNotValid ? 'Enter a valid web link' : null,
           ),
           if (fetching)
             Padding(
@@ -527,19 +530,19 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
               onChanged: cubit.sourceNameChanged,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                labelText: 'Website / source',
-                hintText: 'Publisher or site name (optional)',
+                labelText: 'Website or publisher',
+                hintText: 'Website or publisher name (optional)',
               ),
             ),
             const SizedBox(height: AppTokens.spaceLg),
-            Text('Thumbnail & image', style: theme.textTheme.titleMedium),
+            Text('Preview image', style: theme.textTheme.titleMedium),
             const SizedBox(height: 2),
             Text(
               state.pickedThumbnailName != null
                   ? 'Selected upload: ${state.pickedThumbnailName}'
                   : hasThumb
                   ? switch (state.imageOrigin) {
-                      ResourceImageOrigin.customUrl => 'Custom image URL',
+                      ResourceImageOrigin.customUrl => 'Custom image link',
                       ResourceImageOrigin.uploaded => 'Uploaded image',
                       _ => 'Publisher image',
                     }
@@ -553,7 +556,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
               children: [
                 AppOutlinedButton(
                   key: const Key('editRefreshMetadataButton'),
-                  label: fetching ? 'Refreshing…' : 'Refresh metadata',
+                  label: fetching ? 'Refreshing…' : 'Refresh link details',
                   icon: Icons.refresh,
                   onPressed: saving || fetching || state.url.isNotValid
                       ? null
@@ -585,7 +588,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                         ? null
                         : () => setState(() => _showImageUrlField = true),
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: Text(hasThumb ? 'Replace image' : 'Add image URL'),
+                    label: Text(hasThumb ? 'Replace image' : 'Add image link'),
                   ),
               ],
             ),
@@ -613,7 +616,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
                 keyboardType: TextInputType.url,
                 autocorrect: false,
                 decoration: InputDecoration(
-                  labelText: 'Image URL',
+                  labelText: 'Image link',
                   hintText: 'https://example.com/preview.jpg',
                   errorText: state.imageUrlError.isEmpty
                       ? null

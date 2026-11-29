@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
@@ -106,12 +107,63 @@ void main() {
         findsOneWidget,
       );
       expect(harness.cubit.state.isForRider, isFalse);
+      expect(find.text('While learning'), findsOneWidget);
+      expect(find.text('What Proficient looks like'), findsOneWidget);
+      expect(find.text('Progress for this level'), findsOneWidget);
+      expect(find.text('What this level includes'), findsOneWidget);
+      const guidanceExplanation =
+          'Examples and practice ideas, not a separate checklist.';
+      expect(find.text(guidanceExplanation), findsNothing);
+
+      const previousTitle = 'Yielding the Hindquarters (In-Hand)';
+      final aliasesFinder = find.byKey(const Key('skillDetailAliasesText'));
+      String aliasesText() =>
+          tester.widget<Text>(aliasesFinder).textSpan!.toPlainText();
+      expect(aliasesFinder, findsNothing);
+      final otherNames = find.text('Other names (5)');
+      expect(otherNames, findsOneWidget);
       expect(tester.takeException(), isNull);
       await captureBoundaryArtifact(
         tester,
         find.byKey(boundaryKey),
-        'skill_tree_canonical_naming_${layout}_dark.png',
+        'skill_tree_readability_${layout}_dark.png',
       );
+
+      await tester.ensureVisible(otherNames);
+      await tester.tap(otherNames);
+      await tester.pumpAndSettle();
+      expect(aliasesText(), contains(previousTitle));
+      expect(find.text('Show fewer names'), findsOneWidget);
+      expect(
+        find.descendant(of: aliasesFinder, matching: find.byType(Chip)),
+        findsNothing,
+      );
+
+      await tester.tap(find.text('Show fewer names'));
+      await tester.pumpAndSettle();
+      expect(aliasesFinder, findsNothing);
+      await tester.tap(otherNames);
+      await tester.pumpAndSettle();
+
+      // Opening a different skill must not carry over alias disclosure state.
+      final cubit = tester.element(panel).read<SkillTreeV2Cubit>()
+        ..selectSkill('horse.in_hand.yield_forequarters');
+      await tester.pumpAndSettle();
+      expect(otherNames, findsOneWidget);
+      expect(aliasesFinder, findsNothing);
+      expect(find.text('Show fewer names'), findsNothing);
+      cubit.selectSkill(_skillId);
+      await tester.pumpAndSettle();
+      expect(aliasesFinder, findsNothing);
+
+      final componentsToggle = find.byKey(
+        const Key('educationalComponentsToggle'),
+      );
+      await tester.ensureVisible(componentsToggle);
+      await tester.tap(componentsToggle);
+      await tester.pumpAndSettle();
+      expect(find.text(guidanceExplanation), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 }

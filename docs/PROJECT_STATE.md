@@ -114,15 +114,32 @@ publisher. Hosting alone does not publish curriculum. See
 
 The owner requested a review of missing skills and a UI review emphasizing a clear
 main focus and plain, respectful vocabulary suitable for younger users without
-simplifying away equestrian meaning. Codex is preparing evidence-backed curriculum
-recommendations and focused local UI improvements. This is separate from the
-completed naming release. New curriculum standards and additional deployment need
-review/authorization; do not infer approval from the naming release.
+simplifying away equestrian meaning. The resulting work is **local and not deployed**:
+
+- [Skill coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md): Contact/Connection and
+  disease-spread prevention need clearer teaching/discovery within existing coverage;
+  practical ambling gaits, jumping, and vehicle driving have genuine gaps needing
+  owner scope/meaning decisions. No canonical curriculum JSON or standards changed.
+- [UI readability review](UI_READABILITY_REVIEW_2026_11_29.md): Dictionary search
+  comes first with optional category/alphabet browsing; Resource forms use plain
+  labels; Skill Tree uses clear learning/progress headings and optional long alias
+  lists. Canonical terms, all searchable aliases, progress, and verification remain.
+- Focused tests passed for Dictionary search/filter/contributor flows, Resource
+  share/edit/selection, and V2 alias reveal/reset/guidance/navigation. Mobile and
+  desktop captures were inspected; local previews are under `/tmp/hrc-ui-readability/`
+  and `/tmp/hrc-ui-wording/`. Whole-project Flutter analysis and the final local
+  WebAssembly/JavaScript release build passed. No follow-up UI deployment occurred.
+
+This work is separate from the completed naming release. New curriculum standards
+and additional deployment need review/authorization; do not infer approval from the
+naming release. The first recommendation is the Contact/Connection teaching route,
+then select one practical expansion priority rather than adding all candidates.
 
 ## Deferred questions
 
-- Evaluate Contact/Connection later through the classification rules; no new skill
-  or Rider/Horse pair is authorized by this naming task.
+- Contact/Connection has been reviewed through the classification rules; the
+  proposed teaching route is documented for owner review. No new Rider/Horse pair
+  has been authored or published.
 - Dictionary seed has 84 published meanings locally; the implementation document's
   initial 11 is historical. Principles promise guest suggestions, but current
   UI/server require signed-in, verified-email contributors. Recover the prior

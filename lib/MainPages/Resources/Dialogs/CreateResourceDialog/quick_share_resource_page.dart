@@ -268,7 +268,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Paste directly into the Resource URL field.'),
+          content: Text('Paste directly into the web link field.'),
         ),
       );
       return;
@@ -388,20 +388,20 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
         }
       },
       decoration: InputDecoration(
-        labelText: 'Resource URL',
+        labelText: 'Web link',
         hintText: 'https://',
         suffixIcon: _url.text.isEmpty || saving
             ? null
             : IconButton(
                 key: const Key('clearResourceUrl'),
-                tooltip: 'Clear URL',
+                tooltip: 'Clear link',
                 onPressed: () {
                   _url.clear();
                   cubit.urlChanged('');
                 },
                 icon: const Icon(Icons.close, size: 18),
               ),
-        errorText: invalidUrl ? 'Enter a valid web URL' : null,
+        errorText: invalidUrl ? 'Enter a valid web link' : null,
       ),
     );
     final paste = OutlinedButton.icon(
@@ -422,8 +422,8 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
         Text('Quick share', style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
         Text(
-          'Paste a web link to prefill title, summary, source, and preview '
-          'image automatically.',
+          'Paste a link. We’ll try to add its title, description, website, '
+          'and image.',
           style: theme.textTheme.bodySmall?.copyWith(color: secondary),
         ),
         const SizedBox(height: 16),
@@ -593,8 +593,8 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           onChanged: cubit.sourceNameChanged,
           textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(
-            labelText: 'Website / source',
-            hintText: 'Publisher or site attribution (optional)',
+            labelText: 'Website or publisher',
+            hintText: 'Website or publisher name (optional)',
           ),
         ),
         const SizedBox(height: 10),
@@ -609,7 +609,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                   ? 'Uploaded image: ${state.pickedThumbnailName}'
                   : hasThumb
                   ? switch (state.imageOrigin) {
-                      ResourceImageOrigin.customUrl => 'Custom image URL',
+                      ResourceImageOrigin.customUrl => 'Custom image link',
                       ResourceImageOrigin.uploaded => 'Uploaded image',
                       _ => 'Publisher image',
                     }
@@ -625,7 +625,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                 _showImageField ? Icons.expand_less : Icons.edit_outlined,
                 size: 16,
               ),
-              label: Text(hasThumb ? 'Replace image' : 'Add image URL'),
+              label: Text(hasThumb ? 'Replace image' : 'Add image link'),
             ),
             TextButton.icon(
               key: const Key('uploadThumbnailButton'),
@@ -694,7 +694,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
             autocorrect: false,
             onChanged: cubit.imageUrlChanged,
             decoration: InputDecoration(
-              labelText: 'Preview image URL',
+              labelText: 'Preview image link',
               hintText: 'https://example.com/preview.jpg',
               errorText: state.imageUrlError.isEmpty
                   ? null

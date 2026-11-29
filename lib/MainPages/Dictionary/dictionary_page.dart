@@ -59,6 +59,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
   late final _search = TextEditingController(text: widget.initialQuery);
   String? _category;
   String? _letter;
+  bool _showBrowseFilters = false;
 
   @override
   void dispose() {
@@ -269,9 +270,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Plain-language horsemanship definitions across '
-                          'English, Western, trail, ranch, driving, and '
-                          'groundwork — free for everyone.',
+                          'Clear definitions for horse care, training, riding, '
+                          'and driving. Free for everyone.',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 color: AppTokens.secondaryTextColor(context),
@@ -282,32 +282,12 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    key: const Key('dictionarySuggestNewTermButton'),
-                    onPressed: () => _suggest(null, categories: categories),
-                    icon: const Icon(Icons.add_comment_outlined, size: 18),
-                    label: const Text('Suggest a New Term'),
-                  ),
-                  if (identity.canContribute)
-                    TextButton.icon(
-                      key: const Key('dictionaryMyContributionsButton'),
-                      onPressed: _openMyContributions,
-                      icon: const Icon(Icons.history_edu_outlined, size: 18),
-                      label: const Text('My Contributions'),
-                    ),
-                ],
-              ),
               const SizedBox(height: 12),
               TextField(
                 controller: _search,
                 onChanged: (_) => setState(() => _letter = null),
                 decoration: InputDecoration(
-                  labelText: 'Search terms and alternate names',
+                  labelText: 'Search words and other names',
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _search.text.isEmpty
                       ? null
@@ -318,57 +298,85 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  ChoiceChip(
-                    label: const Text('All categories'),
-                    selected: _category == null,
-                    onSelected: (_) => setState(() => _category = null),
-                  ),
-                  for (final category in categories)
-                    ChoiceChip(
-                      key: Key('dictionaryCategory_$category'),
-                      label: Text(category),
-                      selected: _category == category,
-                      onSelected: (sel) =>
-                          setState(() => _category = sel ? category : null),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  expanded: _showBrowseFilters,
+                  child: TextButton.icon(
+                    key: const Key('dictionaryBrowseFiltersToggle'),
+                    onPressed: () => setState(
+                      () => _showBrowseFilters = !_showBrowseFilters,
                     ),
-                ],
+                    icon: Icon(
+                      _showBrowseFilters
+                          ? Icons.expand_less
+                          : Icons.expand_more,
+                      size: 18,
+                    ),
+                    label: const Text('Browse by category or letter'),
+                  ),
+                ),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 2,
-                runSpacing: 2,
-                children: [
-                  AppSelectionHighlight(
-                    selected: _letter == null,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(36, 32),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      onPressed: () => setState(() => _letter = null),
-                      child: const Text('All'),
+              if (_showBrowseFilters) ...[
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('All categories'),
+                      selected: _category == null,
+                      onSelected: (_) => setState(() => _category = null),
                     ),
-                  ),
-                  for (final code in List.generate(26, (i) => i + 65))
+                    for (final category in categories)
+                      ChoiceChip(
+                        key: Key('dictionaryCategory_$category'),
+                        label: Text(category),
+                        selected: _category == category,
+                        onSelected: (sel) =>
+                            setState(() => _category = sel ? category : null),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 2,
+                  runSpacing: 2,
+                  children: [
                     AppSelectionHighlight(
-                      selected: _letter == String.fromCharCode(code),
+                      selected: _letter == null,
                       child: TextButton(
                         style: TextButton.styleFrom(
-                          minimumSize: const Size(32, 32),
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: const Size(36, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                        onPressed: () =>
-                            setState(() => _letter = String.fromCharCode(code)),
-                        child: Text(String.fromCharCode(code)),
+                        onPressed: () => setState(() => _letter = null),
+                        child: const Text('All'),
                       ),
                     ),
-                ],
-              ),
+                    for (final code in List.generate(26, (i) => i + 65))
+                      AppSelectionHighlight(
+                        selected: _letter == String.fromCharCode(code),
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(32, 32),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                          ),
+                          onPressed: () => setState(
+                            () => _letter = String.fromCharCode(code),
+                          ),
+                          child: Text(String.fromCharCode(code)),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              if (_category != null || _letter != null)
+                Text(
+                  'Showing: '
+                  '${[_category, _letter].whereType<String>().join(' · ')}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               if (hasFilters) ...[
                 const SizedBox(height: 6),
                 Align(
@@ -387,6 +395,27 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   ),
                 ),
               ],
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TextButton.icon(
+                    key: const Key('dictionarySuggestNewTermButton'),
+                    onPressed: () => _suggest(null, categories: categories),
+                    icon: const Icon(Icons.add_comment_outlined, size: 18),
+                    label: const Text('Suggest a New Term'),
+                  ),
+                  if (identity.canContribute)
+                    TextButton.icon(
+                      key: const Key('dictionaryMyContributionsButton'),
+                      onPressed: _openMyContributions,
+                      icon: const Icon(Icons.history_edu_outlined, size: 18),
+                      label: const Text('My Contributions'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
             ],
           ),
         ),

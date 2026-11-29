@@ -190,7 +190,11 @@ class SkillDetailV2Panel extends StatelessWidget {
                           color: AppTokens.secondaryTextColor(context),
                         ),
                       ),
-                    ..._buildAliasesSection(context, skill),
+                    if (skill.aliases.isNotEmpty)
+                      _SkillAliasesSection(
+                        key: ValueKey(skill.id),
+                        skill: skill,
+                      ),
                   ],
                 ),
               ),
@@ -498,11 +502,23 @@ class SkillDetailV2Panel extends StatelessWidget {
       child: chip,
     );
   }
+}
 
-  List<Widget> _buildAliasesSection(
-    BuildContext context,
-    CurriculumSkill skill,
-  ) {
+class _SkillAliasesSection extends StatefulWidget {
+  const _SkillAliasesSection({required this.skill, super.key});
+
+  final CurriculumSkill skill;
+
+  @override
+  State<_SkillAliasesSection> createState() => _SkillAliasesSectionState();
+}
+
+class _SkillAliasesSectionState extends State<_SkillAliasesSection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final skill = widget.skill;
     final primaryLower = skill.name.trim().toLowerCase();
     final seen = <String>{};
     final visibleAliases = <String>[];
@@ -514,27 +530,49 @@ class SkillDetailV2Panel extends StatelessWidget {
       }
       visibleAliases.add(trimmed);
     }
-    if (visibleAliases.isEmpty) return const [];
+    if (visibleAliases.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
     final baseStyle = theme.textTheme.bodySmall?.copyWith(
       color: AppTokens.secondaryTextColor(context),
     );
-    return [
-      Text.rich(
-        key: const Key('skillDetailAliasesText'),
-        TextSpan(
-          style: baseStyle,
-          children: [
+    final canExpand = visibleAliases.length > 3;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!canExpand || _expanded)
+          Text.rich(
+            key: const Key('skillDetailAliasesText'),
             TextSpan(
-              text: 'Also known as: ',
-              style: baseStyle?.copyWith(fontWeight: FontWeight.w600),
+              style: baseStyle,
+              children: [
+                TextSpan(
+                  text: 'Also known as: ',
+                  style: baseStyle?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                TextSpan(text: visibleAliases.join(' · ')),
+              ],
             ),
-            TextSpan(text: visibleAliases.join(' · ')),
-          ],
-        ),
-      ),
-    ];
+          ),
+        if (canExpand)
+          Semantics(
+            expanded: _expanded,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+                textStyle: theme.textTheme.bodySmall,
+              ),
+              onPressed: () => setState(() => _expanded = !_expanded),
+              child: Text(
+                _expanded
+                    ? 'Show fewer names'
+                    : 'Other names (${visibleAliases.length})',
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -830,11 +868,11 @@ class _LevelDetailSection extends StatelessWidget {
                 if (definition.overview.trim().isNotEmpty)
                   ContextualDictionaryText(text: definition.overview),
                 _CriteriaBlock(
-                  title: 'Learning criteria',
+                  title: 'While learning',
                   body: definition.learning,
                 ),
                 _CriteriaBlock(
-                  title: 'Proficient criteria',
+                  title: 'What Proficient looks like',
                   body: definition.proficient,
                 ),
               ],
@@ -860,7 +898,7 @@ class _LevelDetailSection extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'Self-assessment',
+                      'Progress for this level',
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -1222,6 +1260,12 @@ class _EducationalComponentsSectionState
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                'Examples and practice ideas, not a separate checklist.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppTokens.secondaryTextColor(context),
+                ),
+              ),
               for (final component in widget.definition.components)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -1255,7 +1299,7 @@ class _EducationalComponentsSectionState
         Semantics(
           button: true,
           expanded: _expanded,
-          label: 'Educational components',
+          label: 'What this level includes',
           child: InkWell(
             key: const Key('educationalComponentsToggle'),
             borderRadius: BorderRadius.circular(AppTokens.radiusSm),
@@ -1270,8 +1314,7 @@ class _EducationalComponentsSectionState
                 children: [
                   Expanded(
                     child: Text(
-                      'Educational components '
-                      '(guidance only, not separate checkoffs)',
+                      'What this level includes',
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

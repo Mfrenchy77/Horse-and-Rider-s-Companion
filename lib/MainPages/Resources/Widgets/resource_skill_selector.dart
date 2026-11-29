@@ -166,7 +166,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
 
-          // 2. Recommended for this Resource
+          // 2. Suggested skills
           const SizedBox(height: 14),
           Row(
             children: [
@@ -174,7 +174,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Recommended for this Resource',
+                  'Suggested skills',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w600,
@@ -205,10 +205,8 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
           else
             Text(
               hasResourceContext
-                  ? 'No confident skill matches yet — browse or search below '
-                        'to add skills.'
-                  : 'Add a link, title, or description to see skill '
-                        'recommendations.',
+                  ? 'Search below to choose a related skill.'
+                  : 'Add a link or title to see suggested skills.',
               key: const Key('noRecommendedSkillsMessage'),
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
@@ -229,7 +227,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
             onChanged: widget.onSearchChanged,
             decoration: const InputDecoration(
               labelText: 'Search skills',
-              hintText: 'Search by skill name, synonym, Rider, or Horse',
+              hintText: 'Try a skill name or another name for it.',
               prefixIcon: Icon(Icons.search),
             ),
           ),

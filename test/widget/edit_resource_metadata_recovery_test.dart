@@ -410,6 +410,10 @@ void main() {
       // Uses AppGlassDialog + desktop two-column layout.
       expect(find.byType(AppGlassDialog), findsOneWidget);
       expect(find.byKey(const Key('editResourceWide')), findsOneWidget);
+      expect(find.text('Web link'), findsOneWidget);
+      expect(find.text('Website or publisher'), findsOneWidget);
+      expect(find.text('Preview image'), findsOneWidget);
+      expect(find.text('Refresh link details'), findsOneWidget);
       expect(find.byKey(const Key('communityResourcePreview')), findsOneWidget);
 
       await captureBoundaryArtifact(
@@ -786,7 +790,7 @@ void main() {
         expect(glassDialog.density, AppGlassDensity.dense);
 
         expect(find.text('Selected skills (1)'), findsOneWidget);
-        expect(find.text('Recommended for this Resource'), findsOneWidget);
+        expect(find.text('Suggested skills'), findsOneWidget);
         expect(find.text('Browse all skills'), findsOneWidget);
         expect(
           find.byKey(const Key('selectedSkill_rider.mounted.leg_yield')),
