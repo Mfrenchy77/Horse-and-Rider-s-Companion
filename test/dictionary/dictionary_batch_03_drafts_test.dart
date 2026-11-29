@@ -27,15 +27,12 @@ void main() {
     };
   });
 
-  test('draft meanings have distinct identities and resolvable links', () {
-    expect(drafts, isNotEmpty);
+  test('archived meanings have distinct identities and resolvable links', () {
+    expect(drafts, hasLength(25));
     final entries = [...published, ...drafts];
     final ids = entries.map((entry) => entry.id).toSet();
-    expect(ids, hasLength(entries.length));
-    expect(
-      entries.map((entry) => entry.slug).toSet(),
-      hasLength(entries.length),
-    );
+    expect(drafts.map((entry) => entry.id).toSet(), hasLength(drafts.length));
+    expect(drafts.map((entry) => entry.slug).toSet(), hasLength(drafts.length));
     final nameOwners = <String, String>{};
     for (final entry in entries) {
       for (final rawName in [entry.term, ...entry.strings('synonyms')]) {
@@ -69,7 +66,6 @@ void main() {
     () {
       for (final entry in drafts) {
         expect(entry.published, isFalse);
-        expect(published.any((live) => live.id == entry.id), isFalse);
         expect(matchDictionaryTerms(entry.term, drafts), isEmpty);
         expect(
           lookupSelectedDictionaryTerm(entry.term, drafts).hasMatch,
@@ -79,19 +75,57 @@ void main() {
     },
   );
 
-  test('review preview preserves manual lookup and ambiguity decisions', () {
-    final preview = [
-      ...published,
-      for (final entry in drafts)
-        DictionaryEntry({...entry.data, 'status': 'published'}),
-    ];
+  test('approved meanings expose only the reviewed public projection', () {
+    const publicFields = {
+      'id',
+      'slug',
+      'schemaVersion',
+      'term',
+      'definition',
+      'explanation',
+      'synonyms',
+      'categories',
+      'usage',
+      'regionalUsage',
+      'examples',
+      'relatedTerms',
+      'skillIds',
+      'resourceIds',
+      'contextual',
+      'media',
+      'status',
+      'revision',
+      'attributions',
+    };
+    for (final draft in drafts) {
+      final live = published.singleWhere((entry) => entry.id == draft.id);
+      expect(live.published, isTrue);
+      expect(live.data['revision'], 1);
+      expect(live.data.keys.toSet().difference(publicFields), isEmpty);
+      expect(live.data, {
+        for (final field in draft.data.entries)
+          if (publicFields.contains(field.key)) field.key: field.value,
+        'status': 'published',
+      });
+      expect(draft.data['editorial'], isNotEmpty);
+      // Historical draft content must not replace its approved public meaning.
+      final mixedLookup = lookupSelectedDictionaryTerm(draft.term, [
+        ...drafts,
+        ...published,
+      ]);
+      expect(mixedLookup.exactMatch?.published, isTrue);
+      expect(mixedLookup.exactMatch?.data, live.data);
+    }
+  });
+
+  test('published meanings preserve manual lookup and ambiguity decisions', () {
     for (final entry in drafts) {
       expect(
-        lookupSelectedDictionaryTerm(entry.term, preview).exactMatch?.id,
+        lookupSelectedDictionaryTerm(entry.term, published).exactMatch?.id,
         entry.id,
-        reason: 'Exact lookup should find ${entry.id} after approval.',
+        reason: 'Exact lookup should find the approved ${entry.id} meaning.',
       );
-      final matches = matchDictionaryTerms(entry.term, preview);
+      final matches = matchDictionaryTerms(entry.term, published);
       expect(
         matches.any((match) => match.entry.id == entry.id),
         entry.contextual,

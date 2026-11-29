@@ -482,7 +482,7 @@ void main() {
 
         final knownRepo = KnownTermsRepository.instance..resetForTest();
         addTearDown(knownRepo.resetForTest);
-        expect(seedEntries, hasLength(111));
+        expect(seedEntries, hasLength(136));
 
         const skill = CurriculumSkill(
           id: 'rider.mounted.seat_balance',

@@ -4499,5 +4499,965 @@
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "body-condition-score",
+    "slug": "body-condition-score",
+    "term": "Body Condition Score",
+    "definition": "A structured estimate of how much body fat a horse carries, made by looking at and feeling specific parts of the body.",
+    "explanation": "It helps track changes that a long coat or a single photograph can hide. Body fat, body weight, muscle development, and fitness are different measures. Record the scoring scale used and discuss concerns with a veterinarian or equine nutritionist.",
+    "synonyms": [
+      "body condition scoring",
+      "body-condition scoring",
+      "body condition",
+      "BCS"
+    ],
+    "categories": [
+      "Health",
+      "Nutrition"
+    ],
+    "examples": [
+      "The carer recorded the horse’s body condition score and the scale used before reviewing its feed plan."
+    ],
+    "relatedTerms": [
+      "forage",
+      "concentrate-feed",
+      "laminitis",
+      "neck-crest"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding",
+      "rider.husbandry.health_monitoring",
+      "rider.husbandry.preventive_care_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "The Henneke system uses a 1–9 scale; other systems use 0–5. Scores from different systems are not interchangeable.",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "mucous-membranes",
+    "slug": "mucous-membranes",
+    "term": "Mucous Membranes",
+    "definition": "Moist tissues that line parts of the body, such as the gums and the inside of the lips.",
+    "explanation": "In horse health checks, gum colour and moisture are observations to report alongside behaviour and vital signs. A change from the horse’s normal appearance can need prompt veterinary attention; it does not identify a diagnosis by itself. Learn safe handling with an experienced adult or veterinarian.",
+    "synonyms": [
+      "mucous membrane",
+      "mucosal membranes",
+      "mucosal membrane"
+    ],
+    "categories": [
+      "Health",
+      "Anatomy"
+    ],
+    "examples": [
+      "The rider reported unusually pale gums and the other changes noticed to the veterinarian."
+    ],
+    "relatedTerms": [
+      "capillary-refill-time",
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "horse.in_hand.vet_handling",
+      "rider.husbandry.emergency_preparedness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "concentrate-feed",
+    "slug": "concentrate-feed",
+    "term": "Concentrate Feed",
+    "definition": "A grain or manufactured feed given in measured amounts to add nutrients or energy to a horse’s forage-based diet.",
+    "explanation": "The amount and type depend on the horse’s needs and the rest of its diet. Concentrates are not automatically needed by every horse. Read the feed label, measure by weight, and make changes with suitable nutritional guidance.",
+    "synonyms": [
+      "concentrate feeds",
+      "concentrates",
+      "equine concentrate",
+      "equine concentrates"
+    ],
+    "categories": [
+      "Nutrition"
+    ],
+    "examples": [
+      "The helper weighed the concentrate feed instead of assuming that every scoop held the same amount."
+    ],
+    "relatedTerms": [
+      "forage",
+      "body-condition-score",
+      "choke"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding",
+      "rider.husbandry.preventive_care_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "disinfection",
+    "slug": "disinfection",
+    "term": "Disinfection",
+    "definition": "Using a suitable process or product to reduce or destroy disease-causing germs on equipment or other non-living surfaces.",
+    "explanation": "Cleaning removes dirt and manure first; disinfection follows when the care plan calls for it. Products need the correct surface, dilution, and contact time stated on their labels. Keep horses away from chemicals, and have a responsible adult handle them. Never mix cleaning chemicals.",
+    "synonyms": [
+      "disinfecting",
+      "disinfect",
+      "disinfected"
+    ],
+    "categories": [
+      "Health",
+      "Stable Management"
+    ],
+    "examples": [
+      "After removing dirt from the shared equipment, the adult followed the barn’s disinfection plan and the product label."
+    ],
+    "relatedTerms": [
+      "biosecurity"
+    ],
+    "skillIds": [
+      "rider.husbandry.stable_care",
+      "rider.husbandry.health_monitoring",
+      "rider.in_hand.travel_preparation_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "deworming",
+    "slug": "deworming",
+    "term": "Deworming",
+    "definition": "Giving an appropriate medicine to control internal parasites, such as certain worms, as part of a horse’s veterinary care plan.",
+    "explanation": "Different medicines work against different parasites and life stages. Unnecessary or ineffective treatment can favour drug-resistant parasites. A veterinarian uses the horse’s situation and suitable testing to plan treatment; deworming is not a reason to give every horse the same repeated schedule.",
+    "synonyms": [
+      "de-worming",
+      "worming",
+      "anthelmintic treatment"
+    ],
+    "categories": [
+      "Health",
+      "Stable Management"
+    ],
+    "examples": [
+      "The owner asked the veterinarian to review the parasite-control plan before choosing a dewormer."
+    ],
+    "relatedTerms": [
+      "biosecurity",
+      "body-condition-score"
+    ],
+    "skillIds": [
+      "rider.husbandry.medications",
+      "rider.husbandry.preventive_care_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-gullet",
+    "slug": "saddle-gullet",
+    "term": "Saddle Gullet",
+    "definition": "The clear space beneath a saddle that makes room for the horse’s withers and spine.",
+    "explanation": "The word can mean the front opening over the withers or the channel along the underside, depending on saddle type and who is speaking. Ask which part is meant. Clearance must be assessed with the whole saddle fit, including the rider and movement, rather than one measurement alone.",
+    "synonyms": [
+      "gullet",
+      "saddle gullets",
+      "gullet channel",
+      "saddle channel"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The fitter checked the saddle’s gullet and the space along the spine while assessing the complete fit."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "wither-clearance",
+      "withers"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "breastplate",
+    "slug": "breastplate",
+    "term": "Breastplate / Breastcollar",
+    "definition": "Tack that passes across the horse’s chest and attaches to the saddle or girth to help limit the saddle sliding backwards.",
+    "explanation": "Designs and attachment points vary. It should allow comfortable movement and breathing, and cannot make an unsuitable saddle fit. A breastplate is different from a martingale, although some equipment combines parts of both.",
+    "synonyms": [
+      "breastplate",
+      "breastplates",
+      "breastcollar",
+      "breastcollars",
+      "breast collar",
+      "breast collars"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The trail rider checked that the breastcollar allowed free shoulder movement before setting off."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "girth-cinch",
+      "martingale"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment",
+      "rider.husbandry.tack",
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Breastplate is common in English riding; breastcollar or breast collar is common in Western riding. Individual designs differ.",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "stirrup-leathers",
+    "slug": "stirrup-leathers",
+    "term": "Stirrup Leathers",
+    "definition": "The adjustable straps that connect the stirrups to a saddle and support the rider’s feet.",
+    "explanation": "They may be leather or synthetic material. Check their condition, stitching, fastening, and attachment before riding. Wear or damage matters because they carry weight; changing the length also changes the rider’s leg position.",
+    "synonyms": [
+      "stirrup leather"
+    ],
+    "categories": [
+      "Tack",
+      "Riding"
+    ],
+    "examples": [
+      "Before mounting, the rider checked both stirrup leathers for damaged stitching and uneven adjustment."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.mounted.mounting",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "croup",
+    "slug": "croup",
+    "term": "Croup (Horse)",
+    "definition": "The upper part of a horse’s hindquarters, behind the loins and leading toward the base of the tail.",
+    "explanation": "It is a body region rather than one joint. Describing its shape or movement helps identify which part of the hindquarters someone means.",
+    "synonyms": [
+      "croup",
+      "rump"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The instructor pointed out the croup while explaining the horse’s balance."
+    ],
+    "relatedTerms": [
+      "hindquarters",
+      "loins",
+      "conformation"
+    ],
+    "skillIds": [
+      "rider.theory.balance_weight",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "loins",
+    "slug": "loins",
+    "term": "Loins",
+    "definition": "The region of a horse’s upper body between the last ribs and the pelvis, behind the main saddle-bearing rib area.",
+    "explanation": "The singular word is loin. It is useful for describing body shape, back comfort, and saddle position.",
+    "synonyms": [
+      "loin",
+      "loin region"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The saddle fitter showed the rider where the last rib ended and the loins began."
+    ],
+    "relatedTerms": [
+      "barrel-horse",
+      "croup",
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "flank-horse",
+    "slug": "flank-horse",
+    "term": "Flank (Horse)",
+    "definition": "The area on either side of a horse between the last ribs and the front of the hind leg.",
+    "explanation": "It is behind the ribcage. The word helps describe a location when discussing handling, body language, or discomfort.",
+    "synonyms": [
+      "flank",
+      "flanks",
+      "horse flank"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The handler described exactly where the horse reacted when touched near its flank."
+    ],
+    "relatedTerms": [
+      "barrel-horse",
+      "colic",
+      "hindquarters"
+    ],
+    "skillIds": [
+      "horse.in_hand.daily_care_handling",
+      "horse.in_hand.vet_handling",
+      "rider.husbandry.health_monitoring",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "barrel-horse",
+    "slug": "barrel-horse",
+    "term": "Barrel (Horse)",
+    "definition": "The rounded middle part of a horse’s body around the ribcage, behind the shoulders and in front of the flanks.",
+    "explanation": "It names a body region, not a piece of equipment or a barrel-racing obstacle.",
+    "synonyms": [
+      "barrel",
+      "horse barrel"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The helper identified the barrel before checking the blanket’s belly straps."
+    ],
+    "relatedTerms": [
+      "flank-horse",
+      "girth-cinch",
+      "loins"
+    ],
+    "skillIds": [
+      "rider.husbandry.blanketing",
+      "rider.in_hand.sidepass_in_hand",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "neck-crest",
+    "slug": "neck-crest",
+    "term": "Neck Crest",
+    "definition": "The upper curved edge of a horse’s neck, along the area where the mane grows.",
+    "explanation": "Its shape varies with the horse’s build, muscle, and fat deposits. A large or firm crest is something to discuss in a body-condition review, not a diagnosis on its own.",
+    "synonyms": [
+      "crest",
+      "crests",
+      "crest of the neck",
+      "neck crests"
+    ],
+    "categories": [
+      "Anatomy",
+      "Health"
+    ],
+    "examples": [
+      "The carer noted a change in the neck crest alongside the horse’s body condition score."
+    ],
+    "relatedTerms": [
+      "body-condition-score",
+      "poll",
+      "withers"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding",
+      "rider.mounted.mounting",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-sole",
+    "slug": "hoof-sole",
+    "term": "Hoof Sole",
+    "definition": "The broad underside of the hoof inside the hoof wall and around the frog.",
+    "explanation": "It helps protect the structures within the foot. Notice stones, unusual marks, or tenderness during routine care and report concerns; removing sole material is a job for a qualified hoof-care professional.",
+    "synonyms": [
+      "sole",
+      "soles",
+      "hoof soles"
+    ],
+    "categories": [
+      "Anatomy",
+      "Hoof Care"
+    ],
+    "examples": [
+      "During hoof picking, the helper noticed a new mark on the sole and told the person responsible for care."
+    ],
+    "relatedTerms": [
+      "hoof-frog",
+      "coronary-band",
+      "farrier",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming",
+      "horse.in_hand.hoof_handling",
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "farrier",
+    "slug": "farrier",
+    "term": "Farrier",
+    "definition": "A professional who cares for horses’ hooves through trimming and, when appropriate, fitting and maintaining horseshoes.",
+    "explanation": "Some horses remain barefoot, while others need shoes or other support suited to their situation. Farriers and veterinarians may work together when health or movement concerns affect the feet.",
+    "synonyms": [
+      "farriers",
+      "farriery"
+    ],
+    "categories": [
+      "Hoof Care",
+      "Health"
+    ],
+    "examples": [
+      "The owner arranged a safe working space and discussed the horse’s hoof-care needs with the farrier."
+    ],
+    "relatedTerms": [
+      "hoof-sole",
+      "lameness",
+      "conformation"
+    ],
+    "skillIds": [
+      "horse.in_hand.hoof_handling",
+      "rider.husbandry.grooming",
+      "rider.husbandry.preventive_care_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "shaping-learning",
+    "slug": "shaping-learning",
+    "term": "Shaping (Learning)",
+    "definition": "Teaching a behaviour by reinforcing small steps that gradually become closer to the response being taught.",
+    "explanation": "Those closer steps are called successive approximations. Begin with something the horse can manage, make the next step clear, and reduce the difficulty if confusion or worry grows. Shaping builds understanding rather than demanding a complete new task at once.",
+    "synonyms": [
+      "shaping",
+      "behaviour shaping",
+      "behavior shaping",
+      "successive approximations",
+      "successive approximation"
+    ],
+    "categories": [
+      "Learning",
+      "Training"
+    ],
+    "examples": [
+      "The handler first rewarded a calm step toward the trailer, then gradually worked toward walking inside."
+    ],
+    "relatedTerms": [
+      "reinforcement",
+      "operant-conditioning",
+      "positive-reinforcement"
+    ],
+    "skillIds": [
+      "rider.theory.timing_reinforcement",
+      "rider.in_hand.longeing",
+      "horse.in_hand.trailer_loading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "generalization-learning",
+    "slug": "generalization-learning",
+    "term": "Generalization (Learning)",
+    "definition": "When a learned response also happens with similar cues or in a different but related situation.",
+    "explanation": "A horse may respond calmly in a familiar arena yet need easier practice when the place, handler, or equipment changes. Help it learn in the new setting rather than assuming it is deliberately refusing. Generalization can also spread an unwanted fear response.",
+    "synonyms": [
+      "generalization",
+      "generalisation",
+      "stimulus generalization",
+      "stimulus generalisation"
+    ],
+    "categories": [
+      "Learning",
+      "Training"
+    ],
+    "examples": [
+      "The horse practised a familiar standing cue in a quiet new area before trying it in a busy setting."
+    ],
+    "relatedTerms": [
+      "classical-conditioning",
+      "habituation",
+      "shaping-learning"
+    ],
+    "skillIds": [
+      "rider.theory.how_horses_learn",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "punishment-learning",
+    "slug": "punishment-learning",
+    "term": "Punishment (Learning)",
+    "definition": "In learning science, a consequence that makes a behaviour less likely to happen again.",
+    "explanation": "Positive punishment adds something to reduce a behaviour; negative punishment removes something valued to reduce it. These labels describe effects, not good or bad intentions. Negative reinforcement is different: removing pressure increases a response. The technical definition does not recommend using pain or fear to train a horse.",
+    "synonyms": [
+      "punishment",
+      "positive punishment",
+      "negative punishment"
+    ],
+    "categories": [
+      "Learning",
+      "Welfare"
+    ],
+    "examples": [
+      "The student distinguished a consequence that reduced a behaviour from reinforcement that made a response more likely."
+    ],
+    "relatedTerms": [
+      "operant-conditioning",
+      "reinforcement",
+      "negative-reinforcement",
+      "positive-reinforcement"
+    ],
+    "skillIds": [
+      "rider.theory.timing_reinforcement",
+      "rider.theory.how_horses_learn",
+      "rider.theory.stress_fear_confidence"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "serpentine",
+    "slug": "serpentine",
+    "term": "Serpentine",
+    "definition": "A riding pattern made of connected curves or half-circles that alternate from one side to the other.",
+    "explanation": "The loops form an S-like route. Schooling versions can be broad and simple; formal tests may specify exact geometry. Changes of direction help practise accuracy and balance without making the turns too tight for the horse.",
+    "synonyms": [
+      "serpentines",
+      "serpentine loops",
+      "serpentine loop"
+    ],
+    "categories": [
+      "Riding",
+      "School Figures"
+    ],
+    "examples": [
+      "The rider chose wide walk serpentine loops that left time to prepare each change of direction."
+    ],
+    "relatedTerms": [
+      "bend",
+      "straightness",
+      "flatwork"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.mounted.counter_canter",
+      "horse.mounted.counter_canter"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "flatwork",
+    "slug": "flatwork",
+    "term": "Flatwork",
+    "definition": "Ridden schooling that develops basics such as balance, direction, gait, and transitions without jumping.",
+    "explanation": "It can include straight lines, turns, circles, and changes of pace. Riders across disciplines use this work to build communication and coordination; it does not require entering a dressage competition.",
+    "synonyms": [
+      "flat work",
+      "riding on the flat"
+    ],
+    "categories": [
+      "Riding",
+      "Training"
+    ],
+    "examples": [
+      "Before introducing a fence, the rider checked that ordinary flatwork felt calm and responsive."
+    ],
+    "relatedTerms": [
+      "transitions",
+      "rhythm",
+      "serpentine",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping",
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "inside-outside-riding",
+    "slug": "inside-outside-riding",
+    "term": "Inside and Outside (Riding)",
+    "definition": "Words used to identify the two sides of a horse or rider in relation to a bend, turn, circle, or arena direction.",
+    "explanation": "On an ordinary circle, inside is toward its centre and outside is away from it. The inside rein or leg and outside rein or leg are on those respective sides. In exercises with counter-bend, ask whether the reference is the horse’s bend or the arena direction: those may differ.",
+    "synonyms": [
+      "inside rein",
+      "outside rein",
+      "inside leg",
+      "outside leg",
+      "inside reins",
+      "outside reins"
+    ],
+    "categories": [
+      "Riding",
+      "Communication"
+    ],
+    "examples": [
+      "Before a counter-bend exercise, the coach clarified which rein was being called the inside rein."
+    ],
+    "relatedTerms": [
+      "bend",
+      "aids",
+      "rein-contact",
+      "counter-canter"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "rider.mounted.leg_yield",
+      "rider.mounted.turn_on_haunches",
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "draped-rein",
+    "slug": "draped-rein",
+    "term": "Draped Rein",
+    "definition": "A rein hanging in a visible curve or loop, with slack rather than continuous tension between the rider’s hand and the horse’s headgear.",
+    "explanation": "This differs from a longer rein that still maintains light, following contact. A horse can remain attentive to brief rein cues and other aids with slack reins. A visible loop alone does not prove good balance or communication; suitability depends on the horse, task, and setting.",
+    "synonyms": [
+      "draped reins",
+      "loose rein",
+      "loose reins",
+      "slack rein",
+      "slack reins",
+      "rein drape"
+    ],
+    "categories": [
+      "Riding",
+      "Communication"
+    ],
+    "examples": [
+      "On the quiet trail, the rider used draped reins while the horse continued to respond to clear, brief cues."
+    ],
+    "relatedTerms": [
+      "rein-contact",
+      "self-carriage",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance",
+      "rider.mounted.walk",
+      "rider.theory.training_pyramid",
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Different disciplines and tasks use different amounts of rein slack. Choose a safe length that allows timely communication without loose reins catching on equipment.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "breakaway-halter",
+    "slug": "breakaway-halter",
+    "term": "Breakaway Halter",
+    "definition": "A halter with a part designed to release or break under sufficient strain if the horse becomes caught.",
+    "explanation": "The safety feature may be a replaceable strap or another designed weak point. It reduces a particular entanglement risk but cannot make tying or turnout risk-free. Check the equipment’s design and condition with a knowledgeable adult; a quick-release knot serves a different purpose.",
+    "synonyms": [
+      "breakaway halters",
+      "break-away halter",
+      "break-away halters",
+      "breakaway safety halter",
+      "break-away safety halter"
+    ],
+    "categories": [
+      "Tack",
+      "Safety"
+    ],
+    "examples": [
+      "The carer checked that the halter had a suitable breakaway feature before following the yard’s turnout plan."
+    ],
+    "relatedTerms": [
+      "quick-release-knot",
+      "ground-tie"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling",
+      "rider.in_hand.catch_halter_turnout",
+      "horse.in_hand.standing_quietly",
+      "rider.in_hand.travel_preparation_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "spin",
+    "slug": "spin",
+    "term": "Spin",
+    "definition": "A reining-style turn with continuous crossing of the front legs around relatively stable hindquarters.",
+    "explanation": "The hind feet remain free to lift and adjust as the horse turns; never hold a hoof to the ground or force a turn. Develop short, balanced segments with smooth starts and stops before adding speed, with qualified help and suitable physical preparation.",
+    "synonyms": [
+      "spins",
+      "spinning",
+      "reining spin",
+      "reining spins"
+    ],
+    "categories": [
+      "Riding",
+      "Western",
+      "Training"
+    ],
+    "examples": [
+      "The trainer ended a short spin exercise while the horse was still balanced and comfortable."
+    ],
+    "relatedTerms": [
+      "turn-on-the-haunches",
+      "hindquarters",
+      "canter-pirouette"
+    ],
+    "skillIds": [
+      "rider.mounted.spin",
+      "horse.mounted.spin",
+      "rider.mounted.turn_on_haunches",
+      "horse.mounted.turn_on_haunches"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Reining competition often asks for a series of complete rotations. Schooling can focus on a short, balanced working segment. This meaning describes an organised trained movement; an unexpected spin from fear is a different use of the ordinary verb.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "canter-pirouette",
+    "slug": "canter-pirouette",
+    "term": "Canter Pirouette",
+    "definition": "An advanced collected-canter turn in which the forehand travels through a larger arc around hindquarters stepping within a much smaller area, with active canter steps on the same lead.",
+    "explanation": "The horse bends toward the turn while the inside hind leg lifts and steps within a compact area rather than staying fixed to the ground. This keeps the hindquarters more centred than in an ordinary canter circle. A full pirouette turns all the way around; a half-pirouette turns halfway. It needs substantial preparation, strength, and qualified guidance, and is not required for every riding goal.",
+    "synonyms": [
+      "canter pirouettes",
+      "pirouette in canter",
+      "pirouettes in canter",
+      "half-pirouette in canter",
+      "half pirouette in canter"
+    ],
+    "categories": [
+      "Riding",
+      "Dressage",
+      "Training"
+    ],
+    "examples": [
+      "The rider returned to easier collected canter when the horse lost the rhythm during pirouette preparation."
+    ],
+    "relatedTerms": [
+      "canter",
+      "collection",
+      "turn-on-the-haunches",
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.canter_pirouette",
+      "horse.mounted.canter_pirouette",
+      "rider.mounted.turn_on_haunches",
+      "horse.mounted.turn_on_haunches"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]
