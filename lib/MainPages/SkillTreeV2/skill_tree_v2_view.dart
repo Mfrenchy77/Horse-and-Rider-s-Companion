@@ -84,6 +84,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   String? _pendingInitialSkillId;
   DifficultyState? _pendingInitialLevel;
   bool _suppressNextSubjectSwitch = false;
+  bool _browsingHorseSkillsFromRider = false;
   bool _mobileShowingDetail = false;
   LocalHistoryEntry? _localHistoryEntry;
   bool _isAdminEditMode = false;
@@ -821,7 +822,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
     final currentIsForRider = appCubit.state.isForRider;
     final targetIsForRider = resolved.subject == SkillSubject.rider;
-    if (currentIsForRider != targetIsForRider) {
+    _browsingHorseSkillsFromRider = !targetIsForRider && currentIsForRider;
+    if (!_browsingHorseSkillsFromRider &&
+        currentIsForRider != targetIsForRider) {
       _suppressNextSubjectSwitch = true;
       appCubit.setSkillSubject(isForRider: targetIsForRider);
     }
@@ -851,8 +854,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       return;
     }
 
-    // Keep the app's learner context aligned with the destination. Without
-    // this, build() restores the previous Subject and replaces the selection.
+    // Resolve the destination together with its profile or read-only context.
     _pendingInitialSkillId = skillId;
     _pendingInitialLevel = state.effectiveSelectedLevel;
     _applyPendingInitialSkillIfReady(context.read<AppCubit>(), state);
@@ -866,7 +868,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     required CoachingConnection? coachingLink,
     required String? profileDocId,
   }) async {
-    if (appState.isGuest ||
+    if (_isHorseBrowse(appState) ||
+        appState.isGuest ||
         appState.usersProfile == null ||
         skill.status == CurriculumSkillStatus.retired) {
       return;
@@ -1059,8 +1062,16 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
           : appState.usersProfile;
       return rider?.email;
     }
-    return appState.horseProfile?.id;
+    return _isHorseBrowse(appState) ? null : appState.horseProfile?.id;
   }
+
+  bool _isHorseBrowse(AppState appState) =>
+      _browsingHorseSkillsFromRider && appState.isForRider;
+
+  SkillSubject _subjectForAppState(AppState appState) =>
+      _isHorseBrowse(appState) || !appState.isForRider
+      ? SkillSubject.horse
+      : SkillSubject.rider;
 
   CoachingConnection? _activeCoachingLink(
     AppState appState,
@@ -1103,6 +1114,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     required String? profileDocId,
     required AppState appState,
   }) async {
+    if (_isHorseBrowse(appState)) return;
     final reasonController = TextEditingController();
     final confirmed = await showAppGlassDialog<bool>(
       context: context,
@@ -1240,6 +1252,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             prev.usersProfile?.email != curr.usersProfile?.email ||
             prev.horseProfile?.id != curr.horseProfile?.id,
         listener: (context, nextAppState) {
+          _browsingHorseSkillsFromRider = false;
           final nextSubject = nextAppState.isForRider
               ? SkillSubject.rider
               : SkillSubject.horse;
@@ -1280,9 +1293,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             }
           },
           builder: (context, state) {
-            final contextSubject = appState.isForRider
-                ? SkillSubject.rider
-                : SkillSubject.horse;
+            final isHorseBrowse = _isHorseBrowse(appState);
+            final contextSubject = _subjectForAppState(appState);
             final profileDocId = _profileDocIdFor(appState, contextSubject);
             if (!state.isLoading &&
                 state.skills.isNotEmpty &&
@@ -1297,9 +1309,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
               final appCubitRef = context.read<AppCubit>();
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted || _pendingInitialSkillId != null) return;
-                final liveSubject = appCubitRef.state.isForRider
-                    ? SkillSubject.rider
-                    : SkillSubject.horse;
+                final liveSubject = _subjectForAppState(appCubitRef.state);
                 if (liveSubject != _cubit.state.subject) {
                   _cubit.switchProfileContext(
                     subject: liveSubject,
@@ -1321,7 +1331,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             final rider = appState.isViewing
                 ? appState.viewingProfile
                 : appState.usersProfile;
-            final horse = appState.horseProfile;
+            final horse = isHorseBrowse ? null : appState.horseProfile;
             final profileLabel = isRiderSubject ? rider?.name : horse?.name;
 
             final userEmailLower = appState.usersProfile?.email.toLowerCase();
@@ -1330,6 +1340,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                 userEmailLower != null &&
                 horse.currentOwnerId.toLowerCase() == userEmailLower;
             final canSelfAssess =
+                !isHorseBrowse &&
                 !appState.isGuest &&
                 profileDocId != null &&
                 profileDocId.isNotEmpty &&
@@ -1339,6 +1350,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
             final selfAssessDisabledReason = canSelfAssess
                 ? null
+                : isHorseBrowse
+                ? "Open a horse's profile to record Horse progress."
                 : appState.isGuest
                 ? 'Sign in to record self-assessments.'
                 : isRiderSubject && appState.isViewing
@@ -1351,16 +1364,15 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                 ? 'Only the horse owner can record self-assessments.'
                 : 'Select a profile to record progress.';
 
-            final coachingLink = _activeCoachingLink(
-              appState,
-              connectionState,
-              state.subject,
-            );
+            final coachingLink = isHorseBrowse
+                ? null
+                : _activeCoachingLink(appState, connectionState, state.subject);
             final canVerify =
-                coachingLink != null ||
-                (widget.enableLocalInstructorPreview &&
-                    _cubit.isInMemoryStore &&
-                    profileDocId != null);
+                !isHorseBrowse &&
+                (coachingLink != null ||
+                    (widget.enableLocalInstructorPreview &&
+                        _cubit.isInMemoryStore &&
+                        profileDocId != null));
 
             final isWide = MediaQuery.sizeOf(context).width >= 900;
             final isVerifiedAdmin = _isVerifiedAdmin(appState);
@@ -1449,6 +1461,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                 SkillTreeV2Header(
                   state: effectiveState,
                   hasHorseProfile: horse != null,
+                  isBrowsingHorseSkills: isHorseBrowse,
                   profileLabel: profileLabel,
                   showCategoryNavigation:
                       !(!isWide &&
@@ -1470,7 +1483,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     _syncLocalHistoryEntry();
                   },
                 ),
-                if (!isRiderSubject &&
+                if (!isHorseBrowse &&
+                    !isRiderSubject &&
                     horse == null &&
                     !appState.isGuest &&
                     appState.usersProfile != null)
@@ -1639,8 +1653,11 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                                     onSelectLevel:
                                                         _cubit.selectLevel,
                                                     onSelfAssess: (level, nextState) {
-                                                      if (profileDocId ==
-                                                          null) {
+                                                      if (_isHorseBrowse(
+                                                            appState,
+                                                          ) ||
+                                                          profileDocId ==
+                                                              null) {
                                                         return;
                                                       }
                                                       _cubit.setSelfAssessment(
@@ -1679,7 +1696,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                                     onChangeResourceSort:
                                                         _cubit.setResourceSort,
                                                     onLogPractice:
-                                                        appState.isGuest ||
+                                                        isHorseBrowse ||
+                                                            appState.isGuest ||
                                                             appState.usersProfile ==
                                                                 null ||
                                                             effectiveState
@@ -1912,7 +1930,10 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                                 _handleAppBarBack(context),
                                             onSelectLevel: _cubit.selectLevel,
                                             onSelfAssess: (level, nextState) {
-                                              if (profileDocId == null) return;
+                                              if (_isHorseBrowse(appState) ||
+                                                  profileDocId == null) {
+                                                return;
+                                              }
                                               _cubit.setSelfAssessment(
                                                 skillId: effectiveState
                                                     .selectedSkill!
@@ -1944,7 +1965,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                             onChangeResourceSort:
                                                 _cubit.setResourceSort,
                                             onLogPractice:
-                                                appState.isGuest ||
+                                                isHorseBrowse ||
+                                                    appState.isGuest ||
                                                     appState.usersProfile ==
                                                         null ||
                                                     effectiveState

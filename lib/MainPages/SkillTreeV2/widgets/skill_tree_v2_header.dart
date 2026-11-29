@@ -18,6 +18,7 @@ class SkillTreeV2Header extends StatefulWidget {
     required this.onSelectViewMode,
     required this.onSearchChanged,
     this.showCategoryNavigation = true,
+    this.isBrowsingHorseSkills = false,
   });
 
   final SkillTreeV2State state;
@@ -27,6 +28,7 @@ class SkillTreeV2Header extends StatefulWidget {
   final ValueChanged<SkillTreeV2ViewMode> onSelectViewMode;
   final ValueChanged<String> onSearchChanged;
   final bool showCategoryNavigation;
+  final bool isBrowsingHorseSkills;
 
   @override
   State<SkillTreeV2Header> createState() => _SkillTreeV2HeaderState();
@@ -59,7 +61,9 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
     final hasProfileLabel =
         widget.profileLabel != null && widget.profileLabel!.trim().isNotEmpty;
     final contextTitle = isHorse
-        ? (hasProfileLabel
+        ? (widget.isBrowsingHorseSkills
+              ? 'Browsing Horse Skills'
+              : hasProfileLabel
               ? 'Horse Skills · ${widget.profileLabel}'
               : 'Horse Skills')
         : (hasProfileLabel
@@ -139,8 +143,12 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
             ),
           ],
         ),
-        if (isHorse && !widget.hasHorseProfile)
+        if (isHorse &&
+            (widget.isBrowsingHorseSkills || !widget.hasHorseProfile))
           Container(
+            key: widget.isBrowsingHorseSkills
+                ? const Key('skillTreeV2HorseBrowseNotice')
+                : null,
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.spaceMd,
               vertical: AppTokens.spaceSm,
@@ -157,8 +165,12 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
                 const SizedBox(width: AppTokens.spaceSm),
                 Expanded(
                   child: Text(
-                    'No horse profile selected. Select a horse profile to '
-                    'record Horse progress.',
+                    widget.isBrowsingHorseSkills
+                        ? "You're browsing the Horse skill tree from a Rider "
+                              "profile. Open a horse's profile to record "
+                              'progress or log practice.'
+                        : 'No horse profile selected. Select a horse profile '
+                              'to record Horse progress.',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),

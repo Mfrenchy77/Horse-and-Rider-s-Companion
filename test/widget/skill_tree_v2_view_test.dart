@@ -12,6 +12,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
@@ -52,6 +53,8 @@ void main() {
     required AppCubit appCubit,
     Size surfaceSize = const Size(1200, 900),
     bool enableLocalInstructorPreview = true,
+    String? initialSkillId,
+    DifficultyState? initialLevel,
   }) {
     return MediaQuery(
       data: MediaQueryData(size: surfaceSize),
@@ -63,6 +66,8 @@ void main() {
             home: SkillTreeV2View(
               repository: repository,
               enableLocalInstructorPreview: enableLocalInstructorPreview,
+              initialSkillId: initialSkillId,
+              initialLevel: initialLevel,
             ),
           ),
         ),
@@ -1298,10 +1303,15 @@ void main() {
     },
   );
 
-  for (final surfaceSize in [const Size(390, 844), const Size(1200, 900)]) {
+  for (final (surfaceSize, hasCachedHorse) in [
+    (const Size(390, 844), false),
+    (const Size(1200, 900), false),
+    (const Size(390, 844), true),
+    (const Size(1200, 900), true),
+  ]) {
     testWidgets(
-      'Counterpart footer opens Horse skill without a selected horse at '
-      '${surfaceSize.width}',
+      'Rider-to-Horse browsing stays read-only at ${surfaceSize.width} '
+      'with cached horse: $hasCachedHorse',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = surfaceSize;
@@ -1311,7 +1321,14 @@ void main() {
         final mockAppCubit = _MockAppCubit();
         final controller = StreamController<AppState>.broadcast();
         addTearDown(controller.close);
-        var currentState = authenticatedRiderState();
+        final cachedHorse = hasCachedHorse
+            ? HorseProfile(
+                id: 'horse-comet',
+                name: 'Comet',
+                currentOwnerId: 'alex@example.com',
+              )
+            : null;
+        var currentState = authenticatedRiderState(horseProfile: cachedHorse);
         whenListen(mockAppCubit, controller.stream, initialState: currentState);
         when(() => mockAppCubit.state).thenAnswer((_) => currentState);
         when(
@@ -1332,13 +1349,19 @@ void main() {
           state: LevelState.PROFICIENT,
           actorUid: 'uid-alex',
         );
+        if (cachedHorse != null) {
+          await repository.setLevelProgress(
+            subject: SkillSubject.horse,
+            profileDocId: cachedHorse.id,
+            skillId: 'horse.mounted.jumping',
+            level: DifficultyState.Intermediate,
+            state: LevelState.LEARNING,
+            actorUid: 'uid-alex',
+          );
+        }
 
         await tester.pumpWidget(
-          wrapV2(
-            appCubit: mockAppCubit,
-            surfaceSize: surfaceSize,
-            enableLocalInstructorPreview: false,
-          ),
+          wrapV2(appCubit: mockAppCubit, surfaceSize: surfaceSize),
         );
         await tester.pumpAndSettle();
         await tester.enterText(
@@ -1380,7 +1403,18 @@ void main() {
         await tester.tap(counterpart);
         await tester.pumpAndSettle();
 
-        expect(find.text('Horse Skills'), findsOneWidget);
+        expect(find.text('Browsing Horse Skills'), findsOneWidget);
+        expect(
+          find.byKey(const Key('skillTreeV2HorseBrowseNotice')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            "You're browsing the Horse skill tree from a Rider profile. "
+            "Open a horse's profile to record progress or log practice.",
+          ),
+          findsOneWidget,
+        );
         expect(
           find.byKey(const Key('skillDetailV2_horse.mounted.jumping')),
           findsOneWidget,
@@ -1393,8 +1427,9 @@ void main() {
         );
         expect(cubit.state.loadedProfileKey, 'horse:none');
         expect(cubit.state.progressBySkillId, isEmpty);
-        expect(currentState.isForRider, isFalse);
-        expect(currentState.horseProfile, isNull);
+        expect(currentState.isForRider, isTrue);
+        expect(currentState.horseProfile, cachedHorse);
+        verifyNever(() => mockAppCubit.setSkillSubject(isForRider: false));
         expect(
           tester
               .widget<ChoiceChip>(
@@ -1408,8 +1443,24 @@ void main() {
           isNull,
         );
         expect(
-          find.text('Select or add a horse profile to record Horse progress.'),
+          find.text("Open a horse's profile to record Horse progress."),
           findsOneWidget,
+        );
+        final horsePanel = tester.widget<SkillDetailV2Panel>(
+          find.byType(SkillDetailV2Panel),
+        );
+        expect(horsePanel.canSelfAssess, isFalse);
+        expect(horsePanel.canVerify, isFalse);
+        expect(horsePanel.onLogPractice, isNull);
+        expect(
+          find.byKey(const Key('skillDetailV2LogPracticeButton')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(
+            const Key('verifyLevel_horse.mounted.jumping_Intermediate'),
+          ),
+          findsNothing,
         );
         expect(cubit.state.searchQuery, isEmpty);
         if (surfaceSize.width >= 900) {
@@ -1423,10 +1474,130 @@ void main() {
             isEmpty,
           );
         }
+
+        // Read-only context still permits level changes.
+        final introductory = find.byKey(
+          const Key('levelTab_horse.mounted.jumping_Introductory'),
+        );
+        await tester.ensureVisible(introductory);
+        await tester.tap(introductory);
+        await tester.pumpAndSettle();
+        expect(
+          cubit.state.effectiveSelectedLevel,
+          DifficultyState.Introductory,
+        );
+        expect(cubit.state.loadedProfileKey, 'horse:none');
+
+        if (cachedHorse != null && surfaceSize.width >= 900) {
+          // Explicitly opening that horse's profile restores its own context,
+          // even though its ID was already cached while browsing from Rider.
+          currentState = currentState.copyWith(isForRider: false);
+          controller.add(currentState);
+          await tester.pumpAndSettle();
+          await tester.enterText(
+            find.byKey(const Key('skillTreeV2SearchField')),
+            'jumping',
+          );
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.byKey(const Key('skillCard_horse.mounted.jumping')),
+          );
+          await tester.pumpAndSettle();
+          cubit.selectLevel(DifficultyState.Intermediate);
+          await tester.pumpAndSettle();
+
+          expect(find.text('Horse Skills · Comet'), findsOneWidget);
+          expect(
+            find.byKey(const Key('skillTreeV2HorseBrowseNotice')),
+            findsNothing,
+          );
+          expect(cubit.state.loadedProfileKey, 'horse:horse-comet');
+          final selectedHorsePanel = tester.widget<SkillDetailV2Panel>(
+            find.byType(SkillDetailV2Panel),
+          );
+          expect(selectedHorsePanel.canSelfAssess, isTrue);
+          expect(selectedHorsePanel.canVerify, isTrue);
+          expect(selectedHorsePanel.onLogPractice, isNotNull);
+
+          final assessHorse = find.byKey(
+            const Key('assessProficient_horse.mounted.jumping_Intermediate'),
+          );
+          await tester.ensureVisible(assessHorse);
+          await tester.tap(assessHorse);
+          await tester.pumpAndSettle();
+          final horseProgress = await store.fetchProgress(
+            subject: SkillSubject.horse,
+            profileDocId: cachedHorse.id,
+          );
+          expect(
+            horseProgress['horse.mounted.jumping']
+                ?.levels[DifficultyState.Intermediate]
+                ?.state,
+            LevelState.PROFICIENT,
+          );
+        }
         expect(tester.takeException(), isNull);
       },
     );
   }
+
+  testWidgets('Direct Horse link stays read-only and Rider counterpart returns '
+      'to the original profile', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final mockAppCubit = _MockAppCubit();
+    final riderState = authenticatedRiderState(
+      horseProfile: HorseProfile(
+        id: 'horse-comet',
+        name: 'Comet',
+        currentOwnerId: 'alex@example.com',
+      ),
+    );
+    when(() => mockAppCubit.state).thenReturn(riderState);
+    await tester.pumpWidget(
+      wrapV2(
+        appCubit: mockAppCubit,
+        initialSkillId: 'horse.mounted.jumping',
+        initialLevel: DifficultyState.Intermediate,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Browsing Horse Skills'), findsOneWidget);
+    final horsePanel = tester.widget<SkillDetailV2Panel>(
+      find.byType(SkillDetailV2Panel),
+    );
+    expect(horsePanel.skill.id, 'horse.mounted.jumping');
+    expect(horsePanel.canSelfAssess, isFalse);
+    expect(horsePanel.canVerify, isFalse);
+    expect(horsePanel.onLogPractice, isNull);
+    expect(
+      horsePanel.state.effectiveSelectedLevel,
+      DifficultyState.Intermediate,
+    );
+
+    final riderCounterpart = find.byKey(
+      const Key('developSkillRelatedSkill_rider.mounted.jumping'),
+    );
+    await tester.ensureVisible(riderCounterpart);
+    await tester.tap(riderCounterpart);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rider Skills · Alex Rider'), findsOneWidget);
+    expect(find.byKey(const Key('skillTreeV2HorseBrowseNotice')), findsNothing);
+    final riderPanel = tester.widget<SkillDetailV2Panel>(
+      find.byType(SkillDetailV2Panel),
+    );
+    expect(riderPanel.skill.id, 'rider.mounted.jumping');
+    expect(riderPanel.state.loadedProfileKey, 'rider:alex@example.com');
+    expect(riderPanel.canSelfAssess, isTrue);
+    expect(riderPanel.onLogPractice, isNotNull);
+    expect(riderState.isForRider, isTrue);
+    verifyNever(() => mockAppCubit.setSkillSubject(isForRider: false));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'SkillTreePage.openSkill routes Rider and Horse links (including legacy '
@@ -1567,8 +1738,8 @@ void main() {
       await tester.pump();
       expect(detailScroll.controller!.offset, greaterThan(0));
 
-      // 2. Horse legacy skill ID -> switches to Horse context, opens Sidepass,
-      //    and resets detail scroll to 0.
+      // 2. A Horse link from Rider opens read-only browsing, even with a cached
+      //    horse. It opens Sidepass and resets detail scroll to 0.
       SkillTreePage.openSkill(router, 'horse.mounted.sidepass_horse');
       await tester.pumpAndSettle();
 
@@ -1576,7 +1747,9 @@ void main() {
         find.byKey(const Key('skillDetailV2_horse.mounted.sidepass')),
         findsOneWidget,
       );
-      expect(find.text('Horse Skills · Comet'), findsOneWidget);
+      expect(find.text('Browsing Horse Skills'), findsOneWidget);
+      expect(currentState.isForRider, isTrue);
+      expect(currentState.horseProfile, horse);
       expect(detailScroll.controller!.offset, 0);
 
       // 3. Legacy /SkillTree/Skills/Skill:<id> deep link redirects cleanly.
