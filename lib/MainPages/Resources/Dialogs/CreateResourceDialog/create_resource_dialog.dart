@@ -1,24 +1,23 @@
-// ignore_for_file: lines_longer_than_80_chars
-
 import 'package:authentication_repository/authentication_repository.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/App/app.dart';
-import 'package:horseandriderscompanion/CommonWidgets/gap.dart';
-import 'package:horseandriderscompanion/CommonWidgets/max_width_box.dart';
-import 'package:horseandriderscompanion/CommonWidgets/resource_icon.dart';
-import 'package:horseandriderscompanion/CommonWidgets/skill_select_chip.dart';
-import 'package:horseandriderscompanion/CommonWidgets/skill_type_icon.dart';
-import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_live_preview_card.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_selector.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_thumbnail_candidate_strip.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
+
+const _resourceLinkTypes = {
+  ResourceType.link: 'Website',
+  ResourceType.externalArticle: 'Article',
+  ResourceType.video: 'Video',
+};
 
 class CreateResourcDialog extends StatefulWidget {
   const CreateResourcDialog({
@@ -43,34 +42,105 @@ class CreateResourcDialog extends StatefulWidget {
 }
 
 class _CreateResourcDialogState extends State<CreateResourcDialog> {
-  late final titleController = TextEditingController(
+  late final TextEditingController urlController = TextEditingController(
+    text: widget.resource?.url,
+  );
+  late final TextEditingController titleController = TextEditingController(
     text: widget.resource?.name,
   );
-  late final descController = TextEditingController(
+  late final TextEditingController descController = TextEditingController(
     text: widget.resource?.description,
   );
-  late final sourceController = TextEditingController(
+  late final TextEditingController sourceController = TextEditingController(
     text: (widget.resource?.sourceName?.trim().isNotEmpty ?? false)
         ? widget.resource!.sourceName!.trim()
         : cleanResourceHost(widget.resource?.url),
   );
-  late final imageController = TextEditingController(
+  late final TextEditingController imageController = TextEditingController(
     text: widget.resource?.thumbnail,
   );
+
+  bool _showImageUrlField = false;
 
   @override
   void initState() {
     super.initState();
+    _showImageUrlField = widget.resource != null;
     context.read<AppCubit?>()?.ensureLegacySkillsLoaded();
   }
 
   @override
   void dispose() {
+    urlController.dispose();
     titleController.dispose();
     descController.dispose();
     sourceController.dispose();
     imageController.dispose();
     super.dispose();
+  }
+
+  void _syncController(TextEditingController controller, String next) {
+    if (controller.text == next) return;
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+  }
+
+  Resource _buildPreviewResource(CreateResourceDialogState state) {
+    final normalized = normalizeResourceUrlInput(state.url.value);
+    final url = normalized ?? state.url.value.trim();
+    final source = state.sourceName.trim();
+    final original = state.resource;
+    final sanitizedProfileName = Resource.sanitizePublicContributorName(
+      state.usersProfile?.name,
+    );
+    return Resource(
+      id: original?.id,
+      type: state.inputType == ResourceInputType.pdf
+          ? ResourceType.pdf
+          : state.linkType,
+      url: url,
+      name: state.title.trim(),
+      description: state.description.trim(),
+      sourceName: source.isEmpty ? null : source,
+      authorUid: original?.authorUid,
+      authorName: original?.authorName ?? sanitizedProfileName,
+      lastEditBy:
+          original?.lastEditBy ??
+          sanitizedProfileName ??
+          Resource.defaultPublicContributorLabel,
+      thumbnail: state.pickedThumbnailBytes != null ? '' : state.imageUrl,
+      skillTreeIds:
+          state.resourceSkills
+              ?.whereType<Skill>()
+              .map((s) => s.id)
+              .where((id) => id.isNotEmpty)
+              .toList() ??
+          const [],
+      lastEditDate: DateTime.now(),
+    );
+  }
+
+  Future<void> _pasteUrl(CreateResourceDialogCubit cubit) async {
+    ClipboardData? data;
+    try {
+      data = await Clipboard.getData(Clipboard.kTextPlain);
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Paste directly into the URL field.')),
+      );
+      return;
+    }
+    if (!mounted) return;
+    final text = data?.text?.trim() ?? '';
+    if (text.isEmpty ||
+        cubit.state.submitStatus == ResourceSubmitStatus.submitting) {
+      return;
+    }
+    _syncController(urlController, text);
+    cubit.urlChanged(text, fetchImmediately: true);
   }
 
   @override
@@ -107,33 +177,27 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
               context.read<AuthenticationRepository?>()?.currentUser.id,
         );
       },
-      child: BlocListener<CreateResourceDialogCubit, CreateResourceDialogState>(
+      child: BlocConsumer<CreateResourceDialogCubit, CreateResourceDialogState>(
         listenWhen: (p, c) =>
+            p.url.value != c.url.value ||
             p.title != c.title ||
             p.imageUrl != c.imageUrl ||
             p.sourceName != c.sourceName ||
             p.description != c.description ||
             p.submitStatus != c.submitStatus ||
-            p.urlFetchedStatus != c.urlFetchedStatus ||
-            p.error != c.error,
+            p.error != c.error ||
+            p.isError != c.isError,
         listener: (context, state) {
           final cubit = context.read<CreateResourceDialogCubit>();
-
-          if (state.title != titleController.text) {
-            titleController.text = state.title;
-          }
-          if (state.description != descController.text) {
-            descController.text = state.description;
-          }
-          if (state.sourceName != sourceController.text) {
-            sourceController.text = state.sourceName;
-          }
-          if (state.imageUrl != imageController.text) {
-            imageController.text = state.imageUrl;
-          }
+          _syncController(urlController, state.url.value);
+          _syncController(titleController, state.title);
+          _syncController(descController, state.description);
+          _syncController(sourceController, state.sourceName);
+          _syncController(imageController, state.imageUrl);
 
           if (state.submitStatus == ResourceSubmitStatus.success) {
             Navigator.of(context).pop();
+            return;
           }
 
           if (state.isError ||
@@ -143,7 +207,7 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
               ..showSnackBar(
                 SnackBar(
                   duration: const Duration(seconds: 5),
-                  backgroundColor: Colors.red,
+                  backgroundColor: Theme.of(context).colorScheme.error,
                   content: Text(
                     state.error.isEmpty ? 'Something went wrong' : state.error,
                   ),
@@ -153,833 +217,546 @@ class _CreateResourcDialogState extends State<CreateResourcDialog> {
               });
           }
         },
-        child: BlocBuilder<CreateResourceDialogCubit, CreateResourceDialogState>(
-          builder: (context, state) {
-            final cubit = context.read<CreateResourceDialogCubit>();
-            final canSubmit = state.inputType == ResourceInputType.link
-                ? cubit.isFormValidForLink()
-                : cubit.isFormValidForPdf();
+        builder: (context, state) {
+          final cubit = context.read<CreateResourceDialogCubit>();
+          final theme = Theme.of(context);
+          final secondary = AppTokens.secondaryTextColor(context);
+          final saving = state.submitStatus == ResourceSubmitStatus.submitting;
+          final isDesktopScreen = MediaQuery.sizeOf(context).width >= 840;
+          final canSubmit = state.inputType == ResourceInputType.link
+              ? (state.isEdit
+                    ? !state.url.isNotValid && state.imageUrlError.isEmpty
+                    : cubit.isFormValidForLink())
+              : cubit.isFormValidForPdf();
 
-            return Scaffold(
-              backgroundColor: Colors.transparent,
-              appBar: ThemedAppBar(
-                title: Text(state.isEdit ? 'Edit Resource' : 'Add Resource'),
+          return PopScope(
+            canPop: !saving,
+            child: AppGlassDialog(
+              maxWidth: isDesktopScreen ? 1040 : 620,
+              density: AppGlassDensity.frosted,
+              highlightFocusedFields: true,
+              insetPadding: isDesktopScreen
+                  ? const EdgeInsets.symmetric(horizontal: 28, vertical: 24)
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              padding: EdgeInsets.all(
+                isDesktopScreen ? AppTokens.spaceXl : AppTokens.spaceMd,
               ),
-              // IMPORTANT:
-              // Avoid AlertDialog here.
-              // AlertDialog measures its child using intrinsic sizing.
-              // If the content subtree contains a LayoutBuilder (or similar),
-              // Flutter web can throw:
-              // "Calculating the intrinsic dimensions would require running the
-              // layout callback speculatively...".
-              // This view already lives inside a modal bottom sheet + Scaffold,
-              // so a normal scrollable surface is a better fit.
-              body: SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(12),
-                    child: MaxWidthBox(
-                      maxWidth: 700,
-                      child: AppGlassSurface(
-                        padding: const EdgeInsets.all(16),
-                        density: AppGlassDensity.frosted,
-                        highlightFocusedFields: true,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+              title: Row(
+                children: [
+                  const SizedBox(width: 48),
+                  Expanded(
+                    child: Text(
+                      state.isEdit ? 'Edit Resource' : 'Add Resource',
+                      style: AppTokens.sectionTitleStyle(context),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('editResourceCloseIcon'),
+                    tooltip: 'Close',
+                    onPressed: saving
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              content: Form(
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppTokens.spaceXs + 2),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide =
+                          constraints.maxWidth >= 760 &&
+                          state.inputType == ResourceInputType.link;
+                      final editingColumn = _buildEditingColumn(
+                        context,
+                        cubit,
+                        state,
+                        saving,
+                      );
+
+                      if (state.inputType == ResourceInputType.pdf) {
+                        return editingColumn;
+                      }
+
+                      final previewColumn = ResourceLivePreviewCard(
+                        headerTitle: state.isEdit
+                            ? 'Live preview'
+                            : 'Community preview',
+                        resource: _buildPreviewResource(state),
+                        pickedThumbnailBytes: state.pickedThumbnailBytes,
+                        skills:
+                            state.resourceSkills?.whereType<Skill>() ??
+                            const [],
+                        isFetchingMetadata:
+                            state.urlFetchedStatus == UrlFetchedStatus.fetching,
+                      );
+
+                      if (wide) {
+                        return Row(
+                          key: const Key('editResourceWide'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              state.isEdit
-                                  ? 'Edit Resource'
-                                  : 'Create New Resource',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            gap(),
-                            Form(
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                            Expanded(flex: 3, child: editingColumn),
+                            const SizedBox(width: AppTokens.spaceXl),
+                            Expanded(
+                              flex: 2,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  // 1) Mode toggle
-                                  SegmentedButton<ResourceInputType>(
-                                    segments: const [
-                                      ButtonSegment(
-                                        value: ResourceInputType.link,
-                                        label: Text('Link'),
-                                        icon: Icon(Icons.link),
-                                      ),
-                                      ButtonSegment(
-                                        value: ResourceInputType.pdf,
-                                        label: Text('PDF'),
-                                        icon: Icon(Icons.picture_as_pdf),
-                                      ),
-                                    ],
-                                    selected: {state.inputType},
-                                    onSelectionChanged: (s) =>
-                                        cubit.inputTypeChanged(s.first),
+                                  previewColumn,
+                                  const SizedBox(height: AppTokens.spaceSm),
+                                  Text(
+                                    'Changes are saved only when you choose '
+                                    'Save link.',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: secondary,
+                                    ),
                                   ),
-                                  gap(),
-
-                                  // 2) LINK MODE
-                                  if (state.inputType ==
-                                      ResourceInputType.link) ...[
-                                    _UrlField(
-                                      state: state,
-                                      onChanged: cubit.urlChanged,
-                                      onFetch: cubit.retryMetadata,
-                                      onClear: () => cubit.urlChanged(''),
-                                      onPasteFromClipboard: () async {
-                                        final data = await Clipboard.getData(
-                                          'text/plain',
-                                        );
-                                        final text = data?.text?.trim() ?? '';
-                                        if (text.isNotEmpty) {
-                                          cubit.urlChanged(text);
-                                        }
-                                      },
-                                    ),
-                                    smallGap(),
-                                    if (state.urlFetchedStatus ==
-                                        UrlFetchedStatus.fetching)
-                                      const _InlineProgress(
-                                        message:
-                                            'Fetching website information...',
-                                      )
-                                    else if (state.urlFetchedStatus ==
-                                        UrlFetchedStatus.error)
-                                      const _InlineError(
-                                        message:
-                                            'Failed to fetch details.'
-                                            ' You can fill in the fields below manually.',
-                                      )
-                                    else if (state
-                                        .metadataStatusMessage
-                                        .isNotEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
-                                        child: Text(
-                                          state.metadataStatusMessage,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color:
-                                                    AppTokens.secondaryTextColor(
-                                                      context,
-                                                    ),
-                                              ),
-                                        ),
-                                      ),
-                                    if (state.isEdit ||
-                                        state.urlFetchedStatus ==
-                                            UrlFetchedStatus.fetched ||
-                                        state.urlFetchedStatus ==
-                                            UrlFetchedStatus.manual) ...[
-                                      // Quick visual preview
-                                      if (state.pickedThumbnailBytes != null)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 10,
-                                          ),
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              AppTokens.radiusMd,
-                                            ),
-                                            child: ConstrainedBox(
-                                              constraints: const BoxConstraints(
-                                                maxHeight: 180,
-                                              ),
-                                              child: Image.memory(
-                                                state.pickedThumbnailBytes!,
-                                                fit: BoxFit.contain,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ResourcesItem(
-                                        isResourceList: false,
-                                        resource: Resource(
-                                          id: state.resource?.id,
-                                          type:
-                                              state.resource?.type ??
-                                              ResourceType.link,
-                                          url: state.url.value.trim(),
-                                          name: state.title,
-                                          description: state.description,
-                                          sourceName:
-                                              state.sourceName.trim().isEmpty
-                                              ? null
-                                              : state.sourceName.trim(),
-                                          authorUid: state.resource?.authorUid,
-                                          authorName:
-                                              state.resource?.authorName ??
-                                              Resource.sanitizePublicContributorName(
-                                                state.usersProfile?.name,
-                                              ),
-                                          lastEditBy:
-                                              state.resource?.lastEditBy ??
-                                              Resource.sanitizePublicContributorName(
-                                                state.usersProfile?.name,
-                                              ) ??
-                                              Resource
-                                                  .defaultPublicContributorLabel,
-                                          thumbnail:
-                                              state.pickedThumbnailBytes != null
-                                              ? ''
-                                              : state.imageUrl,
-                                          skillTreeIds:
-                                              state.resourceSkills
-                                                  ?.whereType<Skill>()
-                                                  .map((s) => s.id)
-                                                  .where((id) => id.isNotEmpty)
-                                                  .toList() ??
-                                              const [],
-                                          lastEditDate: DateTime.now(),
-                                        ),
-                                      ),
-                                      gap(),
-
-                                      // Details expanded for edit or when title missing
-                                      ExpansionTile(
-                                        initiallyExpanded:
-                                            state.isEdit || state.title.isEmpty,
-                                        title: const Text('Details'),
-                                        childrenPadding: const EdgeInsets.all(
-                                          8,
-                                        ),
-                                        children: [
-                                          TextFormField(
-                                            key: const Key('editResourceTitle'),
-                                            controller: titleController,
-                                            minLines: 1,
-                                            maxLines: 3,
-                                            onChanged: cubit.titleChanged,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Title',
-                                              hintText: 'Resource title',
-                                              icon: Icon(Icons.title),
-                                            ),
-                                            validator: (v) =>
-                                                (v == null || v.trim().isEmpty)
-                                                ? 'Title is required'
-                                                : null,
-                                          ),
-                                          gap(),
-                                          TextFormField(
-                                            key: const Key(
-                                              'editResourceDescription',
-                                            ),
-                                            controller: descController,
-                                            minLines: 1,
-                                            maxLines: 5,
-                                            onChanged: cubit.descriptionChanged,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Description',
-                                              hintText:
-                                                  'Short description (optional)',
-                                              icon: Icon(Icons.description),
-                                            ),
-                                          ),
-                                          gap(),
-                                          TextFormField(
-                                            key: const Key(
-                                              'editResourceSourceName',
-                                            ),
-                                            controller: sourceController,
-                                            onChanged: cubit.sourceNameChanged,
-                                            textCapitalization:
-                                                TextCapitalization.words,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Website / source',
-                                              hintText:
-                                                  'Publisher or website name (optional)',
-                                              icon: Icon(Icons.public),
-                                            ),
-                                          ),
-                                          gap(),
-                                          TextFormField(
-                                            key: const Key(
-                                              'editResourceImageUrl',
-                                            ),
-                                            controller: imageController,
-                                            onChanged: cubit.imageUrlChanged,
-                                            keyboardType: TextInputType.url,
-                                            decoration: InputDecoration(
-                                              labelText: 'Image URL',
-                                              hintText:
-                                                  'Enter an HTTPS image URL (optional)',
-                                              icon: const Icon(Icons.image),
-                                              errorText:
-                                                  state.imageUrlError.isEmpty
-                                                  ? null
-                                                  : state.imageUrlError,
-                                            ),
-                                          ),
-                                          smallGap(),
-                                          Wrap(
-                                            spacing: 8,
-                                            runSpacing: 6,
-                                            crossAxisAlignment:
-                                                WrapCrossAlignment.center,
-                                            children: [
-                                              OutlinedButton.icon(
-                                                key: const Key(
-                                                  'editRefreshMetadataButton',
-                                                ),
-                                                onPressed:
-                                                    state.urlFetchedStatus ==
-                                                            UrlFetchedStatus
-                                                                .fetching ||
-                                                        state.submitStatus ==
-                                                            ResourceSubmitStatus
-                                                                .submitting ||
-                                                        state.url.isNotValid
-                                                    ? null
-                                                    : cubit.retryMetadata,
-                                                icon:
-                                                    state.urlFetchedStatus ==
-                                                        UrlFetchedStatus
-                                                            .fetching
-                                                    ? const SizedBox.square(
-                                                        dimension: 14,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                              strokeWidth: 2,
-                                                            ),
-                                                      )
-                                                    : const Icon(
-                                                        Icons.refresh,
-                                                        size: 16,
-                                                      ),
-                                                label: const Text(
-                                                  'Refresh metadata',
-                                                ),
-                                              ),
-                                              OutlinedButton.icon(
-                                                key: const Key(
-                                                  'editUploadThumbnailButton',
-                                                ),
-                                                onPressed:
-                                                    state.thumbnailPicking ||
-                                                        state.submitStatus ==
-                                                            ResourceSubmitStatus
-                                                                .submitting
-                                                    ? null
-                                                    : cubit.pickThumbnailImage,
-                                                icon: state.thumbnailPicking
-                                                    ? const SizedBox.square(
-                                                        dimension: 14,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                              strokeWidth: 2,
-                                                            ),
-                                                      )
-                                                    : const Icon(
-                                                        Icons
-                                                            .upload_file_outlined,
-                                                        size: 16,
-                                                      ),
-                                                label: const Text(
-                                                  'Upload image',
-                                                ),
-                                              ),
-                                              if (state.pickedThumbnailBytes !=
-                                                      null ||
-                                                  state.imageUrl
-                                                      .trim()
-                                                      .isNotEmpty)
-                                                TextButton.icon(
-                                                  key: const Key(
-                                                    'editRemoveThumbnailButton',
-                                                  ),
-                                                  onPressed:
-                                                      state.submitStatus ==
-                                                          ResourceSubmitStatus
-                                                              .submitting
-                                                      ? null
-                                                      : () {
-                                                          imageController
-                                                              .clear();
-                                                          cubit
-                                                              .removeThumbnail();
-                                                        },
-                                                  icon: const Icon(
-                                                    Icons.delete_outline,
-                                                    size: 16,
-                                                  ),
-                                                  label: const Text(
-                                                    'Remove image',
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                          if (ResourceThumbnailCandidateStrip.shouldShow(
-                                            candidates: state.candidateImages,
-                                            selectedImageUrl: state.imageUrl,
-                                            hasPickedUpload:
-                                                state.pickedThumbnailBytes !=
-                                                null,
-                                          )) ...[
-                                            smallGap(),
-                                            ResourceThumbnailCandidateStrip(
-                                              candidates: state.candidateImages,
-                                              selectedImageUrl: state.imageUrl,
-                                              canonicalUrl: state.canonicalUrl,
-                                              enabled:
-                                                  state.submitStatus !=
-                                                  ResourceSubmitStatus
-                                                      .submitting,
-                                              onSelect:
-                                                  cubit.selectCandidateImage,
-                                            ),
-                                          ],
-                                          if (state.pickedThumbnailName != null)
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 4,
-                                              ),
-                                              child: Text(
-                                                'Selected upload: ${state.pickedThumbnailName}',
-                                                style: Theme.of(
-                                                  context,
-                                                ).textTheme.bodySmall,
-                                              ),
-                                            ),
-                                          if (state.thumbnailError.isNotEmpty)
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 4,
-                                              ),
-                                              child: Text(
-                                                state.thumbnailError,
-                                                style: TextStyle(
-                                                  color: Theme.of(
-                                                    context,
-                                                  ).colorScheme.error,
-                                                ),
-                                              ),
-                                            ),
-                                          if (state.thumbnailUploading) ...[
-                                            smallGap(),
-                                            LinearProgressIndicator(
-                                              value:
-                                                  state.thumbnailUploadProgress ==
-                                                      0
-                                                  ? null
-                                                  : state
-                                                        .thumbnailUploadProgress,
-                                            ),
-                                          ],
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 4,
-                                            ),
-                                            child: Text(
-                                              'PNG, JPEG, WebP, or GIF up to 10 MB. '
-                                              'Only upload images you created or '
-                                              'have permission to share.',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall
-                                                  ?.copyWith(
-                                                    color:
-                                                        AppTokens.secondaryTextColor(
-                                                          context,
-                                                        ),
-                                                  ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ],
-
-                                  // 3) PDF MODE
-                                  if (state.inputType ==
-                                      ResourceInputType.pdf) ...[
-                                    _PdfPicker(
-                                      fileName: state.pdfName,
-                                      picking: state.pdfPicking,
-                                      uploading: state.pdfUploading,
-                                      progress: state.pdfUploadProgress,
-                                      onPickPressed: cubit.pickPdf,
-                                      onClearPressed: cubit.clearPickedPdf,
-                                    ),
-                                    gap(),
-                                    if (state.pdfBytes != null)
-                                      ExpansionTile(
-                                        initiallyExpanded: true,
-                                        title: const Text('Details'),
-                                        childrenPadding: const EdgeInsets.only(
-                                          left: 8,
-                                          right: 8,
-                                          bottom: 8,
-                                        ),
-                                        children: [
-                                          TextFormField(
-                                            controller: titleController,
-                                            minLines: 1,
-                                            maxLines: 3,
-                                            onChanged: cubit.titleChanged,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Title',
-                                              hintText: 'Document title',
-                                              icon: Icon(Icons.title),
-                                            ),
-                                            validator: (v) =>
-                                                (v == null || v.trim().isEmpty)
-                                                ? 'Title is required'
-                                                : null,
-                                          ),
-                                          gap(),
-                                          TextFormField(
-                                            controller: descController,
-                                            minLines: 1,
-                                            maxLines: 6,
-                                            onChanged: cubit.descriptionChanged,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Description',
-                                              hintText:
-                                                  'Short description (optional)',
-                                              icon: Icon(Icons.description),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                  ],
-
-                                  gap(),
-
-                                  // 4) Skills (progressive disclosure)
-                                  if ((state.inputType ==
-                                              ResourceInputType.link &&
-                                          (state.urlFetchedStatus ==
-                                                  UrlFetchedStatus.fetched ||
-                                              state.urlFetchedStatus ==
-                                                  UrlFetchedStatus.manual)) ||
-                                      (state.inputType ==
-                                              ResourceInputType.pdf &&
-                                          state.pdfBytes != null))
-                                    ExpansionTile(
-                                      title: Text(
-                                        state.inputType ==
-                                                ResourceInputType.link
-                                            ? 'Related skills'
-                                            : 'Related skills (optional)',
-                                      ),
-                                      childrenPadding: const EdgeInsets.only(
-                                        left: 8,
-                                        right: 8,
-                                        bottom: 8,
-                                      ),
-                                      children: [
-                                        SearchBar(
-                                          hintText: 'Search skills',
-                                          onChanged: cubit.searchSkills,
-                                        ),
-                                        smallGap(),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            DropdownButton<CategoryFilter>(
-                                              value: state.categoryFilter,
-                                              onChanged:
-                                                  cubit.categoryFilterChanged,
-                                              items: CategoryFilter.values
-                                                  .map(
-                                                    (c) => DropdownMenuItem(
-                                                      value: c,
-                                                      child: Text(c.name),
-                                                    ),
-                                                  )
-                                                  .toList(),
-                                            ),
-                                            smallGap(),
-                                            DropdownButton<DifficultyFilter>(
-                                              value: state.difficultyFilter,
-                                              onChanged:
-                                                  cubit.difficultyFilterChanged,
-                                              items: DifficultyFilter.values
-                                                  .map(
-                                                    (d) => DropdownMenuItem(
-                                                      value: d,
-                                                      child: Text(d.name),
-                                                    ),
-                                                  )
-                                                  .toList(),
-                                            ),
-                                          ],
-                                        ),
-                                        gap(),
-                                        Wrap(
-                                          spacing: 8,
-                                          children: state.filteredSkills!.map((
-                                            Skill? skill,
-                                          ) {
-                                            return SkillSelectChip(
-                                              key: ValueKey(skill?.id),
-                                              trailingIcon: SkillTypeIcon(
-                                                difficulty: skill?.difficulty,
-                                                isRider: skill?.rider ?? true,
-                                              ),
-                                              skill: skill,
-                                              leadingIcon: ResourceIcon(
-                                                category: skill?.category,
-                                                difficulty: skill?.difficulty,
-                                              ),
-                                              textLabel: skill?.skillName ?? '',
-                                              isSelected:
-                                                  state.resourceSkills?.any(
-                                                    (s) => s?.id == skill?.id,
-                                                  ) ??
-                                                  false,
-                                              onTap: (_) => context
-                                                  .read<
-                                                    CreateResourceDialogCubit
-                                                  >()
-                                                  .resourceSkillsChanged(
-                                                    skill?.id ?? '',
-                                                  ),
-                                            );
-                                          }).toList(),
-                                        ),
-                                      ],
-                                    ),
                                 ],
                               ),
                             ),
-                            gap(),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text('Close'),
-                                ),
-                                if (state.submitStatus ==
-                                    ResourceSubmitStatus.submitting)
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 12),
-                                    child: SizedBox(
-                                      height: 26,
-                                      width: 26,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    ),
-                                  )
-                                else
-                                  FilledButton.icon(
-                                    icon: const Icon(Icons.check),
-                                    onPressed:
-                                        state.isEdit &&
-                                            state.inputType ==
-                                                ResourceInputType.link
-                                        ? cubit.editResource
-                                        : canSubmit
-                                        ? cubit.submit
-                                        : null,
-                                    label: Text(
-                                      state.inputType == ResourceInputType.link
-                                          ? 'Save link'
-                                          : 'Upload PDF',
-                                    ),
-                                  ),
-                              ],
-                            ),
                           ],
-                        ),
+                        );
+                      }
+
+                      return Column(
+                        key: const Key('editResourceNarrow'),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          editingColumn,
+                          const SizedBox(height: AppTokens.spaceLg),
+                          previewColumn,
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: saving ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Close'),
+                ),
+                AppPrimaryButton(
+                  label: saving
+                      ? 'Saving…'
+                      : state.inputType == ResourceInputType.link
+                      ? 'Save link'
+                      : 'Upload PDF',
+                  icon: saving ? Icons.hourglass_top_rounded : Icons.check,
+                  onPressed: saving || !canSubmit
+                      ? null
+                      : state.isEdit &&
+                            state.inputType == ResourceInputType.link
+                      ? cubit.editResource
+                      : cubit.submit,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEditingColumn(
+    BuildContext context,
+    CreateResourceDialogCubit cubit,
+    CreateResourceDialogState state,
+    bool saving,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final secondary = AppTokens.secondaryTextColor(context);
+    final fetching = state.urlFetchedStatus == UrlFetchedStatus.fetching;
+    final hasThumb =
+        state.pickedThumbnailBytes != null ||
+        imageSourceUrl(state.imageUrl) != null;
+    final showLinkDetails =
+        state.isEdit ||
+        state.urlFetchedStatus == UrlFetchedStatus.fetched ||
+        state.urlFetchedStatus == UrlFetchedStatus.manual;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!state.isEdit) ...[
+          SegmentedButton<ResourceInputType>(
+            segments: const [
+              ButtonSegment(
+                value: ResourceInputType.link,
+                label: Text('Link'),
+                icon: Icon(Icons.link),
+              ),
+              ButtonSegment(
+                value: ResourceInputType.pdf,
+                label: Text('PDF'),
+                icon: Icon(Icons.picture_as_pdf),
+              ),
+            ],
+            selected: {state.inputType},
+            onSelectionChanged: saving
+                ? null
+                : (s) => cubit.inputTypeChanged(s.first),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+        ],
+        if (state.inputType == ResourceInputType.pdf)
+          ..._buildPdfFields(context, cubit, state, saving)
+        else ...[
+          TextFormField(
+            key: const Key('editResourceUrl'),
+            controller: urlController,
+            enabled: !saving,
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.done,
+            autocorrect: false,
+            onChanged: cubit.urlChanged,
+            onFieldSubmitted: (_) => cubit.retryMetadata(),
+            decoration: InputDecoration(
+              labelText: 'Resource URL',
+              hintText: 'https://',
+              prefixIcon: const Icon(Icons.link),
+              errorText: state.urlFetchedStatus == UrlFetchedStatus.error
+                  ? 'Please enter a valid URL'
+                  : null,
+              suffixIcon: IconButton(
+                tooltip: 'Paste URL',
+                onPressed: saving || fetching ? null : () => _pasteUrl(cubit),
+                icon: const Icon(Icons.content_paste, size: 18),
+              ),
+            ),
+            validator: (_) => state.url.isNotValid ? 'Enter a valid URL' : null,
+          ),
+          if (fetching)
+            Padding(
+              padding: const EdgeInsets.only(top: AppTokens.spaceSm),
+              child: Row(
+                children: [
+                  const SizedBox.square(
+                    dimension: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Expanded(
+                    child: Text(
+                      'Refreshing website details…',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
                       ),
                     ),
                   ),
+                ],
+              ),
+            )
+          else if (state.urlFetchedStatus == UrlFetchedStatus.error)
+            const Padding(
+              padding: EdgeInsets.only(top: AppTokens.spaceSm),
+              child: AppFeedbackBanner(
+                tone: AppStatusTone.error,
+                message:
+                    'Enter a valid web link or fill in the details below '
+                    'manually.',
+              ),
+            )
+          else if (state.metadataStatusMessage.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppTokens.spaceSm),
+              child: AppFeedbackBanner(
+                tone: state.urlFetchedStatus == UrlFetchedStatus.fetched
+                    ? AppStatusTone.coral
+                    : AppStatusTone.info,
+                message: state.metadataStatusMessage,
+              ),
+            ),
+          if (showLinkDetails) ...[
+            const SizedBox(height: AppTokens.spaceMd),
+            Wrap(
+              spacing: AppTokens.spaceSm,
+              runSpacing: AppTokens.spaceXs,
+              children: [
+                for (final entry in _resourceLinkTypes.entries)
+                  ChoiceChip(
+                    key: Key('editResourceType_${entry.key.name}'),
+                    label: Text(entry.value),
+                    selected: state.linkType == entry.key,
+                    onSelected: saving
+                        ? null
+                        : (_) => cubit.linkTypeChanged(entry.key),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            TextFormField(
+              key: const Key('editResourceTitle'),
+              controller: titleController,
+              enabled: !saving,
+              minLines: 1,
+              maxLines: 3,
+              onChanged: cubit.titleChanged,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Title',
+                hintText: 'Resource title',
+              ),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Title is required' : null,
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            TextFormField(
+              key: const Key('editResourceDescription'),
+              controller: descController,
+              enabled: !saving,
+              minLines: 2,
+              maxLines: 5,
+              onChanged: cubit.descriptionChanged,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Description',
+                hintText: 'Short summary (optional)',
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            TextFormField(
+              key: const Key('editResourceSourceName'),
+              controller: sourceController,
+              enabled: !saving,
+              onChanged: cubit.sourceNameChanged,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Website / source',
+                hintText: 'Publisher or site name (optional)',
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceLg),
+            Text('Thumbnail & image', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 2),
+            Text(
+              state.pickedThumbnailName != null
+                  ? 'Selected upload: ${state.pickedThumbnailName}'
+                  : hasThumb
+                  ? switch (state.imageOrigin) {
+                      ResourceImageOrigin.customUrl => 'Custom image URL',
+                      ResourceImageOrigin.uploaded => 'Uploaded image',
+                      _ => 'Publisher image',
+                    }
+                  : 'No preview image',
+              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            Wrap(
+              spacing: AppTokens.spaceSm,
+              runSpacing: AppTokens.spaceSm,
+              children: [
+                AppOutlinedButton(
+                  key: const Key('editRefreshMetadataButton'),
+                  label: fetching ? 'Refreshing…' : 'Refresh metadata',
+                  icon: Icons.refresh,
+                  onPressed: saving || fetching || state.url.isNotValid
+                      ? null
+                      : cubit.retryMetadata,
+                ),
+                AppOutlinedButton(
+                  key: const Key('editUploadThumbnailButton'),
+                  label: state.thumbnailPicking ? 'Selecting…' : 'Upload image',
+                  icon: Icons.upload_file_outlined,
+                  onPressed: saving || state.thumbnailPicking
+                      ? null
+                      : cubit.pickThumbnailImage,
+                ),
+                if (hasThumb)
+                  TextButton.icon(
+                    key: const Key('editRemoveThumbnailButton'),
+                    onPressed: saving
+                        ? null
+                        : () {
+                            imageController.clear();
+                            cubit.removeThumbnail();
+                          },
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    label: const Text('Remove image'),
+                  ),
+                if (!_showImageUrlField && state.imageUrlError.isEmpty)
+                  TextButton.icon(
+                    onPressed: saving
+                        ? null
+                        : () => setState(() => _showImageUrlField = true),
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text(hasThumb ? 'Replace image' : 'Add image URL'),
+                  ),
+              ],
+            ),
+            if (ResourceThumbnailCandidateStrip.shouldShow(
+              candidates: state.candidateImages,
+              selectedImageUrl: state.imageUrl,
+              hasPickedUpload: state.pickedThumbnailBytes != null,
+            )) ...[
+              const SizedBox(height: AppTokens.spaceMd),
+              ResourceThumbnailCandidateStrip(
+                candidates: state.candidateImages,
+                selectedImageUrl: state.imageUrl,
+                canonicalUrl: state.canonicalUrl,
+                enabled: !saving,
+                onSelect: cubit.selectCandidateImage,
+              ),
+            ],
+            if (_showImageUrlField || state.imageUrlError.isNotEmpty) ...[
+              const SizedBox(height: AppTokens.spaceSm),
+              TextFormField(
+                key: const Key('editResourceImageUrl'),
+                controller: imageController,
+                enabled: !saving,
+                onChanged: cubit.imageUrlChanged,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: 'Image URL',
+                  hintText: 'https://example.com/preview.jpg',
+                  errorText: state.imageUrlError.isEmpty
+                      ? null
+                      : state.imageUrlError,
                 ),
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact URL field with paste/fetch/clear and inline status.
-class _UrlField extends StatelessWidget {
-  const _UrlField({
-    required this.state,
-    required this.onChanged,
-    required this.onFetch,
-    required this.onClear,
-    required this.onPasteFromClipboard,
-  });
-
-  final CreateResourceDialogState state;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onFetch;
-  final VoidCallback onClear;
-  final Future<void> Function() onPasteFromClipboard;
-
-  @override
-  Widget build(BuildContext context) {
-    final isBusy = state.urlFetchedStatus == UrlFetchedStatus.fetching;
-    final isError = state.urlFetchedStatus == UrlFetchedStatus.error;
-
-    return TextFormField(
-      initialValue: state.resource?.url ?? state.url.value,
-      keyboardType: TextInputType.url,
-      textInputAction: TextInputAction.done,
-      onChanged: onChanged,
-      onFieldSubmitted: (_) => onFetch(),
-      decoration: InputDecoration(
-        labelText: 'Resource URL',
-        hintText: 'Paste a link (YouTube, article, etc.)',
-        icon: const Icon(Icons.link),
-        errorText: isError ? 'Please enter a valid URL' : null,
-        // NOTE: Avoid putting a multi-icon Row into suffixIcon without
-        // overriding constraints. The default suffixIcon constraints are sized
-        // for *one* icon. On Flutter web this can contribute to broken layout
-        // and follow-on "Cannot hit test a render box with no size" errors.
-        suffixIconConstraints: const BoxConstraints(),
-        suffixIcon: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 4),
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (isBusy)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+            ],
+            if (state.thumbnailError.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.spaceSm),
+                child: Text(
+                  state.thumbnailError,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.error,
                   ),
                 ),
-              IconButton(
-                tooltip: 'Paste',
-                onPressed: isBusy ? null : onPasteFromClipboard,
-                icon: const Icon(Icons.content_paste),
               ),
-              IconButton(
-                tooltip: 'Refresh metadata',
-                onPressed: isBusy ? null : onFetch,
-                icon: const Icon(Icons.refresh),
-              ),
-              IconButton(
-                tooltip: 'Clear',
-                onPressed: isBusy ? null : onClear,
-                icon: const Icon(Icons.clear),
+            if (state.thumbnailUploading) ...[
+              const SizedBox(height: AppTokens.spaceSm),
+              LinearProgressIndicator(
+                value: state.thumbnailUploadProgress == 0
+                    ? null
+                    : state.thumbnailUploadProgress,
               ),
             ],
-          ),
-        ),
-      ),
-      validator: (_) => state.url.isNotValid ? 'Enter a valid URL' : null,
-    );
-  }
-}
-
-class _InlineProgress extends StatelessWidget {
-  const _InlineProgress({required this.message});
-  final String message;
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Row(
-        children: [
-          const SizedBox(
-            height: 18,
-            width: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: 12),
-          Flexible(child: Text(message)),
-        ],
-      ),
-    );
-  }
-}
-
-class _InlineError extends StatelessWidget {
-  const _InlineError({required this.message});
-  final String message;
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Text(message, style: const TextStyle(color: Colors.red)),
-    );
-  }
-}
-
-// Small PDF picker/upload UI used in PDF mode
-class _PdfPicker extends StatelessWidget {
-  const _PdfPicker({
-    required this.fileName,
-    required this.picking,
-    required this.uploading,
-    required this.progress,
-    required this.onPickPressed,
-    required this.onClearPressed,
-  });
-
-  final String? fileName;
-  final bool picking;
-  final bool uploading;
-  final double progress;
-  final VoidCallback onPickPressed;
-  final VoidCallback onClearPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            ElevatedButton.icon(
-              onPressed: picking || uploading ? null : onPickPressed,
-              icon: const Icon(Icons.picture_as_pdf),
-              label: const Text('Choose PDF'),
+            Padding(
+              padding: const EdgeInsets.only(top: AppTokens.spaceXs),
+              child: Text(
+                'PNG, JPEG, WebP, or GIF up to 10 MB. Only upload images you '
+                'created or have permission to share.',
+                style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+              ),
             ),
-            smallGap(),
-            if (fileName != null && fileName!.isNotEmpty)
-              Expanded(
-                child: Text(
-                  fileName!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            if (fileName != null && fileName!.isNotEmpty) ...[
-              smallGap(),
-              IconButton(
-                tooltip: 'Clear',
-                onPressed: picking || uploading ? null : onClearPressed,
-                icon: const Icon(Icons.clear),
-              ),
-            ],
+            const SizedBox(height: AppTokens.spaceLg),
+            ResourceSkillSelector(
+              state: state,
+              enabled: !saving,
+              showCategoryFilter: true,
+              helperText: state.isEdit
+                  ? 'Search, filter, or tap skills to update links.'
+                  : 'Select at least one skill.',
+              onSearchChanged: cubit.searchSkills,
+              onSubjectFilterChanged: cubit.skillSubjectFilterChanged,
+              onCategoryFilterChanged: cubit.categoryFilterChanged,
+              onToggleSkill: cubit.resourceSkillsChanged,
+              onSelectSuggestedSkill: cubit.selectSuggestedSkill,
+              onRetryLoadSkills: cubit.retryLoadSkills,
+            ),
           ],
-        ),
-        if (uploading) ...[
-          smallGap(),
-          LinearProgressIndicator(value: progress == 0 ? null : progress),
         ],
       ],
     );
+  }
+
+  List<Widget> _buildPdfFields(
+    BuildContext context,
+    CreateResourceDialogCubit cubit,
+    CreateResourceDialogState state,
+    bool saving,
+  ) {
+    final secondary = AppTokens.secondaryTextColor(context);
+    return [
+      Row(
+        children: [
+          AppOutlinedButton(
+            label: 'Choose PDF',
+            icon: Icons.picture_as_pdf,
+            onPressed: state.pdfPicking || state.pdfUploading || saving
+                ? null
+                : cubit.pickPdf,
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          if (state.pdfName != null && state.pdfName!.isNotEmpty)
+            Expanded(
+              child: Text(
+                state.pdfName!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: secondary),
+              ),
+            ),
+          if (state.pdfName != null && state.pdfName!.isNotEmpty)
+            IconButton(
+              tooltip: 'Clear PDF',
+              onPressed: state.pdfPicking || state.pdfUploading || saving
+                  ? null
+                  : cubit.clearPickedPdf,
+              icon: const Icon(Icons.clear),
+            ),
+        ],
+      ),
+      if (state.pdfUploading) ...[
+        const SizedBox(height: AppTokens.spaceSm),
+        LinearProgressIndicator(
+          value: state.pdfUploadProgress == 0 ? null : state.pdfUploadProgress,
+        ),
+      ],
+      if (state.pdfBytes != null) ...[
+        const SizedBox(height: AppTokens.spaceMd),
+        TextFormField(
+          controller: titleController,
+          enabled: !saving,
+          minLines: 1,
+          maxLines: 3,
+          onChanged: cubit.titleChanged,
+          textInputAction: TextInputAction.next,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Title',
+            hintText: 'Document title',
+          ),
+          validator: (v) =>
+              (v == null || v.trim().isEmpty) ? 'Title is required' : null,
+        ),
+        const SizedBox(height: AppTokens.spaceMd),
+        TextFormField(
+          controller: descController,
+          enabled: !saving,
+          minLines: 1,
+          maxLines: 5,
+          onChanged: cubit.descriptionChanged,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Description',
+            hintText: 'Short summary (optional)',
+          ),
+        ),
+        const SizedBox(height: AppTokens.spaceLg),
+        ResourceSkillSelector(
+          state: state,
+          enabled: !saving,
+          showCategoryFilter: true,
+          helperText: 'Related skills (optional)',
+          onSearchChanged: cubit.searchSkills,
+          onSubjectFilterChanged: cubit.skillSubjectFilterChanged,
+          onCategoryFilterChanged: cubit.categoryFilterChanged,
+          onToggleSkill: cubit.resourceSkillsChanged,
+          onSelectSuggestedSkill: cubit.selectSuggestedSkill,
+          onRetryLoadSkills: cubit.retryLoadSkills,
+        ),
+      ],
+    ];
   }
 }

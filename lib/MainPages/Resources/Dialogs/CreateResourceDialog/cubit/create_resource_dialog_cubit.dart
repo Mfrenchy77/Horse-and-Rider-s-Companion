@@ -1133,6 +1133,9 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
           Resource.defaultPublicContributorLabel;
       final editedResource = (original ?? Resource()).copyWith(
         id: resourceId,
+        type: state.inputType == ResourceInputType.pdf
+            ? ResourceType.pdf
+            : state.linkType,
         comments: original?.comments ?? [],
         lastEditDate: DateTime.now(),
         name: state.title.trim().isEmpty ? original?.name : state.title.trim(),

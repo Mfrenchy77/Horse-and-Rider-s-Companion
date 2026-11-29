@@ -10,7 +10,6 @@ import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
@@ -445,11 +444,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                             switch (value) {
                               case 'Edit':
                                 if (appState.usersProfile != null) {
-                                  showAppGlassModalBottomSheet<
-                                    CreateResourceDialogCubit
-                                  >(
-                                    isScrollControlled: true,
-                                    useSafeArea: true,
+                                  showAppGlassDialog<void>(
                                     context: context,
                                     builder: (context) => CreateResourcDialog(
                                       skills: appState.allSkills,

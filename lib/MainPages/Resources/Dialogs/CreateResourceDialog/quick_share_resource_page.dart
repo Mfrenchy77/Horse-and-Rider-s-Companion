@@ -6,11 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
-import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_live_preview_card.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_selector.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_thumbnail_candidate_strip.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_helper.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
@@ -314,7 +315,7 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                 builder: (context, constraints) {
                   final wide = constraints.maxWidth >= 840;
                   final form = _form(context, cubit, state, saving);
-                  final preview = _CommunityPreview(
+                  final preview = ResourceLivePreviewCard(
                     resource: cubit.linkPreview,
                     pickedThumbnailBytes: state.pickedThumbnailBytes,
                     skills:
@@ -367,19 +368,6 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final secondary = AppTokens.secondaryTextColor(context);
-    final selected = state.resourceSkills?.whereType<Skill>().toList() ?? [];
-    final available =
-        state.filteredSkills
-            ?.whereType<Skill>()
-            .where(
-              (skill) =>
-                  skill.id.isNotEmpty && !selected.any((s) => s.id == skill.id),
-            )
-            .toList() ??
-        [];
-    final suggested = state.suggestedSkills
-        .where((skill) => !selected.any((s) => s.id == skill.id))
-        .toList();
     final fetching = state.urlFetchedStatus == UrlFetchedStatus.fetching;
     final invalidUrl =
         state.url.value.isNotEmpty &&
@@ -426,7 +414,6 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
     final hasThumb =
         state.pickedThumbnailBytes != null ||
         imageSourceUrl(state.imageUrl) != null;
-    final showLimit = state.skillSearchQuery.trim().isEmpty ? 12 : 24;
 
     return Column(
       key: const Key('quickShareForm'),
@@ -728,144 +715,16 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
             ),
           ),
         const SizedBox(height: 20),
-        Text('Related skills', style: theme.textTheme.titleMedium),
-        Text(
-          'Select at least one skill.',
-          style: theme.textTheme.bodySmall?.copyWith(color: secondary),
-        ),
-        if (suggested.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(
-            'Suggested skills',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: AppTokens.accentColor(context),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final skill in suggested)
-                ActionChip(
-                  key: Key('suggestedSkill_${skill.id}'),
-                  avatar: Icon(
-                    Icons.auto_awesome,
-                    size: 16,
-                    color: AppTokens.accentColor(context),
-                  ),
-                  label: Text(
-                    '${skill.skillName} · ${skill.rider ? 'Rider' : 'Horse'}',
-                  ),
-                  onPressed: saving
-                      ? null
-                      : () => cubit.selectSuggestedSkill(skill.id),
-                ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 10),
-        TextField(
-          key: const Key('skillSearchField'),
+        ResourceSkillSelector(
+          state: state,
           enabled: !saving,
-          onChanged: cubit.searchSkills,
-          decoration: const InputDecoration(
-            labelText: 'Search skills',
-            hintText: 'Search by skill name, synonym, Rider, or Horse',
-            prefixIcon: Icon(Icons.search),
-          ),
+          helperText: 'Select at least one skill.',
+          onSearchChanged: cubit.searchSkills,
+          onSubjectFilterChanged: cubit.skillSubjectFilterChanged,
+          onToggleSkill: cubit.resourceSkillsChanged,
+          onSelectSuggestedSkill: cubit.selectSuggestedSkill,
+          onRetryLoadSkills: cubit.retryLoadSkills,
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            ChoiceChip(
-              label: const Text('All'),
-              selected: state.skillSubjectFilter == null,
-              onSelected: saving
-                  ? null
-                  : (_) => cubit.skillSubjectFilterChanged(null),
-            ),
-            ChoiceChip(
-              label: const Text('Rider'),
-              selected: state.skillSubjectFilter == SkillSubject.rider,
-              onSelected: saving
-                  ? null
-                  : (_) => cubit.skillSubjectFilterChanged(SkillSubject.rider),
-            ),
-            ChoiceChip(
-              label: const Text('Horse'),
-              selected: state.skillSubjectFilter == SkillSubject.horse,
-              onSelected: saving
-                  ? null
-                  : (_) => cubit.skillSubjectFilterChanged(SkillSubject.horse),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        if (state.skillsStatus == SkillsCatalogStatus.loading &&
-            state.skills.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                SizedBox.square(
-                  dimension: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                SizedBox(width: 8),
-                Text('Loading Skill Tree skills…'),
-              ],
-            ),
-          )
-        else if (state.skillsStatus == SkillsCatalogStatus.error &&
-            state.skills.isEmpty)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  state.skillsError.isNotEmpty
-                      ? state.skillsError
-                      : 'Skills are unavailable.',
-                ),
-              ),
-              TextButton.icon(
-                key: const Key('retrySkillsButton'),
-                onPressed: saving ? null : cubit.retryLoadSkills,
-                icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Retry'),
-              ),
-            ],
-          )
-        else if (selected.isNotEmpty || available.isNotEmpty)
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final skill in selected)
-                InputChip(
-                  label: Text(skill.skillName),
-                  onDeleted: saving
-                      ? null
-                      : () => cubit.resourceSkillsChanged(skill.id),
-                ),
-              for (final skill in available.take(showLimit))
-                ActionChip(
-                  label: Text(skill.skillName),
-                  onPressed: saving
-                      ? null
-                      : () => cubit.resourceSkillsChanged(skill.id),
-                ),
-            ],
-          )
-        else
-          Text(
-            state.skills.isEmpty
-                ? 'Skills are unavailable.'
-                : 'No matching skills.',
-          ),
         const SizedBox(height: 16),
         TextField(
           key: const Key('resourceRecommendation'),
@@ -902,10 +761,8 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           onPressed: saving || state.usersProfile == null
               ? null
               : () {
-                  showAppGlassModalBottomSheet<void>(
+                  showAppGlassDialog<void>(
                     context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
                     builder: (_) => CreateResourcDialog(
                       skills: state.skills,
                       resource: null,
@@ -917,333 +774,6 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
           child: const Text('Upload a PDF'),
         ),
       ],
-    );
-  }
-}
-
-class _CommunityPreview extends StatelessWidget {
-  const _CommunityPreview({
-    required this.resource,
-    this.pickedThumbnailBytes,
-    required this.skills,
-    required this.isFetchingMetadata,
-  });
-
-  final Resource resource;
-  final Uint8List? pickedThumbnailBytes;
-  final Iterable<Skill> skills;
-  final bool isFetchingMetadata;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final secondary = AppTokens.secondaryTextColor(context);
-    final description = resource.description ?? '';
-    final sourceLabel = (resource.sourceName?.trim().isNotEmpty ?? false)
-        ? resource.sourceName!.trim()
-        : cleanResourceHost(resource.url);
-    final hostLabel = cleanResourceHost(resource.url);
-    final attributionText =
-        sourceLabel.isNotEmpty &&
-            hostLabel.isNotEmpty &&
-            sourceLabel.toLowerCase() != hostLabel.toLowerCase()
-        ? '$sourceLabel · $hostLabel'
-        : sourceLabel.isNotEmpty
-        ? sourceLabel
-        : hostLabel;
-    final hasImagePreview =
-        isFetchingMetadata ||
-        pickedThumbnailBytes != null ||
-        imageSourceUrl(resource.thumbnail) != null;
-
-    return GradientCard(
-      key: const Key('communityResourcePreview'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Community preview',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                Chip(
-                  visualDensity: VisualDensity.compact,
-                  label: Text(
-                    _linkTypes[resource.type] ?? 'Website',
-                    style: theme.textTheme.labelMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (hasImagePreview) ...[
-              _ResourcePreviewThumbnail(
-                thumbnailUrl: resource.thumbnail ?? '',
-                pickedThumbnailBytes: pickedThumbnailBytes,
-                pageUrl: resource.url ?? '',
-                resourceType: resource.type ?? ResourceType.link,
-                sourceLabel: sourceLabel,
-                isFetching: isFetchingMetadata,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                (resource.name?.trim().isEmpty ?? true)
-                    ? 'Resource title'
-                    : resource.name!.trim(),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (attributionText.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      _iconForType(resource.type),
-                      size: 14,
-                      color: secondary,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        attributionText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: secondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ] else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DecoratedBox(
-                    key: const Key('previewCompactTypeBadge'),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppTokens.midnightButtonFill
-                          : colors.surfaceContainerHighest.withValues(
-                              alpha: 0.85,
-                            ),
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(
-                        color: isDark
-                            ? AppTokens.midnightButtonBorder
-                            : colors.outlineVariant,
-                      ),
-                    ),
-                    child: SizedBox.square(
-                      dimension: 40,
-                      child: Icon(
-                        _iconForType(resource.type),
-                        size: 20,
-                        color: AppTokens.accentColor(context),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          (resource.name?.trim().isEmpty ?? true)
-                              ? 'Resource title'
-                              : resource.name!.trim(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (attributionText.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            attributionText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: secondary,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            if (description.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                description,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: secondary,
-                  height: 1.4,
-                ),
-              ),
-            ],
-            if (skills.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final skill in skills)
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(skill.skillName),
-                    ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 10),
-            Text(
-              'Submitted by: ${resource.publicContributorLabel}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(color: secondary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static IconData _iconForType(ResourceType? type) => switch (type) {
-    ResourceType.video => Icons.ondemand_video_outlined,
-    ResourceType.externalArticle ||
-    ResourceType.article => Icons.article_outlined,
-    _ => Icons.language_rounded,
-  };
-}
-
-class _ResourcePreviewThumbnail extends StatelessWidget {
-  const _ResourcePreviewThumbnail({
-    required this.thumbnailUrl,
-    this.pickedThumbnailBytes,
-    required this.pageUrl,
-    required this.resourceType,
-    required this.sourceLabel,
-    required this.isFetching,
-  });
-
-  final String thumbnailUrl;
-  final Uint8List? pickedThumbnailBytes;
-  final String pageUrl;
-  final ResourceType resourceType;
-  final String sourceLabel;
-  final bool isFetching;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colors = Theme.of(context).colorScheme;
-    final secondary = AppTokens.secondaryTextColor(context);
-    final stageColor = isDark
-        ? AppTokens.midnightDeep.withValues(alpha: 0.65)
-        : colors.surfaceContainerHighest.withValues(alpha: 0.55);
-
-    final fallback = ColoredBox(
-      color: stageColor,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                _CommunityPreview._iconForType(resourceType),
-                size: 32,
-                color: secondary,
-              ),
-              if (sourceLabel.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  sourceLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: secondary),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-
-    final loading = ColoredBox(
-      color: stageColor,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.image_outlined,
-              size: 28,
-              color: secondary.withValues(alpha: 0.6),
-            ),
-            if (isFetching) ...[
-              const SizedBox(height: 8),
-              const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-
-    final Widget imageContent;
-    if (pickedThumbnailBytes != null) {
-      imageContent = Image.memory(
-        pickedThumbnailBytes!,
-        width: double.infinity,
-        height: double.infinity,
-        fit: BoxFit.contain,
-      );
-    } else if (thumbnailUrl.trim().isEmpty) {
-      imageContent = isFetching ? loading : fallback;
-    } else {
-      imageContent = SmartImage(
-        thumbnailUrl,
-        resourceUrl: pageUrl,
-        width: double.infinity,
-        height: double.infinity,
-        fit: BoxFit.contain,
-        fallback: fallback,
-        loadingPlaceholder: loading,
-        maxLogicalWidth: 480,
-      );
-    }
-
-    return RepaintBoundary(
-      child: ClipRRect(
-        key: const Key('resourcePreviewThumbnail'),
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: ColoredBox(color: stageColor, child: imageContent),
-        ),
-      ),
     );
   }
 }

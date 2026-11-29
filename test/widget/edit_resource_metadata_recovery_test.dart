@@ -1,21 +1,24 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../support/app_test_harness.dart';
+import '../support/visual_test_helpers.dart';
 
 class _MockMediaStorage extends Mock implements MediaStorageRepository {}
 
@@ -165,6 +168,20 @@ class _FakeMetadataService implements LinkMetadataService {
       null;
 }
 
+ThemeData _withTestRoboto(ThemeData base) => base.copyWith(
+  textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
+  primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Roboto'),
+  appBarTheme: base.appBarTheme.copyWith(
+    titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(
+      fontFamily: 'Roboto',
+    ),
+  ),
+  chipTheme: base.chipTheme.copyWith(
+    labelStyle: (base.chipTheme.labelStyle ?? base.textTheme.labelLarge)
+        ?.copyWith(fontFamily: 'Roboto'),
+  ),
+);
+
 Future<void> _pumpEditDialog(
   WidgetTester tester, {
   required AppTestHarness harness,
@@ -173,9 +190,12 @@ Future<void> _pumpEditDialog(
   required Resource resource,
   required LinkMetadataService metadataService,
   Future<({String name, Uint8List bytes})?> Function()? thumbnailPicker,
+  Size viewport = const Size(1280, 900),
+  Brightness brightness = Brightness.dark,
+  Key? boundaryKey,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(1280, 960);
+  tester.view.physicalSize = viewport;
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
 
@@ -186,6 +206,12 @@ Future<void> _pumpEditDialog(
   );
   harness.cubit.emit(
     harness.cubit.state.copyWith(isGuest: false, usersProfile: userProfile),
+  );
+
+  final theme = _withTestRoboto(
+    brightness == Brightness.dark
+        ? HorseAndRidersTheme().getDarkTheme()
+        : HorseAndRidersTheme().getLightTheme(),
   );
 
   await tester.pumpWidget(
@@ -200,15 +226,22 @@ Future<void> _pumpEditDialog(
         value: harness.cubit,
         child: ResourceLayoutScope(
           layout: ResourceLayout.vertical,
-          child: MaterialApp(
-            home: Builder(
-              builder: (context) => Scaffold(
-                body: Center(
-                  child: ElevatedButton(
-                    key: const Key('openEditDialog'),
-                    onPressed: () {
-                      Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              builder: (context, child) =>
+                  AppScaffoldBackdrop(child: child ?? const SizedBox.shrink()),
+              home: Builder(
+                builder: (context) => Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: Center(
+                    child: ElevatedButton(
+                      key: const Key('openEditDialog'),
+                      onPressed: () {
+                        showAppGlassDialog<void>(
+                          context: context,
                           builder: (_) => CreateResourcDialog(
                             skills: const [],
                             resource: resource,
@@ -216,10 +249,10 @@ Future<void> _pumpEditDialog(
                             linkMetadataService: metadataService,
                             thumbnailPicker: thumbnailPicker,
                           ),
-                        ),
-                      );
-                    },
-                    child: const Text('Open Edit'),
+                        );
+                      },
+                      child: const Text('Open Edit'),
+                    ),
                   ),
                 ),
               ),
@@ -239,6 +272,7 @@ void main() {
 
   setUpAll(() async {
     registerFallbackValue(Resource());
+    await loadPortableTestFonts();
     final store = await const AssetCurriculumV2Loader().loadInMemoryStore();
     v2Repo = SkillTreeV2Repository(store: store);
   });
@@ -259,8 +293,8 @@ void main() {
     id: 'res-fb-1',
     type: ResourceType.link,
     url: fbPostUrl,
-    name: 'Tamarack Hill Farm Turnout Notes',
-    description: 'Saved notes about herd turnout and rhythm.',
+    name: 'Shoulder-In Turnout Notes',
+    description: 'Saved notes about shoulder-in balance and turnout.',
     sourceName: 'Facebook',
     thumbnail: thumbnail,
     authorUid: 'uid-matt-123',
@@ -269,13 +303,14 @@ void main() {
     skillTreeIds: const ['rider.mounted.shoulder_in'],
   );
 
-  testWidgets('refreshes Facebook metadata, preserves unsaved edits & URL, '
-      'exposes CORS-aware candidates, and saves only on confirm', (
+  testWidgets('desktop wide Edit Resource modernizes skills, updates live '
+      'preview, recovers thumbnail, supports keyboard nav, and saves', (
     tester,
   ) async {
     debugNetworkImageHttpClientProvider = () =>
         _StubImageClient(_samplePngBytes);
     try {
+      const boundaryKey = Key('editResourceDesktopDarkBoundary');
       final harness = await AppTestHarness.create();
       addTearDown(harness.close);
       final mediaStorage = _MockMediaStorage();
@@ -310,9 +345,78 @@ void main() {
         v2Repo: v2Repo,
         resource: buildFacebookResource(),
         metadataService: metadataService,
+        boundaryKey: boundaryKey,
       );
 
-      // Edit title and description before refreshing; saved URL stays fixed.
+      // Uses AppGlassDialog + desktop two-column layout.
+      expect(find.byType(AppGlassDialog), findsOneWidget);
+      expect(find.byKey(const Key('editResourceWide')), findsOneWidget);
+      expect(find.byKey(const Key('communityResourcePreview')), findsOneWidget);
+
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(boundaryKey),
+        'edit_resource_modern_desktop_dark_top.png',
+      );
+
+      // Existing selected skill appears as removable InputChip.
+      expect(
+        find.byKey(const Key('selectedSkill_rider.mounted.shoulder_in')),
+        findsOneWidget,
+      );
+
+      // Suggested skill is distinct from already selected rider skill.
+      final suggestedHorse = find.byKey(
+        const Key('suggestedSkill_horse.mounted.shoulder_in'),
+      );
+      expect(suggestedHorse, findsOneWidget);
+      await tester.ensureVisible(suggestedHorse);
+      await tester.tap(suggestedHorse);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('selectedSkill_horse.mounted.shoulder_in')),
+        findsOneWidget,
+      );
+
+      // Rider/Horse + Category filter + Search work together.
+      await tester.ensureVisible(find.byKey(const Key('skillFilter_horse')));
+      await tester.tap(find.byKey(const Key('skillFilter_horse')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('skillCategory_Mounted')));
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const Key('skillSearchField')),
+        'travers',
+      );
+      await tester.pumpAndSettle();
+
+      final traversChip = find.byKey(
+        const Key('availableSkill_horse.mounted.travers'),
+      );
+      expect(traversChip, findsOneWidget);
+      await tester.ensureVisible(traversChip);
+      await tester.tap(traversChip);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('selectedSkill_horse.mounted.travers')),
+        findsOneWidget,
+      );
+
+      // Remove a selected skill chip cleanly.
+      final removeTravers = find.descendant(
+        of: find.byKey(const Key('selectedSkill_horse.mounted.travers')),
+        matching: find.byIcon(Icons.close),
+      );
+      await tester.ensureVisible(removeTravers);
+      await tester.tap(removeTravers);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('selectedSkill_horse.mounted.travers')),
+        findsNothing,
+      );
+
+      // Clear search and edit title & description; verify live preview updates.
+      await tester.enterText(find.byKey(const Key('skillSearchField')), '');
       await tester.enterText(
         find.byKey(const Key('editResourceTitle')),
         'Custom Edited Turnout Title',
@@ -321,16 +425,22 @@ void main() {
         find.byKey(const Key('editResourceDescription')),
         'Unsaved user description edit.',
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('communityResourcePreview')),
+          matching: find.text('Custom Edited Turnout Title'),
+        ),
+        findsOneWidget,
+      );
 
+      // Refresh metadata keeps manual edits, skills, and URL untouched.
       final refreshBtn = find.byKey(const Key('editRefreshMetadataButton'));
       await tester.ensureVisible(refreshBtn);
       await tester.tap(refreshBtn);
       await tester.pumpAndSettle();
 
       expect(metadataService.calls, [(fbPostUrl, true)]);
-
-      // Saved/manual edits & URL remain protected (never overwritten on refresh)
       final titleField = tester.widget<TextFormField>(
         find.byKey(const Key('editResourceTitle')),
       );
@@ -343,8 +453,16 @@ void main() {
       expect(titleField.controller?.text, 'Custom Edited Turnout Title');
       expect(descField.controller?.text, 'Unsaved user description edit.');
       expect(imageField.controller?.text, oldFbLogo);
+      expect(
+        find.byKey(const Key('selectedSkill_rider.mounted.shoulder_in')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('selectedSkill_horse.mounted.shoulder_in')),
+        findsOneWidget,
+      );
 
-      // Choose thumbnail gallery shows newly discovered photos + previous logo
+      // Choose thumbnail displays CORS-aware external candidates.
       expect(find.byKey(const Key('chooseThumbnailGallery')), findsOneWidget);
       final candidate0Widget = tester.widget<SmartImage>(
         find.descendant(
@@ -361,19 +479,30 @@ void main() {
         WebHtmlElementStrategy.prefer,
       );
 
-      // Select the grazing horse photograph explicitly
       final candidate0 = find.byKey(const Key('candidateThumbnail_0'));
       await tester.ensureVisible(candidate0);
       await tester.tap(candidate0);
       await tester.pumpAndSettle();
 
       expect(imageField.controller?.text, grazingHorsePhoto);
-      final previewWidget = tester.widget<ResourceImage>(
-        find.byType(ResourceImage),
+      final previewThumb = tester.widget<SmartImage>(
+        find.descendant(
+          of: find.byKey(const Key('resourcePreviewThumbnail')),
+          matching: find.byType(SmartImage),
+        ),
       );
-      expect(previewWidget.url, grazingHorsePhoto);
+      expect(previewThumb.url, grazingHorsePhoto);
 
-      // Save confirms persistence with replacement thumbnail and unchanged URL/skills
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(boundaryKey),
+        'edit_resource_modern_desktop_dark.png',
+      );
+
+      // Keyboard focus traversal moves cleanly without exceptions.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
       final saveBtn = find.text('Save link');
       await tester.ensureVisible(saveBtn);
       await tester.tap(saveBtn);
@@ -391,58 +520,107 @@ void main() {
       expect(saved.name, 'Custom Edited Turnout Title');
       expect(saved.description, 'Unsaved user description edit.');
       expect(saved.thumbnail, grazingHorsePhoto);
-      expect(saved.skillTreeIds, const ['rider.mounted.shoulder_in']);
+      expect(saved.skillTreeIds, const [
+        'rider.mounted.shoulder_in',
+        'horse.mounted.shoulder_in',
+      ]);
+      expect(tester.takeException(), isNull);
     } finally {
       debugNetworkImageHttpClientProvider = null;
     }
   });
 
-  testWidgets('cancelling Edit Resource after refreshing metadata leaves '
-      'original Resource untouched', (tester) async {
-    final harness = await AppTestHarness.create();
-    addTearDown(harness.close);
-    final mediaStorage = _MockMediaStorage();
+  testWidgets(
+    'desktop light and mobile single-column render cleanly with zero overflow '
+    'and cancel preserves original Resource',
+    (tester) async {
+      debugNetworkImageHttpClientProvider = () =>
+          _StubImageClient(_samplePngBytes);
+      try {
+        // Desktop Light
+        const lightKey = Key('editResourceDesktopLightBoundary');
+        final harness = await AppTestHarness.create();
+        addTearDown(harness.close);
+        final mediaStorage = _MockMediaStorage();
+        final metadataService = _FakeMetadataService(
+          (url, {required forceRefresh}) async => const LinkMetadataResult(
+            url: fbPostUrl,
+            title: 'Fetched Title',
+            description: 'Fetched Description',
+            imageUrl: grazingHorsePhoto,
+            candidateImages: [grazingHorsePhoto, secondHorsePhoto],
+            metadataSource: 'secondary:iframely',
+          ),
+        );
 
-    final metadataService = _FakeMetadataService(
-      (url, {required forceRefresh}) async => const LinkMetadataResult(
-        url: fbPostUrl,
-        title: 'Fetched Title',
-        description: 'Fetched Description',
-        imageUrl: grazingHorsePhoto,
-        candidateImages: [grazingHorsePhoto],
-        metadataSource: 'secondary:iframely',
-      ),
-    );
+        await _pumpEditDialog(
+          tester,
+          harness: harness,
+          mediaStorage: mediaStorage,
+          v2Repo: v2Repo,
+          resource: buildFacebookResource(),
+          metadataService: metadataService,
+          brightness: Brightness.light,
+          boundaryKey: lightKey,
+        );
 
-    await _pumpEditDialog(
-      tester,
-      harness: harness,
-      mediaStorage: mediaStorage,
-      v2Repo: v2Repo,
-      resource: buildFacebookResource(),
-      metadataService: metadataService,
-    );
+        expect(find.byKey(const Key('editResourceWide')), findsOneWidget);
+        await captureBoundaryArtifact(
+          tester,
+          find.byKey(lightKey),
+          'edit_resource_modern_desktop_light.png',
+        );
 
-    final refreshBtn = find.byKey(const Key('editRefreshMetadataButton'));
-    await tester.ensureVisible(refreshBtn);
-    await tester.tap(refreshBtn);
-    await tester.pumpAndSettle();
+        // Refresh, pick candidate, then Close -> must not persist.
+        await tester.ensureVisible(
+          find.byKey(const Key('editRefreshMetadataButton')),
+        );
+        await tester.tap(find.byKey(const Key('editRefreshMetadataButton')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('candidateThumbnail_0')),
+        );
+        await tester.tap(find.byKey(const Key('candidateThumbnail_0')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('candidateThumbnail_0')));
-    await tester.tap(find.byKey(const Key('candidateThumbnail_0')));
-    await tester.pumpAndSettle();
+        verifyNever(
+          () => harness.resources.createOrUpdateResource(
+            resource: any(named: 'resource'),
+          ),
+        );
 
-    await tester.ensureVisible(find.text('Close'));
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
+        // Mobile Dark single-column layout (390x844) + scrolling + capture.
+        const mobileKey = Key('editResourceMobileDarkBoundary');
+        await _pumpEditDialog(
+          tester,
+          harness: harness,
+          mediaStorage: mediaStorage,
+          v2Repo: v2Repo,
+          resource: buildFacebookResource(),
+          metadataService: metadataService,
+          viewport: const Size(390, 844),
+          boundaryKey: mobileKey,
+        );
 
-    verifyNever(
-      () => harness.resources.createOrUpdateResource(
-        resource: any(named: 'resource'),
-      ),
-    );
-    expect(find.byKey(const Key('openEditDialog')), findsOneWidget);
-  });
+        expect(find.byKey(const Key('editResourceNarrow')), findsOneWidget);
+        await captureBoundaryArtifact(
+          tester,
+          find.byKey(mobileKey),
+          'edit_resource_modern_mobile_dark.png',
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('communityResourcePreview')),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+      }
+    },
+  );
 
   testWidgets(
     'existing uploaded Firebase Storage image and locally picked uploads '
@@ -454,77 +632,6 @@ void main() {
         final harness = await AppTestHarness.create();
         addTearDown(harness.close);
         final mediaStorage = _MockMediaStorage();
-        final sampleBytes = Uint8List.fromList([
-          0x89,
-          0x50,
-          0x4E,
-          0x47,
-          0x0D,
-          0x0A,
-          0x1A,
-          0x0A,
-          0x00,
-          0x00,
-          0x00,
-          0x0D,
-          0x49,
-          0x48,
-          0x44,
-          0x52,
-          0x00,
-          0x00,
-          0x00,
-          0x01,
-          0x00,
-          0x00,
-          0x00,
-          0x01,
-          0x08,
-          0x06,
-          0x00,
-          0x00,
-          0x00,
-          0x1F,
-          0x15,
-          0xC4,
-          0x89,
-          0x00,
-          0x00,
-          0x00,
-          0x0D,
-          0x49,
-          0x44,
-          0x41,
-          0x54,
-          0x78,
-          0x9C,
-          0x63,
-          0x60,
-          0x00,
-          0x02,
-          0x00,
-          0x00,
-          0x05,
-          0x00,
-          0x01,
-          0x0D,
-          0x0A,
-          0x2D,
-          0xB4,
-          0x00,
-          0x00,
-          0x00,
-          0x00,
-          0x49,
-          0x45,
-          0x4E,
-          0x44,
-          0xAE,
-          0x42,
-          0x60,
-          0x82,
-        ]);
-
         final metadataService = _FakeMetadataService(
           (url, {required forceRefresh}) async => const LinkMetadataResult(
             url: fbPostUrl,
@@ -543,10 +650,10 @@ void main() {
           v2Repo: v2Repo,
           resource: buildFacebookResource(thumbnail: firebaseStorageThumb),
           metadataService: metadataService,
-          thumbnailPicker: () async => (name: 'custom.png', bytes: sampleBytes),
+          thumbnailPicker: () async =>
+              (name: 'custom.png', bytes: _samplePngBytes),
         );
 
-        // Existing Firebase Storage image uses CanvasKit strategy.never
         expect(
           SmartImage.resolveWebHtmlElementStrategy(
             Uri.parse(firebaseStorageThumb),
@@ -555,7 +662,6 @@ void main() {
           WebHtmlElementStrategy.never,
         );
 
-        // Refresh metadata does not overwrite existing Firebase Storage URL
         final refreshBtn = find.byKey(const Key('editRefreshMetadataButton'));
         await tester.ensureVisible(refreshBtn);
         await tester.tap(refreshBtn);
@@ -566,7 +672,6 @@ void main() {
         );
         expect(imageField.controller?.text, firebaseStorageThumb);
 
-        // Pick a local upload, refresh again, verify upload stays active
         final uploadBtn = find.byKey(const Key('editUploadThumbnailButton'));
         await tester.ensureVisible(uploadBtn);
         await tester.tap(uploadBtn);
