@@ -1,6 +1,6 @@
 # Skill coverage review — 2026-11-29
 
-**Review status:** The owner subsequently authorized the Contact/Connection teaching route within existing skills. See [the implementation update](CONTACT_CONNECTION_UPDATE.md). Other coverage proposals remain unapproved. This review itself changed no curriculum records or progress.
+**Review status:** The owner subsequently authorized the Contact/Connection teaching route within existing skills and its production release. It is published as `rev_000007` with matching app `d9fcfaf`; see [the release update](CONTACT_CONNECTION_UPDATE.md). Other coverage proposals remain unapproved. This review itself changed no curriculum records or progress.
 
 This review uses the version-controlled curriculum at `d610f48`: 33 families, 84 skills, 187 difficulty-level standards, and 84 legacy mappings. It enumerates all skill records and compares the candidates below with the full relevant standards, components, and `learningGuide` content. It does not establish production publication status or provide veterinary or specialist training protocols.
 
@@ -85,6 +85,6 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-Recommend reviewing the **Contact/Connection teaching route** first, then choosing one practical coverage priority from this backlog if the owner wants curriculum expansion. Keep the UI review focused separately on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help or Dictionary links rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection teaching route** is now published within existing skills. Choose a practical coverage priority from the remaining backlog if the owner wants curriculum expansion. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help or Dictionary links rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.

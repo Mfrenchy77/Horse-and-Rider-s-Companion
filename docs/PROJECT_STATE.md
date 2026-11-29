@@ -1,8 +1,27 @@
 # Project State
 
-Last verified: 2026-11-29. Canonical naming is published as `rev_000006`; the
-updated UI is deployed as Hosting version `54ecb304e4beadd8` from `eac5fb8`.
-Contact/Connection teaching updates are implemented locally for review, without a new publication.
+Last verified: 2026-11-29. Contact/Connection is published as `rev_000007`; the
+matching app is deployed as Hosting version `5f8d82cc82dd49f1` from `d9fcfaf`.
+This includes the earlier canonical naming and UI readability improvements.
+
+## Current production release
+
+- Production project: `horse-and-riders-compani-d2bd4`; app:
+  [horseandriderscompanion.com](https://horseandriderscompanion.com).
+- Curriculum: **33 families, 84 skills, 187 difficulty standards, 84 legacy mappings**.
+  Active `rev_000007` checksum:
+  `09dbcd1dee7fd3ee830451ca00d2e1cb0e89195d12e72fc4f2f389777fb76d56`.
+- The owner explicitly authorized publication and deployment. The normal Admin
+  Draft workflow published revision #7; read-back confirmed it is completed and
+  immutable, compatibility collections match its checksum, publication state is
+  idle, and the saved draft is cleared.
+- Hosting `5f8d82cc82dd49f1` released at `2026-11-29T20:48:16.447Z`. Eight HTTP
+  artifact checks matched the reviewed build on both production domains. Live
+  browser review verified Contact search hints and the published explanation.
+- Current rollback: curriculum `rev_000006`; Hosting `54ecb304e4beadd8`, preserved
+  in `pre-contact-connection-20261129`. See [the release record](CONTACT_CONNECTION_UPDATE.md).
+- The release preserves IDs, canonical titles, assessment requirements and versions,
+  Horse records, progress, and verifications. No Functions, rules, or claims changed.
 
 ## Authority and settled decisions
 
@@ -49,13 +68,13 @@ channel is available; coordinate before any concurrent resumed editing.
 - Governing documents distinguish historical audit findings/inventories from current
   rules. Historical recommendations do not authorize new curriculum or standards.
 
-## Verified curriculum and publication preparation
+## Canonical naming release history
 
 - Local curriculum: **33 families, 84 skills, 187 standards, 84/84 legacy mappings**.
 - Read-only pre-release export verified **rev_000005**, with the same counts
   and the previous checksum:
   `c5cbc979a56e4835e08a249911b6b35e06a0ed2c16760228df081443f03ca2b9`.
-- Published **rev_000006** and bundled curriculum checksum:
+- Canonical naming published **rev_000006**, with the bundled checksum at that release:
   `e14916dc16064359eb3ab9e3453c93a5b8493d5e6302d3a62ea5eba058ee4d34`.
 - Import bundle generated at `build/curriculum/skill_tree_v2_import.json`, not committed.
   Regenerate with `node tool/export_curriculum_v2.js --bundle --write`.
@@ -116,13 +135,14 @@ publisher. Hosting alone does not publish curriculum. See
 The owner requested a review of missing skills and a UI review emphasizing a clear
 main focus and plain, respectful vocabulary suitable for younger users without
 simplifying away equestrian meaning. The owner subsequently approved the UI deployment and work on Contact/Connection
-within the existing skills. UI improvements are **deployed**; Contact teaching
-changes are **local and not published**:
+within the existing skills, then explicitly authorized publishing and deploying
+the matching update. UI improvements and Contact teaching changes are **live**:
 
 - [Skill coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md): Contact/Connection and
-  disease-spread prevention need clearer teaching/discovery within existing coverage;
+  disease-spread prevention were identified for clearer teaching/discovery within existing coverage;
   practical ambling gaits, jumping, and vehicle driving have genuine gaps needing
-  owner scope/meaning decisions. No canonical curriculum JSON or standards changed.
+  owner scope/meaning decisions. The review itself changed no curriculum; the
+  separate Contact teaching release is recorded below.
 - [UI readability review](UI_READABILITY_REVIEW_2026_11_29.md): Dictionary search
   comes first with optional category/alphabet browsing; Resource forms use plain
   labels; Skill Tree uses clear learning/progress headings and optional long alias
@@ -136,7 +156,7 @@ changes are **local and not published**:
   production domains, and live Dictionary lookup was verified. Rollback channel
   `pre-ui-readability-20261129` preserves `648c9883a6337856`.
 
-The Contact/Connection teaching route is authorized for implementation, with no
+The Contact/Connection teaching route is published as `rev_000007`, with no
 new skills or assessment requirements. See [the update](CONTACT_CONNECTION_UPDATE.md)
 for the four affected records, protected-field comparison, and publication bundle
 (checksum `09dbcd1dee7fd3ee830451ca00d2e1cb0e89195d12e72fc4f2f389777fb76d56`).
@@ -151,7 +171,7 @@ review/authorization.
 ## Deferred questions
 
 - Contact/Connection has been reviewed through the classification rules; the
-  existing-skill teaching route is implemented locally. No new Rider/Horse pair
+  existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.
 - Dictionary seed has 84 published meanings locally; the implementation document's
   initial 11 is historical. Principles promise guest suggestions, but current
