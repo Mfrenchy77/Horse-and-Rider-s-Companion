@@ -93,6 +93,29 @@ class SmartImage extends StatefulWidget {
     }
   }
 
+  static bool isCorsFriendlyCanvasKitHost(Uri uri) {
+    final host = uri.host.toLowerCase();
+    return host == 'wsrv.nl' ||
+        host == 'images.weserv.nl' ||
+        host == 'firebasestorage.googleapis.com' ||
+        host.endsWith('.firebasestorage.app') ||
+        host == 'storage.googleapis.com';
+  }
+
+  static WebHtmlElementStrategy resolveWebHtmlElementStrategy(
+    Uri candidate,
+    SmartImageConfig config,
+  ) {
+    if (!config.allowWebHtmlFallback ||
+        isCorsFriendlyCanvasKitHost(candidate)) {
+      return WebHtmlElementStrategy.never;
+    }
+    if (candidate.scheme == 'http') {
+      return WebHtmlElementStrategy.fallback;
+    }
+    return WebHtmlElementStrategy.prefer;
+  }
+
   @override
   State<SmartImage> createState() => _SmartImageState();
 }
@@ -196,11 +219,10 @@ class _SmartImageState extends State<SmartImage> {
           height: widget.height,
           fit: widget.fit,
           alignment: widget.alignment,
-          // HTML platform views sit outside Flutter's backdrop blur.
-          webHtmlElementStrategy:
-              widget.config.allowWebHtmlFallback && candidate.host != 'wsrv.nl'
-              ? WebHtmlElementStrategy.fallback
-              : WebHtmlElementStrategy.never,
+          webHtmlElementStrategy: SmartImage.resolveWebHtmlElementStrategy(
+            candidate,
+            widget.config,
+          ),
           cacheWidth: targetWidth,
           frameBuilder: widget.loadingPlaceholder == null
               ? null

@@ -58,10 +58,7 @@ class ResourceImage extends StatelessWidget {
                 fallback: fallback,
                 onLoadFailed: onLoadFailed,
                 maxLogicalWidth: 480,
-                config: const SmartImageConfig(
-                  forceWebP: true,
-                  allowWebHtmlFallback: false,
-                ),
+                config: const SmartImageConfig(forceWebP: true),
               ),
       ),
     );

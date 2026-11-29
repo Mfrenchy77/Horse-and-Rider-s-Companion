@@ -192,7 +192,7 @@ void main() {
             (preview.image as ResizeImage).imageProvider as NetworkImage;
         expect(
           networkImage.webHtmlElementStrategy,
-          WebHtmlElementStrategy.never,
+          WebHtmlElementStrategy.prefer,
         );
         await tester.pumpAndSettle();
 
@@ -311,4 +311,91 @@ void main() {
       debugNetworkImageHttpClientProvider = null;
     }
   });
+
+  testWidgets(
+    'external publisher images prefer HTML img element to avoid CORS '
+    'failures and keep proxy fallback in CanvasKit',
+    (tester) async {
+      const elizaUrl =
+          'https://elizasydnordressage.com/wp-content/uploads/2023/05/ElizaShoulderIn_lores.jpg';
+      const debbyUrl =
+          'https://debbylush.co.uk/wp-content/uploads/2020/05/cropped-bookbrushimage-2020-4-9-19-2217.jpg';
+
+      for (final imageUrl in [elizaUrl, debbyUrl]) {
+        final attempts = <String>[];
+        debugNetworkImageHttpClientProvider = () => _ImageClient((uri) async {
+          attempts.add(uri.toString());
+          return _ImageResponse(404);
+        });
+        try {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: SmartImage(
+                imageUrl,
+                config: const SmartImageConfig(
+                  proxyMode: SmartImageProxyMode.always,
+                ),
+              ),
+            ),
+          );
+
+          final firstImage = tester.widget<Image>(find.byType(Image));
+          final firstNet =
+              (firstImage.image as ResizeImage).imageProvider as NetworkImage;
+          expect(firstNet.url, imageUrl);
+          expect(
+            firstNet.webHtmlElementStrategy,
+            WebHtmlElementStrategy.prefer,
+          );
+
+          await tester.pump();
+          await tester.pump();
+
+          final proxyImage = tester.widget<Image>(find.byType(Image));
+          final proxyNet =
+              (proxyImage.image as ResizeImage).imageProvider as NetworkImage;
+          expect(Uri.parse(proxyNet.url).host, 'wsrv.nl');
+          expect(proxyNet.webHtmlElementStrategy, WebHtmlElementStrategy.never);
+          expect(attempts.first, imageUrl);
+          expect(Uri.parse(attempts[1]).host, 'wsrv.nl');
+        } finally {
+          debugNetworkImageHttpClientProvider = null;
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'Firebase Storage and CanvasKit-only callers stay on CanvasKit '
+    'WebHtmlElementStrategy.never',
+    (tester) async {
+      const storageUrl =
+          'https://firebasestorage.googleapis.com/v0/b/horse-and-riders-compani-d2bd4.appspot.com/o/resources%2Fthumb.jpg?alt=media';
+      const externalUrl =
+          'https://elizasydnordressage.com/wp-content/uploads/2023/05/ElizaShoulderIn_lores.jpg';
+
+      await tester.pumpWidget(
+        const MaterialApp(home: ResourceImage(url: storageUrl)),
+      );
+      final storageImg = tester.widget<Image>(find.byType(Image));
+      final storageNet =
+          (storageImg.image as ResizeImage).imageProvider as NetworkImage;
+      expect(storageNet.webHtmlElementStrategy, WebHtmlElementStrategy.never);
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: SmartImage(
+            externalUrl,
+            config: SmartImageConfig(allowWebHtmlFallback: false),
+          ),
+        ),
+      );
+      final lockedImg = tester.widget<Image>(find.byType(Image));
+      final lockedNet =
+          (lockedImg.image as ResizeImage).imageProvider as NetworkImage;
+      expect(lockedNet.webHtmlElementStrategy, WebHtmlElementStrategy.never);
+      await tester.pumpAndSettle();
+    },
+  );
 }

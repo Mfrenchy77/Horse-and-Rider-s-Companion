@@ -55,7 +55,10 @@ class PersonalizedLogbookBackdrop extends StatelessWidget {
             // and routes through wsrv.nl (preferDirectFirst: false) so Web
             // renders in CanvasKit where BackdropFilter can blur it.
             maxLogicalWidth: 32,
-            config: const SmartImageConfig(preferDirectFirst: false),
+            config: const SmartImageConfig(
+              preferDirectFirst: false,
+              allowWebHtmlFallback: false,
+            ),
             fallback: const SizedBox.shrink(),
           );
 

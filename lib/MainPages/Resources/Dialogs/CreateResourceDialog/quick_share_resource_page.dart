@@ -711,9 +711,6 @@ class _QuickShareResourcePageState extends State<QuickShareResourcePage> {
                       height: 60,
                       fit: BoxFit.contain,
                       maxLogicalWidth: 160,
-                      config: const SmartImageConfig(
-                        allowWebHtmlFallback: false,
-                      ),
                     ),
                   ),
                 );
@@ -1272,7 +1269,6 @@ class _ResourcePreviewThumbnail extends StatelessWidget {
         fallback: fallback,
         loadingPlaceholder: loading,
         maxLogicalWidth: 480,
-        config: const SmartImageConfig(allowWebHtmlFallback: false),
       );
     }
 
