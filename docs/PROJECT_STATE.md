@@ -1,7 +1,8 @@
 # Project State
 
 Last verified: 2026-11-29. Canonical naming is published as `rev_000006`; the
-updated app is deployed as Hosting version `648c9883a6337856` from `d610f48`.
+updated UI is deployed as Hosting version `54ecb304e4beadd8` from `eac5fb8`.
+Contact/Connection teaching updates are implemented locally for review, without a new publication.
 
 ## Authority and settled decisions
 
@@ -114,7 +115,9 @@ publisher. Hosting alone does not publish curriculum. See
 
 The owner requested a review of missing skills and a UI review emphasizing a clear
 main focus and plain, respectful vocabulary suitable for younger users without
-simplifying away equestrian meaning. The resulting work is **local and not deployed**:
+simplifying away equestrian meaning. The owner subsequently approved the UI deployment and work on Contact/Connection
+within the existing skills. UI improvements are **deployed**; Contact teaching
+changes are **local and not published**:
 
 - [Skill coverage review](SKILL_COVERAGE_REVIEW_2026_11_29.md): Contact/Connection and
   disease-spread prevention need clearer teaching/discovery within existing coverage;
@@ -128,17 +131,27 @@ simplifying away equestrian meaning. The resulting work is **local and not deplo
   share/edit/selection, and V2 alias reveal/reset/guidance/navigation. Mobile and
   desktop captures were inspected; local previews are under `/tmp/hrc-ui-readability/`
   and `/tmp/hrc-ui-wording/`. Whole-project Flutter analysis and the final local
-  WebAssembly/JavaScript release build passed. No follow-up UI deployment occurred.
+  WebAssembly/JavaScript release build passed. The UI was then deployed as
+  `54ecb304e4beadd8`; four HTTP artifact checks match the built client across both
+  production domains, and live Dictionary lookup was verified. Rollback channel
+  `pre-ui-readability-20261129` preserves `648c9883a6337856`.
 
-This work is separate from the completed naming release. New curriculum standards
-and additional deployment need review/authorization; do not infer approval from the
-naming release. The first recommendation is the Contact/Connection teaching route,
-then select one practical expansion priority rather than adding all candidates.
+The Contact/Connection teaching route is authorized for implementation, with no
+new skills or assessment requirements. See [the update](CONTACT_CONNECTION_UPDATE.md)
+for the four affected records, protected-field comparison, and publication bundle
+(checksum `09dbcd1dee7fd3ee830451ca00d2e1cb0e89195d12e72fc4f2f389777fb76d56`).
+All 187 assessment standards/versions, all IDs/names, and all Horse records are
+unchanged. Search results add a small matching-component/alias explanation without
+renaming the skill or changing search behavior. All 46 focused tests, whole-project
+Flutter analysis, and the local WebAssembly/JavaScript build passed; the eight
+bundled curriculum files match source.
+Other capability expansions and further production publication require their own
+review/authorization.
 
 ## Deferred questions
 
 - Contact/Connection has been reviewed through the classification rules; the
-  proposed teaching route is documented for owner review. No new Rider/Horse pair
+  existing-skill teaching route is implemented locally. No new Rider/Horse pair
   has been authored or published.
 - Dictionary seed has 84 published meanings locally; the implementation document's
   initial 11 is historical. Principles promise guest suggestions, but current

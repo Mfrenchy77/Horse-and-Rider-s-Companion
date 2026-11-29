@@ -1,6 +1,6 @@
 # Skill coverage review — 2026-11-29
 
-**Status: proposals for owner review, not approved curriculum changes.** No canonical JSON, assessments, published records, or progress were changed by this review.
+**Review status:** The owner subsequently authorized the Contact/Connection teaching route within existing skills. See [the implementation update](CONTACT_CONNECTION_UPDATE.md). Other coverage proposals remain unapproved. This review itself changed no curriculum records or progress.
 
 This review uses the version-controlled curriculum at `d610f48`: 33 families, 84 skills, 187 difficulty-level standards, and 84 legacy mappings. It enumerates all skill records and compares the candidates below with the full relevant standards, components, and `learningGuide` content. It does not establish production publication status or provide veterinary or specialist training protocols.
 

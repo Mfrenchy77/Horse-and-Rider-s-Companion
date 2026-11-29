@@ -1,14 +1,14 @@
 # UI Readability Review — 2026-11-29
 
-**Status: focused improvements implemented locally for review, not deployed.**
+**Status: deployed with explicit owner authorization as Hosting version `54ecb304e4beadd8`, from commit `eac5fb8`.**
 The naming release (`d610f48`, curriculum `rev_000006`, Hosting
 `648c9883a6337856`) is already live. This document covers the later request for
 clear focus and relatively simple vocabulary suitable for younger users without
 weakening equestrian meaning.
 
-## What changed locally
+## What changed
 
-| Surface | Issue found | Local improvement |
+| Surface | Issue found | Improvement |
 |---|---|---|
 | Dictionary browse | Contribution buttons, all categories, and the alphabet competed with looking up a word. | Search comes first; category/alphabet browsing opens on request. Active filters and Clear filters stay available when browsing controls are closed. Contribution actions remain available below search. |
 | Resource forms | URL, metadata, and thumbnail describe software details rather than the user's task. | Web link, Refresh link details, Preview image, and Website or publisher explain the visible action. Suggested skills replaces algorithm-focused recommendation wording. |
@@ -51,12 +51,13 @@ desktop previews in light/dark themes were inspected where applicable.
 Preview artifacts are under `/tmp/hrc-ui-readability/` and `/tmp/hrc-ui-wording/`.
 They are local review files, not version-controlled assets or production screenshots.
 Whole-project Flutter analysis and the final local WebAssembly/JavaScript release
-build passed. No follow-up UI deployment occurred.
+build passed. The UI release was deployed and verified on both production domains. Rollback channel `pre-ui-readability-20261129` preserves previous Hosting version `648c9883a6337856`. Curriculum remains `rev_000006`.
 
 ## Recommended next decision
 
 Review the separate [skill coverage findings](SKILL_COVERAGE_REVIEW_2026_11_29.md).
 Start with the Contact/Connection teaching route, then choose one genuinely new
-practical capability area if expansion is wanted. Review the local UI changes
-before a further deployment; the earlier naming-release approval does not cover
-new curriculum standards or an unrelated release.
+practical capability area if expansion is wanted. The owner approved this UI release and then authorized Contact/Connection clarity
+within existing skills. That curriculum work is tracked separately in
+[the Contact/Connection update](CONTACT_CONNECTION_UPDATE.md); other proposed
+capability expansions remain unapproved.

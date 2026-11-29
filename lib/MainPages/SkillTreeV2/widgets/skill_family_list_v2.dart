@@ -165,6 +165,7 @@ class SkillFamilyListV2 extends StatelessWidget {
           if (entry.expanded)
             _ExpandedFamilySkillsPanel(
               entry: entry,
+              searchQuery: state.searchQuery,
               selectedSkillId: state.selectedSkillId,
               progressBySkillId: state.progressBySkillId,
               verificationsBySkillId: state.verificationsBySkillId,
@@ -259,6 +260,7 @@ class SkillFamilyListV2 extends StatelessWidget {
       borderColor: accent.withValues(alpha: 0.45),
       child: _ExpandedFamilySkillsPanel(
         entry: entry,
+        searchQuery: state.searchQuery,
         selectedSkillId: state.selectedSkillId,
         progressBySkillId: state.progressBySkillId,
         verificationsBySkillId: state.verificationsBySkillId,
@@ -414,6 +416,7 @@ class _FamilyHeaderTile extends StatelessWidget {
 class _ExpandedFamilySkillsPanel extends StatelessWidget {
   const _ExpandedFamilySkillsPanel({
     required this.entry,
+    required this.searchQuery,
     required this.selectedSkillId,
     required this.progressBySkillId,
     required this.verificationsBySkillId,
@@ -424,6 +427,7 @@ class _ExpandedFamilySkillsPanel extends StatelessWidget {
   });
 
   final _FamilyRenderEntry entry;
+  final String searchQuery;
   final String? selectedSkillId;
   final Map<String, SkillProgressRecord> progressBySkillId;
   final Map<String, SkillVerificationRecord> verificationsBySkillId;
@@ -501,6 +505,7 @@ class _ExpandedFamilySkillsPanel extends StatelessWidget {
   }) {
     final row = _SkillRowCard(
       skill: skill,
+      searchQuery: searchQuery,
       selected: selectedSkillId == skill.id,
       progress: progressBySkillId[skill.id],
       verification: verificationsBySkillId[skill.id],
@@ -573,6 +578,7 @@ class _ContributorsFooter extends StatelessWidget {
 class _SkillRowCard extends StatelessWidget {
   const _SkillRowCard({
     required this.skill,
+    required this.searchQuery,
     required this.selected,
     required this.progress,
     required this.verification,
@@ -580,14 +586,38 @@ class _SkillRowCard extends StatelessWidget {
   });
 
   final CurriculumSkill skill;
+  final String searchQuery;
   final bool selected;
   final SkillProgressRecord? progress;
   final SkillVerificationRecord? verification;
   final VoidCallback onTap;
 
+  String? get _searchMatchHint {
+    final query = normalizeSearchText(searchQuery);
+    if (query.isEmpty || normalizeSearchText(skill.name).contains(query)) {
+      return null;
+    }
+    for (final level in skill.availableLevels) {
+      for (final component
+          in skill.levels[level]?.components ?? const <SkillComponent>[]) {
+        if (normalizeSearchText(component.title).contains(query)) {
+          return 'Includes: ${component.title} · '
+              '${difficultyDisplayLabel(level)}';
+        }
+      }
+    }
+    for (final alias in skill.aliases) {
+      if (normalizeSearchText(alias).contains(query)) {
+        return 'Matches: ${alias.trim()}';
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final searchMatchHint = _searchMatchHint;
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? AppTokens.coralAccent : theme.colorScheme.primary;
     final bgColor = selected
@@ -634,6 +664,16 @@ class _SkillRowCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      if (searchMatchHint != null)
+                        Text(
+                          searchMatchHint,
+                          key: Key('skillSearchMatch_${skill.id}'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppTokens.secondaryTextColor(context),
+                          ),
+                        ),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,

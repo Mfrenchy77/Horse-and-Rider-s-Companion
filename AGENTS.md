@@ -219,7 +219,7 @@ Do not sacrifice text contrast or accessibility for decorative effects.
 
 Historical commit `18fca4c` introduced an optional `useDoubleGradient` treatment in `AppSurfaceCard`, enabled for Skill Tree 2.0 detail panels. The owner liked the older interface's double-gradient appearance, but its visibility in the V2 screen remained a follow-up.
 
-**Naming consistency is the current priority. The owner accepts reduced background blur for now.** Do not reopen cosmetic polishing without a concrete need or renewed direction.
+**Canonical naming is established policy. The owner accepts reduced background blur for now.** Do not reopen cosmetic polishing without a concrete need or renewed direction.
 
 If this follow-up is resumed, inspect the widgets that actually paint the larger teal background around the Skill Tree 2.0 content and reuse existing theme gradients.
 

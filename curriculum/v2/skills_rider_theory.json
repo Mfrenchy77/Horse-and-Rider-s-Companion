@@ -13,7 +13,10 @@
       "Skala der Ausbildung",
       "Six elements of training",
       "Rhythm relaxation connection impulsion straightness collection",
-      "Training principles"
+      "Training principles",
+      "Contact and connection",
+      "Contact/Connection",
+      "Understanding rein contact"
     ],
     "summary": "Applying core progressive horsemanship principles—and using the six Training Pyramid elements (rhythm, relaxation, connection, impulsion, straightness, collection) as a flexible, non-exclusive lens—to support calm, sound development across all disciplines.",
     "purpose": "Equips equestrians across trail, ranch, Western, English, gaited, driving, and general horsemanship to evaluate physical and mental readiness, prioritize clarity and welfare over force, and adapt training thoughtfully to each horse.",
@@ -42,6 +45,10 @@
           {
             "title": "Common mistakes",
             "description": "Treating training principles as a rigid one-way ladder, pulling a horse's head into shape without back engagement, or pushing through confusion instead of clarifying."
+          },
+          {
+            "title": "Contact and connection",
+            "description": "Rein contact is a soft, following feel through the reins. Connection in this framework is broader: the horse moves in balance through its whole body and responds to clear, coordinated cues. This can develop on light contact or a loose or draped rein. Trust and rein contact describe different things; neither requires a fixed head position."
           }
         ],
         "learning": "Recognizes terms like rhythm and relaxation, while sometimes treating training steps as a rigid ladder or associating head carriage with balance.",
@@ -114,6 +121,10 @@
       {
         "skillId": "rider.mounted.transitions",
         "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.understanding_rider_aids",
+        "relation": "next"
       }
     ],
     "legacyIds": [],
@@ -157,7 +168,8 @@
       "relatedDictionaryTerms": [
         "training-pyramid",
         "rhythm",
-        "self-carriage"
+        "self-carriage",
+        "rein-contact"
       ],
       "relatedSkillIds": [
         "rider.theory.how_horses_learn",
@@ -1752,7 +1764,10 @@
       "Seat leg hand voice",
       "Cue hierarchy",
       "Cues",
-      "Rider cues"
+      "Rider cues",
+      "Rein contact and cues",
+      "Loose rein communication",
+      "Draped rein communication"
     ],
     "summary": "Understanding how natural aids or cues (seat/weight, legs, hands/reins, voice/breath) and optional artificial aids (whip/crop, spurs) communicate clear requests without conflicting signals.",
     "purpose": "Clear, consistent aids or cues help horses stay relaxed and responsive whether riding on a loose rein in Western/trail work, on elastic contact in English work, or driving.",
@@ -1776,6 +1791,10 @@
           {
             "title": "Lightest cue first and common mistakes",
             "description": "Starting with a subtle seat, breath, or light touch before escalating calmly if needed, and releasing as soon as the horse responds. Common mistake: skipping straight to strong rein or leg pressure when a horse simply hasn't understood the request yet."
+          },
+          {
+            "title": "Rein contact and loose-rein cues",
+            "description": "Some riders keep light, steady contact; others ride with a loose or draped rein and take a brief feel when asking. In either style, let your hands follow movement, make the request clear, and soften when the horse responds."
           }
         ],
         "learning": "Relies almost entirely on reins for steering and stopping, or uses hands and legs simultaneously without noticing.",
@@ -1828,6 +1847,10 @@
       {
         "skillId": "rider.mounted.transitions",
         "relation": "next"
+      },
+      {
+        "skillId": "rider.mounted.walk",
+        "relation": "next"
       }
     ],
     "legacyIds": [],
@@ -1835,11 +1858,11 @@
     "learningGuide": {
       "exercises": [
         {
-          "title": "Practice Cue Escalation From Whisper to Clear",
-          "badge": "Practical Application",
+          "title": "Compare Contact and Loose-Rein Cues",
+          "badge": "Observation Exercise",
           "focusLevel": "introductory",
-          "summary": "Ask for walk halt by sitting tall and exhaling for two strides first, only closing fingers gently on the reins if the seat request goes unanswered—releasing both immediately at stop.",
-          "whatToNotice": "How quickly horses learn to respond to breath and seat when hands wait politely as backup."
+          "summary": "Watch a rider using light, steady contact and another using a loose or draped rein. In each example, look for hands that follow movement, a clear request, and a release that lets the horse answer without a jerk or a held head position.",
+          "whatToNotice": "Can you spot the cue and release in each style? Look for elbows that follow the motion rather than hands that pull the head into place."
         },
         {
           "title": "Spot Conflicting Go-and-Stop Signals",

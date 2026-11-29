@@ -126,7 +126,13 @@
       "Rider alignment",
       "Following the horse's motion",
       "Balanced seat",
-      "Two-point and half-seat"
+      "Two-point and half-seat",
+      "Following hands",
+      "Soft rein feel",
+      "Rein contact",
+      "Following motion without rein dependence",
+      "Elastic contact",
+      "Soft contact"
     ],
     "summary": "Maintaining centered rider alignment, shock-absorbing balance, and hand independence while following the horse's motion across disciplines.",
     "purpose": "Protects the horse's back and mouth while allowing the rider to move harmoniously and adapt safely across varied horses, saddles, and riding contexts.",
@@ -149,8 +155,8 @@
             "description": "Organizing an upright, stackable posture suited to your tack and discipline (functional ear–shoulder–hip–heel balance without rigid arching or slumped collapse) while allowing ankles, knees, and hips to stay unlocked."
           },
           {
-            "title": "Following motion without rein dependence",
-            "description": "Allowing the pelvis to absorb calm walk and introductory trot/jog motion cleanly while resting hands comfortably on light contact, loose rein, or gentle neck/grab-strap support without pulling on the horse's mouth for stability."
+            "title": "Following hands and soft rein feel",
+            "description": "Let your elbows and hands follow the horse's movement instead of holding the head and neck still. Keep your balance without using the reins for support, whether riding with light contact or a loose or draped rein. An optional neck strap can help while you learn."
           },
           {
             "title": "Common mistakes and horse back comfort",
@@ -243,10 +249,10 @@
       "exercises": [
         {
           "badge": "Foundation Exercise",
-          "title": "Breathe, Follow, and Ride Free of the Reins",
+          "title": "Follow the Motion With Soft Hands",
           "focusLevel": "introductory",
-          "summary": "At a steady walk on a quiet partner, look smoothly ahead, exhale slowly, and let hips, knees, and ankles unlock so your seat bones follow each hind step. Keep reins soft—or rest lightly near mane or a neck strap—without steady-holding the mouth to balance your torso.",
-          "whatToNotice": "Do your hands float softly with the stride while your elbows absorb motion, or do knees clamp, toes brace forward, and shoulders tip when pace varies?"
+          "summary": "At walk on a quiet, prepared horse in an enclosed space, let your hips follow the steps and your hands follow the head and neck. Keep a soft feel or a relaxed rein drape without using the reins to hold yourself up; use a neck strap if helpful.",
+          "whatToNotice": "Do your hands follow the movement without pulling backward? Notice whether you can keep your own balance while the horse nods freely."
         },
         {
           "badge": "Progression Exercise",
@@ -432,7 +438,9 @@
       "Mounted walk",
       "Following the walk",
       "Free walk",
-      "Working walk"
+      "Working walk",
+      "Rein contact at walk",
+      "Soft hands at walk"
     ],
     "summary": "Following the horse's four-beat walk in balance while maintaining calm direction, adjustable stride length, and clean halts.",
     "purpose": "Establishes independent rider balance, supple hips, quiet hands, and calm communication before faster gaits.",
@@ -471,6 +479,10 @@
           {
             "title": "Preserving pure four-beat rhythm",
             "description": "Common mistake: pushing too hard with the legs against tight hands, which causes the horse to hurry into a tight two-beat lateral pace (ambling/pacing) or jog. Welfare note: a restricted neck creates tension through the poll and back."
+          },
+          {
+            "title": "Taking and giving rein smoothly",
+            "description": "Let the reins lengthen as the horse reaches forward and down in free walk, then gather them without a backward tug. Keep your own balance and the four-beat rhythm, using light contact or a draped rein suited to the horse and riding style."
           }
         ],
         "learning": "Practices adjusting walk stride length and energy with intermittent loss of four-beat rhythm or hurried steps.",
@@ -499,6 +511,10 @@
         "skillId": "rider.mounted.seat_balance",
         "relation": "foundation",
         "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.understanding_rider_aids",
+        "relation": "theory"
       }
     ],
     "legacyIds": [
@@ -516,10 +532,10 @@
         },
         {
           "badge": "Progression Exercise",
-          "title": "Alternating Free Walk Stretch and Working Walk",
+          "title": "Give Rein, Then Gather It Smoothly",
           "focusLevel": "intermediate",
-          "summary": "Along an open straight track, invite a generous free walk where the horse reaches its head forward and down over a loose or softly lengthening rein for several strides, then gently re-gather seat focus and balanced contact or drape back into an active working walk without hurrying.",
-          "whatToNotice": "Observe whether stride length and reach change through your seat and breathing while the four-beat footfall cadence remains smooth and unhurried."
+          "summary": "On a clear line at walk, let the reins lengthen as the horse stretches forward and down. Gather them smoothly back to a comfortable light feel or drape, without pulling backward or changing your balance and direction.",
+          "whatToNotice": "Does the four-beat walk stay steady as you give and gather rein? Notice whether your elbows follow the nod rather than stopping it."
         }
       ],
       "commonDifficulties": [
