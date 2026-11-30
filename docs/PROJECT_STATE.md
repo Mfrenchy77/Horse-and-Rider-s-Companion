@@ -1,13 +1,15 @@
 # Project State
 
-Batch 10 curriculum additions and the 14 approved Batch 10 Dictionary meanings
-are published and deployed from **`88b2b07`** (reconciling `codex/batch-10`
-`b21ab19` with `affeac5`). Active curriculum **`rev_000018`** contains **39
-families, 137 skills, 286 standards, and 84 legacy mappings**. Dictionary is
-**283 meanings / catalogue version 14**, with all **269** baseline entries
-preserved unchanged. Hosting **`43ef62c5fe3e9d56`** released at
-**`2026-11-30T06:46:46.308Z`** with **38/38** public artifact checks passing
-across both domains. Batch 07–09 history is retained below.
+Dictionary natural-wording revisions (**23** example rewrites and **3**
+explanation rewrites across **25** published meanings) are published and
+deployed from **`c0da56f`** (reconciling `codex/dictionary-example-copy`
+`6518fc0`). Dictionary is **283 meanings / catalogue version 39**, with all
+**258** unrevised baseline entries preserved unchanged and **0** remaining
+clinical `"learner"` phrasing. Active curriculum **`rev_000018`** (**39
+families, 137 skills, 286 standards, and 84 legacy mappings**) is unchanged.
+Hosting **`1ad199b9995aeae3`** released at **`2026-11-30T06:58:29.131Z`** with
+**38/38** public artifact checks passing across both domains. Batch 07–10
+history is retained below.
 
 ## Antigravity review and release handoff
 
@@ -59,41 +61,52 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
   [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
-- Authority & release evidence: `build/release/batch_10_release.json`, recorded
-  from reconciled local source commit **`88b2b07`** (`codex/batch-10` `b21ab19`
-  applied onto `25e8924` / `affeac5`, with the 14 Batch 10 Dictionary meanings
-  promoted to `functions/dictionary_seed.json` and test suites aligned,
-  including the `Canter` list-scroll `ensureVisible` stability fix in
-  `test/dictionary/dictionary_image_upload_test.dart`).
-- Curriculum: active **`rev_000018`**, **39 families / 137 skills / 286
-  standards / 84 legacy mappings**, checksum
-  `8fa9f5cff6df6abfa57d2beb9c42652b8122220a39962981ec93b9b257c73276`
-  (`completed`, `immutable: true`, `publicationState: "idle"`, `draftCleared:
-  true`). Extends `rider.husbandry.preventive_care_planning` (`introductory`),
-  `rider.mounted.travers` (walk-only `intermediate`), and
-  `horse.mounted.travers` (walk-only `intermediate`); zero added/retired skills
-  or revised standards. All 9 exported files deep-match `curriculum/v2/*.json`.
-- Dictionary: **283 published meanings / catalogue version 14** (**14** created:
-  9 manual-only, 5 contextual; **0** updated; all **269** baseline entries
-  preserved with exact hash match `8ff1da981b2f259440e68f5eb6d95e172ade28d7a3393312f8aca5266c4f5b56`).
-- Hosting: **`43ef62c5fe3e9d56`**, released **`2026-11-30T06:46:46.308Z`**
-  from clean worktree `88b2b07`. **38/38** public byte/hash artifact checks pass
-  across both live domains (`137` skills / `286` standards fallback parity and
-  `283` Dictionary entries; private draft archives excluded).
+- Authority & release evidence: `build/release/dictionary_wording_release.json`,
+  recorded from local source commits `6518fc0` (`codex/dictionary-example-copy`)
+  and **`c0da56f`** (25-entry seed update, `AGENTS.md` plain-language role
+  guideline, and aligned Dictionary tests).
+- Dictionary: **283 published meanings / catalogue version 39**. All **25**
+  proposed entries (**23** `examples` and **3** `explanation` updates) published
+  via the versioned `editDictionary` Admin workflow to **`revision: 2`** with
+  matching private `DictionaryDrafts/<id>` and `Revisions/2` history. All **258**
+  unrevised entries match `build/release/dictionary_wording_before.json` with
+  exact hash parity
+  `4019f34ee3e42f739b5d7e5468eadd1c8c152c6ace77832a845cd78d279765f0`; **0**
+  `"learner"` occurrences remain across all 283 entries.
+- Curriculum: unchanged at active **`rev_000018`** (**39 families / 137 skills /
+  286 standards / 84 legacy mappings**, checksum
+  `8fa9f5cff6df6abfa57d2beb9c42652b8122220a39962981ec93b9b257c73276`).
+- Hosting: **`1ad199b9995aeae3`**, released **`2026-11-30T06:58:29.131Z`**
+  from clean worktree `c0da56f`. **38/38** public byte/hash artifact checks pass
+  across both live domains (`283` Dictionary seed, `137`/`286` curriculum
+  assets, `4` Driving SVGs; private drafts and `docs/review/` artifacts
+  excluded).
 - Functions, Firestore rules, and custom claims: unchanged / not deployed in
   this Hosting-only release.
-- Rollback: prior **`rev_000017`** (**39/137/283/84**, checksum
-  `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`), backed up
-  at `build/release/batch_10_curriculum_before`; prior Dictionary **269 / version
-  13** backed up at `build/release/batch_10_dictionary_before.json`; Hosting
-  channel **`pre-batch-10-20261130`** preserves **`41fd141492871e50`**;
-  published Batch 10 export saved at `build/release/batch_10_curriculum_published`.
+- Rollback: prior Dictionary **283 / catalogue version 14** backed up at
+  `build/release/dictionary_wording_before.json`; Hosting channel
+  **`pre-dict-wording-20261130`** preserves **`43ef62c5fe3e9d56`**; active
+  curriculum remains **`rev_000018`**.
 - Live verification (read-only signed-out Guest browsing across desktop `1280×800`
-  and mobile `390×844`): **0** console errors, Batch 10 Introductory &
-  Intermediate levels, read-only Horse browsing (`horse.mounted.travers`), five
-  published Batch 10 Dictionary routes, mobile layout, and `Back` navigation
-  verified.
+  and mobile `390×844`): **0** console errors; verified `/Dictionary/body-clipping`,
+  `/Dictionary/depth-perception`, `/Dictionary/hoof-nippers`,
+  `/Dictionary/veterinary-triage`, `/Dictionary/stimulus-learning`,
+  `/Dictionary/rider-pelvis`, and `/Dictionary/training-periodization`, plus
+  mobile `/Dictionary/body-clipping` layout.
 - No GitHub push was performed.
+
+## Prior Batch 10 production release
+
+- Target & evidence: `build/release/batch_10_release.json`, local commit **`88b2b07`**.
+- Curriculum: active **`rev_000018`**, **39 families / 137 skills / 286
+  standards / 84 legacy mappings**, checksum
+  `8fa9f5cff6df6abfa57d2beb9c42652b8122220a39962981ec93b9b257c73276`.
+- Dictionary: **283 published meanings / catalogue version 14** (**14** created,
+  **0** updated, **269** baseline preserved).
+- Hosting: **`43ef62c5fe3e9d56`**, released **`2026-11-30T06:46:46.308Z`**.
+- Rollback archive: **`rev_000017`** at `build/release/batch_10_curriculum_before`,
+  Dictionary **269 / version 13** at `build/release/batch_10_dictionary_before.json`,
+  Hosting channel **`pre-batch-10-20261130`** (`41fd141492871e50`).
 
 ## Prior Batch 08/09 production release
 
