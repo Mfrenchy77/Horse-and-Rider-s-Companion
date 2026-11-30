@@ -1,15 +1,16 @@
 # Project State
 
-Dictionary natural-wording revisions (**23** example rewrites and **3**
-explanation rewrites across **25** published meanings) are published and
-deployed from **`c0da56f`** (reconciling `codex/dictionary-example-copy`
-`6518fc0`). Dictionary is **283 meanings / catalogue version 39**, with all
-**258** unrevised baseline entries preserved unchanged and **0** remaining
-clinical `"learner"` phrasing. Active curriculum **`rev_000018`** (**39
-families, 137 skills, 286 standards, and 84 legacy mappings**) is unchanged.
-Hosting **`1ad199b9995aeae3`** released at **`2026-11-30T06:58:29.131Z`** with
-**38/38** public artifact checks passing across both domains. Batch 07–10
-history is retained below.
+The Skill Tree scope follow-up is published and deployed from **`e400fc3`**
+(reviewing and verifying `codex/skill-tree-scope-followup` `20b67ca` with added
+suggestion test assertions). Active curriculum **`rev_000019`** keeps **39
+families, 137 skills, 286 standards, and 84 legacy mappings**, revising six
+standards across seven modified skills, adding two Advanced Longeing examples,
+clarifying the Horse Behavior & Welfare family description, and wiring empty
+search to open Skill Tree suggestions. Dictionary remains **283 meanings /
+catalogue version 39** unchanged. Hosting **`9251ed98c152ad31`** released at
+**`2026-11-30T14:08:49.071Z`** with **38/38** public artifact checks passing
+across both domains. Prior Dictionary wording, Batch 07–10, and Batch 08/09
+history are retained below.
 
 ## Antigravity review and release handoff
 
@@ -19,11 +20,12 @@ fixes scoped findings, publishes reviewed content, and deploys the matching
 Firebase app.** That handoff carries the owner's release authorization without
 another routine confirmation. GitHub pushes remain separately authorized.
 
-The prepared [Skill Tree scope follow-up](ANTIGRAVITY_REVIEW_AND_RELEASE_SCOPE_FOLLOWUP.md)
-is ready for Antigravity's review and release. It revises six standards in the
-existing curriculum, adds two Advanced Longeing examples, clarifies the Horse
-Behavior & Welfare description, and adds a suggestion link to empty search.
-The Dictionary wording release above is already live.
+The [Skill Tree scope follow-up](ANTIGRAVITY_REVIEW_AND_RELEASE_SCOPE_FOLLOWUP.md)
+(`20b67ca`, verified with added suggestion tests in `e400fc3`) is now
+published (`rev_000019`) and deployed (`9251ed98c152ad31`). It revised six
+standards in the existing curriculum, added two Advanced Longeing examples,
+clarified the Horse Behavior & Welfare description, and added a suggestion link
+to empty search. The Dictionary wording release remains live and unchanged.
 
 The ready-to-copy instructions are in
 [Antigravity review and release — Batch 08/09](ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md).
@@ -63,6 +65,49 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 `affeac5` without pushing to GitHub.
 
 ## Current production release
+
+- Target: `horse-and-riders-compani-d2bd4`;
+  [horseandriderscompanion.com](https://horseandriderscompanion.com) and
+  [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/scope_followup_release.json`,
+  recorded from local source commits `20b67ca` (`codex/skill-tree-scope-followup`)
+  and **`e400fc3`** (review test coverage for Horse-context empty-search
+  suggestions and skill-level suggestion category defaults).
+- Curriculum: active **`rev_000019`** (**39 families / 137 skills / 286
+  standards / 84 legacy mappings**, `completed`, `immutable: true`,
+  `publicationState: "idle"`, `draftCleared: true`, checksum
+  `dd2979cb6f8e553b5d4d66072a828bc597ff0bd4b0da8a80be6531abc99ad48a`).
+  Updates 1 family (`rider.theory.behavior`) and 7 skills with 6 revised
+  standards (`rider.in_hand.trailer_loading` Intermediate `v2 -> v3`,
+  `horse.in_hand.trailer_loading` Intermediate `v2 -> v3`, `rider.mounted.trot`
+  Intermediate `v3 -> v4` and Advanced `v2 -> v3`, `horse.mounted.canter`
+  Intermediate `v2 -> v3`, `horse.mounted.shoulder_in` Advanced `v2 -> v3`),
+  plus two Advanced Longeing exercises (`rider.in_hand.longeing` and
+  `horse.in_hand.longeing`); all 9 exported `curriculum/v2/*.json` files
+  deep-match source.
+- Dictionary: unchanged at **283 published meanings / catalogue version 39**.
+- Hosting: **`9251ed98c152ad31`**, released **`2026-11-30T14:08:49.071Z`**
+  from clean worktree `e400fc3`. **38/38** public byte/hash artifact checks pass
+  across both live domains (`283` Dictionary seed, `137`/`286` curriculum
+  assets, `4` Driving SVGs; private drafts and `docs/review/` artifacts
+  excluded).
+- Functions, Firestore rules, and custom claims: unchanged / not deployed in
+  this Hosting-only release.
+- Rollback: prior curriculum **`rev_000018`** (checksum
+  `8fa9f5cff6df6abfa57d2beb9c42652b8122220a39962981ec93b9b257c73276`) exported to
+  `build/release/scope_followup_curriculum_before`; Hosting channel
+  **`pre-scope-followup-20261130`** preserves **`1ad199b9995aeae3`**.
+- Live verification (read-only signed-out Guest browsing across desktop `1280×800`
+  and mobile `390×844`): **0** console errors; verified
+  `rider.in_hand.trailer_loading&level=Intermediate`, empty search `'Unlisted arena term'` -> `'Suggest a name or example'` -> `'Sign In Required'` modal,
+  matching search `'Trot'` (`14 skills`, no empty-search suggestion CTA),
+  `horse.in_hand.trailer_loading&level=Intermediate` (`Browsing Horse Skills`, read-only controls),
+  `rider.mounted.trot&level=Intermediate`, `horse.mounted.shoulder_in&level=Advanced`,
+  `rider.in_hand.longeing&level=Advanced` (`Choose, Observe, and Adapt a Short Longeing Session`),
+  and `horse.in_hand.longeing&level=Advanced` (`Soft Responses Through Small Stride and Track Changes`, plus `390×844` mobile layout).
+- No GitHub push was performed.
+
+## Prior Dictionary wording revision release
 
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
