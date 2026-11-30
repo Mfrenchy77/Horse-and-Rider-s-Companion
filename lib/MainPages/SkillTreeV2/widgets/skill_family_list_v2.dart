@@ -21,6 +21,7 @@ class SkillFamilyListV2 extends StatelessWidget {
     required this.state,
     required this.onSelectSkill,
     required this.onToggleFamily,
+    this.onSuggestFromSearch,
     this.isAdminEditMode = false,
     this.onEditFamily,
     this.onAddSkillToFamily,
@@ -30,6 +31,7 @@ class SkillFamilyListV2 extends StatelessWidget {
   final SkillTreeV2State state;
   final ValueChanged<CurriculumSkill> onSelectSkill;
   final ValueChanged<String> onToggleFamily;
+  final VoidCallback? onSuggestFromSearch;
   final bool isAdminEditMode;
   final ValueChanged<SkillFamily>? onEditFamily;
   final ValueChanged<SkillFamily>? onAddSkillToFamily;
@@ -94,6 +96,14 @@ class SkillFamilyListV2 extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
+            if (isSearching && onSuggestFromSearch != null) ...[
+              const SizedBox(height: AppTokens.spaceXs),
+              TextButton(
+                key: const Key('skillTreeV2SuggestFromSearch'),
+                onPressed: onSuggestFromSearch,
+                child: const Text('Suggest a name or example'),
+              ),
+            ],
           ],
         ),
       );

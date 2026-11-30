@@ -1285,6 +1285,20 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     }
   }
 
+  Future<void> _suggestForArea(SkillTreeV2State state) async {
+    final created = await showSuggestImprovementDialog(
+      context,
+      subject: state.subject,
+      realm: state.realm,
+    );
+    if (created == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Suggestion submitted for review. Thank you!'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Watch only the profile, identity, permission, and resource-catalogue slices
@@ -1607,6 +1621,12 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                           ),
                                           SkillFamilyListV2(
                                             state: effectiveState,
+                                            onSuggestFromSearch:
+                                                isAdminEditActive
+                                                ? null
+                                                : () => _suggestForArea(
+                                                    effectiveState,
+                                                  ),
                                             isAdminEditMode: isAdminEditActive,
                                             contributorNames: _contributorNames,
                                             onSelectSkill: (skill) =>
@@ -2110,6 +2130,12 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                               ),
                                               SkillFamilyListV2(
                                                 state: effectiveState,
+                                                onSuggestFromSearch:
+                                                    isAdminEditActive
+                                                    ? null
+                                                    : () => _suggestForArea(
+                                                        effectiveState,
+                                                      ),
                                                 isAdminEditMode:
                                                     isAdminEditActive,
                                                 contributorNames:
@@ -2177,20 +2203,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                             url: buildSkillShareUrl(skill.id),
                           );
                         } else if (value == 'suggest') {
-                          final created = await showSuggestImprovementDialog(
-                            context,
-                            subject: effectiveState.subject,
-                            realm: effectiveState.realm,
-                          );
-                          if (created != null && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Suggestion submitted for review. Thank you!',
-                                ),
-                              ),
-                            );
-                          }
+                          await _suggestForArea(effectiveState);
                         } else if (value == 'my_suggestions') {
                           await showMySuggestionsDialog(context);
                         } else if (value == 'admin_edit_draft' &&

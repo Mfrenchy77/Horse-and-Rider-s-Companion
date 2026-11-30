@@ -10,22 +10,22 @@ const _entries = {
   'rider.mounted.sidepass': (
     name: 'Sidepass',
     family: 'rider.mounted.lateral_movements',
-    previousVersion: 2,
+    intermediateVersion: 2,
   ),
   'horse.mounted.sidepass': (
     name: 'Sidepass',
     family: 'horse.mounted.lateral_movements',
-    previousVersion: 2,
+    intermediateVersion: 2,
   ),
   'rider.mounted.half_halt': (
     name: 'Half-Halt',
     family: 'rider.mounted.gaits_rhythm_transitions',
-    previousVersion: 3,
+    intermediateVersion: 3,
   ),
   'rider.in_hand.trailer_loading': (
     name: 'Trailer Loading',
     family: 'rider.in_hand.obstacles_outings_travel',
-    previousVersion: 2,
+    intermediateVersion: 3,
   ),
 };
 
@@ -81,7 +81,7 @@ void main() {
       );
       expect(
         skill.levelDefinition(DifficultyState.Intermediate)!.standardVersion,
-        entry.value.previousVersion,
+        entry.value.intermediateVersion,
       );
     }
     expect(byId.containsKey('horse.mounted.half_halt'), isFalse);
@@ -165,10 +165,10 @@ void main() {
       expect(entry, contains('competent helper completes all vehicle'));
       expect(entry, contains('responsible for securing and unsecuring'));
       expect(entry, contains('does not establish independent transport'));
-      expect(
-        skill.levelDefinition(DifficultyState.Intermediate)!.proficient,
-        contains('Independently prepares and checks a trailer'),
-      );
+      final intermediate = teaching(skill, DifficultyState.Intermediate);
+      expect(intermediate, contains('actual trailer and restraint system'));
+      expect(intermediate, contains('manufacturer'));
+      expect(intermediate, contains('prevents backing against a tie'));
     },
   );
 

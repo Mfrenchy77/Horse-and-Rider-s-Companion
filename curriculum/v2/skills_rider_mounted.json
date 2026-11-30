@@ -605,7 +605,7 @@
       "Sitting trot",
       "Trot diagonals"
     ],
-    "summary": "Riding the symmetrical two-beat trot or jog in balance—progressing from balanced rising trot to diagonal control and refined, independent sitting trot.",
+    "summary": "Riding the two-beat trot or jog in a balanced position suited to the horse, task, and riding style, progressing to precise, independent coordination through more demanding work.",
     "purpose": "Builds rider core stability, rhythm awareness, diagonal coordination, and supple shock absorption across a two-beat gait.",
     "safety": [
       "Keep balance centered over your own seat and ankles rather than gripping upward with knees or catching yourself on the horse's mouth.",
@@ -634,32 +634,34 @@
         "standardVersion": 3
       },
       "intermediate": {
-        "overview": "Coordinating rising and sitting trot cleanly across disciplines, identifying diagonals accurately, and deliberately changing posting diagonals smoothly.",
+        "overview": "Maintaining balanced trot or jog through turns and routine transitions in a position suited to the horse, task, and riding style, with accurate diagonal changes where rising trot is used.",
         "components": [
           {
-            "title": "Diagonal feel and clean changes",
-            "description": "Feeling which outside shoulder moves forward as your hips rise without staring down at the horse's knees, and sitting (or standing) two beats smoothly to switch diagonals on turns or straight lines."
+            "title": "Independent balance through turns and transitions",
+            "description": "Use a suitable sitting, rising, or light position while following the two-beat motion without pounding the back, gripping, or using the reins for balance. Keep centered alignment and quiet hands through generous turns and routine transitions. Change position when it suits the horse and task."
           },
           {
-            "title": "Balanced sitting trot endurance",
-            "description": "Allowing lumbar joints, hips, and ankles to move elastically in a working sitting trot or active jog without pounding the saddle or blocking forward motion."
+            "title": "Posting diagonals where used",
+            "description": "When rising trot is used, identify the posting diagonal and change it deliberately and smoothly as appropriate to the curve, task, and horse. Develop awareness by feel; a brief visual check is acceptable if it does not disturb balance or attention to the route."
           }
         ],
-        "learning": "Rides sitting and rising trot and changes diagonals with intermittent stiffness, double-beats on transitions, or glancing down to check alignment.",
-        "proficient": "Independently demonstrates both balanced sitting trot and rising trot, accurately recognizes by feel and deliberately changes posting diagonals in both directions, and maintains steady tempo with quiet hands.",
-        "standardVersion": 3
+        "learning": "Maintains a suitable trot position through routine work but sometimes stiffens, loses balance in turns or transitions, or needs reminders to keep hands quiet. When posting, is developing accurate diagonal recognition and smooth changes.",
+        "proficient": "Independently maintains balanced, rhythmic trot or jog through turns and routine transitions in a position suited to the horse, task, and riding style, with centered alignment and quiet following hands, without using the reins for balance. When using rising trot, accurately identifies and deliberately changes posting diagonals smoothly in both directions as appropriate to the task.",
+        "standardVersion": 4,
+        "standardUpdatedAt": "2026-11-30T13:52:21.000Z"
       },
       "advanced": {
-        "overview": "Maintaining an independent, shock-absorbing sitting trot through demanding figures, within-gait changes, and lateral work without blocking the horse's back.",
+        "overview": "Coordinating precise, independent aids through demanding trot figures, clear within-gait stride changes, and suitable lateral work in a balanced position appropriate to the horse, task, and riding style.",
         "components": [
           {
             "title": "Independent seat and hand coordination",
-            "description": "Keeping deep supple hip absorption and quiet, unaffected hands while coordinating precise weight, leg, and rein cues through turns, medium/lengthened strides, direct transitions, and lateral movements."
+            "description": "Absorb the trot through supple hips, knees, and ankles while coordinating precise weight, leg, and rein aids through demanding lines, controlled lengthenings and shortenings, transitions, and suitable lateral work. Keep hands following and unaffected by the effort, using a sitting, rising, or light position that supports the task without blocking the horse’s back."
           }
         ],
-        "learning": "Maintains sitting trot in simple work with occasional hip stiffening, bouncing during lengthenings, or hand movement when giving stronger aids.",
-        "proficient": "Independently sustains a supple, shock-absorbing sitting trot through applicable movements—including transitions, circles, within-gait adjustments, and lateral work—using quiet, non-blocking aids that let the horse's back swing freely.",
-        "standardVersion": 2
+        "learning": "Maintains balance in routine trot work while refining precise independent aids and supple absorption through demanding figures or stride changes; sometimes stiffens, loses alignment, or moves the hands when the task becomes harder.",
+        "proficient": "On a reasonably prepared horse, independently sustains supple, shock-absorbing balance through demanding trot figures and controlled within-gait lengthening and shortening, including suitable lateral work where appropriate. Coordinates precise, independent seat, leg, and rein aids while maintaining regular two-beat rhythm, accurate direction, and quiet following hands that allow the horse’s back to move freely. Uses a balanced position suited to the horse, task, and riding style and simplifies promptly if balance or comfort deteriorates.",
+        "standardVersion": 3,
+        "standardUpdatedAt": "2026-11-30T13:52:21.000Z"
       }
     },
     "relatedSkills": [
@@ -706,8 +708,8 @@
           "badge": "Progression Exercise",
           "title": "Diagonal Awareness and Smooth Tempo Shifts",
           "focusLevel": "intermediate",
-          "summary": "When posting on wide curves or circles, feel or glance briefly down at the outside shoulder to confirm your rising diagonal matches the curve, practice changing diagonals smoothly via one extra sit-beat across figure changes, and explore smooth rising-to-sitting transitions suited to the horse’s readiness.",
-          "whatToNotice": "Notice whether you sense diagonal rhythm from the ribcage underneath you without tipping shoulders forward when glancing down."
+          "summary": "On a prepared horse, ride balanced trot or jog through generous turns and routine transitions in a position suited to the horse, task, and riding style. When posting, feel or briefly check the outside shoulder to identify the diagonal, then practice smooth diagonal changes without disturbing rhythm. Explore changes of position only where they suit the task and the horse’s readiness.",
+          "whatToNotice": "Does your chosen position keep you centered with quiet hands through each turn or transition? When posting, notice whether checking or changing a diagonal leaves that balance and rhythm intact."
         }
       ],
       "commonDifficulties": [
@@ -721,7 +723,7 @@
         }
       ],
       "trainerInsight": "Post only as high as the horse’s stride lifts you; quiet posting protects their back far better than exaggerated athletics.",
-      "welfareNote": "Vary posting diagonals evenly between sessions, shorten sitting work for stiff or green backs, and pause to check saddle fit or soreness if rhythmic unevenness appears.",
+      "welfareNote": "When posting, vary diagonals evenly between sessions. Shorten sitting work for stiff or green backs, and pause to check saddle fit or soreness if rhythmic unevenness appears.",
       "relatedDictionaryTerms": [
         "trot",
         "posting-trot",

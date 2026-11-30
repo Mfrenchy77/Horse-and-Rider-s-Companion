@@ -880,7 +880,8 @@
     "summary": "The horse's willingness to walk calmly into a trailer, wait quietly while secured, and unload smoothly without rushing.",
     "purpose": "Supports safe, low-stress transport for travel, outings, and emergencies.",
     "safety": [
-      "Allow calm sniff-and-process pauses at the threshold; rushing or crowding raises panic and teaches horses to bolt backward at full speed."
+      "Allow calm sniff-and-process pauses at the threshold; rushing or crowding raises panic and teaches horses to bolt backward at full speed.",
+      "Use a safely hitched and immobilized trailer, sound footing, clear escape routes, and capable handlers following the manufacturer instructions for that trailer and restraint system. Prevent backing out against a fixed tie; stop if the setup is unsafe or the horse becomes distressed."
     ],
     "availableLevels": [
       "introductory",
@@ -888,16 +889,17 @@
     ],
     "levels": {
       "intermediate": {
-        "overview": "Walking calmly into unfamiliar or closed-style trailers, waiting patiently while dividers/butt bars/doors close, and unloading safely step by step.",
+        "overview": "Entering familiar or unfamiliar trailers calmly, remaining relaxed while the barriers and restraints used in that setup are handled safely, and waiting for a clear request to unload.",
         "components": [
           {
             "title": "Closing composure and step-by-step unload",
-            "description": "Remaining settled while butt bars and doors fasten before tying (waiting patiently rather than banging or leaning back against restraints) and stepping calmly out only when asked."
+            "description": "Remain settled while capable handlers secure or release the barriers and restraints required for the actual trailer, without rushing backward, banging, or pulling against a tie. Wait for the handler's clear exit request, then step out calmly."
           }
         ],
-        "learning": "Loads in varied trailers or waits for securing with occasional restlessness, pawing, or crowding the exit before release.",
-        "proficient": "Walks calmly into familiar or unfamiliar trailers on light request, waits quietly while dividers and rear doors are secured, stays relaxed when tied, and unloads smoothly at a controlled walk.",
-        "standardVersion": 2
+        "learning": "Loads in varied trailers or waits while the required barriers and restraints are handled with occasional restlessness, pawing, or crowding the exit before the handler requests movement.",
+        "proficient": "With a capable handler using a safe trailer-specific setup, walks calmly into familiar or unfamiliar trailers on light request, remains relaxed while the required barriers and restraints are safely secured or released, waits for the handler's clear exit request, and unloads smoothly at a controlled walk.",
+        "standardVersion": 3,
+        "standardUpdatedAt": "2026-11-30T13:52:58.000Z"
       },
       "introductory": {
         "overview": "Investigating calmly, stepping onto the ramp or step-up into a safe, open, familiar parked trailer, pausing quietly, and exiting calmly on request.",
@@ -950,8 +952,8 @@
           "badge": "Progression Exercise",
           "title": "Settled Waiting Inside and Measured Unloading",
           "focusLevel": "intermediate",
-          "summary": "Build toward walking evenly all the way inside, standing relaxed while dividers and rear barriers settle safely, and stepping down on request one careful stride at a time without rushing the ramp or step-up.",
-          "whatToNotice": "Observe whether the horse breathes evenly inside the stall and waits for a soft exit cue rather than backing out explosively as soon as the barrier opens."
+          "summary": "With capable handlers and a safe trailer-specific setup, build toward walking calmly inside and remaining relaxed while the barriers and restraints in use are safely handled. Follow manufacturer guidance, prevent backing out against a fixed tie, and ask for a measured exit only when the route is ready and the horse is free to move.",
+          "whatToNotice": "Observe whether the horse breathes evenly, stays settled as equipment moves, and waits for a clear exit cue rather than rushing as soon as a barrier opens. The handler remains responsible for equipment checks and the safe sequence."
         }
       ],
       "commonDifficulties": [
@@ -1100,6 +1102,13 @@
           "focusLevel": "intermediate",
           "summary": "Along wide circles and shifting ovals in both directions, encourage smooth transitions between walk, halt, and any faster gait suited to age, fitness, and footing—changing rein regularly so both sides develop evenly.",
           "whatToNotice": "Notice whether the inside shoulder lifts lightly and the ribcage bends similarly in both directions, or if one rein brings rushing, falling inward, or a tilted head."
+        },
+        {
+          "badge": "Advanced Exercise",
+          "title": "Soft Responses Through Small Stride and Track Changes",
+          "focusLevel": "advanced",
+          "summary": "With a capable handler on sound footing, begin at a comfortable pace on a generous curve. Invite a small stride-length adjustment or shift the wide track across the arena, then return to the familiar rhythm and path. Work briefly in both directions and allow rest while the horse remains comfortable. Simplify or stop for tension, uneven steps, or fatigue.",
+          "whatToNotice": "Look for the horse answering a light cue without pulling, rushing, or losing its comfortable working distance, then settling smoothly into the familiar movement. A tense neck, shorter uneven steps, or growing reluctance calls for a comfort and workload review."
         }
       ],
       "commonDifficulties": [

@@ -564,7 +564,7 @@
         "components": [
           {
             "title": "Lead reliability and curve balance",
-            "description": "Taking the requested left or right lead calmly from walk or trot and maintaining even three-beat balance through turns without leaning inward or falling onto the forehand."
+            "description": "Taking the requested left or right lead calmly from walk or trot and maintaining even three-beat balance through generous turns without leaning inward or falling onto the forehand. A 20 m circle is one example where it suits the horse, footing, and available space."
           },
           {
             "title": "Simple lead changes",
@@ -572,8 +572,9 @@
           }
         ],
         "learning": "Takes requested leads and performs simple changes with occasional wrong-lead starts, rushing, or loss of balance on curves.",
-        "proficient": "Reliably departs on the requested lead in both directions, maintains balanced three-beat rhythm on straight lines and 20 m circles, and performs calm, balanced simple lead changes.",
-        "standardVersion": 2
+        "proficient": "Reliably departs on the requested lead in both directions, maintains balanced three-beat rhythm on straight lines and generous curves suited to its preparation and footing, and performs calm, balanced simple lead changes.",
+        "standardVersion": 3,
+        "standardUpdatedAt": "2026-11-30T13:52:21.000Z"
       },
       "advanced": {
         "overview": "Maintaining adaptable three-beat self-carriage and within-gait stride adjustability (lengthening and shortening smoothly without rushing) across varied curves, terrain, and transitions suited to the horse's build and conditioning. Counter-canter and flying lead changes are tracked separately.",
@@ -1933,16 +1934,17 @@
         "standardVersion": 1
       },
       "advanced": {
-        "overview": "Sustaining balanced, supple shoulder-in at trot along full straight lines in both directions with genuine inside-hind engagement.",
+        "overview": "Sustaining balanced, supple shoulder-in at trot in both directions with consistent three-track alignment, genuine inside-hind engagement, and balanced entries and straight exits.",
         "components": [
           {
             "title": "Sustained trot cadence and straight exits",
-            "description": "Holding uniform three-track angle and bend across full lines and transitioning cleanly back to straightness without rushing or dropping weight onto the outside shoulder."
+            "description": "Maintaining uniform three-track alignment and bend through sustained trot work on a chosen straight line, then returning cleanly to straightness without rushing or dropping weight onto the outside shoulder. Choose a distance that demonstrates consistent coordination while remaining appropriate to the horse’s strength and comfort, and straighten before fatigue changes the movement."
           }
         ],
         "learning": "Carries trot shoulder-in with intermittent flattening, tempo fluctuations, or crooked exits.",
-        "proficient": "Sustains a balanced, supple shoulder-in at trot along a full long side in both directions with uniform bend, willing inside-hind engagement, and calm self-carriage.",
-        "standardVersion": 2
+        "proficient": "With a capable rider, sustains balanced, supple shoulder-in at trot in both directions with consistent three-track alignment, uniform body bend, willing inside-hind engagement, and calm self-carriage. Shows that coordination through balanced entries, sustained movement, and clean straight exits over a distance suited to the horse’s preparation and comfort.",
+        "standardVersion": 3,
+        "standardUpdatedAt": "2026-11-30T13:52:21.000Z"
       }
     },
     "relatedSkills": [

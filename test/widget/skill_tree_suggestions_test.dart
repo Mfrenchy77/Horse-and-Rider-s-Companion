@@ -10,7 +10,6 @@ import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Widgets/
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Widgets/rider_profile_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
-import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/suggest_improvement_dialog.dart';
 
 import '../support/app_test_harness.dart';
 
@@ -240,6 +239,21 @@ void main() {
         );
         expect(find.text('What would you like to improve?'), findsOneWidget);
         expect(find.text('Suggestion Type'), findsNothing);
+        expect(find.text('Choose a type of suggestion'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+
+        const searchKey = Key('skillTreeV2SearchField');
+        const suggestKey = Key('skillTreeV2SuggestFromSearch');
+        expect(find.byKey(suggestKey), findsNothing);
+        await tester.enterText(find.byKey(searchKey), 'Unlisted arena term');
+        await tester.pumpAndSettle();
+        expect(find.text('No matching skills'), findsOneWidget);
+        await tester.ensureVisible(find.byKey(suggestKey));
+        await tester.tap(find.byKey(suggestKey));
+        await tester.pumpAndSettle();
+        expect(find.text('Choose a type of suggestion'), findsOneWidget);
+
         await tester.enterText(
           find.byKey(const Key('suggestionTitleField')),
           'Add ground-tying safety note',
@@ -250,12 +264,29 @@ void main() {
         );
         await tester.tap(find.byKey(const Key('suggestionSubmitButton')));
         await tester.pumpAndSettle();
+        expect(find.text('Choose what you want to share.'), findsOneWidget);
+        expect(
+          await suggestionsRepo.fetchMySuggestions(submitterUid: 'rider-1'),
+          isEmpty,
+        );
+        await tester.tap(find.byKey(const Key('suggestionCategoryField')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Safety or Wording Correction').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('suggestionSubmitButton')));
+        await tester.pumpAndSettle();
 
         final submitted = await suggestionsRepo.fetchMySuggestions(
           submitterUid: 'rider-1',
         );
         expect(submitted, hasLength(1));
         expect(submitted.single.subject, 'rider');
+        expect(submitted.single.realm, 'Husbandry');
+        expect(submitted.single.targetSkillId, isNull);
+        expect(
+          submitted.single.contributionCategory,
+          SuggestionCategory.safetyOrWordingCorrection,
+        );
         expect(submitted.single.title, 'Add ground-tying safety note');
 
         // Open My Suggestions from overflow menu and verify it renders.
@@ -277,6 +308,7 @@ void main() {
           'Yield the Forequarters',
         );
         await tester.pumpAndSettle();
+        expect(find.byKey(suggestKey), findsNothing);
         expect(find.text('Turn on the Haunches'), findsWidgets);
         await tester.tap(find.text('Turn on the Haunches').first);
         await tester.pumpAndSettle();
@@ -330,28 +362,40 @@ void main() {
       },
     );
 
-    testWidgets('Guest user is prompted to sign in before suggesting', (
+    testWidgets('Mobile search suggestions prompt guests to sign in', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       await tester.pumpWidget(
         BlocProvider<AppCubit>.value(
           value: harness.cubit,
           child: MaterialApp(
-            home: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () => showSuggestImprovementDialog(
-                  context,
-                  subject: SkillSubject.rider,
-                  realm: SkillCategory.Mounted,
-                  repository: suggestionsRepo,
+            home: SkillTreeV2View(
+              repository: SkillTreeV2Repository(
+                store: InMemorySkillTreeV2Store(
+                  families: baseFamilies,
+                  skills: baseSkills,
                 ),
-                child: const Text('Open'),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('skillTreeV2SearchField')),
+        'Unlisted arena term',
+      );
+      await tester.pumpAndSettle();
+      final suggest = find.byKey(const Key('skillTreeV2SuggestFromSearch'));
+      await tester.ensureVisible(suggest);
+      await tester.tap(suggest);
       await tester.pumpAndSettle();
       expect(find.text('Sign In Required'), findsOneWidget);
     });

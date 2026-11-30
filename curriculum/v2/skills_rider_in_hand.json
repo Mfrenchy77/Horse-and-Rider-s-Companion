@@ -1056,6 +1056,13 @@
           "focusLevel": "intermediate",
           "summary": "Move purposefully along the arena so the horse works wide circles and shifting ovals rather than wearing one fixed rut. Practice timely transitions across whatever gaits suit the horse’s soundness and fitness, observing balance, bend, and breathing evenly in both directions.",
           "whatToNotice": "Notice early shifts in tempo, leaning inward, or head tilt—adjusting your own shoulder angle or opening the circle often restores balance without louder cues."
+        },
+        {
+          "badge": "Advanced Exercise",
+          "title": "Choose, Observe, and Adapt a Short Longeing Session",
+          "focusLevel": "advanced",
+          "summary": "With a prepared horse in a suitable enclosed area on sound footing, choose one useful aim, such as a small stride adjustment or a change of track. Plan generous curves, rests, and reasons to stop. Work briefly in both directions with light, well-timed cues, then adapt the track, pace, or workload to the horse's response. Finish or seek appropriate help if uneven steps, fatigue, or distress appear.",
+          "whatToNotice": "Can you explain why you changed or ended the session? Compare rhythm, ease of movement, and recovery in both directions. Look for a soft response rather than louder cues or quietness caused by exhaustion."
         }
       ],
       "commonDifficulties": [
@@ -1340,8 +1347,8 @@
     "summary": "Safely preparing a trailer and calmly loading and unloading a reasonably prepared horse.",
     "purpose": "Ensures safe transport for routine travel and emergencies without trapping the handler or rushing the horse.",
     "safety": [
-      "Verify the trailer is hitched safely or properly chocked, flooring and dividers are sound, and escape/exit paths are unobstructed before approaching.",
-      "Never step directly into a pinch zone in front of a surging horse, always secure the butt bar/doors BEFORE tying the horse, and always untie BEFORE releasing the butt bar on exit."
+      "Verify the trailer is safely hitched and immobilized on level ground, flooring and dividers are sound, and escape/exit paths are unobstructed before approaching.",
+      "Keep clear of crush points and follow the safe securing and release order for the actual trailer and restraint system, using manufacturer instructions. Prevent the horse from backing out against a fixed tie; keep escape routes open and get competent help if the setup or order is unclear."
     ],
     "availableLevels": [
       "introductory",
@@ -1365,20 +1372,21 @@
         "standardVersion": 1
       },
       "intermediate": {
-        "overview": "Inspecting trailer safety thoroughly, using patient release timing to load calmly, and following strict tie/butt-bar order on load and unload.",
+        "overview": "Inspecting the actual trailer and restraint system, loading calmly, and safely securing and releasing the horse in the order suited to that setup and manufacturer guidance.",
         "components": [
           {
             "title": "Trailer safety inspection and escape awareness",
-            "description": "Checking hitch/safety chains, solid floor mats, interior light/ventilation, ramp latches, and divider clearance; staying out of narrow crush points beside the shoulder/chest bar."
+            "description": "Check hitch, safety chains, immobilization, sound non-slip flooring, light, ventilation, latches, barriers, and restraint arrangements for the actual trailer. Follow manufacturer guidance, confirm helper roles where needed, and keep clear escape routes and space outside crush points."
           },
           {
             "title": "Calm approach, timing, and load/unload sequence",
-            "description": "Offering clear straight alignment and releasing lead pressure when the horse investigates or steps forward cleanly—without rushing or trapping—and strictly honoring butt-bar-before-tie (in) and untie-before-butt-bar (out)."
+            "description": "Offer clear alignment and time to investigate without rushing or trapping the horse. Follow the safe securing and release sequence for the actual barriers and restraint system, using manufacturer instructions. Do not leave the horse able to back out against a fixed tie; stop for competent help if the safe order is uncertain."
           }
         ],
-        "learning": "Loads and unloads a calm horse with occasional reminders on hardware checks, patient pause timing, or tie/butt-bar sequence.",
-        "proficient": "Independently prepares and checks a trailer safely, guides a prepared horse to load and unload calmly without rushing or pinning oneself in escape zones, and executes correct securing and untying sequence every time.",
-        "standardVersion": 2
+        "learning": "Loads and unloads a calm horse with occasional reminders on checks for the actual setup, patient timing, helper roles, or the safe securing and release sequence.",
+        "proficient": "Independently checks and prepares the actual trailer and restraint system, guides a prepared horse to load and unload calmly, and follows a safe securing and release sequence matched to the manufacturer's instructions. Keeps clear escape routes, prevents backing against a tie, and stops for competent help if the setup or order is uncertain.",
+        "standardVersion": 3,
+        "standardUpdatedAt": "2026-11-30T13:52:58.000Z"
       }
     },
     "relatedSkills": [

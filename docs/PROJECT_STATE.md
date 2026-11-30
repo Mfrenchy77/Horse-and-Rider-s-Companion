@@ -19,6 +19,12 @@ fixes scoped findings, publishes reviewed content, and deploys the matching
 Firebase app.** That handoff carries the owner's release authorization without
 another routine confirmation. GitHub pushes remain separately authorized.
 
+The prepared [Skill Tree scope follow-up](ANTIGRAVITY_REVIEW_AND_RELEASE_SCOPE_FOLLOWUP.md)
+is ready for Antigravity's review and release. It revises six standards in the
+existing curriculum, adds two Advanced Longeing examples, clarifies the Horse
+Behavior & Welfare description, and adds a suggestion link to empty search.
+The Dictionary wording release above is already live.
+
 The ready-to-copy instructions are in
 [Antigravity review and release — Batch 08/09](ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md).
 They include Batch 08 `6d94c32`, Batch 09 `8dfc6e6`, and the later audit-fix

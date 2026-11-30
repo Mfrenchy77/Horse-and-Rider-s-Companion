@@ -172,8 +172,8 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
   final _descriptionController = TextEditingController();
   final _rationaleController = TextEditingController();
   final _aliasController = TextEditingController();
-  late SuggestionCategory _category = widget.targetSkill == null
-      ? SuggestionCategory.newSkillProposal
+  late SuggestionCategory? _category = widget.targetSkill == null
+      ? null
       : SuggestionCategory.componentOrExample;
   bool _creditConsent = false;
   bool _submitting = false;
@@ -189,7 +189,8 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final category = _category;
+    if (!_formKey.currentState!.validate() || category == null) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -197,7 +198,7 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
     try {
       final created = await widget.repository.submitSuggestion(
         SkillTreeSuggestionDraft(
-          contributionCategory: _category,
+          contributionCategory: category,
           subject: _wireSubject(widget.subject),
           realm: _wireRealm(widget.realm),
           familyId: widget.familyId,
@@ -279,6 +280,9 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
                     labelText: 'What would you like to improve?',
                     border: OutlineInputBorder(),
                   ),
+                  hint: const Text('Choose a type of suggestion'),
+                  validator: (value) =>
+                      value == null ? 'Choose what you want to share.' : null,
                   items: [
                     for (final c in SuggestionCategory.values)
                       DropdownMenuItem(value: c, child: Text(c.label)),
