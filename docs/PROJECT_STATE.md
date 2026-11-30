@@ -1,16 +1,18 @@
 # Project State
 
-The Skill Tree scope follow-up is published and deployed from **`e400fc3`**
-(reviewing and verifying `codex/skill-tree-scope-followup` `20b67ca` with added
-suggestion test assertions). Active curriculum **`rev_000019`** keeps **39
-families, 137 skills, 286 standards, and 84 legacy mappings**, revising six
-standards across seven modified skills, adding two Advanced Longeing examples,
-clarifying the Horse Behavior & Welfare family description, and wiring empty
-search to open Skill Tree suggestions. Dictionary remains **283 meanings /
-catalogue version 39** unchanged. Hosting **`9251ed98c152ad31`** released at
-**`2026-11-30T14:08:49.071Z`** with **38/38** public artifact checks passing
-across both domains. Prior Dictionary wording, Batch 07–10, and Batch 08/09
-history are retained below.
+The new Skill Tree landing (`codex/skill-tree-landing` `737befc` and `48caf2a`,
+with scoped review fixes in **`21e224c`**) is deployed to Firebase Hosting ONLY
+at **`e7a002d34114fa4d`** (`2026-11-30T20:23:34.828Z`). Opening `/SkillTree`
+without a selected skill now shows unselected illustrated category tiles,
+search directly below, and one adaptive landing card (*Where would you like to
+start?*, *Continue practicing*, or *Try next*) while preserving exact-level
+deep links, cross-category search, empty-search suggestions, the 11-step
+tutorial, Admin Edit Mode, and read-only Horse browsing. Active curriculum
+**`rev_000019`** (**39 families, 137 skills, 286 standards, 84 legacy
+mappings**) and Dictionary (**283 meanings / catalogue version 39**) remain
+unchanged. **42/42** public artifact checks pass across both domains. Prior
+Scope Follow-Up, Dictionary wording, Batch 07–10, and Batch 08/09 history are
+retained below.
 
 ## Antigravity review and release handoff
 
@@ -20,12 +22,10 @@ fixes scoped findings, publishes reviewed content, and deploys the matching
 Firebase app.** That handoff carries the owner's release authorization without
 another routine confirmation. GitHub pushes remain separately authorized.
 
-The [Skill Tree scope follow-up](ANTIGRAVITY_REVIEW_AND_RELEASE_SCOPE_FOLLOWUP.md)
-(`20b67ca`, verified with added suggestion tests in `e400fc3`) is now
-published (`rev_000019`) and deployed (`9251ed98c152ad31`). It revised six
-standards in the existing curriculum, added two Advanced Longeing examples,
-clarified the Horse Behavior & Welfare description, and added a suggestion link
-to empty search. The Dictionary wording release remains live and unchanged.
+The reviewed [Skill Tree landing](ANTIGRAVITY_REVIEW_AND_RELEASE_SKILL_TREE_LANDING.md)
+(`737befc`, handoff `48caf2a`, review fixes `21e224c`) is now deployed to
+Firebase Hosting ONLY (`e7a002d34114fa4d`). Curriculum batches, Dictionary
+writes, Functions, rules, and custom claims remain on hold / unchanged.
 
 The ready-to-copy instructions are in
 [Antigravity review and release — Batch 08/09](ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md).
@@ -65,6 +65,50 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 `affeac5` without pushing to GitHub.
 
 ## Current production release
+
+- Target: `horse-and-riders-compani-d2bd4`;
+  [horseandriderscompanion.com](https://horseandriderscompanion.com) and
+  [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/skill_tree_landing_release.json`,
+  recorded from local source commits `737befc` (`codex/skill-tree-landing`),
+  `48caf2a` (handoff), and **`21e224c`** (review fixes synchronizing
+  `suggestionRealmField` `initialValue`/`setState` and using
+  `kOrderedDifficultyLevels.indexOf(highest)` in `_nextStep`).
+- Verification: `flutter analyze --no-pub` passed across all **20** changed Dart
+  files (`No issues found!`); all **13** focused Flutter suites passed
+  **117/117** checks (the separate legacy Phase 2C offline-fallback test expecting
+  33/118 remains outside this release scope).
+- Unchanged production content (verified pre- and post-deploy read-only): active
+  curriculum **`rev_000019`** (**39 families / 137 skills / 286 standards / 84
+  legacy mappings**, `completed`, `immutable: true`, `publicationState: "idle"`,
+  `draftCleared: true`, checksum
+  `dd2979cb6f8e553b5d4d66072a828bc597ff0bd4b0da8a80be6531abc99ad48a`); Dictionary
+  **283 published meanings / catalogue version 39**.
+- Hosting: **`e7a002d34114fa4d`**, released **`2026-11-30T20:23:34.828Z`**
+  from clean worktree `21e224c` (Hosting-only deploy). **42/42** public byte/hash
+  and cross-domain parity checks pass across both live domains (`10` curriculum
+  JSONs, `283` Dictionary seed, `4` Driving SVGs, and `6` web bundle artifacts;
+  private drafts and `docs/review/` remain excluded).
+- Functions, Firestore rules, and custom claims: unchanged / not deployed in
+  this Hosting-only release.
+- Rollback: Hosting channel **`pre-skill-tree-landing-20261130`** preserves
+  prior Hosting version **`9251ed98c152ad31`**; active curriculum and Dictionary
+  did not change.
+- Live verification (read-only signed-out Guest browsing across desktop `1280×800`
+  and mobile `390×844`): **0** console errors; verified `/SkillTree` opens with
+  5 deselected Rider category tiles, search directly below, and `"Where would
+  you like to start?"` (`Health Monitoring · Introductory`); verified `"Already
+  experienced"` + `"Show another"` cycling (`Feeding · Advanced` -> `Catching,
+  Haltering & Turnout · Intermediate`), opening `Health Monitoring Introductory`,
+  `"All categories"` return to overview, cross-category search `"Trot"` (`14`
+  results) + `"Clear search"`, empty search `"Unlisted arena phrase"` ->
+  `"Suggest a name or example"` -> `"Sign In Required"` modal, deep link
+  `/SkillTree?skillId=horse.in_hand.standing_quietly&level=Introductory`
+  (`Browsing Horse Skills` read-only notice) + `"Back to Rider skills"`, and
+  `390×844` mobile layout.
+- No GitHub push was performed.
+
+## Prior Skill Tree scope follow-up release
 
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
