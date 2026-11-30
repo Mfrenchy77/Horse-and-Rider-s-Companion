@@ -2,7 +2,61 @@
 
 **Earlier review outcomes:** Contact/Connection was published as `rev_000007` and disease-prevention teaching as `rev_000008`. Ambling Gaits and Jumping were published as `rev_000009`, with curriculum `b2d7b70` and matching app/navigation fix `de8bf7d`. Jumping belongs in the existing Terrain & Obstacles family. See [Project State](PROJECT_STATE.md#mounted-expansion-release) for the verified release and rollback record. Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
-**Current production release:** Batch 05 is published, deployed, and verified as `rev_000013` at **33 families, 118 skills, 233 standards, and 84 legacy mappings**, with **188 Dictionary meanings/version 10**. Admin revised the stable `travers` meaning to Haunches-In revision 2 with private `Revisions/2`; additive publication then created 27 meanings and left all 161 post-revision documents unchanged. All 160 other original documents remain exact. Hosting `c8fc9731e0f1af67` released at `2026-11-30T01:28:56.059Z`; the matching build, all 26 public artifact checks across both domains, and live review pass. Client `a26278617be73a75` is saved for rollback. See [the Batch 05 release record](PROJECT_STATE.md#batch-05-release). Earlier release snapshots below are historical.
+**Current production release:** Batch 06 is published, deployed, and verified from `cda198e` as **`rev_000014` / 33 families / 118 skills / 238 standards / 84 legacy mappings**, with **214 Dictionary meanings/version 11**. All 151 canonical objects match a fresh export; publication is completed/immutable and idle with the draft cleared. Dictionary publication created 26, updated none, and preserved all 188 old production documents exactly, including timestamps/media/attributions. New public projections retain eight manual-only flags, exclude private fields, and have valid links. Hosting `0575c693e9d77bce` released at `2026-11-30T01:59:13.127Z`; the matching build, all 26 public artifact comparisons across both domains, and live review pass. Revision 13, Dictionary 188/version 10, and client `c8fc9731e0f1af67` in `pre-batch-06-20261129` are saved for rollback. See [the Batch 06 release record](PROJECT_STATE.md#batch-06-release). Earlier release snapshots below are historical.
+
+## Batch 06 coverage and release snapshot
+
+**Published, deployed, and verified from source `cda198e`:** the same **33
+families / 118 skill IDs / 84 legacy mappings**, with **238 standards** after five
+added version-1 levels. All 233
+prior standards/versions are intact, 111 earlier records are deep-identical, and
+the seven changed records retain their IDs and canonical names.
+
+| Selected extension | Classification and boundary |
+|---|---|
+| Rider/Horse Mounted Walk Advanced | Collected and extended walk extend the existing working/free-walk progression. Preserve four clear beats and independent Rider/Horse grading; do not impose head-shape, speed, or hoofprint quotas. |
+| Rider/Horse In-Hand Shoulder-In Advanced | Trot extends Intermediate walk within the same records. Require prepared partners, specialist help, safe following space, three-track alignment, and clear recovery. Both summaries and the Rider safety wording now cover the two gait-specific levels. |
+| Stable Care Intermediate | Evaluate and adapt an individual stable/shelter routine and review its effect. This extends daily cleaning/hazard checks without duplicating pasture land-use, clinical-care calendars, or emergency plans. Supplied cases support participation without facility ownership. |
+| Grooming clipping guidance | Add searchable clipping names and optional Intermediate planning/practice within Grooming. Preserve all existing standards; use prepared horses, experienced/adult help, welfare stop choices, and no ear or sensory-whisker clipping. |
+| Ethical Training Advanced guidance | Enrich the existing exercise with claim/evidence/uncertainty/context checks, appropriate expert help, and welfare stop rules. Preserve the assessment standard. |
+
+Guides remain limited to three exercises. The explicit preservation exceptions
+are replacing **Stable Care exercise 2** with the Intermediate review exercise
+(retaining low-dust cleaning, airflow, and water care) and enriching **Ethics
+exercise 3**. All other earlier exercises remain intact. The **17 focused domain
+checks**, one highest-level guide widget smoke for **all 118 skills**, and **59
+Dictionary tests** pass, with seven-file analysis clean. Server validation covers
+all 26 drafts and the 214-meaning seed. The JavaScript/WebAssembly build passes;
+all eight curriculum assets and Dictionary 214 byte-match source, with private
+archives excluded.
+
+Dictionary Batch 06 contains 26 private drafts, eight manual-only, with approved
+public projections in the 214-meaning source seed. All 188 previous source objects
+are unchanged. Additive publication reports **26 created / 0 updated / 188
+unchanged**, verified by SDK at **214/version 11** with all old production documents
+exact, including timestamps, media, and attributions. All 26 new public projections
+match source, preserve eight manual-only flags, exclude private fields, and have
+valid links. Curriculum Admin published exactly seven modifications, with no
+additions, removals, or family changes. Active **`rev_000014`** is completed and
+immutable, publication is idle, and the draft is cleared; all 151 canonical objects
+match a fresh export.
+
+Published checksum:
+`83a456d64cbf0a1a0e9cd7b0f2d1c010af9aa95243614f5fd1e890f81802708c`.
+Revision 13, Dictionary 188/version 10, and Hosting `c8fc9731e0f1af67` are saved as
+the rollback baseline, including `pre-batch-06-20261129`. See
+[Project State](PROJECT_STATE.md#batch-06-release) for source rationale,
+preservation evidence, backups, and combined/individual release evidence. Driving,
+Haunches-Out classification, and Rollback remain deferred.
+
+Hosting **`0575c693e9d77bce`** released at **`2026-11-30T01:59:13.127Z`** from
+`cda198e`; all 26 public artifact comparisons across both domains pass. Live review
+confirms Walk Advanced and its Horse counterpart retain Advanced; Horse browsing
+shows the notice, disables both progress checkboxes, and has no Log Practice.
+Return to Rider, Extended Walk contextual help, Stable Care Intermediate guidance,
+Clipping alias/optional adult-help text, and Scratches → Pastern Dermatitis manual
+lookup/full stable URL all work. No progress or verification writes,
+Functions/rules/custom-claim changes, or push occurred.
 
 ## Batch 05 coverage and release snapshot
 
@@ -259,6 +313,11 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 05 is published as `rev_000013` at 118 skills/233 standards with Dictionary 188/version 10, deployed as Hosting `c8fc9731e0f1af67`, and verified by SDK, build/public artifacts, and live browser review. Driving, Haunches-Out classification, and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Driving, Haunches-Out classification, and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.
+
+Batch 06 is the verified current release described above. Its five added levels
+extend existing skills, with prior standards preserved and the rollback baseline
+retained. Future work should continue through the same classification and
+publication safeguards.

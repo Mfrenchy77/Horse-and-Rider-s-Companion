@@ -1,51 +1,150 @@
 # Project State
 
-Batch 05 curriculum is published and SDK-verified as `rev_000013` at 118 skills;
-Dictionary publication is verified at 188 meanings/version 10. Source preparation
-is `05f3599`, public seed `7855e81`, and the Horse-chip icon correction `b445ae5`.
-The owner authorized publication/deployment. The matching release build passes;
-Hosting `c8fc9731e0f1af67` released at `2026-11-30T01:28:56.059Z`, with public
-artifacts and live review verified. Earlier releases are retained below as history.
+Batch 06 is published, deployed, and verified from source **`cda198e`**. Active
+curriculum **`rev_000014`** contains **33 families, 118 skills, 238 standards, and
+84 legacy mappings**; Dictionary is **214 meanings / catalogue version 11**.
+Hosting **`0575c693e9d77bce`** released at **`2026-11-30T01:59:13.127Z`**. The
+matching build, public artifacts, and live review pass. Earlier releases are
+retained below as history.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 118 skills, 233 difficulty standards, 84 legacy mappings**.
-  Active `rev_000013` checksum:
-  `140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`.
-- The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #13; SDK read-back confirmed it is completed and
-  immutable, compatibility collections match its checksum, publication state is
-  idle, and the saved draft is cleared. All 151 family/skill objects in a fresh
-  production export are deeply equal to the reviewed source.
-- Dictionary: the existing Admin workflow published `travers` as **Haunches-In,
-  revision 2**, preserving ID/slug and creating private
-  `DictionaryDrafts/travers/Revisions/2`. Default additive publication then reported
-  **27 created, 0 updated, 161 unchanged** relative to that post-revision state.
-  SDK checks confirm **188 meanings / catalogue version 10**. The other 160
-  baseline documents are exact, including timestamps, media, and attributions.
-  All 27 new public projections have valid references to the 118-skill curriculum,
-  retain ten manual-only flags, and exclude editorial/private fields.
-- Hosting `c8fc9731e0f1af67` from `b445ae5` released at
-  `2026-11-30T01:28:56.059Z`. The matching WebAssembly/JavaScript release build
-  passes; all eight curriculum assets and public seed 188 byte-match source,
-  with private archives excluded. All **26 public byte/hash checks across both
-  domains** pass. Live review verifies canonical Travers → Haunches-In search,
-  the new In-Hand record, dictionary definitions, Feeding Advanced, and read-only
-  Horse browsing with Advanced retained. No progress was recorded.
-- V2 Horse chips use `HorseAndRiderIcons.horseIcon` after the scoped paw-icon
-  correction (`b445ae5`). This glyph is verified by 22 widget tests, code audit,
-  and build; the live account has no Horse profiles for a live chip visual check.
-- Rollback baseline: curriculum `rev_000012`, checksum
-  `2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`;
-  Hosting `a26278617be73a75`, with the `pre-batch-05-20261129` clone read-back
-  confirmed. Dictionary backup: `build/release/batch_05_dictionary_before.json`
-  (161 entries, catalogue version 8). Curriculum backup:
-  `build/release/batch_05_curriculum_before/` (113 records).
-- All 113 earlier IDs and all 225 complete prior standards/versions remain
-  unchanged. The release uses the existing deployed Functions and permissions;
-  no Functions/rules/custom-claim deployment is required.
+- Curriculum: **33 families, 118 skills, 238 difficulty standards, 84 legacy mappings**.
+  Active `rev_000014` checksum:
+  `83a456d64cbf0a1a0e9cd7b0f2d1c010af9aa95243614f5fd1e890f81802708c`.
+  The normal Admin workflow published exactly **7 modified, 0 added, 0 removed,
+  and 0 family changes**. SDK read-back confirms revision 14 is completed and
+  immutable, publication is idle, the draft is cleared, and all **151 canonical
+  family/skill objects** match a fresh production export.
+- Dictionary: **214 meanings / catalogue version 11**. Default additive publication
+  created **26 meanings, updated none, and left all 188 old production documents
+  exact**, including timestamps, media, and attributions. All 26 new public
+  projections match source, retain eight manual-only flags, exclude private
+  fields, and have valid skill/meaning links. The source archive remains private
+  and draft.
+- Source **`cda198e`** passes 17 focused domain tests, one highest-level guide
+  widget smoke covering all 118 skills, 59 Dictionary tests, and clean analysis
+  of the two curriculum/guide test files plus five Dictionary files. Server
+  validation covers all 26 drafts and the 214-meaning seed. The matching
+  JavaScript/WebAssembly build passes; all eight curriculum assets and Dictionary
+  214 byte-match source, with private archives excluded.
+- Hosting **`0575c693e9d77bce`** from `cda198e` released at
+  **`2026-11-30T01:59:13.127Z`**. All **26 public byte/hash comparisons across both
+  production domains** pass. Live review verifies Walk Advanced and its Horse
+  counterpart, Extended Walk contextual help, Stable Care Intermediate,
+  Clipping alias/optional guidance, and manual Scratches → Pastern Dermatitis
+  lookup with the correct full stable URL. Horse browsing retains Advanced,
+  shows **Browsing Horse Skills**, disables both progress checkboxes, exposes no
+  Log Practice, and returns correctly to Rider context.
+- Rollback baseline: curriculum **`rev_000013`**, checksum
+  `140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`,
+  saved in `build/release/batch_06_curriculum_before/`; Dictionary backup
+  `build/release/batch_06_dictionary_before.json` contains **188 meanings/version
+  10**. The verified Hosting clone **`pre-batch-06-20261129`** preserves client
+  **`c8fc9731e0f1af67`**.
+- All **233 earlier standards/versions** remain intact and **111 previous records
+  are deep-identical**. No learner progress or verification writes, Functions
+  deployment, rules/custom-claim changes, or GitHub push occurred.
+- Combined release evidence: `build/release/batch_06_release.json`. Individual
+  evidence includes `batch_06_curriculum_after_verification.json`,
+  `batch_06_dictionary_after_verification.json`, `batch_06_artifact_checks.json`,
+  and `batch_06_hosting_channels_after.json` under `build/release/`. Generated
+  evidence and backups remain outside Git.
+
+## Batch 06 release
+
+**Status: published, deployed, and verified with explicit owner authorization.** Source commit **`cda198e`** contains the 15 task content/test files. Source and published curriculum contain **33 families, 118 skills, 238 standards, and 84 legacy mappings**. Five
+new version-1 levels extend existing records. No skill IDs, display names,
+families, or categories are added or renamed.
+
+| Existing capability | Released addition | Coverage boundary |
+|---|---|---|
+| Rider/Horse Mounted Walk | Advanced on `rider.mounted.walk` and `horse.mounted.walk` | Collected and extended walk with four clear beats, distinct from Intermediate working/free walk. Rider coordination is assessed on a prepared horse; Horse balance and responsiveness use a capable rider. No fixed head shape, speed, or overtrack quota. |
+| Rider/Horse In-Hand Shoulder-In | Advanced on `rider.in_hand.shoulder_in` and `horse.in_hand.shoulder_in` | Trot extends the unchanged Intermediate walk standard. Prepared partners, qualified specialist help, clear handler space, three-track alignment, and a willing straight/walk recovery take priority over angle or line length. |
+| Stable Care | Intermediate on `rider.husbandry.stable_care` | Review and adapt housing, bedding, fresh air, water access, and daily routines to an individual horse and season, then check whether changes help. An actual or supplied case is valid. This goes beyond Introductory daily tasks while retaining Pasture, Preventive Care, and Emergency Preparedness boundaries. |
+| Grooming | Clipping aliases and optional Intermediate teaching | Clipping remains within Grooming. Supplied examples are valid; actual clipping uses a prepared horse, experienced help, and a responsible adult for children. Pause, shorten, or skip for distress; leave ears and sensory whiskers unclipped. Existing assessment standards are unchanged. |
+| Ethical Training Practices | Existing Advanced exercise enriched | Compare care/training advice, its support, uncertainty, and fit to the horse and situation; ask suitable experts and keep clear welfare stop rules. Existing assessment standards are unchanged. |
+
+Preservation evidence confirms **111 of the 118 prior skill records are
+deep-identical**, and **all 233 earlier level objects and standard versions remain
+intact**. The seven changed records are the four Walk/Shoulder-In records above,
+Stable Care, Grooming, and Ethical Training. The two In-Hand Shoulder-In summaries
+now cover both gaits; Rider safety explicitly keeps Intermediate at walk and
+requires specialist preparation for Advanced trot. To respect the maximum of
+three guide exercises, only **Stable Care exercise 2 is replaced** with the
+Intermediate review activity and **Ethics exercise 3 is enriched**. The other
+existing exercises remain unchanged; low-dust cleaning, airflow, and water care
+are retained in the Stable Care activity.
+
+Published canonical checksum:
+`83a456d64cbf0a1a0e9cd7b0f2d1c010af9aa95243614f5fd1e890f81802708c`.
+The **17 focused domain checks pass**, and one highest-level guide widget smoke
+renders all **118 skills**. All **59 Dictionary tests pass**; analysis of the two
+curriculum/guide test files and five Dictionary files is clean. Server validation
+passes for all **26 draft meanings and 214 public seed entries**. The matching
+JavaScript/WebAssembly build passes: all eight curriculum assets and Dictionary
+214 byte-match source, and private archives are excluded. Import and preservation evidence are retained
+at `build/curriculum/batch_06_import.json` and
+`build/curriculum/batch_06_preservation.json`. The private Dictionary archive retains **26
+draft meanings** in
+[Batch 06](../curriculum/dictionary/batch_06_drafts.json), eight manual-only, and a
+public seed containing **214 meanings**. All 188 earlier source Dictionary
+objects remain unchanged. Additive publication reported **26 created, 0 updated,
+188 unchanged**. Production SDK verification confirms **214 meanings/catalogue
+version 11**, all 188 old production documents exact including timestamps, media,
+and attributions, and all 26 new public projections matching source. Eight new
+manual-only flags are retained, no private fields are exposed, and all skill and
+meaning links are valid. Private editorial sources remain outside public projections.
+
+The curriculum Admin draft was saved/imported as **7 modified, 0 added,
+0 removed, and 0 family changes**, then published through the normal versioned
+workflow. SDK verification confirms active **`rev_000014`** is completed and
+immutable, publication is idle, and the draft is cleared. All 151 canonical source
+family/skill objects match a fresh production export.
+
+The saved rollback baseline is the previous published curriculum
+**`rev_000013`**, checksum
+`140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`,
+exported to `build/release/batch_06_curriculum_before/`. Dictionary backup
+`build/release/batch_06_dictionary_before.json` contains **188 meanings/version
+10**. The verified Hosting clone **`pre-batch-06-20261129`** preserves the previous
+client **`c8fc9731e0f1af67`**; channel evidence is retained at
+`build/release/batch_06_hosting_channels_before.json`. Generated backups/evidence
+remain outside Git. Hosting **`0575c693e9d77bce`** from `cda198e` released at
+**`2026-11-30T01:59:13.127Z`**. All 26 public byte/hash comparisons across both
+domains pass.
+
+Live review confirms Rider Walk Advanced opens and its Horse counterpart retains
+Advanced with **Browsing Horse Skills**, both progress checkboxes disabled, and
+no Log Practice. Returning to Rider works. Extended Walk contextual help opens;
+Stable Care Intermediate shows its new plan/scenario guidance; Clipping search
+finds Grooming and its optional practice/adult-help text. Manual Scratches lookup
+resolves Pastern Dermatitis and opens the correct full stable URL. No progress or
+verification was recorded. No Functions/rules/custom-claim changes or push occurred.
+
+Combined release evidence is retained at `build/release/batch_06_release.json`,
+with individual curriculum, Dictionary, artifact, and Hosting evidence listed
+in the current release checkpoint above.
+
+Source rationale: [FEI walk explanations](https://www.fei.org/stories/lifestyle/horse-human/whats-difference-between-walks)
+and the [FEI technical manual](https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf)
+distinguish collected and extended walk without imposing competition outline or
+overtrack rules on these assessment standards. [FFE groundwork qualification material](https://metiers.ffe.com/wp-content/uploads/2019/03/REGLEMENT_BFE_ETP_NIV2.pdf)
+includes optional shoulder-in at walk and trot, supporting the specialist
+groundwork context; the app does not require a particular qualification or
+equipment tradition. [Penn State stable ventilation](https://horses.extension.org/wp-content/uploads/2019/07/stable_ventilation.pdf)
+supports fresh-air and moisture/dust management. [World Horse Welfare clipping
+guidance](https://eu.worldhorsewelfare.org/advice/clipping-horses) and
+[BHS preparation guidance](https://www.bhs.org.uk/media/gzdpv23w/ap-guidance-for-signing-skills-records-04-2023.pdf)
+support appropriate preparation, equipment checks, experienced help, and stopping
+before distress. [University of Minnesota winter care](https://extension.umn.edu/agriculture/animals-and-livestock/horse/caring-for-your-horse-in-the-winter)
+supports individual coat/work/weather decisions and care after clipping.
+
+Driving category placement, Haunches-Out skill classification, and the distinct
+Rollback boundary remain deferred. This batch adds no separate Clipping or
+Liberty skill and changes no Half-Pass identity or published assessment.
 
 ## Batch 05 release
 
@@ -145,6 +244,12 @@ archives/proposal are excluded. Source preparation is `05f3599`.
   analysis, code audit, and the matching build. The live account owns no horses,
   so this release record makes no claim of a live chip visual check. No Functions
   deployment, rules/custom-claim changes, or GitHub push were part of the release.
+
+Batch 05 rollback baseline was curriculum `rev_000012`, checksum
+`2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`, and
+Hosting `a26278617be73a75` in `pre-batch-05-20261129`. Its Dictionary backup is
+`build/release/batch_05_dictionary_before.json` (161 entries/version 8), and its
+curriculum backup is `build/release/batch_05_curriculum_before/` (113 records).
 
 Combined verified release evidence is retained at
 `build/release/batch_05_release.json`, alongside the individual artifact checks,
