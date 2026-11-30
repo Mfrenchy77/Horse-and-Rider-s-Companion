@@ -16,10 +16,13 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_deta
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
+import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/visual_test_helpers.dart';
 
 class _MockResources extends Mock implements ResourcesRepository {}
 
@@ -55,6 +58,7 @@ void main() {
     bool enableLocalInstructorPreview = true,
     String? initialSkillId,
     DifficultyState? initialLevel,
+    ThemeData? theme,
   }) {
     return MediaQuery(
       data: MediaQueryData(size: surfaceSize),
@@ -63,6 +67,8 @@ void main() {
         child: BlocProvider<AppCubit>.value(
           value: appCubit,
           child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme,
             home: SkillTreeV2View(
               repository: repository,
               enableLocalInstructorPreview: enableLocalInstructorPreview,
@@ -1999,6 +2005,119 @@ void main() {
       );
     },
   );
+
+  for (final surfaceSize in [const Size(390, 844), const Size(1200, 900)]) {
+    final layout = surfaceSize.width < 600 ? 'mobile' : 'desktop';
+    testWidgets(
+      'Search distinguishes same-name skills by category on $layout',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = surfaceSize;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        await tester.runAsync(loadPortableTestFonts);
+
+        final mockAppCubit = _MockAppCubit();
+        when(() => mockAppCubit.state).thenReturn(authenticatedRiderState());
+        const previewKey = Key('haunchesCategorySearchPreview');
+        final theme = mainThemeDark.copyWith(
+          textTheme: mainThemeDark.textTheme.apply(fontFamily: 'Roboto'),
+          primaryTextTheme: mainThemeDark.primaryTextTheme.apply(
+            fontFamily: 'Roboto',
+          ),
+        );
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: previewKey,
+            child: wrapV2(
+              appCubit: mockAppCubit,
+              surfaceSize: surfaceSize,
+              enableLocalInstructorPreview: false,
+              theme: theme,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('skillTreeV2SearchField')),
+          'haunches-in',
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+
+        for (final (familyId, category) in [
+          ('rider.in_hand.ground_control_yielding', 'In-Hand'),
+          ('rider.mounted.lateral_movements', 'Mounted'),
+        ]) {
+          final header = find.byKey(Key('skillFamilyHeader_$familyId'));
+          final label = find.descendant(
+            of: header,
+            matching: find.byKey(Key('familySearchCategory_$familyId')),
+          );
+          expect(label, findsOneWidget);
+          expect(tester.widget<Text>(label).data, category);
+          expect(tester.getSize(label).height, greaterThan(0));
+        }
+        for (final skillId in [
+          'rider.in_hand.travers',
+          'rider.mounted.travers',
+        ]) {
+          final row = find.byKey(Key('skillCard_$skillId'));
+          expect(
+            find.descendant(of: row, matching: find.text('Haunches-In')),
+            findsOneWidget,
+          );
+        }
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(
+          find.byKey(const Key('skillCard_rider.mounted.travers')),
+        );
+        await tester.pumpAndSettle();
+        for (final familyId in [
+          'rider.in_hand.ground_control_yielding',
+          'rider.mounted.lateral_movements',
+        ]) {
+          final categoryBounds = tester.getRect(
+            find.byKey(Key('familySearchCategory_$familyId')),
+          );
+          expect(categoryBounds.top, greaterThanOrEqualTo(0));
+          expect(categoryBounds.bottom, lessThanOrEqualTo(surfaceSize.height));
+          expect(categoryBounds.right, lessThanOrEqualTo(surfaceSize.width));
+        }
+        if (resolveVisualTestOutputDir() != null) {
+          await captureBoundaryArtifact(
+            tester,
+            find.byKey(previewKey),
+            'haunches_search_categories_$layout.png',
+          );
+        }
+
+        for (final (skillId, category) in [
+          ('rider.in_hand.travers', SkillCategory.In_Hand),
+          ('rider.mounted.travers', SkillCategory.Mounted),
+        ]) {
+          final row = find.byKey(Key('skillCard_$skillId'));
+          await tester.ensureVisible(row);
+          await tester.pumpAndSettle();
+          await tester.tap(row);
+          await tester.pumpAndSettle();
+          final details = find.byKey(Key('skillDetailV2_$skillId'));
+          expect(details, findsOneWidget);
+          final state = tester.element(details).read<SkillTreeV2Cubit>().state;
+          expect(state.selectedSkillId, skillId);
+          expect(state.realm, category);
+          expect(state.subject, SkillSubject.rider);
+          if (layout == 'mobile') {
+            await tester.tap(
+              find.byKey(const Key('skillTreeV2AppBarBackButton')),
+            );
+            await tester.pumpAndSettle();
+          }
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }
 
 class _ErroringV2Store implements SkillTreeV2Store {

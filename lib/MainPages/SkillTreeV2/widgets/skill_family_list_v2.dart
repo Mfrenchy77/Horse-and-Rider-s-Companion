@@ -329,12 +329,15 @@ class _FamilyHeaderTile extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final countLabel = '$skillCount ${skillCount == 1 ? 'skill' : 'skills'}';
+    final categoryLabel = realmDisplayLabel(family.realm);
     final selected = expanded || hasSelectedSkill;
 
     return Semantics(
       button: true,
       expanded: expanded,
-      label: '${family.name}, $countLabel',
+      label: isSearching
+          ? '$categoryLabel, ${family.name}, $countLabel'
+          : '${family.name}, $countLabel',
       child: InkWell(
         key: Key('skillFamilyHeader_${family.id}'),
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
@@ -361,6 +364,19 @@ class _FamilyHeaderTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (isSearching) ...[
+                      Text(
+                        categoryLabel,
+                        key: Key('familySearchCategory_${family.id}'),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: isDark
+                              ? AppTokens.coralAccent
+                              : theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                    ],
                     Text(
                       family.name,
                       maxLines: 2,
