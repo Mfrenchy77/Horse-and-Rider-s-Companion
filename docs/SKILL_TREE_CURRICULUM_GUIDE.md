@@ -25,6 +25,8 @@ The Horse and Rider's Companion Skill Tree is an **open, approachable educationa
 
 ---
 
+**Batch 05 local preparation:** **33 families, 118 skills, 233 standards, and 84 legacy mappings**, verified locally and ready for review. Five new records add Rider/Horse In-Hand Haunches-In and Half-Pass and Rider Managing Horse Introductions; Advanced Feeding and Rider/Horse Jumping extend existing records. Four local `.travers` displays use Haunches-In, with Travers in aliases; all 113 prior IDs/progress identities and 225 complete standards/versions remain unchanged. Arena/circle reference is explained separately from bend. No Haunches-Out skill is added or Half-Pass identity merged; classification remains separate/deferred. The 27 new private Dictionary drafts (ten manual-only) and separate existing-`travers` revision proposal pass usage/reference/baseline checks; public seed 161/version 8 stays unchanged. Canonical validation, 31 unique focused checks, eight-file analysis, and the rebuilt WebAssembly/JavaScript release pass; all eight curriculum assets and public seed byte-match, with private drafts/proposal excluded. See [the local preparation checksum and evidence](PROJECT_STATE.md#batch-05-local-preparation). Nothing in Batch 05 is published or deployed.
+
 ## 2. Curriculum Organization
 
 ### 2.1 The Five-Layer Hierarchy
@@ -76,7 +78,7 @@ Skill Families exist to give riders and trainers a predictable mental map when b
    - Every Skill Family must have a one-sentence `description` that makes it obvious which skills belong inside it and which belong in neighboring families.
    - **Example — Mounted Body Control vs. Lateral Movements:**
      - **Pivots & Body Control** (`*.mounted.pivots_body_control`) covers *turning around the forequarters or hindquarters, backing, and specialized turning coordination* (`Turn on the Forehand`, `Turn on the Haunches`, `Rein Back`, `Spin`, and `Canter Pirouette`). Ordinary walk-pirouette work already falls within the existing `Turn on the Haunches` scope; alternative terminology alone does not justify another record.
-     - **Lateral Movements** (`*.mounted.lateral_movements`) covers *sideways or forward-and-sideways travel with appropriate alignment and bend* (`Sidepass`, `Leg Yield`, `Shoulder-In`, `Travers`, and `Half-Pass`). A separate `Renvers` record remains deferred until its capability boundary is justified.
+     - **Lateral Movements** (`*.mounted.lateral_movements`) covers *sideways or forward-and-sideways travel with appropriate alignment and bend* (`Sidepass`, `Leg Yield`, `Shoulder-In`, `Haunches-In`, and `Half-Pass`). A separate `Haunches-Out` record (searchable AKA: Renvers) remains deferred until its capability boundary is justified.
    - **Example — Mounted Steering vs. Terrain/Obstacles vs. Object Handling:**
      - **Steering, Bend & Direction Changes** covers *controlling the path of travel, geometry, bend, and route planning* (straight lines, circles, serpentines, cone/marker patterns, slaloms, pole bending).
      - **Terrain & Obstacles** covers *negotiating physical surfaces, footing changes, and crossing/jumping obstacles* (poles, cavaletti, bridges, tarps, water crossings, banks, slopes).
@@ -127,12 +129,12 @@ When a rider weaves through six upright poles at walk, trot, or canter:
 - **Where does that capability already live?** `Steering & Navigation` (`rider.mounted.steering_navigation` and `horse.mounted.steering_navigation`) explicitly covers guiding a horse along straight lines, circles, serpentines, slaloms, and marker patterns at walk (`Introductory`), trot (`Intermediate`), and canter (`Advanced`).
 - **Why not make Pole Bending its own skill?** If Pole Bending were a separate skill, then Barrel Cloverleaf, Cone Serpentine, Figure-Eight Around Markers, and Keyhole Pattern would also demand separate skills—turning the Skill Tree into a game-by-game rulebook. Instead, `"Pole bending"` and `"Slalom"` are indexed as searchable **aliases/examples** of `Steering & Navigation`, while competition speed remains outside the foundational curriculum.
 
-#### Case Study B: Why "Shoulder-In" and "Half-Pass" Warrant Separate Skills
+#### Case Study B: Current Shoulder-In and Half-Pass Assessment Boundaries
 Compare `Leg Yield`, `Shoulder-In`, and `Half-Pass`:
 - In **Leg Yield** (`Intermediate`), the horse moves forward and sideways with a straight body or slight flexion *away* from the direction of travel.
 - In **Shoulder-In** (`Intermediate` at walk / `Advanced` at trot), the horse is bent slightly *away* from the direction of travel while moving along a straight track on three tracks, flexing and engaging the inside hind leg under the center of mass.
-- In **Half-Pass (*Appuyer*)** (`Advanced`), the horse is bent *into* the direction of travel while moving simultaneously forward and sideways across a diagonal, requiring outside-leg impulsion combined with inside bend and collection.
-- **Why separate skills?** Proficiency in `Shoulder-In` does not imply proficiency in `Half-Pass`; the spinal bend relative to travel, the coordination of inside/outside aids, and the biomechanical load on the hindquarters are fundamentally different. Thus they pass Test #5 as distinct skills within the `Lateral Movements` family.
+- In **Half-Pass** at Advanced, the horse is bent toward the direction of diagonal travel. *Appuyer* is a searchable AKA, separate from the canonical title. Teaching describes Half-Pass as a related form of Haunches-In performed on a diagonal line; its current assessment identity and standards remain independent.
+- **Current assessment boundary:** Proficiency in `Shoulder-In` does not establish proficiency in `Half-Pass`; each existing record has its own observable geometry and coordination goals. Keep their independent assessment identities and prior standards. Any Haunches-In/Half-Pass classification review remains separately scoped/deferred.
 
 ---
 
@@ -168,7 +170,7 @@ The Skill Tree strictly separates **what standard is being attempted** (Difficul
    - `Mounting & Dismounting` offers only `["introductory"]`.
    - `Leg Yield` offers only `["intermediate"]`.
    - `Shoulder-In` offers `["intermediate", "advanced"]`.
-   - `Travers` offers only `["advanced"]`.
+   - `Haunches-In` offers only `["advanced"]`.
    - `Steering & Navigation` offers `["introductory", "intermediate", "advanced"]`.
 
 ### 4.5 How Gait, Precision, Complexity, and Safety Influence Difficulty (Without Universal Gait Rules)
@@ -219,7 +221,7 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
    - Format: `<subject>.<realm_snake_case>.<concise_slug>` (e.g., `rider.mounted.shoulder_in`, `horse.in_hand.standing_quietly`).
    - Once published, a skill ID is **immutable forever**.
 2. **Skill Name (`name`):**
-   - One concise, plain-language canonical display name for the underlying capability or movement, without parenthetical qualifiers or context tags (`Travers`, `Half-Halt`, `Obstacles & Outings`). See **Skill Name: Canonical Naming Convention** below.
+   - One concise, plain-language canonical display name for the underlying capability or movement, without parenthetical qualifiers or context tags (`Haunches-In`, `Half-Halt`, `Obstacles & Outings`). See **Skill Name: Canonical Naming Convention** below.
 3. **Summary (`summary`):**
    - One sentence (15–30 words) stating **what the ability is**.
    - For Rider skills, begin with an active human verb (*"Guiding a reasonably prepared horse..."*, *"Safely checking tack, mounting..."*).
@@ -257,15 +259,17 @@ Every skill must use one consistent, plain-language canonical name for its under
 
 Skills representing the same movement must share the same canonical display name across Rider, Horse, Mounted, and In-Hand contexts, where the underlying movement is genuinely equivalent.
 
-Do not append `(Rider)`, `(Horse)`, `(Under Saddle)`, `(In-Hand)`, difficulty designations, or descriptive parentheticals to canonical skill titles. All context and parenthetical clarifiers must be omitted from `name` (for example: use `Travers`, `Half-Halt`, and `Obstacles & Outings`, rather than `Travers (Haunches-In)`, `Half-Halt (Rebalancing)`, or `In-Hand Obstacles & Outings (Horse)`). Context distinctions are represented by existing structured fields (`subject`, `realm`/Category, `availableLevels`) and must be displayed separately in the user interface.
+Do not append `(Rider)`, `(Horse)`, `(Under Saddle)`, `(In-Hand)`, difficulty designations, descriptive parentheticals, or bilingual AKA titles to canonical skill titles. Use `Haunches-In`, `Half-Halt`, and `Obstacles & Outings`, rather than `Haunches-In (Travers)`, `Half-Halt (Rebalancing)`, or `In-Hand Obstacles & Outings (Horse)`. Context distinctions are represented by existing structured fields (`subject`, `realm`/Category, `availableLevels`) and displayed separately. Alternative names appear in separate **Also known as** text, never as part of `name`.
 
-Alternative terminology, discipline-specific expressions, regional names, parenthetical clarifiers (`Haunches-In`, `Rebalancing`), and previous canonical titles belong in the existing searchable `aliases[]` field.
+Alternative terminology, discipline-specific expressions, regional names, removed clarifiers (`Rebalancing`), and previous canonical titles belong in the existing searchable `aliases[]` field. The owner-selected terms are **Haunches-In** and **Haunches-Out**, with **Travers** and **Renvers** as their respective AKAs.
+
+For this teaching, **in** means toward the arena interior or the centre of the specified circle; **out** means away from that reference. State the reference and line of travel. Keep arena/circle inside and outside distinct from the inside and outside defined by the horse's bend. Naming and guide clarification do not authorize a new Haunches-Out skill or a merger with Half-Pass; classification review remains separately scoped/deferred.
 
 Examples:
 
 - **Turn on the Forehand** is the canonical title wherever that movement is represented; equivalent hindquarter-yielding terminology belongs in its aliases.
 - **Turn on the Haunches** is the canonical title for the corresponding forequarter-turning movement.
-- **Shoulder-In**, **Leg Yield**, **Sidepass**, **Walk**, **Trot**, **Canter**, **Travers**, and **Half-Halt** retain consistent core titles across Rider and Horse records.
+- **Shoulder-In**, **Leg Yield**, **Sidepass**, **Walk**, **Trot**, **Canter**, **Haunches-In**, and **Half-Halt** retain consistent core titles across Rider and Horse records.
 
 Identical canonical names do not imply identical skill identities. Each record retains its stable ID, Subject, Category, Difficulty Levels, learning objectives, and assessment standards.
 

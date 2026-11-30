@@ -76,7 +76,10 @@ void main() {
     'horse.mounted.sidepass': ('Sidepass', 'Sidepass (Under Saddle)'),
     'horse.mounted.leg_yield': ('Leg Yield', 'Leg Yield (Under Saddle)'),
     'horse.mounted.shoulder_in': ('Shoulder-In', 'Shoulder-In (Under Saddle)'),
-    'horse.mounted.travers': ('Travers', 'Travers (Haunches-In, Under Saddle)'),
+    'horse.mounted.travers': (
+      'Haunches-In',
+      'Travers (Haunches-In, Under Saddle)',
+    ),
     'horse.mounted.terrain_obstacles': (
       'Terrain & Obstacle Negotiation',
       'Terrain & Obstacle Negotiation (Under Saddle)',
@@ -99,7 +102,7 @@ void main() {
       'In-Hand Obstacles & Outings',
     ),
     'rider.mounted.half_halt': ('Half-Halt', 'Half-Halt (Rebalancing)'),
-    'rider.mounted.travers': ('Travers', 'Travers (Haunches-In)'),
+    'rider.mounted.travers': ('Haunches-In', 'Travers (Haunches-In)'),
   };
 
   test(
@@ -159,11 +162,19 @@ void main() {
           'horse.mounted.sidepass',
         ],
       ),
+      (
+        'Haunches-In',
+        [
+          'rider.in_hand.travers',
+          'rider.mounted.travers',
+          'horse.in_hand.travers',
+          'horse.mounted.travers',
+        ],
+      ),
       for (final (slug, title) in [
         ('walk', 'Walk'),
         ('trot', 'Trot'),
         ('canter', 'Canter'),
-        ('travers', 'Travers'),
         ('leg_yield', 'Leg Yield'),
         ('shoulder_in', 'Shoulder-In'),
       ])
@@ -180,8 +191,15 @@ void main() {
   });
 
   test('removed descriptive terminology remains discoverable', () {
-    for (final id in ['rider.mounted.travers', 'horse.mounted.travers']) {
+    for (final id in [
+      'rider.in_hand.travers',
+      'rider.mounted.travers',
+      'horse.in_hand.travers',
+      'horse.mounted.travers',
+    ]) {
       expect(skills[id]!.matchesQuery('Haunches-In'), isTrue);
+      expect(skills[id]!.matchesQuery('Travers'), isTrue);
+      expect(skills[id]!.aliases, contains('Travers'));
     }
     expect(
       skills['rider.mounted.half_halt']!.matchesQuery('Rebalancing'),
@@ -201,7 +219,7 @@ void main() {
         labels['horse.mounted.turn_on_forehand'],
         'Horse · Mounted · Turn on the Forehand',
       );
-      expect(labels['rider.mounted.travers'], 'Rider · Mounted · Travers');
+      expect(labels['rider.mounted.travers'], 'Rider · Mounted · Haunches-In');
     },
   );
 }

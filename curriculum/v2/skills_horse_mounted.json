@@ -1912,11 +1912,11 @@
     "subject": "horse",
     "realm": "Mounted",
     "familyId": "horse.mounted.lateral_movements",
-    "name": "Travers",
+    "name": "Haunches-In",
     "aliases": [
       "Haunches-in (Travers) under saddle",
       "Travers (Haunches-In, Under Saddle)",
-      "Haunches-In"
+      "Travers"
     ],
     "summary": "The horse's ability to travel along a straight line at walk or trot with slight inward bend (in the direction of travel) and hindquarters carried slightly inward.",
     "purpose": "Deepens collection, hindquarter carrying strength, and lateral suppleness.",
@@ -1971,9 +1971,9 @@
         },
         {
           "badge": "Refinement Exercise",
-          "title": "Elastic Trot Travers With Engaged Hindquarters",
+          "title": "Elastic Trot Haunches-In With Engaged Hindquarters",
           "focusLevel": "advanced",
-          "summary": "Carry smooth travers poise into balanced trot along straight tracks in both directions, combining comfortable inward bend with lively forward flow and frequent straight forward stretches.",
+          "summary": "Carry smooth haunches-in poise into balanced trot along straight tracks in both directions, combining comfortable inward bend with lively forward flow and frequent straight forward stretches.",
           "whatToNotice": "Check whether both sides hold easy balance without twisting hocks or dragging hind toes on the steeper bend."
         }
       ],
@@ -1987,8 +1987,8 @@
           "guidance": "Allow neck flexion to match soft rib bend calmly while refreshing clarity from in-hand or elementary pivots if needed."
         }
       ],
-      "trainerInsight": "When travers stays loose and willing, the horse feels lighter in front because its hindquarters gladly carry more share.",
-      "welfareNote": "Keep travers sessions brief with regular straight stretches; check hind limbs, SI joint, and saddle comfort if carrying haunches feels sticky.",
+      "trainerInsight": "Keep forward rhythm as the haunches move inward. Line of travel is the path followed. Here, 'in' points toward the arena interior or circle center; 'out' points away. At the rail, Haunches-Out (Renvers) keeps haunches nearer the boundary than shoulders. Away from the rail, agree a track or curve; inside defined by bend may differ.",
+      "welfareNote": "Keep haunches-in sessions brief with regular straight stretches; check hind limbs, SI joint, and saddle comfort if carrying haunches feels sticky.",
       "relatedDictionaryTerms": [
         "travers",
         "bend",
@@ -2259,7 +2259,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -2292,6 +2293,22 @@
         ],
         "learning": "Negotiates linked simple fences with intermittent rushing, loss of rhythm on turns, or hesitation as the line or fence appearance changes.",
         "proficient": "With a capable rider, negotiates a short course of suitable simple fences with regular rhythm, balanced turns and landings, and soft responses to direction and pace requests between efforts, without persistent tension.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "With a capable rider, coordinating adjustable canter strides and consecutive jumping efforts through suitable related fences and a prepared combination.",
+        "components": [
+          {
+            "title": "Adjustability between related efforts",
+            "description": "Respond to clear stride and line requests while approaching related fences, where one effort influences the next. Maintain coordinated footwork as the prepared line asks for a suitable change in canter stride."
+          },
+          {
+            "title": "Linked jumping coordination",
+            "description": "With a capable rider and specialist-set combination, organize consecutive takeoffs and landings without persistent rushing, bracing, or loss of balance. Height, speed, fixed fences, and a prescribed stride count are not requirements."
+          }
+        ],
+        "learning": "With a capable rider, develops stride adjustment and consecutive jumping coordination but sometimes rushes, braces, or loses balance when the efforts are closely related.",
+        "proficient": "With a capable rider in a suitable specialist-set exercise, responds to canter stride and line requests through related fences and a prepared combination, coordinating consecutive takeoffs, landings, and recovery without persistent rushing, bracing, or tension.",
         "standardVersion": 1
       }
     },
@@ -2332,6 +2349,13 @@
           "focusLevel": "intermediate",
           "summary": "Use a trainer-planned short course of simple fences that leaves room for balanced turns and recovery. Notice the horse's rhythm and responses between efforts, then simplify or finish while movement remains comfortable instead of adding height or repetitions.",
           "whatToNotice": "Does the horse stay responsive between fences, or do turns, fatigue, or growing anticipation begin to disturb the rhythm and willingness?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Observe Coordination Through Linked Jumping Efforts",
+          "focusLevel": "advanced",
+          "summary": "With a specialist and capable rider, use a prepared related line and combination matched to the horse. Observe canter adjustment, takeoffs, landings, and recovery. Simplify or finish when coordination changes; do not add height or repetitions to prove readiness.",
+          "whatToNotice": "Does the horse answer familiar stride requests and coordinate each effort without growing tension?"
         }
       ],
       "commonDifficulties": [

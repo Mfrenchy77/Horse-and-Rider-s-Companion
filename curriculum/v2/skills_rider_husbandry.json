@@ -862,7 +862,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -896,6 +897,26 @@
         "learning": "Applies forage-first principles and evaluates body condition or metabolic flags with guidance on transition pacing or workload adjustments.",
         "proficient": "Independently evaluates forage quality, hydration, and body condition by sight and feel, carries out gradual feed transitions and choke/metabolic safeguards, and recognizes nutritional warning signs needing professional input.",
         "standardVersion": 2
+      },
+      "advanced": {
+        "overview": "Interpreting supplied forage analyses and feed labels to review a professionally agreed feeding plan and prepare useful monitoring and review questions.",
+        "components": [
+          {
+            "title": "Read the evidence on a consistent basis",
+            "description": "Use supplied laboratory forage results and feed labels to understand what was tested, the units used, and whether values describe feed as offered (as-fed) or with its water removed (dry matter). Compare like with like and recognize missing or uncertain information rather than judging nutrient content from appearance alone."
+          },
+          {
+            "title": "Review the whole agreed ration",
+            "description": "Review all forage, grazing, prepared feed, and supplements in the supplied plan alongside the horse's needs and recorded response. Identify questions about gaps, overlap, or proposed substitutions for the veterinarian or qualified equine nutritionist; do not independently prescribe additions or treatment diets."
+          },
+          {
+            "title": "Monitor and arrange an informed review",
+            "description": "Use agreed intake, body-condition, workload, and health observations to explain whether the plan needs professional review. Document questions and follow-up responsibilities without replacing daily checks or inventing universal nutrient targets."
+          }
+        ],
+        "learning": "Finds useful information in supplied analyses and labels but needs help comparing values on the same basis, reviewing all parts of the ration, or separating an evidence-based question from an unapproved feeding change.",
+        "proficient": "Independently interprets supplied forage analyses and feed labels on a consistent basis, reviews a complete professionally agreed feeding plan using the horse's stated needs and recorded response, and identifies gaps or uncertainties. Explains appropriate monitoring and questions for the veterinarian or qualified equine nutritionist without prescribing supplements, treatment diets, or independently balanced rations.",
+        "standardVersion": 1
       }
     },
     "relatedSkills": [
@@ -935,6 +956,13 @@
           "focusLevel": "intermediate",
           "summary": "Review your horse’s daily forage proportion, body condition along ribs and topline, workload, and seasonal grass shifts. Map how any hay, pasture, or concentrate change would stretch gradually across at least 7–14 days, soaking pelleted mashes whenever dental wear or choke risk applies.",
           "whatToNotice": "Check neck-crest firmness, hoof warmth, and seasonal weight drift early—small forage or grazing adjustments prevent far bigger metabolic setbacks."
+        },
+        {
+          "badge": "Planning Exercise",
+          "title": "Review the Evidence Behind the Ration",
+          "focusLevel": "advanced",
+          "summary": "Use supplied forage results, feed labels, and a professionally agreed plan. Check what the figures describe, compare values on the same basis, and review the full ration. List uncertainties and questions for the veterinarian or qualified nutritionist before any change.",
+          "whatToNotice": "Can you explain a useful review question without turning it into a new dose or supplement prescription?"
         }
       ],
       "commonDifficulties": [
@@ -1540,6 +1568,119 @@
       "relatedSkillIds": [
         "rider.husbandry.feeding",
         "rider.husbandry.stable_care"
+      ]
+    }
+  },
+  {
+    "id": "rider.husbandry.horse_introductions",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Husbandry",
+    "familyId": "rider.husbandry.feeding_stable",
+    "name": "Managing Horse Introductions",
+    "aliases": [
+      "Introducing horses to a group",
+      "Introducing a new herd member",
+      "Planning herd introductions",
+      "Group integration"
+    ],
+    "summary": "Planning and reviewing gradual horse introductions with appropriate health checks, experienced help, safe arrangements, and attention to every horse's access to essential care.",
+    "purpose": "Supports compatible social living while reducing avoidable conflict, protecting people, and adapting the plan to the individual horses.",
+    "safety": [
+      "Agree health-clearance and biosecurity checks with the responsible care person and veterinarian before contact. Do not set a universal separation period or diagnose a horse's health yourself.",
+      "Assess from a supplied scenario or a safe observation point. No loose-horse mixing, entering a conflict, or testing a novice's control is required; experienced people direct any real changes with safe separation and help available."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Using an actual or supplied group-management case to prepare and review a gradual introduction plan with the responsible care team.",
+        "components": [
+          {
+            "title": "Check readiness, roles, and individual needs",
+            "description": "Consider the horses' known relationships, behavior, physical needs, and previous group experience. Agree the health-clearance/biosecurity plan, who makes decisions, who observes, and when a veterinarian or experienced behavior professional is needed."
+          },
+          {
+            "title": "Plan safe space and essential care",
+            "description": "Consider suitable companion choices, safe boundaries, room to move away, and access to forage, water, shelter, and rest without a horse being trapped or excluded. Plan gradual stages and a safe alternative arrangement rather than forcing contact on a deadline."
+          },
+          {
+            "title": "Observe and revise without creating conflict",
+            "description": "Explain how the team will watch changes in tension, injuries, resource access, and settling over time. Identify reasons to pause, separate safely through the experienced team, or seek help. Do not assume quietness or the absence of a fight proves every horse is coping."
+          }
+        ],
+        "learning": "Builds a basic introduction plan but needs guidance to check health readiness, assign safe roles, protect resource access, or decide when observations call for a change or professional help.",
+        "proficient": "Independently evaluates an actual or supplied group-introduction case and prepares a justified, gradual plan with appropriate health-clearance checks, experienced help, safe space, and essential care for every horse. Explains monitoring, alternative arrangements, and when to pause or seek professional support without requiring loose-horse mixing or entry into conflict.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.husbandry.safe_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.in_hand.catch_halter_turnout",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.equine_body_language",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.ethical_training",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.husbandry.preventive_care_planning",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Planning Exercise",
+          "title": "Plan the Introduction Before Contact",
+          "focusLevel": "intermediate",
+          "summary": "Use a supplied case with known horse needs and a yard sketch. Outline health checks, experienced roles, gradual stages, resource access, and a safe alternative if the plan does not suit an individual. No horses need to be mixed for this exercise.",
+          "whatToNotice": "Can every horse move away and reach essential care, and is the right person responsible for each decision?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Respond to a Horse Being Left Out",
+          "focusLevel": "intermediate",
+          "summary": "Imagine the team reports one horse repeatedly avoiding others and missing access to water, forage, or shelter. Explain what observations to share, who should adjust the arrangement, and when veterinary or behavior help is needed. Do not enter among horses to test a solution.",
+          "whatToNotice": "Does the review protect the quiet horse too, rather than treating no obvious fight as proof that the group is settled?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Treating a timetable as proof the horses are ready",
+          "guidance": "Use the individual horses' behavior, health plan, and care access to guide review. Ask the experienced team to adapt or pause rather than force the next stage."
+        },
+        {
+          "issue": "Watching obvious chasing but missing blocked resources",
+          "guidance": "Observe access to forage, water, shelter, and rest as well as visible conflict. Share concerns and arrange skilled help without stepping into the group."
+        }
+      ],
+      "trainerInsight": "A useful introduction plan protects each horse's choices and care, not just the appearance of a quiet field.",
+      "welfareNote": "Keep essential care available throughout. Real introductions need experienced supervision and a safe alternative; a supplied case can demonstrate this planning ability.",
+      "relatedDictionaryTerms": [
+        "biosecurity",
+        "arousal-threshold",
+        "five-domains-model",
+        "forage"
+      ],
+      "relatedSkillIds": [
+        "rider.in_hand.catch_halter_turnout",
+        "rider.husbandry.pasture_grazing_management",
+        "rider.husbandry.preventive_care_planning"
       ]
     }
   }

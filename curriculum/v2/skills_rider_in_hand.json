@@ -1510,5 +1510,239 @@
         "rider.husbandry.emergency_preparedness"
       ]
     }
+  },
+  {
+    "id": "rider.in_hand.travers",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "In_Hand",
+    "familyId": "rider.in_hand.ground_control_yielding",
+    "name": "Haunches-In",
+    "aliases": [
+      "Haunches in",
+      "In-hand travers",
+      "Travers from the ground",
+      "Travers"
+    ],
+    "summary": "Guiding a prepared horse from the ground with the shoulders following a chosen line, hindquarters slightly inward, and even body bend while continuing forward.",
+    "purpose": "Develops coordinated ground communication for bent haunch placement, distinct from moving the shoulders inward, yielding with a nearly straight body, or turning in place.",
+    "safety": [
+      "Learn working positions with a qualified specialist on a prepared horse in clear, enclosed space with suitable footing; walk work is sufficient.",
+      "Keep a clear exit beside the horse and stay out of the crossing feet’s path. Never trap yourself or the horse against a wall or pull the horse toward your body.",
+      "Use familiar light cues and freely organized lead or lines without wrapping them around the body. Do not force crossing or overbend; pause for crowding, tension, or irregular steps."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Coordinating haunches-in from the ground in both directions through safe positioning, even bend, inward haunch placement, and clear forward entries and straight exits.",
+        "components": [
+          {
+            "title": "Hindquarters inward while the shoulders follow the line",
+            "description": "Haunches-In, also called Travers, keeps the shoulders on the chosen forward line while the hindquarters move slightly inside that track with even body bend. Use the arena interior, circle center, or an agreed imagined track as the reference. Shoulder-In brings the shoulders inward instead."
+          },
+          {
+            "title": "Following safely without blocking forward steps",
+            "description": "Choose the working position with qualified help, match the prepared horse’s movement, and coordinate its familiar bend and hindquarter cues. Keep personal space and an exit rather than holding the head still while driving the quarters around."
+          },
+          {
+            "title": "Balanced entry, modest angle, and straight recovery",
+            "description": "Start from settled leading, guide a shallow haunches-in, then align the quarters with the shoulders again. Preserve forward rhythm and comfortable bend; trot, a fixed angle, and a prescribed distance are not required."
+          }
+        ],
+        "learning": "Practices haunches-in on a prepared horse with feedback on working position, separate bend and hindquarter timing, following the forward rhythm, or returning straight before spacing narrows.",
+        "proficient": "Independently guides a prepared horse in recognizable haunches-in from the ground in both directions, coordinating even inward body bend and inward hindquarter placement while the shoulders continue on the chosen forward line. Maintains safe personal space and organized lead or lines, gives clear entries and straight exits, and simplifies promptly when rhythm or comfort changes. Walk is sufficient.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.in_hand.travers",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.in_hand.shoulder_in",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.in_hand.leg_yield",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.mounted.travers",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Keep the Shoulders on Their Forward Line",
+          "focusLevel": "advanced",
+          "summary": "With a specialist and a prepared horse on level footing, choose a working position with a clear exit. From settled leading, ask for a shallow haunches-in at walk, following forward while the quarters move slightly inward, then return straight before your space narrows.",
+          "whatToNotice": "Can a knowledgeable observer see inward haunch placement and even body bend, rather than shoulders drifting inward or only the neck bending?"
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "Change Between Haunches-In and Straight Leading",
+          "focusLevel": "advanced",
+          "summary": "On a prepared horse, use brief haunches-in lines in each direction separated by relaxed straight leading. Match your own steps to the horse and refine the release that brings the quarters back into alignment without pulling the head across.",
+          "whatToNotice": "Notice whether you can keep your feet safely clear and preserve the walk while guiding the quarters in and straight again."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Pulling the neck inward while the quarters stay straight",
+          "guidance": "Return to ordinary leading and review positioning and separate cues with the specialist. Ask for less bend and a clearer hindquarter response instead of drawing the nose farther inward."
+        },
+        {
+          "issue": "Losing forward rhythm or getting crowded",
+          "guidance": "Stop before your exit closes, then reset in open space. Use a shorter, shallower request and familiar forward cues rather than backing into the horse’s path or increasing pressure."
+        }
+      ],
+      "trainerInsight": "Keep your own footwork clear while guiding the haunches. Line of travel is the path followed. Here, 'in' points toward the arena interior or circle center; 'out' points away. At the rail, Haunches-Out (Renvers) keeps haunches nearer the boundary than shoulders. Away from the rail, agree a track or curve; inside defined by bend may differ.",
+      "welfareNote": "Use modest angles and brief work on sound footing. Repeated shortened steps, one-sided stiffness, or loss of willingness calls for a comfort and understanding review rather than stronger sideways cues.",
+      "relatedDictionaryTerms": [
+        "travers",
+        "bend",
+        "hindquarters",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "horse.in_hand.travers",
+        "rider.in_hand.shoulder_in"
+      ]
+    }
+  },
+  {
+    "id": "rider.in_hand.half_pass",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "In_Hand",
+    "familyId": "rider.in_hand.ground_control_yielding",
+    "name": "Half-Pass",
+    "aliases": [
+      "Half pass",
+      "Appuyer",
+      "In-hand half-pass",
+      "Half-pass from the ground"
+    ],
+    "summary": "Guiding a prepared horse diagonally forward and sideways from the ground with bend toward the movement, organized shoulders and quarters, and safe handler spacing.",
+    "purpose": "Applies haunches-in coordination to a diagonal from the ground, with independent handler positioning, cue timing, and safe control of the chosen line.",
+    "safety": [
+      "Learn positioning with qualified specialist help on a prepared horse in a clear enclosure with sound footing; use walk work before considering faster applications.",
+      "Keep your exit open beside the horse and stay clear of crossing feet. Never walk backward into its path, pull it toward you, or trap either partner against a wall.",
+      "Use familiar light cues and organized lead or lines without wrapping them around hands or body. Avoid forced crossing, neck pulling, and exaggerated bend; simplify for crowding or tension."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Coordinating bent forward-and-sideways ground movement in both directions, with shoulders slightly leading, safe personal space, and clear straight entries and exits.",
+        "components": [
+          {
+            "title": "Bend toward the diagonal movement",
+            "description": "Half-Pass is a variation of Haunches-In (Travers) on a diagonal line, with the body bent toward forward-and-sideways travel and the shoulders slightly leading. Leg yield keeps the body nearly straight."
+          },
+          {
+            "title": "Organized shoulders and quarters with safe footwork",
+            "description": "Guide the prepared horse’s shoulders slightly ahead of the hindquarters along the diagonal, using familiar bend and sideways cues. Follow from a safe working position without leaning or drawing the horse into your space."
+          },
+          {
+            "title": "Forward flow and a clear straight exit",
+            "description": "Choose a shallow line that allows regular steps, then release into straight leading. Walk is sufficient; trot, a fixed angle, a prescribed distance, and a particular headgear or cue style are not requirements."
+          }
+        ],
+        "learning": "Practices half-pass on a prepared horse with feedback on working position, bend toward the diagonal, timing of shoulder and quarter cues, or a prompt straight exit.",
+        "proficient": "Independently guides a prepared horse in recognizable half-pass from the ground in both directions, coordinating bend toward forward-and-sideways travel with the shoulders slightly leading and regular forward steps. Maintains safe spacing and organized lead or lines, gives clear straight entries and exits, and simplifies before tension, crowding, or loss of rhythm develops. Walk is sufficient.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.in_hand.half_pass",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.in_hand.travers",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.in_hand.leg_yield",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.mounted.half_pass",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 70,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Find Bent Diagonal Travel Without Pulling Across",
+          "focusLevel": "advanced",
+          "summary": "With specialist help on a prepared horse, establish an open forward line at walk and invite a shallow half-pass from a safe working position. Keep the body bent toward the diagonal and return straight while your own feet and the horse’s steps stay organized.",
+          "whatToNotice": "Can you recognize the difference from leg yield: bend toward the movement, with shoulders slightly ahead of the quarters?"
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "Plan the Straight Exit Before Starting the Diagonal",
+          "focusLevel": "advanced",
+          "summary": "Choose a short, clear diagonal with a prepared horse and a specialist, leaving room to straighten safely. Match your footwork to the movement on each side and release into ordinary leading before the angle or proximity becomes difficult.",
+          "whatToNotice": "Notice whether you can straighten without drawing the head sideways, stepping in front of the forefeet, or blocking the forward walk."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Quarters leading or the body staying nearly straight",
+          "guidance": "Return to easier leading or haunches-in with qualified feedback. Reduce the diagonal angle and refine separate bend and quarter cues instead of asking for more crossing."
+        },
+        {
+          "issue": "Crowding the horse or stepping backward into its route",
+          "guidance": "Pause before losing your exit and reset the working position with the specialist. Use a shallower diagonal and clearer forward room; do not use the lead to hold the horse away while continuing."
+        }
+      ],
+      "trainerInsight": "Half-Pass carries haunches-in coordination onto a diagonal; plan your footwork and straight exit before asking for a steeper line.",
+      "welfareNote": "Use brief, shallow work with prepared partners and suitable footing. Persistent stiffness, irregular crossing, or worry is a reason to simplify and review comfort, not to increase bend or pressure.",
+      "relatedDictionaryTerms": [
+        "half-pass",
+        "bend",
+        "straightness",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "horse.in_hand.half_pass",
+        "rider.in_hand.travers"
+      ]
+    }
   }
 ]

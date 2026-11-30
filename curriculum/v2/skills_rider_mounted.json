@@ -2479,12 +2479,11 @@
     "subject": "rider",
     "realm": "Mounted",
     "familyId": "rider.mounted.lateral_movements",
-    "name": "Travers",
+    "name": "Haunches-In",
     "aliases": [
       "Haunches-in (Travers)",
       "Travers",
-      "Travers (Haunches-In)",
-      "Haunches-In"
+      "Travers (Haunches-In)"
     ],
     "summary": "Guiding a reasonably prepared horse along a straight line at walk or trot with slight inward bend (in the direction of travel), keeping the forehand on the track while carrying the hindquarters slightly inward.",
     "purpose": "Advances rider coordination, independent seat control, and feel for lateral collection.",
@@ -2546,9 +2545,9 @@
         },
         {
           "badge": "Refinement Exercise",
-          "title": "Balanced Trot Travers Linking Straight Lines",
+          "title": "Balanced Trot Haunches-In Linking Straight Lines",
           "focusLevel": "advanced",
-          "summary": "Once walk alignment stays fluid both ways, flow briefly from straight trot or balanced curves into gentle trot travers segments along open tracks, checking tempo and inside-leg engagement before returning effortlessly straight.",
+          "summary": "Once walk alignment stays fluid both ways, flow briefly from straight trot or balanced curves into gentle trot haunches-in segments along open tracks, checking tempo and inside-leg engagement before returning effortlessly straight.",
           "whatToNotice": "Check whether both ears stay level and the neck matches rib bend smoothly rather than cranking inward to force haunches over."
         }
       ],
@@ -2562,7 +2561,7 @@
           "guidance": "Leaning outward contradicts the direction of bend. Keep shoulders softly parallel to the horse’s shoulders while outside calf whispers haunches inward."
         }
       ],
-      "trainerInsight": "Travers feels light and harmonious only when forward energy and modest angles stay comfortably ahead of steep flexion.",
+      "trainerInsight": "Guide the haunches without losing forward flow. Line of travel is the path followed. Here, 'in' points toward the arena interior or circle center; 'out' points away. At the rail, Haunches-Out (Renvers) keeps haunches nearer the boundary than shoulders. Away from the rail, agree a track or curve; inside defined by bend may differ.",
       "welfareNote": "Keep segments brief with generous straight-forward stretches in between; forcing steep haunches-in on stiff or fatigued horses stresses hocks and lumbar back.",
       "relatedDictionaryTerms": [
         "travers",
@@ -2838,7 +2837,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -2871,6 +2871,22 @@
         ],
         "learning": "Rides linked simple fences with reminders about planning turns, settling approach pace, or recovering a balanced position before the next effort.",
         "proficient": "Independently plans and rides a short course of suitable simple fences on a prepared horse, coordinates lines and pace, follows each jumping effort with independent hands, and recovers balance between fences. Adjusts or ends the plan when conditions or the horse's response call for it.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "Regulating canter stride and line through related fences and a suitable combination while following the jumping effort with independent balance.",
+        "components": [
+          {
+            "title": "Prepare the line and stride before entry",
+            "description": "With a qualified jumping specialist, assess a related distance, where the approach to one fence affects the next, and a combination of closely linked jumping efforts. Match preparation to the trained horse and setup; do not copy universal distances or chase a fixed stride count."
+          },
+          {
+            "title": "Follow the effort and review the decision",
+            "description": "Make timely canter adjustments, maintain an independent following position, and organize the next line after landing. Simplify before an unsuitable approach or in the next safe space. Height, competition speed, and fixed fences are not required."
+          }
+        ],
+        "learning": "With specialist guidance on a prepared horse, refines stride regulation before related fences or a combination, following balance, or timely decisions about the next safe line.",
+        "proficient": "Independently prepares and rides suitable related fences and a specialist-set combination on a trained horse, regulating canter stride and line before entry, following each effort without rein support, and recovering balanced direction. Reviews the setup and promptly simplifies when preparation, comfort, or conditions no longer support it.",
         "standardVersion": 1
       }
     },
@@ -2911,6 +2927,13 @@
           "focusLevel": "intermediate",
           "summary": "Walk through a short course with your instructor and identify room for turns, approach preparation, and a safe finish. Ride the agreed simple fences on a prepared horse, reviewing your decisions between efforts before adding complexity.",
           "whatToNotice": "Can you explain where you prepared your line and pace, and whether a simpler route or a break would have made the next effort clearer?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Prepare the Stride Before the Related Line",
+          "focusLevel": "advanced",
+          "summary": "With a qualified jumping specialist and trained horse, assess a suitable related line and combination before riding. Explain the approach, needed stride adjustment, and safe alternatives. Practise only the agreed setup, then review your timing and following balance before deciding whether to repeat.",
+          "whatToNotice": "Did you organize the canter before entry and keep your hands independent through the linked efforts?"
         }
       ],
       "commonDifficulties": [

@@ -1,0 +1,76 @@
+[
+  {
+    "id": "travers",
+    "slug": "travers",
+    "term": "Haunches-In",
+    "definition": "A bent lateral movement with the forehand on the reference track and the hindquarters positioned inward, with a gentle bend toward that inward side.",
+    "explanation": "Also called Travers. Inward means toward the arena interior or circle centre, rather than simply the side called inside because of the horse’s bend. The forehand follows its track while the haunches follow a separate inward track. On an open straight line, state the reference first. Half-Pass is a related form performed on a diagonal line.",
+    "synonyms": [
+      "Travers",
+      "haunches-in",
+      "haunches in"
+    ],
+    "categories": [
+      "Riding",
+      "Biomechanics"
+    ],
+    "examples": [
+      "Along the long side in Haunches-In, the forehand stays on the wall-side track while the hindquarters are farther into the arena."
+    ],
+    "relatedTerms": [
+      "shoulder-in",
+      "lateral-movement",
+      "collection",
+      "bend"
+    ],
+    "skillIds": [
+      "rider.mounted.travers",
+      "horse.mounted.travers"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Known as Travers in classical and dressage terminology; the same movement can be discussed and schooled across disciplines.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 2,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 5 owner-requested canonical-name and reference clarification — private existing-entry revision draft",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF Teaching Manual: Lesson Topic — Travers",
+          "url": "https://www.usdf.org/EduDocs/Training/travers.pdf"
+        },
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025: Travers, Renvers and Half Pass",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.travers",
+          "phrase": "Travers"
+        },
+        {
+          "skillId": "horse.mounted.travers",
+          "phrase": "Travers"
+        }
+      ],
+      "ownerDecision": "Owner selected Haunches-In and Haunches-Out as canonical Dictionary names, with Travers and Renvers as alternative names; Half-Pass remains a separate meaning. In/out refers to the arena interior or circle centre, not automatically to the horse’s bend. No new Haunches-Out assessed skill is requested.",
+      "baseline": {
+        "sourceFile": "functions/dictionary_seed.json",
+        "id": "travers",
+        "slug": "travers",
+        "term": "Travers",
+        "status": "published",
+        "revision": 1,
+        "publicProjectionSha256": "12c487fd6dcf885c79d62cba831a359023b3d26d47c4d6010bf6c75b8ede5e35",
+        "hashEncoding": "SHA-256 of UTF-8 JSON with sorted keys, compact separators, Unicode retained, and editorial omitted"
+      },
+      "reviewNote": "Canonical title and terminology/reference clarification only; retains the published travers identity and movement. All relatedTerms, skillIds, resourceIds, media and attributions are preserved exactly. Proposed next revision remains private and draft; the published seed is unchanged."
+    },
+    "schemaVersion": 1
+  }
+]

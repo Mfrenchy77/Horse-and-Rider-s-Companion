@@ -50,6 +50,7 @@ void main() {
           expect(skill.availableLevels, [
             DifficultyState.Introductory,
             DifficultyState.Intermediate,
+            if (entry.key == 'jumping') DifficultyState.Advanced,
           ]);
           for (final level in skill.availableLevels) {
             expect(skill.levels[level]!.standardVersion, 1);

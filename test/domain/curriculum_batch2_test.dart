@@ -37,6 +37,8 @@ void main() {
           'Shoulder-In',
           'in_hand.ground_control_yielding',
         ),
+        'in_hand.travers': ('Haunches-In', 'in_hand.ground_control_yielding'),
+        'in_hand.half_pass': ('Half-Pass', 'in_hand.ground_control_yielding'),
       };
       for (final subject in SkillSubject.values) {
         for (final entry in additions.entries) {
@@ -78,6 +80,8 @@ void main() {
         for (final (slug, name) in [
           ('leg_yield', 'Leg Yield'),
           ('shoulder_in', 'Shoulder-In'),
+          ('travers', 'Haunches-In'),
+          ('half_pass', 'Half-Pass'),
         ]) {
           final results = search(name, subject);
           final contextIds = {

@@ -6,6 +6,10 @@ from `fc4ba5a` is SDK-verified at 161 meanings/version 8. Hosting
 `a26278617be73a75` is deployed; public artifact and live browser checks pass.
 Earlier releases are retained below as history.
 
+Batch 05 is verified locally and ready for review. Its curriculum and private Dictionary drafts
+are not published or deployed; the verified Batch 04 production release below
+remains the live baseline.
+
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
@@ -38,6 +42,79 @@ Earlier releases are retained below as history.
 - All 104 pre-existing skill records and their assessment requirements remain
   unchanged. No Cloud Functions deployment, security-rule changes, or custom-claim
   changes were needed. No learner progress or verifications were written.
+
+## Batch 05 local preparation
+
+**Status: verified locally and ready for review; not published or deployed.** Source contains
+**33 families, 118 skills, 233 standards, and 84 legacy mappings**. Five new
+records add Rider/Horse In-Hand Haunches-In and Half-Pass at Advanced and
+`rider.husbandry.horse_introductions` (Managing Horse Introductions) at
+Intermediate. Existing Feeding and both Jumping records gain Advanced rather
+than duplicate skills, for eight additional standards overall. Only
+`rider.husbandry.feeding_stable` has a family-description refinement.
+
+The owner chose **Haunches-In** and **Haunches-Out** as the plain-language terms,
+with **Travers** and **Renvers** as searchable AKAs shown separately from titles.
+Four local display names change: `rider.mounted.travers`,
+`horse.mounted.travers`, `rider.in_hand.travers`, and `horse.in_hand.travers`.
+Their IDs, progress identity, and all 225 prior standards/versions stay unchanged.
+This does not add a Haunches-Out skill or merge Half-Pass; classification review
+is a separate, deferred decision.
+
+The owner-specified reference for the teaching is toward the arena interior or
+the centre of the specified circle for **in**, and away for **out**. State that
+reference and the line of travel explicitly; distinguish it from the inside of
+the horse's bend. Concise guide teaching explains the reference, while unpublished
+Half-Pass prose describes a related form performed on a diagonal line without changing
+published assessment identities.
+
+Refreshed canonical validation reports zero errors at **654.7 KB**. Canonical
+checksum: `140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`.
+Preservation proof confirms all 113 existing IDs and all 225 complete prior
+standards/versions unchanged: **108 prior records are deep-identical**, three add
+only Advanced and a third exercise, and the two existing Mounted `.travers`
+records have only canonical-name, alias, and guide-prose edits. Legacy mappings,
+public seed 161, and archives 01–04 are byte-unchanged. The original 25 Batch 05
+drafts are unchanged; exact usage evidence and the existing-meaning revision's
+baseline hash checks pass.
+
+All **31 unique focused checks** pass: 28 curriculum/naming/Dictionary checks and
+three fallback/profile/all-118-guide rendering checks. Analysis of eight changed
+test files is clean. The rebuilt WebAssembly/JavaScript release passes; all eight
+curriculum assets and public seed 161 byte-match source. All 27 private new drafts
+and the separate revision proposal are excluded from assets. Updated evidence is
+retained at `build/curriculum/batch_05_review.json` and
+`build/curriculum/batch_05_verification.json`. No checks remain pending.
+
+- In-Hand records assess bent haunch placement and bent diagonal travel from
+  ground cues, independently from their Mounted equivalents. Rider standards
+  use prepared horses; Horse standards use capable handlers. Walk is sufficient;
+  safe spacing, clear exits, and freedom from forced crossing take priority over
+  angles, distance, pace, or equipment style.
+- Jumping Advanced adds stride/line preparation for related fences and a
+  specialist-set combination beyond Intermediate's simple linked course. Rider
+  planning and following balance remain separate from Horse footwork and
+  responsiveness; no height, speed, or prescribed stride count is required.
+- Managing Horse Introductions assesses a gradual, monitored plan with health
+  clearance, experienced help, resource access, and safe alternatives; a supplied
+  case is valid and no loose-horse mixing or entry into conflict is required.
+  Feeding Advanced interprets supplied forage analyses and labels to review a
+  professionally agreed ration and prepare monitoring/review questions, without
+  prescribing supplements, treatment diets, or independently balanced rations.
+- [Dictionary Batch 05](../curriculum/dictionary/batch_05_drafts.json) contains
+  **27 new private draft meanings**, ten manual-only, including **Line of Travel**
+  and **Haunches-Out**. The separate private
+  [existing-meaning revision proposal](../curriculum/dictionary/batch_05_updates.json)
+  renames the published `travers` meaning to Haunches-In while preserving its ID
+  and slug. Draft references, aliases, usage, server validation, and revision
+  baseline protection pass.
+  None of these private proposals changes the published 161-meaning seed or
+  catalogue version 8; guide footers use published meanings only.
+- No separate Clipping or Liberty records are selected: clipping belongs within
+  Grooming, while liberty describes a working method/context. Driving, the
+  Haunches-Out (AKA Renvers) skill classification,
+  and Rollback remain deferred. No production data or deployment changes are part
+  of this preparation.
 
 ## Batch 04 release
 
