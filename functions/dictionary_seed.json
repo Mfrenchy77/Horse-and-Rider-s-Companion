@@ -2858,10 +2858,11 @@
   {
     "id": "travers",
     "slug": "travers",
-    "term": "Travers",
-    "definition": "An advanced lateral movement at walk or trot in which the horse bends slightly in the direction of travel, keeping the forehand along the track while carrying the hindquarters inward.",
-    "explanation": "Unlike shoulder-in (where bend faces away from travel), travers asks the horse to bend lightly toward the inside while moving along the rail on three or four tracks, increasing weight-bearing flexion on the inside hind leg. Because carrying load rises noticeably, work stays brief with frequent straight forward breaks. Never pull the head hard inward or crank the haunches over steeply; monitor hock and lumbosacral comfort carefully.",
+    "term": "Haunches-In",
+    "definition": "A bent lateral movement with the forehand on the reference track and the hindquarters positioned inward, with a gentle bend toward that inward side.",
+    "explanation": "Also called Travers. Inward means toward the arena interior or circle centre, rather than simply the side called inside because of the horse’s bend. The forehand follows its track while the haunches follow a separate inward track. On an open straight line, state the reference first. Half-Pass is a related form performed on a diagonal line.",
     "synonyms": [
+      "Travers",
       "haunches-in",
       "haunches in"
     ],
@@ -2870,7 +2871,7 @@
       "Biomechanics"
     ],
     "examples": [
-      "Use subtle outside-leg timing and a quiet inside seat bone to keep the forehand on the track during travers."
+      "Along the long side in Haunches-In, the forehand stays on the wall-side track while the hindquarters are farther into the arena."
     ],
     "relatedTerms": [
       "shoulder-in",
@@ -2884,16 +2885,12 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Classical/English lateral gymnastic exercise directly preceding half-pass.",
+    "usage": "Known as Travers in classical and dressage terminology; the same movement can be discussed and schooled across disciplines.",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
-    "editorial": {
-      "source": "Wave 3 Skill Tree Dictionary Expansion — locally implemented starter collection",
-      "standardVersion": 1
-    },
     "schemaVersion": 1
   },
   {
@@ -6419,6 +6416,1008 @@
     "resourceIds": [],
     "media": [],
     "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "cheekpiece",
+    "slug": "cheekpiece",
+    "term": "Cheekpiece",
+    "definition": "A strap along the side of a bridle that connects the headpiece to the bit or other lower headgear.",
+    "explanation": "Cheekpieces help position the headgear. Their length, buckles, and path should suit the horse’s head without rubbing or pulling nearby straps out of place.",
+    "synonyms": [
+      "cheekpieces",
+      "cheek piece",
+      "cheek pieces"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The fitter checked that each cheekpiece lay comfortably along the horse’s face."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "browband",
+      "noseband"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "browband",
+    "slug": "browband",
+    "term": "Browband",
+    "definition": "The bridle strap that crosses the forehead below the ears and joins the headpiece on either side.",
+    "explanation": "Its fit helps keep the headpiece in position. A browband that is too short can pull other parts of the bridle toward the ears.",
+    "synonyms": [
+      "browbands",
+      "brow band",
+      "brow bands"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "A decorative browband still needs to fit the individual horse comfortably."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "cheekpiece",
+      "poll"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "throatlatch-body",
+    "slug": "throatlatch-body",
+    "term": "Throatlatch (Body)",
+    "definition": "The area beneath and behind a horse’s jaw where the head joins the underside of the neck.",
+    "explanation": "This names a body area. A bridle strap passing below this area is often also called a throatlatch; that separate tack meaning is described under Throatlash (Bridle).",
+    "synonyms": [
+      "throatlatch area",
+      "throat latch area",
+      "throat-latch area"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "The handler described the location as the throatlatch area, behind the jaw."
+    ],
+    "relatedTerms": [
+      "poll",
+      "throatlash-bridle",
+      "bridle"
+    ],
+    "skillIds": [
+      "rider.in_hand.catch_halter_turnout",
+      "rider.in_hand.leading",
+      "rider.theory.balance_weight",
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "throatlash-bridle",
+    "slug": "throatlash-bridle",
+    "term": "Throatlash (Bridle)",
+    "definition": "A bridle strap that passes beneath the throat behind the jaw and helps keep the bridle from slipping off.",
+    "explanation": "It needs room for comfortable head movement and swallowing. This is a strap, not the horse’s throatlatch body area. Ask a suitable fitter about the individual bridle rather than copying a universal strap measurement.",
+    "synonyms": [
+      "throatlash",
+      "throatlashes",
+      "bridle throatlatch",
+      "throatlatch strap",
+      "throat-latch strap"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The helper checked the throatlash without tightening it against the throat."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "throatlatch-body",
+      "browband"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Throatlash is common British tack terminology; throatlatch is also used for this strap, particularly in North America.",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "opening-rein",
+    "slug": "opening-rein",
+    "term": "Opening Rein",
+    "definition": "A rein cue in which the rider moves a hand a little outward from the neck to indicate a direction.",
+    "explanation": "The cue works with the rider’s other aids and should soften when the horse answers. Opening a rein is different from dragging the head around or crossing the hand over the neck.",
+    "synonyms": [
+      "opening reins",
+      "open rein",
+      "open reins"
+    ],
+    "categories": [
+      "Communication",
+      "Riding"
+    ],
+    "examples": [
+      "The rider offered a small opening rein to help show the new direction."
+    ],
+    "relatedTerms": [
+      "aids",
+      "rein-contact",
+      "inside-outside-riding"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "counter-flexion",
+    "slug": "counter-flexion",
+    "term": "Counter-Flexion",
+    "definition": "A small sideways positioning of the head and upper neck away from the inside of the curve being travelled.",
+    "explanation": "Flexion concerns the head and upper neck; bend describes alignment through more of the body. Counter-flexion does not necessarily mean the whole horse is counter-bent, and it should not be forced.",
+    "synonyms": [
+      "counter flexion",
+      "counterflexion"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "An observer noticed a little outward head positioning on the curved track."
+    ],
+    "relatedTerms": [
+      "flexion",
+      "bend",
+      "asymmetry"
+    ],
+    "skillIds": [
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "draw-reins",
+    "slug": "draw-reins",
+    "term": "Draw Reins",
+    "definition": "Additional reins that pass from an attachment on the saddle or girth, through the bit rings, and back to the rider’s hands.",
+    "explanation": "This arrangement changes the rider’s mechanical influence on the bit. Draw reins can restrict the head and neck or increase pressure; they do not establish balance or understanding by themselves. Their description is not a recommendation to use them.",
+    "synonyms": [
+      "draw rein",
+      "draw-reins",
+      "draw-rein"
+    ],
+    "categories": [
+      "Tack",
+      "Welfare"
+    ],
+    "examples": [
+      "The learner identified draw reins by tracing their route through the bit rings."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "snaffle-bit",
+      "aids",
+      "side-reins"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "side-reins",
+    "slug": "side-reins",
+    "term": "Side Reins",
+    "definition": "A pair of straps connecting the bit or cavesson to a girth, saddle, or surcingle rather than to a rider’s hands.",
+    "explanation": "They are used in some supervised longeing and vaulting traditions. Designs differ, and their length and action can limit head and neck movement. They are not ordinary reins for leading, tying, or leaving a horse unattended.",
+    "synonyms": [
+      "side rein",
+      "side-reins",
+      "side-rein"
+    ],
+    "categories": [
+      "Tack",
+      "Groundwork"
+    ],
+    "examples": [
+      "The observer distinguished the side reins attached to the surcingle from the line held by the handler."
+    ],
+    "relatedTerms": [
+      "surcingle",
+      "longeing",
+      "cavesson",
+      "draw-reins"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "neck-strap-riding",
+    "slug": "neck-strap-riding",
+    "term": "Neck Strap (Riding)",
+    "definition": "A strap around the horse’s neck that a rider can hold for extra steadiness without pulling on the reins.",
+    "explanation": "It can help a rider protect the horse’s mouth while learning or recovering balance. It differs from a saddle grab strap and from a collar or strap used for restraint.",
+    "synonyms": [
+      "neck strap",
+      "neck straps",
+      "riding neck strap"
+    ],
+    "categories": [
+      "Tack",
+      "Riding"
+    ],
+    "examples": [
+      "The instructor offered a neck strap while the rider practised following the horse’s movement."
+    ],
+    "relatedTerms": [
+      "independent-seat",
+      "rein-contact",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance",
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "spur-riding",
+    "slug": "spur-riding",
+    "term": "Spur (Riding)",
+    "definition": "A small aid worn at the heel of a riding boot so the rider can give a more specific leg signal.",
+    "explanation": "Spur shapes vary. They are optional equipment, require a steady, controlled leg, and must not be used to punish, dig into, or injure a horse. A stronger spur is not a solution to pain or an unclear request.",
+    "synonyms": [
+      "spur",
+      "spurs",
+      "riding spurs"
+    ],
+    "categories": [
+      "Tack",
+      "Communication",
+      "Welfare"
+    ],
+    "examples": [
+      "The learner explained why controlled leg position matters before considering spurs."
+    ],
+    "relatedTerms": [
+      "aids",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.theory.understanding_rider_aids",
+      "rider.theory.pain_discomfort_fatigue",
+      "rider.mounted.mounting"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "riding-whip",
+    "slug": "riding-whip",
+    "term": "Riding Whip / Crop",
+    "definition": "A handheld aid used to make a learned signal clearer or more precise. A crop is a short type of riding whip.",
+    "explanation": "Lengths and designs vary with the activity. Use requires suitable instruction and careful timing; a whip must not be used in anger, to cause pain, or to replace checking why a horse is struggling.",
+    "synonyms": [
+      "riding whip",
+      "riding whips",
+      "whip",
+      "whips",
+      "riding crop",
+      "riding crops",
+      "crop",
+      "crops"
+    ],
+    "categories": [
+      "Tack",
+      "Communication",
+      "Welfare"
+    ],
+    "examples": [
+      "The observer looked for a clear cue and a calm response, rather than force."
+    ],
+    "relatedTerms": [
+      "aids",
+      "reinforcement",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "bell-boots",
+    "slug": "bell-boots",
+    "term": "Bell Boots",
+    "definition": "Boots that surround the pastern and cover the back of the hoof and heel area to reduce injury from another hoof striking it.",
+    "explanation": "Also called overreach boots, they differ from boots that protect the leg above the hoof. Their suitability, fit, cleanliness, and the individual horse’s risks matter; they cannot prevent every injury.",
+    "synonyms": [
+      "bell boot",
+      "overreach boot",
+      "overreach boots",
+      "over-reach boot",
+      "over-reach boots"
+    ],
+    "categories": [
+      "Tack",
+      "Care"
+    ],
+    "examples": [
+      "The learner identified the bell boots around the pasterns, separate from the leg boots."
+    ],
+    "relatedTerms": [
+      "overreaching",
+      "pastern",
+      "coronary-band",
+      "brushing-splint-boots"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "brushing-splint-boots",
+    "slug": "brushing-splint-boots",
+    "term": "Brushing / Splint Boots",
+    "definition": "Protective boots placed around the lower leg, especially its inner side, to reduce injury when another hoof or leg knocks against it.",
+    "explanation": "Designs and coverage vary. These boots protect against some impacts; they do not make poor coordination harmless or guarantee tendon support. Fit and clean contact surfaces matter, and unnecessary heat or rubbing calls for reassessment.",
+    "synonyms": [
+      "brushing boot",
+      "brushing boots",
+      "splint boot",
+      "splint boots"
+    ],
+    "categories": [
+      "Tack",
+      "Care"
+    ],
+    "examples": [
+      "The helper checked the inside protective area of the brushing boot for grit."
+    ],
+    "relatedTerms": [
+      "brushing-limb-contact",
+      "tendon-boots",
+      "bell-boots",
+      "cannon-bone"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Brushing boots is common British terminology; splint boots is common North American terminology, with designs varying between products.",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "tendon-boots",
+    "slug": "tendon-boots",
+    "term": "Tendon Boots",
+    "definition": "Protective boots designed to shield the back and sides of the lower leg, where important tendons run.",
+    "explanation": "Many jumping designs have an open front, but shapes and coverage vary. The name does not mean the boot can prevent tendon strain; impact protection, movement, fit, and heat still need consideration.",
+    "synonyms": [
+      "tendon boot"
+    ],
+    "categories": [
+      "Tack",
+      "Care"
+    ],
+    "examples": [
+      "The learner compared the areas covered by a tendon boot and a brushing boot."
+    ],
+    "relatedTerms": [
+      "tendon",
+      "fetlock",
+      "brushing-splint-boots"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "brushing-limb-contact",
+    "slug": "brushing-limb-contact",
+    "term": "Brushing (Limb Contact)",
+    "definition": "Contact in which a moving horse’s hoof or leg knocks or rubs the inner side of another leg.",
+    "explanation": "This is a form of limb interference, not grooming with a brush. It differs from overreaching, where a hind hoof strikes the back of a front foot. New or persistent contact may need assessment of movement and comfort.",
+    "synonyms": [
+      "brushing",
+      "brushing interference"
+    ],
+    "categories": [
+      "Movement",
+      "Care"
+    ],
+    "examples": [
+      "Here, brushing described leg-to-leg contact during movement, not grooming."
+    ],
+    "relatedTerms": [
+      "brushing-splint-boots",
+      "overreaching",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "standing-bandage",
+    "slug": "standing-bandage",
+    "term": "Standing Bandage",
+    "definition": "A padded lower-leg bandage intended for a horse at rest, rather than for exercise.",
+    "explanation": "It may provide protection or be part of professionally directed care. The padding and outer wrap must be suitable and evenly applied; a badly fitted bandage can harm the leg. Standing bandages do not provide the level of tendon support once commonly assumed.",
+    "synonyms": [
+      "standing bandages",
+      "standing wrap",
+      "standing wraps",
+      "stable bandage",
+      "stable bandages",
+      "stall bandage",
+      "stall bandages"
+    ],
+    "categories": [
+      "Care"
+    ],
+    "examples": [
+      "The carer checked the standing bandage while the horse rested."
+    ],
+    "relatedTerms": [
+      "cannon-bone",
+      "tendon",
+      "fetlock"
+    ],
+    "skillIds": [
+      "rider.husbandry.leg_wraps"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "quidding",
+    "slug": "quidding",
+    "term": "Quidding",
+    "definition": "Dropping partly chewed food from the mouth, often as damp clumps of hay.",
+    "explanation": "It can be a sign that chewing is uncomfortable or ineffective, including because of dental problems. Report it to the responsible carer and veterinarian rather than treating it as wastefulness or diagnosing the cause yourself.",
+    "synonyms": [
+      "quidded"
+    ],
+    "categories": [
+      "Health",
+      "Feeding"
+    ],
+    "examples": [
+      "The carer found partly chewed hay beside the feeder and reported the quidding."
+    ],
+    "relatedTerms": [
+      "forage",
+      "body-condition-score"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding",
+      "rider.husbandry.preventive_care_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "medication-withdrawal-period",
+    "slug": "medication-withdrawal-period",
+    "term": "Medication Withdrawal Period",
+    "definition": "A veterinarian-advised interval after medication before a horse competes, taking account of the treatment, the horse, and the applicable rules.",
+    "explanation": "A published detection time is not a withdrawal time. The veterinarian considers an individual safety margin and other relevant restrictions. No single interval guarantees a negative test, and completion of an interval does not by itself mean a horse is fit to compete.",
+    "synonyms": [
+      "medication withdrawal time",
+      "withdrawal period",
+      "withdrawal periods",
+      "withdrawal time",
+      "withdrawal times"
+    ],
+    "categories": [
+      "Health",
+      "Competition"
+    ],
+    "examples": [
+      "Before entering, the owner asked the treating veterinarian about the medication withdrawal period."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.husbandry.medications"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "abdominal-quadrants",
+    "slug": "abdominal-quadrants",
+    "term": "Abdominal Quadrants",
+    "definition": "Four areas used to describe the horse’s abdomen: upper and lower areas on the left and right sides.",
+    "explanation": "When checking gut sounds, a trained person uses these areas to report where sounds were heard. They are reference locations, not four separate organs. Sounds alone cannot establish a diagnosis or rule out colic.",
+    "synonyms": [
+      "abdominal quadrant",
+      "gut quadrant",
+      "gut quadrants"
+    ],
+    "categories": [
+      "Anatomy",
+      "Health"
+    ],
+    "examples": [
+      "The veterinarian asked which abdominal quadrant the observation came from."
+    ],
+    "relatedTerms": [
+      "gut-motility",
+      "colic",
+      "barrel-horse"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "horse.in_hand.vet_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "pace-gait",
+    "slug": "pace-gait",
+    "term": "Pace (Gait)",
+    "definition": "A two-beat gait in which the front and hind legs on the same side move together, alternating with the pair on the other side.",
+    "explanation": "This lateral pairing differs from the diagonal pairing of trot and from four-beat ambling gaits. Pace is a natural, selected gait in some horses; recognising it is different from assuming any uneven or tense movement is a correct pace.",
+    "synonyms": [
+      "pace",
+      "pacing",
+      "two-beat pace",
+      "two beat pace"
+    ],
+    "categories": [
+      "Gaits"
+    ],
+    "examples": [
+      "The observer identified same-side pairs in the pace, rather than the opposite-side pairs of trot."
+    ],
+    "relatedTerms": [
+      "trot",
+      "ambling-gait",
+      "diagonal-pairs"
+    ],
+    "skillIds": [
+      "horse.mounted.ambling_gaits",
+      "rider.mounted.ambling_gaits",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "related-distance-jumping",
+    "slug": "related-distance-jumping",
+    "term": "Related Distance (Jumping)",
+    "definition": "A planned distance between fences where the approach, landing, and strides from one jumping effort affect preparation for the next.",
+    "explanation": "The line may be straight or curved. The horse, fence shapes, footing, and setup affect how it rides, so a related distance is not a universal spacing or a fixed stride-count target. A suitable specialist sets and reviews the exercise.",
+    "synonyms": [
+      "related distance",
+      "related distances",
+      "related fences"
+    ],
+    "categories": [
+      "Jumping"
+    ],
+    "examples": [
+      "The rider discussed how the first landing would influence the next fence."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "canter"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "jumping-combination",
+    "slug": "jumping-combination",
+    "term": "Combination (Jumping)",
+    "definition": "A closely linked set of jumping efforts arranged to be negotiated in succession as one connected question.",
+    "explanation": "In arena jumping, doubles and triples commonly contain two or three elements with a short distance between them. Details depend on the discipline and setup. A combination needs specific preparation; being comfortable over one fence does not establish readiness for every combination.",
+    "synonyms": [
+      "jumping combination",
+      "jumping combinations",
+      "combination",
+      "combinations",
+      "double combination",
+      "triple combination"
+    ],
+    "categories": [
+      "Jumping"
+    ],
+    "examples": [
+      "The trainer assessed readiness for each element and the short link between them."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "cross-pole",
+      "canter"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "forage-analysis",
+    "slug": "forage-analysis",
+    "term": "Forage Analysis",
+    "definition": "Laboratory testing of a forage sample to measure or estimate the nutrients it contains.",
+    "explanation": "A useful sample represents the forage being fed; a report cannot describe every bale or mouthful. Its units, water basis, and sampling quality matter. A veterinarian or qualified equine nutritionist can use the results when reviewing the whole feeding plan.",
+    "synonyms": [
+      "forage analyses",
+      "hay analysis",
+      "hay analyses",
+      "forage testing"
+    ],
+    "categories": [
+      "Feeding"
+    ],
+    "examples": [
+      "The carer brought the forage analysis and feed labels to the nutrition review."
+    ],
+    "relatedTerms": [
+      "forage",
+      "dry-matter",
+      "as-fed-basis"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "dry-matter",
+    "slug": "dry-matter",
+    "term": "Dry Matter",
+    "definition": "The part of a feed left after its water content is removed.",
+    "explanation": "A dry-matter basis expresses nutrient amounts relative to that water-free portion. It helps compare feeds with different moisture contents. Check the report’s basis before comparing figures; a dry-matter percentage and an as-fed percentage describe different things.",
+    "synonyms": [
+      "dry matter basis",
+      "dry-matter basis",
+      "dry-matter"
+    ],
+    "categories": [
+      "Feeding"
+    ],
+    "examples": [
+      "The learner compared both forage reports on a dry-matter basis."
+    ],
+    "relatedTerms": [
+      "as-fed-basis",
+      "forage-analysis",
+      "forage"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "as-fed-basis",
+    "slug": "as-fed-basis",
+    "term": "As-Fed Basis",
+    "definition": "A way of expressing feed amounts or nutrient values that includes the water present in the feed as offered.",
+    "explanation": "As-fed figures include the feed’s water, while dry-matter figures exclude it. That difference can make nutrient percentages look different for the same feed. Compare figures on the same basis and ask for help when the basis is unclear.",
+    "synonyms": [
+      "as-fed",
+      "as fed basis",
+      "as-fed values",
+      "as fed values",
+      "as-sampled basis"
+    ],
+    "categories": [
+      "Feeding"
+    ],
+    "examples": [
+      "The report stated that its nutrient figures were on an as-fed basis."
+    ],
+    "relatedTerms": [
+      "dry-matter",
+      "forage-analysis",
+      "forage"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "line-of-travel",
+    "slug": "line-of-travel",
+    "term": "Line of Travel",
+    "definition": "The intended path or route along which the horse moves. It may be straight or curved.",
+    "explanation": "During lateral work, the horse’s body can be angled relative to this route. A straight line alone has no inherent inside or outside. For Haunches-In and Haunches-Out, use the arena interior or circle centre as the reference; on an open straight line, state the chosen reference first.",
+    "synonyms": [
+      "line-of-travel",
+      "lines of travel"
+    ],
+    "categories": [
+      "Riding",
+      "Movement"
+    ],
+    "examples": [
+      "In a diagonal half-pass, the route crosses the arena while the horse’s body stays angled to that route."
+    ],
+    "relatedTerms": [
+      "straightness",
+      "lateral-movement",
+      "travers",
+      "haunches-out",
+      "half-pass"
+    ],
+    "skillIds": [
+      "rider.theory.bend_flexion_straightness",
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.mounted.travers",
+      "horse.mounted.travers",
+      "rider.mounted.half_pass",
+      "horse.mounted.half_pass"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "haunches-out",
+    "slug": "haunches-out",
+    "term": "Haunches-Out",
+    "definition": "A bent lateral movement with the hindquarters on the reference track and the forehand set inward, while the horse is bent outward.",
+    "explanation": "Also called Renvers. Here, inward is toward the arena interior or circle centre; outward is away. Along a wall, the hindquarters stay near it and the shoulders travel farther into the arena. This arena/circle reference differs from calling a side inside because of the horse’s bend.",
+    "synonyms": [
+      "haunches out",
+      "Renvers"
+    ],
+    "categories": [
+      "Riding",
+      "Lateral Movements"
+    ],
+    "examples": [
+      "Along the long side in Haunches-Out, the hindquarters stay on the wall-side track while the forehand is farther inward."
+    ],
+    "relatedTerms": [
+      "travers",
+      "line-of-travel",
+      "lateral-movement",
+      "bend",
+      "half-pass"
+    ],
+    "skillIds": [
+      "rider.mounted.travers",
+      "horse.mounted.travers"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The reference must be clear. On an open straight line, agree what counts as inward and outward before naming the movement.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,

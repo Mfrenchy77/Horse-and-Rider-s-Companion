@@ -29,15 +29,12 @@ void main() {
     };
   });
 
-  test('draft meanings have distinct identities and resolvable links', () {
-    expect(drafts, isNotEmpty);
+  test('archived meanings have distinct identities and resolvable links', () {
+    expect(drafts, hasLength(27));
     final entries = [...published, ...drafts];
     final ids = entries.map((entry) => entry.id).toSet();
-    expect(ids, hasLength(entries.length));
-    expect(
-      entries.map((entry) => entry.slug).toSet(),
-      hasLength(entries.length),
-    );
+    expect(drafts.map((entry) => entry.id).toSet(), hasLength(drafts.length));
+    expect(drafts.map((entry) => entry.slug).toSet(), hasLength(drafts.length));
     final nameOwners = <String, String>{};
     for (final entry in entries) {
       for (final rawName in [entry.term, ...entry.strings('synonyms')]) {
@@ -69,31 +66,68 @@ void main() {
   test(
     'unpublished wording stays out of public lookup and contextual help',
     () {
-      for (final entry in drafts) {
+      final privateEntries = [...drafts, ...updates];
+      for (final entry in privateEntries) {
         expect(entry.published, isFalse);
-        expect(published.any((live) => live.id == entry.id), isFalse);
-        expect(matchDictionaryTerms(entry.term, drafts), isEmpty);
+        expect(matchDictionaryTerms(entry.term, privateEntries), isEmpty);
         expect(
-          lookupSelectedDictionaryTerm(entry.term, drafts).hasMatch,
+          lookupSelectedDictionaryTerm(entry.term, privateEntries).hasMatch,
           isFalse,
         );
       }
     },
   );
 
-  test('review preview preserves manual lookup and ambiguity decisions', () {
-    final preview = [
-      ...published,
-      for (final entry in drafts)
-        DictionaryEntry({...entry.data, 'status': 'published'}),
-    ];
+  test('approved meanings expose only the reviewed public projection', () {
+    const publicFields = {
+      'id',
+      'slug',
+      'schemaVersion',
+      'term',
+      'definition',
+      'explanation',
+      'synonyms',
+      'categories',
+      'usage',
+      'regionalUsage',
+      'examples',
+      'relatedTerms',
+      'skillIds',
+      'resourceIds',
+      'contextual',
+      'media',
+      'status',
+      'revision',
+      'attributions',
+    };
+    for (final draft in [...drafts, ...updates]) {
+      final live = published.singleWhere((entry) => entry.id == draft.id);
+      expect(live.published, isTrue);
+      expect(live.data.keys.toSet().difference(publicFields), isEmpty);
+      expect(live.data, {
+        for (final field in draft.data.entries)
+          if (publicFields.contains(field.key)) field.key: field.value,
+        'status': 'published',
+      });
+      expect(draft.data['editorial'], isNotEmpty);
+      final mixedLookup = lookupSelectedDictionaryTerm(draft.term, [
+        ...drafts,
+        ...updates,
+        ...published,
+      ]);
+      expect(mixedLookup.exactMatch?.published, isTrue);
+      expect(mixedLookup.exactMatch?.data, live.data);
+    }
+  });
+
+  test('published meanings preserve manual lookup and ambiguity decisions', () {
     for (final entry in drafts) {
       expect(
-        lookupSelectedDictionaryTerm(entry.term, preview).exactMatch?.id,
+        lookupSelectedDictionaryTerm(entry.term, published).exactMatch?.id,
         entry.id,
-        reason: 'Exact lookup should find ${entry.id} after approval.',
+        reason: 'Exact lookup should find the approved ${entry.id} meaning.',
       );
-      final matches = matchDictionaryTerms(entry.term, preview);
+      final matches = matchDictionaryTerms(entry.term, published);
       expect(
         matches.any((match) => match.entry.id == entry.id),
         entry.contextual,
@@ -102,44 +136,36 @@ void main() {
     }
   });
 
-  test('canonical rename preserves the meaning identity and stays private', () {
-    expect(updates, hasLength(1));
-    final update = updates.single;
-    final previous = published.singleWhere((entry) => entry.id == update.id);
-    expect(update.id, 'travers');
-    expect(update.slug, previous.slug);
-    expect(update.term, 'Haunches-In');
-    expect(update.published, isFalse);
-    expect(update.data['revision'], (previous.data['revision'] as int) + 1);
-    expect(update.strings('synonyms'), contains('Travers'));
-    expect(update.data['editorial'], isNotEmpty);
-    expect(matchDictionaryTerms('Travers', updates), isEmpty);
-    expect(
-      lookupSelectedDictionaryTerm('Travers', [
-        ...published,
-        ...updates,
-      ]).exactMatch?.data,
-      previous.data,
-    );
-
-    final preview = [
-      ...published.where((entry) => entry.id != update.id),
-      for (final entry in drafts)
-        DictionaryEntry({...entry.data, 'status': 'published'}),
-      DictionaryEntry({...update.data, 'status': 'published'}),
-    ];
-    final ids = preview.map((entry) => entry.id).toSet();
-    for (final term in ['Travers', 'Haunches-In']) {
-      final match = lookupSelectedDictionaryTerm(term, preview).exactMatch;
-      expect(match?.id, previous.id);
-      expect(match?.slug, previous.slug);
-      expect(match?.term, 'Haunches-In');
-    }
-    for (final related in update.strings('relatedTerms')) {
-      expect(ids, contains(related));
-    }
-    for (final skillId in update.strings('skillIds')) {
-      expect(skillIds, contains(skillId));
-    }
-  });
+  test(
+    'canonical rename preserves the published identity and separate meanings',
+    () {
+      expect(updates, hasLength(1));
+      final update = updates.single;
+      final live = published.singleWhere((entry) => entry.id == update.id);
+      final editorial = update.data['editorial'] as Map;
+      final baseline = editorial['baseline'] as Map;
+      expect(update.id, 'travers');
+      expect(live.slug, 'travers');
+      expect(update.term, 'Haunches-In');
+      expect(update.published, isFalse);
+      expect(live.data['revision'], (baseline['revision'] as int) + 1);
+      expect(update.strings('synonyms'), contains('Travers'));
+      expect(matchDictionaryTerms('Travers', updates), isEmpty);
+      for (final term in ['Travers', 'Haunches-In']) {
+        final match = lookupSelectedDictionaryTerm(term, published).exactMatch;
+        expect(match?.id, 'travers');
+        expect(match?.slug, 'travers');
+        expect(match?.term, 'Haunches-In');
+      }
+      for (final term in ['Renvers', 'Haunches-Out']) {
+        final match = lookupSelectedDictionaryTerm(term, published).exactMatch;
+        expect(match?.id, 'haunches-out');
+        expect(match?.term, 'Haunches-Out');
+      }
+      expect(
+        lookupSelectedDictionaryTerm('Half-Pass', published).exactMatch?.id,
+        'half-pass',
+      );
+    },
+  );
 }
