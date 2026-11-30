@@ -359,6 +359,10 @@ void main() {
           allSubmitted.first.targetSkillId,
           'rider.in_hand.yield_forequarters',
         );
+        expect(
+          allSubmitted.first.contributionCategory,
+          SuggestionCategory.componentOrExample,
+        );
       },
     );
 
@@ -399,6 +403,99 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sign In Required'), findsOneWidget);
     });
+
+    testWidgets(
+      'Horse context empty search submits a horse-subject suggestion',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        harness.cubit.emit(
+          harness.cubit.state.copyWith(
+            user: const User(
+              id: 'rider-1',
+              name: 'Rider One',
+              email: 'rider1@example.com',
+              isGuest: false,
+              emailVerified: true,
+            ),
+            isGuest: false,
+            isForRider: false,
+            usersProfile: RiderProfile(
+              id: 'rider-1',
+              name: 'Rider One',
+              email: 'rider1@example.com',
+            ),
+            horseProfile: HorseProfile(id: 'horse-1', name: 'Comet'),
+          ),
+        );
+
+        await tester.pumpWidget(
+          MultiRepositoryProvider(
+            providers: [
+              RepositoryProvider<SkillTreeSuggestionsRepository>.value(
+                value: suggestionsRepo,
+              ),
+            ],
+            child: BlocProvider<AppCubit>.value(
+              value: harness.cubit,
+              child: MaterialApp(
+                home: SkillTreeV2View(
+                  repository: SkillTreeV2Repository(
+                    store: InMemorySkillTreeV2Store(
+                      families: baseFamilies,
+                      skills: baseSkills,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const Key('skillTreeV2SearchField')),
+          'Unlisted horse term',
+        );
+        await tester.pumpAndSettle();
+        final suggest = find.byKey(const Key('skillTreeV2SuggestFromSearch'));
+        await tester.ensureVisible(suggest);
+        await tester.tap(suggest);
+        await tester.pumpAndSettle();
+        expect(find.text('Choose a type of suggestion'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('suggestionCategoryField')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Missing Term or Alias').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('suggestionTitleField')),
+          'Add horse turnout synonym',
+        );
+        await tester.enterText(
+          find.byKey(const Key('suggestionDescriptionField')),
+          'Include regional pasture turnout wording for horse handling.',
+        );
+        await tester.tap(find.byKey(const Key('suggestionSubmitButton')));
+        await tester.pumpAndSettle();
+
+        final submitted = await suggestionsRepo.fetchMySuggestions(
+          submitterUid: 'rider-1',
+        );
+        expect(submitted, hasLength(1));
+        expect(submitted.single.subject, 'horse');
+        expect(submitted.single.targetSkillId, isNull);
+        expect(
+          submitted.single.contributionCategory,
+          SuggestionCategory.missingTermOrAlias,
+        );
+      },
+    );
 
     testWidgets('Hides Also known as when skill has no distinct aliases', (
       tester,
