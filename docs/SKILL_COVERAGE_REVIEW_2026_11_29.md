@@ -2,7 +2,7 @@
 
 **Earlier review outcomes:** Contact/Connection was published as `rev_000007` and disease-prevention teaching as `rev_000008`. Ambling Gaits and Jumping were published as `rev_000009`, with curriculum `b2d7b70` and matching app/navigation fix `de8bf7d`. Jumping belongs in the existing Terrain & Obstacles family. See [Project State](PROJECT_STATE.md#mounted-expansion-release) for the verified release and rollback record. Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
-**Current production release:** Batch 06 is published, deployed, and verified from `cda198e` as **`rev_000014` / 33 families / 118 skills / 238 standards / 84 legacy mappings**, with **214 Dictionary meanings/version 11**. All 151 canonical objects match a fresh export; publication is completed/immutable and idle with the draft cleared. Dictionary publication created 26, updated none, and preserved all 188 old production documents exactly, including timestamps/media/attributions. New public projections retain eight manual-only flags, exclude private fields, and have valid links. Hosting `0575c693e9d77bce` released at `2026-11-30T01:59:13.127Z`; the matching build, all 26 public artifact comparisons across both domains, and live review pass. Revision 13, Dictionary 188/version 10, and client `c8fc9731e0f1af67` in `pre-batch-06-20261129` are saved for rollback. See [the Batch 06 release record](PROJECT_STATE.md#batch-06-release). Earlier release snapshots below are historical.
+**Current production release:** Batch 07 is published, deployed, and verified as **`rev_000015` / 33 families / 118 skills / 242 standards / 84 legacy mappings**, with **235 Dictionary meanings/version 12**. All 151 canonical source/export objects deeply match; revision 15 is completed/immutable, publication idle, and draft cleared. Dictionary publication created 21, updated none, and preserved all 214 earlier complete documents including timestamps/media/attributions. New public projections retain 12 manual-only flags, exclude private fields, and have valid links to 118 active skills. The matching JS/WASM build passes and all eight curriculum assets plus seed 235 byte-match source; private archives and Driving proposal are excluded. Hosting `8f1d53009473a949` released at `2026-11-30T03:47:48.501Z`; all 26 public byte/hash checks across both domains and desktop/390×844 live review pass. Revision 14, Dictionary 214/version 11, and client `0575c693e9d77bce` in verified clone `pre-batch-07-20261129` are saved for rollback. See [the Batch 07 release record](PROJECT_STATE.md#batch-07-release). Earlier release snapshots below are historical.
 
 **Current Driving decision:** after feedback from driving friends, the owner
 approved Driving as its own Category under both Rider and Horse. This supersedes
@@ -10,17 +10,17 @@ the earlier pending/deferred placement statements retained below as history. The
 [Driving category map](DRIVING_CATEGORY_PROPOSAL.md) remains a design proposal;
 no Driving curriculum or category/schema/navigation support is implemented.
 
-## Batch 07 local coverage preparation
+## Batch 07 coverage and release snapshot
 
-**Local only—not published or deployed.** The same **33 families / 118 skill IDs /
-84 legacy mappings** now have **242 local standards** after four version-1
+**Published, deployed, and verified with owner authorization.** The same **33 families / 118 skill IDs /
+84 legacy mappings** now have **242 standards** after four version-1
 additions. All **238 previous standards/versions and earlier guide
 exercises/fields remain intact**, **114 earlier skill records are deep-identical**,
 and families/legacy mappings are unchanged. Production remains the verified
-Batch 06 checkpoint above.
+Batch 07 release checkpoint above.
 
-Content/tests are committed locally as `498daad`; the separate search UI commit
-is `e3f8393`. Neither is published or deployed.
+Content/tests are committed as `498daad`, the separate search UI as `e3f8393`,
+and Dictionary public projections/tests as `029255f`. Revision 15, Dictionary version 12, and Hosting `8f1d53009473a949` are verified.
 
 | Selected extension | Classification and boundary |
 |---|---|
@@ -28,23 +28,39 @@ is `e3f8393`. Neither is published or deployed.
 | Rider/Horse Mounted Turn on the Haunches Advanced | Collected-walk Walk Pirouette extends the same capability through preparation, turn, and exit, with active hind-foot stepping. It is an added level rather than another skill; Canter Pirouette remains separate. |
 
 Dictionary [Batch 07](../curriculum/dictionary/batch_07_drafts.json) contains **21
-private drafts, 12 manual-only**. Public seed **214** is unchanged. Verification
-passes **17 domain tests, five private Dictionary tests, one guide widget smoke
-covering all 118 skills/all 242 available levels, and 24 V2 widget tests**:
-**47 unique tests**, with **five analyzed files clean**. UI commit `e3f8393` adds
+private drafts, 12 manual-only**, with the archive unchanged. Source seed **235**
+contains their 21 approved public-only projections; all 214 prior source objects
+are unchanged. Final Dictionary verification passes **64 tests across 11 files**,
+six changed test files analyze clean, and server validation passes for **21
+drafts and 235 public entries**. Prior **17 domain tests, one all-118/all-242 guide
+smoke, and 24 V2 widget tests** pass, with clean curriculum/guide and UI analysis.
+UI commit `e3f8393` adds
 an accent Category eyebrow and accessible Category label to search family
 headers; canonical names, filtering, progress, and navigation remain unchanged.
 Mobile 390/desktop 1200 tests select the correct In-Hand/Mounted Haunches-In
 IDs/realms; captures under `build/ui_review/batch_07/` were inspected.
 
-The JavaScript/WebAssembly release build passes. All eight curriculum assets
-and public seed 214 byte-match source; private drafts and the Driving proposal
-are excluded. Local checksum is
+The JavaScript/WebAssembly build passes. All eight curriculum assets and seed
+235 byte-match source; private archives and the Driving proposal are excluded. Canonical checksum is
 `34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`.
 Import, preservation, and verification evidence is retained in
 `build/curriculum/batch_07_import.json`, `batch_07_preservation.json`, and
-`batch_07_verification.json`. No production writes or push occurred. These local
-checks do not establish a published Batch 07 curriculum or deployed UI.
+`batch_07_verification.json`. The saved release baseline is revision 14 in
+`build/release/batch_07_curriculum_before/`, Dictionary 214/version 11 in
+`build/release/batch_07_dictionary_before.json`, and Hosting
+`0575c693e9d77bce`. Clone `pre-batch-07-20261129` is read-back verified. SDK
+checks establish published revision 15 and Dictionary 235/version 12. Hosting
+`8f1d53009473a949` released at `2026-11-30T03:47:48.501Z`; all 26 public byte/hash
+checks across both domains pass (`build/release/batch_07_artifact_checks.json`).
+Desktop and 390×844 live review verifies distinct In-Hand/Mounted search labels
+and same-name contexts, walk-only Leg Yield Introductory, Advanced Turn on the
+Haunches, and the new Walk Pirouette popup. Horse counterpart browsing retains
+Advanced, shows Browsing Horse Skills, disables Learning/Proficient, and has no
+Log Practice. Combined evidence is `build/release/batch_07_release.json`.
+The combined release record is authoritative; the `build/curriculum/` evidence
+above retains its preparation-era seed-214/local checkpoint.
+No progress/verification writes, Functions/rules/custom-claim changes, or push
+occurred.
 
 The Driving map proposes **three families per Subject**—Harness & Vehicle
 Preparation, Driving Control & Coordination, and Terrain & Outings—with **15 core
@@ -54,7 +70,9 @@ Ground Driving has no attached vehicle or load; drawing a vehicle or load
 belongs to Driving even when the person is on foot.
 Singles, pairs, and teams identify the demonstrated configuration; horse count
 does not define difficulty, and single-horse proficiency does not certify teams.
-The map and app implementation remain separate from this local level batch.
+The map and app implementation remain separate from this level release. There
+is no predefined remaining batch count and no Batch 08 queued; Driving is the
+next mapped expansion.
 
 ## Batch 06 coverage and release snapshot
 
@@ -371,7 +389,7 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Batch 07 remains local at 118 skills/242 standards with 21 private Dictionary drafts and public seed 214 unchanged. Driving Category placement is approved under both Subjects; its map remains proposed and its app support is not implemented. Haunches-Out classification and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Batch 07 is published, deployed, and verified at revision 15/118 skills/242 standards and Dictionary 235/version 12, with all 214 earlier complete Dictionary documents preserved, Hosting `8f1d53009473a949`, and all public/live checks passing. Driving Category placement is approved under both Subjects; its map remains proposed and its app support is not implemented. Haunches-Out classification and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.
 

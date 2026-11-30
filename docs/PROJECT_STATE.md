@@ -1,77 +1,70 @@
 # Project State
 
-Batch 06 is published, deployed, and verified from source **`cda198e`**. Active
-curriculum **`rev_000014`** contains **33 families, 118 skills, 238 standards, and
-84 legacy mappings**; Dictionary is **214 meanings / catalogue version 11**.
-Hosting **`0575c693e9d77bce`** released at **`2026-11-30T01:59:13.127Z`**. The
-matching build, public artifacts, and live review pass. Earlier releases are
-retained below as history.
+Batch 07 is published, deployed, and verified with owner authorization. Active
+curriculum **`rev_000015`** contains **33 families, 118 skills, 242 standards, and
+84 legacy mappings**; Dictionary is **235 meanings / catalogue version 12**.
+Hosting **`8f1d53009473a949`** released at **`2026-11-30T03:47:48.501Z`**
+(November 29 locally). The matching build, all 26 public artifact comparisons,
+and desktop/mobile live review pass. Earlier releases are retained below as history.
 
-**Current local work:** Batch 07 prepares four added levels and 21 private
-Dictionary drafts; it has not been published or deployed. The owner has approved
-Driving as a separate Category under Rider and Horse, while its family/skill map
-and app support remain proposed. See the local preparation record below.
+The owner has approved Driving as a separate Category under Rider and Horse;
+its family/skill map remains proposed and app support is not implemented.
+There is no predefined remaining batch count and no Batch 08 queued.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 118 skills, 238 difficulty standards, 84 legacy mappings**.
-  Active `rev_000014` checksum:
-  `83a456d64cbf0a1a0e9cd7b0f2d1c010af9aa95243614f5fd1e890f81802708c`.
-  The normal Admin workflow published exactly **7 modified, 0 added, 0 removed,
-  and 0 family changes**. SDK read-back confirms revision 14 is completed and
-  immutable, publication is idle, the draft is cleared, and all **151 canonical
-  family/skill objects** match a fresh production export.
-- Dictionary: **214 meanings / catalogue version 11**. Default additive publication
-  created **26 meanings, updated none, and left all 188 old production documents
-  exact**, including timestamps, media, and attributions. All 26 new public
-  projections match source, retain eight manual-only flags, exclude private
-  fields, and have valid skill/meaning links. The source archive remains private
-  and draft.
-- Source **`cda198e`** passes 17 focused domain tests, one highest-level guide
-  widget smoke covering all 118 skills, 59 Dictionary tests, and clean analysis
-  of the two curriculum/guide test files plus five Dictionary files. Server
-  validation covers all 26 drafts and the 214-meaning seed. The matching
-  JavaScript/WebAssembly build passes; all eight curriculum assets and Dictionary
-  214 byte-match source, with private archives excluded.
-- Hosting **`0575c693e9d77bce`** from `cda198e` released at
-  **`2026-11-30T01:59:13.127Z`**. All **26 public byte/hash comparisons across both
-  production domains** pass. Live review verifies Walk Advanced and its Horse
-  counterpart, Extended Walk contextual help, Stable Care Intermediate,
-  Clipping alias/optional guidance, and manual Scratches → Pastern Dermatitis
-  lookup with the correct full stable URL. Horse browsing retains Advanced,
-  shows **Browsing Horse Skills**, disables both progress checkboxes, exposes no
-  Log Practice, and returns correctly to Rider context.
-- Rollback baseline: curriculum **`rev_000013`**, checksum
-  `140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`,
-  saved in `build/release/batch_06_curriculum_before/`; Dictionary backup
-  `build/release/batch_06_dictionary_before.json` contains **188 meanings/version
-  10**. The verified Hosting clone **`pre-batch-06-20261129`** preserves client
-  **`c8fc9731e0f1af67`**.
-- All **233 earlier standards/versions** remain intact and **111 previous records
-  are deep-identical**. No learner progress or verification writes, Functions
-  deployment, rules/custom-claim changes, or GitHub push occurred.
-- Combined release evidence: `build/release/batch_06_release.json`. Individual
-  evidence includes `batch_06_curriculum_after_verification.json`,
-  `batch_06_dictionary_after_verification.json`, `batch_06_artifact_checks.json`,
-  and `batch_06_hosting_channels_after.json` under `build/release/`. Generated
+- Curriculum: active **`rev_000015`**, **33 families / 118 skills / 242 standards /
+  84 legacy mappings**. Canonical checksum:
+  `34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`.
+  SDK read-back confirms completed/immutable status, idle publication, cleared
+  draft, and deep agreement of all **151 canonical family/skill objects** with a
+  fresh production export. All 238 earlier standards/versions and prior guide
+  exercises/fields are preserved; 114 earlier records remain deep-identical.
+- Dictionary: **235 meanings / catalogue version 12**. Additive publication
+  created **21, updated 0**, and preserved **all 214 earlier complete production
+  documents exactly**, including timestamps, media, and attributions. All 21 new
+  public projections match source, retain **12 manual-only flags**, exclude
+  private fields, and have valid skill/meaning links to the active 118 skills.
+  The unchanged 21-entry source archive stays private/draft.
+- Sources: curriculum/content tests **`498daad`**, independent search UI
+  **`e3f8393`**, Dictionary public projections/tests **`029255f`**. Verification
+  passes 17 domain tests, one guide smoke covering all 118 skills/all 242 levels,
+  24 V2 widget tests, and 64 Dictionary tests across 11 files. Curriculum/guide
+  and two-file UI analysis are clean; six changed Dictionary test files analyze
+  clean. Server validation passes for 21 archive drafts and 235 public entries.
+- The JavaScript/WebAssembly release build passes. All **eight curriculum assets
+  and the 235-meaning seed byte-match source**; private archives and the Driving
+  proposal are excluded.
+- Hosting **`8f1d53009473a949`** released at **`2026-11-30T03:47:48.501Z`**.
+  All **26 public byte/hash checks across both production domains** pass.
+  Desktop and **390×844** mobile live review verifies In-Hand/Mounted search
+  labels and distinct same-name contexts, walk-only Leg Yield Introductory,
+  Advanced Turn on the Haunches, the new Walk Pirouette definition, and Horse
+  counterpart browsing with Advanced retained and recording disabled.
+- Rollback baseline: curriculum **`rev_000014`**, checksum
+  `83a456d64cbf0a1a0e9cd7b0f2d1c010af9aa95243614f5fd1e890f81802708c`,
+  in `build/release/batch_07_curriculum_before/`; Dictionary **214/version 11** in
+  `build/release/batch_07_dictionary_before.json`; client **`0575c693e9d77bce`**
+  retained in read-back-verified clone **`pre-batch-07-20261129`**.
+- No progress/verification writes, Functions deployment, rules/custom-claim
+  changes, or GitHub push occurred.
+- Combined evidence: `build/release/batch_07_release.json`. Individual evidence
+  includes `batch_07_curriculum_after_verification.json`,
+  `batch_07_dictionary_after_verification.json`, `batch_07_artifact_checks.json`,
+  and `batch_07_hosting_channels_after.json` under `build/release/`. Generated
   evidence and backups remain outside Git.
 
-## Batch 07 local preparation
+## Batch 07 release
 
-**Status: local only; not published or deployed.** Production remains
-`rev_000014` at **33 families / 118 skills / 238 standards / 84 legacy mappings**,
-with **214 Dictionary meanings / catalogue version 11** and the verified Batch
-06 Hosting release above.
-
-Content/tests are committed locally as **`498daad`** (six files); the search UI
-fix is the independent local commit **`e3f8393`**. Neither is published or deployed.
-
-Local curriculum retains the same **33 families, 118 skill IDs, and 84 legacy
+**Status: published, deployed, and verified with explicit owner authorization.**
+Sources are curriculum/content tests **`498daad`** (six files), independent
+search UI **`e3f8393`**, and Dictionary public projections/tests **`029255f`**.
+Published curriculum retains the same **33 families, 118 skill IDs, and 84 legacy
 mappings**, adding four version-1 standards for **242 standards**:
 
-| Existing records | Local addition | Boundary |
+| Existing records | Released addition | Boundary |
 |---|---|---|
 | `rider.mounted.leg_yield`, `horse.mounted.leg_yield` | Introductory | Simple forward-and-sideways steps at walk and a calm return to straight walking; trot is not required. Rider coordination and Horse response remain independently assessed. |
 | `rider.mounted.turn_on_haunches`, `horse.mounted.turn_on_haunches` | Advanced | Walk Pirouette: collected four-beat walk through approach, turn, and exit, with active hind-foot stepping. This extends Turn on the Haunches rather than creating a new record; Canter Pirouette remains separate. |
@@ -79,33 +72,57 @@ mappings**, adding four version-1 standards for **242 standards**:
 All **238 earlier standard objects/versions and earlier guide exercises/fields
 remain intact**, and **114 previous skill records are deep-identical**. No IDs,
 families, or legacy mappings are added or renamed; family objects and mappings
-are unchanged. Dictionary
-[Batch 07](../curriculum/dictionary/batch_07_drafts.json) contains **21 private
-drafts, 12 manual-only**. The public seed remains **214 meanings**; private
-editorial sources and drafts are not publication.
-
-Local verification passes **17 domain tests, five private Dictionary tests, and
-one guide widget smoke covering all 118 skills/all 242 available levels**.
-Separately committed UI fix **`e3f8393`** passes **24 V2 widget tests**, including
-390-wide mobile and 1200-wide desktop layouts and selection of the correct
-In-Hand/Mounted Haunches-In IDs/realms. Search family headers now show an accent
-Category eyebrow with an accessible Category label; canonical names, filtering,
-progress, and navigation remain unchanged. The mobile/desktop PNGs under
-`build/ui_review/batch_07/` were inspected. Together these are **47 unique tests**,
-with clean analysis across **five files** (three curriculum/Dictionary test files
-and two UI/test files).
-
-The local JavaScript/WebAssembly release build passes. All **eight curriculum
-assets and the 214-meaning public seed byte-match source**; the **21 private
-drafts and Driving proposal are excluded**. Preservation evidence confirms the
-earlier standards, versions, guide exercises/fields, families, legacy mappings,
-and source seed are retained. Local canonical checksum:
+are unchanged. Published canonical checksum:
 `34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`.
-Evidence is retained at `build/curriculum/batch_07_import.json`,
+SDK verification confirms active **`rev_000015`** is completed/immutable,
+publication is idle, the draft is cleared, and all **151 canonical source
+family/skill objects** deeply match a fresh production export.
+
+Dictionary [Batch 07](../curriculum/dictionary/batch_07_drafts.json) remains an
+unchanged archive of **21 private drafts, 12 manual-only**. Approved public-only
+projections add **21 meanings** for **235 source meanings**, retaining all **214
+prior source objects exactly**. Additive publication created 21, updated none,
+and preserved all 214 earlier complete production documents, including
+timestamps/media/attributions. SDK read-back verifies **235 meanings/version 12**;
+the 21 public projections match source, preserve 12 manual-only flags, expose no
+private fields, and have valid links to the active 118 skills.
+
+Verification passes **17 domain tests**, **one guide widget smoke covering all
+118 skills/all 242 levels**, and **64 Dictionary tests across 11 files**. Six
+changed Dictionary test files analyze clean; server validation passes for all 21
+archive drafts and 235 public entries. Search UI **`e3f8393`** passes **24 V2 widget
+tests**, including 390-wide mobile and 1200-wide desktop layouts and selection
+of the correct In-Hand/Mounted Haunches-In IDs/realms. Family search headers show
+an accent Category eyebrow with an accessible Category label; canonical names,
+filtering, progress, and navigation remain unchanged. The PNGs under
+`build/ui_review/batch_07/` were inspected. Curriculum/guide analysis and the
+two-file UI analysis are clean.
+
+The JavaScript/WebAssembly release build passes. All **eight curriculum assets
+and the 235-meaning public seed byte-match source**; private archives and the
+Driving proposal are excluded. Preparation evidence is retained at
+`build/curriculum/batch_07_import.json`,
 `build/curriculum/batch_07_preservation.json`, and
-`build/curriculum/batch_07_verification.json`. These are local preparation and
-build checks, not a published revision or Hosting release. No production writes
-or push occurred; production remains Batch 06.
+`build/curriculum/batch_07_verification.json`.
+These preparation-era records include the earlier seed-214/local checkpoint;
+`build/release/batch_07_release.json` is authoritative for the completed release.
+
+Hosting **`8f1d53009473a949`** released at **`2026-11-30T03:47:48.501Z`**.
+All **26 public byte/hash checks across both domains** pass. Desktop and
+**390×844** live review verifies distinct In-Hand/Mounted search labels and
+same-name contexts; Mounted Leg Yield Introductory states walk only and “Trot is
+not required.” Mounted Turn on the Haunches Advanced opens **Carry Collected
+Walk Through a Shoulder Turn**, and its new Walk Pirouette definition opens.
+The Horse counterpart retains Advanced, shows **Browsing Horse Skills**,
+disables Learning and Proficient, and exposes no Log Practice. No learner
+progress or verification was written.
+
+The saved rollback baseline is curriculum **`rev_000014` / 118 skills / 238
+standards** in `build/release/batch_07_curriculum_before/`, Dictionary
+**214/version 11** in `build/release/batch_07_dictionary_before.json`, and client
+**`0575c693e9d77bce`** in verified clone **`pre-batch-07-20261129`**. Combined and
+individual release evidence is listed in the current checkpoint above. No
+Functions/rules/custom-claim changes or push occurred.
 
 ### Driving placement approved; structure remains proposed
 
@@ -124,10 +141,13 @@ Rider-only, and Horse cooperation is assessed separately from human equipment
 checks. Existing In-Hand Ground Driving IDs, standards, and progress stay in
 place, without an attached vehicle or load. Drawing a vehicle or load belongs
 to Driving even when the person is on foot. Singles, pairs, and teams describe
-the demonstrated configuration rather
-than difficulty; single-horse proficiency does not establish team proficiency.
-Shared care and theory remain in Husbandry and Theory & Knowledge. Haunches-Out
-classification and Rollback remain deferred.
+the demonstrated configuration rather than difficulty; single-horse proficiency
+does not establish team proficiency. Shared care and theory remain in Husbandry
+and Theory & Knowledge. Haunches-Out classification and Rollback remain deferred.
+
+There is **no predefined number of remaining batches and no Batch 08 queued**.
+Driving is the next mapped expansion; its proposed records are not part of this
+release and app support remains unimplemented.
 
 ## Batch 06 release
 
