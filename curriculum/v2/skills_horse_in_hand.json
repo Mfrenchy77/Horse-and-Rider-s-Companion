@@ -1760,7 +1760,7 @@
       "Shoulder-in from the ground",
       "Épaule en dedans in-hand"
     ],
-    "summary": "The horse's ability to continue forward at walk with slight, even bend and inward shoulder placement from ground cues, while maintaining rhythm and comfortable handler space.",
+    "summary": "The horse's ability to continue forward with slight, even bend and inward shoulder placement from ground cues, while maintaining rhythm and comfortable handler space.",
     "purpose": "Records bent forward coordination of shoulders and body separately from turning in place, leading, or stepping sideways.",
     "safety": [
       "Introduce with a capable handler and qualified help on suitable footing with enough room to move forward and for the handler to step clear.",
@@ -1768,7 +1768,8 @@
       "Pause for crowding, fear, loss of rhythm, or repeated stiffness and investigate comfort and understanding before increasing the task."
     ],
     "availableLevels": [
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "intermediate": {
@@ -1789,6 +1790,26 @@
         ],
         "learning": "With a capable handler, develops walk shoulder-in with occasional neck-only bending, loss of forward rhythm, shoulder drift, or uncertainty about straightening.",
         "proficient": "With a capable handler, performs recognizable shoulder-in at walk in both directions with slight, even body bend, inward shoulder placement, three-track alignment, and continuing regular forward steps. Keeps comfortable handler space and returns straight willingly on light requests without sustained rushing or bracing. Trot is not required.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "With a capable handler and specialist preparation, maintaining shoulder-in at trot with regular diagonal steps, comfortable spacing, and willing straight or walk recovery.",
+        "components": [
+          {
+            "title": "Coordinated trot shoulder-in",
+            "description": "Continue in regular diagonal trot steps with slight, even body bend, the shoulders inward from the quarters’ line, and recognizable three-track alignment. Maintain forward rhythm instead of rushing sideways or bending only the neck."
+          },
+          {
+            "title": "Responsiveness and comfortable handler space",
+            "description": "Answer familiar light ground cues while remaining attentive and clear of the handler’s feet. Work in suitable space with a capable handler and specialist support; no fixed angle or line length is required."
+          },
+          {
+            "title": "Balanced entry and recovery",
+            "description": "Move from prepared walk into trot shoulder-in and return willingly to straight movement or walk on release. Simplify for crowding, irregular steps, tension, or fatigue rather than continuing to hold the shape."
+          }
+        ],
+        "learning": "With a capable handler, develops trot shoulder-in with occasional shoulder drift, uneven diagonal rhythm, or uncertainty about recovery before returning to easier work.",
+        "proficient": "With a capable handler, performs recognizable shoulder-in at trot in both directions with slight, even bend, inward shoulder placement, three-track alignment, and regular diagonal steps. Keeps comfortable handler space, responds softly to familiar cues, and returns straight or to walk willingly without sustained rushing, crowding, or bracing.",
         "standardVersion": 1
       }
     },
@@ -1833,6 +1854,13 @@
           "focusLevel": "intermediate",
           "summary": "On suitable footing with a capable handler, repeat the idea on the other side using brief, clear lines and straight breaks. Notice body alignment and the walk rhythm, simplifying whenever the horse becomes crowded, tense, or unsure.",
           "whatToNotice": "Can a knowledgeable observer recognize three tracks while the horse keeps walking willingly? Notice whether the straight return stays relaxed and responsive."
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Observe Trot Bend and a Soft Recovery",
+          "focusLevel": "advanced",
+          "summary": "With a capable handler and qualified specialist, observe a brief trot shoulder-in after settled preparation in clear space on suitable footing. Look for regular steps and comfortable spacing, then release into straight movement or walk while coordination stays easy.",
+          "whatToNotice": "Does the horse keep diagonal rhythm and body bend without crowding the handler? Notice whether the recovery stays willing rather than becoming hurried or tense."
         }
       ],
       "commonDifficulties": [

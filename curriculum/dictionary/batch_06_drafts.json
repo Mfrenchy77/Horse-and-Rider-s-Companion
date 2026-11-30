@@ -1,0 +1,1492 @@
+[
+  {
+    "id": "cross-tying",
+    "slug": "cross-tying",
+    "term": "Cross-Tying",
+    "definition": "Securing a horse with a tie attached to each side of its halter, usually from two separate points.",
+    "explanation": "This arrangement limits sideways movement of the head. It needs suitable equipment, a prepared horse, safe footing, and supervision; being cross-tied does not make an anxious horse calm.",
+    "synonyms": [
+      "cross tying",
+      "cross-tied",
+      "cross tied",
+      "cross-ties",
+      "cross ties"
+    ],
+    "categories": [
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "The handler chose to hold the worried horse instead of cross-tying it."
+    ],
+    "relatedTerms": [
+      "halter",
+      "quick-release-knot",
+      "breakaway-halter"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses: Safe Ground Handling",
+          "url": "https://horses.extension.org/safe-ground-handling/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.safe_handling",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "tied or cross-tied"
+        },
+        {
+          "skillId": "rider.husbandry.safe_handling",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "learningGuide.exercises[1].summary",
+          "phrase": "Before tying or cross-tying"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pastern-dermatitis",
+    "slug": "pastern-dermatitis",
+    "term": "Pastern Dermatitis",
+    "definition": "Inflamed skin around a horse’s pastern, often called mud fever or scratches.",
+    "explanation": "This is a description covering several possible causes, not one diagnosis. Crusting, soreness, or swelling should be reported to the person responsible for care and assessed by a veterinarian rather than treated from the nickname alone.",
+    "synonyms": [
+      "mud fever",
+      "scratches",
+      "greasy heel",
+      "mud rash"
+    ],
+    "categories": [
+      "Health"
+    ],
+    "examples": [
+      "The groom reported sore, crusted pastern skin for veterinary assessment."
+    ],
+    "relatedTerms": [
+      "pastern",
+      "biosecurity"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Scratches here names a skin condition, not ordinary scratch marks.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "UC Davis Center for Equine Health: Pastern Dermatitis (Scratches)",
+          "url": "https://ceh.vetmed.ucdavis.edu/health-topics/pastern-dermatitis-scratches"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.grooming",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "mud fever/scratches"
+        }
+      ],
+      "reviewNotes": "UC Davis clinician-authored article explicitly describes a disease complex with multiple causes and the listed regional names. Medical definition only; no diagnostic test or treatment protocol. Manual-only because scratches also means ordinary marks or scratching."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rain-rot",
+    "slug": "rain-rot",
+    "term": "Rain Rot",
+    "definition": "A bacterial skin infection, also called rain scald or dermatophilosis, that can cause crusts and matted patches of hair.",
+    "explanation": "It is often associated with prolonged dampness, but similar-looking skin changes can have other causes. Ask a veterinarian to identify the problem and guide care; the name is not a diagnosis made from wet weather alone.",
+    "synonyms": [
+      "rain scald",
+      "dermatophilosis"
+    ],
+    "categories": [
+      "Health"
+    ],
+    "examples": [
+      "Crusty patches after wet weather prompted the carer to ask a veterinarian about possible rain rot."
+    ],
+    "relatedTerms": [
+      "biosecurity",
+      "disinfection"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Cornell University Equine Dermatology: Dermatophilosis (Rain Rot)",
+          "url": "https://www.vet.cornell.edu/hospitals/services/dermatology-0"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.grooming",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "rain rot"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "windpuffs",
+    "slug": "windpuffs",
+    "term": "Windpuffs",
+    "definition": "Soft, fluid-filled swellings around a horse’s fetlock, often involving the tendon sheath behind the joint.",
+    "explanation": "Some longstanding swellings may be painless, while a new, hot, painful, or changing swelling needs veterinary advice. The term describes appearance and location; it does not establish the cause or whether a horse is sound.",
+    "synonyms": [
+      "windpuff",
+      "wind puffs",
+      "wind puff"
+    ],
+    "categories": [
+      "Health",
+      "Anatomy"
+    ],
+    "examples": [
+      "The carer compared a new fetlock swelling with the horse’s normal appearance and contacted the veterinarian."
+    ],
+    "relatedTerms": [
+      "fetlock",
+      "synovial-structure",
+      "tendon",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Cornell University: Equine pre-purchase exams—What to expect",
+          "url": "https://www.vet.cornell.edu/about-us/news/20230607/equine-pre-purchase-exams-what-expect"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.grooming",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[2].description",
+          "phrase": "windpuffs"
+        }
+      ],
+      "reviewNotes": "Cornell veterinarian describes windpuffs as extra fluid in the tendon sheath. Definition deliberately avoids treating all swelling as harmless or diagnosing from symmetry. No treatment advice."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cooler-rug",
+    "slug": "cooler-rug",
+    "term": "Cooler (Horse Rug)",
+    "definition": "A breathable horse rug used to help a damp or sweaty coat dry while limiting chilling when conditions call for it.",
+    "explanation": "Often called a cooler or wicking cooler. It is different from a waterproof turnout rug. Choose and monitor it for the individual horse and weather, and change or remove it when no longer appropriate.",
+    "synonyms": [
+      "cooler",
+      "coolers",
+      "cooler rug",
+      "cooler rugs",
+      "wicking cooler",
+      "wicking coolers"
+    ],
+    "categories": [
+      "Equipment",
+      "Horse Care"
+    ],
+    "examples": [
+      "The carer checked the damp horse regularly while it wore a suitable cooler."
+    ],
+    "relatedTerms": [
+      "surcingle"
+    ],
+    "skillIds": [
+      "rider.husbandry.blanketing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Cooler here means a horse rug, not a cold-storage container or a change in temperature.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Types of rugs and rugging a horse",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/seasonal-care/types-of-rugs-and-rugging-a-horse/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.blanketing",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "breathable wicking cooler"
+        }
+      ],
+      "reviewNotes": "BHS rug-type description checked. Manual-only because cooler also describes temperature and a container."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sclera",
+    "slug": "sclera",
+    "term": "Sclera",
+    "definition": "The tough outer coat of the eyeball, including the area commonly called the white of the eye.",
+    "explanation": "How much is visible varies with eye position and the individual horse’s colouring. Visible sclera alone does not prove fear or pain; read the whole horse and the situation.",
+    "synonyms": [
+      "scleral",
+      "white of the eye",
+      "whites of the eyes"
+    ],
+    "categories": [
+      "Anatomy",
+      "Behaviour"
+    ],
+    "examples": [
+      "The observer considered visible sclera together with posture, breathing, and the horse’s usual appearance."
+    ],
+    "relatedTerms": [
+      "blind-spot",
+      "equine-pain-ethogram"
+    ],
+    "skillIds": [
+      "rider.theory.equine_body_language"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "UC Davis Center for Equine Health: The Equine Eye, Horse Report April 2009",
+          "url": "https://ceh.vetmed.ucdavis.edu/sites/g/files/dgvnsk4536/files/local_resources/pdfs/pubs-HR27-1-bkm-sec.pdf"
+        },
+        {
+          "title": "UC Davis Veterinary Genetics Laboratory: Equine Coat Color Genetics",
+          "url": "https://vgl.vetmed.ucdavis.edu/resources/horse-coat-color"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.equine_body_language",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "eye softness vs tension/sclera"
+        }
+      ],
+      "reviewNotes": "UC Davis equine-eye anatomy diagram checked; UC Davis coat-colour genetics documents naturally visible white sclera in leopard-complex horses. No single-feature emotion diagnosis."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "thoracic-spine",
+    "slug": "thoracic-spine",
+    "term": "Thoracic Spine",
+    "definition": "The part of the backbone in the chest region, where the ribs attach to the vertebrae.",
+    "explanation": "In a horse it runs from behind the neck toward the lower back and contributes to the withers and back beneath the saddle. Thoracic describes a region, not a diagnosis of back pain.",
+    "synonyms": [
+      "thoracic vertebrae",
+      "thoracic back"
+    ],
+    "categories": [
+      "Anatomy"
+    ],
+    "examples": [
+      "A mounting block and a controlled landing help avoid dropping heavily onto the horse’s thoracic back."
+    ],
+    "relatedTerms": [
+      "withers",
+      "lumbar-spine",
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.mounted.mounting"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota CVM Large Animal Anatomy: Neck and Thorax",
+          "url": "https://pressbooks.umn.edu/largeanimalanatomy/chapter/thorax/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.mounting",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "learningGuide.commonDifficulties[1].guidance",
+          "phrase": "horse’s thoracic back"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "neck-reining",
+    "slug": "neck-reining",
+    "term": "Neck Reining",
+    "definition": "Guiding a trained horse to turn using a rein resting against the side of its neck as part of the rider’s cues.",
+    "explanation": "For example, a rein against the right side of the neck can help ask for a left turn. It is a learned cue coordinated with the horse’s familiar seat and leg signals, rather than pulling the head across the neck.",
+    "synonyms": [
+      "neck rein",
+      "neck-rein",
+      "neck-reining",
+      "neck reined"
+    ],
+    "categories": [
+      "Riding",
+      "Training"
+    ],
+    "examples": [
+      "The rider used light neck reining to guide the prepared horse with one hand."
+    ],
+    "relatedTerms": [
+      "aids",
+      "draped-rein",
+      "opening-rein"
+    ],
+    "skillIds": [
+      "rider.mounted.turn_on_haunches"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Common in Western and practical one-handed riding, but not restricted to one discipline.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Mississippi State University Extension: Your 4-H Horse—Neck reining",
+          "url": "https://extension.msstate.edu/publications/your-4-h-horse-care-management-and-horsemanship"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.turn_on_haunches",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "light draped/neck rein"
+        }
+      ],
+      "reviewNotes": "University Extension neck-reining section checked for the direction and learned rein-on-neck cue only. Its older surrounding training instructions are not adopted; this definition gives no training recipe."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sitting-trot",
+    "slug": "sitting-trot",
+    "term": "Sitting Trot",
+    "definition": "Riding the trot or jog while staying seated and following the horse’s movement instead of rising on alternate beats.",
+    "explanation": "The rider absorbs the motion through a supple, balanced body without gripping or using the reins for support. Sitting trot is not a separate gait and does not mean that posting is unsuitable.",
+    "synonyms": [
+      "sitting jog",
+      "sit the trot"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "examples": [
+      "The rider returned to posting when sitting trot became tense or bouncy."
+    ],
+    "relatedTerms": [
+      "trot",
+      "posting-trot",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.mounted.trot"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "HRCAV: Update of Dressage Tests—Sitting trot and lengthened strides",
+          "url": "https://hrcav.com.au/wp-content/uploads/2024/04/UPDATE-OF-HRCAV-DRESSAGE-TESTS.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.trot",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "summary",
+          "phrase": "refined, independent sitting trot"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "stride-lengthening",
+    "slug": "stride-lengthening",
+    "term": "Stride Lengthening",
+    "definition": "Increasing the ground covered in each stride while keeping the gait’s rhythm and balance.",
+    "explanation": "Longer steps are different from simply taking quicker steps. The term can describe a modest adjustment suited to the horse; it does not automatically mean a competition-standard medium or extended gait.",
+    "synonyms": [
+      "stride lengthenings",
+      "stride lengthening",
+      "lengthened strides",
+      "lengthening of strides",
+      "lengthening of steps"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The rider asked for a few lengthened strides without letting the tempo run away."
+    ],
+    "relatedTerms": [
+      "tempo",
+      "rhythm",
+      "transitions"
+    ],
+    "skillIds": [
+      "horse.mounted.trot",
+      "rider.mounted.trot"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This meaning concerns stride length, not lengthening the reins.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.trot",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "learningGuide.exercises[1].summary",
+          "phrase": "gentle stride lengthenings"
+        },
+        {
+          "skillId": "rider.mounted.trot",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.advanced.components[0].description",
+          "phrase": "medium/lengthened strides"
+        }
+      ],
+      "reviewNotes": "FEI 2025 descriptions distinguish lengthening, medium, and extended work. Definition extracts the movement idea without competition age, collection, contact, or distance requirements."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "square-halt",
+    "slug": "square-halt",
+    "term": "Square Halt",
+    "definition": "A halt in which the horse stands straight with its weight supported evenly and each left-right pair of feet placed alongside one another.",
+    "explanation": "Square describes the horse’s stance. It does not mean pulling the feet into position or requiring the horse to stand rigidly. A comfortable, balanced halt remains the priority.",
+    "synonyms": [
+      "square halts",
+      "halting squarely",
+      "halt squarely"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "Before the backward steps, the rider allowed the horse to settle into a balanced square halt."
+    ],
+    "relatedTerms": [
+      "transitions",
+      "rein-back",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.rein_back"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.rein_back",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "learningGuide.exercises[1].summary",
+          "phrase": "From a square halt"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "three-track-alignment",
+    "slug": "three-track-alignment",
+    "term": "Three-Track Alignment",
+    "definition": "An alignment in which a moving horse’s feet appear to follow three lines when viewed from directly in front or behind.",
+    "explanation": "In a recognizable shoulder-in, one forefoot and the opposite hindfoot follow a shared line, while the other two feet have separate lines. This describes body alignment, rather than asking for a fixed angle or twisting the neck.",
+    "synonyms": [
+      "three-track",
+      "three track alignment",
+      "three-track shoulder-in",
+      "three track shoulder-in"
+    ],
+    "categories": [
+      "Movement"
+    ],
+    "examples": [
+      "The observer looked from a safe position to check the shoulder-in’s three-track alignment."
+    ],
+    "relatedTerms": [
+      "shoulder-in",
+      "bend",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.in_hand.shoulder_in"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.in_hand.shoulder_in",
+          "file": "curriculum/v2/skills_rider_in_hand.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "Recognizable three-track alignment means the feet travel along three lines"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "behind-the-vertical",
+    "slug": "behind-the-vertical",
+    "term": "Behind the Vertical (Horse’s Head)",
+    "definition": "A head position in which the horse’s nose line tilts behind an imaginary vertical line through its face when viewed from the side.",
+    "explanation": "This describes an angle, not proof of collection, comfort, or a training cause. Consider the horse’s whole posture, movement, and response; do not pull the head into this position.",
+    "synonyms": [
+      "behind the vertical",
+      "nose behind the vertical"
+    ],
+    "categories": [
+      "Riding",
+      "Welfare"
+    ],
+    "examples": [
+      "The observer noticed the nose behind the vertical and checked the whole movement rather than judging the neck alone."
+    ],
+    "relatedTerms": [
+      "rein-contact",
+      "collection",
+      "poll",
+      "hollowing"
+    ],
+    "skillIds": [
+      "rider.theory.training_pyramid"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Here the phrase concerns the horse’s nose line. It can also describe a rider leaning behind vertical, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.training_pyramid",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "learningGuide.exercises[2].whatToNotice",
+          "phrase": "a stiffly held neck that drops back behind the vertical"
+        }
+      ],
+      "reviewNotes": "FEI 2025 nose-line reference checked. No claim of a particular pathology, cause, or universal required head position. Manual-only because the phrase also describes rider posture."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trailer-butt-bar",
+    "slug": "trailer-butt-bar",
+    "term": "Butt Bar (Horse Trailer)",
+    "definition": "A bar fitted behind a horse in some trailers to help keep the horse within its travelling space.",
+    "explanation": "Also called a breeching bar. Its position and release system depend on the trailer. It is different from the bar in front of the chest; fitting and operating either should follow the maker’s instructions with capable help.",
+    "synonyms": [
+      "butt bar",
+      "butt bars",
+      "butt-bar",
+      "butt-bars",
+      "breeching bar",
+      "breeching bars"
+    ],
+    "categories": [
+      "Transport",
+      "Equipment"
+    ],
+    "examples": [
+      "The team identified the butt bar and its release before planning loading."
+    ],
+    "relatedTerms": [
+      "trailer-chest-bar"
+    ],
+    "skillIds": [
+      "horse.in_hand.trailer_loading",
+      "rider.in_hand.trailer_loading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Sundowner Trailers: Charter Bumper Pull manufacturer specifications",
+          "url": "https://www.sundownertrailer.com/tlr-CharterBP.html"
+        },
+        {
+          "title": "Ifor Williams Trailers: HB403/HB506/HB511 brochure",
+          "url": "https://www.iwt.co.uk/customer-care/brochures/download/7311"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.trailer_loading",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "butt bars and doors"
+        },
+        {
+          "skillId": "rider.in_hand.trailer_loading",
+          "file": "curriculum/v2/skills_rider_in_hand.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "butt-bar-before-tie"
+        }
+      ],
+      "reviewNotes": "Sundowner manufacturer lists butt and breast bars; Ifor Williams manufacturer uses breeching-bar terminology. Definition only, no universal loading/release sequence or hardware dimensions."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trailer-chest-bar",
+    "slug": "trailer-chest-bar",
+    "term": "Chest Bar (Horse Trailer)",
+    "definition": "A bar fitted in front of a horse’s chest in some trailers to form the front of its travelling space.",
+    "explanation": "Also called a breast bar. It is different from the rear butt or breeching bar. Trailer layouts and emergency releases vary; learn the actual equipment from the maker’s instructions with capable help.",
+    "synonyms": [
+      "chest bar",
+      "chest bars",
+      "breast bar",
+      "breast bars",
+      "trailer breast bar"
+    ],
+    "categories": [
+      "Transport",
+      "Equipment"
+    ],
+    "examples": [
+      "Before loading, the team checked where the chest bar sat and how that trailer’s release worked."
+    ],
+    "relatedTerms": [
+      "trailer-butt-bar"
+    ],
+    "skillIds": [
+      "rider.in_hand.trailer_loading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Sundowner Trailers: Charter Bumper Pull manufacturer specifications",
+          "url": "https://www.sundownertrailer.com/tlr-CharterBP.html"
+        },
+        {
+          "title": "Ifor Williams Trailers: HB403/HB506/HB511 brochure",
+          "url": "https://www.iwt.co.uk/customer-care/brochures/download/7311"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.in_hand.trailer_loading",
+          "file": "curriculum/v2/skills_rider_in_hand.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "shoulder/chest bar"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "turnout",
+    "slug": "turnout",
+    "term": "Turnout (Horse Management)",
+    "definition": "Time when a horse is free to move in a suitable enclosed outdoor area rather than being ridden or held by a handler.",
+    "explanation": "Turnout may be on grass or in an appropriately managed non-grass area. The space, companions, footing, shelter, water, and forage should suit the horse; turnout does not automatically mean unrestricted grazing.",
+    "synonyms": [
+      "turn out",
+      "turned out",
+      "turning out"
+    ],
+    "categories": [
+      "Horse Care",
+      "Welfare"
+    ],
+    "examples": [
+      "The horse’s turnout plan used a suitable dry lot while the pasture recovered."
+    ],
+    "relatedTerms": [
+      "pasture",
+      "sacrifice-area",
+      "forage"
+    ],
+    "skillIds": [
+      "horse.in_hand.catching_turnout"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This is the management meaning. Turnout can also mean presentation for a show, and a turnout rug is equipment.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Horses in Society",
+          "url": "https://www.bhs.org.uk/about-us/horses-in-society/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.catching_turnout",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "summary",
+          "phrase": "gate passage, and turnout release"
+        }
+      ],
+      "reviewNotes": "BHS welfare material distinguishes turnout, grazing, and exercise. Manual-only because turnout/turn out have everyday meanings and equestrian presentation/equipment uses."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hay-flake",
+    "slug": "hay-flake",
+    "term": "Hay Flake",
+    "definition": "A compressed layer or section that separates from a bale of hay.",
+    "explanation": "Flakes can differ greatly in weight between and within bales. A flake is a convenient piece to handle, not a reliable unit of feed weight or nutrition.",
+    "synonyms": [
+      "hay flakes",
+      "flake of hay",
+      "flakes of hay"
+    ],
+    "categories": [
+      "Feeding"
+    ],
+    "examples": [
+      "The carer opened the hay flakes to inspect them, then weighed the planned forage amount."
+    ],
+    "relatedTerms": [
+      "forage",
+      "forage-analysis",
+      "dry-matter"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses / University of Kentucky: Grain Feeding for Horses—Feed by Weight",
+          "url": "https://horses.extension.org/grain-feeding-for-horses/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.feeding",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "learningGuide.exercises[0].summary",
+          "phrase": "open hay flakes to check smell, dust, and mold"
+        }
+      ],
+      "reviewNotes": "Source text checked for this meaning. Definitions are original wording; no source images or article text copied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "spooking",
+    "slug": "spooking",
+    "term": "Spooking",
+    "definition": "A sudden startle or avoidance response by a horse to something it perceives as threatening.",
+    "explanation": "It may appear as a jump, sideways movement, spin, or abrupt change of pace. The word describes a response, not a fixed personality or proof that the horse is being deliberately difficult.",
+    "synonyms": [
+      "spook",
+      "spooked",
+      "spooky"
+    ],
+    "categories": [
+      "Behaviour",
+      "Safety"
+    ],
+    "examples": [
+      "The rider noticed the horse spooking at a moving object and sought a safer, calmer situation."
+    ],
+    "relatedTerms": [
+      "arousal-threshold",
+      "trigger-stacking",
+      "bolting"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Spook and spooky also have everyday meanings, so this entry is available through manual lookup.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Equine stress",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/behaviour/equine-stress/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.terrain_obstacles",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "learningGuide.commonDifficulties[1].guidance",
+          "phrase": "increases spooking and stumbling"
+        }
+      ],
+      "reviewNotes": "BHS stress examples checked for startle, freeze, and flight responses. No emergency riding technique or temperament guarantee. Manual-only for everyday/figurative aliases."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "bolting",
+    "slug": "bolting",
+    "term": "Bolting (Horse Movement)",
+    "definition": "A sudden, rapid rush or flight in which the horse runs away from a situation and may no longer respond to familiar stopping cues.",
+    "explanation": "Bolting can have several contributors, including fear, discomfort, and confusion. It is a serious safety concern requiring appropriate professional help, not a label that explains its own cause.",
+    "synonyms": [
+      "bolt",
+      "bolted",
+      "bolting away"
+    ],
+    "categories": [
+      "Behaviour",
+      "Safety"
+    ],
+    "examples": [
+      "The handler changed the turnout plan after the horse repeatedly rushed away at release."
+    ],
+    "relatedTerms": [
+      "spooking",
+      "arousal-threshold",
+      "equine-pain-ethogram"
+    ],
+    "skillIds": [
+      "horse.in_hand.catching_turnout"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This movement meaning differs from bolting feed, meaning eating it quickly, and from fastening with a bolt.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Equine stress",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/behaviour/equine-stress/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.catching_turnout",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "bolting explosively once released"
+        }
+      ],
+      "reviewNotes": "BHS describes bolting as a reactive flight response. Definition does not diagnose fear or give an emergency stopping recipe. Manual-only because bolt/bolting also mean hardware, fastening, and fast eating."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "tack",
+    "slug": "tack",
+    "term": "Tack",
+    "definition": "Equipment fitted to a horse for riding or other work, such as a saddle, bridle, or harness.",
+    "explanation": "Tacking up means putting the appropriate equipment on the horse; untacking means removing it. Tack must suit the horse and task, and bitless or discipline-specific equipment still needs careful fit and use.",
+    "synonyms": [
+      "horse tack",
+      "tacking up",
+      "tack up",
+      "untacking",
+      "untack"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The rider checked the tack’s condition and fit before using it."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "girth-cinch",
+      "saddle-tree",
+      "halter"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Tack has unrelated everyday meanings, including a small nail and a change of direction; automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Stage 1 Care Syllabus",
+          "url": "https://www.bhs.org.uk/bhs-professional-qualifications-and-careers/bhs-qualifications-and-stages/stage-1/stage-1-care-syllabus/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.tack",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.introductory.overview",
+          "phrase": "Calmly tacking up across familiar English, Western, or bitless setups"
+        }
+      ],
+      "reviewNotes": "BHS care syllabus equipment/tack-up terminology checked. Includes noun and its familiar equestrian verb in one accessible entry; manual-only because tack is an everyday homograph."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-picking",
+    "slug": "hoof-picking",
+    "term": "Hoof Picking",
+    "definition": "Cleaning debris from the underside of a lifted hoof with a small hand tool called a hoof pick.",
+    "explanation": "It is part of routine hoof care and observation, not cutting or trimming the hoof. Learn safe handling and support for the individual horse, and ask the responsible carer, farrier, or veterinarian about pain or concerning changes.",
+    "synonyms": [
+      "hoof picking",
+      "picking hooves",
+      "picking out hooves",
+      "pick hooves"
+    ],
+    "categories": [
+      "Horse Care",
+      "Handling"
+    ],
+    "examples": [
+      "The groom noticed an uncomfortable response during hoof picking and asked for help."
+    ],
+    "relatedTerms": [
+      "hoof-sole",
+      "hoof-frog",
+      "farrier",
+      "thrush"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Horse Society: Stage 1 Care Syllabus",
+          "url": "https://www.bhs.org.uk/bhs-professional-qualifications-and-careers/bhs-qualifications-and-stages/stage-1/stage-1-care-syllabus/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.grooming",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.introductory.components[1].title",
+          "phrase": "Safe hoof picking and sole check"
+        }
+      ],
+      "reviewNotes": "BHS syllabus identifies picking out the feet and routine grooming. Definition distinguishes debris removal from farriery; no pressure, cutting, or clinical protocol."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "affiliative-grooming",
+    "slug": "affiliative-grooming",
+    "term": "Affiliative Grooming",
+    "definition": "Social grooming in which horses gently nibble or rub one another, often while standing alongside each other.",
+    "explanation": "Also called mutual grooming or allogrooming. It is one behaviour used to study social relationships; its presence or absence in one moment does not by itself establish friendship, dominance, or welfare.",
+    "synonyms": [
+      "mutual grooming",
+      "allogrooming",
+      "social grooming"
+    ],
+    "categories": [
+      "Behaviour",
+      "Welfare"
+    ],
+    "examples": [
+      "The observer recorded affiliative grooming alongside other interactions in the group."
+    ],
+    "relatedTerms": [
+      "five-domains-model"
+    ],
+    "skillIds": [
+      "rider.theory.equine_body_language"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Wolter, Stefanski and Krueger: Parameters for the Analysis of Social Bonds in Horses (original research)",
+          "url": "https://www.mdpi.com/2076-2615/8/11/191"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.equine_body_language",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.advanced.components[1].description",
+          "phrase": "affiliative grooming, space negotiation, and resource guarding"
+        }
+      ],
+      "reviewNotes": "Original study operational definition of mutual grooming checked. The study uses multiple measures of social bonds; entry deliberately avoids a one-behaviour diagnosis or human dominance inference."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "collected-walk",
+    "slug": "collected-walk",
+    "term": "Collected Walk",
+    "definition": "A form of walk with shorter, active steps and increased weight carrying through the hindquarters while keeping a clear four-beat rhythm.",
+    "explanation": "It is a change in balance and stride, not simply slower walking or a held head position. The work should suit the horse’s preparation and comfort; no fixed neck shape or hoofprint distance defines it.",
+    "synonyms": [
+      "collected walking"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The prepared horse shortened its walk steps without losing activity or the four clear beats."
+    ],
+    "relatedTerms": [
+      "collection",
+      "extended-walk",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025—walk forms and hoofprint reference",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.walk",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.advanced.components[0].title",
+          "phrase": "Collected walk with active carrying steps"
+        },
+        {
+          "skillId": "horse.mounted.walk",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.advanced.components[0].description",
+          "phrase": "In collected walk, shorten the steps"
+        }
+      ],
+      "reviewNotes": "Exact Batch 06 Advanced Walk usage verified. FEI walk descriptions checked for shorter active steps and unchanged regular four-beat sequence. Definition excludes competition outline and hoofprint quotas."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "extended-walk",
+    "slug": "extended-walk",
+    "term": "Extended Walk",
+    "definition": "A form of walk with longer, ground-covering strides while keeping the regular four-beat rhythm without hurrying.",
+    "explanation": "The horse has room for natural head-and-neck movement while staying in balanced communication with the rider. It differs from simply speeding up, and from free walk’s emphasis on a relaxed stretch. Ground cover varies with the individual horse.",
+    "synonyms": [
+      "extended walking"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The rider followed the longer extended-walk strides without asking for quicker steps."
+    ],
+    "relatedTerms": [
+      "free-walk",
+      "collected-walk",
+      "overtrack"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025—walk forms and hoofprint reference",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.walk",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.advanced.components[1].title",
+          "phrase": "Extended walk with ground-covering balance"
+        },
+        {
+          "skillId": "horse.mounted.walk",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.advanced.components[1].description",
+          "phrase": "In extended walk, cover more ground"
+        }
+      ],
+      "reviewNotes": "Exact Batch 06 Advanced Walk usage verified. FEI walk descriptions checked for ground cover without haste; no prescribed overtrack, maximum reach, fixed head position, or competition contact assessment is added."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "body-clipping",
+    "slug": "body-clipping",
+    "term": "Body Clipping",
+    "definition": "Cutting some or all of a horse’s body coat shorter with suitable clippers.",
+    "explanation": "The amount removed should fit the horse’s coat, work, weather, and care arrangements. Clipping is optional, and a frightened horse should not be forced through it. Get experienced help; medical clipping or sedation belongs with a veterinarian. Body-coat clipping does not mean removing sensory whiskers.",
+    "synonyms": [
+      "body clip",
+      "body clips",
+      "body clipping",
+      "horse clipping",
+      "clipping",
+      "clipped"
+    ],
+    "categories": [
+      "Horse Care",
+      "Welfare"
+    ],
+    "examples": [
+      "The learner used a supplied case to plan whether body clipping was appropriate and what care would change afterwards."
+    ],
+    "relatedTerms": [
+      "cooler-rug",
+      "habituation",
+      "desensitization",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Clipping here means shortening a horse’s coat, not attaching a snap or cutting a video.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "World Horse Welfare: Clipping horses—research and education advice reviewed by Dr Gemma Pearson",
+          "url": "https://www.worldhorsewelfare.org/advice/clipping-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.grooming",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "learningGuide.exercises[2].title",
+          "phrase": "Plan Safe Clipping and Coat Care"
+        },
+        {
+          "skillId": "rider.husbandry.grooming",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "learningGuide.exercises[2].summary",
+          "phrase": "Actual clipping is optional"
+        }
+      ],
+      "reviewNotes": "New Batch 06 Grooming guide usage verified. WHW advice checked for individualized choice, gradual preparation, and qualified/veterinary help. Definition contains no clipping technique or sedation instructions. Manual-only because clipping/clipped have equipment, media, and everyday meanings."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "overtrack",
+    "slug": "overtrack",
+    "term": "Overtrack",
+    "definition": "The distance by which a hind hoof lands beyond the earlier print of the fore hoof on the same side.",
+    "explanation": "It is a hoofprint description, commonly discussed in walk. The amount varies with conformation, stride, and the task; it is not a score for welfare or collection. It is different from overreaching, when a hind foot contacts a forefoot or forelimb.",
+    "synonyms": [
+      "overtracking",
+      "over-track",
+      "over-tracking"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The observer noted the overtrack without treating a longer hoofprint distance as proof of better movement."
+    ],
+    "relatedTerms": [
+      "overreaching",
+      "extended-walk",
+      "free-walk",
+      "conformation"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 6 curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 2025—walk forms and hoofprint reference",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.walk",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.advanced.components[2].description",
+          "phrase": "an overtrack requirement based on hoofprints"
+        },
+        {
+          "skillId": "horse.mounted.walk",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.advanced.components[2].description",
+          "phrase": "amount of overtrack is not assessed"
+        }
+      ],
+      "reviewNotes": "Exact Batch 06 Advanced Walk usage verified. FEI walk descriptions use hind-hoof placement relative to earlier fore-hoof prints; entry deliberately excludes competition distances and any welfare/collection score. Distinguishes the existing overreaching injury meaning."
+    },
+    "schemaVersion": 1
+  }
+]

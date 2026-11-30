@@ -787,15 +787,16 @@
       "Shoulder-in from the ground",
       "Épaule en dedans in-hand"
     ],
-    "summary": "Guiding a prepared horse forward at walk with slight, even body bend and the shoulders brought inward from the hindquarters' track, using safe ground positioning and clear release.",
+    "summary": "Guiding a prepared horse forward with slight, even body bend and the shoulders brought inward from the hindquarters' track, using safe ground positioning and clear release.",
     "purpose": "Develops the handler's coordination of forward movement, shoulder placement, and bend beyond stationary shoulder turns or sideways yielding.",
     "safety": [
-      "Learn working positions with qualified in-person help on a prepared horse in a clear enclosure with suitable footing, and keep the exercise at walk.",
+      "Learn working positions with qualified in-person help on a prepared horse in a clear enclosure with suitable footing. Intermediate stays at walk; Advanced trot requires specialist help, a prepared partner, suitable space, and a clear exit.",
       "Leave room beside the horse and a safe exit. Never stand directly ahead of the crossing forefeet, under the neck, or trapped between horse and wall.",
       "Use familiar, light cues and organized lead or lines without wrapping them around hands or body. Do not pull the neck into a shape or force a fixed angle."
     ],
     "availableLevels": [
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "intermediate": {
@@ -816,6 +817,26 @@
         ],
         "learning": "Practices ground shoulder-in with feedback on safe positioning, matching forward steps, distinguishing body bend from neck flexion, or timing a clear straight exit.",
         "proficient": "Independently guides a prepared horse in recognizable shoulder-in at walk in both directions, coordinating slight, even body bend and inward shoulder placement with continuing forward movement and three-track alignment. Keeps safe working space and freely organized lead or lines, releases clearly, and returns straight before rhythm or personal space is lost. Trot is not required.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "Coordinating shoulder-in at trot on a prepared horse with specialist preparation, safe following footwork, and clear straight or walk recovery.",
+        "components": [
+          {
+            "title": "Safe positioning through trot steps",
+            "description": "With a qualified specialist, choose space and a working position that let you follow a prepared horse without entering the forefeet’s path or becoming trapped against a boundary. Keep lead or lines freely organized, never wrapped around hands or body."
+          },
+          {
+            "title": "Bend and shoulder placement without pulling",
+            "description": "Coordinate the horse’s familiar cues for slight, even body bend and inward shoulder placement while maintaining regular diagonal trot steps and recognizable three-track alignment. Follow the movement rather than drawing the neck inward or blocking forward travel."
+          },
+          {
+            "title": "Prepared entry and a clear recovery",
+            "description": "Prepare from settled walk, guide a brief trot shoulder-in, and release into straight movement or walk while personal space remains comfortable. No fixed line length or competition angle is required; simplify before pace or proximity becomes difficult."
+          }
+        ],
+        "learning": "Practices trot shoulder-in on a prepared horse with specialist feedback on following footwork, cue timing, shoulder placement, or a clear recovery before spacing narrows.",
+        "proficient": "Independently prepares and guides a reasonably prepared horse in recognizable shoulder-in at trot in both directions, coordinating slight, even body bend and inward shoulder placement with regular forward rhythm and three-track alignment. Maintains safe following space and organized lead or lines, uses light cues without pulling, and gives a clear straight or walk recovery before rhythm, comfort, or personal space is lost.",
         "standardVersion": 1
       }
     },
@@ -860,6 +881,13 @@
           "focusLevel": "intermediate",
           "summary": "From a settled walk in clear space, guide a brief shoulder-in on each side with a prepared horse and qualified feedback. Match your own footwork to the forward rhythm, then release into a straight line rather than holding the bend in place.",
           "whatToNotice": "Ask a helper whether the body bends evenly and the feet follow three tracks. Notice whether a timely straight exit protects your spacing and cue clarity."
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Follow Trot Shoulder-In With Room to Recover",
+          "focusLevel": "advanced",
+          "summary": "With a qualified specialist and a horse already prepared for the task, plan a brief trot shoulder-in on suitable footing with an open exit. Follow safely clear of the crossing forefeet, keep lead or lines organized, and release into straight movement or walk before spacing or rhythm deteriorates.",
+          "whatToNotice": "Can you follow the trot without stepping into the horse’s path or pulling to keep up? Notice whether your preparation and release leave both partners room to recover calmly."
         }
       ],
       "commonDifficulties": [

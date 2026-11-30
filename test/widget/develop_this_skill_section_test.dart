@@ -751,7 +751,7 @@ void main() {
             child: DevelopThisSkillSection(
               skill: skill,
               allSkills: allSkills,
-              selectedLevel: skill.availableLevels.first,
+              selectedLevel: skill.availableLevels.last,
               dictionaryEntriesOverride: sampleEntries,
             ),
           ),

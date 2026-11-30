@@ -139,7 +139,10 @@
       "Pick hooves",
       "Bathing basics",
       "Daily grooming",
-      "Mane and tail care"
+      "Mane and tail care",
+      "Clipping",
+      "Coat clipping",
+      "Body clipping"
     ],
     "summary": "Keeping a horse's coat, skin, mane, tail, and hooves clean and healthy while noticing changes in condition.",
     "purpose": "Supports equine comfort and hygiene, builds handling confidence, and serves as the primary daily check for injuries or abnormalities.",
@@ -236,6 +239,13 @@
           "focusLevel": "intermediate",
           "summary": "When bathing on safe non-slip footing, start lukewarm water at lower legs before working upward, rinse soap completely, scrape excess water, and walk or cooler-dry according to wind and temperature. Compare limb warmth and hoof odor before and after.",
           "whatToNotice": "Check whether water pooling, slippery concrete, or drafts create tension, and watch for early thrush odor, scratches, or skin dryness along girth and pasterns."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Plan Safe Clipping and Coat Care",
+          "focusLevel": "intermediate",
+          "summary": "Use a supplied example to decide whether clipping suits the horse’s coat, work, and weather, and explain care afterwards. Actual clipping is optional: choose a horse already comfortable with clippers and work with experienced help; children need a responsible adult. Check equipment condition, blade heat, and a clear, safe workspace. Pause, shorten, or skip clipping if the horse becomes worried. Leave ears and sensory whiskers unclipped.",
+          "whatToNotice": "Does the plan protect comfort before appearance, including whether clipping is needed and whether care must change afterwards?"
         }
       ],
       "commonDifficulties": [
@@ -1013,7 +1023,8 @@
       "Avoid stirring heavy bedding or aisle dust right in front of stabled horses, and inspect electrical trough heaters, fences, and latches routinely."
     ],
     "availableLevels": [
-      "introductory"
+      "introductory",
+      "intermediate"
     ],
     "levels": {
       "introductory": {
@@ -1035,6 +1046,26 @@
         "learning": "Cleans stalls and checks waterers with reminders on wet spots, tool placement, dust control, or latch inspection.",
         "proficient": "Independently cleans and beds stalls or shelters cleanly with low dust disruption, scrubs and maintains clean water sources, stores tools safely, and catches and repairs or reports physical hazards.",
         "standardVersion": 2
+      },
+      "intermediate": {
+        "overview": "Adapting stable or shelter care to an individual horse and the season, then checking whether the routine meets its needs.",
+        "components": [
+          {
+            "title": "Match the space and routine to the horse",
+            "description": "Consider the horse’s established care advice, coat, comfort, daily movement, company, and access to a dry resting place and clean water. Use a real setting or supplied example; owning or managing a facility is not required."
+          },
+          {
+            "title": "Balance fresh air, bedding, and daily work",
+            "description": "Identify recurring wet bedding, dust, stale air, or awkward access. Explain workable changes to bedding, cleaning times, airflow, and water checks while keeping horses away from dust and maintaining essential care. Recognize when one change creates another problem rather than copying a single routine for every horse or season."
+          },
+          {
+            "title": "Review the result and ask for help",
+            "description": "Agree who will do what with the responsible care team and what observations will show whether the change helps. Recheck the routine as weather or horse needs change. Ask suitable professionals about building, electrical, or health concerns; keep specialist repairs and treatment decisions with them."
+          }
+        ],
+        "learning": "Notices recurring care problems and suggests changes, with help balancing the individual horse’s needs, practical routines, or what to check afterwards.",
+        "proficient": "Independently reviews an actual or supplied stable or shelter routine for an individual horse and season, explains justified changes to bedding, fresh air, cleaning, water access, and daily care, and explains how to check whether those changes help. Recognizes conflicting needs, agrees safe responsibilities, and requests appropriate professional advice.",
+        "standardVersion": 1
       }
     },
     "relatedSkills": [
@@ -1070,11 +1101,11 @@
           "whatToNotice": "Notice where moisture gathers, where dust lifts when sweeping, and whether any pitchfork, hose, or protruding latch sits within reach of a curious nose or swinging hip."
         },
         {
-          "badge": "Foundation Exercise",
-          "title": "Low-Dust Routine Around Stabled Horses",
-          "focusLevel": "introductory",
-          "summary": "Organize deep cleaning and aisle sweeping while horses are turned out whenever possible, keep walkways free of wheelbarrows and cords, and test trough heaters or automatic waterers for steady flow and safe footing around drinking zones.",
-          "whatToNotice": "Watch whether fresher barn air and drier resting corners improve coughing, hoof comfort, or how willingly horses lie down to sleep."
+          "badge": "Planning Exercise",
+          "title": "Review a Stable or Shelter Routine",
+          "focusLevel": "intermediate",
+          "summary": "Use a supplied case or permitted observations of an individual horse’s stable or shelter routine. Consider the season, dry resting space, fresh air, bedding, water access, and daily care. Retain low-dust cleaning while horses are elsewhere when practical, safe airflow, and reliable water checks. Propose a workable change, explain any competing needs, agree who can help, and choose observations that would show whether the change works. No building work, electrical testing, or entry among loose horses is required.",
+          "whatToNotice": "Can the routine solve a recurring problem without reducing another part of the horse’s care, and can you tell when it needs review?"
         },
         {
           "badge": "Scenario Check",

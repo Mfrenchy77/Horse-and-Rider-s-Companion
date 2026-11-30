@@ -137,7 +137,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -167,6 +168,26 @@
         "learning": "Lengthens or shortens walk stride with intermittent loss of four-beat purity, hurrying, or tension.",
         "proficient": "Reliably adjusts between active working walk and relaxed, ground-covering free walk while preserving pure four-beat rhythm and relaxation.",
         "standardVersion": 2
+      },
+      "advanced": {
+        "overview": "With a capable rider, offering active collected walk and balanced extended walk while preserving four clear beats and willing changes between walk forms.",
+        "components": [
+          {
+            "title": "Shorter active steps with carrying balance",
+            "description": "In collected walk, shorten the steps while carrying more weight through the hindquarters and keeping the feet active in a clear four-beat sequence. Avoid replacing carrying balance with slow, braced, or lateral steps."
+          },
+          {
+            "title": "Longer strides without rushing",
+            "description": "In extended walk, cover more ground through longer balanced strides, with a supple back and free head-and-neck movement toward light guidance. Keep the four-beat rhythm instead of hurrying or breaking gait."
+          },
+          {
+            "title": "Willing changes and recovery",
+            "description": "Answer familiar cues to change between ordinary, collected, and extended walk, and stretch into relaxed free walk when offered. A fixed head position, speed, or amount of overtrack is not assessed."
+          }
+        ],
+        "learning": "With a capable rider, develops collected and extended walk with occasional loss of activity, hurrying, or uneven beat spacing before returning to easier, relaxed movement.",
+        "proficient": "With a capable rider, offers collected walk with shorter active carrying steps and extended walk with longer ground-covering strides, preserving regular four-beat rhythm, a supple back, and free head-and-neck movement. Responds willingly to light cues between walk forms and returns calmly to relaxed free walk without sustained bracing, lateral pacing, or rushing.",
+        "standardVersion": 1
       }
     },
     "relatedSkills": [
@@ -208,6 +229,13 @@
           "focusLevel": "intermediate",
           "summary": "Allow the horse on a soft lengthening rein to stretch forward and downward into an elastic free walk over the topline while keeping steady rhythm, then gather calmly back into active working walk without rushing.",
           "whatToNotice": "Observe whether the horse steps actively forward toward the lengthening rein—genuine stretch shows swinging hind legs rather than simply dropping the nose."
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Observe Carrying and Ground-Covering Walk Steps",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and appropriate preparation, observe brief changes from ordinary walk into collected and extended walk on suitable footing. Keep the task within the horse’s strength, then offer relaxed free walk and recovery before rhythm or comfort fades.",
+          "whatToNotice": "Do the collected steps stay active and the extended steps cover more ground without hurrying? Watch for four clear beats and a supple back rather than a particular head shape or hoofprint distance."
         }
       ],
       "commonDifficulties": [

@@ -450,7 +450,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -488,6 +489,26 @@
         "learning": "Practices adjusting walk stride length and energy with intermittent loss of four-beat rhythm or hurried steps.",
         "proficient": "Independently rides an active, rhythmic four-beat walk, lengthens into relaxed free walk and shortens smoothly back to working walk without breaking gait or losing purity.",
         "standardVersion": 2
+      },
+      "advanced": {
+        "overview": "Coordinating collected and extended walk on a prepared horse while preserving active four-beat rhythm, independent balance, and light, following communication.",
+        "components": [
+          {
+            "title": "Collected walk with active carrying steps",
+            "description": "Prepare shorter, active steps with more weight carried through the hindquarters, using the prepared horse’s familiar cues. Collection is not simply walking slowly or holding the head still; keep your seat supple and hands following."
+          },
+          {
+            "title": "Extended walk with ground-covering balance",
+            "description": "Invite longer strides without hurrying, following the horse’s head and neck toward light, unforced guidance. Extended walk keeps organized forward communication rather than simply giving all rein for the relaxed stretch of free walk."
+          },
+          {
+            "title": "Recognizing quality and allowing recovery",
+            "description": "Keep four clear beats through changes between collected, ordinary, and extended walk, and return to relaxed free walk when needed. Judge the individual horse’s balance and comfort, without a fixed outline or an overtrack requirement based on hoofprints."
+          }
+        ],
+        "learning": "Practices collected and extended walk on a prepared horse while refining cue timing, independent following balance, or recognition of the first loss of four-beat rhythm.",
+        "proficient": "Independently prepares and rides collected and extended walk on a reasonably prepared horse, coordinating shorter active carrying steps and longer ground-covering strides without hurrying or blocking natural head-and-neck movement. Maintains four clear beats, centered balance, and quiet following aids, moves smoothly between walk forms, and returns to easier work or rest when rhythm or comfort changes.",
+        "standardVersion": 1
       }
     },
     "relatedSkills": [
@@ -536,6 +557,13 @@
           "focusLevel": "intermediate",
           "summary": "On a clear line at walk, let the reins lengthen as the horse stretches forward and down. Gather them smoothly back to a comfortable light feel or drape, without pulling backward or changing your balance and direction.",
           "whatToNotice": "Does the four-beat walk stay steady as you give and gather rein? Notice whether your elbows follow the nod rather than stopping it."
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Keep Four Beats Through Collected and Extended Walk",
+          "focusLevel": "advanced",
+          "summary": "With qualified help when new to the task and a horse already prepared for it, ride brief changes from ordinary walk into collected and extended walk. Follow the shorter carrying steps and longer ground-covering strides without fixing the neck, then allow relaxed free walk and recovery.",
+          "whatToNotice": "Can you distinguish active collection from slowing down, and extended strides from hurrying? Notice whether your hands follow while all four walk beats remain clear."
         }
       ],
       "commonDifficulties": [
