@@ -43,7 +43,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(214));
+        expect(seedEntries, hasLength(235));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -157,6 +157,18 @@ void main() {
           'bolting',
           'tack',
           'body-clipping',
+          'saddle-panel',
+          'saddle-d-ring',
+          'trailer-divider',
+          'hoof-rasp',
+          'hoof-nippers',
+          'muzzle-body',
+          'sensory-whiskers',
+          'stimulus-learning',
+          'mucking-out',
+          'bedding-horse',
+          'saline-wound-care',
+          'veterinary-triage',
         });
 
         final leakedPattern = RegExp(

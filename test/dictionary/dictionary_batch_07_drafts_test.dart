@@ -40,7 +40,6 @@ Object? _fieldValue(Map<String, dynamic> record, String path) {
 void main() {
   late List<DictionaryEntry> drafts;
   late List<DictionaryEntry> published;
-  late List<DictionaryEntry> preview;
   late Set<String> draftIds;
   late Map<String, Map<String, dynamic>> skills;
 
@@ -52,16 +51,6 @@ void main() {
     drafts = load('curriculum/dictionary/batch_07_drafts.json');
     published = load('functions/dictionary_seed.json');
     draftIds = drafts.map((entry) => entry.id).toSet();
-    // This is an in-memory review projection, never a seed or Firestore write.
-    preview = [
-      ...published,
-      for (final draft in drafts)
-        DictionaryEntry({
-          for (final field in draft.data.entries)
-            if (_publicFields.contains(field.key)) field.key: field.value,
-          'status': 'published',
-        }),
-    ];
     skills = {
       for (final file in Directory(
         'curriculum/v2',
@@ -76,17 +65,17 @@ void main() {
     expect(drafts, hasLength(21));
     expect(draftIds, hasLength(21));
     expect(drafts.map((entry) => entry.slug).toSet(), hasLength(21));
-    expect(published, hasLength(214));
+    expect(published, hasLength(235));
     expect(
       published.map((entry) => entry.id).toSet().intersection(draftIds),
-      isEmpty,
+      equals(draftIds),
     );
-    final meaningIds = preview.map((entry) => entry.id).toSet();
+    final meaningIds = published.map((entry) => entry.id).toSet();
     final categories = published
         .expand((entry) => entry.strings('categories'))
         .toSet();
     final nameOwners = <String, String>{};
-    for (final entry in preview) {
+    for (final entry in published) {
       for (final rawName in [entry.term, ...entry.strings('synonyms')]) {
         final name = rawName.trim().toLowerCase();
         if (nameOwners.containsKey(name)) {
@@ -152,30 +141,29 @@ void main() {
         for (final term in [draft.term, ...draft.strings('synonyms')]) {
           expect(lookupSelectedDictionaryTerm(term, drafts).hasMatch, isFalse);
           expect(matchDictionaryTerms(term, drafts), isEmpty);
-          expect(
-            draftIds.contains(
-              lookupSelectedDictionaryTerm(term, mixed).exactMatch?.id,
-            ),
-            isFalse,
-          );
-          expect(
-            matchDictionaryTerms(
-              term,
-              mixed,
-            ).any((match) => draftIds.contains(match.entry.id)),
-            isFalse,
-          );
+          final match = lookupSelectedDictionaryTerm(term, mixed).exactMatch;
+          expect(match?.id, draft.id);
+          expect(match?.published, isTrue);
+          expect(match?.data.containsKey('editorial'), isFalse);
+          for (final match in matchDictionaryTerms(term, mixed)) {
+            expect(match.entry.published, isTrue);
+            if (draftIds.contains(match.entry.id)) {
+              expect(match.entry.data.containsKey('editorial'), isFalse);
+            }
+          }
         }
       }
     },
   );
 
   test(
-    'public preview keeps reviewed content and only public fields',
+    'approved public seed preserves reviewed content and only public fields',
     () {
-      expect(preview, hasLength(235));
+      expect(published, hasLength(235));
       for (final draft in drafts) {
-        final projected = preview.singleWhere((entry) => entry.id == draft.id);
+        final projected = published.singleWhere(
+          (entry) => entry.id == draft.id,
+        );
         expect(projected.published, isTrue);
         expect(projected.data.keys.toSet().difference(_publicFields), isEmpty);
         expect(projected.data, {
@@ -187,52 +175,55 @@ void main() {
         expect(draft.data['editorial'], isNotEmpty);
       }
       expect(drafts.every((entry) => !entry.published), isTrue);
-      expect(published, hasLength(214));
+      expect(published, hasLength(235));
     },
   );
 
-  test('preview resolves aliases but honors every manual-only decision', () {
-    expect(
-      drafts
-          .where((entry) => !entry.contextual)
-          .map((entry) => entry.id)
-          .toSet(),
-      {
-        'saddle-panel',
-        'saddle-d-ring',
-        'trailer-divider',
-        'hoof-rasp',
-        'hoof-nippers',
-        'muzzle-body',
-        'sensory-whiskers',
-        'stimulus-learning',
-        'mucking-out',
-        'bedding-horse',
-        'saline-wound-care',
-        'veterinary-triage',
-      },
-    );
-    for (final draft in drafts) {
-      for (final term in [draft.term, ...draft.strings('synonyms')]) {
+  test(
+    'published meanings resolve aliases and honor every manual-only decision',
+    () {
+      expect(
+        drafts
+            .where((entry) => !entry.contextual)
+            .map((entry) => entry.id)
+            .toSet(),
+        {
+          'saddle-panel',
+          'saddle-d-ring',
+          'trailer-divider',
+          'hoof-rasp',
+          'hoof-nippers',
+          'muzzle-body',
+          'sensory-whiskers',
+          'stimulus-learning',
+          'mucking-out',
+          'bedding-horse',
+          'saline-wound-care',
+          'veterinary-triage',
+        },
+      );
+      for (final draft in drafts) {
+        for (final term in [draft.term, ...draft.strings('synonyms')]) {
+          expect(
+            lookupSelectedDictionaryTerm(term, published).exactMatch?.id,
+            draft.id,
+            reason: 'Public lookup: $term',
+          );
+        }
         expect(
-          lookupSelectedDictionaryTerm(term, preview).exactMatch?.id,
-          draft.id,
-          reason: 'Preview lookup: $term',
+          matchDictionaryTerms(
+            draft.term,
+            published,
+          ).any((match) => match.entry.id == draft.id),
+          draft.contextual,
         );
       }
-      expect(
-        matchDictionaryTerms(
-          draft.term,
-          preview,
-        ).any((match) => match.entry.id == draft.id),
-        draft.contextual,
-      );
-    }
-    const ordinaryText =
-        'Triage the reports beside the panel divider. '
-        'Pack the bedding, D-rings and nippers; the stimulus was unrelated.';
-    expect(matchDictionaryTerms(ordinaryText, preview), isEmpty);
-  });
+      const ordinaryText =
+          'Triage the reports beside the panel divider. '
+          'Pack the bedding, D-rings and nippers; the stimulus was unrelated.';
+      expect(matchDictionaryTerms(ordinaryText, published), isEmpty);
+    },
+  );
 
   test(
     'walk and canter pirouettes remain distinct and Known Terms is per meaning',
@@ -243,7 +234,7 @@ void main() {
         'half-pirouette in walk',
       ]) {
         expect(
-          lookupSelectedDictionaryTerm(term, preview).exactMatch?.id,
+          lookupSelectedDictionaryTerm(term, published).exactMatch?.id,
           'walk-pirouette',
         );
       }
@@ -253,23 +244,23 @@ void main() {
         'half-pirouette in canter',
       ]) {
         expect(
-          lookupSelectedDictionaryTerm(term, preview).exactMatch?.id,
+          lookupSelectedDictionaryTerm(term, published).exactMatch?.id,
           'canter-pirouette',
         );
       }
       expect(
-        lookupSelectedDictionaryTerm('pirouette', preview).exactMatch,
+        lookupSelectedDictionaryTerm('pirouette', published).exactMatch,
         isNull,
       );
       const text = 'Compare a walk pirouette with a canter pirouette.';
       expect(
-        matchDictionaryTerms(text, preview).map((match) => match.entry.id),
+        matchDictionaryTerms(text, published).map((match) => match.entry.id),
         ['walk-pirouette', 'canter-pirouette'],
       );
       expect(
         matchDictionaryTerms(
           text,
-          preview,
+          published,
           knownTermIds: const {'walk-pirouette'},
         ).map((match) => match.entry.id),
         ['canter-pirouette'],
@@ -277,7 +268,7 @@ void main() {
       expect(
         matchDictionaryTerms(
           text,
-          preview,
+          published,
           knownTermIds: const {'walk-pirouette', 'canter-pirouette'},
         ),
         isEmpty,
@@ -285,7 +276,7 @@ void main() {
       expect(
         lookupSelectedDictionaryTerm(
           'Turn on the Haunches',
-          preview,
+          published,
         ).exactMatch?.id,
         'turn-on-the-haunches',
       );

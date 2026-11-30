@@ -8366,5 +8366,762 @@
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "saddle-panel",
+    "slug": "saddle-panel",
+    "term": "Saddle Panel",
+    "definition": "One of the padded bearing sections on the underside of many saddles, lying on either side of the spine channel.",
+    "explanation": "Panels form part of the contact between saddle and horse. Their shape, filling, and fit matter together; they are different from the separate saddle pad and from the saddle tree inside the saddle.",
+    "synonyms": [
+      "saddle panels",
+      "panel",
+      "panels"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The fitter checked whether the two saddle panels met the horse’s back evenly."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "saddle-flocking",
+      "saddle-gullet",
+      "saddle-pad"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Panel has many everyday and app-interface meanings, so this entry is available through manual lookup.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-pad",
+    "slug": "saddle-pad",
+    "term": "Saddle Pad",
+    "definition": "A separate cloth or padded layer placed between the saddle and the horse’s back.",
+    "explanation": "Pads can help manage sweat and provide a clean layer under the saddle. Materials and thickness vary, and extra thickness does not automatically improve fit. A pad does not replace a suitable saddle or professional fitting advice.",
+    "synonyms": [
+      "saddle pads",
+      "saddle cloth",
+      "saddle cloths",
+      "numnah",
+      "numnahs"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The rider checked that the saddle pad was clean and sat smoothly under the saddle."
+    ],
+    "relatedTerms": [
+      "saddle-panel",
+      "saddle-tree",
+      "saddle-bridging"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "Saddle cloth and numnah are common British terms; particular shapes and uses vary.",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-d-ring",
+    "slug": "saddle-d-ring",
+    "term": "D-Ring (Saddle)",
+    "definition": "A small metal ring, often shaped like the letter D, fixed to a saddle as an attachment point for suitable straps or accessories.",
+    "explanation": "Its use depends on the saddle’s design and the equipment involved. The ring, stitching, and surrounding material need checking; the name alone does not tell you how much force an attachment can safely carry.",
+    "synonyms": [
+      "D-ring",
+      "D-rings",
+      "D ring",
+      "D rings",
+      "saddle D-ring",
+      "saddle D-rings"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "The rider noticed damaged stitching beside a saddle D-ring and asked the fitter to check it."
+    ],
+    "relatedTerms": [
+      "breastplate",
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "D-rings also occur on bags and other equipment; this meaning concerns saddle hardware.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "shoulder-gusset",
+    "slug": "shoulder-gusset",
+    "term": "Shoulder Gusset (Horse Rug)",
+    "definition": "A fold or extra section of fabric near a horse rug’s shoulder that opens to allow room for movement.",
+    "explanation": "It may help the rug move with the horse, but does not guarantee good fit. Check for rubbing or restriction when the horse moves or lowers its head.",
+    "synonyms": [
+      "shoulder gusset",
+      "shoulder gussets"
+    ],
+    "categories": [
+      "Equipment",
+      "Horse Care"
+    ],
+    "examples": [
+      "The carer checked that the shoulder gusset opened freely as the horse moved."
+    ],
+    "relatedTerms": [
+      "cooler-rug",
+      "withers"
+    ],
+    "skillIds": [
+      "rider.husbandry.blanketing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "trailer-divider",
+    "slug": "trailer-divider",
+    "term": "Trailer Divider",
+    "definition": "A partition inside a horse trailer that separates or helps define the horses’ travelling spaces.",
+    "explanation": "Designs may separate the head, shoulders, or more of the stall. Removal and adjustment depend on the trailer; use the maker’s instructions and capable help for the actual horse and layout.",
+    "synonyms": [
+      "trailer dividers",
+      "divider",
+      "dividers",
+      "trailer partition",
+      "trailer partitions"
+    ],
+    "categories": [
+      "Transport",
+      "Equipment"
+    ],
+    "examples": [
+      "The team checked divider clearance before loading the horse."
+    ],
+    "relatedTerms": [
+      "trailer-butt-bar",
+      "trailer-chest-bar"
+    ],
+    "skillIds": [
+      "rider.in_hand.trailer_loading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Divider here means trailer equipment, not a line in a page or another kind of partition.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-wall",
+    "slug": "hoof-wall",
+    "term": "Hoof Wall",
+    "definition": "The hard outer covering around the front and sides of a horse’s hoof.",
+    "explanation": "It protects structures within the foot and forms part of the hoof’s support at the ground. It grows down from the coronary band and is different from the sole underneath and the frog nearer the heels.",
+    "synonyms": [
+      "hoof walls"
+    ],
+    "categories": [
+      "Anatomy",
+      "Hoof Care"
+    ],
+    "examples": [
+      "The handler let the farrier examine a crack in the hoof wall."
+    ],
+    "relatedTerms": [
+      "coronary-band",
+      "hoof-sole",
+      "hoof-frog",
+      "farrier"
+    ],
+    "skillIds": [
+      "horse.in_hand.hoof_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-stand",
+    "slug": "hoof-stand",
+    "term": "Hoof Stand",
+    "definition": "A purpose-made support on which a horse’s lifted hoof can rest during suitable hoof-care work.",
+    "explanation": "Designs may use a cradle or a support post. The height, position, and use must suit the horse and task; introduce it with capable help rather than forcing a leg onto it.",
+    "synonyms": [
+      "hoof stands",
+      "hoof-stand",
+      "hoof-stands"
+    ],
+    "categories": [
+      "Equipment",
+      "Hoof Care"
+    ],
+    "examples": [
+      "The prepared horse rested its foot comfortably on the hoof stand during farrier care."
+    ],
+    "relatedTerms": [
+      "farrier"
+    ],
+    "skillIds": [
+      "horse.in_hand.hoof_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-rasp",
+    "slug": "hoof-rasp",
+    "term": "Hoof Rasp",
+    "definition": "A rough-surfaced hand file used in hoof care to remove or smooth small amounts of hoof horn.",
+    "explanation": "It is a farriery tool, not a grooming brush. Recognizing the rasp’s sound and feel can help a horse prepare for qualified hoof care; the definition does not teach trimming.",
+    "synonyms": [
+      "hoof rasps",
+      "rasp",
+      "rasps",
+      "rasping"
+    ],
+    "categories": [
+      "Equipment",
+      "Hoof Care"
+    ],
+    "examples": [
+      "The handler helped the horse stay comfortable around the farrier’s rasp vibration."
+    ],
+    "relatedTerms": [
+      "hoof-wall",
+      "farrier"
+    ],
+    "skillIds": [
+      "horse.in_hand.hoof_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Rasp can mean a workshop file or a rough sound; this entry concerns the hoof-care tool.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hoof-nippers",
+    "slug": "hoof-nippers",
+    "term": "Hoof Nippers",
+    "definition": "A handled cutting tool used by a hoof-care professional to remove excess hoof wall during trimming.",
+    "explanation": "They are different from a hoof pick, which clears debris without cutting horn. Knowing the tool helps learners understand a farrier visit; safe trimming requires appropriate training.",
+    "synonyms": [
+      "nippers",
+      "hoof nipper"
+    ],
+    "categories": [
+      "Equipment",
+      "Hoof Care"
+    ],
+    "examples": [
+      "The horse remained settled as the farrier used hoof nippers."
+    ],
+    "relatedTerms": [
+      "hoof-wall",
+      "hoof-rasp",
+      "farrier"
+    ],
+    "skillIds": [
+      "horse.in_hand.hoof_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Nippers also names non-equine tools and has everyday meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "exercise-bandage",
+    "slug": "exercise-bandage",
+    "term": "Exercise Bandage",
+    "definition": "A bandage designed to be worn around a horse’s lower leg during work and removed afterwards.",
+    "explanation": "Materials and padding needs vary, including fleece and more elastic designs. It differs from a standing bandage and from a protective boot. Incorrect wrapping can harm the leg; learn selection and application with qualified help rather than assuming tighter means safer.",
+    "synonyms": [
+      "exercise bandages",
+      "exercise wrap",
+      "exercise wraps",
+      "schooling bandage",
+      "schooling bandages"
+    ],
+    "categories": [
+      "Equipment",
+      "Horse Care"
+    ],
+    "examples": [
+      "The learner compared an exercise bandage with a standing bandage before choosing suitable equipment."
+    ],
+    "relatedTerms": [
+      "standing-bandage",
+      "tendon",
+      "ligament",
+      "brushing-splint-boots"
+    ],
+    "skillIds": [
+      "rider.husbandry.leg_wraps"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "rider-seat-bones",
+    "slug": "rider-seat-bones",
+    "term": "Seat Bones (Rider)",
+    "definition": "The paired bony points low in a person’s pelvis that bear weight when sitting, also called the ischial tuberosities.",
+    "explanation": "Riding teachers use the term when discussing the rider’s balance and feel. It does not mean sitting rigidly or keeping equal pressure on both points through every movement; posture and support can be adapted to the rider and task.",
+    "synonyms": [
+      "seat bone",
+      "seat bones",
+      "sitting bones",
+      "sit bones",
+      "ischial tuberosities"
+    ],
+    "categories": [
+      "Anatomy",
+      "Riding"
+    ],
+    "examples": [
+      "The rider noticed more weight on one seat bone and reviewed their balance with the coach."
+    ],
+    "relatedTerms": [
+      "independent-seat",
+      "asymmetry"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "muzzle-body",
+    "slug": "muzzle-body",
+    "term": "Muzzle (Horse’s Face)",
+    "definition": "The soft front part of a horse’s face around the nose and mouth, including the nostrils and lips.",
+    "explanation": "Its movement and tension are read alongside the eyes, ears, breathing, and whole-body posture. Muzzle can also mean a piece of equipment placed over this area; that is a different meaning.",
+    "synonyms": [
+      "muzzle",
+      "muzzles",
+      "horse muzzle"
+    ],
+    "categories": [
+      "Anatomy",
+      "Behavior"
+    ],
+    "examples": [
+      "The observer noticed a tight muzzle and checked the rest of the horse’s body language."
+    ],
+    "relatedTerms": [
+      "sclera",
+      "sensory-whiskers"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling",
+      "rider.theory.equine_body_language"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This is the body part, not a grazing muzzle or another restraint device.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "sensory-whiskers",
+    "slug": "sensory-whiskers",
+    "term": "Sensory Whiskers",
+    "definition": "The stiff touch-sensitive hairs around a horse’s muzzle and eyes, also called vibrissae.",
+    "explanation": "Movement of a whisker is detected by the sensitive tissues around its root, helping the horse gather information nearby. These hairs are different from ordinary coat hair and should be left intact rather than removed for appearance.",
+    "synonyms": [
+      "sensory whisker",
+      "sensory hairs",
+      "horse whiskers",
+      "whiskers",
+      "vibrissae"
+    ],
+    "categories": [
+      "Anatomy",
+      "Welfare"
+    ],
+    "examples": [
+      "The grooming plan left the horse’s sensory whiskers intact."
+    ],
+    "relatedTerms": [
+      "muzzle-body",
+      "blind-spot",
+      "body-clipping"
+    ],
+    "skillIds": [
+      "rider.husbandry.grooming"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Whiskers also describes other animals’ hairs and can be used figuratively; automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "resource-guarding",
+    "slug": "resource-guarding",
+    "term": "Resource Guarding",
+    "definition": "Behaviour used to keep another individual away from something the horse values, such as food, water, space, or a companion.",
+    "explanation": "It may include threats, blocking access, or chasing. The description does not prove that the horse is a fixed herd leader or is trying to dominate a person. Keep people safe and review resources, space, comfort, and group management with suitable help.",
+    "synonyms": [
+      "resource guarding",
+      "resource-guarding"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "examples": [
+      "The team noticed resource guarding around a feeding area and reviewed safe access for every horse."
+    ],
+    "relatedTerms": [
+      "affiliative-grooming",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "rider.theory.equine_body_language"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "stimulus-learning",
+    "slug": "stimulus-learning",
+    "term": "Stimulus (Learning)",
+    "definition": "An event or change that an animal can sense and that may affect its behaviour, such as a sound, touch, sight, or smell.",
+    "explanation": "The plural is stimuli. A stimulus may be a trained cue, something neutral, or something the horse finds worrying; it is not automatically a reward, a punishment, or a deliberate signal from a person.",
+    "synonyms": [
+      "stimulus",
+      "stimuli"
+    ],
+    "categories": [
+      "Learning",
+      "Training"
+    ],
+    "examples": [
+      "The learner separated the sound of the clippers from the horse’s response to that stimulus."
+    ],
+    "relatedTerms": [
+      "classical-conditioning",
+      "habituation",
+      "sensitization-learning",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.theory.how_horses_learn"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Stimulus is also used in economics and other subjects; this meaning concerns animal learning.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "sympathetic-arousal",
+    "slug": "sympathetic-arousal",
+    "term": "Sympathetic Arousal",
+    "definition": "Increased activity in the part of the automatic nervous system that helps prepare the body for action.",
+    "explanation": "It can rise with attention, effort, excitement, or perceived danger. Higher arousal may accompany tension and defensive responses, but one posture or body sign cannot tell you its cause or diagnose the horse’s emotional state.",
+    "synonyms": [
+      "sympathetic nervous system activation"
+    ],
+    "categories": [
+      "Behavior",
+      "Learning",
+      "Health"
+    ],
+    "examples": [
+      "The handler noticed rising tension and reduced the demands before the horse became overwhelmed."
+    ],
+    "relatedTerms": [
+      "arousal-threshold",
+      "spooking",
+      "trigger-stacking"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "mucking-out",
+    "slug": "mucking-out",
+    "term": "Mucking Out",
+    "definition": "Cleaning a horse’s stable or shelter by removing droppings and dirty or wet bedding and restoring a suitable clean bed.",
+    "explanation": "The routine depends on the housing and bedding system. Cleaning should protect the horse’s breathing and safety, including keeping it away from avoidable dust and tools.",
+    "synonyms": [
+      "muck out",
+      "mucking",
+      "mucked out"
+    ],
+    "categories": [
+      "Stable Management",
+      "Horse Care"
+    ],
+    "examples": [
+      "The carer moved the horse to a suitable place before mucking out its dusty bed."
+    ],
+    "relatedTerms": [
+      "bedding-horse",
+      "biosecurity",
+      "disinfection"
+    ],
+    "skillIds": [
+      "rider.husbandry.stable_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Mucking here means stable cleaning, not mucking about.",
+    "regionalUsage": "Mucking out is common British stable terminology.",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "bedding-horse",
+    "slug": "bedding-horse",
+    "term": "Bedding (Horse Housing)",
+    "definition": "Material placed on a stable or shelter floor to provide a suitable resting surface and help manage moisture and waste.",
+    "explanation": "Examples include appropriate straw, shavings, and other horse-safe materials. Choice depends on the horse and housing system; clean, low-dust conditions and comfortable rest matter more than one compulsory material.",
+    "synonyms": [
+      "bedding",
+      "stable bedding",
+      "horse bedding"
+    ],
+    "categories": [
+      "Stable Management",
+      "Horse Care"
+    ],
+    "examples": [
+      "The care team reviewed bedding after noticing dust and a damp resting area."
+    ],
+    "relatedTerms": [
+      "mucking-out",
+      "biosecurity"
+    ],
+    "skillIds": [
+      "rider.husbandry.stable_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This meaning concerns horse housing, rather than bed linen or bedding plants.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "saline-wound-care",
+    "slug": "saline-wound-care",
+    "term": "Saline (Wound Care)",
+    "definition": "A solution of salt in water; in a first-aid kit, usually a prepared sterile product intended for an appropriate medical use.",
+    "explanation": "Different saline products have different purposes. Follow the veterinarian’s advice and the product label; a familiar name does not make every product or homemade mixture suitable for a horse’s wound or eye.",
+    "synonyms": [
+      "saline",
+      "saline solution",
+      "sterile saline"
+    ],
+    "categories": [
+      "Health",
+      "Horse Care"
+    ],
+    "examples": [
+      "The team checked the saline product’s label while reviewing the first-aid kit with their veterinarian."
+    ],
+    "relatedTerms": [
+      "biosecurity",
+      "synovial-structure"
+    ],
+    "skillIds": [
+      "rider.husbandry.first_aid"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This entry describes the wound-care product, not a recipe, an intravenous treatment, or all uses of saline.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "veterinary-triage",
+    "slug": "veterinary-triage",
+    "term": "Veterinary Triage",
+    "definition": "An initial assessment used by a veterinary team to decide how urgently an animal needs care and what should be addressed first.",
+    "explanation": "A clear report of signs and changes helps the team make that decision. Triage is not the same as a final diagnosis, and a learner should not delay contacting a veterinarian while trying to classify an emergency alone.",
+    "synonyms": [
+      "triage",
+      "triaging"
+    ],
+    "categories": [
+      "Health",
+      "Safety"
+    ],
+    "examples": [
+      "The carer gave the veterinarian a clear timeline and observations to help with triage."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "lameness",
+      "colic"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Triage also describes sorting suggestions and other work; this entry concerns veterinary urgency assessment.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "walk-pirouette",
+    "slug": "walk-pirouette",
+    "term": "Walk Pirouette",
+    "definition": "A collected-walk turn in which the forehand travels around a smaller, actively stepping hindquarter circle while the walk keeps four clear beats.",
+    "explanation": "It is a collected form of turning on the haunches, rather than merely a small ordinary-walk turn. The hind feet keep lifting and stepping; a planted pivot or lost walk rhythm does not define it. Training size and the amount of turn should suit the prepared horse, without a compulsory full turn or competition radius.",
+    "synonyms": [
+      "walk pirouettes",
+      "pirouette in walk",
+      "pirouettes in walk",
+      "half-pirouette in walk",
+      "half pirouette in walk"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The prepared horse kept active collected-walk steps through a short walk pirouette and its forward exit."
+    ],
+    "relatedTerms": [
+      "turn-on-the-haunches",
+      "collected-walk",
+      "collection",
+      "canter-pirouette"
+    ],
+    "skillIds": [
+      "rider.mounted.turn_on_haunches",
+      "horse.mounted.turn_on_haunches"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Specify walk: a canter pirouette has a different gait and demands.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]
