@@ -19,6 +19,7 @@ class SkillTreeV2Header extends StatefulWidget {
     required this.onSearchChanged,
     this.showCategoryNavigation = true,
     this.isBrowsingHorseSkills = false,
+    this.onReturnToRiderSkills,
   });
 
   final SkillTreeV2State state;
@@ -29,6 +30,7 @@ class SkillTreeV2Header extends StatefulWidget {
   final ValueChanged<String> onSearchChanged;
   final bool showCategoryNavigation;
   final bool isBrowsingHorseSkills;
+  final VoidCallback? onReturnToRiderSkills;
 
   @override
   State<SkillTreeV2Header> createState() => _SkillTreeV2HeaderState();
@@ -164,14 +166,27 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
                 const Icon(Icons.info_outline, size: 18),
                 const SizedBox(width: AppTokens.spaceSm),
                 Expanded(
-                  child: Text(
-                    widget.isBrowsingHorseSkills
-                        ? "You're browsing the Horse skill tree from a Rider "
-                              "profile. Open a horse's profile to record "
-                              'progress or log practice.'
-                        : 'No horse profile selected. Select a horse profile '
-                              'to record Horse progress.',
-                    style: theme.textTheme.bodySmall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.isBrowsingHorseSkills
+                            ? "You're browsing the Horse skill tree from a "
+                                  "Rider profile. Open a horse's profile to "
+                                  'record progress or log practice.'
+                            : 'No horse profile selected. Select a horse '
+                                  'profile to record Horse progress.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      if (widget.isBrowsingHorseSkills &&
+                          widget.onReturnToRiderSkills != null)
+                        TextButton.icon(
+                          key: const Key('skillTreeV2ReturnToRiderSkills'),
+                          onPressed: widget.onReturnToRiderSkills,
+                          icon: const Icon(Icons.arrow_back, size: 16),
+                          label: const Text('Back to Rider skills'),
+                        ),
+                    ],
                   ),
                 ),
               ],

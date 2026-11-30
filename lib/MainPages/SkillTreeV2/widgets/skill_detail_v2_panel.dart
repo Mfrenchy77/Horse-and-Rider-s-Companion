@@ -77,6 +77,13 @@ class SkillDetailV2Panel extends StatelessWidget {
         .where((e) => e.skillId == skill.id)
         .toList();
     final isRetired = skill.status == CurriculumSkillStatus.retired;
+    final relatedSkills = [
+      for (final relation in skill.relatedSkills)
+        for (final candidate in state.skills)
+          if (candidate.id == relation.skillId &&
+              candidate.subject == skill.subject)
+            candidate,
+    ];
     final replacementSkill = skill.replacedBy == null
         ? null
         : state.skills.where((s) => s.id == skill.replacedBy).firstOrNull;
@@ -332,7 +339,7 @@ class SkillDetailV2Panel extends StatelessWidget {
               allSkills: state.skills,
               onSelectRelatedSkill: onSelectRelatedSkill,
             ),
-          if (skill.relatedSkills.isNotEmpty) ...[
+          if (relatedSkills.isNotEmpty) ...[
             Text(
               'Related skills',
               style: theme.textTheme.titleSmall?.copyWith(
@@ -343,10 +350,11 @@ class SkillDetailV2Panel extends StatelessWidget {
               spacing: AppTokens.spaceXs,
               runSpacing: AppTokens.spaceXs,
               children: [
-                for (final related in skill.relatedSkills)
+                for (final related in relatedSkills)
                   ActionChip(
-                    label: Text(_skillNameFor(state.skills, related.skillId)),
-                    onPressed: () => onSelectRelatedSkill(related.skillId),
+                    key: Key('relatedSkillChip_${skill.id}_${related.id}'),
+                    label: Text(related.name),
+                    onPressed: () => onSelectRelatedSkill(related.id),
                   ),
               ],
             ),
@@ -419,13 +427,6 @@ class SkillDetailV2Panel extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _skillNameFor(List<CurriculumSkill> skills, String id) {
-    for (final s in skills) {
-      if (s.id == id) return s.name;
-    }
-    return id;
   }
 
   Widget _buildLevelChoiceChip({

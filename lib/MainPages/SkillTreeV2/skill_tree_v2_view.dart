@@ -86,6 +86,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   DifficultyState? _pendingInitialLevel;
   bool _suppressNextSubjectSwitch = false;
   bool _browsingHorseSkillsFromRider = false;
+  bool _detailOpenedFromMySkills = false;
+  (String skillId, DifficultyState? level)? _riderSkillBeforeHorseBrowse;
   bool _mobileShowingDetail = false;
   LocalHistoryEntry? _localHistoryEntry;
   bool _isAdminEditMode = false;
@@ -823,6 +825,16 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
     final currentIsForRider = appCubit.state.isForRider;
     final targetIsForRider = resolved.subject == SkillSubject.rider;
+    if (!targetIsForRider &&
+        currentIsForRider &&
+        !_browsingHorseSkillsFromRider) {
+      final previous = state.selectedSkill;
+      _riderSkillBeforeHorseBrowse = previous?.subject == SkillSubject.rider
+          ? (previous!.id, state.effectiveSelectedLevel)
+          : null;
+    } else if (targetIsForRider) {
+      _riderSkillBeforeHorseBrowse = null;
+    }
     _browsingHorseSkillsFromRider = !targetIsForRider && currentIsForRider;
     if (!_browsingHorseSkillsFromRider &&
         currentIsForRider != targetIsForRider) {
@@ -981,6 +993,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
   bool get _hasInternalBackState =>
       _mobileShowingDetail ||
+      _browsingHorseSkillsFromRider ||
+      _detailOpenedFromMySkills ||
       _cubit.state.viewMode != SkillTreeV2ViewMode.browse;
 
   void _syncLocalHistoryEntry() {
@@ -1004,6 +1018,14 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   }
 
   void _stepBackInternally() {
+    if (_isHorseBrowse(context.read<AppCubit>().state)) {
+      _returnFromHorseBrowse();
+      return;
+    }
+    if (_detailOpenedFromMySkills) {
+      _selectViewMode(SkillTreeV2ViewMode.summary);
+      return;
+    }
     if (_mobileShowingDetail) {
       _returnToBrowsingList();
       return;
@@ -1015,6 +1037,52 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     if (_cubit.state.viewMode != SkillTreeV2ViewMode.browse) {
       _cubit.setViewMode(SkillTreeV2ViewMode.browse);
     }
+  }
+
+  void _selectViewMode(SkillTreeV2ViewMode mode) {
+    if (mode != SkillTreeV2ViewMode.browse &&
+        _isHorseBrowse(context.read<AppCubit>().state)) {
+      _returnFromHorseBrowse(showMySkills: true);
+      return;
+    }
+    setState(() {
+      _mobileShowingDetail = false;
+      _detailOpenedFromMySkills = false;
+    });
+    _cubit.setViewMode(mode);
+    _syncLocalHistoryEntry();
+  }
+
+  void _returnFromHorseBrowse({bool showMySkills = false}) {
+    final appState = context.read<AppCubit>().state;
+    if (!_isHorseBrowse(appState)) return;
+    final previous = _riderSkillBeforeHorseBrowse;
+    final returnToSummary = showMySkills || _detailOpenedFromMySkills;
+    final previousSkill = _cubit.state.skills
+        .where((skill) => skill.id == previous?.$1)
+        .firstOrNull;
+    setState(() {
+      _browsingHorseSkillsFromRider = false;
+      _detailOpenedFromMySkills = false;
+      _riderSkillBeforeHorseBrowse = null;
+      _pendingInitialSkillId = null;
+      _pendingInitialLevel = null;
+      _mobileShowingDetail =
+          !returnToSummary &&
+          previousSkill != null &&
+          MediaQuery.sizeOf(context).width < 900;
+    });
+    _cubit.switchProfileContext(
+      subject: SkillSubject.rider,
+      profileDocId: _profileDocIdFor(appState, SkillSubject.rider),
+    );
+    if (returnToSummary) {
+      _cubit.setViewMode(SkillTreeV2ViewMode.summary);
+    } else if (previousSkill != null) {
+      _cubit.openSkillInExplore(previousSkill, level: previous?.$2);
+    }
+    _syncLocalHistoryEntry();
+    _resetDetailScrollToTop();
   }
 
   void _openMobileDetail(String skillId, {DifficultyState? level}) {
@@ -1254,6 +1322,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             prev.horseProfile?.id != curr.horseProfile?.id,
         listener: (context, nextAppState) {
           _browsingHorseSkillsFromRider = false;
+          _detailOpenedFromMySkills = false;
+          _riderSkillBeforeHorseBrowse = null;
           final nextSubject = nextAppState.isForRider
               ? SkillSubject.rider
               : SkillSubject.horse;
@@ -1463,6 +1533,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                   state: effectiveState,
                   hasHorseProfile: horse != null,
                   isBrowsingHorseSkills: isHorseBrowse,
+                  onReturnToRiderSkills: _returnFromHorseBrowse,
                   profileLabel: profileLabel,
                   showCategoryNavigation:
                       !(!isWide &&
@@ -1473,11 +1544,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     _cubit.selectRealm(realm);
                     _syncLocalHistoryEntry();
                   },
-                  onSelectViewMode: (mode) {
-                    setState(() => _mobileShowingDetail = false);
-                    _cubit.setViewMode(mode);
-                    _syncLocalHistoryEntry();
-                  },
+                  onSelectViewMode: _selectViewMode,
                   onSearchChanged: (query) {
                     setState(() => _mobileShowingDetail = false);
                     _cubit.setSearchQuery(query);
@@ -1799,6 +1866,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                   _syncLocalHistoryEntry();
                                 },
                                 onSelectSkill: (skill, level) {
+                                  _detailOpenedFromMySkills = true;
                                   _cubit.openSkillInExplore(
                                     skill,
                                     level: level,

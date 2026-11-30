@@ -136,7 +136,9 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection>
     final resolved = <CurriculumSkill>[];
     for (final id in guide.relatedSkillIds) {
       final skill = byId[id];
-      if (skill != null && skill.id != widget.skill.id) {
+      if (skill != null &&
+          skill.id != widget.skill.id &&
+          skill.subject == widget.skill.subject) {
         resolved.add(skill);
       }
     }
