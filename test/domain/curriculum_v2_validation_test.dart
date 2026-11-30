@@ -65,7 +65,7 @@ void main() {
         0,
         (sum, s) => sum + s.availableLevels.length,
       );
-      expect(totalLevels, 283);
+      expect(totalLevels, 286);
 
       // Wave 1, Wave 2, Wave 3 & Batch 1/2 3-level progression checks
       for (final id in [

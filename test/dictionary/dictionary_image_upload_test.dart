@@ -296,6 +296,8 @@ void main() {
           150,
           scrollable: find.byType(Scrollable).last,
         );
+        await tester.ensureVisible(find.text('Canter'));
+        await tester.pump();
         await tester.tap(find.text('Canter'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));

@@ -2615,9 +2615,26 @@
       "Avoid hauling the head sharply inward or forcing steep angles on stiff or tired horses; keep segments brief and prioritize smooth rhythm."
     ],
     "availableLevels": [
+      "intermediate",
       "advanced"
     ],
     "levels": {
+      "intermediate": {
+        "overview": "Guiding a prepared horse in Haunches-In at walk in both directions, keeping the forehand on the intended line while placing the hindquarters slightly inside with gentle body bend.",
+        "components": [
+          {
+            "title": "Walk Haunches-In with a clear reference",
+            "description": "Choose the line the horse will follow. Inside means toward the arena interior along the rail or toward the center on a circle. Keep the forehand following the line, the hindquarters slightly inside it, and a gentle bend through the body."
+          },
+          {
+            "title": "Coordinate the aids without stopping forward steps",
+            "description": "Stay centered on a reasonably prepared horse, using quiet, coordinated seat, leg, and rein aids to guide the shoulders and quarters separately. Keep a regular four-beat walk with room to move forward, then straighten smoothly. Reduce the sideways demand or return to easy straight walking if the horse stalls, twists its neck, or becomes tense."
+          }
+        ],
+        "learning": "Practices walk Haunches-In on a prepared horse but sometimes lets the forehand drift, bends only the neck, or needs reminders to preserve forward walk and straighten before tension develops.",
+        "proficient": "On a reasonably prepared horse, independently guides recognizable Haunches-In at walk in both directions using quiet, coordinated aids. Keeps the forehand on the intended line, the hindquarters slightly inside it, gentle body bend toward the inside reference, and a regular four-beat walk. Straightens smoothly and simplifies promptly if alignment, rhythm, or comfort deteriorates. Trot is not required.",
+        "standardVersion": 1
+      },
       "advanced": {
         "overview": "Guiding smooth travers (haunches-in) in both directions at walk and trot using subtle seat-hip angle and true inward bend.",
         "components": [
@@ -2673,6 +2690,13 @@
           "focusLevel": "advanced",
           "summary": "Once walk alignment stays fluid both ways, flow briefly from straight trot or balanced curves into gentle trot haunches-in segments along open tracks, checking tempo and inside-leg engagement before returning effortlessly straight.",
           "whatToNotice": "Check whether both ears stay level and the neck matches rib bend smoothly rather than cranking inward to force haunches over."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Guide the Shoulders and Haunches at Walk",
+          "focusLevel": "intermediate",
+          "summary": "With qualified help and a prepared horse on suitable footing, agree a straight track with inside toward the arena interior. Establish an easy walk, keep the forehand following that track, and use quiet coordinated aids to place the haunches slightly inside with gentle body bend. Return smoothly to straight walking while the walk and alignment are steady. Give the horse room to move and take comfortable breaks as you work in both directions.",
+          "whatToNotice": "Can you guide the quarters without leaning, moving the shoulders off their line, or stopping the walk? Notice whether your prompt straightening lets the horse continue freely."
         }
       ],
       "commonDifficulties": [

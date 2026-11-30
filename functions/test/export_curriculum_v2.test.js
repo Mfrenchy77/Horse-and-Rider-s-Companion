@@ -38,7 +38,7 @@ test('buildExportFiles produces deterministic JSON matching curriculum/v2 file s
 
   assert.equal(exportA.familyCount, 39);
   assert.equal(exportA.skillCount, 137);
-  assert.equal(exportA.totalLevels, 283);
+  assert.equal(exportA.totalLevels, 286);
   assert.equal(exportA.checksum, exportB.checksum);
   assert.equal(exportA.files.size, 9);
 
@@ -102,7 +102,7 @@ test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without 
   assert.equal(bundled.payload.schemaVersion, 2);
   assert.equal(bundled.familyCount, 39);
   assert.equal(bundled.skillCount, 137);
-  assert.equal(bundled.totalLevels, 283);
+  assert.equal(bundled.totalLevels, 286);
   assert.ok(bundled.json.endsWith('\n'));
   assert.ok(
       DEFAULT_IMPORT_OUT_FILE.endsWith(

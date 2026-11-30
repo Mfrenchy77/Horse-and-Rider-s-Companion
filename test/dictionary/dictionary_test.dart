@@ -183,7 +183,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(269));
+      expect(entries, hasLength(283));
       const starterTerms = [
         'Green',
         'Green Broke',
@@ -258,7 +258,7 @@ void main() {
       );
       expect(
         DictionaryRepository.search(entries, category: 'Anatomy'),
-        hasLength(41),
+        hasLength(43),
       );
       expect(
         DictionaryRepository.search(

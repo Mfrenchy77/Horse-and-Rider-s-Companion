@@ -1,0 +1,799 @@
+[
+  {
+    "id": "paddock",
+    "slug": "paddock",
+    "term": "Paddock",
+    "definition": "An enclosed outdoor area used for keeping or turning out horses.",
+    "explanation": "A paddock may be grassy or have little grass. The word names an enclosure, not a guarantee of enough forage, suitable ground, or safe space for a particular group.",
+    "synonyms": [
+      "paddocks",
+      "turnout paddock",
+      "turnout paddocks"
+    ],
+    "categories": [
+      "Husbandry",
+      "Land Management"
+    ],
+    "examples": [
+      "The care team checked the paddock before allowing turnout."
+    ],
+    "relatedTerms": [
+      "turnout",
+      "pasture",
+      "sacrifice-area"
+    ],
+    "skillIds": [
+      "rider.in_hand.catch_halter_turnout"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This entry describes the horse-care enclosure. In racing, paddock can mean the pre-race assembly or parade area; automatic matching is disabled to keep those uses clear.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: Managing small-acreage horse farms in Central and Eastern Oregon — paddock versus grazing pasture",
+          "url": "https://extension.oregonstate.edu/catalog/ec-1610-managing-small-acreage-horse-farms-central-eastern-oregon"
+        },
+        {
+          "title": "University of Minnesota Extension: Horse dry lots and shelters — fenced non-grass areas and paddock access",
+          "url": "https://extension.umn.edu/agriculture/animals-and-livestock/horse/horse-dry-lots-and-shelters"
+        },
+        {
+          "title": "The Jockey Club: What is the Parade Ring? — paddock as the pre-race parade and preparation area",
+          "url": "https://www.thejockeyclub.co.uk/the-racing/racing-explained/days-at-races/parade-ring/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.in_hand.catch_halter_turnout",
+          "file": "curriculum/v2/skills_rider_in_hand.json",
+          "field": "summary",
+          "phrase": "in a stall, paddock, or pasture"
+        }
+      ],
+      "reviewNotes": "Distinct from growing forage in Pasture and from the specific management purpose of Sacrifice Area. No universal size, stocking, fence design, grass height, or turnout plan. Racing paddock usage is acknowledged but is not stored as a turnout synonym; no new racing entry is invented without curriculum usage."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "balking",
+    "slug": "balking",
+    "term": "Balking",
+    "definition": "Stopping or hesitating instead of moving forward when asked.",
+    "explanation": "The word describes what happened, not why. Consider understanding, comfort, surroundings, and the clarity of the request rather than assuming the horse is stubborn.",
+    "synonyms": [
+      "balk",
+      "balks",
+      "balked",
+      "baulking",
+      "baulk",
+      "baulks",
+      "baulked"
+    ],
+    "categories": [
+      "Behavior",
+      "Handling"
+    ],
+    "examples": [
+      "The handler reported where the horse began balking and asked for help to understand the situation."
+    ],
+    "relatedTerms": [
+      "spooking",
+      "aids",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Balk also describes ordinary hesitation outside horsemanship, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: 4-H Horse Project glossary — balk",
+          "url": "https://extension.oregonstate.edu/catalog/4-h-130-4-h-horse-project"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.terrain_obstacles",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "without balking, leaping, or bolting off exit"
+        }
+      ],
+      "reviewNotes": "Lexical observation only; no diagnosis, defiance label, universal cause, pressure escalation, or instruction to ride through hesitation. British baulk spellings refer to the same action."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jigging",
+    "slug": "jigging",
+    "term": "Jigging",
+    "definition": "Short, hurried, unsettled steps, often mixing walking with a small jog or trot when walking or standing was intended.",
+    "explanation": "This describes the movement in context. An ordinary requested jog is a form of trot; jigging does not name a separate gait or establish the cause of the unsettled steps.",
+    "synonyms": [
+      "jig",
+      "jigs",
+      "jigged"
+    ],
+    "categories": [
+      "Behavior",
+      "Movement"
+    ],
+    "examples": [
+      "The rider described the jigging during a trail pause without calling every jog a problem."
+    ],
+    "relatedTerms": [
+      "trot",
+      "rhythm",
+      "tempo"
+    ],
+    "skillIds": [
+      "horse.mounted.standing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Jig and jigging also refer to dancing, tools, and fishing, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Utah State University Extension: 2015 Horsemanship Contest Rules, page 33 — jigging at walk distinguished from a regular jog",
+          "url": "https://extension.usu.edu/cache/files/Horse_Rule_Book_2015_Western.pdf"
+        },
+        {
+          "title": "Warwick Schiller / Weaver Leather: How To Solve Jigging — original practitioner explanation of the conventional term",
+          "url": "https://www.youtube.com/watch?v=MXcoXq5rXhs"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.standing",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "without pawing, jigging in place, or rushing after departing horses"
+        }
+      ],
+      "reviewNotes": "Terminology sources, not a treatment protocol or competition standard. Do not import fault labels, a mandatory head position, a single emotional cause, or corrective exercises. Jog remains an existing Trot alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "falling-in",
+    "slug": "falling-in",
+    "term": "Falling In",
+    "definition": "Drifting inward from the intended track or circle, often through the shoulder, rather than keeping the chosen line.",
+    "explanation": "Inward refers to the route or circle being followed. Describe the actual path and balance; it is different from deliberately riding a smaller circle or asking for sideways movement.",
+    "synonyms": [
+      "falling inward",
+      "falling on the inside shoulder",
+      "falling on inside shoulder"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The observer noticed falling in as the horse cut across the planned circle."
+    ],
+    "relatedTerms": [
+      "falling-out",
+      "straightness",
+      "bend"
+    ],
+    "skillIds": [
+      "horse.mounted.trot"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Falling in has common non-equestrian meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF: Glossary of Judging Terms, 2019 — falling in and falling out",
+          "url": "https://www.usdf.org/EduDocs/Competition/2019Glossary__final9.2018.pdf?v=2019"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.trot",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "without falling inward on the shoulder"
+        }
+      ],
+      "reviewNotes": "Route/alignment description. No single assumed cause, fixed angle, or corrective pressure prescription. Intended lateral work is not automatically a balance fault."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "falling-out",
+    "slug": "falling-out",
+    "term": "Falling Out",
+    "definition": "Drifting outward from the intended track or circle, often through the outside shoulder.",
+    "explanation": "Outward refers to the route being followed. It describes a loss of the planned line, rather than every deliberate outward step or a required amount of neck bend.",
+    "synonyms": [
+      "falling outward",
+      "falling over the outside shoulder",
+      "falling over outside shoulder"
+    ],
+    "categories": [
+      "Movement",
+      "Riding"
+    ],
+    "examples": [
+      "The rider noticed the outside shoulder falling out beyond the intended curved line."
+    ],
+    "relatedTerms": [
+      "falling-in",
+      "straightness",
+      "bend"
+    ],
+    "skillIds": [
+      "rider.mounted.shoulder_in"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Falling out also describes disagreements and ordinary physical events, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF: Glossary of Judging Terms, 2019 — falling in and falling out",
+          "url": "https://www.usdf.org/EduDocs/Competition/2019Glossary__final9.2018.pdf?v=2019"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.shoulder_in",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "learningGuide.exercises[0].whatToNotice",
+          "phrase": "with the outside shoulder falling out"
+        }
+      ],
+      "reviewNotes": "Opposite directional observation to Falling In, not its synonym. No shoulder-dislocation meaning, universal cause, or fixed geometry prescription."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "behind-the-leg",
+    "slug": "behind-the-leg",
+    "term": "Behind the Leg",
+    "definition": "A phrase describing a delayed or insufficient forward response to the rider's leg cue.",
+    "explanation": "It describes responsiveness, not where the horse stands relative to the rider's leg. Check understanding, comfort, balance, and cue clarity rather than treating it as proof of laziness.",
+    "synonyms": [],
+    "categories": [
+      "Communication",
+      "Riding"
+    ],
+    "examples": [
+      "The instructor used behind the leg to describe the delayed response, then reviewed possible reasons."
+    ],
+    "relatedTerms": [
+      "aids",
+      "impulsion",
+      "reinforcement"
+    ],
+    "skillIds": [
+      "horse.mounted.walk"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Behind the leg can also describe a literal physical position, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF: Glossary of Judging Terms, December 2022 — behind the leg and lateral loss of balance",
+          "url": "https://www.usdf.org/EduDocs/Competition/2023_Glossary_Final_12.1.2022.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.walk",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "learningGuide.commonDifficulties[1].issue",
+          "phrase": "Dragging behind the leg and stalling in corners"
+        }
+      ],
+      "reviewNotes": "Response description rather than a character judgement. No compulsory rein contact, spur/whip technique, or stronger-pressure instruction. The source also uses behind the aids, but that phrase can be understood more broadly; it is not treated as an exact alias of this forward-leg-response meaning."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "oral-syringe",
+    "slug": "oral-syringe",
+    "term": "Oral Syringe",
+    "definition": "A needle-free syringe used to measure or deliver a substance through the mouth.",
+    "explanation": "An oral syringe is different from an injection syringe. Its markings and intended use must match the supplied product instructions and veterinary plan; the name alone does not establish a suitable dose or method.",
+    "synonyms": [
+      "oral syringes",
+      "oral dosing syringe",
+      "oral dosing syringes",
+      "oral paste syringe",
+      "oral paste syringes"
+    ],
+    "categories": [
+      "Equipment",
+      "Care"
+    ],
+    "examples": [
+      "The carer identified the oral syringe before checking the instructions with the responsible person."
+    ],
+    "relatedTerms": [
+      "interdental-space",
+      "deworming",
+      "medication-withdrawal-period"
+    ],
+    "skillIds": [
+      "rider.husbandry.medications"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Colorado State University Veterinary Health System: Horse first aid checklist — syringes for oral medications",
+          "url": "https://csuveterinaryhealth.org/horse-first-aid-checklist/"
+        },
+        {
+          "title": "Utah State University Extension: Equine First Aid Information Flip Booklet — oral syringe equipment",
+          "url": "https://extension.usu.edu/equine/files/equine-first-aid-flipbook.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.medications",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "safety[1]",
+          "phrase": "before any oral syringe"
+        }
+      ],
+      "reviewNotes": "Equipment identification only. Bare syringe is not an alias because it can mean injection equipment. No dose, medicine, insertion position, restraint sequence, or treatment instructions."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rider-pelvis",
+    "slug": "rider-pelvis",
+    "term": "Pelvis (Rider)",
+    "definition": "The bony structure linking the rider's lower spine with the hip joints.",
+    "explanation": "It includes the two hip bones and the base of the spine. The seat bones are landmarks on this structure, not the whole pelvis. Riders vary in build and movement.",
+    "synonyms": [
+      "pelvis",
+      "rider pelvis",
+      "rider's pelvis"
+    ],
+    "categories": [
+      "Anatomy",
+      "Riding"
+    ],
+    "examples": [
+      "The learner identified the pelvis and its seat-bone landmarks on a human anatomy diagram."
+    ],
+    "relatedTerms": [
+      "rider-seat-bones",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Bare pelvis can refer to a horse or another animal; this rider-specific meaning requires manual lookup.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "OpenStax: Anatomy and Physiology 2e, The Pelvic Girdle and Pelvis — human bony structure and seat-bone landmark",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.seat_balance",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "safety[0]",
+          "phrase": "Keep balance centered over your pelvis, legs, and feet"
+        }
+      ],
+      "reviewNotes": "Human anatomy meaning matches the actual Rider usage. Pelvic girdle alone is not an exact synonym for the complete pelvis and is omitted. No ideal seat angle, body-size quota, or exercise/medical prescription."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ammonia",
+    "slug": "ammonia",
+    "term": "Ammonia",
+    "definition": "A colourless, sharp-smelling gas that can be released as urine-soiled bedding and other waste break down.",
+    "explanation": "It can irritate eyes and airways. Stable hygiene and ventilation affect exposure, but smell alone cannot establish a safe air quality level.",
+    "synonyms": [
+      "ammonia gas"
+    ],
+    "categories": [
+      "Stable Management",
+      "Care"
+    ],
+    "examples": [
+      "The care team reviewed soiled bedding and ventilation after noticing ammonia odour."
+    ],
+    "relatedTerms": [
+      "bedding-horse",
+      "mucking-out"
+    ],
+    "skillIds": [
+      "rider.husbandry.stable_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Purdue University Extension: Dust Management in Horse Facilities, pages 2–3 — ammonia from urine and airway irritation",
+          "url": "https://www.extension.purdue.edu/extmedia/ID/ID-444-W.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.stable_care",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "Removing manure and ammonia-soaked bedding thoroughly"
+        }
+      ],
+      "reviewNotes": "Defines the gas, not a bedding type or cleaning product recommendation. No universal exposure value, deliberate sniff-test instruction, chemical mixing, diagnosis, or treatment."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "starch",
+    "slug": "starch",
+    "term": "Starch",
+    "definition": "A plant carbohydrate made of linked sugar units that can provide energy when digested.",
+    "explanation": "Starch is found in many grains and other plant feeds. It is different from simple sugar and does not mean all carbohydrates. A starch figure alone does not determine whether a feed suits an individual horse.",
+    "synonyms": [
+      "starches"
+    ],
+    "categories": [
+      "Nutrition",
+      "Feeding"
+    ],
+    "examples": [
+      "The learner identified starch on supplied feed information before discussing the whole feeding plan."
+    ],
+    "relatedTerms": [
+      "concentrate-feed",
+      "forage-analysis",
+      "dry-matter"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Rutgers Cooperative Extension: Non-structural Carbohydrates and Equine Warm-season Grass Pastures — starch, sugars, and digestion",
+          "url": "https://extension.rutgers.edu/fs1340"
+        },
+        {
+          "title": "Oklahoma State University Extension: Nutritional Concerns for Exercising Horses — starch as a nonfibrous carbohydrate",
+          "url": "https://extension.okstate.edu/fact-sheets/nutritional-concerns-for-exercising-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.feeding",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "recognizing lush pasture or high-starch risks"
+        }
+      ],
+      "reviewNotes": "Nutrient identification only. No universal starch limit, ration adjustment, disease diagnosis, or replacement of an individual professionally agreed feeding plan."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "musculoskeletal-system",
+    "slug": "musculoskeletal-system",
+    "term": "Musculoskeletal System",
+    "definition": "The bones, muscles, joints, and connecting tissues that support the body and allow movement.",
+    "explanation": "Musculoskeletal means relating to this system. Tendons and ligaments are among its connecting tissues. The phrase musculoskeletal pain names a broad area of concern, not a diagnosis or one specific injury.",
+    "synonyms": [
+      "musculoskeletal",
+      "musculo-skeletal",
+      "musculo-skeletal system"
+    ],
+    "categories": [
+      "Anatomy",
+      "Biomechanics"
+    ],
+    "examples": [
+      "The learner explained that a musculoskeletal concern can involve more than a single muscle."
+    ],
+    "relatedTerms": [
+      "tendon",
+      "ligament",
+      "conformation"
+    ],
+    "skillIds": [
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA: Horsemanship Quiz Challenge Study Guide, Anatomy and Physiology — structures of the musculoskeletal system",
+          "url": "https://www.ushja.org/application/files/4915/8075/2709/HQC_Study_Guide_2020_Final.pdf"
+        },
+        {
+          "title": "Merck Veterinary Manual: Components of the musculoskeletal system of horses",
+          "url": "https://www.merckvetmanual.com/horse-owners/bone-joint-and-muscle-disorders-in-horses/components-of-the-musculoskeletal-system-of-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.bend_flexion_straightness",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "safety[1]",
+          "phrase": "musculoskeletal pain"
+        }
+      ],
+      "reviewNotes": "Basic anatomy umbrella and adjective, not a new clinical condition. No diagnostic tests, pain-source inference, treatment, or instruction to continue work through discomfort."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "training-periodization",
+    "slug": "training-periodization",
+    "term": "Training Periodization",
+    "definition": "Organizing training into planned periods with different aims, workloads, and recovery.",
+    "explanation": "The plan changes over time instead of making every session equally demanding. It should reflect the horse's preparation and response; a fixed calendar is not proof of readiness.",
+    "synonyms": [
+      "periodization",
+      "periodisation",
+      "training periodisation",
+      "workload periodization",
+      "workload periodisation"
+    ],
+    "categories": [
+      "Training",
+      "Theory"
+    ],
+    "examples": [
+      "The learner used training periodization to discuss how work and recovery could change across a season."
+    ],
+    "relatedTerms": [
+      "tendon",
+      "ligament",
+      "proprioception"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Periodization also has historical and other non-training meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IFCE / Philippe Mull: Planifier l’entraînement du cheval — periods, cycles, workload and recovery",
+          "url": "https://equipedia.ifce.fr/equitation/disciplines-olympiques/planification-de-lentrainement/planifier-l-entrainement-du-cheval"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.advanced.overview",
+          "phrase": "individualized workload periodization"
+        }
+      ],
+      "reviewNotes": "Original general explanation based on official training-planning guidance. No imported cycle lengths, competition goal, percentages, or return-from-injury schedule. Physical Conditioning and Cross-Training already exist in earlier pending archives and are not duplicated."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "lay-up-horse",
+    "slug": "lay-up-horse",
+    "term": "Lay-Up",
+    "definition": "A period away from a horse's usual work, commonly to allow recovery after illness or injury.",
+    "explanation": "Care and permitted movement depend on the reason for the break. The word does not specify strict stall rest or a universal return-to-work timetable; recovery plans belong with the appropriate care professionals.",
+    "synonyms": [
+      "layup",
+      "lay up",
+      "lay-ups",
+      "layups",
+      "lay ups"
+    ],
+    "categories": [
+      "Care",
+      "Training"
+    ],
+    "examples": [
+      "The carer followed the individual plan during the horse's lay-up."
+    ],
+    "relatedTerms": [
+      "tendon",
+      "ligament",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Layup and lay-up also describe sports actions and construction processes, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "UC Davis Center for Equine Health: Layup Services — individualized recovery care and housing",
+          "url": "https://ceh.vetmed.ucdavis.edu/layup-services"
+        },
+        {
+          "title": "Cornell University College of Veterinary Medicine: Sports Medicine and Rehabilitation — extended recovery and layup care",
+          "url": "https://www.vet.cornell.edu/hospitals/services/sports-medicine-and-rehabilitation-0"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.advanced.components[0].description",
+          "phrase": "on post-layup, young-horse, or senior conditioning plans"
+        }
+      ],
+      "reviewNotes": "Period away from usual work rather than an automatic confinement or rehabilitation protocol. No duration, exercise amount, medication, or readiness-clearance advice. The current preexisting usage is post-layup conditioning."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cue-transfer",
+    "slug": "cue-transfer",
+    "term": "Cue Transfer",
+    "definition": "Teaching a horse to give an already learned response after a new signal.",
+    "explanation": "The response stays the same while the signal changes. This is different from assuming a familiar cue will work automatically in a new place; the new signal still needs a clear learned association.",
+    "synonyms": [
+      "cue transfers"
+    ],
+    "categories": [
+      "Learning",
+      "Training"
+    ],
+    "examples": [
+      "An already learned halt was gradually associated with a new voice signal."
+    ],
+    "relatedTerms": [
+      "aids",
+      "classical-conditioning",
+      "generalization-learning",
+      "reinforcement"
+    ],
+    "skillIds": [
+      "rider.theory.how_horses_learn"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 10 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "ISES: Ten First Principles of Horse Training, principle 7 — teaching light signals through learned associations",
+          "url": "https://www.equitationscience.com/ises-training-principles"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.how_horses_learn",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.intermediate.components[1].title",
+          "phrase": "Cue transfer (classical to light aid)"
+        }
+      ],
+      "reviewNotes": "Applied signal-change concept within learning theory, distinct from the broad Classical Conditioning process and from Generalization across contexts. No rigid cue sequence, stronger-pressure requirement, or assumption of instant transfer. Bare transfer is not an alias."
+    },
+    "schemaVersion": 1
+  }
+]

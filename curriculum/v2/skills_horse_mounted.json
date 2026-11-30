@@ -2024,9 +2024,26 @@
       "Keep travers repetitions short with frequent straight-and-forward breaks; evaluate hind-limb comfort if carrying the haunches inward feels sticky or tense."
     ],
     "availableLevels": [
+      "intermediate",
       "advanced"
     ],
     "levels": {
+      "intermediate": {
+        "overview": "Carrying recognizable Haunches-In at walk in both directions with the forehand following the intended line, the hindquarters slightly inside, and gentle body bend while forward rhythm continues.",
+        "components": [
+          {
+            "title": "Walk Haunches-In alignment",
+            "description": "With a capable rider, keep the forehand following the intended line while the hindquarters travel slightly inside it and the body bends gently toward the inside. Inside means toward the arena interior along the rail or toward the center on a circle."
+          },
+          {
+            "title": "Forward steps and willing straight recovery",
+            "description": "Maintain a regular four-beat walk without rushing sideways, stalling, or bracing the neck. Respond to light, clear requests to enter the position and return to straight walking. Keep the inward placement modest enough for comfortable, coordinated steps and regular straight breaks."
+          }
+        ],
+        "learning": "With a capable rider, develops walk Haunches-In but sometimes drifts through the forehand, bends mainly through the neck, or loses the walk rhythm before recovering straight.",
+        "proficient": "With a capable rider, carries recognizable Haunches-In at walk in both directions, keeping the forehand on the intended line, the hindquarters slightly inside it, gentle body bend toward the inside reference, and a regular four-beat rhythm. Enters and returns straight willingly on light, clear requests without sustained rushing or bracing. Trot is not required.",
+        "standardVersion": 1
+      },
       "advanced": {
         "overview": "Travelling cleanly in travers at walk and trot in both directions with true inward bend, steady forehand track, and engaged hindquarters.",
         "components": [
@@ -2075,6 +2092,13 @@
           "focusLevel": "advanced",
           "summary": "Carry smooth haunches-in poise into balanced trot along straight tracks in both directions, combining comfortable inward bend with lively forward flow and frequent straight forward stretches.",
           "whatToNotice": "Check whether both sides hold easy balance without twisting hocks or dragging hind toes on the steeper bend."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Keep the Walk Steady in Haunches-In",
+          "focusLevel": "intermediate",
+          "summary": "With a capable rider and qualified help on suitable footing, use an agreed straight track with inside toward the arena interior. Invite gentle Haunches-In at walk, letting the forehand follow the track as the quarters step slightly inside and the body bends softly. Return to straight walking while movement is still comfortable. Observe both directions with generous breaks. Return to an easy straight walk if the horse stalls, braces, or loses regular steps.",
+          "whatToNotice": "Does the horse keep walking forward with coordinated body alignment and a willing return straight? Watch the shoulders, quarters, and bend through the body together."
         }
       ],
       "commonDifficulties": [

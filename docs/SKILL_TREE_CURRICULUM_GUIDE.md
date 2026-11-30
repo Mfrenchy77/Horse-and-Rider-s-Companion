@@ -222,7 +222,9 @@ The Skill Tree strictly separates **what standard is being attempted** (Difficul
    - `Mounting & Dismounting` offers only `["introductory"]`.
    - Mounted `Leg Yield` offers `["introductory", "intermediate"]` in published `rev_000015`; prior `rev_000014` offered only `["intermediate"]`.
    - `Shoulder-In` offers `["intermediate", "advanced"]`.
-   - `Haunches-In` offers only `["advanced"]`.
+   - In-Hand `Haunches-In` offers `["advanced"]`. Batch 10 adds walk-only
+     Intermediate to the existing Mounted records, whose Advanced standards
+     require walk and trot.
    - `Steering & Navigation` offers `["introductory", "intermediate", "advanced"]`.
 
 ### 4.5 How Gait, Precision, Complexity, and Safety Influence Difficulty (Without Universal Gait Rules)

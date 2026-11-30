@@ -1289,9 +1289,26 @@
       "Planning does not authorize diagnosis, prescribing, injections, dentistry, or hoof treatment. Children should work with the responsible adult and report concerns promptly."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Checking a supplied, professionally agreed care plan from start to finish and reporting what is completed, due, overdue, or unclear.",
+        "components": [
+          {
+            "title": "Check the current plan against confirmed records",
+            "description": "Confirm the correct horse, the current authorized plan, and the supplied review date. Work through the whole plan, comparing its due dates and review instructions with confirmed care records. Mark booked visits as completed only when the records confirm the care happened. Use the due dates and instructions in the supplied plan."
+          },
+          {
+            "title": "Record the status and ask about uncertain items",
+            "description": "Record which items are completed, upcoming, due, overdue, or uncertain from the information provided, and give the responsible carer a clear update. Flag missing dates, conflicting notes, or unclear responsibilities instead of guessing. Refer decisions about care and schedule changes to the responsible person and appropriate professionals."
+          }
+        ],
+        "learning": "Checks parts of an agreed plan but needs reminders to review every item, distinguish booked from completed care, or report missing information without guessing.",
+        "proficient": "Independently completes a check of a supplied, professionally agreed preventive-care plan for the correct horse and review date. Uses the plan and confirmed records to identify completed, upcoming, due, overdue, or uncertain items, records a clear factual status, and reports needed actions or questions to the responsible carer without assuming an appointment was completed or inventing clinical instructions.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Maintaining a usable, horse-specific preventive-care plan agreed with the responsible person and appropriate professionals.",
         "components": [
@@ -1346,6 +1363,13 @@
           "focusLevel": "intermediate",
           "summary": "Use a pretend horse moving to a new yard or changing travel plans. Explain which professionals need an update, what records to share, and which care questions need review. Do not choose a vaccine, dewormer, dose, or treatment interval.",
           "whatToNotice": "Can you distinguish arranging a review from deciding clinical care yourself?"
+        },
+        {
+          "badge": "Practical Exercise",
+          "title": "Find What Is Due and Give a Clear Care Update",
+          "focusLevel": "introductory",
+          "summary": "Use a supplied fictional care plan, a review date, and care records. Check every item, including a booked visit that has not been confirmed complete and an entry with missing information. Record what the evidence supports and give the responsible carer a short update of what is done, what needs attention, and what needs clarification. Use real records only with permission.",
+          "whatToNotice": "Can another authorized carer see what you confirmed, what is due or overdue, and who needs to clarify uncertain items without mistaking a booking for completed care?"
         }
       ],
       "commonDifficulties": [
