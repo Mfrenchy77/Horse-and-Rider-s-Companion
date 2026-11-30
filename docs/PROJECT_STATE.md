@@ -7,6 +7,11 @@ Hosting **`0575c693e9d77bce`** released at **`2026-11-30T01:59:13.127Z`**. The
 matching build, public artifacts, and live review pass. Earlier releases are
 retained below as history.
 
+**Current local work:** Batch 07 prepares four added levels and 21 private
+Dictionary drafts; it has not been published or deployed. The owner has approved
+Driving as a separate Category under Rider and Horse, while its family/skill map
+and app support remain proposed. See the local preparation record below.
+
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
@@ -52,6 +57,77 @@ retained below as history.
   `batch_06_dictionary_after_verification.json`, `batch_06_artifact_checks.json`,
   and `batch_06_hosting_channels_after.json` under `build/release/`. Generated
   evidence and backups remain outside Git.
+
+## Batch 07 local preparation
+
+**Status: local only; not published or deployed.** Production remains
+`rev_000014` at **33 families / 118 skills / 238 standards / 84 legacy mappings**,
+with **214 Dictionary meanings / catalogue version 11** and the verified Batch
+06 Hosting release above.
+
+Content/tests are committed locally as **`498daad`** (six files); the search UI
+fix is the independent local commit **`e3f8393`**. Neither is published or deployed.
+
+Local curriculum retains the same **33 families, 118 skill IDs, and 84 legacy
+mappings**, adding four version-1 standards for **242 standards**:
+
+| Existing records | Local addition | Boundary |
+|---|---|---|
+| `rider.mounted.leg_yield`, `horse.mounted.leg_yield` | Introductory | Simple forward-and-sideways steps at walk and a calm return to straight walking; trot is not required. Rider coordination and Horse response remain independently assessed. |
+| `rider.mounted.turn_on_haunches`, `horse.mounted.turn_on_haunches` | Advanced | Walk Pirouette: collected four-beat walk through approach, turn, and exit, with active hind-foot stepping. This extends Turn on the Haunches rather than creating a new record; Canter Pirouette remains separate. |
+
+All **238 earlier standard objects/versions and earlier guide exercises/fields
+remain intact**, and **114 previous skill records are deep-identical**. No IDs,
+families, or legacy mappings are added or renamed; family objects and mappings
+are unchanged. Dictionary
+[Batch 07](../curriculum/dictionary/batch_07_drafts.json) contains **21 private
+drafts, 12 manual-only**. The public seed remains **214 meanings**; private
+editorial sources and drafts are not publication.
+
+Local verification passes **17 domain tests, five private Dictionary tests, and
+one guide widget smoke covering all 118 skills/all 242 available levels**.
+Separately committed UI fix **`e3f8393`** passes **24 V2 widget tests**, including
+390-wide mobile and 1200-wide desktop layouts and selection of the correct
+In-Hand/Mounted Haunches-In IDs/realms. Search family headers now show an accent
+Category eyebrow with an accessible Category label; canonical names, filtering,
+progress, and navigation remain unchanged. The mobile/desktop PNGs under
+`build/ui_review/batch_07/` were inspected. Together these are **47 unique tests**,
+with clean analysis across **five files** (three curriculum/Dictionary test files
+and two UI/test files).
+
+The local JavaScript/WebAssembly release build passes. All **eight curriculum
+assets and the 214-meaning public seed byte-match source**; the **21 private
+drafts and Driving proposal are excluded**. Preservation evidence confirms the
+earlier standards, versions, guide exercises/fields, families, legacy mappings,
+and source seed are retained. Local canonical checksum:
+`34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`.
+Evidence is retained at `build/curriculum/batch_07_import.json`,
+`build/curriculum/batch_07_preservation.json`, and
+`build/curriculum/batch_07_verification.json`. These are local preparation and
+build checks, not a published revision or Hosting release. No production writes
+or push occurred; production remains Batch 06.
+
+### Driving placement approved; structure remains proposed
+
+After feedback from driving friends, the owner approved **Driving as its own
+Category under both Rider and Horse**. This supersedes the earlier category
+question and “awaiting friends” statements preserved in historical release
+records. [The Driving category map](DRIVING_CATEGORY_PROPOSAL.md) proposes three
+functional families per Subject: **Harness & Vehicle Preparation**, **Driving
+Control & Coordination**, and **Terrain & Outings**. Its **15 core candidate
+skills plus optional Rider-only Road Driving Judgment** remain a proposal; no
+Driving records or category/schema/navigation support are implemented.
+
+Keep Rider/Horse assessments and progress independent. Equivalent movement names
+remain canonical across Categories; Driver Position & Rein Handling is
+Rider-only, and Horse cooperation is assessed separately from human equipment
+checks. Existing In-Hand Ground Driving IDs, standards, and progress stay in
+place, without an attached vehicle or load. Drawing a vehicle or load belongs
+to Driving even when the person is on foot. Singles, pairs, and teams describe
+the demonstrated configuration rather
+than difficulty; single-horse proficiency does not establish team proficiency.
+Shared care and theory remain in Husbandry and Theory & Knowledge. Haunches-Out
+classification and Rollback remain deferred.
 
 ## Batch 06 release
 
@@ -804,8 +880,10 @@ to the people responsible for care and their veterinarian.
 - The owner authorized moving ahead with Ambling Gaits and Jumping locally, and
   confirmed **Mounted → Terrain & Obstacles → Jumping**, with jumping explicit
   in the family description. A sport's breadth alone does not require a family.
-- Driving category placement is open while the owner seeks feedback from friends
-  who drive. No Driving records or category/schema changes are implemented.
+- Driving category placement is now approved under both Rider and Horse,
+  superseding the earlier wait for feedback from driving friends. The
+  [family/skill map](DRIVING_CATEGORY_PROPOSAL.md) remains proposed; no Driving
+  records or category/schema/navigation support are implemented.
 - Contact/Connection has been reviewed through the classification rules; the
   existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.

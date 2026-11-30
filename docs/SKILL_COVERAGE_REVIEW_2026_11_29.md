@@ -4,6 +4,58 @@
 
 **Current production release:** Batch 06 is published, deployed, and verified from `cda198e` as **`rev_000014` / 33 families / 118 skills / 238 standards / 84 legacy mappings**, with **214 Dictionary meanings/version 11**. All 151 canonical objects match a fresh export; publication is completed/immutable and idle with the draft cleared. Dictionary publication created 26, updated none, and preserved all 188 old production documents exactly, including timestamps/media/attributions. New public projections retain eight manual-only flags, exclude private fields, and have valid links. Hosting `0575c693e9d77bce` released at `2026-11-30T01:59:13.127Z`; the matching build, all 26 public artifact comparisons across both domains, and live review pass. Revision 13, Dictionary 188/version 10, and client `c8fc9731e0f1af67` in `pre-batch-06-20261129` are saved for rollback. See [the Batch 06 release record](PROJECT_STATE.md#batch-06-release). Earlier release snapshots below are historical.
 
+**Current Driving decision:** after feedback from driving friends, the owner
+approved Driving as its own Category under both Rider and Horse. This supersedes
+the earlier pending/deferred placement statements retained below as history. The
+[Driving category map](DRIVING_CATEGORY_PROPOSAL.md) remains a design proposal;
+no Driving curriculum or category/schema/navigation support is implemented.
+
+## Batch 07 local coverage preparation
+
+**Local only—not published or deployed.** The same **33 families / 118 skill IDs /
+84 legacy mappings** now have **242 local standards** after four version-1
+additions. All **238 previous standards/versions and earlier guide
+exercises/fields remain intact**, **114 earlier skill records are deep-identical**,
+and families/legacy mappings are unchanged. Production remains the verified
+Batch 06 checkpoint above.
+
+Content/tests are committed locally as `498daad`; the separate search UI commit
+is `e3f8393`. Neither is published or deployed.
+
+| Selected extension | Classification and boundary |
+|---|---|
+| Rider/Horse Mounted Leg Yield Introductory | A lower entry level within the existing records: simple forward-and-sideways walk steps, near-straight alignment, and calm straightening. Trot is not required. Rider aids and Horse response remain independently graded. |
+| Rider/Horse Mounted Turn on the Haunches Advanced | Collected-walk Walk Pirouette extends the same capability through preparation, turn, and exit, with active hind-foot stepping. It is an added level rather than another skill; Canter Pirouette remains separate. |
+
+Dictionary [Batch 07](../curriculum/dictionary/batch_07_drafts.json) contains **21
+private drafts, 12 manual-only**. Public seed **214** is unchanged. Verification
+passes **17 domain tests, five private Dictionary tests, one guide widget smoke
+covering all 118 skills/all 242 available levels, and 24 V2 widget tests**:
+**47 unique tests**, with **five analyzed files clean**. UI commit `e3f8393` adds
+an accent Category eyebrow and accessible Category label to search family
+headers; canonical names, filtering, progress, and navigation remain unchanged.
+Mobile 390/desktop 1200 tests select the correct In-Hand/Mounted Haunches-In
+IDs/realms; captures under `build/ui_review/batch_07/` were inspected.
+
+The JavaScript/WebAssembly release build passes. All eight curriculum assets
+and public seed 214 byte-match source; private drafts and the Driving proposal
+are excluded. Local checksum is
+`34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`.
+Import, preservation, and verification evidence is retained in
+`build/curriculum/batch_07_import.json`, `batch_07_preservation.json`, and
+`batch_07_verification.json`. No production writes or push occurred. These local
+checks do not establish a published Batch 07 curriculum or deployed UI.
+
+The Driving map proposes **three families per Subject**—Harness & Vehicle
+Preparation, Driving Control & Coordination, and Terrain & Outings—with **15 core
+candidate records plus optional Rider-only Road Driving Judgment**. Keep
+independent human/horse grading and existing In-Hand Ground Driving identities.
+Ground Driving has no attached vehicle or load; drawing a vehicle or load
+belongs to Driving even when the person is on foot.
+Singles, pairs, and teams identify the demonstrated configuration; horse count
+does not define difficulty, and single-horse proficiency does not certify teams.
+The map and app implementation remain separate from this local level batch.
+
 ## Batch 06 coverage and release snapshot
 
 **Published, deployed, and verified from source `cda198e`:** the same **33
@@ -303,7 +355,13 @@ The [Curriculum Guide, Section 3.2](SKILL_TREE_CURRICULUM_GUIDE.md) already iden
 
 **Proposed scope:** prepare a separate driving curriculum brief, beginning with meaningful human equipment/safety competence and the distinct driver/horse movement outcomes, rather than publishing a single omnibus skill. Retain existing Ground Driving IDs and meaning. No vehicle exercise or hitching procedure is prescribed by this review.
 
-**Owner decision:** the category model currently allows Horse only `In_Hand` and `Mounted` ([validator](../functions/curriculum_validator.js)); vehicle work is not accurately described as either. Decide how driving belongs in navigation/schema before authoring practical records. Do not put it in Horse `Other`, label it Mounted merely to pass validation, or hide it inside Advanced Ground Driving. This is a separately scoped architecture/curriculum task with specialist safety review.
+**Original scope question (historical):** the category model currently allows Horse only `In_Hand` and `Mounted` ([validator](../functions/curriculum_validator.js)); vehicle work is not accurately described as either. Decide how driving belongs in navigation/schema before authoring practical records. Do not put it in Horse `Other`, label it Mounted merely to pass validation, or hide it inside Advanced Ground Driving. This is a separately scoped architecture/curriculum task with specialist safety review.
+
+**Current owner decision:** Driving belongs in its own Category under both Rider
+and Horse. The [proposal](DRIVING_CATEGORY_PROPOSAL.md) now supplies a bounded
+functional map, while category/schema/navigation changes and assessment records
+remain unimplemented. Existing Ground Driving stays In-Hand. The approved
+placement resolves the earlier question; it does not publish the proposed map.
 
 ## Resolved historical findings excluded from the backlog
 
@@ -313,7 +371,7 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Driving, Haunches-Out classification, and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Batch 07 remains local at 118 skills/242 standards with 21 private Dictionary drafts and public seed 214 unchanged. Driving Category placement is approved under both Subjects; its map remains proposed and its app support is not implemented. Haunches-Out classification and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.
 
