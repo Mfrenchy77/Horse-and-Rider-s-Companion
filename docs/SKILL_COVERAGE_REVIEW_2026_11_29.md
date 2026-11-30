@@ -2,22 +2,24 @@
 
 **Earlier review outcomes:** Contact/Connection was published as `rev_000007` and disease-prevention teaching as `rev_000008`. Ambling Gaits and Jumping were published as `rev_000009`, with curriculum `b2d7b70` and matching app/navigation fix `de8bf7d`. Jumping belongs in the existing Terrain & Obstacles family. See [Project State](PROJECT_STATE.md#mounted-expansion-release) for the verified release and rollback record. Driving category placement awaits feedback from the owner's driving friends. This review itself changed no curriculum records or progress.
 
-**Current production release:** Batch 04 is published, deployed, and verified as `rev_000012` at **33 families, 113 skills, 225 standards, and 84 legacy mappings**. Dictionary SDK checks confirm **161 meanings/version 8**, **25 created, 0 updated, and all 136 earlier documents preserved**, including timestamps, media, and attributions. Hosting `a26278617be73a75` released at `2026-11-29T23:57:47.277Z`; all 26 public artifact checks across both domains and live browser review pass. The preceding client `8ddcbb53ea1c9365` is saved for rollback. See [the Batch 04 release record](PROJECT_STATE.md#batch-04-release). Batch 03 remains documented below as historical `rev_000011` at **33 / 104 / 215 / 84**, with 136 meanings/version 7.
+**Current production release:** Batch 05 is published, deployed, and verified as `rev_000013` at **33 families, 118 skills, 233 standards, and 84 legacy mappings**, with **188 Dictionary meanings/version 10**. Admin revised the stable `travers` meaning to Haunches-In revision 2 with private `Revisions/2`; additive publication then created 27 meanings and left all 161 post-revision documents unchanged. All 160 other original documents remain exact. Hosting `c8fc9731e0f1af67` released at `2026-11-30T01:28:56.059Z`; the matching build, all 26 public artifact checks across both domains, and live review pass. Client `a26278617be73a75` is saved for rollback. See [the Batch 05 release record](PROJECT_STATE.md#batch-05-release). Earlier release snapshots below are historical.
 
-## Batch 05 local preparation snapshot
+## Batch 05 coverage and release snapshot
 
-**Verified locally and ready for review; not published or deployed:** **33 families / 118 skills /
+**Published, deployed, and verified:** **33 families / 118 skills /
 233 standards / 84 legacy mappings**. Five new records and three added Advanced
 levels contribute eight standards; only the Feeding & Stable Management family
 description changes. The owner now selects Haunches-In/Haunches-Out as the
 plain-language terms, with Travers/Renvers as separately shown searchable AKAs.
-Four local `.travers` display names change (two existing Mounted, two new In-Hand),
+Four `.travers` display names change (two existing Mounted, two new In-Hand),
 while all 113 prior IDs/progress and 225 complete standards/versions stay intact.
 Refreshed validation, preservation proof, all 31 unique focused checks, eight-file
-analysis, and the rebuilt WebAssembly/JavaScript release pass. All eight curriculum
-assets and public seed 161 byte-match, with private drafts/proposal excluded. The
-verified Batch 04 production inventory and Dictionary 161/version 8 remain
-unchanged.
+analysis pass. Public seed `7855e81` passes 38 Dictionary Dart checks, 13 Node
+checks, and five-file analysis. The Horse-chip icon correction `b445ae5` passes
+22 widget checks and two-file analysis. The matching WebAssembly/JavaScript build
+passes; all eight curriculum assets and seed 188 byte-match source, with private
+archives excluded. All 26 public artifact checks and live review pass. Source
+preparation is `05f3599`.
 
 | Selected capability | Subject/context and level | Classification boundary |
 |---|---|---|
@@ -40,11 +42,20 @@ The private Dictionary archive contains 27 new drafts, ten manual-only, includin
 Line of Travel and Haunches-Out. A separate private revision proposal changes the
 existing `travers` display to Haunches-In without changing its ID/slug. The original
 25 new drafts are unchanged; exact usage, reference/alias, server-validation, and
-revision-baseline checks pass. Public seed 161/version 8 stays unchanged and no new
-drafts are live footer links. Preservation proof confirms 108 earlier records
+revision-baseline checks pass. The approved `travers` revision used the scoped
+Admin workflow with expected-revision protection and private immutable history;
+the 27 new meanings used default additive publication. SDK checks confirm
+188/version 10, all 160 other baseline documents exact, ten new manual-only flags
+retained, no new editorial/private fields, and valid references to 118 skills.
+The archives remain private/draft. Preservation proof confirms 108 earlier records
 deep-identical, three Advanced/exercise additions, and two Mounted name/alias/guide
-edits, while all 225 prior standards/versions remain unchanged. See
-[the local canonical checksum and updated evidence](PROJECT_STATE.md#batch-05-local-preparation).
+edits, while all 225 prior standards/versions remain unchanged. Live review confirms
+Travers search finds both Haunches-In contexts, new In-Hand Advanced navigation,
+correct contextual definitions and the stable `/Dictionary/travers` entry, Feeding
+Advanced, and read-only Horse browsing with difficulty retained. No progress was
+recorded. The Horse-chip glyph has widget/code/build verification; the live account
+has no Horse profiles for a chip visual check. See
+[the canonical checksum and publication evidence](PROJECT_STATE.md#batch-05-release).
 
 ## Batch 04 coverage and release snapshot
 
@@ -248,6 +259,6 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 04 is published as `rev_000012` at 113 skills/225 standards with Dictionary 161/version 8, deployed as Hosting `a26278617be73a75`, and verified by SDK, public artifacts, and live browser review. Batch 05 is verified locally and ready for review after the owner's naming/reference changes; it remains unpublished and does not change that live baseline. Driving, Haunches-Out classification, and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 05 is published as `rev_000013` at 118 skills/233 standards with Dictionary 188/version 10, deployed as Hosting `c8fc9731e0f1af67`, and verified by SDK, build/public artifacts, and live browser review. Driving, Haunches-Out classification, and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.

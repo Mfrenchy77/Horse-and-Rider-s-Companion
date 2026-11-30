@@ -1,51 +1,55 @@
 # Project State
 
-Last verified: 2026-11-29. Owner-authorized Batch 04 curriculum is published as
-`rev_000012` from source commit `8d31bfc`, at 113 skills. Dictionary publication
-from `fc4ba5a` is SDK-verified at 161 meanings/version 8. Hosting
-`a26278617be73a75` is deployed; public artifact and live browser checks pass.
-Earlier releases are retained below as history.
-
-Batch 05 is verified locally and ready for review. Its curriculum and private Dictionary drafts
-are not published or deployed; the verified Batch 04 production release below
-remains the live baseline.
+Batch 05 curriculum is published and SDK-verified as `rev_000013` at 118 skills;
+Dictionary publication is verified at 188 meanings/version 10. Source preparation
+is `05f3599`, public seed `7855e81`, and the Horse-chip icon correction `b445ae5`.
+The owner authorized publication/deployment. The matching release build passes;
+Hosting `c8fc9731e0f1af67` released at `2026-11-30T01:28:56.059Z`, with public
+artifacts and live review verified. Earlier releases are retained below as history.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 113 skills, 225 difficulty standards, 84 legacy mappings**.
-  Active `rev_000012` checksum:
-  `2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`.
+- Curriculum: **33 families, 118 skills, 233 difficulty standards, 84 legacy mappings**.
+  Active `rev_000013` checksum:
+  `140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`.
 - The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #12; SDK read-back confirmed it is completed and
+  Draft workflow published revision #13; SDK read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
-  idle, and the saved draft is cleared. All 146 family/skill objects in a fresh
+  idle, and the saved draft is cleared. All 151 family/skill objects in a fresh
   production export are deeply equal to the reviewed source.
-- Dictionary: the existing additive publisher reported **25 created, 0 updated,
-  and 136 unchanged**. SDK read-back confirms **161 published meanings / catalogue
-  version 8**. All 136 earlier documents are exact, including timestamps, media,
-  and attributions. The 25 new public projections match source, retain all nine
-  manual-only flags, contain no private fields, and have valid skill references.
-- Hosting `a26278617be73a75` from `fc4ba5a` released at
-  `2026-11-29T23:57:47.277Z`. All **26 public byte/hash checks across both domains**
-  match the reviewed build. Live review passes new Sliding Stop and Pasture
-  skills, the contextual definition, manual Passage lookup/deep-link navigation,
-  and Rider/Horse navigation with Advanced retained. **Browsing Horse Skills**
-  stays read-only, and no progress was recorded.
-- Rollback baseline: curriculum `rev_000011`, checksum
-  `4efd3c517a995dedd693938e6dad3b512bfc3ca83d4ad88b047d72fe0bb8d47d`;
-  Hosting `8ddcbb53ea1c9365`, with the `pre-batch-04-20261129` clone read-back
-  confirmed. Dictionary backup: `build/release/batch_04_dictionary_before.json`
-  (136 entries, catalogue version 7). Curriculum backup:
-  `build/release/batch_04_curriculum_before/` (104 records).
-- All 104 pre-existing skill records and their assessment requirements remain
-  unchanged. No Cloud Functions deployment, security-rule changes, or custom-claim
-  changes were needed. No learner progress or verifications were written.
+- Dictionary: the existing Admin workflow published `travers` as **Haunches-In,
+  revision 2**, preserving ID/slug and creating private
+  `DictionaryDrafts/travers/Revisions/2`. Default additive publication then reported
+  **27 created, 0 updated, 161 unchanged** relative to that post-revision state.
+  SDK checks confirm **188 meanings / catalogue version 10**. The other 160
+  baseline documents are exact, including timestamps, media, and attributions.
+  All 27 new public projections have valid references to the 118-skill curriculum,
+  retain ten manual-only flags, and exclude editorial/private fields.
+- Hosting `c8fc9731e0f1af67` from `b445ae5` released at
+  `2026-11-30T01:28:56.059Z`. The matching WebAssembly/JavaScript release build
+  passes; all eight curriculum assets and public seed 188 byte-match source,
+  with private archives excluded. All **26 public byte/hash checks across both
+  domains** pass. Live review verifies canonical Travers → Haunches-In search,
+  the new In-Hand record, dictionary definitions, Feeding Advanced, and read-only
+  Horse browsing with Advanced retained. No progress was recorded.
+- V2 Horse chips use `HorseAndRiderIcons.horseIcon` after the scoped paw-icon
+  correction (`b445ae5`). This glyph is verified by 22 widget tests, code audit,
+  and build; the live account has no Horse profiles for a live chip visual check.
+- Rollback baseline: curriculum `rev_000012`, checksum
+  `2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`;
+  Hosting `a26278617be73a75`, with the `pre-batch-05-20261129` clone read-back
+  confirmed. Dictionary backup: `build/release/batch_05_dictionary_before.json`
+  (161 entries, catalogue version 8). Curriculum backup:
+  `build/release/batch_05_curriculum_before/` (113 records).
+- All 113 earlier IDs and all 225 complete prior standards/versions remain
+  unchanged. The release uses the existing deployed Functions and permissions;
+  no Functions/rules/custom-claim deployment is required.
 
-## Batch 05 local preparation
+## Batch 05 release
 
-**Status: verified locally and ready for review; not published or deployed.** Source contains
+**Status: published, deployed, and verified with explicit owner authorization.** Source and published curriculum contain
 **33 families, 118 skills, 233 standards, and 84 legacy mappings**. Five new
 records add Rider/Horse In-Hand Haunches-In and Half-Pass at Advanced and
 `rider.husbandry.horse_introductions` (Managing Horse Introductions) at
@@ -55,7 +59,7 @@ than duplicate skills, for eight additional standards overall. Only
 
 The owner chose **Haunches-In** and **Haunches-Out** as the plain-language terms,
 with **Travers** and **Renvers** as searchable AKAs shown separately from titles.
-Four local display names change: `rider.mounted.travers`,
+Four published display names change: `rider.mounted.travers`,
 `horse.mounted.travers`, `rider.in_hand.travers`, and `horse.in_hand.travers`.
 Their IDs, progress identity, and all 225 prior standards/versions stay unchanged.
 This does not add a Haunches-Out skill or merge Half-Pass; classification review
@@ -64,7 +68,7 @@ is a separate, deferred decision.
 The owner-specified reference for the teaching is toward the arena interior or
 the centre of the specified circle for **in**, and away for **out**. State that
 reference and the line of travel explicitly; distinguish it from the inside of
-the horse's bend. Concise guide teaching explains the reference, while unpublished
+the horse's bend. Concise guide teaching explains the reference, while
 Half-Pass prose describes a related form performed on a diagonal line without changing
 published assessment identities.
 
@@ -73,18 +77,24 @@ checksum: `140ccf6d392814eef86c1d6604038c7c88fb4eebc32282d2361fe3e9c4464887`.
 Preservation proof confirms all 113 existing IDs and all 225 complete prior
 standards/versions unchanged: **108 prior records are deep-identical**, three add
 only Advanced and a third exercise, and the two existing Mounted `.travers`
-records have only canonical-name, alias, and guide-prose edits. Legacy mappings,
-public seed 161, and archives 01–04 are byte-unchanged. The original 25 Batch 05
+records have only canonical-name, alias, and guide-prose edits. Legacy mappings
+and archives 01–04 are byte-unchanged. The original 25 Batch 05
 drafts are unchanged; exact usage evidence and the existing-meaning revision's
 baseline hash checks pass.
 
 All **31 unique focused checks** pass: 28 curriculum/naming/Dictionary checks and
 three fallback/profile/all-118-guide rendering checks. Analysis of eight changed
-test files is clean. The rebuilt WebAssembly/JavaScript release passes; all eight
-curriculum assets and public seed 161 byte-match source. All 27 private new drafts
-and the separate revision proposal are excluded from assets. Updated evidence is
+test files is clean. The pre-publication WebAssembly/JavaScript build and asset
+checks passed against curriculum and the then-current seed 161, with all private
+drafts/proposal excluded. Updated preparation evidence is
 retained at `build/curriculum/batch_05_review.json` and
-`build/curriculum/batch_05_verification.json`. No checks remain pending.
+`build/curriculum/batch_05_verification.json`. Public seed `7855e81` passes
+**38 Dictionary Dart tests, 13 Node checks, and clean five-file analysis**. The
+Horse-chip icon correction `b445ae5` passes **22 widget tests and clean two-file
+analysis**. The final matching WebAssembly/JavaScript release build passes using
+`flutter build web --release --wasm --no-pub --dart-define-from-file=web_build_config.json`.
+All eight curriculum assets and public seed 188 byte-match source; private
+archives/proposal are excluded. Source preparation is `05f3599`.
 
 - In-Hand records assess bent haunch placement and bent diagonal travel from
   ground cues, independently from their Mounted equivalents. Rider standards
@@ -108,13 +118,38 @@ retained at `build/curriculum/batch_05_review.json` and
   renames the published `travers` meaning to Haunches-In while preserving its ID
   and slug. Draft references, aliases, usage, server validation, and revision
   baseline protection pass.
-  None of these private proposals changes the published 161-meaning seed or
-  catalogue version 8; guide footers use published meanings only.
+  Their approved public projections are published. The existing meaning update
+  used Admin publication with expected-revision protection and private immutable
+  `Revisions/2`; the 27 new meanings used default additive publication. SDK checks
+  confirm **188 meanings/version 10**, with the other 160 prior documents exact,
+  ten new manual-only flags retained, no new editorial/private fields exposed,
+  and all new skill references valid. The archives remain private/draft; guide
+  footers use published meanings only.
 - No separate Clipping or Liberty records are selected: clipping belongs within
   Grooming, while liberty describes a working method/context. Driving, the
   Haunches-Out (AKA Renvers) skill classification,
-  and Rollback remain deferred. No production data or deployment changes are part
-  of this preparation.
+  and Rollback remain deferred. The revision-12 rollback and backups are recorded
+  above.
+- Hosting `c8fc9731e0f1af67` from `b445ae5` released at
+  `2026-11-30T01:28:56.059Z`. All 26 public byte/hash comparisons across both
+  production domains pass; artifact evidence is retained at
+  `build/release/batch_05_artifact_checks.json`.
+- Live browser review passed: Travers search returns distinct Mounted and In-Hand
+  Haunches-In results. New Rider In-Hand Advanced opens, and its Horse counterpart
+  retains Advanced, shows **Browsing Horse Skills**, disables Learning/Proficient,
+  and exposes no Log Practice. Contextual Line of Travel and Haunches-Out open the
+  correct definitions; `/Dictionary/travers` shows canonical Haunches-In, Travers
+  as a separate AKA, and the correct reference explanation. Feeding Advanced is
+  visible after reload. No learner progress was written.
+- The Horse-chip glyph correction has 22 passing widget tests, clean two-file
+  analysis, code audit, and the matching build. The live account owns no horses,
+  so this release record makes no claim of a live chip visual check. No Functions
+  deployment, rules/custom-claim changes, or GitHub push were part of the release.
+
+Combined verified release evidence is retained at
+`build/release/batch_05_release.json`, alongside the individual artifact checks,
+preparation evidence, and rollback backups recorded above. Generated evidence
+and backups remain outside Git.
 
 ## Batch 04 release
 
