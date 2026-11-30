@@ -1,14 +1,16 @@
 # Project State
 
 The new Skill Tree landing (`codex/skill-tree-landing` `737befc` and `48caf2a`,
-with scoped review fixes in **`21e224c`**) is deployed to Firebase Hosting ONLY
-at **`e7a002d34114fa4d`** (`2026-11-30T20:23:34.828Z`). Opening `/SkillTree`
-without a selected skill now shows unselected illustrated category tiles,
-search directly below, and one adaptive landing card (*Where would you like to
-start?*, *Continue practicing*, or *Try next*) while preserving exact-level
-deep links, cross-category search, empty-search suggestions, the 11-step
-tutorial, Admin Edit Mode, and read-only Horse browsing. Active curriculum
-**`rev_000019`** (**39 families, 137 skills, 286 standards, 84 legacy
+with scoped review fixes in `21e224c` and follow-up active-category toggle
+in **`2e9be76`**) is deployed to Firebase Hosting ONLY at **`fdd2fb72bbfd9541`**
+(`2026-11-30T20:43:21.662Z`). Opening `/SkillTree` without a selected skill
+now shows unselected illustrated category tiles, search directly below, and one
+adaptive landing card (*Where would you like to start?*, *Continue practicing*,
+or *Try next*), and tapping either `All categories` or the already-selected
+category banner returns to the deselected overview and clears `?skillId=...`
+while preserving deep links, cross-category search, empty-search suggestions,
+the 11-step tutorial, Admin Edit Mode, and read-only Horse browsing. Active
+curriculum **`rev_000019`** (**39 families, 137 skills, 286 standards, 84 legacy
 mappings**) and Dictionary (**283 meanings / catalogue version 39**) remain
 unchanged. **42/42** public artifact checks pass across both domains. Prior
 Scope Follow-Up, Dictionary wording, Batch 07–10, and Batch 08/09 history are
@@ -23,9 +25,10 @@ Firebase app.** That handoff carries the owner's release authorization without
 another routine confirmation. GitHub pushes remain separately authorized.
 
 The reviewed [Skill Tree landing](ANTIGRAVITY_REVIEW_AND_RELEASE_SKILL_TREE_LANDING.md)
-(`737befc`, handoff `48caf2a`, review fixes `21e224c`) is now deployed to
-Firebase Hosting ONLY (`e7a002d34114fa4d`). Curriculum batches, Dictionary
-writes, Functions, rules, and custom claims remain on hold / unchanged.
+(`737befc`, handoff `48caf2a`, review fixes `21e224c`, active-category toggle
+`2e9be76`) is now deployed to Firebase Hosting ONLY (`fdd2fb72bbfd9541`).
+Curriculum batches, Dictionary writes, Functions, rules, and custom claims
+remain on hold / unchanged.
 
 The ready-to-copy instructions are in
 [Antigravity review and release — Batch 08/09](ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md).
@@ -69,13 +72,17 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
   [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
-- Authority & release evidence: `build/release/skill_tree_landing_release.json`,
-  recorded from local source commits `737befc` (`codex/skill-tree-landing`),
-  `48caf2a` (handoff), and **`21e224c`** (review fixes synchronizing
-  `suggestionRealmField` `initialValue`/`setState` and using
-  `kOrderedDifficultyLevels.indexOf(highest)` in `_nextStep`).
-- Verification: `flutter analyze --no-pub` passed across all **20** changed Dart
-  files (`No issues found!`); all **13** focused Flutter suites passed
+- Authority & release evidence:
+  `build/release/skill_tree_landing_release.json` and
+  `build/release/skill_tree_landing_toggle_release.json`, recorded from local
+  source commits `737befc` (`codex/skill-tree-landing`), `48caf2a` (handoff),
+  `21e224c` (review fixes synchronizing `suggestionRealmField`
+  `initialValue`/`setState` and using `kOrderedDifficultyLevels.indexOf(highest)`
+  in `_nextStep`), and **`2e9be76`** (tapping the active category banner
+  deselects back to the overview and `_showAllCategories()` clears `?skillId=`
+  back to `/SkillTree`).
+- Verification: `flutter analyze --no-pub` passed across all modified Dart files
+  (`No issues found!`); all **13** focused Flutter suites passed
   **117/117** checks (the separate legacy Phase 2C offline-fallback test expecting
   33/118 remains outside this release scope).
 - Unchanged production content (verified pre- and post-deploy read-only): active
@@ -84,28 +91,30 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
   `draftCleared: true`, checksum
   `dd2979cb6f8e553b5d4d66072a828bc597ff0bd4b0da8a80be6531abc99ad48a`); Dictionary
   **283 published meanings / catalogue version 39**.
-- Hosting: **`e7a002d34114fa4d`**, released **`2026-11-30T20:23:34.828Z`**
-  from clean worktree `21e224c` (Hosting-only deploy). **42/42** public byte/hash
-  and cross-domain parity checks pass across both live domains (`10` curriculum
-  JSONs, `283` Dictionary seed, `4` Driving SVGs, and `6` web bundle artifacts;
-  private drafts and `docs/review/` remain excluded).
+- Hosting: **`fdd2fb72bbfd9541`**, released **`2026-11-30T20:43:21.662Z`**
+  from clean worktree `2e9be76` (Hosting-only deploy). **42/42** exact
+  build-to-live byte/hash artifact checks pass across both live domains (`10`
+  curriculum JSONs, `283` Dictionary seed, `4` Driving SVGs, and `6` web bundle
+  artifacts; private drafts and `docs/review/` remain excluded).
 - Functions, Firestore rules, and custom claims: unchanged / not deployed in
   this Hosting-only release.
-- Rollback: Hosting channel **`pre-skill-tree-landing-20261130`** preserves
-  prior Hosting version **`9251ed98c152ad31`**; active curriculum and Dictionary
-  did not change.
+- Rollback: Hosting channel **`pre-skill-tree-toggle-20261130`** preserves
+  **`e7a002d34114fa4d`**, and **`pre-skill-tree-landing-20261130`** preserves
+  **`9251ed98c152ad31`**; active curriculum and Dictionary did not change.
 - Live verification (read-only signed-out Guest browsing across desktop `1280×800`
   and mobile `390×844`): **0** console errors; verified `/SkillTree` opens with
   5 deselected Rider category tiles, search directly below, and `"Where would
-  you like to start?"` (`Health Monitoring · Introductory`); verified `"Already
-  experienced"` + `"Show another"` cycling (`Feeding · Advanced` -> `Catching,
-  Haltering & Turnout · Intermediate`), opening `Health Monitoring Introductory`,
-  `"All categories"` return to overview, cross-category search `"Trot"` (`14`
-  results) + `"Clear search"`, empty search `"Unlisted arena phrase"` ->
-  `"Suggest a name or example"` -> `"Sign In Required"` modal, deep link
-  `/SkillTree?skillId=horse.in_hand.standing_quietly&level=Introductory`
-  (`Browsing Horse Skills` read-only notice) + `"Back to Rider skills"`, and
-  `390×844` mobile layout.
+  you like to start?"` (`Health Monitoring · Introductory`); verified clicking
+  `Husbandry` opens its families and clicking the selected `Husbandry` banner
+  again toggles cleanly back to `"Where would you like to start?"`; verified
+  tapping the active `Mounted` banner on
+  `/SkillTree?skillId=rider.mounted.trot&level=Intermediate` toggles back to
+  `"Where would you like to start?"` and updates the URL to `/SkillTree`; also
+  verified `"Already experienced"` + `"Show another"` cycling, opening `Health
+  Monitoring Introductory`, `"All categories"` return, cross-category search
+  `"Trot"` + `"Clear search"`, empty search suggestion sign-in modal, Horse
+  deep-link read-only notice + `"Back to Rider skills"`, and `390×844` mobile
+  layout.
 - No GitHub push was performed.
 
 ## Prior Skill Tree scope follow-up release
