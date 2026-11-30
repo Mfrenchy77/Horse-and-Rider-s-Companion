@@ -1,14 +1,13 @@
 # Project State
 
-Batches 08 and 09 plus the 34 approved Driving and Batch 08/09 Dictionary
-meanings are published and deployed from **`affeac5`**. Active curriculum
-**`rev_000017`** contains **39 families, 137 skills, 283 standards, and 84
-legacy mappings**. Dictionary is **269 meanings / catalogue version 13**, with
-all **235** baseline entries preserved unchanged. Hosting
-**`41fd141492871e50`** released at **`2026-11-30T06:19:15.717Z`** with all **137
-skills / 283 standards** bundled assets synchronized, resolving the prior hosted
-fallback discrepancy (`277` vs `273`). Driving and Batch 07–09 history is
-retained below.
+Batch 10 curriculum additions and the 14 approved Batch 10 Dictionary meanings
+are published and deployed from **`88b2b07`** (reconciling `codex/batch-10`
+`b21ab19` with `affeac5`). Active curriculum **`rev_000018`** contains **39
+families, 137 skills, 286 standards, and 84 legacy mappings**. Dictionary is
+**283 meanings / catalogue version 14**, with all **269** baseline entries
+preserved unchanged. Hosting **`43ef62c5fe3e9d56`** released at
+**`2026-11-30T06:46:46.308Z`** with **38/38** public artifact checks passing
+across both domains. Batch 07–09 history is retained below.
 
 ## Antigravity review and release handoff
 
@@ -60,35 +59,58 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
   [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/batch_10_release.json`, recorded
+  from reconciled local source commit **`88b2b07`** (`codex/batch-10` `b21ab19`
+  applied onto `25e8924` / `affeac5`, with the 14 Batch 10 Dictionary meanings
+  promoted to `functions/dictionary_seed.json` and test suites aligned,
+  including the `Canter` list-scroll `ensureVisible` stability fix in
+  `test/dictionary/dictionary_image_upload_test.dart`).
+- Curriculum: active **`rev_000018`**, **39 families / 137 skills / 286
+  standards / 84 legacy mappings**, checksum
+  `8fa9f5cff6df6abfa57d2beb9c42652b8122220a39962981ec93b9b257c73276`
+  (`completed`, `immutable: true`, `publicationState: "idle"`, `draftCleared:
+  true`). Extends `rider.husbandry.preventive_care_planning` (`introductory`),
+  `rider.mounted.travers` (walk-only `intermediate`), and
+  `horse.mounted.travers` (walk-only `intermediate`); zero added/retired skills
+  or revised standards. All 9 exported files deep-match `curriculum/v2/*.json`.
+- Dictionary: **283 published meanings / catalogue version 14** (**14** created:
+  9 manual-only, 5 contextual; **0** updated; all **269** baseline entries
+  preserved with exact hash match `8ff1da981b2f259440e68f5eb6d95e172ade28d7a3393312f8aca5266c4f5b56`).
+- Hosting: **`43ef62c5fe3e9d56`**, released **`2026-11-30T06:46:46.308Z`**
+  from clean worktree `88b2b07`. **38/38** public byte/hash artifact checks pass
+  across both live domains (`137` skills / `286` standards fallback parity and
+  `283` Dictionary entries; private draft archives excluded).
+- Functions, Firestore rules, and custom claims: unchanged / not deployed in
+  this Hosting-only release.
+- Rollback: prior **`rev_000017`** (**39/137/283/84**, checksum
+  `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`), backed up
+  at `build/release/batch_10_curriculum_before`; prior Dictionary **269 / version
+  13** backed up at `build/release/batch_10_dictionary_before.json`; Hosting
+  channel **`pre-batch-10-20261130`** preserves **`41fd141492871e50`**;
+  published Batch 10 export saved at `build/release/batch_10_curriculum_published`.
+- Live verification (read-only signed-out Guest browsing across desktop `1280×800`
+  and mobile `390×844`): **0** console errors, Batch 10 Introductory &
+  Intermediate levels, read-only Horse browsing (`horse.mounted.travers`), five
+  published Batch 10 Dictionary routes, mobile layout, and `Back` navigation
+  verified.
+- No GitHub push was performed.
+
+## Prior Batch 08/09 production release
+
 - Authority & release evidence: `build/release/batch_08_09_release.json`,
   recorded from local source commits `6d94c32` (Batch 08), `8dfc6e6` (Batch 09),
   `2d31a81` (audit fixes & handoff), and **`affeac5`** (Dictionary promotion &
   publication-aware test alignment).
 - Curriculum: active **`rev_000017`**, **39 families / 137 skills / 283
   standards / 84 legacy mappings**, checksum
-  `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`
-  (`completed`, `immutable: true`, `publicationState: "idle"`, `draftCleared:
-  true`). All 9 exported files deep-match `curriculum/v2/*.json`.
+  `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`.
 - Dictionary: **269 published meanings / catalogue version 13** (**34** created:
-  9 Driving + 15 Batch 08 + 10 Batch 09, with 19 manual-only and 15 contextual;
-  **0** updated; all **235** baseline entries preserved unchanged, including
-  timestamps, live media, and attributions).
-- Hosting: **`41fd141492871e50`**, released **`2026-11-30T06:19:15.717Z`**
-  from clean worktree `affeac5`. **38/38** public byte/hash artifact checks pass
-  across both live domains; bundled fallback assets match **137 skills / 283
-  standards** (`277` vs `273` fallback discrepancy resolved).
-- Functions, Firestore rules, and custom claims: unchanged / not deployed in
-  this Hosting-only release (previous `rev_000016` Functions remain live).
-- Rollback: prior **`rev_000016`** (**39/134/273/84**), backed up at
-  `build/release/batch_08_09_curriculum_before`; prior Dictionary **235 /
-  version 12** backed up at `build/release/batch_08_09_dictionary_before.json`;
-  Hosting channel **`pre-batch-08-09-20261130`** preserves **`8557b88809fb0b89`**;
-  published curriculum export saved at `build/release/batch_08_09_curriculum_published`.
-- Live verification (read-only signed-out Guest browsing across desktop `1280×800`
-  and mobile `390×844`): **0** console errors, **68** HTTP 200/204 requests,
-  approved Driving artwork, new Batch 08/09 skills & contextual terms, read-only
-  Horse browsing, published Dictionary routes, and Back navigation verified.
-- No GitHub push was performed.
+  9 Driving + 15 Batch 08 + 10 Batch 09; **0** updated; **235** preserved).
+- Hosting: **`41fd141492871e50`**, released **`2026-11-30T06:19:15.717Z`**.
+- Rollback archive: **`rev_000016`** at
+  `build/release/batch_08_09_curriculum_before`, Dictionary **235 / version 12**
+  at `build/release/batch_08_09_dictionary_before.json`, Hosting channel
+  **`pre-batch-08-09-20261130`** (`8557b88809fb0b89`).
 
 ## Batch 09 local follow-on
 
