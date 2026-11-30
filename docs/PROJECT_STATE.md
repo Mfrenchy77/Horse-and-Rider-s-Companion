@@ -1,55 +1,51 @@
 # Project State
 
-Last verified: 2026-11-29. Owner-authorized Batch 03 curriculum is published as
-`rev_000011` from skill commit `b116faa`. The additive Dictionary publication from
-`7c8fd11` is verified at 136 meanings/version 7. Hosting `8ddcbb53ea1c9365` is
-deployed; SDK, public asset, and live browser checks pass.
-The earlier revision-10 release is retained below as history.
-Local Batch 04 is verified and ready for review at 113 skills; it is not
-published or deployed and does not change this production release.
+Last verified: 2026-11-29. Owner-authorized Batch 04 curriculum is published as
+`rev_000012` from source commit `8d31bfc`, at 113 skills. Dictionary publication
+from `fc4ba5a` is SDK-verified at 161 meanings/version 8. Hosting
+`a26278617be73a75` is deployed; public artifact and live browser checks pass.
+Earlier releases are retained below as history.
 
 ## Current production release
 
 - Production project: `horse-and-riders-compani-d2bd4`; app:
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: **33 families, 104 skills, 215 difficulty standards, 84 legacy mappings**.
-  Active `rev_000011` checksum:
-  `4efd3c517a995dedd693938e6dad3b512bfc3ca83d4ad88b047d72fe0bb8d47d`.
+- Curriculum: **33 families, 113 skills, 225 difficulty standards, 84 legacy mappings**.
+  Active `rev_000012` checksum:
+  `2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`.
 - The owner explicitly authorized publication and deployment. The normal Admin
-  Draft workflow published revision #11; SDK read-back confirmed it is completed and
+  Draft workflow published revision #12; SDK read-back confirmed it is completed and
   immutable, compatibility collections match its checksum, publication state is
-  idle, and the saved draft is cleared. A fresh export at
-  `/tmp/hrc-batch-03-published/` is deeply equal to every Batch 03 release source record.
+  idle, and the saved draft is cleared. All 146 family/skill objects in a fresh
+  production export are deeply equal to the reviewed source.
 - Dictionary: the existing additive publisher reported **25 created, 0 updated,
-  and 111 unchanged**. SDK read-back confirmed **136 published meanings and
-  catalogue version 7**. All 25 additions contain only public seed fields plus
-  server timestamps, with no editorial/private fields; all 111 previous documents remain exact, including
-  timestamps, media, and attributions.
-- Hosting `8ddcbb53ea1c9365` from `7c8fd11` released at
-  `2026-11-29T22:35:02.508Z`. Twenty-two HTTP byte/hash comparisons across both
-  production domains match bootstrap, JavaScript, WASM/module, families, the five
-  changed skill assets, and Dictionary 136 to the reviewed build. Live review
-  passed new Canter Pirouette and Emergency Preparedness search, the contextual
-  definition, and Rider/Horse navigation with Advanced retained. **Browsing Horse
-  Skills** remains read-only; returning to Rider restores the correct profile
-  and normal controls. No assessment, known-term, or progress writes were made.
-- Rollback baseline: curriculum `rev_000010`, checksum
-  `098abb51359e60947adb613c248460696949b706180bb52c81c9d6d9d7a8cea8`;
-  Hosting `d636297fdb34a803`, with the `pre-batch-03-20261129` clone read-back
-  confirmed. Dictionary backup: `build/release/batch_03_dictionary_before.json`
-  (111 entries, catalogue version 6; original at
-  `/tmp/hrc-batch-03-dictionary-before.json`). Curriculum backup:
-  `build/release/batch_03_curriculum_before/` (96 records).
-- All 96 pre-existing skill records and their assessment requirements remain
+  and 136 unchanged**. SDK read-back confirms **161 published meanings / catalogue
+  version 8**. All 136 earlier documents are exact, including timestamps, media,
+  and attributions. The 25 new public projections match source, retain all nine
+  manual-only flags, contain no private fields, and have valid skill references.
+- Hosting `a26278617be73a75` from `fc4ba5a` released at
+  `2026-11-29T23:57:47.277Z`. All **26 public byte/hash checks across both domains**
+  match the reviewed build. Live review passes new Sliding Stop and Pasture
+  skills, the contextual definition, manual Passage lookup/deep-link navigation,
+  and Rider/Horse navigation with Advanced retained. **Browsing Horse Skills**
+  stays read-only, and no progress was recorded.
+- Rollback baseline: curriculum `rev_000011`, checksum
+  `4efd3c517a995dedd693938e6dad3b512bfc3ca83d4ad88b047d72fe0bb8d47d`;
+  Hosting `8ddcbb53ea1c9365`, with the `pre-batch-04-20261129` clone read-back
+  confirmed. Dictionary backup: `build/release/batch_04_dictionary_before.json`
+  (136 entries, catalogue version 7). Curriculum backup:
+  `build/release/batch_04_curriculum_before/` (104 records).
+- All 104 pre-existing skill records and their assessment requirements remain
   unchanged. No Cloud Functions deployment, security-rule changes, or custom-claim
   changes were needed. No learner progress or verifications were written.
 
-## Local Batch 04 — release preparation
+## Batch 04 release
 
-**Status: verified locally and ready for review; not published or deployed.** Local curriculum is
-**33 families, 113 skills, 225 standards, and 84 legacy mappings**. Production
-remains `rev_000011` at **33 / 104 / 215 / 84**, Dictionary **136/version 7**, and
-Hosting `8ddcbb53ea1c9365` as recorded above.
+**Status: published, deployed, and verified with explicit owner authorization.** Source and
+published curriculum are **33 families, 113 skills, 225 standards, and 84 legacy
+mappings**. Source skills are `8d31bfc`; the public Dictionary seed is `fc4ba5a`.
+Its additive publisher reports **25 created, 0 updated, and 136 unchanged**,
+confirmed by SDK at **161 meanings / catalogue version 8**.
 
 | Capability | New records | Levels | Existing family |
 |---|---|---|---|
@@ -64,7 +60,8 @@ Hosting `8ddcbb53ea1c9365` as recorded above.
   clarifications. No family/category counts, existing IDs, or legacy mappings
   change. The automated preservation comparison confirms all 104 previous skill
   records are deep-identical, including standards and versions. The legacy
-  mapping, public 136-entry Dictionary seed, and draft archives 01–03 are unchanged.
+  mapping and draft archives 01–03 are unchanged. The public Dictionary seed
+  preserves all 136 previous source entries and adds 25 public projections.
 - Pasture assesses a whole land-use/recovery plan beyond Stable Care's daily
   hazards and Feeding's individual nutrition. A supplied site scenario is valid;
   no land ownership, universal acreage/height/timeline rule, chemical procedure,
@@ -89,22 +86,47 @@ Hosting `8ddcbb53ea1c9365` as recorded above.
 - [Dictionary Batch 04](../curriculum/dictionary/batch_04_drafts.json) contains
   **25 finalized private draft meanings**, **nine manual-only**, with draft schema
   and reference checks passed, including server validation of all 25. The
-  published seed and verified live catalogue remain **136 meanings/version 7**.
-  Guide footers use published slugs only. Canonical import checksum:
+  approved public projections are published and SDK-verified at **161 meanings /
+  catalogue version 8**. All 136 old documents are exact, including timestamps,
+  media, and attributions. All 25 new projections match public source fields,
+  preserve the nine manual-only flags, exclude private fields, and have valid
+  references to the 113-skill curriculum. The archive remains private/draft. Guide footers use published slugs
+  only. Canonical import checksum:
   `2e77f0a2406ccb0b83078a1c2311fb081211015e097118969bf791f974902a22`.
 - All **26 unique focused curriculum/Dictionary checks** pass, including the
   three affected fallback/profile/all-113-guide rendering checks. The final three
   Dictionary tests passed again after the alias/wording refinement; this repeat
   does not increase the unique-test count. Focused Flutter analysis of all five
   changed test files reports no issues.
+- Publication preparation also passed **41 Flutter Dictionary tests and 13 Node
+  tests**, with five-file analysis clean, for the public seed from `fc4ba5a`.
 - The release WebAssembly/JavaScript build passes. All eight bundled curriculum
-  assets and the unchanged 136-meaning published Dictionary asset match source
+  assets and the 161-meaning published Dictionary asset match source
   byte-for-byte; private Dictionary drafts are absent from public assets. The
   canonical checksum above was reconfirmed; it is not a raw-file SHA. Generated
   evidence is retained at `build/curriculum/batch_04_review.json` and
-  `build/curriculum/batch_04_verification.json`. No checks remain pending, and no
-  Batch 04 production publication or deployment occurred or is authorized by this
-  local preparation.
+  `build/curriculum/batch_04_verification.json`. The normal Admin workflow
+  published revision #12; SDK checks confirm completed/immutable status, idle
+  publication state, cleared draft, and matching compatibility checksum. A fresh
+  export of all 146 family/skill objects is deeply equal to source. Hosting
+  `a26278617be73a75` from `fc4ba5a` released at `2026-11-29T23:57:47.277Z`;
+  all 26 public artifact comparisons across both domains match the reviewed
+  build. The revision-11/Hosting rollback and backups are recorded above.
+- Live browser review on the custom domain passed new Rider Sliding Stop at
+  Advanced, its contextual Dictionary popover, and the Horse counterpart with
+  Advanced retained. Horse browsing showed **Browsing Horse Skills**, disabled
+  Learning/Proficient, and exposed no Log Practice; returning to Rider restored
+  the correct context. Pasture & Grazing Management opened in its family at
+  Intermediate with the planning guide, and the screenshot was clear. Manual
+  Dictionary Passage search opened the full entry and its canonical Rider
+  Passage Advanced deep link. No learner progress was written.
+- Generated release evidence is retained in `build/release/batch_04_release.json`,
+  `batch_04_dictionary_verification.json`,
+  `batch_04_hosting_verification.json`, and `batch_04_artifact_checks.json` under
+  `build/release/`. These record publication, preservation, rollback, checks, and
+  live review. No Functions deployment, rules or custom-claim changes, learner
+  progress writes, or GitHub push were part of this release. Generated evidence
+  and backups stay outside Git.
 
 Sources: [UMN pasture management](https://extension.umn.edu/agriculture/animals-and-livestock/horse/managing-established-horse-pastures)
 and [site planning](https://extension.umn.edu/agriculture/animals-and-livestock/horse/pasture-site-planning);
