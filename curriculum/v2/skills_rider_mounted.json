@@ -1569,9 +1569,26 @@
       "Always release promptly after the rebalancing moment; never hold continuous backward pressure."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Coordinating a brief gather and release in straight walk while preserving forward rhythm, before applying the timing to figures and transitions.",
+        "components": [
+          {
+            "title": "Feel a momentary gather in easy walk",
+            "description": "On a prepared horse, organize balanced posture and light forward-supporting cues with a brief soft rein feel as appropriate to contact or a gentle drape. Invite attention and a small rebalancing response while the walk continues; do not hold backward pressure or seek a fixed head position."
+          },
+          {
+            "title": "Soften and restore easy forward steps",
+            "description": "Release promptly as the horse answers and continue an easy regular walk. Notice an unintended halt, shortened neck, or tension and simplify rather than repeating a stronger check. Choosing the timing before turns, figures, and transitions remains the Intermediate task."
+          }
+        ],
+        "learning": "Practices the gather-and-release sequence at walk but sometimes holds the feel too long, loses forward rhythm, or needs reminders to soften and recover easy steps.",
+        "proficient": "On a reasonably prepared horse in straight walk, independently coordinates a brief, light gather-and-release request, recognizes the attention or balance response, and preserves regular forward walking with prompt softening. Restores easy walk if the request stalls the horse or creates tension instead of holding or escalating pressure. Collection and coordinating the request before figures or transitions are not required.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Coordinating seat, core, leg, and brief soft rein timing to gather the horse's attention and rebalance before turns or transitions—whether riding on elastic contact or a light drape.",
         "components": [
@@ -1630,6 +1647,13 @@
           "focusLevel": "intermediate",
           "summary": "When a horse leans onto the forehand along a long line or gentle downgrade, offer two or three light spaced breath-and-seat checks with full yields between them rather than one long steady pull.",
           "whatToNotice": "Notice how brief pulsed releases keep the jaw mobile and receptive, whereas holding tension longer than one stride invites leaning back against you."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Find a Brief Gather and Release in Straight Walk",
+          "focusLevel": "introductory",
+          "summary": "With an instructor and a prepared horse in a quiet enclosure, establish an easy straight walk. Briefly organize posture, forward support, and soft rein feel, whether using light contact or a gentle drape, then soften as the horse answers and continue walking. Keep the task separate from a corner or transition while learning to recognize the response.",
+          "whatToNotice": "Does the horse briefly attend or rebalance while forward walk continues, and do your hands soften? If the horse stops, shortens its neck, or becomes tense, recover easy walking and simplify."
         }
       ],
       "commonDifficulties": [
@@ -2215,9 +2239,26 @@
       "If riding over an optional ground pole, use a heavy stable pole on even footing and allow clear alignment so the horse does not tangle a hoof."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Coordinating an initial recognizable whole-body sideways response from halt, then releasing and returning to easy forward walk.",
+        "components": [
+          {
+            "title": "Ask for the whole body to move sideways",
+            "description": "On a prepared horse and level open ground, stay centered and coordinate clear, light cues so both shoulders and hindquarters move in the same sideways direction. Recognize the difference from turning only one end, backing, or travelling forward on a diagonal. Coordination and alignment may still be developing."
+          },
+          {
+            "title": "Release, walk forward, and reset",
+            "description": "Soften promptly when the horse offers the recognizable sideways response, then allow a calm forward walk. Reset if the horse twists, backs, stalls, or hurries rather than holding pressure to produce a longer line. Sustained, consistently parallel travel is the later standard."
+          }
+        ],
+        "learning": "Practices the first whole-body sideways request but sometimes separates the shoulders and hindquarters, misses the release, or needs reminders to reset and recover forward walk.",
+        "proficient": "On a reasonably prepared horse, independently coordinates a recognizable whole-body sideways response from halt with centered balance and non-pulling hands, softens promptly, and returns to calm forward walk. Recognizes the intended sideways response while coordination develops and resets for backing, twisting, or rushing rather than forcing continuous parallel travel. Gates, ground rails, and a fixed number of steps are not required.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Guiding straight sideways steps cleanly in both directions—in open space, beside a fence/gate, or optionally aligned over a ground rail.",
         "components": [
@@ -2277,6 +2318,13 @@
           "focusLevel": "intermediate",
           "summary": "Move onto open flat footing—and optionally align calmly over a heavy, stable ground rail once open sideways steps feel rhythmic—asking for even crossing steps in both directions without pulling backward on the mouth.",
           "whatToNotice": "Check whether you rebalance whichever end slows down softly instead of escalating leg pressure everywhere."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Ask Sideways, Soften, and Walk Forward",
+          "focusLevel": "introductory",
+          "summary": "With an instructor and an experienced horse on level open ground, ask for a recognizable sideways response involving both shoulders and hindquarters. Soften as it is offered, then walk quietly forward. Practise short, separate tries in each direction, allowing a reset while coordination develops. Keep this practice on open ground; a gate or rail is not needed.",
+          "whatToNotice": "Can you recognize the whole-body sideways answer, release, and recover easy walk? Pulling backward, turning only one end, or drifting forward is a reason to reset, not hold the request longer."
         }
       ],
       "commonDifficulties": [

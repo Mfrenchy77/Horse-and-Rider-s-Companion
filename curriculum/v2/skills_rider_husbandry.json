@@ -1714,5 +1714,116 @@
         "rider.husbandry.preventive_care_planning"
       ]
     }
+  },
+  {
+    "id": "rider.husbandry.disease_prevention_planning",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Husbandry",
+    "familyId": "rider.husbandry.health_first_aid",
+    "name": "Disease Prevention Planning",
+    "aliases": [
+      "Biosecurity planning",
+      "Disease prevention plan",
+      "Isolation planning",
+      "Quarantine planning",
+      "Arrival biosecurity plan",
+      "Cross-contamination prevention"
+    ],
+    "summary": "Organizing an agreed plan with the care team and veterinarian to reduce disease spread between horses and shared spaces.",
+    "purpose": "Turns individual hygiene actions into a clear, workable routine for people, horses, equipment, and communication before disease spreads.",
+    "safety": [
+      "Use a supplied case or an authorized planning discussion; no horse movement, isolation-area entry, or chemical use is required.",
+      "The veterinarian sets disease-specific separation and review decisions. Do not choose treatments or a fixed separation period; children work with a responsible adult."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Preparing and checking a practical team workflow from supplied circumstances and veterinary instructions, without needing to own a horse or facility.",
+        "components": [
+          {
+            "title": "Map contact and separation",
+            "description": "Trace how horses, people, visitors, shared water, and equipment move. Quarantine separates new or possibly exposed horses while their health status is reviewed; isolation separates ill or suspected-ill horses. Follow the veterinarian’s plan for the situation rather than copying a timetable."
+          },
+          {
+            "title": "Keep care routes and responsibilities clear",
+            "description": "Plan designated equipment, care order, hand and clothing hygiene, and cleaning before disinfection under agreed instructions. Cross-contamination means carrying germs between horses, spaces, or supplies. Identify where a helper, bucket, hose, or tool could bypass the intended separation while protecting essential care."
+          },
+          {
+            "title": "Communicate, record, and review",
+            "description": "Name who coordinates the plan, shares observations, keeps contact and movement records, and calls the veterinarian. Explain what change pauses the routine for advice, how helpers find the current instructions, and who confirms when restrictions change; do not make clinical release decisions yourself."
+          }
+        ],
+        "learning": "Identifies obvious sharing risks but needs prompts to connect care routes, separation instructions, responsibilities, records, or review into one workable plan.",
+        "proficient": "Independently uses a supplied case and veterinary instructions to prepare a coherent disease-prevention workflow for horses, people, equipment, and shared spaces. Explains separation, designated care routes and tools, hygiene, communication, records, and review responsibilities, identifies weak points, and protects essential care without inventing clinical protocols or release decisions.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.husbandry.health_monitoring",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.stable_care",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.husbandry.preventive_care_planning",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.ethical_training",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Planning Exercise",
+          "title": "Trace How a Shared Item Could Carry Germs",
+          "focusLevel": "intermediate",
+          "summary": "Use a yard sketch, a list of horse arrivals, and supplied veterinary instructions. Mark separation areas, people and equipment routes, designated tools, and essential care. Explain how the team keeps the clean route from being bypassed; no horses or chemicals are needed.",
+          "whatToNotice": "Can you trace a bucket, hose, pair of boots, or visitor through the plan and spot a route that needs clarification?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Keep the Plan Clear When a Helper Changes",
+          "focusLevel": "intermediate",
+          "summary": "Imagine a new helper arrives while one horse is under the agreed separation plan. Show how they find current instructions, know their role, record observations and contacts, and reach the responsible person or veterinarian when something changes.",
+          "whatToNotice": "Would the plan still work without relying on one person’s memory, and are health decisions left with the right professional?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Following separate hygiene steps without checking the whole route",
+          "guidance": "Map how people, water, tools, and horses actually move. A clean bucket does not protect separation if a shared hose or helper carries contamination across it."
+        },
+        {
+          "issue": "Using another yard’s separation timetable",
+          "guidance": "Start from the responsible veterinarian’s instructions for these horses and circumstances. Mark uncertain information for review rather than filling it with a guessed period."
+        }
+      ],
+      "trainerInsight": "A useful disease-prevention plan makes the next safe action clear to every authorized helper.",
+      "welfareNote": "Separation must preserve safe access to water, forage, shelter, rest, and appropriate care. Keep health decisions with the veterinarian and avoid unnecessary distress.",
+      "relatedDictionaryTerms": [
+        "biosecurity",
+        "disinfection",
+        "five-domains-model"
+      ],
+      "relatedSkillIds": [
+        "rider.husbandry.health_monitoring",
+        "rider.husbandry.stable_care",
+        "rider.theory.ethical_training"
+      ]
+    }
   }
 ]

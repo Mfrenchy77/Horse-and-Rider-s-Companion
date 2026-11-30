@@ -1,132 +1,150 @@
 # Project State
 
-Batch 07 is published, deployed, and verified with owner authorization. Active
-curriculum **`rev_000015`** contains **33 families, 118 skills, 242 standards, and
-84 legacy mappings**; Dictionary is **235 meanings / catalogue version 12**.
-Hosting **`8f1d53009473a949`** released at **`2026-11-30T03:47:48.501Z`**
-(November 29 locally). The matching build, all 26 public artifact comparisons,
-and desktop/mobile live review pass. Earlier releases are retained below as history.
+Antigravity's user-supplied release report records Driving as published and
+deployed from **`15e4295`**. Active curriculum **`rev_000016`** contains **39
+families, 134 skills, 273 standards, and 84 legacy mappings**. Dictionary remains
+**235 meanings/catalogue version 12**, with the nine Driving meanings still
+private/unpublished. Hosting **`8557b88809fb0b89`** released at
+**`2026-11-30T05:19:32.027Z`**.
 
-The owner-approved Driving Category and first mapped set are implemented locally,
-not published or deployed. Production remains the verified Batch 07 checkpoint
-below. There is no predefined remaining batch count and no Batch 08 queued.
+**Outstanding hosted fallback discrepancy:** the read-only live-baseline check
+confirms active revision 16 at **39/134/273/84** matches committed `15e4295`.
+Public fallback assets instead contain **134 skills/277 standards**: the four
+new Batch 08 Introductory levels are present in three hosted files but not in the
+active curriculum. The normal app uses the active revision. This is not a full
+hosted/source artifact match. Full Batch 08 **39/137/282/84** remains local, and
+Batch 07 is retained below as history.
 
 ## Current production release
 
-- Production project: `horse-and-riders-compani-d2bd4`; app:
+- Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Curriculum: active **`rev_000015`**, **33 families / 118 skills / 242 standards /
-  84 legacy mappings**. Canonical checksum:
-  `34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`.
-  SDK read-back confirms completed/immutable status, idle publication, cleared
-  draft, and deep agreement of all **151 canonical family/skill objects** with a
-  fresh production export. All 238 earlier standards/versions and prior guide
-  exercises/fields are preserved; 114 earlier records remain deep-identical.
-- Dictionary: **235 meanings / catalogue version 12**. Additive publication
-  created **21, updated 0**, and preserved **all 214 earlier complete production
-  documents exactly**, including timestamps, media, and attributions. All 21 new
-  public projections match source, retain **12 manual-only flags**, exclude
-  private fields, and have valid skill/meaning links to the active 118 skills.
-  The unchanged 21-entry source archive stays private/draft.
-- Sources: curriculum/content tests **`498daad`**, independent search UI
-  **`e3f8393`**, Dictionary public projections/tests **`029255f`**. Verification
-  passes 17 domain tests, one guide smoke covering all 118 skills/all 242 levels,
-  24 V2 widget tests, and 64 Dictionary tests across 11 files. Curriculum/guide
-  and two-file UI analysis are clean; six changed Dictionary test files analyze
-  clean. Server validation passes for 21 archive drafts and 235 public entries.
-- The JavaScript/WebAssembly release build passes. All **eight curriculum assets
-  and the 235-meaning seed byte-match source**; private archives and the Driving
-  proposal are excluded.
-- Hosting **`8f1d53009473a949`** released at **`2026-11-30T03:47:48.501Z`**.
-  All **26 public byte/hash checks across both production domains** pass.
-  Desktop and **390×844** mobile live review verifies In-Hand/Mounted search
-  labels and distinct same-name contexts, walk-only Leg Yield Introductory,
-  Advanced Turn on the Haunches, the new Walk Pirouette definition, and Horse
-  counterpart browsing with Advanced retained and recording disabled.
-- Rollback baseline: curriculum **`rev_000014`**, checksum
-  `83a456d64cbf0a1a0e9cd7b0f2d1c010af9aa95243614f5fd1e890f81802708c`,
-  in `build/release/batch_07_curriculum_before/`; Dictionary **214/version 11** in
-  `build/release/batch_07_dictionary_before.json`; client **`0575c693e9d77bce`**
-  retained in read-back-verified clone **`pre-batch-07-20261129`**.
-- No progress/verification writes, Functions deployment, rules/custom-claim
-  changes, or GitHub push occurred.
-- Combined evidence: `build/release/batch_07_release.json`. Individual evidence
-  includes `batch_07_curriculum_after_verification.json`,
-  `batch_07_dictionary_after_verification.json`, `batch_07_artifact_checks.json`,
-  and `batch_07_hosting_channels_after.json` under `build/release/`. Generated
-  evidence and backups remain outside Git.
+- Authority for this reconciliation: user-supplied
+  `build/release/driving_release.json`, recorded at
+  `2026-11-30T05:24:51.897Z`, source **`15e4295`**.
+- Curriculum: active **`rev_000016`**, **39 families/134 skills/273 standards/84
+  mappings**, checksum
+  `9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`.
+  The report records completed/immutable status, idle publication, cleared draft,
+  matching active/compatibility checksums, six added families, and 16 added skills.
+  No family/skill modifications, retirements, or revised standards are reported.
+  Independent read-only evidence at `build/curriculum/batch_08_live_baseline.json`
+  confirms the active revision/checksum and **39/134/273/84** match `15e4295`.
+- Dictionary: unchanged **235 meanings/catalogue version 12**. The nine Driving
+  drafts are **not published**.
+- Hosting: **`8557b88809fb0b89`**, released **`2026-11-30T05:19:32.027Z`**.
+  The report records 38 public artifact checks, but the targeted read-only
+  comparison establishes a **concrete mismatch** with its source-15e4295 claim:
+  hosted fallback has **134 skills/277 standards**, while the active curriculum
+  and source baseline have **134/273**. Rider Mounted contains the new Sidepass
+  and Half-Halt Introductory levels; Horse Mounted contains Sidepass Introductory;
+  Rider In-Hand contains Trailer Loading Introductory. Those three JSON files
+  differ; the other seven curriculum JSON files match `15e4295`. These four
+  levels are hosted fallback content only, not published revision-16 standards.
+  Normal operation uses the active revision. The discrepancy remains outstanding;
+  this pass performs no corrective production write or deployment.
+- Six affected Functions are reported deployed:
+  `submitSkillTreeSuggestion`, `reviewSkillTreeSuggestion`,
+  `saveSkillTreeCurriculumDraft`, `publishSkillTreeCurriculumDraft`,
+  `rollbackSkillTreeCurriculumRevision`, and `abortSkillTreeCurriculumPublication`.
+- Rollback: prior **`rev_000015` / 33/118/242/84**, backed up at
+  `build/release/driving_curriculum_before`; published Driving export at
+  `build/release/driving_curriculum_published`. Hosting channel
+  **`pre-driving-20261129`** preserves **`8f1d53009473a949`**. Dictionary is
+  unchanged from 235/version 12.
+- The release report records no GitHub push. Production publication/deployment
+  was performed by Antigravity; this reconciliation performs no production writes.
 
-## Driving local preparation
+## Batch 08 local preparation
 
-**Artwork follow-up:** the owner requested imagery that clearly represents
-Driving and fits the existing illustration set. A new monochrome horse,
-harness, carriage, and driver silhouette adapts the existing horse outline.
-Three matching family illustrations distinguish preparation, coordination,
-and terrain. Both Subjects, all six Driving families, compact profile/Resource
-icons, and custom Driving-family fallbacks now use vehicle artwork. The existing
-theme and Horse profile imagery are retained. Ten focused render/authoring
-checks, three asset catalogue/tint checks, mobile/desktop Driving previews,
-and the Horse-profile icon regression pass; ten-file analysis is clean. The
-matching JavaScript/WebAssembly build passes and all four SVG assets byte-match
-source in the bundle. Local preview artifacts and verification are under
-`build/ui_review/driving_icons/`. This update is local and not deployed.
+**Status: local only; not published or deployed.** The baseline is local commit
+`15e4295`, now reported published as **`rev_000016`** with Driving at **39
+families/134 skills/273 standards/84 legacy mappings**. Batch 08 adds three records and nine standards in existing
+non-Driving families, producing combined source totals of **39/137/282/84**.
 
-**Status: verified locally and ready; not published or deployed.** Six new families, 16 skills
-(nine Rider/seven Horse), and 31 version-1 standards bring source totals to
-**39 families/134 skills/273 standards/84 legacy mappings**. All published 33
-families, 118 skills, 242 standards, and legacy mappings remain unchanged.
-The first set includes Rider-only Road Driving Judgment; its Intermediate
-assessment permits a supervised simulated road layout. The other 15 skills offer
-Introductory and Intermediate, with independent Rider/Horse grading and guide
-practice covering every available level. The locally added Category support and
-first set are described in [the Driving map](DRIVING_CATEGORY_PROPOSAL.md).
+| Record | Local addition | Coverage boundary |
+|---|---|---|
+| `rider.theory.senses_perception` — Equine Senses & Perception | Introductory + Intermediate | Understanding equine sensory experience and applying it to handling/training situations, rather than another practical movement or diagnostic checklist. |
+| `rider.theory.sleep_rest` — Equine Sleep & Rest | Introductory + Intermediate | Understanding rest needs and evaluating an individual rest situation without diagnosing or prescribing treatment. |
+| `rider.husbandry.disease_prevention_planning` — Disease Prevention Planning | Intermediate | Planning and reviewing coordinated disease-prevention arrangements, beyond noticing/reporting illness or carrying out routine cleaning. |
+| `rider.mounted.sidepass`, `horse.mounted.sidepass` | Introductory | A recognizable whole-body sideways response followed by prompt release and forward recovery; developing coordination differs from reliable parallel travel in both directions at Intermediate. |
+| `rider.mounted.half_halt` | Introductory | An initial momentary gather/release in straight walk while forward rhythm continues; Intermediate retains choosing/coordinating the request before figures and transitions. No Horse copy is added. |
+| `rider.in_hand.trailer_loading` | Introductory | An experienced horse and familiar open parked trailer, with a competent helper responsible for complete vehicle checks and securing; the learner guides entry/pause/exit. This does not establish independent transport preparation. |
 
-Dictionary [Driving drafts](../curriculum/dictionary/driving_drafts.json) contain
-**nine private meanings, six manual-only**. Public seed **235** remains unchanged;
-these drafts are not public publication.
+There are **seven affected records**: three additions and four additive
+modifications. **130 earlier records remain exact**; all **273 earlier standard
+objects/versions** and **39 families** are preserved. The four modified records
+retain every earlier field and exercise; one focused Introductory exercise is
+appended to each, reaching the three-exercise maximum. Active Driving's **16
+records and nine private Dictionary drafts are untouched**. Public seed **235**
+is unchanged. The Batch 08 archive contains **15 private meanings, eight manual-only**;
+all 15 drafts and the unchanged public seed 235 pass server validation.
 
-Verification passes **seven content tests, 11 category/authoring tests, five
-Dictionary tests, four-file integrated Node checks, eight Resource recommendation
-tests, all eight category-redesign tests, all nine guide tests, and all 27 V2
-view tests**. Global curriculum validation and guide rendering covering **all
-134 skills/all 273 levels** pass. Aggregate analysis of **37 task files is clean**,
-including the final recheck after two overlong test lines were corrected. The
-five Dictionary draft tests pass again after aligning their private usage
-evidence with the shortened safety wording. Mobile 390/desktop 1200 checks cover same-name Driving/Mounted
-selection, direct read-only Horse Driving, and Back to Rider restoring the
-actual profile. Resource recommendation scoring now treats equivalent canonical
-matches fairly across Categories by avoiding duplicate legacy-alias weight.
-The final JavaScript/WebAssembly release build passes. All **ten curriculum JSON
-assets and the unchanged 235-meaning public seed byte-match source**. JS, WASM,
-MJS, and bootstrap outputs are nonempty; private archives and the Driving
-proposal are excluded. Driving is verified locally and ready, not published or
-deployed. Mobile/desktop captures
-were inspected, with the desktop recaptured after shortening the new safety text.
+All **30 core checks pass**: nine global validation checks, four canonical
+checks, eight Resource recommendation checks, and nine guide checks including
+rendering **all 137 skills/all 282 levels**. The **seven practical, four knowledge,
+and six Dictionary tests** pass, as do the four-file Node checks and server
+validation of all 15 drafts/public seed 235. The local JavaScript/WebAssembly build passes and all five changed Dart test
+files analyze clean. All 38 navigation regressions pass (27 V2 view and 11
+browse-return). The local bundle matches all ten curriculum JSONs, the 235-entry
+public Dictionary seed, and all four approved Antigravity SVGs. Private archives
+and the Driving proposal are excluded. No UI code changed; this task performs
+no Batch 08 publication or deployment.
 
-Local navigation commit **`e725301`** changes four sources and adds 11 passing
-regression tests, with clean analysis. Both Related Skills areas show the viewed
-skill's Subject only; My Skills uses the actual profile, Back to Rider clearly
-restores Rider context, and app/system Back restores the origin and difficulty.
-No skill metadata or progress changes. This fix is local and not deployed.
+### Full import required now that Driving is active
 
-The new-record safety wording was shortened for a clearer detail-panel focus,
-retaining the meaningful guards and arrangement scope without changing levels,
-guides, or old source. Current local checksum:
-`9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`.
-The **760.3 KB** bundle exceeds the 700 KB warning threshold but remains below the
-900 KB maximum. Evidence paths are `build/curriculum/driving_import.json` and
-`build/curriculum/driving_verification.json`; verification evidence is saved with status
-`verified_locally_not_published_or_deployed`, including the checksum, checks,
-preservation, and navigation commit. The final four-file Node check also passes. No Driving publication or deployment is claimed.
+The regenerated **`build/curriculum/batch_08_import.json`** is compatible with
+active revision 16 and contains **39 families/137 skills/282 standards/84
+mappings**, retaining Driving. Checksum:
+`e656b5a2ef8282c541d2d14b150c0adebdb05dda2f2daf340cb2a8a0413981b7`.
+Final local verification is saved at
+`build/curriculum/batch_08_verification.json`. Recheck the live baseline before
+any later authorized publication.
 
-An older-client probe maps the unknown Driving value to **Other**. The compatible
-client and affected **curriculum/suggestion Functions must be deployed before
-publishing Driving**. Users must refresh older web sessions or update installed
-clients to obtain Driving support. New source cannot repair an already-installed
-old binary; do not represent it as safe for Driving. Final release checks must
-confirm this deployment order and the new client behavior. The verified
-production baseline remains Batch 07: revision 15, 33/118/242/84, Dictionary
-235/version 12, and Hosting `8f1d53009473a949`.
+The earlier filtered **33/121/251/84** bundle is archived at
+`build/curriculum/batch_08_pre_driving_review_only.json`. It is **historical
+review-only and must not be published over revision 16**, where it omits active
+Driving. Root owns final verification and any release action.
+Artwork review and server/older-client constraints remain with the Driving
+release review. Batch 08 remains local, with production at **39/134/273/84,
+Dictionary 235/version 12**.
+
+## Driving release — reported by Antigravity
+
+The owner approved Antigravity's replacement artwork in **`15e4295`**. Future
+artwork work goes to Antigravity through a handoff prompt; Codex integrates
+approved assets. The user-supplied release report now records this source as
+published/deployed, superseding the prior local-only status. The original local
+QA/build evidence at `build/curriculum/driving_verification.json` and
+`build/ui_review/driving_icons/` remains a preparation snapshot, not proof of
+current hosted asset alignment.
+
+The first set adds **six families, 16 records (nine Rider/seven Horse), and 31
+version-1 standards** to the revision-15 baseline, yielding **39/134/273/84**.
+Rider-only Road Driving Judgment permits supervised simulated evidence. The
+other 15 records offer Introductory/Intermediate. Independent profiles and
+canonical names remain separate from configuration evidence. Ground Driving
+stays In-Hand without an attached vehicle/load; drawing a vehicle/load belongs
+to Driving even when the person is on foot. The nine Driving Dictionary meanings
+remain private drafts, six manual-only, and public seed 235 is unchanged.
+
+The report records active **`rev_000016`**, checksum
+`9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`,
+completed/immutable status, idle publication, cleared draft, six affected
+Functions deployed, Hosting **`8557b88809fb0b89`** at
+**`2026-11-30T05:19:32.027Z`**, and 38 public artifact checks. The saved rollback
+channel is **`pre-driving-20261129`**, preserving **`8f1d53009473a949`**. The targeted
+read found fallback **134/277** rather than active **134/273**, with four unpublished
+Introductory levels in three hosted files; the other seven JSON files match.
+The full hosted/source asset-match claim is not supported. See the outstanding
+production discrepancy above and `build/curriculum/batch_08_live_baseline.json`.
+
+Older clients map unknown Driving to **Other** and require web refresh or an
+installed-client update. Deploying a new client cannot retrofit an old binary.
+Future curriculum changes must retain active Driving and the compatible
+client/Functions release boundary. This documentation pass performs no production
+writes. Current local Batch 08 totals are **39/137/282/84**; there is no predefined
+remaining batch count. The published Batch 07 record below is historical.
 
 ## Batch 07 release
 
@@ -217,9 +235,10 @@ the demonstrated configuration rather than difficulty; single-horse proficiency
 does not establish team proficiency. Shared care and theory remain in Husbandry
 and Theory & Knowledge. Haunches-Out classification and Rollback remain deferred.
 
-There is **no predefined number of remaining batches and no Batch 08 queued**.
-Driving is the current mapped local expansion, with final verification and any
-publication/deployment requiring the release boundary described above.
+There is **no predefined number of remaining batches**. Batch 08 is prepared
+locally; current combined source is **39/137/282/84**. Driving is published in
+revision 16 at **39/134/273/84**. Any later authorized release must preserve
+Driving and align the published curriculum with its bundled fallback assets.
 
 ## Batch 06 release
 
@@ -972,11 +991,12 @@ to the people responsible for care and their veterinarian.
 - The owner authorized moving ahead with Ambling Gaits and Jumping locally, and
   confirmed **Mounted → Terrain & Obstacles → Jumping**, with jumping explicit
   in the family description. A sport's breadth alone does not require a family.
-- Driving category placement is now approved under both Rider and Horse,
-  superseding the earlier wait for feedback from driving friends. The
-  [first mapped set](DRIVING_CATEGORY_PROPOSAL.md) and Category support are
-  implemented locally, verified locally and ready. They are not published
-  or deployed; the verified production checkpoint remains Batch 07.
+- Driving is now reported published/deployed by Antigravity as its own Category
+  under both Subjects in revision 16. Batch 08 must retain its active records;
+  the filtered revision-15 review is historical and cannot replace revision 16.
+  Hosted fallback has 134 skills/277 standards, including four unpublished
+  Introductory levels; active revision 16 remains 134/273. This mismatch is
+  outstanding, with no corrective production action performed here.
 - Contact/Connection has been reviewed through the classification rules; the
   existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.

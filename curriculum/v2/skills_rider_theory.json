@@ -2408,5 +2408,240 @@
         "rider.theory.session_planning"
       ]
     }
+  },
+  {
+    "id": "rider.theory.senses_perception",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Other",
+    "familyId": "rider.theory.behavior",
+    "name": "Equine Senses & Perception",
+    "aliases": [
+      "Horse senses",
+      "Horse perception",
+      "Horse vision",
+      "Equine vision",
+      "Sensory awareness",
+      "Monocular vision",
+      "Binocular vision",
+      "Depth perception",
+      "Visual adaptation"
+    ],
+    "summary": "Understanding how a horse uses sight, hearing, smell, taste, and touch to notice and interpret its surroundings.",
+    "purpose": "Helps people make situations understandable to the individual horse instead of assuming it experiences the same view or sensations as a person.",
+    "safety": [
+      "Use diagrams, supplied cases, or quiet observation from a safe place; never startle or restrict a horse to test a sense.",
+      "Seek veterinary advice for unexplained changes in responses; one reaction cannot diagnose a problem with sight, hearing, or comfort."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Explaining useful differences between equine and human senses and connecting them to considerate everyday handling.",
+        "components": [
+          {
+            "title": "Seeing from the horse’s position",
+            "description": "Monocular vision is seeing with one eye; binocular vision is seeing with both eyes together. Explain how the horse’s wide side views, smaller shared forward view, blind spots, and head position affect what it can notice without memorizing fixed viewing angles."
+          },
+          {
+            "title": "More than sight",
+            "description": "Explain how hearing helps locate sounds and how smell, taste, and touch supply information. Sensory whiskers are touch-sensitive hairs. A person may miss something the horse notices; do not assume a sound or touch was understood just because it seemed obvious to you."
+          }
+        ],
+        "learning": "Names the senses but needs help explaining the horse’s view or connecting sensory information to a safe approach and clear communication.",
+        "proficient": "Independently explains how the horse uses its main senses, describes monocular and binocular vision and useful limits of its view, and gives sensible everyday handling examples without treating horses as seeing or sensing exactly as humans do.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Comparing sensory demands in supplied situations and choosing considerate adjustments while keeping alternative explanations open.",
+        "components": [
+          {
+            "title": "Compare the information available",
+            "description": "Depth perception means judging distance. Consider viewing position, head movement, contrast, moving objects, sound direction, and visual adaptation, which is adjustment of vision to a change in brightness. Explain why a familiar place may present different information under changed conditions."
+          },
+          {
+            "title": "Adapt without assuming the cause",
+            "description": "Choose suitable position, space, visibility, time to look, or quieter surroundings before increasing a request. Consider learning history, fear, and physical comfort too; a sensory explanation is a possibility, not a diagnosis or a reason to force exposure."
+          }
+        ],
+        "learning": "Suggests a useful sensory explanation but needs prompts to compare the horse’s actual view, choose a proportionate adjustment, or consider other causes.",
+        "proficient": "Independently compares supplied situations from the horse’s sensory perspective, explains several plausible influences, and justifies safe adjustments to position, space, visibility, or timing. Identifies uncertainty and when professional assessment is needed rather than claiming one reaction proves the cause.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.theory.equine_body_language",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.husbandry.safe_handling",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 5,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Observation Exercise",
+          "title": "Compare Two Views of the Same Space",
+          "focusLevel": "introductory",
+          "summary": "Use a diagram or supplied pictures to compare a person’s view with a horse’s view near a doorway or unfamiliar object. Explain what head position, a blind spot, a nearby sound, or touch could change. No live test is needed.",
+          "whatToNotice": "Can you describe information the horse may receive without assuming you know exactly what it perceives?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Make a Changed Scene Easier to Understand",
+          "focusLevel": "intermediate",
+          "summary": "Compare a bright outdoor approach with a darker entrance, or a quiet yard with unexpected activity. Choose a considerate change to position, space, visibility, or time to investigate. Explain other possible causes of hesitation and when to seek help.",
+          "whatToNotice": "Does the adjustment help the horse gather information without trapping, startling, or testing it?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Assuming a familiar object must look the same everywhere",
+          "guidance": "Consider its position, background, lighting, movement, and the horse’s view. Keep the explanation tentative and allow an easier approach."
+        },
+        {
+          "issue": "Treating every hesitation as a vision problem",
+          "guidance": "Fear, learning history, discomfort, and other factors can also matter. Describe observations and seek appropriate assessment instead of diagnosing from a reaction."
+        }
+      ],
+      "trainerInsight": "Start by asking what information is available to the horse, then make the next request understandable.",
+      "welfareNote": "Respect sensory differences without manufacturing a fright. Sudden or persistent changes deserve suitable professional assessment.",
+      "relatedDictionaryTerms": [
+        "blind-spot",
+        "sensory-whiskers",
+        "arousal-threshold"
+      ],
+      "relatedSkillIds": [
+        "rider.theory.equine_body_language",
+        "rider.husbandry.safe_handling"
+      ]
+    }
+  },
+  {
+    "id": "rider.theory.sleep_rest",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Other",
+    "familyId": "rider.theory.behavior",
+    "name": "Equine Sleep & Rest",
+    "aliases": [
+      "Horse sleep",
+      "Horse rest",
+      "Resting behavior",
+      "Sleep needs",
+      "REM sleep",
+      "Slow-wave sleep"
+    ],
+    "summary": "Understanding how horses rest and sleep, why sleep while lying down matters, and how daily arrangements can support individual rest needs.",
+    "purpose": "Helps equestrians include undisturbed rest in everyday welfare and raise useful questions when a horse’s usual resting pattern changes.",
+    "safety": [
+      "Observe without waking a horse, approaching a lying horse, or trying to make it lie down.",
+      "Ask the responsible person and veterinarian about unexplained rest changes or difficulty lying down or rising; do not diagnose a sleep disorder."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Explaining basic equine resting patterns and why quiet standing alone does not establish that a horse has had enough sleep.",
+        "components": [
+          {
+            "title": "Resting and different sleep stages",
+            "description": "Horses rest and sleep in several bouts across the day and night. Slow-wave sleep is a sleep stage with slower brain activity and can occur standing or lying down. REM means rapid eye movement; this stage involves deeply relaxed muscles and requires lying down with the head supported."
+          },
+          {
+            "title": "Opportunity to lie down comfortably",
+            "description": "Explain why a horse needs a safe, comfortable chance to lie down and rise as well as standing rest. A still posture or a single photograph cannot identify a sleep stage or prove adequate sleep."
+          }
+        ],
+        "learning": "Recognizes standing and lying rest but needs help explaining the importance of lying-down sleep or the limits of judging sleep from appearance.",
+        "proficient": "Independently explains that horses rest in several bouts, distinguishes standing rest and slow-wave sleep from the need to lie down for REM sleep, and identifies basic conditions that allow comfortable rest without claiming a posture proves sleep quality.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Reviewing supplied observations over time and daily arrangements to identify possible barriers to rest and appropriate follow-up.",
+        "components": [
+          {
+            "title": "Look for patterns and missing information",
+            "description": "Compare an individual horse’s usual rest with observations across suitable periods. Consider disturbance, unfamiliar surroundings, social access, bedding, space, and physical comfort. Not seeing a horse lie down during one visit is not proof that it never does."
+          },
+          {
+            "title": "Plan a welfare review",
+            "description": "Propose manageable changes with the responsible care team and explain what observations would help review them. Seek veterinary assessment for unexplained changes or possible pain; do not prescribe sedation, force lying down, or set one sleep-hours target for every horse."
+          }
+        ],
+        "learning": "Notices possible rest barriers but needs guidance to use observations over time, distinguish missing information from a conclusion, or involve the right people.",
+        "proficient": "Independently reviews a supplied rest history and care setting, separates observations from assumptions, and explains plausible environmental, social, or physical barriers. Proposes justified care-team review and monitoring, identifies when veterinary help is needed, and avoids diagnosing a disorder or imposing a universal sleep quota.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.theory.ethical_training",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.pain_discomfort_fatigue",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.husbandry.stable_care",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 15,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Observation Exercise",
+          "title": "Explain Why Standing Rest Is Only Part of the Picture",
+          "focusLevel": "introductory",
+          "summary": "Use supplied images and information about a horse’s daily routine to explain standing rest, slow-wave sleep, and the need for lying-down REM sleep. Identify what the images cannot tell you; do not approach or wake a resting horse.",
+          "whatToNotice": "Can you explain the need for a comfortable opportunity to lie down without assigning sleep stages by appearance alone?"
+        },
+        {
+          "badge": "Scenario Check",
+          "title": "Review an Interrupted Rest Routine",
+          "focusLevel": "intermediate",
+          "summary": "Use a supplied record of changed resting behavior and a care-setting sketch. Consider disturbances, safe lying space, companions, bedding, and possible discomfort. List missing information, a reasonable care-team adjustment, and questions for the veterinarian when appropriate.",
+          "whatToNotice": "Does the review use the individual’s pattern and protect rest, rather than treating one short observation or a fixed number of hours as proof?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Assuming a horse can meet every sleep need while standing",
+          "guidance": "Standing sleep is possible, but REM sleep needs lying down. Protect comfortable opportunities for both without demanding a particular posture."
+        },
+        {
+          "issue": "Calling one unusual rest episode a sleep disorder",
+          "guidance": "One observation is incomplete. Share a clear history with the responsible person and veterinarian rather than naming a disorder or attempting treatment."
+        }
+      ],
+      "trainerInsight": "A useful rest review asks what the horse can comfortably do and what you have actually observed over time.",
+      "welfareNote": "Protect quiet rest and comfortable lying and rising. Investigate unexplained changes with the care team instead of waking, forcing, or medicating a horse.",
+      "relatedDictionaryTerms": [
+        "five-domains-model",
+        "equine-pain-ethogram"
+      ],
+      "relatedSkillIds": [
+        "rider.husbandry.stable_care",
+        "rider.theory.pain_discomfort_fatigue"
+      ]
+    }
   }
 ]

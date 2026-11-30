@@ -1344,9 +1344,26 @@
       "Never step directly into a pinch zone in front of a surging horse, always secure the butt bar/doors BEFORE tying the horse, and always untie BEFORE releasing the butt bar on exit."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Guiding an experienced horse through a familiar open parked-trailer entry, quiet pause, and calm exit after a competent helper completes the vehicle checks.",
+        "components": [
+          {
+            "title": "Confirm readiness and responsibilities with the helper",
+            "description": "Use a familiar trailer safely hitched and immobilized on level ground. A competent helper completes all vehicle, floor, barrier, restraint, and loading-space checks and remains responsible for securing and unsecuring. Confirm that the plan is ready, know your role and escape route, and ask before acting if anything is unclear."
+          },
+          {
+            "title": "Guide the open entry and exit calmly",
+            "description": "With an experienced, cooperative horse, organize the lead safely, allow time to look, and guide a quiet entry, pause, and controlled exit under the agreed plan. Keep personal space and escape routes clear. This open-trailer practice does not establish independent vehicle preparation, securing for travel, or journey readiness."
+          }
+        ],
+        "learning": "Takes the agreed leading role with a prepared horse but needs reminders to confirm responsibilities, organize the lead, allow an unhurried pause, or keep the exit and escape route clear.",
+        "proficient": "With an experienced horse and a familiar open parked trailer, independently confirms the agreed leading role after a competent helper completes all vehicle checks, then guides a calm entry, quiet pause, and controlled exit using safe lead handling and clear personal space. Stops and asks when readiness or the plan is uncertain. The helper remains responsible for securing and unsecuring; this level does not establish independent transport preparation.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Inspecting trailer safety thoroughly, using patient release timing to load calmly, and following strict tie/butt-bar order on load and unload.",
         "components": [
@@ -1406,6 +1423,13 @@
           "focusLevel": "intermediate",
           "summary": "On a settled horse—and a trained helper when possible—practice securing and unloading matched to your trailer configuration, restraint system, manufacturer instructions, and the horse’s preparation, avoiding restraining before appropriate barriers are secured or leaving a backing horse caught on a tie.",
           "whatToNotice": "Confirm handler and horse pause calmly at each stage while keeping escape routes clear rather than hurrying around barriers."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Agree the Helper Roles Before a Quiet Open-Trailer Entry",
+          "focusLevel": "introductory",
+          "summary": "With an experienced horse, a competent helper, and responsible adult supervision for children, use a familiar open trailer safely hitched and immobilized on level ground. Have the helper complete the vehicle checks and confirm who controls each task. Practise your agreed leading role for a quiet entry, pause, and exit. Any required securing or unsecuring remains the helper's responsibility; this is not a shortcut to a travel-ready load.",
+          "whatToNotice": "Can you confirm the plan, keep your lead and escape route clear, and allow calm movement without rushing? If the horse or setup is not ready, pause and ask for help rather than trying to finish."
         }
       ],
       "commonDifficulties": [

@@ -1665,9 +1665,26 @@
       "If working over an optional ground pole, introduce it calmly on flat footing so the horse sees where to step cleanly without knocking or rushing."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Offering an initial recognizable whole-body sideways response from halt, then returning willingly to calm forward walk.",
+        "components": [
+          {
+            "title": "Move both ends in the sideways direction",
+            "description": "With clear capable rider guidance on level open ground, move shoulders and hindquarters in the same sideways direction rather than only turning one end, backing, or walking forward on a diagonal. Some timing and alignment differences are acceptable while coordination develops."
+          },
+          {
+            "title": "Soften and recover forward movement",
+            "description": "Remain attentive as the sideways cue releases and return to easy forward walk on the next clear request. An easier reset is appropriate before tension or confusion grows; consistent parallel travel is not the entry requirement."
+          }
+        ],
+        "learning": "Offers parts of the sideways response but sometimes moves only one end, backs, or needs an easier reset to return calmly to forward walk.",
+        "proficient": "With a capable rider, willingly offers a recognizable whole-body sideways response from halt on light clear cues, involving both shoulders and hindquarters, then returns calmly to forward walk as requested. Remains responsive while coordination develops without sustained bracing, rushing, or backing. Continuous parallel travel, gates, ground rails, and a fixed step quota are not required.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Stepping directly sideways with even crossing in both directions on light cues—in open space, at a gate, or optionally over a ground rail.",
         "components": [
@@ -1720,6 +1737,13 @@
           "focusLevel": "intermediate",
           "summary": "Apply steady sideways responsiveness beside gate latches, mounting blocks, or calmly aligned over an optional stable ground rail once open sideways stepping is settled both ways.",
           "whatToNotice": "Check whether crossing steps stay calm and similar left and right without knocking hooves hastily or backing diagonally out of line."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Recognize a Whole-Body Sideways Try and Easy Walk Exit",
+          "focusLevel": "introductory",
+          "summary": "A capable rider uses the horse's familiar light cues on level open ground and notices when both shoulders and hindquarters move in the sideways direction. Keep the request brief, soften, and return to an easy walk. Use short separate tries on each side and an easier reset when the parts do not yet coordinate.",
+          "whatToNotice": "Look for a willing whole-body response and calm forward recovery. This first response does not yet demonstrate the reliable parallel travel assessed at Intermediate."
         }
       ],
       "commonDifficulties": [

@@ -1,0 +1,891 @@
+[
+  {
+    "id": "halt",
+    "slug": "halt",
+    "term": "Halt",
+    "definition": "A stop in which the horse comes to stand still.",
+    "explanation": "A practical halt should be calm and balanced. Square halt describes a particular arrangement of the feet; an ordinary halt does not require that exact stance or a fixed head position.",
+    "synonyms": [
+      "halts",
+      "halting"
+    ],
+    "categories": [
+      "Movement",
+      "Handling",
+      "Riding"
+    ],
+    "examples": [
+      "The handler asked for a halt before opening the gate."
+    ],
+    "relatedTerms": [
+      "square-halt",
+      "transitions",
+      "half-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions",
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Halt also has ordinary meanings outside horse movement, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI: Dressage Judging Manual, effective January 2025 — halt, page 13",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.transitions",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.intermediate.components[1].title",
+          "phrase": "Halt on a mark"
+        },
+        {
+          "skillId": "horse.in_hand.leading",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "levels.introductory.overview",
+          "phrase": "forward, halt, calm step back, turns"
+        }
+      ],
+      "reviewNotes": "General movement meaning, distinct from Square Halt and the brief rebalancing request Half-Halt. FEI is a competition reference; do not import its square stance, contact, salute, or immobility requirements into everyday handling or all disciplines. Manual-only everyday verb."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "lead-rope",
+    "slug": "lead-rope",
+    "term": "Lead Rope",
+    "definition": "A rope or line attached to a halter for guiding a horse from the ground.",
+    "explanation": "It connects the handler to the halter and is different from riding reins or a long line for working at a distance. Keep spare rope organized and never wrap it around a hand or body.",
+    "synonyms": [
+      "lead ropes",
+      "leadrope",
+      "leadropes",
+      "lead line",
+      "lead lines"
+    ],
+    "categories": [
+      "Equipment",
+      "Handling"
+    ],
+    "examples": [
+      "The handler checked the lead rope and its attachment before leading the horse."
+    ],
+    "relatedTerms": [
+      "halter",
+      "breakaway-halter",
+      "quick-release-knot"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling",
+      "rider.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Bare lead is not an alias because it also refers to a canter lead and has many everyday meanings.",
+    "regionalUsage": "Lead rope and lead line are both used; construction and length vary with the intended task.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension: Safe Ground Handling of Horses — lead line and rope safety",
+          "url": "https://extension.missouri.edu/publications/g2878"
+        },
+        {
+          "title": "BHS: Introduction About the Horse coach guidance — headcollar, lead rope, and leading",
+          "url": "https://www.bhs.org.uk/media/txzputrn/introduction-about-the-horse-checklist-guidance.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.safe_handling",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "safety[1]",
+          "phrase": "Never wrap a lead rope around your hands, wrists, or waist"
+        },
+        {
+          "skillId": "rider.in_hand.leading",
+          "file": "curriculum/v2/skills_rider_in_hand.json",
+          "field": "safety[1]",
+          "phrase": "never wrap a lead rope around fingers, wrists, or body"
+        }
+      ],
+      "reviewNotes": "Defines the object rather than the halter or a canter lead. Sources support leading and avoiding wrapped rope; no fixed hand distance, one-side-only rule, chain use, or tie-up procedure is imported. Qualified phrases only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "physical-conditioning",
+    "slug": "physical-conditioning",
+    "term": "Physical Conditioning",
+    "definition": "Building the horse's ability to do suitable exercise through gradual work, rest, and recovery.",
+    "explanation": "The body adapts over time, and plans should match the individual horse. This differs from conditioning in learning theory, which concerns learned associations or the consequences of behaviour. Appearance or a body condition score alone does not measure fitness.",
+    "synonyms": [
+      "conditioning",
+      "equine conditioning",
+      "fitness conditioning"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "examples": [
+      "The conditioning plan increased the horse's workload gradually and allowed recovery."
+    ],
+    "relatedTerms": [
+      "warm-up",
+      "cool-down",
+      "body-condition-score",
+      "classical-conditioning",
+      "operant-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Conditioning has different fitness and learning meanings, so this entry requires manual lookup.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oklahoma State University Extension: Physical Conditioning of Horses — adaptation, progressive loading, and individualized plans",
+          "url": "https://extension.okstate.edu/fact-sheets/physical-conditioning-of-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.intermediate.overview",
+          "phrase": "Structuring balanced weekly conditioning"
+        }
+      ],
+      "reviewNotes": "Fitness meaning is separate from published Classical Conditioning and Operant Conditioning. No fixed timetable, target heart rate, universal workload, or return-from-injury plan. Bare conditioning makes this manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "warm-up",
+    "slug": "warm-up",
+    "term": "Warm-Up",
+    "definition": "A gradual start to an exercise session that prepares the horse's body and attention for the work ahead.",
+    "explanation": "Choose easier activity that suits the horse and the session. Watch how the horse moves before increasing demands; no single routine or time suits every horse.",
+    "synonyms": [
+      "warm up",
+      "warmup",
+      "warm-ups",
+      "warm ups"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "examples": [
+      "During the warm-up, the rider noticed an uneven step and stopped to ask for advice."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "cool-down",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Warm-up also describes activities outside equine exercise, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oklahoma State University Extension: Physical Conditioning of Horses — warm-up and cool-down",
+          "url": "https://extension.okstate.edu/fact-sheets/physical-conditioning-of-horses"
+        },
+        {
+          "title": "BHS: Implementing a fitness programme — individual workloads, warming up, and cooling down",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/horse-health/horse-fitness/implementing-a-fitness-programme/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.overview",
+          "phrase": "Understanding warm-up, cool-down"
+        }
+      ],
+      "reviewNotes": "Original general explanation; no guarantee against injury and no fixed minutes or mandatory gait. Manual-only broad exercise phrase."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cool-down",
+    "slug": "cool-down",
+    "term": "Cool-Down",
+    "definition": "An easier period after exertion that reduces exercise demands while the horse's recovery is checked.",
+    "explanation": "Its activity and length depend on the horse, work, and conditions. Unusual breathing, distress, or poor recovery needs qualified advice rather than simply continuing the usual routine.",
+    "synonyms": [
+      "cool down",
+      "cooldown",
+      "cool-downs",
+      "cool downs"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "examples": [
+      "The handler watched the horse's breathing and comfort during the cool-down."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "warm-up",
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Cool-down has exercise, temperature, and other everyday meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oklahoma State University Extension: Physical Conditioning of Horses — cool-down and individual recovery",
+          "url": "https://extension.okstate.edu/fact-sheets/physical-conditioning-of-horses"
+        },
+        {
+          "title": "BHS: Implementing a fitness programme — individual workloads, warming up, and cooling down",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/horse-health/horse-fitness/implementing-a-fitness-programme/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.overview",
+          "phrase": "Understanding warm-up, cool-down"
+        }
+      ],
+      "reviewNotes": "Defines the session phase without a medical cooling protocol, fixed minutes, or recovery thresholds. The source supports recovery observation and individual variation. Manual-only broad phrase."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "feed-ration",
+    "slug": "feed-ration",
+    "term": "Feed Ration",
+    "definition": "The total feed provided to a horse over a day, including forage and any other feeds or supplements.",
+    "explanation": "A ration means the whole diet, not just one scoop or the bagged feed. Reviewing it means considering all its parts alongside the horse's needs, with professional advice for balancing or changes when needed.",
+    "synonyms": [
+      "feed rations",
+      "ration",
+      "rations"
+    ],
+    "categories": [
+      "Nutrition",
+      "Feeding"
+    ],
+    "examples": [
+      "The carer included pasture, hay, prepared feed, and supplements when discussing the ration."
+    ],
+    "relatedTerms": [
+      "forage",
+      "concentrate-feed",
+      "forage-analysis",
+      "dry-matter",
+      "as-fed-basis"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Ration also has everyday meanings outside feeding horses, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oklahoma State University Extension: Rations for Horses — total daily ration and forage/concentrate portions",
+          "url": "https://extension.okstate.edu/fact-sheets/rations-for-horses-nutrients-feedstuffs-and-safety"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.feeding",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.advanced.components[1].title",
+          "phrase": "Review the whole agreed ration"
+        },
+        {
+          "skillId": "rider.husbandry.feeding",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.advanced.components[1].description",
+          "phrase": "Review all forage, grazing, prepared feed, and supplements"
+        }
+      ],
+      "reviewNotes": "Defines the full daily diet, distinct from Concentrate Feed, Forage Analysis, and a feed scoop. No ration formula, numeric allocation, diagnosis, or independent supplementation prescription. Manual-only bare ration."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "monocular-vision",
+    "slug": "monocular-vision",
+    "term": "Monocular Vision",
+    "definition": "Seeing an area through one eye rather than through both eyes together.",
+    "explanation": "Much of a horse's wide view to either side comes from one eye at a time. This does not mean the other eye has stopped working or that the horse is blind in one eye.",
+    "synonyms": [
+      "monocular viewing"
+    ],
+    "categories": [
+      "Behavior",
+      "Anatomy"
+    ],
+    "examples": [
+      "The diagram showed which areas the horse could see with monocular vision."
+    ],
+    "relatedTerms": [
+      "binocular-vision",
+      "blind-spot",
+      "depth-perception"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Iowa State University Extension: Vision in the Equine — monocular and binocular fields, brightness changes",
+          "url": "https://www.extension.iastate.edu/equine/vision-equine"
+        },
+        {
+          "title": "Cornell University College of Veterinary Medicine: Assessment of vision and common eye problems in horses — overlapping visual fields",
+          "url": "https://www.vet.cornell.edu/about-us/news/20230515/assessment-vision-and-common-eye-problems-horses"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.senses_perception",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "Monocular vision is seeing with one eye"
+        }
+      ],
+      "reviewNotes": "Defines a normal viewing field, not monocular blindness. No fixed angle, split-brain claim, or rule that horses cannot judge distance from a single-eye view."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "binocular-vision",
+    "slug": "binocular-vision",
+    "term": "Binocular Vision",
+    "definition": "Seeing the same area with both eyes together.",
+    "explanation": "A horse has an overlapping view in front where both eyes receive information from the same area. Head position affects what is in view; this is different from the wider views seen through one eye.",
+    "synonyms": [
+      "binocular viewing"
+    ],
+    "categories": [
+      "Behavior",
+      "Anatomy"
+    ],
+    "examples": [
+      "The learner compared the binocular view in front with the horse's wider side views."
+    ],
+    "relatedTerms": [
+      "monocular-vision",
+      "blind-spot",
+      "depth-perception"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Cornell University College of Veterinary Medicine: Assessment of vision and common eye problems in horses — overlapping visual fields",
+          "url": "https://www.vet.cornell.edu/about-us/news/20230515/assessment-vision-and-common-eye-problems-horses"
+        },
+        {
+          "title": "Iowa State University Extension: Vision in the Equine — monocular and binocular fields, brightness changes",
+          "url": "https://www.extension.iastate.edu/equine/vision-equine"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.senses_perception",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "binocular vision is seeing with both eyes together"
+        }
+      ],
+      "reviewNotes": "Normal overlapping fields; no universal angle or claim that binocular vision guarantees safe obstacle judgement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "depth-perception",
+    "slug": "depth-perception",
+    "term": "Depth Perception",
+    "definition": "The ability to judge distance and the positions of objects in relation to one another.",
+    "explanation": "A horse uses visual information to make these judgements. Viewing position and the available details matter, so a learner should allow time to look rather than assume a familiar obstacle will appear unchanged.",
+    "synonyms": [
+      "depth judgment",
+      "depth judgement"
+    ],
+    "categories": [
+      "Behavior",
+      "Biomechanics"
+    ],
+    "examples": [
+      "The learner considered depth perception when discussing a change in viewing position."
+    ],
+    "relatedTerms": [
+      "binocular-vision",
+      "monocular-vision",
+      "visual-adaptation"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Iowa State University Extension: Vision in the Equine — monocular and binocular fields, brightness changes",
+          "url": "https://www.extension.iastate.edu/equine/vision-equine"
+        },
+        {
+          "title": "Timney and Keil: Local and global stereopsis in the horse, Vision Research (1999) — primary research abstract",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0042698998002764"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.senses_perception",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "Depth perception means judging distance"
+        }
+      ],
+      "reviewNotes": "Primary equine experiments support depth judgement. Definition does not equate all depth perception with binocular stereopsis or claim horses lack depth perception. No obstacle-clearance guarantee."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "visual-adaptation",
+    "slug": "visual-adaptation",
+    "term": "Visual Adaptation",
+    "definition": "The adjustment of vision when the surroundings become brighter or darker.",
+    "explanation": "Moving suddenly between differently lit places can leave the horse needing time to see the new surroundings clearly. Allow time to look; a fixed waiting period does not suit every situation.",
+    "synonyms": [
+      "visual adaptation to light"
+    ],
+    "categories": [
+      "Behavior",
+      "Handling"
+    ],
+    "examples": [
+      "The handler allowed time for visual adaptation before asking the horse to enter a dimmer space."
+    ],
+    "relatedTerms": [
+      "depth-perception",
+      "binocular-vision",
+      "blind-spot"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Hall and Fitch: The effect of equine visual adaptation on obstacle negotiation under different light levels, ISES 2018 proceedings, printed page 31",
+          "url": "https://www.equitationscience.com/resource_redirect/downloads/file-uploads/sites/2147549522/themes/2149559392/downloads/246b4dd-335-101-f866-6fdc40355_ISES_Proceedings_2018_Roma_def.pdf"
+        },
+        {
+          "title": "Iowa State University Extension: Vision in the Equine — monocular and binocular fields, brightness changes",
+          "url": "https://www.extension.iastate.edu/equine/vision-equine"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.senses_perception",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "visual adaptation, which is adjustment of vision to a change in brightness"
+        }
+      ],
+      "reviewNotes": "Umbrella term for brightness adjustment. Scientific light adaptation and dark adaptation describe different directions of adjustment and are not listed as interchangeable aliases. The ISES primary study supports allowing time, not a universal delay; no exact minutes, pupil test, or deliberate startle exposure."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "slow-wave-sleep",
+    "slug": "slow-wave-sleep",
+    "term": "Slow-Wave Sleep",
+    "definition": "A sleep stage identified by slower patterns of electrical activity in the brain.",
+    "explanation": "Horses can have this sleep while standing or lying down. It is different from REM sleep, and a still posture alone cannot show which sleep stage a horse is in.",
+    "synonyms": [
+      "slow wave sleep"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "examples": [
+      "The learner explained why standing sleep does not remove the need for a comfortable place to lie down."
+    ],
+    "relatedTerms": [
+      "rem-sleep",
+      "five-domains-model"
+    ],
+    "skillIds": [
+      "rider.theory.sleep_rest"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "UC Davis Equine and Comparative Neurology Research Group: Equine Sleep and Sleep Disorders — research findings and EEG-defined sleep stages",
+          "url": "https://compneuro.vetmed.ucdavis.edu/research/equine-sleep-and-sleep-disorders"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.sleep_rest",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "Slow-wave sleep is a sleep stage with slower brain activity"
+        }
+      ],
+      "reviewNotes": "UC Davis EEG research distinguishes slow-wave sleep, drowsiness, and REM. Do not alias all non-REM sleep to this particular stage. No sleep-hours target or diagnosis from a photograph."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rem-sleep",
+    "slug": "rem-sleep",
+    "term": "REM Sleep",
+    "definition": "A sleep stage named for rapid eye movements, during which the muscles supporting posture become deeply relaxed.",
+    "explanation": "Horses need to lie down to sustain this sleep safely. Comfortable opportunities to lie down matter even when a horse also sleeps standing. Posture alone does not prove that REM sleep is occurring.",
+    "synonyms": [
+      "rapid eye movement sleep",
+      "rapid-eye-movement sleep",
+      "REM-sleep"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "examples": [
+      "The care team protected a quiet resting area so the horse had the chance to lie down for REM sleep."
+    ],
+    "relatedTerms": [
+      "slow-wave-sleep",
+      "five-domains-model"
+    ],
+    "skillIds": [
+      "rider.theory.sleep_rest"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "UC Davis Equine and Comparative Neurology Research Group: Equine Sleep and Sleep Disorders — research findings and EEG-defined sleep stages",
+          "url": "https://compneuro.vetmed.ucdavis.edu/research/equine-sleep-and-sleep-disorders"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.sleep_rest",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "REM means rapid eye movement"
+        },
+        {
+          "skillId": "rider.theory.sleep_rest",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.introductory.proficient",
+          "phrase": "REM sleep"
+        }
+      ],
+      "reviewNotes": "Research describes loss of postural muscle tone and partial collapse with standing REM. No unsupported dreaming claim, duration quota, forced lying down, or sleep-disorder diagnosis. Bare REM is not an alias because the acronym has other uses."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "disease-isolation",
+    "slug": "disease-isolation",
+    "term": "Disease Isolation",
+    "definition": "Separating a horse with known or suspected infectious illness from other horses to help limit disease spread.",
+    "explanation": "The plan covers people, equipment, and movement as well as the horse's location. Follow the veterinarian's instructions and protect essential care; do not choose a release date from a general rule.",
+    "synonyms": [
+      "isolation",
+      "infectious disease isolation",
+      "infectious-disease isolation"
+    ],
+    "categories": [
+      "Health",
+      "Preventive Care"
+    ],
+    "examples": [
+      "The facility plan named who would coordinate disease isolation and contact the veterinarian."
+    ],
+    "relatedTerms": [
+      "quarantine",
+      "biosecurity",
+      "cross-contamination",
+      "disinfection"
+    ],
+    "skillIds": [
+      "rider.husbandry.disease_prevention_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Isolation also describes social separation and many everyday situations, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AAEP: General Biosecurity Guidelines, revised 2022 — separation, designated equipment, and disease transmission",
+          "url": "https://aaep.org/wp-content/uploads/2022/01/AAEP-General-Biosecurity_Guidelines_FINAL_2022.pdf"
+        },
+        {
+          "title": "USDA APHIS: Infection Control Practices, November 2023 — quarantine versus isolation and transfer by objects",
+          "url": "https://www.aphis.usda.gov/sites/default/files/ac-aid-infection-control-practices.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.disease_prevention_planning",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "isolation separates ill or suspected-ill horses"
+        }
+      ],
+      "reviewNotes": "Infection-control meaning distinct from social isolation or ordinary separation. Separation extent and release are disease-specific professional decisions; no distance, duration, treatment, or restriction on essential welfare is prescribed."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "quarantine",
+    "slug": "quarantine",
+    "term": "Quarantine",
+    "definition": "Separating horses that may have been exposed to infectious disease while their health status is assessed under an agreed plan.",
+    "explanation": "It often applies to new or returning arrivals, even when they appear well. It differs from isolation for known or suspected illness. Follow veterinary advice and any official restrictions rather than copying a fixed timetable.",
+    "synonyms": [
+      "quarantined",
+      "quarantining"
+    ],
+    "categories": [
+      "Health",
+      "Preventive Care"
+    ],
+    "examples": [
+      "The team checked the agreed quarantine plan before a new horse arrived."
+    ],
+    "relatedTerms": [
+      "disease-isolation",
+      "biosecurity",
+      "cross-contamination"
+    ],
+    "skillIds": [
+      "rider.husbandry.disease_prevention_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Quarantine has wider public-health and everyday uses, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA APHIS: Infection Control Practices, November 2023 — quarantine versus isolation and transfer by objects",
+          "url": "https://www.aphis.usda.gov/sites/default/files/ac-aid-infection-control-practices.pdf"
+        },
+        {
+          "title": "AAEP: General Biosecurity Guidelines, revised 2022 — separation, designated equipment, and disease transmission",
+          "url": "https://aaep.org/wp-content/uploads/2022/01/AAEP-General-Biosecurity_Guidelines_FINAL_2022.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.disease_prevention_planning",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "Quarantine separates new or possibly exposed horses while their health status is reviewed"
+        }
+      ],
+      "reviewNotes": "Defines the exposure-status role without suggesting that all quarantined horses are ill or that an apparently healthy arrival is safe. Official quarantine can impose additional movement restrictions. No universal duration or clinical release rule."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cross-contamination",
+    "slug": "cross-contamination",
+    "term": "Cross-Contamination",
+    "definition": "The transfer of disease-causing germs between horses, people, equipment, supplies, or places.",
+    "explanation": "A shared bucket, tool, hand, or piece of clothing can move germs past a separation plan. Transfer does not prove that infection has occurred; the care team follows the agreed hygiene and equipment arrangements.",
+    "synonyms": [
+      "cross contamination",
+      "cross-contaminating",
+      "cross contaminating"
+    ],
+    "categories": [
+      "Health",
+      "Stable Management"
+    ],
+    "examples": [
+      "The team found that a shared cleaning tool could cause cross-contamination between areas."
+    ],
+    "relatedTerms": [
+      "biosecurity",
+      "disinfection",
+      "disease-isolation",
+      "quarantine"
+    ],
+    "skillIds": [
+      "rider.husbandry.disease_prevention_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This entry covers germs; cross-contamination can also describe chemicals or allergens, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 8 existing-family curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AAEP: General Biosecurity Guidelines, revised 2022 — separation, designated equipment, and disease transmission",
+          "url": "https://aaep.org/wp-content/uploads/2022/01/AAEP-General-Biosecurity_Guidelines_FINAL_2022.pdf"
+        },
+        {
+          "title": "USDA APHIS: Infection Control Practices, November 2023 — quarantine versus isolation and transfer by objects",
+          "url": "https://www.aphis.usda.gov/sites/default/files/ac-aid-infection-control-practices.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.disease_prevention_planning",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "Cross-contamination means carrying germs between horses, spaces, or supplies"
+        }
+      ],
+      "reviewNotes": "Infection-control process rather than the contaminated object itself. No extra fomite/pathogen entries: those words are not used in the new lessons. No disinfectant recipe, protective-equipment sequence, or claim that transfer inevitably causes illness."
+    },
+    "schemaVersion": 1
+  }
+]
