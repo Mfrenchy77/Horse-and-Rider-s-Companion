@@ -31,6 +31,8 @@ const SKILL_FILE_MAP = [
   {file: 'skills_rider_theory.json', subject: 'rider', realm: 'Other'},
   {file: 'skills_horse_in_hand.json', subject: 'horse', realm: 'In_Hand'},
   {file: 'skills_horse_mounted.json', subject: 'horse', realm: 'Mounted'},
+  {file: 'skills_rider_driving.json', subject: 'rider', realm: 'Driving'},
+  {file: 'skills_horse_driving.json', subject: 'horse', realm: 'Driving'},
 ];
 
 function parseArgs(argv) {

@@ -2367,6 +2367,10 @@ class AppCubit extends Cubit<AppState> {
                   element?.category.name == CategorySortState.In_Hand.name,
             )
             .toList();
+      case CategorySortState.Driving:
+        return skills
+            .where((element) => element?.category == SkillCategory.Driving)
+            .toList();
       case CategorySortState.Other:
         return skills
             .where(

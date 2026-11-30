@@ -107,19 +107,23 @@ class FeaturedCategoryNavigation extends StatelessWidget {
             featuredHeight,
           );
           if (otherCount > 0) {
-            final tileWidth = (maxWidth - gap * (otherCount - 1)) / otherCount;
+            // Five Rider categories need two rows below the featured card on
+            // phones so labels stay readable and every category stays visible.
+            final columns = otherCount > 3 ? 2 : otherCount;
+            final tileWidth = (maxWidth - gap * (columns - 1)) / columns;
             compactHorizontalTile = tileWidth / tileHeight > 2.25;
             for (var i = 0; i < otherCount; i++) {
               slotRects[unselectedRealms[i]] = Rect.fromLTWH(
-                i * (tileWidth + gap),
-                featuredHeight + gap,
+                (i % columns) * (tileWidth + gap),
+                featuredHeight + gap + (i ~/ columns) * (tileHeight + gap),
                 tileWidth,
                 tileHeight,
               );
             }
           }
+          final rows = otherCount > 3 ? (otherCount / 2).ceil() : 1;
           totalHeight =
-              featuredHeight + (otherCount > 0 ? gap + tileHeight : 0);
+              featuredHeight + (otherCount > 0 ? rows * (gap + tileHeight) : 0);
         }
 
         // Paint unselected cards first and the active featured card last so the
@@ -438,9 +442,7 @@ class _AnimatedCategoryCardState extends State<_AnimatedCategoryCard>
 
     // Featured geometry (t == 1)
     final isTightFeatured = cardWidth < 310;
-    final featPadH = isTightFeatured
-        ? 12.0
-        : (cardWidth < 360 ? 14.0 : 20.0);
+    final featPadH = isTightFeatured ? 12.0 : (cardWidth < 360 ? 14.0 : 20.0);
     final featPadV = cardHeight < 130 ? 10.0 : 14.0;
     final featuredTextW = isTightFeatured
         ? (cardWidth * 0.50).clamp(112.0, 170.0)

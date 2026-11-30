@@ -1,0 +1,570 @@
+[
+  {
+    "id": "driving-harness",
+    "slug": "driving-harness",
+    "term": "Driving Harness",
+    "definition": "The equipment fitted to a horse to connect its pulling effort to a vehicle or other drawn load and provide the control and support the arrangement needs.",
+    "explanation": "Harness designs differ with the horse, vehicle, load, and working arrangement. Harnessing means fitting this equipment; hitching is the separate process of connecting the prepared horse and vehicle or load.",
+    "synonyms": [
+      "harness",
+      "harnesses",
+      "harnessing",
+      "driving harnesses"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "examples": [
+      "The team checked that the driving harness suited the prepared horse and planned work."
+    ],
+    "relatedTerms": [
+      "hitching-driving",
+      "driving-traces",
+      "harness-breeching",
+      "driving-breastcollar",
+      "bridle"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching",
+      "horse.driving.harness_vehicle_confidence"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Harness also means equipment for people and is used as an everyday verb; automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Association Internationale d’Attelage de Tradition: Harness—parts and functions",
+          "url": "https://aiatinternational.com/en/traditional-driving/harness-traditional-driving/"
+        },
+        {
+          "title": "British Driving Society: Preliminary Assessment—Harness Up and Put To; Take Out and Attend",
+          "url": "https://3aab5095-63f2-438f-889a-840ee1758f2a.filesusr.com/ugd/08a453_7789e15cb2f0413f9208fe876169b0df.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "safety[1]",
+          "phrase": "harness fit"
+        },
+        {
+          "skillId": "horse.driving.harness_vehicle_confidence",
+          "file": "curriculum/v2/skills_horse_driving.json",
+          "field": "summary",
+          "phrase": "familiar driving harness"
+        }
+      ],
+      "reviewNotes": "Primary driving education separates fitting harness from putting to. Descriptive equipment/process meaning only: no fitting dimensions, buckle order, universal equipment list, or procedure. Bare harness/harnessing remain manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-traces",
+    "slug": "driving-traces",
+    "term": "Traces (Driving)",
+    "definition": "The pulling connections, usually straps or chains, that carry a horse’s effort from a collar or breastcollar to the vehicle or drawn load.",
+    "explanation": "Traces transmit the pull. They differ from reins used for communication and from breeching used in holding-back arrangements. Materials, attachment points, and adjustment depend on the harness and vehicle.",
+    "synonyms": [
+      "trace",
+      "traces",
+      "driving trace",
+      "driving traces",
+      "harness traces"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "examples": [
+      "The instructor identified the traces while explaining how the horse’s pull reaches the vehicle."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-breastcollar",
+      "harness-breeching"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Trace and traces have many everyday and technical meanings, so use manual lookup for this harness meaning.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Association Internationale d’Attelage de Tradition: Harness—parts and functions",
+          "url": "https://aiatinternational.com/en/traditional-driving/harness-traditional-driving/"
+        },
+        {
+          "title": "The Brae Riding for the Disabled Association: Carriage Driving Volunteers’ Basic Training Notes—harness diagram and named processes",
+          "url": "https://www.brae.org.uk/web_documents/carriage_driving_booklet_in__pdf.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "traces carry the pull"
+        }
+      ],
+      "reviewNotes": "AIAT describes the draft line between collar/breastcollar and carriage fittings; RDA harness diagram labels the trace. No routing, connection sequence, or tension prescription. General trace/traces are manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "harness-breeching",
+    "slug": "harness-breeching",
+    "term": "Breeching (Harness)",
+    "definition": "The part of a driving harness around the hindquarters that lets the horse help slow or hold back a vehicle.",
+    "explanation": "Its connections and role vary with the working arrangement and may also help when backing. It is different from a rigid breeching bar in a horse trailer. Vehicle brakes and harness parts must be considered together for the actual setup.",
+    "synonyms": [
+      "breeching",
+      "harness breeching",
+      "driving breeching"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "examples": [
+      "The instructor explained the breeching’s holding-back role before discussing the planned drive."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-traces",
+      "vehicle-shafts",
+      "trailer-butt-bar"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Breeching here is harness on the horse. A breeching bar is separate trailer equipment.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Association Internationale d’Attelage de Tradition: Harness—parts and functions",
+          "url": "https://aiatinternational.com/en/traditional-driving/harness-traditional-driving/"
+        },
+        {
+          "title": "Riding & Harness Stuff: Driving Harness—parts and their functions, direct specialist supplier explanation",
+          "url": "https://www.harnessstuff.co.uk/blogs/news/driving-harness-what-are-all-the-parts-called"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "harness breeching helps control the vehicle"
+        }
+      ],
+      "reviewNotes": "Primary traditional-driving body describes holding back and backing; specialist supplier confirms quarters strap and connection function. No universal claim that brakes replace breeching, no compulsory layout, no fit measurements. Longer published breeching-bar phrase must retain its trailer meaning."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vehicle-shafts",
+    "slug": "vehicle-shafts",
+    "term": "Vehicle Shafts",
+    "definition": "The two forward arms of a horse-drawn vehicle that run along either side of a horse in a shaft arrangement.",
+    "explanation": "Their supports and connections help position and control the vehicle as designed. Shafts are different from pulling traces and from a central driving pole. The design must suit the horse, harness, and vehicle; the name alone does not establish safe fit.",
+    "synonyms": [
+      "shaft",
+      "shafts",
+      "carriage shafts",
+      "driving shafts"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "examples": [
+      "The team checked the vehicle shafts and the horse’s available space with the driving instructor."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-traces",
+      "driving-pole"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Shaft and shafts also name many non-equestrian objects, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "The Brae Riding for the Disabled Association: Carriage Driving Volunteers’ Basic Training Notes—harness diagram and named processes",
+          "url": "https://www.brae.org.uk/web_documents/carriage_driving_booklet_in__pdf.pdf"
+        },
+        {
+          "title": "Les Voitures Robert Carriages: Poles and Shafts—manufacturer equipment descriptions",
+          "url": "https://voituresrobert.com/portfolio/poles-and-shafts/?lang=en"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "with shafts or a driving pole"
+        }
+      ],
+      "reviewNotes": "RDA harness diagram and vehicle manufacturer equipment descriptions checked. No unsupported rule that all shafts belong to two-wheel vehicles or only one configuration; no clearance measurements or hitching instructions."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-pole",
+    "slug": "driving-pole",
+    "term": "Driving Pole",
+    "definition": "A central arm extending forward from a horse-drawn vehicle, commonly between two horses working side by side, as part of its steering and holding-back connections.",
+    "explanation": "It differs from paired shafts that run on either side of one horse. Pulling effort is carried through the appropriate harness connections, including traces. Pole fittings and arrangements vary; a driving pole is not a handheld riding pole.",
+    "synonyms": [
+      "driving poles",
+      "carriage pole",
+      "carriage poles",
+      "vehicle pole",
+      "vehicle poles"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "examples": [
+      "The instructor compared a driving pole with shafts using the actual vehicle’s design."
+    ],
+    "relatedTerms": [
+      "vehicle-shafts",
+      "driving-traces",
+      "garrocha"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Only qualified driving/vehicle phrases are aliases; bare pole is too ambiguous for automatic help.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Les Voitures Robert Carriages: Poles and Shafts—manufacturer equipment descriptions",
+          "url": "https://voituresrobert.com/portfolio/poles-and-shafts/?lang=en"
+        },
+        {
+          "title": "Association Internationale d’Attelage de Tradition: Harness—parts and functions",
+          "url": "https://aiatinternational.com/en/traditional-driving/harness-traditional-driving/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "driving pole as appropriate to this arrangement"
+        }
+      ],
+      "reviewNotes": "Manufacturer distinguishes pole kits with neck yoke/doubletree from shafts, and AIAT discusses carriage pole connections. Definition uses commonly rather than making a universal configuration claim. No hitching or steering procedure; no bare pole alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hitching-driving",
+    "slug": "hitching-driving",
+    "term": "Hitching (Driving)",
+    "definition": "Connecting a harnessed horse to a vehicle or other load it will draw.",
+    "explanation": "Also called putting to. This is distinct from putting the harness on the horse. The safe connection plan depends on the horse, harness, vehicle, and people involved and must be learned with a qualified driving instructor; this definition is not a sequence to follow.",
+    "synonyms": [
+      "hitching",
+      "hitching up",
+      "putting to",
+      "putting-to",
+      "put to"
+    ],
+    "categories": [
+      "Driving",
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "The crew agreed their roles with the instructor before hitching the prepared horse."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "unhitching-driving",
+      "driving-groom"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Here hitching means connecting for driving, not tying a horse to a hitching rail or attaching a towing vehicle to a trailer.",
+    "regionalUsage": "Putting to is common British carriage-driving terminology; hitching is widely used in North America.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Driving Society: Preliminary Assessment—Harness Up and Put To; Take Out and Attend",
+          "url": "https://3aab5095-63f2-438f-889a-840ee1758f2a.filesusr.com/ugd/08a453_7789e15cb2f0413f9208fe876169b0df.pdf"
+        },
+        {
+          "title": "The Brae Riding for the Disabled Association: Carriage Driving Volunteers’ Basic Training Notes—harness diagram and named processes",
+          "url": "https://www.brae.org.uk/web_documents/carriage_driving_booklet_in__pdf.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "summary",
+          "phrase": "coordinating safe hitching and unhitching"
+        },
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "aliases[3]",
+          "phrase": "Putting to"
+        }
+      ],
+      "reviewNotes": "BDS separately assesses harnessing and putting to; RDA names putting to and taking out. Definition deliberately gives no attachment order, emergency action, or qualification guarantee. General hitching/putting to phrases remain manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "unhitching-driving",
+    "slug": "unhitching-driving",
+    "term": "Unhitching (Driving)",
+    "definition": "Disconnecting a horse from the vehicle or drawn load to which it has been harnessed.",
+    "explanation": "Also called taking out. It is different from unharnessing, which removes the harness from the horse. The actual equipment and crew need a taught, agreed plan; a name for the process cannot replace practical instruction.",
+    "synonyms": [
+      "unhitching",
+      "unhitch",
+      "taking out",
+      "taking-out",
+      "take out"
+    ],
+    "categories": [
+      "Driving",
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "The team reviewed their unhitching plan before the drive, while there was time to ask questions."
+    ],
+    "relatedTerms": [
+      "hitching-driving",
+      "driving-harness",
+      "driving-groom"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Taking out has many everyday meanings and is not automatically linked to this driving entry.",
+    "regionalUsage": "Taking out is common British carriage-driving terminology.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "British Driving Society: Preliminary Assessment—Harness Up and Put To; Take Out and Attend",
+          "url": "https://3aab5095-63f2-438f-889a-840ee1758f2a.filesusr.com/ugd/08a453_7789e15cb2f0413f9208fe876169b0df.pdf"
+        },
+        {
+          "title": "The Brae Riding for the Disabled Association: Carriage Driving Volunteers’ Basic Training Notes—harness diagram and named processes",
+          "url": "https://www.brae.org.uk/web_documents/carriage_driving_booklet_in__pdf.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "summary",
+          "phrase": "coordinating safe hitching and unhitching"
+        },
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "aliases[5]",
+          "phrase": "Taking out"
+        }
+      ],
+      "reviewNotes": "BDS Take Out and Attend separates the horse/vehicle separation from later harness removal; RDA likewise lists taking out and unharnessing separately. No universal disconnection sequence or emergency-release how-to. Broad taking out alias requires manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-groom",
+    "slug": "driving-groom",
+    "term": "Driving Groom",
+    "definition": "A person prepared for agreed assisting duties with the driver, horse, and vehicle during driving activities.",
+    "explanation": "Duties vary with the horse, vehicle, people, and setting and may include ground assistance or an agreed role on the vehicle. A passenger does not automatically have the skills or responsibilities of a driving groom. Clear roles and communication matter.",
+    "synonyms": [
+      "driving grooms",
+      "driving helper",
+      "driving helpers",
+      "groom",
+      "grooms"
+    ],
+    "categories": [
+      "Driving",
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "The driver and driving groom confirmed who would do each agreed task before starting."
+    ],
+    "relatedTerms": [
+      "hitching-driving",
+      "unhitching-driving",
+      "driving-harness"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Groom here names a driving role, not brushing a horse or a person getting married.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Lantra National Occupational Standard LANEq347: Drive single harness horses—groom communication and responsibilities",
+          "url": "https://files.ukstandards.org.uk/pdfs/LANEq347.pdf"
+        },
+        {
+          "title": "British Driving Society: Preliminary Assessment—Harness Up and Put To; Take Out and Attend",
+          "url": "https://3aab5095-63f2-438f-889a-840ee1758f2a.filesusr.com/ugd/08a453_7789e15cb2f0413f9208fe876169b0df.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "learningGuide.exercises[0].summary",
+          "phrase": "driving groom, the helper supporting the driver and horse"
+        }
+      ],
+      "reviewNotes": "UK occupational standard explicitly requires communication and effective use of the Harness Horse Groom; BDS discusses pleasure and competition roles. No universal required age, body ability, crew count, or assumption that every helper must perform every role. Bare groom/grooms remain manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-breastcollar",
+    "slug": "driving-breastcollar",
+    "term": "Driving Breastcollar",
+    "definition": "The chest piece of a breastcollar-type driving harness that receives the horse’s pulling effort and passes it through the traces to the vehicle or load.",
+    "explanation": "This has a different job from a riding breastplate, which helps limit a saddle slipping backwards. Other harness designs use a full collar: a padded collar around the base of the neck. Selection and fit must suit the horse and work rather than relying on the shared name alone.",
+    "synonyms": [
+      "driving breast collar",
+      "harness breastcollar",
+      "harness breast collar"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "examples": [
+      "The learner distinguished a driving breastcollar from the breastplate used with a riding saddle."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-traces",
+      "breastplate"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Only qualified driving or harness phrases identify this meaning. Bare breastcollar and breast collar retain the separate published riding entry.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Driving expansion vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Association Internationale d’Attelage de Tradition: Harness—parts and functions",
+          "url": "https://aiatinternational.com/en/traditional-driving/harness-traditional-driving/"
+        },
+        {
+          "title": "The Brae Riding for the Disabled Association: Carriage Driving Volunteers’ Basic Training Notes—harness diagram and named processes",
+          "url": "https://www.brae.org.uk/web_documents/carriage_driving_booklet_in__pdf.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.harnessing_hitching",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "A driving breastcollar is part of pulling harness, not a riding breastplate"
+        }
+      ],
+      "reviewNotes": "AIAT identifies breast collar and collar draft lines; RDA harness diagram labels the chest piece. No shape/height prescription. Qualified aliases avoid colliding with published breastplate meaning and preserve its stable ID, wording, and bare aliases."
+    },
+    "schemaVersion": 1
+  }
+]

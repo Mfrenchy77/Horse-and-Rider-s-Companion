@@ -152,6 +152,27 @@ test('submitSuggestionHandler validates enums, lengths, and document IDs', async
   );
 });
 
+test('Driving suggestions preserve each subject and target without expanding permissions', async () => {
+  const db = createFakeFirestore();
+  let counter = 0;
+  const submit = submitSuggestionHandler(db, {uuid: () => `driving-${++counter}`});
+  const auth = {uid: 'u1', token: {email: 'u1@example.com', email_verified: true}};
+  for (const subject of ['rider', 'horse']) {
+    const {suggestion} = await submit({auth, data: validPayload({
+      subject, realm: 'Driving', familyId: `${subject}.driving.control`,
+      targetSkillId: `${subject}.driving.walk`, targetSkillName: 'Walk',
+    })});
+    assert.equal(suggestion.subject, subject);
+    assert.equal(suggestion.realm, 'Driving');
+    assert.equal(suggestion.targetSkillId, `${subject}.driving.walk`);
+    assert.equal(suggestion.status, 'submitted');
+  }
+  await assert.rejects(
+      () => submit({data: validPayload({realm: 'Driving'})}),
+      (err) => err.code === 'unauthenticated',
+  );
+});
+
 test('submitSuggestionHandler creates suggestion + audit event and enforces 10/24h limit', async () => {
   const db = createFakeFirestore();
   let counter = 0;

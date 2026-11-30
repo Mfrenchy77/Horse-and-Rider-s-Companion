@@ -21,7 +21,7 @@ const CONTRIBUTION_CATEGORIES = new Set([
 ]);
 
 const SUBJECTS = new Set(['rider', 'horse']);
-const REALMS = new Set(['Husbandry', 'In_Hand', 'Mounted', 'Other']);
+const REALMS = new Set(['Husbandry', 'In_Hand', 'Mounted', 'Driving', 'Other']);
 const LEVELS = new Set(['introductory', 'intermediate', 'advanced']);
 
 const MODERATOR_STATUSES = new Set([

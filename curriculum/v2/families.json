@@ -295,5 +295,59 @@
     "description": "Remaining calm and responsive while the rider opens gates or handles objects.",
     "sortOrder": 70,
     "schemaVersion": 2
+  },
+  {
+    "id": "rider.driving.harness_vehicle_preparation",
+    "subject": "rider",
+    "realm": "Driving",
+    "name": "Harness & Vehicle Preparation",
+    "description": "Preparing and checking the horse, harness, vehicle, and crew for safe hitching, driving, and unhitching.",
+    "sortOrder": 10,
+    "schemaVersion": 2
+  },
+  {
+    "id": "rider.driving.control_coordination",
+    "subject": "rider",
+    "realm": "Driving",
+    "name": "Driving Control & Coordination",
+    "description": "Coordinating driving position, cues, paces, transitions, direction, and backing while allowing for the vehicle.",
+    "sortOrder": 20,
+    "schemaVersion": 2
+  },
+  {
+    "id": "rider.driving.terrain_outings",
+    "subject": "rider",
+    "realm": "Driving",
+    "name": "Terrain & Outings",
+    "description": "Judging and negotiating suitable ground, obstacles, and outing conditions, including optional road-driving decisions.",
+    "sortOrder": 30,
+    "schemaVersion": 2
+  },
+  {
+    "id": "horse.driving.harness_vehicle_preparation",
+    "subject": "horse",
+    "realm": "Driving",
+    "name": "Harness & Vehicle Preparation",
+    "description": "Willing cooperation and responsiveness with driving harness, an attached vehicle, and familiar preparation and finishing routines.",
+    "sortOrder": 10,
+    "schemaVersion": 2
+  },
+  {
+    "id": "horse.driving.control_coordination",
+    "subject": "horse",
+    "realm": "Driving",
+    "name": "Driving Control & Coordination",
+    "description": "Balanced and willing responses to driving cues for paces, transitions, direction, and backing with a suitable vehicle.",
+    "sortOrder": 20,
+    "schemaVersion": 2
+  },
+  {
+    "id": "horse.driving.terrain_outings",
+    "subject": "horse",
+    "realm": "Driving",
+    "name": "Terrain & Outings",
+    "description": "Comfortable movement and responsiveness over suitable ground and obstacles during planned driven outings.",
+    "sortOrder": 30,
+    "schemaVersion": 2
   }
 ]

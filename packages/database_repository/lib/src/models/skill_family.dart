@@ -70,6 +70,7 @@ SkillCategory parseSkillRealm(String? value) {
     'Husbandry' => SkillCategory.Husbandry,
     'In_Hand' => SkillCategory.In_Hand,
     'Mounted' => SkillCategory.Mounted,
+    'Driving' => SkillCategory.Driving,
     'Other' || _ => SkillCategory.Other,
   };
 }

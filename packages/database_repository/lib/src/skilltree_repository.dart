@@ -33,7 +33,7 @@ class SkillTreeRepository implements SkillTreeStore {
   }
 
   /// Retrieve Skills by a category string stored under 'category'.
-  /// The expected values are 'Husbandry', 'In_Hand', 'Mounted', or 'Other'.
+  /// The expected values are 'Husbandry', 'In_Hand', 'Mounted', 'Driving', or 'Other'.
   @override
   Stream<List<Skill>> getSkillsFromCategory({required String id}) {
     return _skills()

@@ -1121,6 +1121,7 @@ class _ProfileV2SkillRow extends StatelessWidget {
     final radius = BorderRadius.circular(AppTokens.radiusSm);
     final icon = switch (entry.skill.realm) {
       SkillCategory.Mounted => HorseAndRiderIcons.riding,
+      SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
       SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
       SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
       SkillCategory.Other => Icons.menu_book_outlined,
@@ -1325,6 +1326,7 @@ class _LegacyProfileSkillRow extends StatelessWidget {
     final radius = BorderRadius.circular(AppTokens.radiusSm);
     final icon = switch (skill.category) {
       SkillCategory.Mounted => HorseAndRiderIcons.riding,
+      SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
       SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
       SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
       SkillCategory.Other => Icons.school_outlined,

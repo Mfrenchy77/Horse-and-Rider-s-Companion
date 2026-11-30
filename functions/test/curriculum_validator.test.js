@@ -53,6 +53,30 @@ function makeSkill(overrides = {}) {
   };
 }
 
+test('Driving keeps Rider and Horse identities independent without allowing Horse Husbandry', () => {
+  const families = ['rider', 'horse'].map((subject) => makeFamily({
+    id: `${subject}.driving.control`, subject, realm: 'Driving', name: 'Driving Control & Coordination',
+  }));
+  const skills = ['rider', 'horse'].map((subject) => makeSkill({
+    id: `${subject}.driving.walk`, subject, realm: 'Driving',
+    familyId: `${subject}.driving.control`, name: 'Walk', legacyIds: [],
+    relatedSkills: [{skillId: `${subject === 'rider' ? 'horse' : 'rider'}.driving.walk`, relation: 'counterpart'}],
+  }));
+  const result = validateCurriculum({families, skills});
+  assert.equal(result.ok, true, result.errors.join('\n'));
+  assert.deepEqual(result.skills.map((s) => [s.id, s.subject, s.realm]), [
+    ['rider.driving.walk', 'rider', 'Driving'],
+    ['horse.driving.walk', 'horse', 'Driving'],
+  ]);
+
+  const invalid = validateCurriculum({
+    families: [makeFamily({id: 'horse.husbandry.invalid', subject: 'horse', realm: 'Husbandry'})],
+    skills: [],
+  });
+  assert.equal(invalid.ok, false);
+  assert.ok(invalid.errors.some((e) => e.includes('invalid subject/realm combination horse/Husbandry')));
+});
+
 test('validateCurriculum detects duplicate IDs, missing family, and subject/realm mismatches', () => {
   const res = validateCurriculum({
     families: [

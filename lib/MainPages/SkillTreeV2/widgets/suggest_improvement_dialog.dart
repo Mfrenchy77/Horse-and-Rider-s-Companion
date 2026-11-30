@@ -17,6 +17,8 @@ String _wireRealm(SkillCategory realm) {
       return 'In_Hand';
     case SkillCategory.Mounted:
       return 'Mounted';
+    case SkillCategory.Driving:
+      return 'Driving';
     case SkillCategory.Other:
       return 'Other';
   }

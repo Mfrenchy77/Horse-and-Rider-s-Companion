@@ -553,6 +553,15 @@ class ResourceSkillCatalog {
         fullTextPadded.contains(' posting trot ') ||
         fullTextPadded.contains(' sitting trot ') ||
         fullTextPadded.contains(' stirrups ');
+    // A vehicle or drawn load distinguishes Driving from unhitched ground
+    // driving. The word "driving" alone must not move In-Hand recommendations.
+    final mentionsDriving =
+        fullTextPadded.contains(' carriage ') ||
+        fullTextPadded.contains(' harness driving ') ||
+        fullTextPadded.contains(' horse drawn ') ||
+        fullTextPadded.contains(' driving vehicle ') ||
+        fullTextPadded.contains(' hitching ') ||
+        fullTextPadded.contains(' unhitching ');
 
     final scored = <({Skill skill, int score})>[];
     final seenSkillIds = <String>{};
@@ -648,11 +657,17 @@ class ResourceSkillCatalog {
       }
 
       // 2. Known Skill Tree V2 aliases & non-qualifier parentheticals.
-      final aliasPhrases = <String>[
-        ...parentheticalAliases,
-        for (final alias in v2?.aliases ?? const <String>[])
-          _tokenizeForPhrase(alias.replaceAll(RegExp(r'\([^)]*\)'), ' ')),
-      ].where((p) => p.length >= 3).toSet().toList(growable: false);
+      final aliasPhrases =
+          <String>[
+                ...parentheticalAliases,
+                for (final alias in v2?.aliases ?? const <String>[])
+                  _tokenizeForPhrase(
+                    alias.replaceAll(RegExp(r'\([^)]*\)'), ' '),
+                  ),
+              ]
+              .where((p) => p.length >= 3 && p != cleanNamePhrase)
+              .toSet()
+              .toList(growable: false);
 
       var aliasBestScore = 0;
       var aliasHits = 0;
@@ -720,7 +735,10 @@ class ResourceSkillCatalog {
           }
         }
       }
-      score += aliasBestScore;
+      // A previous title or spelling is another way to find the same skill.
+      // It must not double the canonical-title score and bury newer contexts
+      // such as Driving below older Mounted records with more naming history.
+      if (aliasBestScore > score) score = aliasBestScore;
       if (aliasHits > 1) {
         score += 4;
       }
@@ -829,7 +847,14 @@ class ResourceSkillCatalog {
             _containsPhrase(paddedSite, paddedSiteStem, cleanNamePhrase)) {
           score += 2;
         }
-        if (mentionsInHand && !mentionsMounted) {
+        if (mentionsDriving) {
+          if (v2.realm == SkillCategory.Driving) {
+            score += 4;
+          } else if (v2.realm == SkillCategory.Mounted ||
+              v2.realm == SkillCategory.In_Hand) {
+            score -= 3;
+          }
+        } else if (mentionsInHand && !mentionsMounted) {
           if (v2.realm == SkillCategory.In_Hand) {
             score += 4;
           } else if (v2.realm == SkillCategory.Mounted) {
@@ -842,7 +867,8 @@ class ResourceSkillCatalog {
             score -= 3;
           }
         }
-        if (resourceType == ResourceType.video &&
+        if (!mentionsDriving &&
+            resourceType == ResourceType.video &&
             v2.realm == SkillCategory.Mounted) {
           score += 1;
         }

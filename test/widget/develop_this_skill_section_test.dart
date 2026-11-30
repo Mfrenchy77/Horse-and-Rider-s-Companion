@@ -426,12 +426,20 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Related Skill footer link -> triggers navigation callback
-      await tester.tap(
+      expect(
         find.byKey(
           const Key('developSkillRelatedSkill_horse.mounted.rein_back'),
         ),
+        findsNothing,
       );
-      expect(selectedSkillId, 'horse.mounted.rein_back');
+      await tester.tap(
+        find.byKey(
+          const Key(
+            'developSkillRelatedSkill_rider.theory.timing_reinforcement',
+          ),
+        ),
+      );
+      expect(selectedSkillId, 'rider.theory.timing_reinforcement');
 
       // Tablet Dark
       await pumpSection(
@@ -594,17 +602,23 @@ void main() {
 
       await tester.ensureVisible(
         find.byKey(
-          const Key('developSkillRelatedSkill_horse.mounted.rein_back'),
+          const Key(
+            'developSkillRelatedSkill_rider.theory.timing_reinforcement',
+          ),
         ),
       );
       await tester.tap(
         find.byKey(
-          const Key('developSkillRelatedSkill_horse.mounted.rein_back'),
+          const Key(
+            'developSkillRelatedSkill_rider.theory.timing_reinforcement',
+          ),
         ),
       );
       await tester.pump();
       expect(
-        find.text('Practical guidance for Horse · Rein Back'),
+        find.text(
+          'Practical guidance for Rider · Timing, Release & Reinforcement',
+        ),
         findsOneWidget,
       );
 
@@ -711,7 +725,7 @@ void main() {
     'handles unknown links gracefully and smoke-renders all active skills without errors',
     (tester) async {
       final allSkills = await baseStore.fetchSkills();
-      expect(allSkills.length, 118);
+      expect(allSkills.length, 134);
 
       final sampleSkill = allSkills.first;
       final baseGuide = sampleSkill.learningGuide!;

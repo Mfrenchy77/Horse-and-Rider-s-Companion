@@ -6,6 +6,7 @@ String realmDisplayLabel(SkillCategory realm) => switch (realm) {
   SkillCategory.Husbandry => 'Husbandry',
   SkillCategory.In_Hand => 'In-Hand',
   SkillCategory.Mounted => 'Mounted',
+  SkillCategory.Driving => 'Driving',
   SkillCategory.Other => 'Theory & Knowledge',
 };
 
@@ -32,9 +33,14 @@ List<SkillCategory> realmsForSubject(SkillSubject subject) =>
         SkillCategory.Husbandry,
         SkillCategory.In_Hand,
         SkillCategory.Mounted,
+        SkillCategory.Driving,
         SkillCategory.Other,
       ]
-    : const [SkillCategory.In_Hand, SkillCategory.Mounted];
+    : const [
+        SkillCategory.In_Hand,
+        SkillCategory.Mounted,
+        SkillCategory.Driving,
+      ];
 
 /// Returns canonical and explicit legacy IDs, plus name/alias-matched legacy
 /// IDs within the same Subject and Category.

@@ -36,11 +36,11 @@ test('buildExportFiles produces deterministic JSON matching curriculum/v2 file s
     skills: [...skills].reverse(),
   });
 
-  assert.equal(exportA.familyCount, 33);
-  assert.equal(exportA.skillCount, 84);
-  assert.equal(exportA.totalLevels, 187);
+  assert.equal(exportA.familyCount, 39);
+  assert.equal(exportA.skillCount, 134);
+  assert.equal(exportA.totalLevels, 273);
   assert.equal(exportA.checksum, exportB.checksum);
-  assert.equal(exportA.files.size, 7);
+  assert.equal(exportA.files.size, 9);
 
   for (const [fileName, contentA] of exportA.files.entries()) {
     assert.equal(contentA, exportB.files.get(fileName), `Deterministic output required for ${fileName}`);
@@ -58,7 +58,7 @@ test('diffExportFiles detects modified files in dry-run without touching unrelat
 
     const built = buildExportFiles({families, skills});
     const firstDiff = diffExportFiles(built.files, tmpDir);
-    assert.equal(firstDiff.filter((d) => d.changed).length, 7);
+    assert.equal(firstDiff.filter((d) => d.changed).length, 9);
 
     // Write exported files, then re-diff -> 0 changed, unrelated file untouched.
     for (const [fileName, content] of built.files.entries()) {
@@ -72,14 +72,37 @@ test('diffExportFiles detects modified files in dry-run without touching unrelat
   }
 });
 
+test('Driving survives file export and import with independent subject identities', () => {
+  const curriculum = loadRepoCurriculum();
+  const exported = buildExportFiles(curriculum);
+  for (const subject of ['rider', 'horse']) {
+    const file = `skills_${subject}_driving.json`;
+    const records = JSON.parse(exported.files.get(file));
+    assert.equal(records.length, subject === 'rider' ? 9 : 7);
+    assert.ok(records.every((s) => s.subject === subject && s.realm === 'Driving'));
+    assert.ok(records.some((s) => s.id === `${subject}.driving.walk` && s.name === 'Walk'));
+    assert.ok(records.every((s) => !s.name.includes('(Driving)')));
+  }
+  const bundled = buildCanonicalImportPayload(curriculum);
+  const driving = bundled.payload.skills.filter((s) => s.realm === 'Driving');
+  assert.equal(driving.length, 16);
+  assert.equal(new Set(driving.map((s) => s.id)).size, 16);
+  const roundTrip = buildExportFiles(bundled.payload);
+  assert.equal(roundTrip.checksum, exported.checksum);
+  assert.equal(
+      roundTrip.files.get('skills_horse_driving.json'),
+      exported.files.get('skills_horse_driving.json'),
+  );
+});
+
 test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without touching unrelated files', () => {
   const {families, skills} = loadLocalCurriculumV2();
   const bundled = buildCanonicalImportPayload({families, skills});
 
   assert.equal(bundled.payload.schemaVersion, 2);
-  assert.equal(bundled.familyCount, 33);
-  assert.equal(bundled.skillCount, 84);
-  assert.equal(bundled.totalLevels, 187);
+  assert.equal(bundled.familyCount, 39);
+  assert.equal(bundled.skillCount, 134);
+  assert.equal(bundled.totalLevels, 273);
   assert.ok(bundled.json.endsWith('\n'));
   assert.ok(
       DEFAULT_IMPORT_OUT_FILE.endsWith(
@@ -99,8 +122,8 @@ test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without 
     assert.equal(fs.existsSync(outFile), true);
     const parsed = JSON.parse(fs.readFileSync(outFile, 'utf8'));
     assert.equal(parsed.schemaVersion, 2);
-    assert.equal(parsed.families.length, 33);
-    assert.equal(parsed.skills.length, 84);
+    assert.equal(parsed.families.length, 39);
+    assert.equal(parsed.skills.length, 134);
     for (const skill of parsed.skills) {
       assert.ok(skill.learningGuide, `${skill.id} missing learningGuide`);
       assert.ok(skill.learningGuide.exercises.length >= 1, `${skill.id} missing exercises`);

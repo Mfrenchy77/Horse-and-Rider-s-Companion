@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "rider.driving.harnessing_hitching",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.harness_vehicle_preparation",
+    "name": "Harnessing & Hitching",
+    "aliases": [
+      "Harnessing",
+      "Hitching",
+      "Unhitching",
+      "Putting to",
+      "Putting-to",
+      "Taking out",
+      "Taking-out"
+    ],
+    "summary": "Preparing a suitable horse, harness, vehicle, and crew, then coordinating safe hitching and unhitching for the arrangement in use.",
+    "purpose": "Brings the horse, equipment, and people together safely, with checks that prevent avoidable discomfort and equipment failure.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Use the safe procedure taught for the actual harness and vehicle; a written exercise cannot teach hitching.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Completing familiar pre-drive checks and a safe harnessing, hitching, and unhitching routine with an agreed capable helper.",
+        "components": [
+          {
+            "title": "Check the complete arrangement",
+            "description": "Check the horse's readiness, harness condition and fit, vehicle soundness, and the space for the routine. Identify how traces carry the pull and how harness breeching helps control the vehicle, with shafts or a driving pole as appropriate to this arrangement."
+          },
+          {
+            "title": "Coordinate a familiar routine",
+            "description": "Agree who controls the horse and who handles each task. Follow the instructor-taught procedure for this horse, harness, and vehicle, keep communication clear, and pause if a check fails rather than improvise."
+          }
+        ],
+        "learning": "Completes the familiar routine with reminders about checks, helper communication, or when to stop and ask for assistance.",
+        "proficient": "With a prepared driving horse and a capable helper, independently checks readiness and suitability, fits the familiar harness, and coordinates hitching and unhitching using the taught safe procedure. Maintains horse control, communicates roles clearly, and stops for discomfort or an unsafe finding.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Reviewing a changed working arrangement, explaining its demands, and adapting the preparation plan before deciding whether to drive.",
+        "components": [
+          {
+            "title": "Review a meaningful change",
+            "description": "Compare a familiar arrangement with a supplied or actual change in vehicle, passenger load, harness, or planned work. Explain how fit, balance, pulling and holding-back demands, and the crew's experience affect suitability. A driving breastcollar is part of pulling harness, not a riding breastplate."
+          },
+          {
+            "title": "Plan, check, and review",
+            "description": "Seek qualified fitting or vehicle advice where needed, agree a revised routine and stopping plan, and verify the relevant checks. Declining an unsuitable arrangement is a successful judgment; do not demonstrate with knowingly faulty equipment."
+          }
+        ],
+        "learning": "Recognizes some effects of a changed arrangement but needs help connecting equipment, load, horse suitability, and the preparation plan.",
+        "proficient": "Independently evaluates an actual or supplied change to a familiar working arrangement, explains the relevant fit, vehicle, workload, and crew implications, and agrees a safe revised plan with appropriate specialists and helpers. Verifies readiness or clearly declines to drive rather than guessing at adjustments.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.husbandry.tack",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.tack_fit_function",
+        "relation": "theory"
+      },
+      {
+        "skillId": "rider.driving.driver_position_rein_handling",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 10,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Check and Prepare a Familiar Driving Arrangement",
+          "focusLevel": "introductory",
+          "summary": "With your instructor and driving groom, the helper supporting the driver and horse, talk through the horse, harness, vehicle, and crew checks. Identify the traces, harness breeching, and the shafts or driving pole on the actual equipment. Complete the taught preparation and finishing routine with the agreed help.",
+          "whatToNotice": "Can you explain what each check protects and pause before a missed check becomes a problem? This is supervised practice, not a universal hitching sequence."
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Decide Whether a Changed Driving Setup Is Suitable",
+          "focusLevel": "intermediate",
+          "summary": "Use photographs, a supplied case, or a suitably checked real example with a different vehicle or passenger load. Explain what needs reviewing, who can advise, and what would make you postpone. Only use the real arrangement after the instructor confirms it is suitable.",
+          "whatToNotice": "A good review may end with a decision not to drive. Adding passengers or horses is not a shortcut to a higher level."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The routine is remembered but a fault or worried horse is overlooked",
+          "guidance": "Slow the check down, say what you are looking for, and ask the instructor to supply a safe example of a fault. Never create a real fault for practice."
+        }
+      ],
+      "trainerInsight": "The best preparation decision is sometimes to leave the vehicle unused; a familiar routine never replaces a fresh suitability check. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Rubbing, reluctance, uneven movement, or difficulty controlling the vehicle calls for a pause and qualified review of the horse and equipment.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "rein-contact"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.harness_vehicle_confidence",
+        "rider.theory.tack_fit_function"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.driver_position_rein_handling",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Driver Position & Rein Handling",
+    "aliases": [
+      "Driving position",
+      "Driving rein handling",
+      "Carriage driving aids"
+    ],
+    "summary": "Staying balanced in the vehicle while handling reins and other familiar cues clearly and communicating with the driving crew.",
+    "purpose": "Supports steady, understandable communication without using the reins for balance or requiring a ridden seat.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Maintaining a secure driving position and simple, clear rein and voice cues in a familiar arrangement.",
+        "components": [
+          {
+            "title": "Find a balanced controlling position",
+            "description": "Use the position and support suited to the vehicle and any planned adaptations. Keep hands free enough to communicate without bracing against the horse's mouth, and follow the taught safe procedure for getting in and out."
+          },
+          {
+            "title": "Handle cues and communicate",
+            "description": "Manage rein length without loose loops near feet or wheels, use clear familiar voice cues, and agree simple helper signals. If a driving whip is used or required for the arrangement, carry and handle it quietly as a taught cue, never as punishment."
+          }
+        ],
+        "learning": "Maintains the position and cue pattern with reminders about rein length, hand steadiness, or communicating before the helper acts.",
+        "proficient": "With a prepared driving horse and suitable crew, independently maintains a secure, balanced controlling position through simple walk movement and halts. Manages reins and familiar voice cues without using the mouth for support, communicates clearly, and handles any driving whip safely and quietly.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Keeping balance and independent hands while changing rein length and coordinating cues during a connected walk-and-trot task.",
+        "components": [
+          {
+            "title": "Adjust without losing communication",
+            "description": "Shorten or lengthen reins smoothly while keeping an appropriate connection and clear direction. A recognized safe rein-handling style may be adapted to the person and equipment; one traditional hand pattern is not compulsory."
+          },
+          {
+            "title": "Combine hands, posture, and helper roles",
+            "description": "Keep steady body support through transitions and bends while using separate, well-timed cues. Communicate a change of plan or a need to pause before the crew has to guess."
+          }
+        ],
+        "learning": "Combines tasks but sometimes braces through a transition, loses usable rein length, or needs reminders to separate the cues.",
+        "proficient": "On a prepared driving horse, independently maintains balance and clear, separate cues through a connected walk-and-trot task, adjusts rein length without abrupt mouth pressure or losing direction, and communicates changes with the crew. Uses a safe handling style suited to the person and arrangement rather than relying on fixed hands or stronger aids.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.harnessing_hitching",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.in_hand.ground_driving",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 10,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Find Supported Balance Before Taking Driving Reins",
+          "focusLevel": "introductory",
+          "summary": "Start in a safely secured empty vehicle or an instructor-approved rein board, a practice setup for handling reins without a horse. Find comfortable support, practise the agreed hand and voice cues, and then transfer the task to a prepared driving horse with the instructor and crew.",
+          "whatToNotice": "Can you move your hands without tipping your body or gripping for support? Adaptations should improve control and comfort, not copy a particular appearance."
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Change Rein Length Without Changing the Driving Message",
+          "focusLevel": "intermediate",
+          "summary": "With the instructor selecting a quiet walk-and-trot route, adjust the reins as taught before a broad turn or transition. Keep posture supported, give one clear request, and tell the helper when you intend to pause.",
+          "whatToNotice": "Notice whether rein adjustment accidentally asks for a stop or turn. Simplify the movement before repeating it."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Hands become rigid when the vehicle moves",
+          "guidance": "Return to an easier pace, check your support and rein length, and practise the hand movement off the horse before trying again."
+        }
+      ],
+      "trainerInsight": "Stable support in the vehicle makes quiet hands possible; the horse should not have to carry the driver's balance through the reins. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Persistent mouth resistance or tension needs review of timing, fit, comfort, and workload, not a stronger rein or whip.",
+      "relatedDictionaryTerms": [
+        "rein-contact",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.harnessing_hitching",
+        "rider.theory.timing_reinforcement"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.walk",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Walk",
+    "aliases": [
+      "Driving walk",
+      "Carriage walk"
+    ],
+    "summary": "Guiding a comfortable four-beat walk while the horse draws a suitable vehicle, with steady direction and clear, light cues.",
+    "purpose": "Creates an unhurried, usable pace for learning, outings, and communication in harness.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Guiding a regular walk on simple lines with a prepared driving horse.",
+        "components": [
+          {
+            "title": "Invite active, unhurried steps",
+            "description": "Use light familiar cues to keep four distinct walk beats while allowing the horse to draw the vehicle without rushing or being held back."
+          },
+          {
+            "title": "Follow simple lines",
+            "description": "Look ahead on straight lines and broad curves, keep a usable rein connection, and notice changes in effort or attention before asking for more."
+          }
+        ],
+        "learning": "Coordinates the walk with reminders about looking ahead, allowing forward steps, or softening the reins.",
+        "proficient": "On a prepared driving horse, independently guides regular four-beat walk on straight lines and broad curves in a checked area, keeps an appropriate vehicle pace with clear light cues, and softens without losing direction. Recognizes tension or excessive effort and simplifies promptly.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Adjusting walk stride within a comfortable range while keeping rhythm and a steady vehicle pace.",
+        "components": [
+          {
+            "title": "Change the steps, not just the speed",
+            "description": "Invite modest shorter or longer walk steps while preserving four clear beats and comfortable forward effort. Do not seek a show frame or maximum stride."
+          },
+          {
+            "title": "Return to an easy working walk",
+            "description": "Keep posture and hands coordinated through the adjustment and restore the usual walk smoothly. Judge whether the horse and vehicle can manage the request comfortably."
+          }
+        ],
+        "learning": "Changes the walk but needs reminders to avoid slowing to a shuffle, rushing, or holding the adjustment too long.",
+        "proficient": "Independently coordinates modest shorter and longer walk steps on a prepared driving horse, retains regular four-beat rhythm and suitable pulling effort, and smoothly returns to an easy working walk. Adapts the request to comfort and response rather than pulling for a shape or faster pace.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.walk",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.driving.driver_position_rein_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Guide an Easy Four-Beat Driving Walk",
+          "focusLevel": "introductory",
+          "summary": "With your instructor and a prepared horse, follow a simple line and a broad curve in a checked area. Listen for four distinct walk beats, keep the vehicle moving comfortably, and soften when the horse answers.",
+          "whatToNotice": "Can the horse keep walking without repeated reminders or a constant backward rein?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Adjust the Driving Walk and Return to Easy Steps",
+          "focusLevel": "intermediate",
+          "summary": "On a familiar level line, invite a modest stride change for a short section and then return to the ordinary working walk. Let the instructor choose a range suited to the horse and vehicle.",
+          "whatToNotice": "Look for a change that stays four-beat and comfortable, not a shuffle or a hurried escape."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The driver asks for shorter steps by holding backward pressure",
+          "guidance": "Simplify the request, allow forward activity, and use brief well-timed cues with help from the instructor."
+        }
+      ],
+      "trainerInsight": "Useful walk adjustment keeps four clear beats and comfortable effort; the biggest or slowest-looking steps are not the goal. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "A new reluctance to draw the vehicle can reflect discomfort or unsuitable effort. Pause and review before repeating.",
+      "relatedDictionaryTerms": [
+        "rhythm",
+        "aids",
+        "rein-contact"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.walk",
+        "rider.driving.driver_position_rein_handling"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.trot",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Trot",
+    "aliases": [
+      "Driving trot",
+      "Carriage trot"
+    ],
+    "summary": "Guiding a steady two-beat diagonal trot with a suitable vehicle, then refining stride length without losing balance or rhythm.",
+    "purpose": "Develops a practical trot for safe movement and schooling without making speed or competition style the standard.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Guiding short sections of steady working trot on simple lines.",
+        "components": [
+          {
+            "title": "Support a regular trot",
+            "description": "Use a supported driving position and light, familiar cues to allow two-beat diagonal steps at a comfortable pace."
+          },
+          {
+            "title": "Keep the vehicle route easy",
+            "description": "Choose straight lines and generous curves with adequate clearance. Notice a hurried or uneven trot and return to easier work before control deteriorates."
+          }
+        ],
+        "learning": "Guides trot with reminders about posture, route size, or softening cues rather than bracing on the reins.",
+        "proficient": "On a prepared driving horse, independently guides short sections of regular two-beat trot on straight lines and generous curves, maintains balanced support and a suitable vehicle pace, and recognizes when to return to easier work. Does not use the reins for personal balance or chase speed.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Coordinating modest shorter and longer trot strides while keeping an even tempo and a comfortable horse.",
+        "components": [
+          {
+            "title": "Separate stride length from rushing",
+            "description": "Invite a small change in ground covered per step while preserving the regular two-beat rhythm. Keep the request within the horse's strength and the vehicle's suitable effort."
+          },
+          {
+            "title": "Restore a usable working trot",
+            "description": "Return smoothly to the usual trot and assess whether rhythm, light communication, and comfortable movement were retained."
+          }
+        ],
+        "learning": "Produces some stride change but needs help separating a longer step from a faster tempo or maintaining steadiness through the return.",
+        "proficient": "Independently coordinates modest shortening and lengthening of trot strides on a prepared driving horse, preserves regular two-beat rhythm and an appropriate tempo, and restores a comfortable working trot. Adapts to the horse and vehicle rather than using stronger pressure, speed, or a required outline.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.trot",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.driving.driver_position_rein_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 30,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Support a Steady Trot From the Driving Seat",
+          "focusLevel": "introductory",
+          "summary": "Use short trot sections on a level familiar route with your instructor and an experienced driving horse. Keep your support secure, follow the route ahead, and soften clear cues once answered.",
+          "whatToNotice": "Does the regular trot continue without you leaning back on the reins or asking for more speed?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Change Trot Stride Without Chasing the Vehicle Pace",
+          "focusLevel": "intermediate",
+          "summary": "On a suitable straight line, ask for a modest stride change, then return to working trot. Discuss what changed in step length and tempo, and finish before the horse tires.",
+          "whatToNotice": "A useful stride change stays balanced and two-beat; a hurried trot is not simply a longer stride."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The driver confuses lengthening with going faster",
+          "guidance": "Make the request smaller, establish a steady working trot, and use an observer to compare step length and tempo."
+        }
+      ],
+      "trainerInsight": "Trot refinement is about useful steps and a comfortable response, not how quickly the vehicle covers the ground. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not repeatedly drive through irregular steps, breathing difficulty, or excessive effort. Pause and seek appropriate advice.",
+      "relatedDictionaryTerms": [
+        "trot",
+        "rhythm",
+        "rein-contact"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.trot",
+        "rider.driving.driver_position_rein_handling"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.transitions",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Transitions",
+    "aliases": [
+      "Driving transitions",
+      "Driven halts",
+      "Moving off in harness"
+    ],
+    "summary": "Coordinating smooth changes between halt, walk, and trot while accounting for the horse, vehicle, space, and helper communication.",
+    "purpose": "Makes starting, slowing, and stopping predictable without abrupt mouth pressure or a vehicle running onto the horse.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Preparing calm halt-to-walk and walk-to-halt changes with the familiar vehicle.",
+        "components": [
+          {
+            "title": "Prepare before changing pace",
+            "description": "Choose a clear suitable place, tell the helper the plan, and use the horse's familiar light cues in time for both horse and vehicle to respond."
+          },
+          {
+            "title": "Soften and wait attentively",
+            "description": "Allow forward steps after the cue, or settle into an attentive halt without pulling backward. Keep control while waiting and respond early if comfort or vehicle alignment changes."
+          }
+        ],
+        "learning": "Makes simple changes with reminders about preparation, cue timing, softening, or maintaining attention at halt.",
+        "proficient": "On a prepared driving horse, independently prepares and coordinates calm halt-walk-halt transitions with the vehicle, communicates the plan, and softens after a clear response. Maintains attention and suitable alignment at halt without pulling the horse backward or relying on abrupt stopping.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Combining walk-trot and trot-walk changes with halt in a planned sequence while keeping balance and suitable spacing.",
+        "components": [
+          {
+            "title": "Link the changes",
+            "description": "Plan a simple sequence with space to prepare each change. Coordinate voice, rein, and other taught cues without contradictory requests or sudden changes in vehicle pace."
+          },
+          {
+            "title": "Adapt timing and recover",
+            "description": "Use any vehicle brake only as taught for that vehicle and conditions; it does not replace horse responsiveness. Simplify the sequence when the horse becomes tense, hurried, or slow to respond."
+          }
+        ],
+        "learning": "Combines gait changes but sometimes delays preparation, gives conflicting cues, or needs help restoring a quiet walk before halt.",
+        "proficient": "Independently coordinates a planned sequence of walk-trot, trot-walk, and walk-halt changes on a prepared driving horse, with clear well-timed cues, suitable spacing, and smooth vehicle pace. Uses the actual vehicle controls appropriately and adapts before tension or loss of balance makes a change abrupt.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.transitions",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.driving.driver_position_rein_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.walk",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.steering_navigation",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Plan a Quiet Driving Start and Halt",
+          "focusLevel": "introductory",
+          "summary": "With the instructor selecting level ground, choose a clear place to halt, tell the helper, and make a calm walk-halt-walk change. Keep the horse attentive while standing and soften as the requested change is completed.",
+          "whatToNotice": "Did you prepare early enough for the horse and vehicle, or did the final cue become a sudden pull?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Link Driving Gait Changes With Time to Prepare",
+          "focusLevel": "intermediate",
+          "summary": "Plan a short walk-trot-walk-halt sequence with generous space. Drive it on a prepared horse, adjusting the plan if the response or vehicle pace makes the next change unsuitable.",
+          "whatToNotice": "The sequence should remain smooth and understandable. Completing the original plan matters less than adapting before control deteriorates."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Stopping depends on a last-second pull",
+          "guidance": "Return to walk, plan a larger preparation space, and review the cue sequence and equipment with the instructor."
+        }
+      ],
+      "trainerInsight": "A smooth driven transition begins before the marker, with room for the horse and vehicle to answer together. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not make harsh stops or repeat transitions through distress. Investigate a newly difficult response before asking again.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "rein-contact",
+        "reinforcement"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.transitions",
+        "rider.driving.driver_position_rein_handling"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.steering_navigation",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Steering & Navigation",
+    "aliases": [
+      "Driving steering",
+      "Carriage cones",
+      "Driven circles",
+      "Driven serpentine"
+    ],
+    "summary": "Planning and guiding a safe route for both horse and vehicle, with clear turning cues and appropriate clearance.",
+    "purpose": "Connects familiar directional communication with the extra width and wheel path of a horse-drawn vehicle.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Guiding straight lines and broad turns at walk while allowing space for the whole arrangement.",
+        "components": [
+          {
+            "title": "Plan for horse and wheels",
+            "description": "Look ahead and allow enough room for the horse, shafts or driving pole, wheels, and helpers. Choose broad routes on checked ground rather than steering only the horse's head through a gap."
+          },
+          {
+            "title": "Guide and straighten",
+            "description": "Use light taught rein and voice cues to guide broad turns in both directions, then straighten without hauling the neck sideways or continuing a turn that crowds the vehicle."
+          }
+        ],
+        "learning": "Guides simple routes with reminders about looking ahead, wheel clearance, or straightening after a turn.",
+        "proficient": "On a prepared driving horse, independently plans and guides straight lines and broad walk turns in both directions, allowing safe clearance for the whole arrangement. Uses clear light cues, straightens calmly, and stops or widens the route before wheel or harness clearance becomes unsafe.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Linking turns and changes of direction at walk and suitable trot with planned vehicle placement.",
+        "components": [
+          {
+            "title": "Connect a clear route",
+            "description": "Drive a simple marker or cones route with linked bends, a change of direction, and appropriate straight sections. Select walk or trot for the actual space and conditions; speed is not the goal."
+          },
+          {
+            "title": "Revise the line before a problem",
+            "description": "Anticipate where the wheels will travel and make early, small changes. Return to walk, widen a turn, or decline a gap that cannot be negotiated safely."
+          }
+        ],
+        "learning": "Links the route but needs reminders about early preparation, suitable pace, or the wheels' path through a change of direction.",
+        "proficient": "Independently plans and drives a connected route with bends and changes of direction at walk and suitable trot on a prepared horse, maintaining safe vehicle placement and clear cues. Anticipates wheel clearance, adjusts pace or line early, and declines an unsuitable gap without forcing a tight turn.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.steering_navigation",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.driving.driver_position_rein_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.terrain_obstacles",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.bend_flexion_straightness",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Walk the Vehicle Route Before Driving Broad Turns",
+          "focusLevel": "introductory",
+          "summary": "With the instructor, look at a simple route and identify where the horse and wheels need space. Drive broad walk turns on an experienced horse, using markers placed with generous clearance.",
+          "whatToNotice": "Does the full arrangement fit comfortably, including the wheels that follow a different path from the horse?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Link a Driving Cones Route With Planned Pace Choices",
+          "focusLevel": "intermediate",
+          "summary": "Build a simple, generously spaced cones or marker route with linked bends. Plan where walk or a suitable trot makes sense, then drive it and explain any change you made for clearance or comfort.",
+          "whatToNotice": "A calm decision to widen or slow is better evidence than squeezing through a gap to preserve the original line."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse fits through but a wheel approaches the marker",
+          "guidance": "Return to an easier pace and wider route, and review the full wheel path from the ground with your instructor."
+        }
+      ],
+      "trainerInsight": "A driving line is wide enough only when the whole horse-and-vehicle arrangement can follow it comfortably. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Avoid sharp turns that crowd the horse, harness, or vehicle. Do not create a near-collision as a judgment test.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "bend",
+        "straightness"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.steering_navigation",
+        "rider.driving.transitions"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.rein_back",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Rein Back",
+    "aliases": [
+      "Backing in harness",
+      "Backing a carriage",
+      "Driven rein back"
+    ],
+    "summary": "Coordinating controlled backward steps with a suitable vehicle, using clear cues and careful alignment rather than force.",
+    "purpose": "Allows practical repositioning while respecting the extra space and equipment demands of backing a vehicle.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Preparing and guiding a few calm straight backward steps on suitable level ground.",
+        "components": [
+          {
+            "title": "Check the backing space",
+            "description": "Ask the helper to confirm clear, level footing and room behind the full vehicle. Establish a balanced attentive halt and use the instructor-taught cue pattern for a prepared horse and suitable arrangement."
+          },
+          {
+            "title": "Ask, soften, and finish clearly",
+            "description": "Request only a few straight steps, soften promptly, and return to a quiet halt or forward walk. Do not drag the horse backward or continue when vehicle alignment or comfort changes."
+          }
+        ],
+        "learning": "Coordinates a small straight back with reminders about space, alignment, cue clarity, or releasing before the horse braces.",
+        "proficient": "On a prepared driving horse with suitable equipment and a capable helper, independently checks a clear level space, coordinates a few calm straight backward steps, and finishes in quiet halt or forward walk. Maintains alignment and softens promptly without dragging or forcing the horse against the vehicle.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Planning and carrying out controlled repositioning using short backward and forward sections.",
+        "components": [
+          {
+            "title": "Plan the whole vehicle movement",
+            "description": "Select a realistic stopping place and a clear route suited to the arrangement. Explain when a forward adjustment is safer than trying to bend the vehicle farther while backing."
+          },
+          {
+            "title": "Adjust and stop early",
+            "description": "Coordinate short straight or gently adjusted backing sections with forward realignment as needed. Communicate with the helper and stop before the horse, shafts or driving pole, and vehicle lose safe alignment."
+          }
+        ],
+        "learning": "Repositions with some control but needs help planning the vehicle route or choosing a forward adjustment before the alignment becomes difficult.",
+        "proficient": "Independently plans and coordinates controlled vehicle repositioning on suitable level ground with a prepared horse and capable helper, using short backward sections and forward realignment where needed. Communicates clearly and stops or changes the plan before equipment clearance, balance, or comfort becomes unsafe.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.rein_back",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.harnessing_hitching",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Prepare Space for a Few Straight Driven Backward Steps",
+          "focusLevel": "introductory",
+          "summary": "Ask your instructor to select a suitable horse, vehicle, and level space. Agree the helper's position and signals, check behind the vehicle, and request only a few taught backward steps before softening and finishing clearly.",
+          "whatToNotice": "Can you keep the request small and straight without pulling harder or allowing the vehicle to become crooked?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Reposition the Vehicle With Forward Resets Available",
+          "focusLevel": "intermediate",
+          "summary": "Choose a simple repositioning task with your instructor and generous clear space. Plan short backward sections and places to move forward and realign, then adapt the plan as the horse and vehicle respond.",
+          "whatToNotice": "Notice how an early forward reset protects alignment. More continuous backward steps are not automatically better evidence."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The driver keeps backing after alignment starts to fail",
+          "guidance": "Halt, ask for help, and use the instructor's safe forward reset rather than pulling the horse or vehicle farther sideways."
+        }
+      ],
+      "trainerInsight": "Useful driven backing is planned repositioning; a timely forward reset can show better judgment than a longer uninterrupted reverse. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Never back toward unseen hazards or force a horse against unsuitable equipment, a steep slope, or a trapped vehicle.",
+      "relatedDictionaryTerms": [
+        "rein-back",
+        "straightness",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.rein_back",
+        "rider.driving.transitions"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.terrain_obstacles",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.terrain_outings",
+    "name": "Terrain & Obstacle Negotiation",
+    "aliases": [
+      "Driving terrain",
+      "Carriage obstacles",
+      "Driven water crossing",
+      "Driving slopes"
+    ],
+    "summary": "Choosing and guiding safe lines over suitable surfaces, gentle gradients, and simple obstacles with the whole driving arrangement in mind.",
+    "purpose": "Develops practical judgment about the ground and available space without treating speed, steepness, or exposure as achievement.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Assessing and guiding simple surface changes and generous obstacle gaps at walk.",
+        "components": [
+          {
+            "title": "Inspect the line before entering",
+            "description": "Check footing, width, overhead and side clearance, and a clear way out for the horse and vehicle. Decline an uncertain surface or narrow gap rather than using the horse to test it."
+          },
+          {
+            "title": "Guide calmly at walk",
+            "description": "Choose a simple, suitable change of surface or generous marker gap in a checked area. Maintain clear cues, suitable spacing, and calm forward movement, with the helper's role agreed."
+          }
+        ],
+        "learning": "Negotiates a simple line with reminders to inspect the whole route, allow vehicle clearance, or choose walk before entering.",
+        "proficient": "On a prepared driving horse with capable help, independently checks and guides a suitable simple surface change or generous obstacle gap at walk, allowing clearance for the whole arrangement and a clear exit. Declines uncertain ground and pauses or simplifies before discomfort or control worsens.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Planning and adapting a short off-road route with suitable gentle gradients and varied ground.",
+        "components": [
+          {
+            "title": "Match the route to the arrangement",
+            "description": "Evaluate footing, slope, vehicle stability, pulling and holding-back effort, fitness, weather, and places to stop or turn back. Use only gradients and surfaces already judged appropriate by the instructor."
+          },
+          {
+            "title": "Adapt early on the route",
+            "description": "Choose a safe line and pace, keep the horse comfortable, and use any vehicle controls only as taught. Walk for confined, slippery, or uncertain sections; avoid them when suitability cannot be established."
+          }
+        ],
+        "learning": "Plans a short route but needs help connecting the ground, vehicle effort, and available alternatives before entering a difficult section.",
+        "proficient": "Independently plans and guides a short suitable off-road route on a prepared driving horse, including gentle gradients and varied ground appropriate to the arrangement. Anticipates effort and stability demands, adapts line or pace early, communicates with helpers, and turns back or avoids a section when comfort or safety cannot be maintained.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.driving.terrain_obstacles",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.driving.steering_navigation",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.harnessing_hitching",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.road_driving_judgment",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 10,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Check a Simple Surface Change for the Whole Turnout",
+          "focusLevel": "introductory",
+          "summary": "Inspect a simple surface change or broad marker gap with your instructor before driving it at walk. Turnout means the horse or horses, harness, vehicle, and people working together. Identify the clear entry, wheel path, and exit; choose an easier line if unsure.",
+          "whatToNotice": "Can every part of the arrangement pass comfortably, without using the horse or a wheel to test unknown ground?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Plan an Off-Road Drive With a Turn-Back Option",
+          "focusLevel": "intermediate",
+          "summary": "With the instructor, select a short familiar off-road route with suitable gentle gradients and surface changes. Discuss effort, footing, rest points, and a way to shorten the outing, then adjust the drive to what you actually find.",
+          "whatToNotice": "Notice early changes in effort, rhythm, or footing. Choosing an alternative before trouble is the useful skill."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The driver commits to a section before checking the exit",
+          "guidance": "Pause in a safe place and review the whole line with the instructor. Do not enter uncertain ground to discover whether the vehicle will fit."
+        }
+      ],
+      "trainerInsight": "Driving terrain judgment includes a usable way out; entering a place is not the same as being able to leave it safely. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not require deep water, steep slopes, jumping, or speed through hazards. A refusal to enter unsuitable ground is sound judgment.",
+      "relatedDictionaryTerms": [
+        "rhythm",
+        "aids",
+        "straightness"
+      ],
+      "relatedSkillIds": [
+        "horse.driving.terrain_obstacles",
+        "rider.driving.steering_navigation"
+      ]
+    }
+  },
+  {
+    "id": "rider.driving.road_driving_judgment",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.terrain_outings",
+    "name": "Road Driving Judgment",
+    "aliases": [
+      "Road driving",
+      "Carriage roadcraft",
+      "Driving in traffic"
+    ],
+    "summary": "Assessing whether a drive involving roads is suitable, planning for other road users, and making clear, responsible decisions with the crew.",
+    "purpose": "Keeps route and traffic decisions with the human, without requiring public-road exposure or creating a duplicate Horse road-planning skill.",
+    "safety": [
+      "Learn with a qualified driving instructor, an experienced driving horse, and capable helpers. Children need active adult supervision; independent work does not mean working alone.",
+      "Check horse comfort, harness fit, vehicle condition, and ground. Wear an equestrian helmet, gloves, and suitable footwear; agree roles and a stopping plan.",
+      "Keep a capable person in control. Never leave a hitched horse unattended, tie it to a fixed object, or remove its bridle.",
+      "Pause for pain, fear, fatigue, damaged equipment, or lost control. Do not force completion with stronger pressure or speed.",
+      "This skill is not permission to drive on every road. Check current local rules with qualified help; simulated assessment can avoid public traffic.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Making and explaining safe route, traffic, and crew decisions in an actual suitable drive or a supervised simulated road layout.",
+        "components": [
+          {
+            "title": "Decide whether the road plan is suitable",
+            "description": "Review the horse's preparation, crew competence, vehicle readiness, visibility, road width, traffic, weather, and a safe alternative. Check the relevant local rules and requirements with appropriate current guidance; no single country's road code applies everywhere."
+          },
+          {
+            "title": "Communicate and adapt before conflict",
+            "description": "Plan clear communication with the helper and other road users while retaining control. In a suitable real or simulated setting, choose when to wait, signal, proceed, change the route, or abandon the plan, keeping adequate space and a safe stopping option."
+          }
+        ],
+        "learning": "Identifies road hazards and possible actions but needs prompts to connect horse readiness, local requirements, visibility, and a safe alternative before deciding.",
+        "proficient": "Independently assesses a supplied or actual road-driving plan and demonstrates clear route, traffic, and crew decisions in a supervised simulated layout or an appropriate real setting with a prepared driving horse and capable help. Checks applicable local requirements, communicates without losing control, and waits, changes the route, or declines the drive when safe conditions cannot be maintained. Public-road exposure is not required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.harnessing_hitching",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.steering_navigation",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.driving.terrain_obstacles",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.rider_readiness_responsibility",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Choose a Safe Road-Driving Plan in a Simulated Layout",
+          "focusLevel": "intermediate",
+          "summary": "Use a supplied route case and a closed, instructor-set road layout with markers for junctions, waiting places, and other road users. Explain your checks, helper roles, and alternatives, then demonstrate decisions with a suitable prepared arrangement. You do not need to enter public traffic.",
+          "whatToNotice": "Can you say why waiting, changing the route, or deciding not to drive is safer? A clear decision with controlled communication matters more than completing every marked junction."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The driver feels obliged to continue because a route was planned",
+          "guidance": "Practise identifying a safe waiting place and explaining a changed plan. Review the local requirements and the horse's preparation before any actual road drive."
+        }
+      ],
+      "trainerInsight": "Road-driving judgment includes deciding not to go; public traffic is not a required test of courage or proficiency. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Never use live traffic as a first exposure or create a frightening encounter for assessment. Children require active responsible-adult supervision and a specialist-led plan.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "rein-contact"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.steering_navigation",
+        "rider.theory.rider_readiness_responsibility"
+      ]
+    }
+  }
+]

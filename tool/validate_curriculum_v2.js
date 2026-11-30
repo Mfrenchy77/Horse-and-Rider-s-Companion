@@ -13,6 +13,8 @@ const SKILL_FILES = [
   'skills_rider_theory.json',
   'skills_horse_in_hand.json',
   'skills_horse_mounted.json',
+  'skills_rider_driving.json',
+  'skills_horse_driving.json',
 ];
 
 function main() {

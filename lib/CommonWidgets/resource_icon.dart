@@ -26,6 +26,9 @@ class ResourceIcon extends StatelessWidget {
       case SkillCategory.Mounted:
         iconData = HorseAndRiderIcons.riding;
         break;
+      case SkillCategory.Driving:
+        iconData = HorseAndRiderIcons.horseIcon;
+        break;
       case SkillCategory.Other:
         iconData = Icons.school_outlined;
         break;

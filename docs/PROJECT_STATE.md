@@ -7,9 +7,9 @@ Hosting **`8f1d53009473a949`** released at **`2026-11-30T03:47:48.501Z`**
 (November 29 locally). The matching build, all 26 public artifact comparisons,
 and desktop/mobile live review pass. Earlier releases are retained below as history.
 
-The owner has approved Driving as a separate Category under Rider and Horse;
-its family/skill map remains proposed and app support is not implemented.
-There is no predefined remaining batch count and no Batch 08 queued.
+The owner-approved Driving Category and first mapped set are implemented locally,
+not published or deployed. Production remains the verified Batch 07 checkpoint
+below. There is no predefined remaining batch count and no Batch 08 queued.
 
 ## Current production release
 
@@ -55,6 +55,65 @@ There is no predefined remaining batch count and no Batch 08 queued.
   `batch_07_dictionary_after_verification.json`, `batch_07_artifact_checks.json`,
   and `batch_07_hosting_channels_after.json` under `build/release/`. Generated
   evidence and backups remain outside Git.
+
+## Driving local preparation
+
+**Status: verified locally and ready; not published or deployed.** Six new families, 16 skills
+(nine Rider/seven Horse), and 31 version-1 standards bring source totals to
+**39 families/134 skills/273 standards/84 legacy mappings**. All published 33
+families, 118 skills, 242 standards, and legacy mappings remain unchanged.
+The first set includes Rider-only Road Driving Judgment; its Intermediate
+assessment permits a supervised simulated road layout. The other 15 skills offer
+Introductory and Intermediate, with independent Rider/Horse grading and guide
+practice covering every available level. The locally added Category support and
+first set are described in [the Driving map](DRIVING_CATEGORY_PROPOSAL.md).
+
+Dictionary [Driving drafts](../curriculum/dictionary/driving_drafts.json) contain
+**nine private meanings, six manual-only**. Public seed **235** remains unchanged;
+these drafts are not public publication.
+
+Verification passes **seven content tests, 11 category/authoring tests, five
+Dictionary tests, four-file integrated Node checks, eight Resource recommendation
+tests, all eight category-redesign tests, all nine guide tests, and all 27 V2
+view tests**. Global curriculum validation and guide rendering covering **all
+134 skills/all 273 levels** pass. Aggregate analysis of **37 task files is clean**,
+including the final recheck after two overlong test lines were corrected. The
+five Dictionary draft tests pass again after aligning their private usage
+evidence with the shortened safety wording. Mobile 390/desktop 1200 checks cover same-name Driving/Mounted
+selection, direct read-only Horse Driving, and Back to Rider restoring the
+actual profile. Resource recommendation scoring now treats equivalent canonical
+matches fairly across Categories by avoiding duplicate legacy-alias weight.
+The final JavaScript/WebAssembly release build passes. All **ten curriculum JSON
+assets and the unchanged 235-meaning public seed byte-match source**. JS, WASM,
+MJS, and bootstrap outputs are nonempty; private archives and the Driving
+proposal are excluded. Driving is verified locally and ready, not published or
+deployed. Mobile/desktop captures
+were inspected, with the desktop recaptured after shortening the new safety text.
+
+Local navigation commit **`e725301`** changes four sources and adds 11 passing
+regression tests, with clean analysis. Both Related Skills areas show the viewed
+skill's Subject only; My Skills uses the actual profile, Back to Rider clearly
+restores Rider context, and app/system Back restores the origin and difficulty.
+No skill metadata or progress changes. This fix is local and not deployed.
+
+The new-record safety wording was shortened for a clearer detail-panel focus,
+retaining the meaningful guards and arrangement scope without changing levels,
+guides, or old source. Current local checksum:
+`9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`.
+The **760.3 KB** bundle exceeds the 700 KB warning threshold but remains below the
+900 KB maximum. Evidence paths are `build/curriculum/driving_import.json` and
+`build/curriculum/driving_verification.json`; verification evidence is saved with status
+`verified_locally_not_published_or_deployed`, including the checksum, checks,
+preservation, and navigation commit. The final four-file Node check also passes. No Driving publication or deployment is claimed.
+
+An older-client probe maps the unknown Driving value to **Other**. The compatible
+client and affected **curriculum/suggestion Functions must be deployed before
+publishing Driving**. Users must refresh older web sessions or update installed
+clients to obtain Driving support. New source cannot repair an already-installed
+old binary; do not represent it as safe for Driving. Final release checks must
+confirm this deployment order and the new client behavior. The verified
+production baseline remains Batch 07: revision 15, 33/118/242/84, Dictionary
+235/version 12, and Hosting `8f1d53009473a949`.
 
 ## Batch 07 release
 
@@ -124,16 +183,16 @@ standards** in `build/release/batch_07_curriculum_before/`, Dictionary
 individual release evidence is listed in the current checkpoint above. No
 Functions/rules/custom-claim changes or push occurred.
 
-### Driving placement approved; structure remains proposed
+### Driving placement and first local set
 
 After feedback from driving friends, the owner approved **Driving as its own
 Category under both Rider and Horse**. This supersedes the earlier category
-question and “awaiting friends” statements preserved in historical release
-records. [The Driving category map](DRIVING_CATEGORY_PROPOSAL.md) proposes three
-functional families per Subject: **Harness & Vehicle Preparation**, **Driving
-Control & Coordination**, and **Terrain & Outings**. Its **15 core candidate
-skills plus optional Rider-only Road Driving Judgment** remain a proposal; no
-Driving records or category/schema/navigation support are implemented.
+question and “awaiting friends” statements preserved in historical records.
+[The Driving map](DRIVING_CATEGORY_PROPOSAL.md) now has a local first set under
+**Harness & Vehicle Preparation**, **Driving Control & Coordination**, and
+**Terrain & Outings**, separately identified for each Subject. The 15 core
+records and Rider-only Road Driving Judgment are authored locally with Category
+support; they are not part of the published Batch 07 curriculum or deployed app.
 
 Keep Rider/Horse assessments and progress independent. Equivalent movement names
 remain canonical across Categories; Driver Position & Rein Handling is
@@ -146,8 +205,8 @@ does not establish team proficiency. Shared care and theory remain in Husbandry
 and Theory & Knowledge. Haunches-Out classification and Rollback remain deferred.
 
 There is **no predefined number of remaining batches and no Batch 08 queued**.
-Driving is the next mapped expansion; its proposed records are not part of this
-release and app support remains unimplemented.
+Driving is the current mapped local expansion, with final verification and any
+publication/deployment requiring the release boundary described above.
 
 ## Batch 06 release
 
@@ -902,8 +961,9 @@ to the people responsible for care and their veterinarian.
   in the family description. A sport's breadth alone does not require a family.
 - Driving category placement is now approved under both Rider and Horse,
   superseding the earlier wait for feedback from driving friends. The
-  [family/skill map](DRIVING_CATEGORY_PROPOSAL.md) remains proposed; no Driving
-  records or category/schema/navigation support are implemented.
+  [first mapped set](DRIVING_CATEGORY_PROPOSAL.md) and Category support are
+  implemented locally, verified locally and ready. They are not published
+  or deployed; the verified production checkpoint remains Batch 07.
 - Contact/Connection has been reviewed through the classification rules; the
   existing-skill teaching route is published. No new Rider/Horse pair
   has been authored or published.

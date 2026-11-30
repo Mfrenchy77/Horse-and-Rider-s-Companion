@@ -204,7 +204,7 @@ class GuestSpotlightTour {
         title: 'Skill Families',
         message:
             'Skills are grouped into Skill Families across Husbandry, '
-            'In-Hand, Mounted, and Theory & Knowledge.',
+            'In-Hand, Mounted, Driving, and Theory & Knowledge.',
         cardBuilder: (ctx, details) => _TourCard(
           details: details,
           onPrimaryPressed: details.next,

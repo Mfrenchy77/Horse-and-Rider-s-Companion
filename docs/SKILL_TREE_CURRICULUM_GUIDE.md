@@ -31,7 +31,9 @@ The Horse and Rider's Companion Skill Tree is an **open, approachable educationa
 
 **Batch 07 scope and verification—published and deployed:** Curriculum `498daad` adds four version-1 levels: Rider/Horse Mounted Leg Yield Introductory and Turn on the Haunches Advanced. Counts are **33 families/118 skills/242 standards/84 legacy mappings**, preserving all 238 earlier standards/versions, guide exercises/fields, families, and mappings; 114 prior records are deep-identical. Walk Pirouette is the collected-walk Advanced extension within Turn on the Haunches; Canter Pirouette stays separate. Dictionary `029255f` adds 21 public-only projections for 235 meanings, preserving all 214 prior source objects and complete production documents. Its 21-entry archive stays private/draft; 12 manual-only flags remain. All 17 domain tests, the all-118/all-242 guide smoke, 24 V2 widget tests, 64 Dictionary tests/11 files, analysis, and server validation pass. UI `e3f8393` adds an accent Category eyebrow and accessible Category label to search family headers without changing names, filtering, progress, or navigation; mobile/desktop tests select the correct In-Hand/Mounted Haunches-In IDs/realms. The matching JS/WASM build, eight curriculum assets, and seed 235 pass artifact comparisons with private material excluded. Published `rev_000015`, Dictionary 235/version 12, Hosting `8f1d53009473a949`, all 26 public checks, and desktop/390×844 live review are verified. Live checks cover distinct search contexts, walk-only Leg Yield Introductory, Advanced Turn on the Haunches, Walk Pirouette help, and Horse browsing with Advanced retained/recording disabled. Checksum is `34d2807f03dd7b8963580b49262c4a3ebfa29c8c35fa3cd008005074bdce2ef4`; see [release evidence and saved baselines](PROJECT_STATE.md#batch-07-release). No progress/verification writes, Functions/rules/custom-claim changes, or push occurred.
 
-**Current Driving decision:** the owner approved Driving as its own Category under both Rider and Horse after feedback from driving friends. This supersedes earlier statements that placement was deferred. The [three-family map and 15 core skill candidates plus optional Road Driving Judgment](DRIVING_CATEGORY_PROPOSAL.md) remain proposed, with no category/schema/navigation support or curriculum records implemented. Historical release statements above describe their release-time decisions. There is no predefined remaining batch count and no Batch 08 queued; Driving is the next mapped expansion.
+**Current Driving status—verified locally and ready, not published/deployed:** The approved Category under both Subjects now has six locally authored families, 16 records, and 31 version-1 levels, bringing source totals to **39 families/134 skills/273 standards/84 mappings** while preserving the published **33/118/242/84** baseline. The [first set](DRIVING_CATEGORY_PROPOSAL.md) includes Rider-only Road Driving Judgment; the family/skill map and Category support are locally implemented. Global validation, all-134/all-273 guide rendering, all eight category-redesign tests, all nine guide tests, and all 27 V2 view tests pass. Aggregate analysis of 37 task files is clean; the release JavaScript/WebAssembly build passes. All ten curriculum JSON assets and the unchanged public seed 235 byte-match source; runtime outputs are nonempty and private archives plus the Driving proposal are excluded. Driving is verified locally and ready, not published or deployed. Nine Dictionary drafts remain private, six manual-only; the public seed stays 235. Seven content tests, 11 category/authoring tests, five Dictionary tests, four-file integrated Node checks, and eight Resource recommendation tests pass. Mobile 390/desktop 1200 tests cover distinct Driving/Mounted selection, direct read-only Horse Driving, and Back to Rider using the actual profile. Local checksum is `9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`; the 760.3 KB bundle is above the 700 KB warning but below the 900 KB maximum. Safety wording was shortened without changing levels, guides, or prior source. An older client maps unknown Driving to Other, so deploy the compatible client and affected curriculum/suggestion Functions before curriculum publication; refresh old web sessions/update installed clients. Existing binaries are not retroactively made Driving-safe. There is no predefined remaining batch count and no Batch 08 queued. Historical release statements above retain their release-time decisions.
+
+**Local navigation fix `e725301`:** 11 regression tests and clean analysis verify same-Subject Related Skills in both areas, My Skills using the actual profile, a clear Back to Rider action, and app/system Back restoring origin and level. No metadata or progress changes; not yet deployed.
 
 ## 2. Curriculum Organization
 
@@ -51,16 +53,16 @@ flowchart LR
 | Layer | User-Facing Term | Internal / Schema Identifier | Purpose & Boundary | Tracks Progress? |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Subject** | **Rider** or **Horse** | `subject`: `"rider"` \| `"horse"`<br>Browse Subject (`SkillTreeV2State.subject`) | Separates human competencies from equine competencies. Horse skills may be browsed from a Rider profile without a Horse recording target; recording still belongs to an explicit learner profile. | No |
-| **2. Category** | **Category** | JSON/Firestore: `realm`<br>Dart enum: `SkillCategory` | Top-level domain within a Subject:<br>• **Rider Categories (4):** `Husbandry`, `In-Hand` (`In_Hand`), `Mounted`, `Theory & Knowledge` (`Other`)<br>• **Horse Categories (2):** `In-Hand` (`In_Hand`), `Mounted` | No |
+| **2. Category** | **Category** | JSON/Firestore: `realm`<br>Dart enum: `SkillCategory` | Top-level domain within a Subject:<br>• **Published Rider Categories (4):** `Husbandry`, `In-Hand` (`In_Hand`), `Mounted`, `Theory & Knowledge` (`Other`)<br>• **Published Horse Categories (2):** `In-Hand` (`In_Hand`), `Mounted`<br>• **Local Driving addition:** both Subjects (`Driving`), giving 5 Rider/3 Horse Categories after release; not yet published/deployed. | No |
 | **3. Skill Family** | **Skill Family** | Collection: `SkillFamilies`<br>Field: `familyId` | Groups skills that share a clear functional or biomechanical theme for collapsible browsing. Never tracks completion or percentages. | **No** |
 | **4. Skill** | **Skill** | Collection: `SkillsV2`<br>Field: `id` (`<subject>.<realm>.<slug>`) | A single meaningful, standalone ability that a rider, owner, or trainer would reasonably assess as a capability on a profile. | Container only |
 | **5. Difficulty Level** | **Level** (`Introductory`, `Intermediate`, `Advanced`) | `availableLevels[]` & `levels.<level>`<br>Dart enum: `DifficultyState` | A substantively distinct performance standard within a Skill. Only levels with meaningfully different observable criteria are offered (1, 2, or 3 levels). | **Yes** (`Learning`, `Proficient`, `Verified`) |
 | *(Sub-layer)* | **What This Level Includes** (Components) | `levels.<level>.components[]` (`{title, description}`) | Named sub-tasks, knowledge items, or representative applications within a level. Indexed for search; never checked off individually. | **No** |
 
 > [!IMPORTANT]
-> **Terminology Rule (`Category` vs. `realm`):** Always use **"Category"** in user-facing UI labels, headings, filter chips, empty states, and accessibility text. Preserve `"realm"` in `curriculum/v2/*.json`, Firestore documents (`SkillFamilies`, `SkillsV2`), and `SkillCategory` (`Husbandry`, `In_Hand`, `Mounted`, `Other`) in internal Dart/backend code.
+> **Terminology Rule (`Category` vs. `realm`):** Always use **"Category"** in user-facing UI labels, headings, filter chips, empty states, and accessibility text. Preserve `"realm"` in `curriculum/v2/*.json`, Firestore documents (`SkillFamilies`, `SkillsV2`), and `SkillCategory` (`Husbandry`, `In_Hand`, `Mounted`, `Other`, and locally added `Driving`) in internal Dart/backend code.
 
-**Browsing and recording are separate:** Horse skills remain available from a Rider profile even when no Horse profile is selected. Show **Browsing Horse Skills** and disable recording in that context. Record Horse progress only from an explicit Horse profile with the appropriate permissions; selecting a browsing Subject or following a counterpart link must not create or infer a recording target. Preserve difficulty selection while navigating and keep Rider and Horse progress independent.
+**Browsing and recording are separate:** Horse skills remain available from a Rider profile even when no Horse profile is selected. Show **Browsing Horse Skills** and disable recording in that context. Record Horse progress only from an explicit Horse profile with the appropriate permissions; selecting a browsing Subject or following a counterpart link must not create or infer a recording target. Preserve difficulty selection while navigating and keep Rider and Horse progress independent. Both Related Skills areas remain within the viewed skill's Subject. My Skills follows the actual profile rather than a temporary browsing Subject. Back to Rider restores the actual Rider profile; app/system Back restores the originating context and level.
 
 ### 2.2 Category Boundaries
 
@@ -71,18 +73,21 @@ flowchart LR
 5. **Horse → In-Hand (`In_Hand`):** The horse's learned manners, confidence, and responsiveness on the ground—including leading, standing tied/quietly, cooperative behavior during daily/hoof/veterinary care (*Handling & Care*), travel/environmental composure, and work on the line. *(Horses do not have a separate Husbandry category; their cooperative care behaviors live here.)*
 6. **Horse → Mounted (`Mounted`):** The horse's learned balance, responsiveness, confidence, and self-carriage under saddle.
 
-**Approved future Category: Rider/Horse → Driving.** The six boundaries above
-describe implemented support. Driving will cover preparing and working with a
-horse in harness to draw a vehicle or other load. Its proposed families are
-Harness & Vehicle Preparation, Driving Control & Coordination, and Terrain &
-Outings, separately identified under each Subject. Keep existing In-Hand Ground
-Driving unchanged, without an attached vehicle/load. Drawing a vehicle or load
-belongs to Driving even when the person is on foot.
+**Locally implemented Category: Rider/Horse → Driving; not yet published or
+deployed.** The six boundaries above describe the published baseline. Driving
+covers preparing and working with a horse in harness to draw a vehicle or other
+load. Its six family records use the labels Harness & Vehicle Preparation,
+Driving Control & Coordination, and Terrain & Outings separately under each
+Subject. The first 16 skill records and 31 standards are local additions. Keep
+existing In-Hand Ground Driving unchanged, without an attached vehicle/load;
+drawing a vehicle/load belongs to Driving even when the person is on foot.
 Grade human preparation, cues, coordination, and judgment separately from equine
 balance, responsiveness, and confidence. Singles/pairs/teams are application and
 evidence scope, not level labels or automatic certification across arrangements.
-Shared Husbandry/Theory content stays in its existing home. See the
-[proposal and implementation boundary](DRIVING_CATEGORY_PROPOSAL.md).
+Shared Husbandry/Theory content stays in its existing home. The
+[Driving implementation/release boundary](DRIVING_CATEGORY_PROPOSAL.md) includes
+the required client/Functions deployment before publication and older-client
+refresh/update limitation.
 
 ### 2.3 Organizational Principles for Skill Families
 

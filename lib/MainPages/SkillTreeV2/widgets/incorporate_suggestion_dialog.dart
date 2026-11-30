@@ -134,6 +134,7 @@ class _IncorporateSuggestionDialogState
       'Husbandry' => SkillCategory.Husbandry,
       'In_Hand' => SkillCategory.In_Hand,
       'Mounted' => SkillCategory.Mounted,
+      'Driving' => SkillCategory.Driving,
       _ => SkillCategory.Other,
     };
   }

@@ -4,11 +4,33 @@
 
 **Current production release:** Batch 07 is published, deployed, and verified as **`rev_000015` / 33 families / 118 skills / 242 standards / 84 legacy mappings**, with **235 Dictionary meanings/version 12**. All 151 canonical source/export objects deeply match; revision 15 is completed/immutable, publication idle, and draft cleared. Dictionary publication created 21, updated none, and preserved all 214 earlier complete documents including timestamps/media/attributions. New public projections retain 12 manual-only flags, exclude private fields, and have valid links to 118 active skills. The matching JS/WASM build passes and all eight curriculum assets plus seed 235 byte-match source; private archives and Driving proposal are excluded. Hosting `8f1d53009473a949` released at `2026-11-30T03:47:48.501Z`; all 26 public byte/hash checks across both domains and desktop/390×844 live review pass. Revision 14, Dictionary 214/version 11, and client `0575c693e9d77bce` in verified clone `pre-batch-07-20261129` are saved for rollback. See [the Batch 07 release record](PROJECT_STATE.md#batch-07-release). Earlier release snapshots below are historical.
 
-**Current Driving decision:** after feedback from driving friends, the owner
-approved Driving as its own Category under both Rider and Horse. This supersedes
-the earlier pending/deferred placement statements retained below as history. The
-[Driving category map](DRIVING_CATEGORY_PROPOSAL.md) remains a design proposal;
-no Driving curriculum or category/schema/navigation support is implemented.
+**Current Driving status:** the approved Category under Rider and Horse and
+its first set are implemented **locally, not published/deployed**: six families,
+16 records, and 31 version-1 standards give **39/134/273/84** source totals while
+preserving the published **33/118/242/84** baseline. The 15 core records plus
+Rider-only Road Driving Judgment are included. Nine Dictionary meanings remain
+private drafts, six manual-only; public seed 235 is unchanged. Seven content,
+11 category/authoring, five Dictionary, four-file integrated Node, and eight
+Resource recommendation checks pass. Global validation, an all-134/all-273 guide
+smoke, all eight category-redesign tests, all nine guide tests, and all 27 V2 view
+tests pass, including
+mobile 390/desktop 1200 same-name Driving/Mounted selection and read-only Horse
+Driving with return to the actual Rider profile. Aggregate analysis of 37 task
+files is clean; the five Dictionary tests were rechecked after the private
+evidence update. The release JavaScript/WebAssembly build passes; all ten curriculum JSON
+assets and unchanged public seed 235 byte-match source. Runtime outputs are
+nonempty; private archives and the Driving proposal are excluded. Driving is
+verified locally and ready, not published or deployed. Local navigation fix `e725301` has 11 passing regression tests and clean
+analysis, preserves metadata/progress, and restores Subject/profile/origin/level
+consistently. Current checksum is
+`9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`;
+the 760.3 KB bundle exceeds the 700 KB warning but stays below the 900 KB maximum.
+New safety wording is shorter without changing levels, guides, or old source. See [the Driving map and release boundary](DRIVING_CATEGORY_PROPOSAL.md).
+An older client maps Driving to Other: deploy the compatible client and affected
+curriculum/suggestion Functions before publishing, then refresh old web sessions
+or update installed clients. A new release cannot retrofit the old binary.
+Earlier deferred placement statements below are retained as history. There is no
+predefined remaining batch count and no Batch 08 queued.
 
 ## Batch 07 coverage and release snapshot
 
@@ -376,10 +398,10 @@ The [Curriculum Guide, Section 3.2](SKILL_TREE_CURRICULUM_GUIDE.md) already iden
 **Original scope question (historical):** the category model currently allows Horse only `In_Hand` and `Mounted` ([validator](../functions/curriculum_validator.js)); vehicle work is not accurately described as either. Decide how driving belongs in navigation/schema before authoring practical records. Do not put it in Horse `Other`, label it Mounted merely to pass validation, or hide it inside Advanced Ground Driving. This is a separately scoped architecture/curriculum task with specialist safety review.
 
 **Current owner decision:** Driving belongs in its own Category under both Rider
-and Horse. The [proposal](DRIVING_CATEGORY_PROPOSAL.md) now supplies a bounded
-functional map, while category/schema/navigation changes and assessment records
-remain unimplemented. Existing Ground Driving stays In-Hand. The approved
-placement resolves the earlier question; it does not publish the proposed map.
+and Horse. The [first mapped set](DRIVING_CATEGORY_PROPOSAL.md) and Category
+support are implemented locally, verified locally and ready. Driving is
+not published or deployed. Existing Ground Driving stays In-Hand. The approved
+placement resolves the earlier question; it does not itself publish the map.
 
 ## Resolved historical findings excluded from the backlog
 
@@ -389,7 +411,7 @@ Likewise, basic seat/balance, emergency recovery, hoof handling, cooperative car
 
 ## Next decision and implementation boundary
 
-The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Batch 07 is published, deployed, and verified at revision 15/118 skills/242 standards and Dictionary 235/version 12, with all 214 earlier complete Dictionary documents preserved, Hosting `8f1d53009473a949`, and all public/live checks passing. Driving Category placement is approved under both Subjects; its map remains proposed and its app support is not implemented. Haunches-Out classification and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
+The **Contact/Connection, disease-prevention, Ambling Gaits, and Jumping updates** and earlier batches are published. Batch 06 is published as `rev_000014` at 118 skills/238 standards with Dictionary 214/version 11, deployed as Hosting `0575c693e9d77bce` from `cda198e`, and verified by SDK, build/public artifacts, and live browser review. Batch 07 is published, deployed, and verified at revision 15/118 skills/242 standards and Dictionary 235/version 12, with all 214 earlier complete Dictionary documents preserved, Hosting `8f1d53009473a949`, and all public/live checks passing. Driving Category placement is approved under both Subjects, and the first set/Category support are implemented locally; Driving is verified locally and ready, not published or deployed. Haunches-Out classification and the distinct Rollback boundary remain deferred; no Half-Pass merger is authorized. Horse browsing from a Rider profile is allowed without a recording target, with a **Browsing Horse Skills** notice; record Horse progress only from an explicit authorized Horse profile. Keep future UI work focused on a clear primary action and brief, understandable wording. Explain technical terms with plain-language help and published Dictionary meanings rather than changing published meaning or weakening assessment standards.
 
 Before any approved curriculum change: preserve identities and previous titles; assess material standards/version impact; validate local files; export a reviewable bundle; compare with the then-current live revision; and use versioned publication only within explicit release authorization. This report is not such approval.
 

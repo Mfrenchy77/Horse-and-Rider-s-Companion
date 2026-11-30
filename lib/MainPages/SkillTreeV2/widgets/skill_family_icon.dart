@@ -157,6 +157,7 @@ class SkillFamilyIcon extends StatelessWidget {
     SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
     SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
     SkillCategory.Mounted => HorseAndRiderIcons.riding,
+    SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
     _ => HorseAndRiderIcons.riderSkillIcon,
   };
 

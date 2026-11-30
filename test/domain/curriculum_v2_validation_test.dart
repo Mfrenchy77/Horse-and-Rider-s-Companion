@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 
 void main() {
   group('Skill Tree 2.0 curriculum JSON validation', () {
@@ -24,14 +25,7 @@ void main() {
           .toList();
       familyById = {for (final f in families) f.id: f};
 
-      const skillFiles = [
-        'curriculum/v2/skills_rider_husbandry.json',
-        'curriculum/v2/skills_rider_in_hand.json',
-        'curriculum/v2/skills_rider_mounted.json',
-        'curriculum/v2/skills_rider_theory.json',
-        'curriculum/v2/skills_horse_in_hand.json',
-        'curriculum/v2/skills_horse_mounted.json',
-      ];
+      const skillFiles = AssetCurriculumV2Loader.skillAssetPaths;
       skills = [];
       for (final path in skillFiles) {
         final raw = jsonDecode(File(path).readAsStringSync()) as List<dynamic>;
@@ -65,13 +59,13 @@ void main() {
     });
 
     test('contains expected families, skills, and level standards', () {
-      expect(families.length, 33);
-      expect(skills.length, 118);
+      expect(families.length, 39);
+      expect(skills.length, 134);
       final totalLevels = skills.fold<int>(
         0,
         (sum, s) => sum + s.availableLevels.length,
       );
-      expect(totalLevels, 242);
+      expect(totalLevels, 273);
 
       // Wave 1, Wave 2, Wave 3 & Batch 1/2 3-level progression checks
       for (final id in [
@@ -604,14 +598,7 @@ void main() {
           'relatedDictionaryTerms',
           'relatedSkillIds',
         };
-        const skillFiles = [
-          'curriculum/v2/skills_rider_husbandry.json',
-          'curriculum/v2/skills_rider_in_hand.json',
-          'curriculum/v2/skills_rider_mounted.json',
-          'curriculum/v2/skills_rider_theory.json',
-          'curriculum/v2/skills_horse_in_hand.json',
-          'curriculum/v2/skills_horse_mounted.json',
-        ];
+        const skillFiles = AssetCurriculumV2Loader.skillAssetPaths;
         for (final path in skillFiles) {
           final rawList =
               jsonDecode(File(path).readAsStringSync()) as List<dynamic>;
@@ -634,7 +621,7 @@ void main() {
           }
         }
 
-        expect(skills.length, 118);
+        expect(skills.length, 134);
         for (final skill in skills) {
           final id = skill.id;
           final guide = skill.learningGuide;

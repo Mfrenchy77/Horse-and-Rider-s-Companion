@@ -12,11 +12,11 @@ import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 /// require duplicated artwork.
 ///
 /// Note on taxonomy alignment:
-/// - Rider currently exposes 4 curriculum categories (`Husbandry`, `In-Hand`,
-///   `Mounted`, `Theory & Knowledge`), mapped 1:1 to [riderHusbandry],
-///   [riderInHand], [riderMounted], and [riderTheoryKnowledge].
-/// - Horse currently exposes 2 curriculum categories (`In-Hand`, `Mounted`),
-///   mapped to [horseInHand] and [horseMounted].
+/// - Rider exposes Husbandry, In-Hand, Mounted, Driving, and
+///   Theory & Knowledge.
+/// - Horse exposes In-Hand, Mounted, and Driving.
+/// - Driving reuses the owner's horse icon until dedicated artwork is
+///   available.
 /// - The remaining two complementary Horse illustrations
 ///   ([horseCareWellbeing] and [horsePartnershipConfidence]) are bundled for
 ///   reuse in Horse Profile wellness summaries, Training Logbook milestones, or
@@ -67,6 +67,7 @@ class SkillCategoryIllustrationAssets {
       return switch (realm) {
         SkillCategory.In_Hand => horseInHand,
         SkillCategory.Mounted => horseMounted,
+        SkillCategory.Driving => null,
         SkillCategory.Husbandry => horseCareWellbeing,
         SkillCategory.Other => horsePartnershipConfidence,
       };
@@ -75,6 +76,7 @@ class SkillCategoryIllustrationAssets {
       SkillCategory.Husbandry => riderHusbandry,
       SkillCategory.In_Hand => riderInHand,
       SkillCategory.Mounted => riderMounted,
+      SkillCategory.Driving => null,
       SkillCategory.Other => riderTheoryKnowledge,
     };
   }
@@ -109,6 +111,7 @@ class SkillCategoryIllustration extends StatelessWidget {
     SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
     SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
     SkillCategory.Mounted => HorseAndRiderIcons.riding,
+    SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
     SkillCategory.Other =>
       subject == SkillSubject.horse
           ? HorseAndRiderIcons.horseIcon

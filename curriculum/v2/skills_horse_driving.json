@@ -1,0 +1,814 @@
+[
+  {
+    "id": "horse.driving.harness_vehicle_confidence",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.harness_vehicle_preparation",
+    "name": "Harness & Vehicle Confidence",
+    "aliases": [
+      "Harness acceptance",
+      "Carriage confidence",
+      "Vehicle acceptance"
+    ],
+    "summary": "Cooperating willingly with familiar driving harness, an attached vehicle, and the preparation and finishing routines.",
+    "purpose": "Separates the horse's confidence and responsiveness from the human work of inspecting, fitting, and operating the equipment.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Remaining attentive and willing through familiar harness and vehicle routines, with small starts and stops under capable guidance.",
+        "components": [
+          {
+            "title": "Cooperate with familiar preparation",
+            "description": "Accept normal handling and fitting of familiar driving harness and the taught hitching and unhitching routine without rushing, evasion, or shutting down. The crew remains responsible for all equipment checks and procedures."
+          },
+          {
+            "title": "Stay responsive with the vehicle",
+            "description": "Stand, move forward, and return to a quiet halt with the familiar vehicle on checked level ground. Remain able to respond to light, known cues rather than merely staying motionless while anxious."
+          }
+        ],
+        "learning": "Participates in familiar routines but sometimes shows tension, hurried steps, or difficulty standing and responding when the vehicle moves.",
+        "proficient": "With a capable driver and crew, willingly cooperates with familiar harnessing, hitching, and unhitching, stands attentively, and makes calm starts and stops with the vehicle on checked level ground. Remains responsive to light known cues without rushing, freezing, or needing restraint to suppress distress.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Remaining willing and responsive through familiar vehicle routines in a suitably prepared second setting or modest everyday variation.",
+        "components": [
+          {
+            "title": "Cope with a prepared variation",
+            "description": "Maintain attention through a planned, low-risk change such as another suitable preparation area or a familiar helper moving around the equipment. People check the environment and equipment before introducing the change."
+          },
+          {
+            "title": "Recover and keep communicating",
+            "description": "After a mild distraction, return to standing or easy movement on familiar guidance without sustained tension or rushing. Large startle tests, trapped exposure, and forced contact are not required."
+          }
+        ],
+        "learning": "Copes with a planned variation but needs the setting simplified to regain easy attention or an unhurried response.",
+        "proficient": "With capable people and suitable equipment, remains willing and responsive through familiar vehicle preparation, waiting, starts, and finishing in a prepared second setting or modest everyday variation. Recovers calmly from mild distraction on familiar cues without sustained tension, freezing, or rushing.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.harnessing_hitching",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.in_hand.ground_driving",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.walk",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 10,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Notice Willing Attention During Familiar Vehicle Preparation",
+          "focusLevel": "introductory",
+          "summary": "Let the experienced driver and crew use the horse's established preparation routine. Observe how the horse stands, looks, breathes, and responds to a familiar request before and after the vehicle is attached. Keep the movement short and familiar.",
+          "whatToNotice": "Quiet standing should come with normal attention and the ability to respond. Stillness alone is not enough to judge comfort."
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Keep Familiar Vehicle Routines Easy in a Second Setting",
+          "focusLevel": "intermediate",
+          "summary": "Choose a checked preparation area or another modest change already judged suitable by the instructor. Keep the familiar routine and helper communication, allow time to notice the change, and simplify or finish if the horse becomes tense.",
+          "whatToNotice": "Does the horse return to easy, willing responses after a mild distraction, without people needing to hold it through fear?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse becomes still but stops responding",
+          "guidance": "Treat this as a reason to pause and assess comfort, not as a successful confidence test. Return to easier preparation with specialist help."
+        }
+      ],
+      "trainerInsight": "A confident driving horse can keep communicating with people; silence and immobility are not substitutes for willing cooperation. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not attach a vehicle as a first exposure or keep a frightened horse confined between equipment. Specialist preparation comes before these practice ideas.",
+      "relatedDictionaryTerms": [
+        "habituation",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.harnessing_hitching",
+        "horse.in_hand.ground_driving"
+      ]
+    }
+  },
+  {
+    "id": "horse.driving.walk",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.control_coordination",
+    "name": "Walk",
+    "aliases": [
+      "Driving walk",
+      "Carriage walk"
+    ],
+    "summary": "Walking willingly in a regular four-beat rhythm while drawing a suitable vehicle and following clear driver guidance.",
+    "purpose": "Provides comfortable, responsive forward movement in the horse's actual driving arrangement.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Keeping an easy regular walk on simple lines with a familiar vehicle.",
+        "components": [
+          {
+            "title": "Maintain willing forward steps",
+            "description": "Walk with four distinct beats and a comfortable tempo while drawing the vehicle on checked level ground, without rushing or repeatedly stopping against the request."
+          },
+          {
+            "title": "Follow familiar guidance",
+            "description": "Maintain a straight line or broad curve on clear light cues, with relaxed attention and enough activity to move the vehicle comfortably."
+          }
+        ],
+        "learning": "Walks with the vehicle but sometimes hesitates, rushes, or needs repeated guidance to maintain an easy rhythm.",
+        "proficient": "With capable driver guidance and suitable equipment, willingly maintains a regular four-beat walk on straight lines and broad curves, draws the vehicle with comfortable effort, and follows light known cues without rushing, bracing, or repeated stopping.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Offering modest shorter and longer walk steps without losing rhythm or comfortable forward effort.",
+        "components": [
+          {
+            "title": "Adjust the stride in walk",
+            "description": "Respond to clear requests for a small change in stride length without shuffling, hurrying, or changing gait."
+          },
+          {
+            "title": "Keep balance and return smoothly",
+            "description": "Remain comfortable with the vehicle through the adjustment and return to an easy working walk when the cue softens."
+          }
+        ],
+        "learning": "Offers walk adjustment but occasionally loses the four-beat rhythm, rushes, or struggles to return to the usual pace.",
+        "proficient": "With a capable driver, offers modest shorter and longer walk steps on light cues while retaining four clear beats, calm attention, and comfortable effort with the vehicle. Returns smoothly to the usual working walk without bracing or changing gait.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.walk",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.transitions",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Observe a Willing Walk With the Familiar Vehicle",
+          "focusLevel": "introductory",
+          "summary": "Have a capable driver choose simple lines and broad curves on checked level ground. Observe the horse's four-beat rhythm and easy forward response, keeping the work short and familiar.",
+          "whatToNotice": "Look for comfortable pulling effort without continual stronger cues, bracing against rein guidance, or excessive strained effort."
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Notice Rhythm Through Small Driven Walk Adjustments",
+          "focusLevel": "intermediate",
+          "summary": "Let a capable driver request a small stride adjustment and return to working walk on a suitable level line. Use the range already appropriate for the horse and its vehicle.",
+          "whatToNotice": "Does the horse keep four clear beats and recover its ordinary walk without tension or a gait change?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse shortens into hesitant or uneven steps",
+          "guidance": "Stop asking for the change, return to easier work, and review comfort and the vehicle's demand with the instructor."
+        }
+      ],
+      "trainerInsight": "A regular walk with a vehicle is an active, comfortable response; hesitation should not be mistaken for a refined short stride. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Unevenness or unusual effort is a reason to stop and investigate with appropriate help, not a training target.",
+      "relatedDictionaryTerms": [
+        "rhythm",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.walk",
+        "horse.driving.harness_vehicle_confidence"
+      ]
+    }
+  },
+  {
+    "id": "horse.driving.trot",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.control_coordination",
+    "name": "Trot",
+    "aliases": [
+      "Driving trot",
+      "Carriage trot"
+    ],
+    "summary": "Trotting willingly with a suitable vehicle in a regular two-beat diagonal rhythm, with useful stride adjustment as training develops.",
+    "purpose": "Builds comfortable and responsive trotting ability in harness without requiring a particular breed style or competition pace.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Offering a steady working trot with the vehicle on simple lines.",
+        "components": [
+          {
+            "title": "Maintain regular diagonal steps",
+            "description": "Keep a comfortable two-beat trot while drawing the suitable vehicle, without rushing, breaking gait, or repeatedly bracing against guidance."
+          },
+          {
+            "title": "Stay balanced on generous lines",
+            "description": "Follow straight lines and broad curves with calm attention and a consistent, workable pace under capable guidance."
+          }
+        ],
+        "learning": "Offers trot but sometimes rushes, loses rhythm on a broad curve, or needs the task shortened to regain comfortable movement.",
+        "proficient": "With a capable driver and suitable vehicle, willingly maintains short sections of regular two-beat trot on straight lines and generous curves, keeps a comfortable pace, and remains responsive to light familiar cues without rushing or bracing.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Changing trot stride length within a comfortable range and returning smoothly to working trot.",
+        "components": [
+          {
+            "title": "Adjust without changing the gait",
+            "description": "Offer modest shorter and longer diagonal steps on clear cues, retaining an even two-beat rhythm and suitable tempo rather than running faster."
+          },
+          {
+            "title": "Keep comfortable effort",
+            "description": "Stay balanced while drawing the vehicle and return to the usual working trot when the request softens, without sustained tension or loss of rhythm."
+          }
+        ],
+        "learning": "Offers stride changes but sometimes hurries, loses diagonal rhythm, or needs support to return to a steady working trot.",
+        "proficient": "With capable guidance, offers modest shorter and longer trot strides while retaining regular two-beat rhythm, suitable tempo, and comfortable effort with the vehicle. Returns smoothly to working trot on light cues without rushing, bracing, or breaking gait.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.trot",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.transitions",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.theory.gaits_footfalls",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 30,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Observe Comfortable Two-Beat Trot With a Vehicle",
+          "focusLevel": "introductory",
+          "summary": "Have a capable driver choose short trot sections on straight lines and generous curves. Watch for regular diagonal steps, willing forward movement, and an easy return to simpler work before fatigue.",
+          "whatToNotice": "Is the horse comfortable and attentive, rather than hurrying away from the vehicle or leaning against the rein?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Keep Diagonal Rhythm Through Driven Trot Changes",
+          "focusLevel": "intermediate",
+          "summary": "On a familiar level route, let the driver request a small change in stride length and then ordinary working trot. Compare the horse's rhythm before, during, and after.",
+          "whatToNotice": "Longer steps should not require a hurried tempo, a different gait, or growing tension."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Trot becomes quick and tense when a longer stride is requested",
+          "guidance": "Return to the familiar working trot, reduce the demand, and review fitness and vehicle effort before trying a smaller request."
+        }
+      ],
+      "trainerInsight": "The horse's useful trot range is the range it can offer with regular diagonal rhythm and comfortable effort. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Stop for new unevenness or persistent reluctance. A vehicle can make an unsuitable workload harder to escape.",
+      "relatedDictionaryTerms": [
+        "trot",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.trot",
+        "horse.driving.harness_vehicle_confidence"
+      ]
+    }
+  },
+  {
+    "id": "horse.driving.transitions",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.control_coordination",
+    "name": "Transitions",
+    "aliases": [
+      "Driving transitions",
+      "Driven halts",
+      "Moving off in harness"
+    ],
+    "summary": "Responding willingly to starts, halts, and walk-trot changes while staying balanced with the attached vehicle.",
+    "purpose": "Supports clear communication and safe, predictable changes in movement in the driving context.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Offering calm halt-walk-halt changes and attentive standing with the familiar vehicle.",
+        "components": [
+          {
+            "title": "Start without rushing",
+            "description": "Move forward into regular walk on a clear familiar cue without lunging ahead, backing, or remaining braced against the harness."
+          },
+          {
+            "title": "Halt and remain responsive",
+            "description": "Slow into a quiet halt, stay comfortably aligned with the vehicle, and wait with normal attention until the next clear request."
+          }
+        ],
+        "learning": "Responds to simple changes but sometimes rushes the first steps, steps backward at halt, or has difficulty waiting attentively.",
+        "proficient": "With capable driver guidance and a suitable vehicle, willingly makes calm halt-walk-halt changes, maintains comfortable alignment, and stands attentively ready for the next cue. Does not rush, brace, or back against the request.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Making balanced walk-trot and trot-walk changes within a simple sequence including halt.",
+        "components": [
+          {
+            "title": "Change gait clearly",
+            "description": "Respond to familiar light cues with a clear change between regular walk and two-beat trot, without running through the change or sustained resistance."
+          },
+          {
+            "title": "Stay balanced through connected requests",
+            "description": "Keep a suitable vehicle pace and willing attention across a short planned sequence, settling into quiet walk before halt."
+          }
+        ],
+        "learning": "Makes gait changes but sometimes rushes, becomes hesitant, or loses easy attention as the requests are linked.",
+        "proficient": "With a capable driver, willingly performs a simple sequence of walk-trot, trot-walk, and walk-halt changes on light clear cues, maintaining balance and suitable vehicle pace. Settles into quiet walk and attentive halt without rushing through the request or bracing against it.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.walk",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.trot",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Observe Attentive Starts and Halts in Harness",
+          "focusLevel": "introductory",
+          "summary": "A capable driver chooses a quiet level place for familiar halt-walk-halt changes. Watch the first steps and the pause at halt, with helpers following the agreed routine.",
+          "whatToNotice": "Can the horse move promptly without rushing and stand while still able to notice and answer the driver?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Notice Balance Across a Connected Driving Sequence",
+          "focusLevel": "intermediate",
+          "summary": "Let the capable driver link a few walk-trot-walk changes and finish in an easy halt. Keep enough space and stop the exercise before repeated cues or fatigue make the changes tense.",
+          "whatToNotice": "Look for clear gait changes with suitable vehicle pace, not a horse running forward or being held backward between requests."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse rushes as the driver prepares a change",
+          "guidance": "Simplify the sequence, check cue clarity and comfort, and let the instructor return to an easier familiar task."
+        }
+      ],
+      "trainerInsight": "Good transition evidence shows the horse answering a clear request, not merely following the same repeated pattern. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "New difficulty slowing or starting needs a comfort, equipment, and fitness review rather than a stronger restraint.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.transitions",
+        "horse.driving.harness_vehicle_confidence"
+      ]
+    }
+  },
+  {
+    "id": "horse.driving.steering_navigation",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.control_coordination",
+    "name": "Steering & Navigation",
+    "aliases": [
+      "Driving steering",
+      "Carriage cones",
+      "Driven circles",
+      "Driven serpentine"
+    ],
+    "summary": "Following clear direction cues while drawing a vehicle through suitable lines, turns, and changes of direction.",
+    "purpose": "Assesses the horse's balance and responsiveness on a route, while the driver remains responsible for planning safe vehicle clearance.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Following straight lines and broad walk turns with the familiar vehicle.",
+        "components": [
+          {
+            "title": "Answer direction cues willingly",
+            "description": "Follow familiar light guidance in both directions without bracing, rushing, or excessive neck bend."
+          },
+          {
+            "title": "Stay balanced with the vehicle",
+            "description": "Keep an easy regular walk through a broad turn and return calmly to a straight line. The driver selects safe space for the whole arrangement."
+          }
+        ],
+        "learning": "Follows broad lines but sometimes drifts, rushes a turn, or needs repeated guidance to regain comfortable alignment.",
+        "proficient": "With capable driver guidance and suitable equipment, willingly follows straight lines and broad walk turns in both directions, maintaining comfortable balance and a regular walk. Straightens on light clear cues without rushing, bracing, or excessive neck bend.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Remaining balanced and responsive through linked bends and changes of direction at walk and suitable trot.",
+        "components": [
+          {
+            "title": "Follow connected changes",
+            "description": "Respond clearly to changes of direction on a planned route, with enough forward activity for the vehicle and no sudden rushing across a bend."
+          },
+          {
+            "title": "Keep rhythm through suitable turns",
+            "description": "Maintain a regular gait and calm attention as the driver adjusts the line or pace. The horse is not responsible for judging gaps or wheel clearance."
+          }
+        ],
+        "learning": "Follows linked turns but sometimes loses rhythm or needs the route simplified to keep a light, willing response.",
+        "proficient": "With a capable driver, willingly follows linked bends and changes of direction at walk and suitable trot, maintaining regular rhythm, balance, and light responsiveness with the vehicle. Returns to an easier line or pace on clear guidance without rushing, bracing, or becoming stuck.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.steering_navigation",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.walk",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.terrain_obstacles",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 50,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Observe Light Direction Responses on Broad Driven Lines",
+          "focusLevel": "introductory",
+          "summary": "A capable driver chooses generous walk turns and straight lines on checked ground. Observe how readily the horse follows familiar direction cues and settles after each turn.",
+          "whatToNotice": "Does the horse keep regular steps and a comfortable neck rather than rushing or being pulled through the turn?"
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Keep Driven Bends Responsive Through a Linked Route",
+          "focusLevel": "intermediate",
+          "summary": "Let a capable driver use a simple, generously spaced marker route at walk and a suitable trot. Observe the horse's rhythm and willingness as direction and line change.",
+          "whatToNotice": "A horse can answer well even when the driver elects to widen a route. Do not grade the horse on the person's route-planning error."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse braces as turns are linked",
+          "guidance": "Use wider lines and an easier pace, check harness and vehicle demands, and restore light, familiar responses with the instructor."
+        }
+      ],
+      "trainerInsight": "Horse steering proficiency concerns its response and balance; choosing a safe wheel path remains the driver's job. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not hold the horse in an unsuitable tight turn to make a route succeed. Simplify before comfort or balance is lost.",
+      "relatedDictionaryTerms": [
+        "aids",
+        "bend",
+        "rhythm"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.steering_navigation",
+        "horse.driving.transitions"
+      ]
+    }
+  },
+  {
+    "id": "horse.driving.rein_back",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.control_coordination",
+    "name": "Rein Back",
+    "aliases": [
+      "Backing in harness",
+      "Backing a carriage",
+      "Driven rein back"
+    ],
+    "summary": "Offering willing, controlled backward steps with a suitable vehicle while staying aligned and responsive to a clear finish cue.",
+    "purpose": "Assesses the horse's learned backward response in harness, distinct from the driver's planning of the vehicle route.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Offering a few calm straight backward steps and a clear return to halt or forward walk.",
+        "components": [
+          {
+            "title": "Answer the familiar backward cue",
+            "description": "From an attentive halt on checked level ground, offer a small number of coordinated backward steps without rushing, dragging, or sustained resistance."
+          },
+          {
+            "title": "Stay aligned and finish willingly",
+            "description": "Remain comfortably aligned with suitable harness and vehicle, then halt or walk forward when the cue changes. The driver and helper check all space and equipment clearance."
+          }
+        ],
+        "learning": "Offers a backward response but sometimes hesitates, becomes crooked, or has difficulty finishing without more pressure.",
+        "proficient": "With a capable driver, helper, and suitable vehicle on clear level ground, willingly offers a few controlled straight backward steps, stays comfortably aligned, and returns to halt or forward walk on a clear cue without rushing, dragging, or sustained bracing.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Maintaining willing backward responses through a simple repositioning task with forward realignment as needed.",
+        "components": [
+          {
+            "title": "Repeat a light backward response",
+            "description": "Offer short controlled backward sections without becoming increasingly tense or leaning against the equipment."
+          },
+          {
+            "title": "Follow forward resets and a clear finish",
+            "description": "Respond calmly when the driver asks for a forward step or halt to keep alignment safe. The horse is not assessed on the person's choice of parking space or route."
+          }
+        ],
+        "learning": "Can repeat the response but sometimes loses alignment or willingness as backing and forward resets are connected.",
+        "proficient": "With capable guidance and suitable equipment, willingly follows a simple repositioning task using short backward sections and forward resets as needed, retaining comfortable alignment and light responsiveness. Finishes calmly at halt or forward walk without increasing tension or bracing.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.rein_back",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.driving.transitions",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.timing_reinforcement",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Observe a Small Willing Backward Response With a Vehicle",
+          "focusLevel": "introductory",
+          "summary": "A capable driver and helper choose checked level ground and the horse's familiar suitable arrangement. Observe a few straight backward steps and a calm finish, stopping before tension or crookedness develops.",
+          "whatToNotice": "Look for willing movement and a prompt change back to halt or forward walk, not the number of steps gained."
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Keep Backward and Forward Responses Easy While Repositioning",
+          "focusLevel": "intermediate",
+          "summary": "Let the driver use short backing sections with forward resets in a simple repositioning task. Observe whether the horse keeps answering lightly instead of anticipating a prolonged backward demand.",
+          "whatToNotice": "A clear forward response after backing helps show that the horse is listening rather than stuck against the equipment."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse becomes crooked or increasingly reluctant",
+          "guidance": "Stop the task, review comfort and alignment, and return to a smaller familiar response with specialist help."
+        }
+      ],
+      "trainerInsight": "A willing driven rein back includes the ability to stop backing; the finish is part of the response. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not use the vehicle to block, trap, or force a backward response. New resistance warrants a comfort and equipment review.",
+      "relatedDictionaryTerms": [
+        "rein-back",
+        "straightness",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.rein_back",
+        "horse.driving.transitions"
+      ]
+    }
+  },
+  {
+    "id": "horse.driving.terrain_obstacles",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Driving",
+    "familyId": "horse.driving.terrain_outings",
+    "name": "Terrain & Obstacle Negotiation",
+    "aliases": [
+      "Driving terrain",
+      "Carriage obstacles",
+      "Driven water crossing",
+      "Driving slopes"
+    ],
+    "summary": "Remaining willing, balanced, and responsive while drawing a suitable vehicle over checked surface changes, gentle gradients, and simple obstacles.",
+    "purpose": "Assesses comfortable equine movement and confidence in the driving environment while people remain responsible for judging the route.",
+    "safety": [
+      "Use a capable driver and helpers with suitable, correctly fitted harness and vehicle. Learn new vehicle work with a driving specialist.",
+      "Check comfort, fitness, footing, and required effort. Keep capable control; never leave a hitched horse unattended or tied to a fixed object.",
+      "Pause for fear, pain, fatigue, irregular steps, or lost responsiveness. Standing frozen is not evidence of confidence.",
+      "Record the demonstrated single, pair, or team arrangement and each participant's role; proficiency does not transfer automatically."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Following capable guidance over a simple suitable surface change or generous gap at walk.",
+        "components": [
+          {
+            "title": "Notice and continue willingly",
+            "description": "Attend to the ground or a simple obstacle without rushing, freezing, or being driven through fear. The driver first checks that the whole route is suitable."
+          },
+          {
+            "title": "Maintain comfortable movement",
+            "description": "Keep a regular workable walk and respond to light familiar guidance through the change, then settle back into easy movement on the clear exit."
+          }
+        ],
+        "learning": "Negotiates a simple change but sometimes hesitates, hurries, or needs the line made easier to recover willing responses.",
+        "proficient": "With capable guidance and a suitable vehicle, willingly negotiates a checked simple surface change or generous gap at walk, maintains comfortable balance and regular steps, and remains responsive without rushing or being forced through distress.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Remaining balanced and responsive on a suitable short off-road route with gentle gradients and varied ground.",
+        "components": [
+          {
+            "title": "Adapt movement to suitable ground",
+            "description": "Adjust steps and effort to an appropriate change in surface or gentle gradient while maintaining calm attention. People select the ground, manage the vehicle, and judge when to stop."
+          },
+          {
+            "title": "Stay willing and recover",
+            "description": "Follow a change of line or pace and return to easy movement after a mild distraction, without prolonged tension, rushing, or repeated resistance."
+          }
+        ],
+        "learning": "Copes with the route but sometimes hurries on a slope, loses rhythm, or needs an easier section to regain comfortable attention.",
+        "proficient": "With capable driver guidance and suitable equipment, willingly follows a short appropriate off-road route with gentle gradients and varied ground, adapting steps and effort while remaining balanced and responsive. Settles after mild distractions and follows easier lines or pace changes without rushing or sustained tension.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.terrain_obstacles",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.driving.harness_vehicle_confidence",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "horse.driving.steering_navigation",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 10,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Notice Comfortable Steps Over a Checked Driven Surface Change",
+          "focusLevel": "introductory",
+          "summary": "A capable driver selects a simple suitable surface change or generous obstacle gap and checks the whole route. Observe the horse at walk, letting it notice the change without making the task bigger or faster.",
+          "whatToNotice": "Willing movement and responsiveness matter more than crossing immediately. Simplify when attention becomes fear."
+        },
+        {
+          "badge": "Practice Idea",
+          "title": "Observe Balance and Recovery on a Suitable Driven Outing",
+          "focusLevel": "intermediate",
+          "summary": "Let the instructor select a short familiar off-road route with suitable gentle gradients. Watch how the horse adjusts its steps and effort, follows easier pace requests, and returns to calm movement after mild distractions.",
+          "whatToNotice": "Do not grade the horse on a driver's unsuitable route choice. Look for comfortable movement in the setting actually prepared for it."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse rushes or freezes near a change in ground",
+          "guidance": "Pause and simplify under specialist guidance, checking comfort and route suitability rather than repeating the same frightening approach."
+        }
+      ],
+      "trainerInsight": "A driving horse's terrain confidence is willing, adjustable movement, not tolerance of whatever route a person chooses. Record the demonstrated arrangement; this result does not certify a different configuration.",
+      "welfareNote": "Do not use steep ground, deep water, tight gaps, or trapped exposure to prove confidence. The horse must have a safe, suitable task.",
+      "relatedDictionaryTerms": [
+        "habituation",
+        "rhythm",
+        "aids"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.terrain_obstacles",
+        "horse.driving.steering_navigation"
+      ]
+    }
+  }
+]

@@ -28,6 +28,9 @@ enum SkillCategory {
 
   /// Category for skills related to horse care and management
   Husbandry,
+
+  /// Category for work in harness drawing a vehicle or other load
+  Driving,
 }
 
 /// Model of a Skill
@@ -139,6 +142,8 @@ class Skill implements Comparable<Skill> {
         return 'In_Hand';
       case SkillCategory.Mounted:
         return 'Mounted';
+      case SkillCategory.Driving:
+        return 'Driving';
       case SkillCategory.Other:
         return 'Other';
     }
@@ -166,6 +171,8 @@ class Skill implements Comparable<Skill> {
         return SkillCategory.In_Hand;
       case 'Mounted':
         return SkillCategory.Mounted;
+      case 'Driving':
+        return SkillCategory.Driving;
       default:
         return SkillCategory.Other;
     }

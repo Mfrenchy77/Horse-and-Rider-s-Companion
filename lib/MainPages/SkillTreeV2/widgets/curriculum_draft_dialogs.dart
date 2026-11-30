@@ -17,6 +17,7 @@ String _realmSlug(SkillCategory realm) {
     SkillCategory.Husbandry => 'husbandry',
     SkillCategory.In_Hand => 'in_hand',
     SkillCategory.Mounted => 'mounted',
+    SkillCategory.Driving => 'driving',
     SkillCategory.Other => 'other',
   };
 }

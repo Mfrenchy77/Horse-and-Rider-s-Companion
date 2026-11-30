@@ -43,6 +43,7 @@ class _ResourceSkillSelectorState extends State<ResourceSkillSelector> {
     CategoryFilter.In_Hand => 'In-Hand',
     CategoryFilter.Husbandry => 'Husbandry',
     CategoryFilter.Mounted => 'Mounted',
+    CategoryFilter.Driving => 'Driving',
     CategoryFilter.Other => 'Theory & Knowledge',
   };
 

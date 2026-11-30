@@ -122,9 +122,7 @@ class SkillTreeSpotlightTour {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final settle =
         settleDelay ??
-        (reducedMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 260));
+        (reducedMotion ? Duration.zero : const Duration(milliseconds: 260));
 
     Future<void> ensureOnSkillTree() async {
       if (cubit != null && cubit.state.index != 1) {
@@ -212,7 +210,8 @@ class SkillTreeSpotlightTour {
         anchorKey: categoriesKey,
         title: 'Categories',
         message:
-            'Major learning areas—such as Husbandry, In-Hand, Mounted, and '
+            'Major learning areas—such as Husbandry, In-Hand, Mounted, '
+            'Driving, and '
             'Theory & Knowledge—help you focus on one part of horsemanship at '
             'a time.',
         radius: AppTokens.radiusSm,

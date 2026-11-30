@@ -3,10 +3,10 @@
 'use strict';
 
 const SUBJECTS = new Set(['rider', 'horse']);
-const REALMS = new Set(['Husbandry', 'In_Hand', 'Mounted', 'Other']);
+const REALMS = new Set(['Husbandry', 'In_Hand', 'Mounted', 'Driving', 'Other']);
 const VALID_REALMS = {
-  rider: ['Husbandry', 'In_Hand', 'Mounted', 'Other'],
-  horse: ['In_Hand', 'Mounted'],
+  rider: ['Husbandry', 'In_Hand', 'Mounted', 'Driving', 'Other'],
+  horse: ['In_Hand', 'Mounted', 'Driving'],
 };
 const LEVEL_ORDER = ['introductory', 'intermediate', 'advanced'];
 const LEVELS = new Set(LEVEL_ORDER);

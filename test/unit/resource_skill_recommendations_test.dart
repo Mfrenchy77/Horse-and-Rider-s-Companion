@@ -198,6 +198,34 @@ void main() {
       expect(casualPastureNote, isEmpty);
     });
 
+    test('prefers vehicle Driving while leaving Ground Driving In-Hand', () {
+      final drivingIds = suggestIds(
+        title: 'Rein Back with a Carriage',
+        description: 'A balanced rein back with a suitable driving vehicle.',
+        resourceType: ResourceType.video,
+      );
+      expect(drivingIds, isNotEmpty);
+      expect(v2ById[drivingIds.first]!.realm, SkillCategory.Driving);
+      expect(
+        drivingIds,
+        containsAll(['rider.driving.rein_back', 'horse.driving.rein_back']),
+      );
+
+      final groundIds = suggestIds(
+        title: 'Ground Driving from the Ground',
+        description: 'In-hand two-line work without a vehicle or drawn load.',
+      );
+      expect(groundIds, isNotEmpty);
+      expect(v2ById[groundIds.first]!.realm, SkillCategory.In_Hand);
+      expect(
+        groundIds,
+        containsAll([
+          'rider.in_hand.ground_driving',
+          'horse.in_hand.ground_driving',
+        ]),
+      );
+    });
+
     test(
       'uses secondary fetched metadata hints when user title is generic',
       () {

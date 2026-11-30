@@ -46,7 +46,7 @@ enum AcceptStatus { loading, waiting, accepted, submitted }
 enum SkillTreeNavigation { SkillList, SkillLevel }
 
 /// The Sort State of the Skills
-enum CategorySortState { Husbandry, Mounted, In_Hand, Other, All }
+enum CategorySortState { Husbandry, Mounted, In_Hand, Other, All, Driving }
 
 ///  The Difficulty Sort State of the SKills
 enum DifficultySortState { Introductory, Intermediate, Advanced, All }

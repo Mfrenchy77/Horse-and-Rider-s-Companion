@@ -967,6 +967,10 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
         return skills
             .where((e) => e?.category.name == CategoryFilter.In_Hand.name)
             .toList();
+      case CategoryFilter.Driving:
+        return skills
+            .where((e) => e?.category == SkillCategory.Driving)
+            .toList();
       case CategoryFilter.Other:
         return skills
             .where((e) => e?.category.name == CategoryFilter.Other.name)

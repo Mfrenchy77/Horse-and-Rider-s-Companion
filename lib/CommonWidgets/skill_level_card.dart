@@ -148,6 +148,17 @@ Widget _icon(SkillCategory category, DifficultyState difficulty) {
           ),
         ],
       );
+    case SkillCategory.Driving:
+      return Icon(
+        HorseAndRiderIcons.horseIcon,
+        color: _color(difficulty),
+        shadows: [
+          Shadow(
+            color: Colors.black.withValues(alpha: .5),
+            offset: const Offset(1, 1),
+          ),
+        ],
+      );
     case SkillCategory.Other:
       return Icon(
         Icons.school_outlined,

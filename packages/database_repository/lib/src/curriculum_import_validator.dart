@@ -13,10 +13,16 @@ final RegExp _docIdRegex = RegExp(r'^[A-Za-z0-9._-]{1,120}$');
 final RegExp _dictionarySlugRegex = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
 
 const Set<String> _validSubjects = {'rider', 'horse'};
-const Set<String> _validRealms = {'Husbandry', 'In_Hand', 'Mounted', 'Other'};
+const Set<String> _validRealms = {
+  'Husbandry',
+  'In_Hand',
+  'Mounted',
+  'Other',
+  'Driving',
+};
 const Map<String, Set<String>> _validRealmsBySubject = {
-  'rider': {'Husbandry', 'In_Hand', 'Mounted', 'Other'},
-  'horse': {'In_Hand', 'Mounted'},
+  'rider': {'Husbandry', 'In_Hand', 'Mounted', 'Other', 'Driving'},
+  'horse': {'In_Hand', 'Mounted', 'Driving'},
 };
 const List<String> _levelOrder = ['introductory', 'intermediate', 'advanced'];
 const Set<String> _validRelations = {

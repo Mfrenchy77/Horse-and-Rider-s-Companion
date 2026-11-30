@@ -259,13 +259,13 @@ void main() {
         expect(svg, isNot(contains('fill="#ffffff"')));
       }
 
-      // Real curriculum category counts stay untouched.
+      // Six Driving families extend the existing curriculum.
       final familiesJson =
           jsonDecode(File('curriculum/v2/families.json').readAsStringSync())
               as List<dynamic>;
-      expect(familiesJson.length, 33);
+      expect(familiesJson.length, 39);
 
-      // Active category mappings for Rider (4) and Horse (2).
+      // Existing illustrations retain their mappings; Driving uses an icon.
       expect(
         SkillCategoryIllustrationAssets.assetFor(
           subject: SkillSubject.rider,
@@ -366,7 +366,13 @@ void main() {
           greaterThan(initialMountedRect.width),
         );
         expect(initialInHandRect.left, lessThan(initialMountedRect.left));
-        expect(initialMountedRect.left, lessThan(initialOtherRect.left));
+        expect(initialMountedRect.top, lessThan(initialOtherRect.top));
+        final initialDrivingRect = tester.getRect(
+          find.byKey(const Key('skillTreeV2Realm_Driving')),
+        );
+        expect(initialDrivingRect.top, initialOtherRect.top);
+        expect(initialDrivingRect.left, lessThan(initialOtherRect.left));
+        expect(initialDrivingRect.width, greaterThanOrEqualTo(48));
         expect(find.text('Husbandry Skill Families'), findsOneWidget);
 
         // Tap Mounted -> inspect intermediate animation frame & settled result.
@@ -402,7 +408,7 @@ void main() {
           greaterThan(promotedMountedRect.bottom),
         );
         expect(demotedHusbandryRect.left, lessThan(shiftedInHandRect.left));
-        expect(shiftedInHandRect.left, lessThan(shiftedOtherRect.left));
+        expect(shiftedInHandRect.top, lessThan(shiftedOtherRect.top));
         expect(find.text('Mounted Skill Families'), findsOneWidget);
         expect(
           find.byKey(
@@ -435,7 +441,7 @@ void main() {
     );
 
     testWidgets(
-      'displays actual 2-category navigation for Horse Skills without '
+      'displays actual 3-category navigation for Horse Skills without '
       'fabricating categories',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -473,6 +479,10 @@ void main() {
         );
         expect(
           find.byKey(const Key('skillTreeV2Realm_Mounted')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('skillTreeV2Realm_Driving')),
           findsOneWidget,
         );
         expect(
