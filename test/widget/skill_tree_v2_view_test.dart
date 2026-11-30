@@ -537,15 +537,38 @@ void main() {
       );
 
       // Open Horse Profile context: custom horse icon & Handling & Care family
-      final horseState = authenticatedRiderState().copyWith(isForRider: false);
+      final horseState = appState.copyWith(
+        isForRider: false,
+        usersProfile: appState.usersProfile!.copyWith(
+          ownedHorses: [BaseListItem(id: 'horse-comet', name: 'Comet')],
+          studentHorses: [BaseListItem(id: 'horse-willow', name: 'Willow')],
+        ),
+      );
       when(() => mockAppCubit.state).thenReturn(horseState);
+      when(
+        () => mockAppCubit.getHorseProfile(id: any(named: 'id')),
+      ).thenAnswer((_) async {});
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         wrapV2(appCubit: mockAppCubit, enableLocalInstructorPreview: false),
       );
       await tester.pumpAndSettle();
-      expect(find.byIcon(HorseAndRiderIcons.horseIcon), findsOneWidget);
+      expect(find.byIcon(HorseAndRiderIcons.horseIcon), findsNWidgets(3));
       expect(find.byIcon(Icons.pets_outlined), findsNothing);
+      for (final horseId in ['horse-comet', 'horse-willow']) {
+        final horseChip = find.byKey(
+          Key('skillTreeSelectHorse_$horseId'),
+        );
+        expect(
+          find.descendant(
+            of: horseChip,
+            matching: find.byIcon(HorseAndRiderIcons.horseIcon),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(horseChip);
+        verify(() => mockAppCubit.getHorseProfile(id: horseId)).called(1);
+      }
       expect(find.text('Handling & Care'), findsOneWidget);
       expect(find.text('Cooperative Care'), findsNothing);
 

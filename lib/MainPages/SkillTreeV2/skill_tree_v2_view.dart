@@ -32,6 +32,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/suggest_im
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/share_helper.dart';
 import 'package:horseandriderscompanion/Utilities/view_utils.dart';
+import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
 class SkillTreeV2View extends StatefulWidget {
   const SkillTreeV2View({
@@ -2269,7 +2270,10 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                   .map(
                     (horseItem) => ActionChip(
                       key: Key('skillTreeSelectHorse_${horseItem.id}'),
-                      avatar: const Icon(Icons.pets_outlined, size: 16),
+                      avatar: const Icon(
+                        HorseAndRiderIcons.horseIcon,
+                        size: 16,
+                      ),
                       label: Text(horseItem.name ?? 'Horse'),
                       onPressed: () => onSelectHorse(horseItem.id!),
                     ),
