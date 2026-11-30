@@ -3779,7 +3779,9 @@
       "Riding in company",
       "Shared arena etiquette",
       "Arena traffic",
-      "Passing other horses"
+      "Passing other horses",
+      "Group ride leadership",
+      "Leading a riding group"
     ],
     "summary": "Coordinating observation, communication, spacing, and movement with other riders while guiding a prepared horse and adapting plans to everyone's safety and comfort.",
     "purpose": "Helps people share riding space considerately, from quiet lessons to planned group outings, without relying on other horses to follow one routine.",
@@ -3790,7 +3792,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -3823,6 +3826,26 @@
         ],
         "learning": "Coordinates routine group movement but needs guidance to confirm a change early, adapt spacing, or replace a plan that no longer suits a horse, rider, or setting.",
         "proficient": "Independently coordinates planned passing and position or pace changes on a prepared horse, using clear agreed communication and space appropriate to the group and surroundings. Makes sound decisions about gradual leaving or rejoining, changes or declines an unsuitable task, and arranges a safe pause or supported withdrawal when needed. A faster gait, public road, or ride-leader role is not required.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "Planning, briefing, and leading a small prepared group in a familiar, controlled setting while monitoring the whole group and adapting the shared plan.",
+        "components": [
+          {
+            "title": "Prepare and brief the group",
+            "description": "Agree suitable horses, participants, space or route, pace, support roles, and ways to request a pause with the responsible person. Before moving off, explain the plan, check that everyone understands and is ready, and confirm a safe alternative if the plan no longer fits. Children need suitable adult supervision and support; this is not a professional guiding qualification."
+          },
+          {
+            "title": "Coordinate and observe the whole group",
+            "description": "Lead agreed starts, pauses, turns, and position changes on a prepared horse. Give clear, timely signals, confirm acknowledgement, and monitor the riders and horses throughout the group rather than assuming those behind are keeping up. Choose spacing and pace that leave everyone room to respond without crowding or rushing."
+          },
+          {
+            "title": "Adapt, stop, or hand over",
+            "description": "Recognize when someone needs more space, a simpler task, a pause, or a supported return. Communicate the change to everyone and coordinate a calm adjustment or handover to the responsible adult or qualified helper. Stop and seek help before the group or conditions exceed your ability, then review the outing with the participants."
+          }
+        ],
+        "learning": "Plans and leads a small prepared group but still needs reminders to confirm readiness, watch the whole group, communicate changes early, or hand over before a situation exceeds their ability.",
+        "proficient": "Independently plans, briefs, and leads a small prepared group through agreed movements in a familiar, controlled setting, with support appropriate to the participants. Confirms readiness, communicates clearly, monitors the whole group, and adapts spacing, pace, or the plan to protect each partnership. Coordinates a safe pause, supported return, or handover and seeks help when needed. Children have suitable adult supervision and support; public-road work, faster gaits, and professional guiding are not required.",
         "standardVersion": 1
       }
     },
@@ -3863,6 +3886,13 @@
           "focusLevel": "intermediate",
           "summary": "Plan a passing or position change with suitable companions, then carry it out only after agreement. Discuss an alternative if a horse worries or space narrows. Practise gradual leaving or rejoining only where preparation and conditions support it; declining an unsafe attempt is a useful decision.",
           "whatToNotice": "Notice whether you communicate early enough for others to respond without rushing, squeezing past, or increasing tension."
+        },
+        {
+          "badge": "Leadership Exercise",
+          "title": "Brief, Lead, and Review a Small Group",
+          "focusLevel": "advanced",
+          "summary": "With an experienced responsible person, agree a short plan for a small prepared group in a familiar enclosed or otherwise controlled space. Brief the participants, confirm readiness and pause signals, then lead the agreed starts, turns, pauses, and position changes while observing the whole group. Respond to an ordinary request for more room or a simpler task, or discuss a pretend change while safely halted. Finish with a short group review. Children need suitable adult supervision and support; hand over if the group needs more help than you can provide.",
+          "whatToNotice": "Do people have time to understand and acknowledge your signals? Notice whether your decisions account for the whole group, including anyone behind you, and whether you can simplify or stop before someone is rushed or worried."
         }
       ],
       "commonDifficulties": [

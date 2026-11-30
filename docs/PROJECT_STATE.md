@@ -55,9 +55,58 @@ Batch 07 is retained below as history.
 - The release report records no GitHub push. Production publication/deployment
   was performed by Antigravity; this reconciliation performs no production writes.
 
+## Batch 09 local follow-on
+
+**Status: local preparation; no publication or deployment.** This follows the
+Batch 08 snapshot at `6d94c32`. The owner confirmed keeping Sidepass, Leg Yield,
+and Half-Pass as distinct skills, with their path and alignment differences
+recorded in [Curriculum Guide, Case Study C](SKILL_TREE_CURRICULUM_GUIDE.md#case-study-c-why-sidepass-leg-yield-and-half-pass-remain-separate).
+The owner supplied Antigravity's read-only audit of the Driving/navigation
+commits. It supports the curriculum and subject boundaries and identifies
+focused navigation/Category-label follow-ups now being addressed locally. Its
+106 Flutter and 40 Node passes are reported audit results; it performed no live
+Firebase query. The report's 282-standard count is its earlier snapshot, before
+this follow-on's 283rd standard. The supplied report is retained at
+`build/review/antigravity_driving_audit_2026_11_29.txt`.
+
+The existing **Riding with Others** record gains **Advanced, version 1** for
+planning, briefing, and leading a small prepared group in a familiar controlled
+setting. Participation remains Introductory/Intermediate. Leadership adds
+observing the whole group, clear signals, suitable adjustments, and safe pauses
+or handovers, with appropriate adult support for children. This is one level
+within the current Rider skill, with one appended guide exercise and two search
+aliases; no Horse copy or new family is added. The
+[BHS Riding Out syllabus](https://www.bhs.org.uk/bhs-professional-qualifications-and-careers/bhs-qualifications-and-stages/stage-2/stage-2-riding-out-syllabus/)
+supports distinguishing group participation from leadership; this app standard
+is independently written and does not reproduce its qualification requirements.
+
+Combined local source is **39 families/137 skills/283 standards/84 mappings**.
+All **282 prior standards/versions**, both earlier group-riding exercises, and
+all other fields are preserved; **136 earlier skill records remain exact**.
+Families, legacy mappings, Driving, public Dictionary seed 235, and earlier
+Dictionary archives are unchanged. Ground Driving Introductory was considered
+and excluded because its safe foundational work is already assessed at
+Intermediate, with coached development represented by Learning. Ponying remains
+a separate classification question, outside this follow-on.
+
+The private archive `curriculum/dictionary/batch_09_drafts.json` contains ten
+meanings: Bracing, Pivot, Bucking, Head-Shyness, Saddle Horn, Ribcage,
+Biomechanics, Cross-Training, Feed Mash, and Overgrazing. Five are manual-only.
+These fill vocabulary already used in earlier curriculum and do not depend on
+the new leadership text. Server validation passes all ten drafts and public
+seed 235. All 22 core checks (four leadership/nine global/nine guide, rendering
+all 137 skills/all 283 levels) and six Dictionary checks pass; three-file
+analysis and curriculum/export validation are clean. The initial content-only
+JS/WASM build passes; audit fixes are verified separately before a final build.
+The full `build/curriculum/batch_09_import.json` preserves Driving and includes
+Batch 08's pending additions, with checksum
+`b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`.
+Recheck the live baseline and align publication/assets at any later authorized
+release. No production action or push is performed by this follow-on.
+
 ## Batch 08 local preparation
 
-**Status: local only; not published or deployed.** The baseline is local commit
+**Status: local snapshot at `6d94c32`; not published or deployed.** The baseline is local commit
 `15e4295`, now reported published as **`rev_000016`** with Driving at **39
 families/134 skills/273 standards/84 legacy mappings**. Batch 08 adds three records and nine standards in existing
 non-Driving families, producing combined source totals of **39/137/282/84**.

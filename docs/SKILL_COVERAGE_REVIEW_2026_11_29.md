@@ -4,6 +4,35 @@
 
 **Current production release:** Antigravity's user-supplied `build/release/driving_release.json` records active **`rev_000016` / 39 families / 134 skills / 273 standards / 84 mappings**, source `15e4295`, checksum `9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`, completed/immutable status, idle publication, and cleared draft. Dictionary remains **235/version 12**; nine Driving drafts remain unpublished. Hosting **`8557b88809fb0b89`** released at **`2026-11-30T05:19:32.027Z`**; six affected curriculum/suggestion Functions and 38 public checks are recorded. Rollback channel `pre-driving-20261129` preserves `8f1d53009473a949`. Independent read-only evidence `build/curriculum/batch_08_live_baseline.json` confirms active revision 16/checksum **39/134/273/84** matches `15e4295`. Hosted fallback instead contains **134 skills/277 standards**, with new Introductory Rider Mounted Sidepass/Half-Halt, Horse Mounted Sidepass, and Rider In-Hand Trailer Loading. These three JSON files differ; the other seven match. The four levels are not active curriculum standards; normal operation uses the active revision. The discrepancy is outstanding, so a full hosted/source asset-match claim is not supported. See [the reconciled production record](PROJECT_STATE.md#current-production-release). Batch 07 and earlier snapshots below remain historical.
 
+## Batch 09 local follow-on
+
+The owner confirmed that Sidepass, Leg Yield, and Half-Pass remain separate
+skills. The movement-path and alignment rationale is recorded in
+[Curriculum Guide, Case Study C](SKILL_TREE_CURRICULUM_GUIDE.md#case-study-c-why-sidepass-leg-yield-and-half-pass-remain-separate).
+The owner has supplied Antigravity's read-only audit. It supports the curriculum
+and subject separation and identifies focused client navigation/Category-label
+follow-ups now being fixed locally; it did not query live Firebase in that pass.
+
+One distinct progression is added locally: **Riding with Others Advanced**,
+covering planning, briefing, and leading a small prepared group while monitoring
+all participants and adapting the plan in a familiar controlled setting.
+Existing participation standards remain intact. One third guide exercise and
+two leadership search aliases are appended; no new skill, Horse counterpart,
+or family is created. All **282 earlier standards/versions**, **136 unchanged
+earlier records**, families, mappings, Driving, and earlier Dictionary files are
+preserved. Combined local inventory is **39/137/283/84**. Ground Driving entry
+would repeat existing foundational assessment/coached Learning, so is excluded;
+Ponying requires a separate family-boundary decision.
+
+Ten private Dictionary drafts fill current vocabulary gaps: Bracing, Pivot,
+Bucking, Head-Shyness, Saddle Horn, Ribcage, Biomechanics, Cross-Training, Feed
+Mash, and Overgrazing. Five are manual-only; all ten drafts and public seed 235
+pass server validation. All 22 core checks (leadership/global/all-137/all-283
+guide rendering), six Dictionary tests, three-file analysis, and curriculum/export
+validation pass. The initial content-only JS/WASM build passes; the final client
+build follows the audit fixes. This follow-on is local only; the published
+revision and hosted fallback discrepancy described above are unchanged.
+
 ## Batch 08 local coverage preparation
 
 **Local only; not published/deployed.** From baseline `15e4295`, three new records

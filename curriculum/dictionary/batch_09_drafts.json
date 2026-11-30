@@ -1,0 +1,578 @@
+[
+  {
+    "id": "bracing-horse",
+    "slug": "bracing-horse",
+    "term": "Bracing",
+    "definition": "A stiffening or holding of the horse's body that limits an easy, flexible response to movement or guidance.",
+    "explanation": "It can be noticed in the neck, body, or limbs. The observation alone does not explain the cause; consider comfort, balance, and clarity of communication rather than assuming defiance.",
+    "synonyms": [
+      "brace",
+      "braced",
+      "braces"
+    ],
+    "categories": [
+      "Behavior",
+      "Training"
+    ],
+    "examples": [
+      "The handler noticed bracing through the neck and asked for help to review comfort and the request."
+    ],
+    "relatedTerms": [
+      "suppleness",
+      "aids",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Brace and bracing also describe equipment, human posture, and everyday actions, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF: Glossary of Judging Terms, December 2022, page 3 — braced/bracing",
+          "url": "https://www.usdf.org/EduDocs/Competition/2023_Glossary_Final_12.1.2022.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.leading",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "without bracing through the poll"
+        },
+        {
+          "skillId": "horse.in_hand.leading",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "learningGuide.commonDifficulties[0].issue",
+          "phrase": "bracing against halter pressure"
+        }
+      ],
+      "reviewNotes": "Original cause-neutral description supported by the official glossary's muscular-holding meaning; indexed primary-source excerpt checked. No diagnosis, personality judgement, pressure escalation, or implication that every balancing muscle contraction is a problem."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pivot-horse",
+    "slug": "pivot-horse",
+    "term": "Pivot",
+    "definition": "A turn in which one part of the horse moves around a relatively small supporting area.",
+    "explanation": "The supporting feet can step or reposition as the particular turn requires. The word does not require a hoof to remain planted while the body twists; the movement being taught determines the footwork.",
+    "synonyms": [
+      "pivoting",
+      "pivots",
+      "pivoted"
+    ],
+    "categories": [
+      "Movement",
+      "Groundwork"
+    ],
+    "examples": [
+      "The learner watched a comfortable pivot without treating a stuck hind foot as the goal."
+    ],
+    "relatedTerms": [
+      "turn-on-the-forehand",
+      "turn-on-the-haunches",
+      "spin",
+      "walk-pirouette"
+    ],
+    "skillIds": [
+      "horse.in_hand.yield_forequarters"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Pivot also has mechanical, business, and everyday meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI: Dressage Judging Manual, effective January 2025 — turn on the haunches and stepping hind feet, pages 15–16",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.yield_forequarters",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "levels.intermediate.components[0].description",
+          "phrase": "Allowing the hind legs to pivot comfortably without twisting abruptly on a stuck limb"
+        }
+      ],
+      "reviewNotes": "General turning word rather than a new assessed movement or a synonym for every named turn. FEI provides a clear counterexample to a universally immobile pivot foot: active hind-foot stepping in walk turns. No fixed foot, degree, step, or circle-size rule."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "bucking",
+    "slug": "bucking",
+    "term": "Bucking",
+    "definition": "An upward movement in which a horse lifts its hindquarters, often kicking its hind legs out.",
+    "explanation": "The word describes a movement, not its cause. Bucking during ridden work can be dangerous and needs qualified assessment, including veterinary advice when comfort is a concern.",
+    "synonyms": [
+      "buck",
+      "bucks",
+      "bucked"
+    ],
+    "categories": [
+      "Behavior",
+      "Safety"
+    ],
+    "examples": [
+      "The rider reported when the bucking occurred rather than assuming disobedience."
+    ],
+    "relatedTerms": [
+      "equine-pain-ethogram",
+      "bolting",
+      "spooking"
+    ],
+    "skillIds": [
+      "horse.mounted.canter"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Buck and bucking have non-equestrian meanings, including money and resisting a trend, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Torcivia and McDonnell: Equine Discomfort Ethogram, Animals (2021) — romping/bucking and context-sensitive interpretation",
+          "url": "https://www.mdpi.com/2076-2615/11/2/580"
+        },
+        {
+          "title": "BHS: Lameness signs, assessment and diagnosis — changes in ridden behaviour and qualified assessment",
+          "url": "https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/horse-health/lameness-signs-assessment-and-diagnosis/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.mounted.canter",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "levels.introductory.components[0].description",
+          "phrase": "without bolting, bucking, or disuniting"
+        }
+      ],
+      "reviewNotes": "Descriptive movement only. The primary ethogram supports discomfort as one possible context, not a diagnosis or an exhaustive cause list. No treatment, punishment, deliberate provocation, or advice to ride through bucking."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "head-shyness",
+    "slug": "head-shyness",
+    "term": "Head-Shyness",
+    "definition": "Worry or avoidance when a horse's head is approached, touched, or handled.",
+    "explanation": "This describes an observed response, not a diagnosis or a character fault. Review comfort, equipment fit, and handling with the responsible care person; ask a veterinarian about concerns rather than forcing the horse to accept contact.",
+    "synonyms": [
+      "head shyness",
+      "head-shy",
+      "head shy",
+      "headshy",
+      "headshyness"
+    ],
+    "categories": [
+      "Behavior",
+      "Handling"
+    ],
+    "examples": [
+      "The carer noticed new head-shyness while haltering and reported it for a comfort and handling review."
+    ],
+    "relatedTerms": [
+      "halter",
+      "bridle",
+      "poll",
+      "blind-spot"
+    ],
+    "skillIds": [
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "World Horse Welfare: Guidelines on Correct Bridle Fitting, page 15 — head-shyness as a reason to check comfort and seek advice",
+          "url": "https://storage.googleapis.com/worldhorsewelfare-cloud/2022/04/2437d0cf-guidelines-for-correct-bridle-fitting.pdf"
+        },
+        {
+          "title": "University of Missouri Extension: Safe Ground Handling of Horses — handling around the head",
+          "url": "https://extension.missouri.edu/publications/g2878"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.leading",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "safety[1]",
+          "phrase": "before assuming pulling or head-shyness is behavioral defiance"
+        }
+      ],
+      "reviewNotes": "Behavioural description distinct from a headshaking syndrome or a single diagnosed cause. WHW identifies the observed response among potential problems requiring review. No desensitization prescription, restraint technique, or claim that extra handling always resolves it."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddle-horn",
+    "slug": "saddle-horn",
+    "term": "Saddle Horn",
+    "definition": "The raised projection at the front of many Western saddles.",
+    "explanation": "Shape and construction vary with the saddle's intended work. A horn is different from the cantle at the back, and its presence alone does not establish that a saddle is suitable for roping.",
+    "synonyms": [
+      "saddle horns",
+      "Western saddle horn",
+      "Western saddle horns"
+    ],
+    "categories": [
+      "Tack",
+      "Equipment"
+    ],
+    "examples": [
+      "The learner identified the saddle horn and the rear cantle as different parts."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "cantle",
+      "girth-cinch"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Utah State University Extension: Working Ranch Horse Program practical training guide, page 7 — horn location and task-specific forms",
+          "url": "https://extension.usu.edu/utah4h/files/working-ranch-horse-training-guide.pdf"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.seat_balance",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.introductory.learning",
+          "phrase": "brief reliance on saddle horn, mane, or reins"
+        }
+      ],
+      "reviewNotes": "Equipment identification, not a roping or mounting procedure. Source text identifies the front location and varying use. No load rating, grip requirement, or assumption that all Western saddles are roping saddles. Bare horn is excluded because it also means animal anatomy or a musical instrument."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ribcage",
+    "slug": "ribcage",
+    "term": "Ribcage",
+    "definition": "The framework of ribs around the chest.",
+    "explanation": "It helps protect the heart and lungs and changes shape during breathing. In a horse, barrel describes the broader body region rather than just the ribs.",
+    "synonyms": [
+      "rib cage",
+      "ribcages",
+      "rib cages"
+    ],
+    "categories": [
+      "Anatomy",
+      "Biomechanics"
+    ],
+    "examples": [
+      "The observer distinguished the ribcage from the wider outline of the horse's barrel."
+    ],
+    "relatedTerms": [
+      "thoracic-spine",
+      "barrel-horse"
+    ],
+    "skillIds": [
+      "horse.in_hand.longeing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota College of Veterinary Medicine: Large Animal Anatomy — Neck and Thorax, revised 2024",
+          "url": "https://pressbooks.umn.edu/largeanimalanatomy/chapter/thorax/"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "horse.in_hand.longeing",
+          "file": "curriculum/v2/skills_horse_in_hand.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "through the shoulder and ribcage on generous circles"
+        }
+      ],
+      "reviewNotes": "Basic anatomy rather than a new body-region synonym. Source covers equine ribs, their thoracic attachments, and breathing. No fixed rib count, forced lateral bend, or claim that the whole ribcage rotates as one rigid piece."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "biomechanics",
+    "slug": "biomechanics",
+    "term": "Biomechanics",
+    "definition": "The study of forces, movement, and balance in living bodies.",
+    "explanation": "In horsemanship this can include how the horse or rider moves and how loads and posture affect that movement. It is a way of studying function, not a name for one ideal pose or proof that a horse is sound.",
+    "synonyms": [
+      "biomechanical",
+      "equine biomechanics",
+      "rider biomechanics"
+    ],
+    "categories": [
+      "Biomechanics",
+      "Theory"
+    ],
+    "examples": [
+      "The learner used biomechanics to discuss movement and loading rather than judging a single photograph."
+    ],
+    "relatedTerms": [
+      "conformation",
+      "proprioception",
+      "engagement",
+      "rider-seat-bones"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IFCE / Nathalie Crevier-Denoix: Equestrian surface biomechanics — measuring forces, acceleration, and movement",
+          "url": "https://equipedia.ifce.fr/en/equipedia-the-universe-of-the-horse-ifce/health-and-animal-well-being/diseases/musculoskeletal-sytem/equestrian-surface-biomechanics-and-the-effects-on-the-horses-musculoskeletal-system"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.advanced.proficient",
+          "phrase": "using objective recovery metrics, biomechanics, and veterinary guidance"
+        }
+      ],
+      "reviewNotes": "IFCE describes primary experimental work measuring forces and movement. General field definition only; no clinical diagnosis, universal alignment model, or numerical loading claim. Bare mechanics is not an alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cross-training",
+    "slug": "cross-training",
+    "term": "Cross-Training",
+    "definition": "Using a variety of suitable exercise types to complement a horse's main work.",
+    "explanation": "The mix should suit the individual horse's preparation and needs. It does not require competition in another discipline or justify adding difficult work before the horse is ready.",
+    "synonyms": [
+      "cross training",
+      "cross-trained",
+      "cross trained"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "examples": [
+      "An arena horse also did appropriate walking over varied ground and familiar groundwork."
+    ],
+    "relatedTerms": [
+      "flatwork",
+      "groundwork",
+      "proprioception"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Cross-training also describes people learning different work roles, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI: Five Reasons Why Cross-Training is Good for Your Horse — variety of work and complementary exercise",
+          "url": "https://www.fei.org/node/18439"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.intermediate.overview",
+          "phrase": "using varied terrain, footing, and cross-training"
+        },
+        {
+          "skillId": "rider.theory.progressive_conditioning",
+          "file": "curriculum/v2/skills_rider_theory.json",
+          "field": "levels.intermediate.components[1].title",
+          "phrase": "Cross-training and variety"
+        }
+      ],
+      "reviewNotes": "Defines varied complementary exercise, not another assessed skill or a mandate to jump, gallop, or enter a second sport. Existing Physical Conditioning is already a separate Batch08 draft; no dependency on that private meaning is added."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "feed-mash",
+    "slug": "feed-mash",
+    "term": "Feed Mash",
+    "definition": "Horse feed mixed with water to make a soft, wet meal.",
+    "explanation": "A mash can be made from different feed products; it is not automatically bran or a balanced ration. Follow the product's preparation directions and the horse's agreed feeding plan rather than making an unplanned change.",
+    "synonyms": [
+      "mash",
+      "mashes",
+      "feed mashes"
+    ],
+    "categories": [
+      "Nutrition",
+      "Feeding"
+    ],
+    "examples": [
+      "The carer checked the instructions and feeding plan before preparing the feed mash."
+    ],
+    "relatedTerms": [
+      "concentrate-feed",
+      "forage",
+      "dry-matter",
+      "as-fed-basis"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Mash also describes human food and ordinary actions, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IFCE: Preparing your horse's feed — wet mash, variable ingredients, and feeding-routine cautions",
+          "url": "https://equipedia.ifce.fr/en/equipedia-the-universe-of-the-horse-ifce/breeding-and-keeping-horses/feeding/concentrated-feeds/preparing-your-horses-feed"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.feeding",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "learningGuide.exercises[1].summary",
+          "phrase": "soaking pelleted mashes"
+        }
+      ],
+      "reviewNotes": "General moistened-feed meaning. Do not copy the source's traditional cereal/bran recipe, preparation ratio, frequency, or claimed laxative/colic benefits. No ration-change recommendation or disease-specific feeding instruction. Feed Ration is already a separate Batch08 draft and is not duplicated."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "overgrazing",
+    "slug": "overgrazing",
+    "term": "Overgrazing",
+    "definition": "Grazing that removes plant growth faster than the pasture can replace it.",
+    "explanation": "Repeated grazing of preferred patches can weaken plants and leave poorer cover. Judge actual ground condition and regrowth, and seek local advice for a recovery plan rather than applying one acreage or calendar rule everywhere.",
+    "synonyms": [
+      "overgraze",
+      "overgrazed",
+      "overgrazes"
+    ],
+    "categories": [
+      "Land Management",
+      "Husbandry"
+    ],
+    "examples": [
+      "The learner proposed rest for a repeatedly grazed patch showing signs of overgrazing."
+    ],
+    "relatedTerms": [
+      "pasture",
+      "rotational-grazing",
+      "sacrifice-area",
+      "forage"
+    ],
+    "skillIds": [
+      "rider.husbandry.pasture_grazing_management"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 9 existing-curriculum vocabulary draft — independently written, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Minnesota Extension: Managing established horse pastures — selective grazing, weakened plants, rest, and regrowth",
+          "url": "https://extension.umn.edu/agriculture/animals-and-livestock/horse/managing-established-horse-pastures"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.husbandry.pasture_grazing_management",
+          "file": "curriculum/v2/skills_rider_husbandry.json",
+          "field": "purpose",
+          "phrase": "rather than repeated overgrazing or damage"
+        }
+      ],
+      "reviewNotes": "Condition of pasture use, distinct from the Rotational Grazing management system. Source regional acreage, grass height, season, and treatment numbers are deliberately not generalized. No land ownership or chemical application requirement."
+    },
+    "schemaVersion": 1
+  }
+]
