@@ -4,6 +4,7 @@ import 'package:database_repository/database_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
@@ -1140,6 +1141,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     });
     _cubit.clearRealm();
     _syncLocalHistoryEntry();
+    if (!_browsingHorseSkillsFromRider && widget.initialSkillId != null) {
+      GoRouter.maybeOf(context)?.go('/SkillTree');
+    }
   }
 
   void _returnToBrowsingList() {
@@ -1679,6 +1683,13 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                           _mobileShowingDetail &&
                           effectiveState.selectedSkill != null),
                   onSelectRealm: (realm) {
+                    if (!isAdminEditActive &&
+                        realm == effectiveState.realm &&
+                        effectiveState.searchQuery.trim().isEmpty &&
+                        effectiveState.viewMode == SkillTreeV2ViewMode.browse) {
+                      _showAllCategories();
+                      return;
+                    }
                     setState(() {
                       _mobileShowingDetail = false;
                       _detailOpenedFromMySkills = false;

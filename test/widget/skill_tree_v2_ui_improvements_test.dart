@@ -229,7 +229,10 @@ void main() {
               value: harness.cubit,
               child: MaterialApp(
                 theme: mainThemeDark,
-                home: SkillTreeV2View(repository: repository),
+                home: SkillTreeV2View(
+                  key: const ValueKey('mobileTransitionsView'),
+                  repository: repository,
+                ),
               ),
             ),
           ),

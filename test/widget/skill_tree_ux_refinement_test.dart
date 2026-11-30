@@ -289,11 +289,7 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
-          await tester.pumpAndSettle();
-          final navHeight = tester
-              .getRect(find.byType(FeaturedCategoryNavigation))
-              .height;
+          double? navHeight;
           const riderRealms = [
             SkillCategory.Husbandry,
             SkillCategory.In_Hand,
@@ -321,6 +317,11 @@ void main() {
             }
             await tester.pumpAndSettle();
 
+            final currentHeight = tester
+                .getRect(find.byType(FeaturedCategoryNavigation))
+                .height;
+            navHeight ??= currentHeight;
+
             final rects = [
               for (final realm in riderRealms)
                 tester.getRect(
@@ -343,10 +344,7 @@ void main() {
               expect(selectedRect.height, greaterThan(rects[i].height));
               expect(selectedRect.top, lessThan(rects[i].top));
             }
-            expect(
-              tester.getRect(find.byType(FeaturedCategoryNavigation)).height,
-              navHeight,
-            );
+            expect(currentHeight, navHeight);
           }
 
           // Switch to Horse and confirm In-Hand -> Mounted canonical order.
@@ -440,7 +438,16 @@ void main() {
           findsOneWidget,
         );
 
-        // Re-tap active Mounted category -> no unexpected reset of skill/level
+        // Re-tap active Mounted category -> returns to deselected overview, then
+        // tapping Mounted again restores the remembered Trot + Int selection.
+        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('skillTreeV2LandingCard')), findsOneWidget);
+        expect(
+          find.byKey(const Key('skillDetailV2_rider.mounted.trot')),
+          findsNothing,
+        );
+
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pumpAndSettle();
         expect(
@@ -453,6 +460,10 @@ void main() {
           ),
           findsOneWidget,
         );
+        await tester.tap(
+          find.byKey(const Key('skillFamily_rider.mounted.gaits_rhythm_transitions')),
+        );
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('skillCard_rider.mounted.trot')),
           findsOneWidget,

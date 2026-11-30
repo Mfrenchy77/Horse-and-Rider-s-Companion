@@ -357,11 +357,22 @@ void main() {
     await tap(tester, find.byKey(const Key('skillTreeV2AllCategories')));
     expect(find.byType(SkillDetailV2Panel), findsNothing);
     expect(find.byKey(_card), findsOneWidget);
+
+    await tap(tester, find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+    expect(find.byType(SkillFamilyListV2), findsOneWidget);
+    await tap(tester, find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+    expect(cubit(tester).state.realm, isNull);
+    expect(find.byType(SkillDetailV2Panel), findsNothing);
+    expect(find.byKey(_card), findsOneWidget);
   });
 
   testWidgets(
     'A direct Skill Tree URL bypasses the landing until the bare route',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
       final app = _MockAppCubit();
       when(() => app.state).thenReturn(riderState());
       final router = GoRouter(
@@ -394,6 +405,19 @@ void main() {
         detail(tester).state.effectiveSelectedLevel,
         DifficultyState.Advanced,
       );
+
+      await tap(tester, find.byKey(const Key('skillTreeV2Realm_Mounted')));
+      expect(cubit(tester).state.realm, isNull);
+      expect(find.byType(SkillDetailV2Panel), findsNothing);
+      expect(find.byKey(_card), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        SkillTreePage.path,
+      );
+
+      router.go('/SkillTree?skillId=$_trot&level=Advanced');
+      await tester.pumpAndSettle();
+      expect(detail(tester).skill.id, _trot);
 
       router.go(SkillTreePage.path);
       await tester.pumpAndSettle();
