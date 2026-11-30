@@ -1,19 +1,14 @@
 # Project State
 
-Antigravity's user-supplied release report records Driving as published and
-deployed from **`15e4295`**. Active curriculum **`rev_000016`** contains **39
-families, 134 skills, 273 standards, and 84 legacy mappings**. Dictionary remains
-**235 meanings/catalogue version 12**, with the nine Driving meanings still
-private/unpublished. Hosting **`8557b88809fb0b89`** released at
-**`2026-11-30T05:19:32.027Z`**.
-
-**Outstanding hosted fallback discrepancy:** the read-only live-baseline check
-confirms active revision 16 at **39/134/273/84** matches committed `15e4295`.
-Public fallback assets instead contain **134 skills/277 standards**: the four
-new Batch 08 Introductory levels are present in three hosted files but not in the
-active curriculum. The normal app uses the active revision. This is not a full
-hosted/source artifact match. Full Batch 08 **39/137/282/84** remains local, and
-Batch 07 is retained below as history.
+Batches 08 and 09 plus the 34 approved Driving and Batch 08/09 Dictionary
+meanings are published and deployed from **`affeac5`**. Active curriculum
+**`rev_000017`** contains **39 families, 137 skills, 283 standards, and 84
+legacy mappings**. Dictionary is **269 meanings / catalogue version 13**, with
+all **235** baseline entries preserved unchanged. Hosting
+**`41fd141492871e50`** released at **`2026-11-30T06:19:15.717Z`** with all **137
+skills / 283 standards** bundled assets synchronized, resolving the prior hosted
+fallback discrepancy (`277` vs `273`). Driving and Batch 07–09 history is
+retained below.
 
 ## Antigravity review and release handoff
 
@@ -53,51 +48,47 @@ including **34 new public-whitelist projections** (Driving 9/Batch 08 15/Batch 0
 exact**. All 269 server validations and skill/meaning links pass; the summary
 records input hashes and publisher caveats. New private editorial fields are
 excluded; historical starter metadata on earlier source objects is preserved.
-The source/bundled public seed stays 235 until Antigravity completes editorial
-review and prepares the approved publication projections. Pending content totals
-are **39/137/283/84**; the live baseline is still the separately recorded revision
-16 and its fallback discrepancy. No production writes, deployment, or GitHub
-push is performed by Codex in this handoff.
+The source/bundled public seed stayed 235 in `2d31a81` pending Antigravity's
+editorial review; Antigravity subsequently completed that review, promoted the
+269-entry candidate into `functions/dictionary_seed.json` and updated tests in
+`affeac5`, published **`rev_000017`** (**39/137/283/84**) and Dictionary **269 /
+version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
+`affeac5` without pushing to GitHub.
 
 ## Current production release
 
 - Target: `horse-and-riders-compani-d2bd4`;
-  [horseandriderscompanion.com](https://horseandriderscompanion.com).
-- Authority for this reconciliation: user-supplied
-  `build/release/driving_release.json`, recorded at
-  `2026-11-30T05:24:51.897Z`, source **`15e4295`**.
-- Curriculum: active **`rev_000016`**, **39 families/134 skills/273 standards/84
-  mappings**, checksum
-  `9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`.
-  The report records completed/immutable status, idle publication, cleared draft,
-  matching active/compatibility checksums, six added families, and 16 added skills.
-  No family/skill modifications, retirements, or revised standards are reported.
-  Independent read-only evidence at `build/curriculum/batch_08_live_baseline.json`
-  confirms the active revision/checksum and **39/134/273/84** match `15e4295`.
-- Dictionary: unchanged **235 meanings/catalogue version 12**. The nine Driving
-  drafts are **not published**.
-- Hosting: **`8557b88809fb0b89`**, released **`2026-11-30T05:19:32.027Z`**.
-  The report records 38 public artifact checks, but the targeted read-only
-  comparison establishes a **concrete mismatch** with its source-15e4295 claim:
-  hosted fallback has **134 skills/277 standards**, while the active curriculum
-  and source baseline have **134/273**. Rider Mounted contains the new Sidepass
-  and Half-Halt Introductory levels; Horse Mounted contains Sidepass Introductory;
-  Rider In-Hand contains Trailer Loading Introductory. Those three JSON files
-  differ; the other seven curriculum JSON files match `15e4295`. These four
-  levels are hosted fallback content only, not published revision-16 standards.
-  Normal operation uses the active revision. The discrepancy remains outstanding;
-  this pass performs no corrective production write or deployment.
-- Six affected Functions are reported deployed:
-  `submitSkillTreeSuggestion`, `reviewSkillTreeSuggestion`,
-  `saveSkillTreeCurriculumDraft`, `publishSkillTreeCurriculumDraft`,
-  `rollbackSkillTreeCurriculumRevision`, and `abortSkillTreeCurriculumPublication`.
-- Rollback: prior **`rev_000015` / 33/118/242/84**, backed up at
-  `build/release/driving_curriculum_before`; published Driving export at
-  `build/release/driving_curriculum_published`. Hosting channel
-  **`pre-driving-20261129`** preserves **`8f1d53009473a949`**. Dictionary is
-  unchanged from 235/version 12.
-- The release report records no GitHub push. Production publication/deployment
-  was performed by Antigravity; this reconciliation performs no production writes.
+  [horseandriderscompanion.com](https://horseandriderscompanion.com) and
+  [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/batch_08_09_release.json`,
+  recorded from local source commits `6d94c32` (Batch 08), `8dfc6e6` (Batch 09),
+  `2d31a81` (audit fixes & handoff), and **`affeac5`** (Dictionary promotion &
+  publication-aware test alignment).
+- Curriculum: active **`rev_000017`**, **39 families / 137 skills / 283
+  standards / 84 legacy mappings**, checksum
+  `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`
+  (`completed`, `immutable: true`, `publicationState: "idle"`, `draftCleared:
+  true`). All 9 exported files deep-match `curriculum/v2/*.json`.
+- Dictionary: **269 published meanings / catalogue version 13** (**34** created:
+  9 Driving + 15 Batch 08 + 10 Batch 09, with 19 manual-only and 15 contextual;
+  **0** updated; all **235** baseline entries preserved unchanged, including
+  timestamps, live media, and attributions).
+- Hosting: **`41fd141492871e50`**, released **`2026-11-30T06:19:15.717Z`**
+  from clean worktree `affeac5`. **38/38** public byte/hash artifact checks pass
+  across both live domains; bundled fallback assets match **137 skills / 283
+  standards** (`277` vs `273` fallback discrepancy resolved).
+- Functions, Firestore rules, and custom claims: unchanged / not deployed in
+  this Hosting-only release (previous `rev_000016` Functions remain live).
+- Rollback: prior **`rev_000016`** (**39/134/273/84**), backed up at
+  `build/release/batch_08_09_curriculum_before`; prior Dictionary **235 /
+  version 12** backed up at `build/release/batch_08_09_dictionary_before.json`;
+  Hosting channel **`pre-batch-08-09-20261130`** preserves **`8557b88809fb0b89`**;
+  published curriculum export saved at `build/release/batch_08_09_curriculum_published`.
+- Live verification (read-only signed-out Guest browsing across desktop `1280×800`
+  and mobile `390×844`): **0** console errors, **68** HTTP 200/204 requests,
+  approved Driving artwork, new Batch 08/09 skills & contextual terms, read-only
+  Horse browsing, published Dictionary routes, and Back navigation verified.
+- No GitHub push was performed.
 
 ## Batch 09 local follow-on
 
