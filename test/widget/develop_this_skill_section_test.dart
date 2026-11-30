@@ -745,28 +745,30 @@ void main() {
       final lightTheme = HorseAndRidersTheme().getLightTheme();
       for (var i = 0; i < allSkills.length; i++) {
         final skill = allSkills[i];
-        await tester.pumpWidget(
-          wrapIsolated(
-            theme: i.isEven ? darkTheme : lightTheme,
-            child: DevelopThisSkillSection(
-              skill: skill,
-              allSkills: allSkills,
-              selectedLevel: skill.availableLevels.last,
-              dictionaryEntriesOverride: sampleEntries,
+        for (final level in skill.availableLevels) {
+          await tester.pumpWidget(
+            wrapIsolated(
+              theme: i.isEven ? darkTheme : lightTheme,
+              child: DevelopThisSkillSection(
+                skill: skill,
+                allSkills: allSkills,
+                selectedLevel: level,
+                dictionaryEntriesOverride: sampleEntries,
+              ),
             ),
-          ),
-        );
-        await tester.pump();
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: 'Unexpected exception rendering ${skill.id}',
-        );
-        expect(
-          find.byKey(const Key('developThisSkillSection')),
-          findsOneWidget,
-          reason: 'Missing section for ${skill.id}',
-        );
+          );
+          await tester.pump();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'Unexpected exception rendering ${skill.id} at $level',
+          );
+          expect(
+            find.byKey(const Key('developThisSkillSection')),
+            findsOneWidget,
+            reason: 'Missing section for ${skill.id} at $level',
+          );
+        }
       }
     },
   );

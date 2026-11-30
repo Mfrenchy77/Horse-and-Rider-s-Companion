@@ -1371,7 +1371,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -1405,6 +1406,22 @@
         "learning": "Performs compact turns with occasional stuck hind pivot, twisted neck, or hurried exit.",
         "proficient": "Executes smooth, compact turns on the haunches in both directions on light cues while maintaining steady four-beat rhythm, soft bend, and relaxed exit.",
         "standardVersion": 2
+      },
+      "advanced": {
+        "overview": "Performing a walk pirouette: turning the forehand around actively stepping hindquarters while maintaining collected, regular four-beat walk through the approach, turn, and exit.",
+        "components": [
+          {
+            "title": "Collected balance through the turn",
+            "description": "Maintain shorter, active walk steps with increased carrying balance and soft bend toward the turn, rather than simply slowing down or shortening the neck. Keep the four distinct walk beats throughout."
+          },
+          {
+            "title": "Active hind feet and balanced exit",
+            "description": "Keep the hind feet lifting and stepping as the forehand turns around them, without a planted pivot or backward escape. Leave the turn in balanced collected walk on light rider guidance, with an arc suited to strength and comfort."
+          }
+        ],
+        "learning": "Offers collected-walk turns but sometimes loses collection at entry or exit, pauses a hind foot, drifts the quarters, or becomes uneven in the walk rhythm.",
+        "proficient": "With capable rider guidance, performs turns on the haunches in both directions while maintaining genuine collected four-beat walk through approach, turn, and straight exit. Keeps the hind feet actively stepping, a soft appropriate bend, and calm self-carriage on light cues without backing, bracing, or pivoting on a fixed hind foot.",
+        "standardVersion": 1
       }
     },
     "relatedSkills": [
@@ -1446,6 +1463,13 @@
           "focusLevel": "intermediate",
           "summary": "Narrow turning radius gradually as strength and understanding grow, maintaining gentle bend suited to build, active hind footfalls, and calm straight walk exits across gates, trails, or arena patterns.",
           "whatToNotice": "Check whether both front legs cross smoothly rather than twisting rigidly around a stuck hind hoof."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Active Hind Steps Through a Collected Walk Turn",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider, specialist guidance, and suitable conditioning, enter a comfortable turning arc from clear collected walk and return straight ahead without losing collection. Keep the hind feet stepping, adapt the amount of turning to the horse’s balance, and return to easier walking with breaks if regularity or comfort fades.",
+          "whatToNotice": "Observe four distinct walk beats and active hind-foot lifting throughout. The shoulders turn around the hindquarters without the horse locking a hind hoof, shuffling backward, or merely slowing into a smaller outline."
         }
       ],
       "commonDifficulties": [
@@ -1740,9 +1764,26 @@
       "Build diagonal crossing gently at walk before trot; persistent unwillingness to cross sideways often reflects rib/saddle pinch or stifle/SI soreness."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Offering simple forward-and-sideways steps at walk on light rider requests and returning calmly to straight walking. Trot is not required.",
+        "components": [
+          {
+            "title": "Calm forward-and-sideways response",
+            "description": "Step forward and across in either direction while keeping regular walk rhythm and a nearly straight body, with only slight flexion away from travel. Small crossing steps are enough; a steep angle is unnecessary."
+          },
+          {
+            "title": "Straightening without rushing",
+            "description": "Return to an easy straight walk when lateral requests soften, without bracing, hurrying, or backing away from the request."
+          }
+        ],
+        "learning": "Offers walk crossing steps with occasional hesitation, hurried tempo, excessive neck bend, or difficulty returning to a straight line.",
+        "proficient": "With clear, capable rider guidance, calmly offers simple forward-and-sideways crossing steps at walk in both directions on light cues, keeps a regular walk and comfortable near-straight alignment, and returns smoothly to straight walking. Trot is not required.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Stepping forward and sideways smoothly on light lateral cues in both directions—grounded first at walk and progressing cleanly to trot.",
         "components": [
@@ -1799,6 +1840,13 @@
           "focusLevel": "intermediate",
           "summary": "Transition diagonal crossing smoothly into balanced trot along open lines in both directions, maintaining calm steady two-beat tempo and light lateral softness without hollowing.",
           "whatToNotice": "Check whether crossing steps feel elastic and similar on left and right leads without leaning heavily on one rein."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "Quiet Walk Yield and Return to a Straight Line",
+          "focusLevel": "introductory",
+          "summary": "With a capable rider on level, clear footing, invite a small forward-and-sideways shift from relaxed walking, then release to a straight line. Keep the request shallow and brief in both directions rather than seeking a set angle or distance.",
+          "whatToNotice": "Look for small, willing crossing steps and uninterrupted walk rhythm. The horse should be free to step forward, not bend its neck sharply or hurry away."
         }
       ],
       "commonDifficulties": [

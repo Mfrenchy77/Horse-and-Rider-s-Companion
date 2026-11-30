@@ -1931,7 +1931,8 @@
     ],
     "availableLevels": [
       "introductory",
-      "intermediate"
+      "intermediate",
+      "advanced"
     ],
     "levels": {
       "introductory": {
@@ -1973,6 +1974,22 @@
         "learning": "Guides coordinated, smaller-radius turns around the hindquarters with intermittent loss of walk beat, stiff neck alignment, slightly rushed exits, or uneven directional control.",
         "proficient": "Independently prepares, coordinates, and adapts smooth, accurate turns around steadier hindquarters in both directions across suitable contexts and riding styles—maintaining clear walk rhythm, comfortable alignment, sound footing judgment, and clean straight exits.",
         "standardVersion": 2
+      },
+      "advanced": {
+        "overview": "Coordinating a walk pirouette, a turn on the haunches that maintains collected walk and active hind-foot stepping through preparation, turn, and exit.",
+        "components": [
+          {
+            "title": "Prepare genuine collected walk",
+            "description": "On a suitably prepared horse, coordinate brief rebalancing aids to invite shorter, active walk steps with increased carrying balance. Preserve the four-beat rhythm rather than merely slowing down, shortening the neck, or holding backward pressure."
+          },
+          {
+            "title": "Guide the shoulders around active hind feet",
+            "description": "Stay centered and coordinate shoulder-guiding aids with forward activity, keeping a soft bend toward the turn while the hind feet keep lifting and stepping. Maintain collection into the straight exit; widen or leave the turn if rhythm, balance, or comfort deteriorates."
+          }
+        ],
+        "learning": "Coordinates collected-walk turns with occasional coaching to preserve hind-foot activity, maintain collection through the exit, or soften before the walk becomes stuck or irregular.",
+        "proficient": "On a reasonably prepared horse, independently prepares, coordinates, and exits turns on the haunches in both directions while preserving collected four-beat walk through balanced posture, well-timed aids, and prompt softening. Monitors active hind-foot stepping and adapts or leaves the turn before rhythm or comfort deteriorates, without fixing a hind foot or pulling for a tighter turn.",
+        "standardVersion": 1
       }
     },
     "relatedSkills": [
@@ -2022,6 +2039,13 @@
           "focusLevel": "intermediate",
           "summary": "Apply smooth shoulder-guiding coordination through narrower gate turns, trail switchbacks, or compact arena turns in both directions—maintaining even walk rhythm and balanced outside-aid framing adapted to your discipline.",
           "whatToNotice": "Check whether outside leg and seat softly regulate hind-leg activity so the pivot stays rhythmic rather than twisting awkwardly on a planted hind foot."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Carry Collected Walk Through a Shoulder Turn",
+          "focusLevel": "advanced",
+          "summary": "With specialist coaching and a suitably prepared horse, establish clear collected walk, guide the shoulders around actively stepping hindquarters, and ride straight out while preserving collection. Choose the arc and amount of turning for the horse’s strength; widen or return straight ahead if the walk loses regularity, and take easy breaks.",
+          "whatToNotice": "Notice whether your aids maintain active four-beat steps through the entry, turn, and exit. A smaller outline or slower pace alone does not show collection, and a planted hind foot calls for a simpler task."
         }
       ],
       "commonDifficulties": [
@@ -2297,9 +2321,26 @@
       "Avoid pulling backward on the reins while asking for sideways movement; ensure clear arena space."
     ],
     "availableLevels": [
+      "introductory",
       "intermediate"
     ],
     "levels": {
+      "introductory": {
+        "overview": "Coordinating simple forward-and-sideways steps at walk on a prepared horse, followed by a calm return to straight walking. Trot is not required.",
+        "components": [
+          {
+            "title": "Separate forward and sideways requests",
+            "description": "Stay centered, look along a shallow diagonal line, and time a light side-moving leg with quiet outside support. Keep the body nearly straight with only slight flexion away from travel rather than pulling the neck sideways."
+          },
+          {
+            "title": "Release and straighten at walk",
+            "description": "Allow forward walk to continue while asking for a small sideways response in either direction. Soften promptly, return to a straight line, and simplify if the horse hurries, stalls, or loses comfortable alignment."
+          }
+        ],
+        "learning": "Practices walk leg yield on a prepared horse with reminders about separating the aids, staying centered, allowing forward steps, or releasing before tension builds.",
+        "proficient": "On a reasonably prepared horse, independently coordinates light, clear aids for simple forward-and-sideways steps at walk in both directions, stays centered without pulling the neck sideways, and releases into calm straight walking. Recognizes when to simplify rather than forcing more sideways movement. Trot is not required.",
+        "standardVersion": 1
+      },
       "intermediate": {
         "overview": "Coordinating clear walk-first and trot leg yields in both directions while preserving steady forward flow and balanced alignment.",
         "components": [
@@ -2359,6 +2400,13 @@
           "focusLevel": "intermediate",
           "summary": "Once walk yields stay smooth and soft in both directions, introduce short, well-balanced leg yields at a comfortable trot along diagonal paths, keeping slight steady flexion away from travel without pulling back on the mouth.",
           "whatToNotice": "Check whether trot tempo stays steady and rhythmic through each sideways step—rushing fast or stalling flat signals your aids pushed too abruptly."
+        },
+        {
+          "badge": "Foundation Exercise",
+          "title": "First Forward-and-Sideways Requests at Walk",
+          "focusLevel": "introductory",
+          "summary": "On a prepared horse in clear, level space, establish a relaxed straight walk. Invite a small diagonal shift with a light side-moving leg and quiet outside support, then soften and walk straight; practise both directions without seeking a fixed angle or distance.",
+          "whatToNotice": "Notice whether your body stays centered and your hands allow forward steps. A small clear response followed by a timely release is more useful than pulling for a larger crossing."
         }
       ],
       "commonDifficulties": [
