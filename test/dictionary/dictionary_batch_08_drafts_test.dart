@@ -58,7 +58,6 @@ Object? _fieldValue(Map<String, dynamic> record, String path) {
 void main() {
   late List<DictionaryEntry> drafts;
   late List<DictionaryEntry> published;
-  late List<DictionaryEntry> preview;
   late Map<String, Map<String, dynamic>> skills;
 
   setUpAll(() {
@@ -68,15 +67,6 @@ void main() {
             .toList();
     drafts = load('curriculum/dictionary/batch_08_drafts.json');
     published = load('functions/dictionary_seed.json');
-    preview = [
-      ...published,
-      for (final draft in drafts)
-        DictionaryEntry({
-          for (final field in draft.data.entries)
-            if (_publicFields.contains(field.key)) field.key: field.value,
-          'status': 'published',
-        }),
-    ];
     skills = {
       for (final file in Directory(
         'curriculum/v2',
@@ -91,14 +81,14 @@ void main() {
     expect(drafts, hasLength(15));
     expect(drafts.map((entry) => entry.id).toSet(), _draftIds);
     expect(drafts.map((entry) => entry.slug).toSet(), _draftIds);
-    expect(published, hasLength(235));
+    expect(published, hasLength(269));
     expect(
       published.map((entry) => entry.id).toSet().intersection(_draftIds),
-      isEmpty,
+      equals(_draftIds),
     );
-    final meaningIds = preview.map((entry) => entry.id).toSet();
+    final meaningIds = published.map((entry) => entry.id).toSet();
     final nameOwners = <String, String>{};
-    for (final entry in preview) {
+    for (final entry in published) {
       for (final name in [entry.term, ...entry.strings('synonyms')]) {
         final key = name.trim().toLowerCase();
         if (nameOwners.containsKey(key)) {
@@ -155,31 +145,29 @@ void main() {
   });
 
   test('Batch 08 drafts stay out of real lookup and contextual help', () {
+    final mixed = [...drafts, ...published];
     for (final draft in drafts) {
       for (final name in [draft.term, ...draft.strings('synonyms')]) {
         expect(lookupSelectedDictionaryTerm(name, drafts).hasMatch, isFalse);
         expect(matchDictionaryTerms(name, drafts), isEmpty);
-        final mixed = [...drafts, ...published];
-        expect(
-          _draftIds.contains(
-            lookupSelectedDictionaryTerm(name, mixed).exactMatch?.id,
-          ),
-          isFalse,
-        );
-        expect(
-          matchDictionaryTerms(
-            name,
-            mixed,
-          ).any((match) => _draftIds.contains(match.entry.id)),
-          isFalse,
-        );
+        final match = lookupSelectedDictionaryTerm(name, mixed).exactMatch;
+        expect(match?.id, draft.id);
+        expect(match?.published, isTrue);
+        expect(match?.data.containsKey('editorial'), isFalse);
+        for (final matched in matchDictionaryTerms(name, mixed)) {
+          expect(matched.entry.published, isTrue);
+          if (_draftIds.contains(matched.entry.id)) {
+            expect(matched.entry.data.containsKey('editorial'), isFalse);
+          }
+        }
       }
     }
   });
 
-  test('Batch 08 review preview contains public whitelist fields only', () {
+  test('Batch 08 published seed contains public whitelist fields only', () {
+    expect(published, hasLength(269));
     for (final draft in drafts) {
-      final projected = preview.singleWhere((entry) => entry.id == draft.id);
+      final projected = published.singleWhere((entry) => entry.id == draft.id);
       expect(projected.published, isTrue);
       expect(projected.data.keys.toSet().difference(_publicFields), isEmpty);
       expect(projected.data, {
@@ -191,10 +179,10 @@ void main() {
       expect(draft.data['editorial'], isNotEmpty);
     }
     expect(drafts.every((entry) => !entry.published), isTrue);
-    expect(published, hasLength(235));
+    expect(published, hasLength(269));
   });
 
-  test('Batch 08 preview keeps ambiguous words available manually', () {
+  test('Batch 08 published seed keeps ambiguous words available manually', () {
     expect(
       drafts
           .where((entry) => !entry.contextual)
@@ -214,14 +202,14 @@ void main() {
     for (final draft in drafts) {
       for (final name in [draft.term, ...draft.strings('synonyms')]) {
         expect(
-          lookupSelectedDictionaryTerm(name, preview).exactMatch?.id,
+          lookupSelectedDictionaryTerm(name, published).exactMatch?.id,
           draft.id,
         );
       }
       expect(
         matchDictionaryTerms(
           draft.term,
-          preview,
+          published,
         ).any((match) => match.entry.id == draft.id),
         draft.contextual,
       );
@@ -230,20 +218,19 @@ void main() {
         'Halt the script during its warm-up or cool-down. '
         'The school quarantine ended while the reader preferred isolation. '
         'Conditioning and ration have several meanings.';
-    expect(matchDictionaryTerms(ordinary, preview), isEmpty);
+    expect(matchDictionaryTerms(ordinary, published), isEmpty);
   });
 
   test('Batch 08 qualified help honors Known Terms and word boundaries', () {
     const text = 'Compare lead rope, binocular vision, and REM sleep.';
-    expect(matchDictionaryTerms(text, preview).map((match) => match.entry.id), [
-      'lead-rope',
-      'binocular-vision',
-      'rem-sleep',
-    ]);
+    expect(
+      matchDictionaryTerms(text, published).map((match) => match.entry.id),
+      ['lead-rope', 'binocular-vision', 'rem-sleep'],
+    );
     expect(
       matchDictionaryTerms(
         text,
-        preview,
+        published,
         knownTermIds: const {'lead-rope', 'binocular-vision', 'rem-sleep'},
       ),
       isEmpty,
@@ -251,7 +238,7 @@ void main() {
     expect(
       matchDictionaryTerms(
         'A lead roper and binocular visions are different strings.',
-        preview,
+        published,
       ).any((match) => _draftIds.contains(match.entry.id)),
       isFalse,
     );
@@ -259,7 +246,7 @@ void main() {
 
   test('Batch 08 preserves distinct movement, learning, vision, and sleep', () {
     String? selected(String name) =>
-        lookupSelectedDictionaryTerm(name, preview).exactMatch?.id;
+        lookupSelectedDictionaryTerm(name, published).exactMatch?.id;
     expect(selected('Halt'), 'halt');
     expect(selected('Square Halt'), 'square-halt');
     expect(selected('Half-Halt'), 'half-halt');

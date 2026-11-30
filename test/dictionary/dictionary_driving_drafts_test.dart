@@ -40,7 +40,7 @@ Object? _fieldValue(Map<String, dynamic> record, String path) {
 void main() {
   late List<DictionaryEntry> drafts;
   late List<DictionaryEntry> published;
-  late List<DictionaryEntry> preview;
+  late Set<String> draftIds;
   late Map<String, Map<String, dynamic>> skills;
 
   setUpAll(() {
@@ -50,15 +50,7 @@ void main() {
             .toList();
     drafts = load('curriculum/dictionary/driving_drafts.json');
     published = load('functions/dictionary_seed.json');
-    preview = [
-      ...published,
-      for (final draft in drafts)
-        DictionaryEntry({
-          for (final field in draft.data.entries)
-            if (_publicFields.contains(field.key)) field.key: field.value,
-          'status': 'published',
-        }),
-    ];
+    draftIds = drafts.map((entry) => entry.id).toSet();
     skills = {
       for (final file in Directory(
         'curriculum/v2',
@@ -73,8 +65,7 @@ void main() {
     'Driving drafts have unique identities and precise curriculum evidence',
     () {
       expect(drafts, hasLength(9));
-      expect(published, hasLength(235));
-      final draftIds = drafts.map((entry) => entry.id).toSet();
+      expect(published, hasLength(269));
       expect(draftIds, hasLength(drafts.length));
       expect(
         drafts.map((entry) => entry.slug).toSet(),
@@ -82,11 +73,11 @@ void main() {
       );
       expect(
         published.map((entry) => entry.id).toSet().intersection(draftIds),
-        isEmpty,
+        equals(draftIds),
       );
-      final meaningIds = preview.map((entry) => entry.id).toSet();
+      final meaningIds = published.map((entry) => entry.id).toSet();
       final nameOwners = <String, String>{};
-      for (final entry in preview) {
+      for (final entry in published) {
         for (final name in [entry.term, ...entry.strings('synonyms')]) {
           final key = name.trim().toLowerCase();
           if (nameOwners.containsKey(key)) {
@@ -146,32 +137,29 @@ void main() {
   );
 
   test('Driving archive stays private in lookup and contextual matching', () {
-    final draftIds = drafts.map((entry) => entry.id).toSet();
+    final mixed = [...drafts, ...published];
     for (final draft in drafts) {
       for (final name in [draft.term, ...draft.strings('synonyms')]) {
         expect(lookupSelectedDictionaryTerm(name, drafts).hasMatch, isFalse);
         expect(matchDictionaryTerms(name, drafts), isEmpty);
-        final mixed = [...drafts, ...published];
-        expect(
-          draftIds.contains(
-            lookupSelectedDictionaryTerm(name, mixed).exactMatch?.id,
-          ),
-          isFalse,
-        );
-        expect(
-          matchDictionaryTerms(
-            name,
-            mixed,
-          ).any((match) => draftIds.contains(match.entry.id)),
-          isFalse,
-        );
+        final match = lookupSelectedDictionaryTerm(name, mixed).exactMatch;
+        expect(match?.id, draft.id);
+        expect(match?.published, isTrue);
+        expect(match?.data.containsKey('editorial'), isFalse);
+        for (final matched in matchDictionaryTerms(name, mixed)) {
+          expect(matched.entry.published, isTrue);
+          if (draftIds.contains(matched.entry.id)) {
+            expect(matched.entry.data.containsKey('editorial'), isFalse);
+          }
+        }
       }
     }
   });
 
-  test('Driving review uses only public-whitelist in-memory projections', () {
+  test('Driving published seed uses only public-whitelist projections', () {
+    expect(published, hasLength(269));
     for (final draft in drafts) {
-      final projected = preview.singleWhere((entry) => entry.id == draft.id);
+      final projected = published.singleWhere((entry) => entry.id == draft.id);
       expect(projected.published, isTrue);
       expect(projected.data.keys.toSet().difference(_publicFields), isEmpty);
       expect(projected.data, {
@@ -183,10 +171,10 @@ void main() {
       expect(draft.data['editorial'], isNotEmpty);
     }
     expect(drafts.every((entry) => !entry.published), isTrue);
-    expect(published, hasLength(235));
+    expect(published, hasLength(269));
   });
 
-  test('Driving preview keeps ambiguous vocabulary manual-only', () {
+  test('Driving published seed keeps ambiguous vocabulary manual-only', () {
     expect(
       drafts
           .where((entry) => !entry.contextual)
@@ -204,14 +192,14 @@ void main() {
     for (final draft in drafts) {
       for (final name in [draft.term, ...draft.strings('synonyms')]) {
         expect(
-          lookupSelectedDictionaryTerm(name, preview).exactMatch?.id,
+          lookupSelectedDictionaryTerm(name, published).exactMatch?.id,
           draft.id,
         );
       }
       expect(
         matchDictionaryTerms(
           draft.term,
-          preview,
+          published,
         ).any((match) => match.entry.id == draft.id),
         draft.contextual,
       );
@@ -219,21 +207,20 @@ void main() {
     const ordinary =
         'The test harness collects traces. The groom inspected a shaft. '
         'They were putting to a vote what to do before taking out the bins.';
-    expect(matchDictionaryTerms(ordinary, preview), isEmpty);
+    expect(matchDictionaryTerms(ordinary, published), isEmpty);
   });
 
   test('harness and riding meanings remain distinct and honor Known Terms', () {
     const text =
         'Compare driving breastcollar, harness breeching, and driving pole.';
-    expect(matchDictionaryTerms(text, preview).map((match) => match.entry.id), [
-      'driving-breastcollar',
-      'harness-breeching',
-      'driving-pole',
-    ]);
+    expect(
+      matchDictionaryTerms(text, published).map((match) => match.entry.id),
+      ['driving-breastcollar', 'harness-breeching', 'driving-pole'],
+    );
     expect(
       matchDictionaryTerms(
         text,
-        preview,
+        published,
         knownTermIds: const {
           'driving-breastcollar',
           'harness-breeching',
@@ -245,31 +232,31 @@ void main() {
     expect(
       matchDictionaryTerms(
         'A driving breastcollar differs from a riding breastcollar.',
-        preview,
+        published,
       ).map((match) => match.entry.id),
       ['driving-breastcollar', 'breastplate'],
     );
     expect(
       matchDictionaryTerms(
         'Check harness breeching and the trailer breeching bar.',
-        preview,
+        published,
       ).map((match) => match.entry.id),
       ['harness-breeching', 'trailer-butt-bar'],
     );
     expect(
-      lookupSelectedDictionaryTerm('breastcollar', preview).exactMatch?.id,
+      lookupSelectedDictionaryTerm('breastcollar', published).exactMatch?.id,
       'breastplate',
     );
     expect(
-      lookupSelectedDictionaryTerm('breeching bar', preview).exactMatch?.id,
+      lookupSelectedDictionaryTerm('breeching bar', published).exactMatch?.id,
       'trailer-butt-bar',
     );
     expect(
-      lookupSelectedDictionaryTerm('ground driving', preview).exactMatch?.id,
+      lookupSelectedDictionaryTerm('ground driving', published).exactMatch?.id,
       'ground-driving',
     );
     expect(
-      lookupSelectedDictionaryTerm('garrocha', preview).exactMatch?.id,
+      lookupSelectedDictionaryTerm('garrocha', published).exactMatch?.id,
       'garrocha',
     );
   });

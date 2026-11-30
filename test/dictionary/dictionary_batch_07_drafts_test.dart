@@ -65,7 +65,7 @@ void main() {
     expect(drafts, hasLength(21));
     expect(draftIds, hasLength(21));
     expect(drafts.map((entry) => entry.slug).toSet(), hasLength(21));
-    expect(published, hasLength(235));
+    expect(published, hasLength(269));
     expect(
       published.map((entry) => entry.id).toSet().intersection(draftIds),
       equals(draftIds),
@@ -159,7 +159,7 @@ void main() {
   test(
     'approved public seed preserves reviewed content and only public fields',
     () {
-      expect(published, hasLength(235));
+      expect(published, hasLength(269));
       for (final draft in drafts) {
         final projected = published.singleWhere(
           (entry) => entry.id == draft.id,
@@ -175,7 +175,7 @@ void main() {
         expect(draft.data['editorial'], isNotEmpty);
       }
       expect(drafts.every((entry) => !entry.published), isTrue);
-      expect(published, hasLength(235));
+      expect(published, hasLength(269));
     },
   );
 

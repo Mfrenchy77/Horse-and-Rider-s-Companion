@@ -26,9 +26,11 @@ void main() {
         'curriculum/v2/skills_rider_husbandry.json',
         'curriculum/v2/skills_rider_in_hand.json',
         'curriculum/v2/skills_rider_mounted.json',
+        'curriculum/v2/skills_rider_driving.json',
         'curriculum/v2/skills_rider_theory.json',
         'curriculum/v2/skills_horse_in_hand.json',
         'curriculum/v2/skills_horse_mounted.json',
+        'curriculum/v2/skills_horse_driving.json',
       ];
       curriculumSkillIds = <String>{};
       for (final path in skillFiles) {
@@ -43,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(235));
+        expect(seedEntries, hasLength(269));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -169,6 +171,25 @@ void main() {
           'bedding-horse',
           'saline-wound-care',
           'veterinary-triage',
+          'driving-harness',
+          'driving-traces',
+          'vehicle-shafts',
+          'hitching-driving',
+          'unhitching-driving',
+          'driving-groom',
+          'halt',
+          'physical-conditioning',
+          'warm-up',
+          'cool-down',
+          'feed-ration',
+          'disease-isolation',
+          'quarantine',
+          'cross-contamination',
+          'bracing-horse',
+          'pivot-horse',
+          'bucking',
+          'cross-training',
+          'feed-mash',
         });
 
         final leakedPattern = RegExp(

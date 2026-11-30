@@ -183,7 +183,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(235));
+      expect(entries, hasLength(269));
       const starterTerms = [
         'Green',
         'Green Broke',
@@ -258,14 +258,20 @@ void main() {
       );
       expect(
         DictionaryRepository.search(entries, category: 'Anatomy'),
-        hasLength(38),
+        hasLength(41),
       );
       expect(
         DictionaryRepository.search(
           entries,
           letter: 'W',
         ).map((entry) => entry.slug),
-        unorderedEquals(['withers', 'wither-clearance', 'windpuffs', 'walk-pirouette']),
+        unorderedEquals([
+          'withers',
+          'wither-clearance',
+          'windpuffs',
+          'walk-pirouette',
+          'warm-up',
+        ]),
       );
       expect(
         DictionaryRepository.search(entries, query: 'no-such-term'),

@@ -53,7 +53,6 @@ Object? _fieldValue(Map<String, dynamic> record, String path) {
 void main() {
   late List<DictionaryEntry> drafts;
   late List<DictionaryEntry> published;
-  late List<DictionaryEntry> preview;
   late List<DictionaryEntry> otherArchives;
   late Map<String, Map<String, dynamic>> skills;
 
@@ -72,15 +71,6 @@ void main() {
             !file.path.endsWith('/batch_09_drafts.json'))
           ...load(file.path),
     ];
-    preview = [
-      ...published,
-      for (final draft in drafts)
-        DictionaryEntry({
-          for (final field in draft.data.entries)
-            if (_publicFields.contains(field.key)) field.key: field.value,
-          'status': 'published',
-        }),
-    ];
     skills = {
       for (final file in Directory(
         'curriculum/v2',
@@ -95,17 +85,20 @@ void main() {
     expect(drafts, hasLength(10));
     expect(drafts.map((entry) => entry.id).toSet(), _draftIds);
     expect(drafts.map((entry) => entry.slug).toSet(), _draftIds);
-    expect(published, hasLength(235));
+    expect(published, hasLength(269));
     expect(
       published.map((entry) => entry.id).toSet().intersection(_draftIds),
-      isEmpty,
+      equals(_draftIds),
     );
     expect(
       otherArchives.map((entry) => entry.id).toSet().intersection(_draftIds),
       isEmpty,
     );
     final earlierNames = {
-      for (final entry in [...published, ...otherArchives])
+      for (final entry in [
+        ...published.where((entry) => !_draftIds.contains(entry.id)),
+        ...otherArchives,
+      ])
         for (final name in [entry.term, ...entry.strings('synonyms')])
           name.trim().toLowerCase(),
     };
@@ -118,9 +111,9 @@ void main() {
         );
       }
     }
-    final meaningIds = preview.map((entry) => entry.id).toSet();
+    final meaningIds = published.map((entry) => entry.id).toSet();
     final nameOwners = <String, String>{};
-    for (final entry in preview) {
+    for (final entry in published) {
       for (final name in [entry.term, ...entry.strings('synonyms')]) {
         final key = name.trim().toLowerCase();
         if (nameOwners.containsKey(key)) {
@@ -177,31 +170,29 @@ void main() {
   });
 
   test('Batch 09 drafts stay out of real lookup and contextual help', () {
+    final mixed = [...drafts, ...published];
     for (final draft in drafts) {
       for (final name in [draft.term, ...draft.strings('synonyms')]) {
         expect(lookupSelectedDictionaryTerm(name, drafts).hasMatch, isFalse);
         expect(matchDictionaryTerms(name, drafts), isEmpty);
-        final mixed = [...drafts, ...published];
-        expect(
-          _draftIds.contains(
-            lookupSelectedDictionaryTerm(name, mixed).exactMatch?.id,
-          ),
-          isFalse,
-        );
-        expect(
-          matchDictionaryTerms(
-            name,
-            mixed,
-          ).any((match) => _draftIds.contains(match.entry.id)),
-          isFalse,
-        );
+        final match = lookupSelectedDictionaryTerm(name, mixed).exactMatch;
+        expect(match?.id, draft.id);
+        expect(match?.published, isTrue);
+        expect(match?.data.containsKey('editorial'), isFalse);
+        for (final matched in matchDictionaryTerms(name, mixed)) {
+          expect(matched.entry.published, isTrue);
+          if (_draftIds.contains(matched.entry.id)) {
+            expect(matched.entry.data.containsKey('editorial'), isFalse);
+          }
+        }
       }
     }
   });
 
-  test('Batch 09 review preview contains public whitelist fields only', () {
+  test('Batch 09 published seed contains public whitelist fields only', () {
+    expect(published, hasLength(269));
     for (final draft in drafts) {
-      final projected = preview.singleWhere((entry) => entry.id == draft.id);
+      final projected = published.singleWhere((entry) => entry.id == draft.id);
       expect(projected.published, isTrue);
       expect(projected.data.keys.toSet().difference(_publicFields), isEmpty);
       expect(projected.data, {
@@ -213,10 +204,10 @@ void main() {
       expect(draft.data['editorial'], isNotEmpty);
     }
     expect(drafts.every((entry) => !entry.published), isTrue);
-    expect(published, hasLength(235));
+    expect(published, hasLength(269));
   });
 
-  test('Batch 09 preview keeps ambiguous words available manually', () {
+  test('Batch 09 published seed keeps ambiguous words available manually', () {
     expect(
       drafts
           .where((entry) => !entry.contextual)
@@ -233,14 +224,14 @@ void main() {
     for (final draft in drafts) {
       for (final name in [draft.term, ...draft.strings('synonyms')]) {
         expect(
-          lookupSelectedDictionaryTerm(name, preview).exactMatch?.id,
+          lookupSelectedDictionaryTerm(name, published).exactMatch?.id,
           draft.id,
         );
       }
       expect(
         matchDictionaryTerms(
           draft.term,
-          preview,
+          published,
         ).any((match) => match.entry.id == draft.id),
         draft.contextual,
       );
@@ -248,20 +239,19 @@ void main() {
     const ordinary =
         'A pivot in the bracing frame cost ten bucks. '
         'The staff finished cross-training before making a mash.';
-    expect(matchDictionaryTerms(ordinary, preview), isEmpty);
+    expect(matchDictionaryTerms(ordinary, published), isEmpty);
   });
 
   test('Batch 09 qualified help honors Known Terms and word boundaries', () {
     const text = 'Compare saddle horn, ribcage, and head-shyness.';
-    expect(matchDictionaryTerms(text, preview).map((match) => match.entry.id), [
-      'saddle-horn',
-      'ribcage',
-      'head-shyness',
-    ]);
+    expect(
+      matchDictionaryTerms(text, published).map((match) => match.entry.id),
+      ['saddle-horn', 'ribcage', 'head-shyness'],
+    );
     expect(
       matchDictionaryTerms(
         text,
-        preview,
+        published,
         knownTermIds: const {'saddle-horn', 'ribcage', 'head-shyness'},
       ),
       isEmpty,
@@ -269,7 +259,7 @@ void main() {
     expect(
       matchDictionaryTerms(
         'A saddle horner and ribcaged illustrations are different strings.',
-        preview,
+        published,
       ).any((match) => _draftIds.contains(match.entry.id)),
       isFalse,
     );
@@ -277,7 +267,7 @@ void main() {
 
   test('Batch 09 keeps related movements and anatomy independently named', () {
     String? selected(String name) =>
-        lookupSelectedDictionaryTerm(name, preview).exactMatch?.id;
+        lookupSelectedDictionaryTerm(name, published).exactMatch?.id;
     expect(selected('Pivot'), 'pivot-horse');
     expect(selected('Turn on the Forehand'), 'turn-on-the-forehand');
     expect(selected('Turn on the Haunches'), 'turn-on-the-haunches');
@@ -305,6 +295,9 @@ void main() {
       byId['biomechanics']!.strings('synonyms'),
       isNot(contains('mechanics')),
     );
-    expect(matchDictionaryTerms('The horn sounded loudly.', preview), isEmpty);
+    expect(
+      matchDictionaryTerms('The horn sounded loudly.', published),
+      isEmpty,
+    );
   });
 }

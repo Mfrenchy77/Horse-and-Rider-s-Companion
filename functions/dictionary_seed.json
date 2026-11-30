@@ -9123,5 +9123,1254 @@
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "driving-harness",
+    "slug": "driving-harness",
+    "schemaVersion": 1,
+    "term": "Driving Harness",
+    "definition": "The equipment fitted to a horse to connect its pulling effort to a vehicle or other drawn load and provide the control and support the arrangement needs.",
+    "explanation": "Harness designs differ with the horse, vehicle, load, and working arrangement. Harnessing means fitting this equipment; hitching is the separate process of connecting the prepared horse and vehicle or load.",
+    "synonyms": [
+      "harness",
+      "harnesses",
+      "harnessing",
+      "driving harnesses"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "usage": "Harness also means equipment for people and is used as an everyday verb; automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The team checked that the driving harness suited the prepared horse and planned work."
+    ],
+    "relatedTerms": [
+      "hitching-driving",
+      "driving-traces",
+      "harness-breeching",
+      "driving-breastcollar",
+      "bridle"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching",
+      "horse.driving.harness_vehicle_confidence"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "driving-traces",
+    "slug": "driving-traces",
+    "schemaVersion": 1,
+    "term": "Traces (Driving)",
+    "definition": "The pulling connections, usually straps or chains, that carry a horse’s effort from a collar or breastcollar to the vehicle or drawn load.",
+    "explanation": "Traces transmit the pull. They differ from reins used for communication and from breeching used in holding-back arrangements. Materials, attachment points, and adjustment depend on the harness and vehicle.",
+    "synonyms": [
+      "trace",
+      "traces",
+      "driving trace",
+      "driving traces",
+      "harness traces"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "usage": "Trace and traces have many everyday and technical meanings, so use manual lookup for this harness meaning.",
+    "regionalUsage": "",
+    "examples": [
+      "The instructor identified the traces while explaining how the horse’s pull reaches the vehicle."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-breastcollar",
+      "harness-breeching"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "harness-breeching",
+    "slug": "harness-breeching",
+    "schemaVersion": 1,
+    "term": "Breeching (Harness)",
+    "definition": "The part of a driving harness around the hindquarters that lets the horse help slow or hold back a vehicle.",
+    "explanation": "Its connections and role vary with the working arrangement and may also help when backing. It is different from a rigid breeching bar in a horse trailer. Vehicle brakes and harness parts must be considered together for the actual setup.",
+    "synonyms": [
+      "breeching",
+      "harness breeching",
+      "driving breeching"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "usage": "Breeching here is harness on the horse. A breeching bar is separate trailer equipment.",
+    "regionalUsage": "",
+    "examples": [
+      "The instructor explained the breeching’s holding-back role before discussing the planned drive."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-traces",
+      "vehicle-shafts",
+      "trailer-butt-bar"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "vehicle-shafts",
+    "slug": "vehicle-shafts",
+    "schemaVersion": 1,
+    "term": "Vehicle Shafts",
+    "definition": "The two forward arms of a horse-drawn vehicle that run along either side of a horse in a shaft arrangement.",
+    "explanation": "Their supports and connections help position and control the vehicle as designed. Shafts are different from pulling traces and from a central driving pole. The design must suit the horse, harness, and vehicle; the name alone does not establish safe fit.",
+    "synonyms": [
+      "shaft",
+      "shafts",
+      "carriage shafts",
+      "driving shafts"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "usage": "Shaft and shafts also name many non-equestrian objects, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The team checked the vehicle shafts and the horse’s available space with the driving instructor."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-traces",
+      "driving-pole"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "driving-pole",
+    "slug": "driving-pole",
+    "schemaVersion": 1,
+    "term": "Driving Pole",
+    "definition": "A central arm extending forward from a horse-drawn vehicle, commonly between two horses working side by side, as part of its steering and holding-back connections.",
+    "explanation": "It differs from paired shafts that run on either side of one horse. Pulling effort is carried through the appropriate harness connections, including traces. Pole fittings and arrangements vary; a driving pole is not a handheld riding pole.",
+    "synonyms": [
+      "driving poles",
+      "carriage pole",
+      "carriage poles",
+      "vehicle pole",
+      "vehicle poles"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "usage": "Only qualified driving/vehicle phrases are aliases; bare pole is too ambiguous for automatic help.",
+    "regionalUsage": "",
+    "examples": [
+      "The instructor compared a driving pole with shafts using the actual vehicle’s design."
+    ],
+    "relatedTerms": [
+      "vehicle-shafts",
+      "driving-traces",
+      "garrocha"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "hitching-driving",
+    "slug": "hitching-driving",
+    "schemaVersion": 1,
+    "term": "Hitching (Driving)",
+    "definition": "Connecting a harnessed horse to a vehicle or other load it will draw.",
+    "explanation": "Also called putting to. This is distinct from putting the harness on the horse. The safe connection plan depends on the horse, harness, vehicle, and people involved and must be learned with a qualified driving instructor; this definition is not a sequence to follow.",
+    "synonyms": [
+      "hitching",
+      "hitching up",
+      "putting to",
+      "putting-to",
+      "put to"
+    ],
+    "categories": [
+      "Driving",
+      "Handling",
+      "Safety"
+    ],
+    "usage": "Here hitching means connecting for driving, not tying a horse to a hitching rail or attaching a towing vehicle to a trailer.",
+    "regionalUsage": "Putting to is common British carriage-driving terminology; hitching is widely used in North America.",
+    "examples": [
+      "The crew agreed their roles with the instructor before hitching the prepared horse."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "unhitching-driving",
+      "driving-groom"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "unhitching-driving",
+    "slug": "unhitching-driving",
+    "schemaVersion": 1,
+    "term": "Unhitching (Driving)",
+    "definition": "Disconnecting a horse from the vehicle or drawn load to which it has been harnessed.",
+    "explanation": "Also called taking out. It is different from unharnessing, which removes the harness from the horse. The actual equipment and crew need a taught, agreed plan; a name for the process cannot replace practical instruction.",
+    "synonyms": [
+      "unhitching",
+      "unhitch",
+      "taking out",
+      "taking-out",
+      "take out"
+    ],
+    "categories": [
+      "Driving",
+      "Handling",
+      "Safety"
+    ],
+    "usage": "Taking out has many everyday meanings and is not automatically linked to this driving entry.",
+    "regionalUsage": "Taking out is common British carriage-driving terminology.",
+    "examples": [
+      "The team reviewed their unhitching plan before the drive, while there was time to ask questions."
+    ],
+    "relatedTerms": [
+      "hitching-driving",
+      "driving-harness",
+      "driving-groom"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "driving-groom",
+    "slug": "driving-groom",
+    "schemaVersion": 1,
+    "term": "Driving Groom",
+    "definition": "A person prepared for agreed assisting duties with the driver, horse, and vehicle during driving activities.",
+    "explanation": "Duties vary with the horse, vehicle, people, and setting and may include ground assistance or an agreed role on the vehicle. A passenger does not automatically have the skills or responsibilities of a driving groom. Clear roles and communication matter.",
+    "synonyms": [
+      "driving grooms",
+      "driving helper",
+      "driving helpers",
+      "groom",
+      "grooms"
+    ],
+    "categories": [
+      "Driving",
+      "Handling",
+      "Safety"
+    ],
+    "usage": "Groom here names a driving role, not brushing a horse or a person getting married.",
+    "regionalUsage": "",
+    "examples": [
+      "The driver and driving groom confirmed who would do each agreed task before starting."
+    ],
+    "relatedTerms": [
+      "hitching-driving",
+      "unhitching-driving",
+      "driving-harness"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "driving-breastcollar",
+    "slug": "driving-breastcollar",
+    "schemaVersion": 1,
+    "term": "Driving Breastcollar",
+    "definition": "The chest piece of a breastcollar-type driving harness that receives the horse’s pulling effort and passes it through the traces to the vehicle or load.",
+    "explanation": "This has a different job from a riding breastplate, which helps limit a saddle slipping backwards. Other harness designs use a full collar: a padded collar around the base of the neck. Selection and fit must suit the horse and work rather than relying on the shared name alone.",
+    "synonyms": [
+      "driving breast collar",
+      "harness breastcollar",
+      "harness breast collar"
+    ],
+    "categories": [
+      "Driving",
+      "Equipment"
+    ],
+    "usage": "Only qualified driving or harness phrases identify this meaning. Bare breastcollar and breast collar retain the separate published riding entry.",
+    "regionalUsage": "",
+    "examples": [
+      "The learner distinguished a driving breastcollar from the breastplate used with a riding saddle."
+    ],
+    "relatedTerms": [
+      "driving-harness",
+      "driving-traces",
+      "breastplate"
+    ],
+    "skillIds": [
+      "rider.driving.harnessing_hitching"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "halt",
+    "slug": "halt",
+    "schemaVersion": 1,
+    "term": "Halt",
+    "definition": "A stop in which the horse comes to stand still.",
+    "explanation": "A practical halt should be calm and balanced. Square halt describes a particular arrangement of the feet; an ordinary halt does not require that exact stance or a fixed head position.",
+    "synonyms": [
+      "halts",
+      "halting"
+    ],
+    "categories": [
+      "Movement",
+      "Handling",
+      "Riding"
+    ],
+    "usage": "Halt also has ordinary meanings outside horse movement, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The handler asked for a halt before opening the gate."
+    ],
+    "relatedTerms": [
+      "square-halt",
+      "transitions",
+      "half-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions",
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "lead-rope",
+    "slug": "lead-rope",
+    "schemaVersion": 1,
+    "term": "Lead Rope",
+    "definition": "A rope or line attached to a halter for guiding a horse from the ground.",
+    "explanation": "It connects the handler to the halter and is different from riding reins or a long line for working at a distance. Keep spare rope organized and never wrap it around a hand or body.",
+    "synonyms": [
+      "lead ropes",
+      "leadrope",
+      "leadropes",
+      "lead line",
+      "lead lines"
+    ],
+    "categories": [
+      "Equipment",
+      "Handling"
+    ],
+    "usage": "Bare lead is not an alias because it also refers to a canter lead and has many everyday meanings.",
+    "regionalUsage": "Lead rope and lead line are both used; construction and length vary with the intended task.",
+    "examples": [
+      "The handler checked the lead rope and its attachment before leading the horse."
+    ],
+    "relatedTerms": [
+      "halter",
+      "breakaway-halter",
+      "quick-release-knot"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling",
+      "rider.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "physical-conditioning",
+    "slug": "physical-conditioning",
+    "schemaVersion": 1,
+    "term": "Physical Conditioning",
+    "definition": "Building the horse's ability to do suitable exercise through gradual work, rest, and recovery.",
+    "explanation": "The body adapts over time, and plans should match the individual horse. This differs from conditioning in learning theory, which concerns learned associations or the consequences of behaviour. Appearance or a body condition score alone does not measure fitness.",
+    "synonyms": [
+      "conditioning",
+      "equine conditioning",
+      "fitness conditioning"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "usage": "Conditioning has different fitness and learning meanings, so this entry requires manual lookup.",
+    "regionalUsage": "",
+    "examples": [
+      "The conditioning plan increased the horse's workload gradually and allowed recovery."
+    ],
+    "relatedTerms": [
+      "warm-up",
+      "cool-down",
+      "body-condition-score",
+      "classical-conditioning",
+      "operant-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "warm-up",
+    "slug": "warm-up",
+    "schemaVersion": 1,
+    "term": "Warm-Up",
+    "definition": "A gradual start to an exercise session that prepares the horse's body and attention for the work ahead.",
+    "explanation": "Choose easier activity that suits the horse and the session. Watch how the horse moves before increasing demands; no single routine or time suits every horse.",
+    "synonyms": [
+      "warm up",
+      "warmup",
+      "warm-ups",
+      "warm ups"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "usage": "Warm-up also describes activities outside equine exercise, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "During the warm-up, the rider noticed an uneven step and stopped to ask for advice."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "cool-down",
+      "lameness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cool-down",
+    "slug": "cool-down",
+    "schemaVersion": 1,
+    "term": "Cool-Down",
+    "definition": "An easier period after exertion that reduces exercise demands while the horse's recovery is checked.",
+    "explanation": "Its activity and length depend on the horse, work, and conditions. Unusual breathing, distress, or poor recovery needs qualified advice rather than simply continuing the usual routine.",
+    "synonyms": [
+      "cool down",
+      "cooldown",
+      "cool-downs",
+      "cool downs"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "usage": "Cool-down has exercise, temperature, and other everyday meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The handler watched the horse's breathing and comfort during the cool-down."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "warm-up",
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "feed-ration",
+    "slug": "feed-ration",
+    "schemaVersion": 1,
+    "term": "Feed Ration",
+    "definition": "The total feed provided to a horse over a day, including forage and any other feeds or supplements.",
+    "explanation": "A ration means the whole diet, not just one scoop or the bagged feed. Reviewing it means considering all its parts alongside the horse's needs, with professional advice for balancing or changes when needed.",
+    "synonyms": [
+      "feed rations",
+      "ration",
+      "rations"
+    ],
+    "categories": [
+      "Nutrition",
+      "Feeding"
+    ],
+    "usage": "Ration also has everyday meanings outside feeding horses, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The carer included pasture, hay, prepared feed, and supplements when discussing the ration."
+    ],
+    "relatedTerms": [
+      "forage",
+      "concentrate-feed",
+      "forage-analysis",
+      "dry-matter",
+      "as-fed-basis"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "monocular-vision",
+    "slug": "monocular-vision",
+    "schemaVersion": 1,
+    "term": "Monocular Vision",
+    "definition": "Seeing an area through one eye rather than through both eyes together.",
+    "explanation": "Much of a horse's wide view to either side comes from one eye at a time. This does not mean the other eye has stopped working or that the horse is blind in one eye.",
+    "synonyms": [
+      "monocular viewing"
+    ],
+    "categories": [
+      "Behavior",
+      "Anatomy"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The diagram showed which areas the horse could see with monocular vision."
+    ],
+    "relatedTerms": [
+      "binocular-vision",
+      "blind-spot",
+      "depth-perception"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "binocular-vision",
+    "slug": "binocular-vision",
+    "schemaVersion": 1,
+    "term": "Binocular Vision",
+    "definition": "Seeing the same area with both eyes together.",
+    "explanation": "A horse has an overlapping view in front where both eyes receive information from the same area. Head position affects what is in view; this is different from the wider views seen through one eye.",
+    "synonyms": [
+      "binocular viewing"
+    ],
+    "categories": [
+      "Behavior",
+      "Anatomy"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The learner compared the binocular view in front with the horse's wider side views."
+    ],
+    "relatedTerms": [
+      "monocular-vision",
+      "blind-spot",
+      "depth-perception"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "depth-perception",
+    "slug": "depth-perception",
+    "schemaVersion": 1,
+    "term": "Depth Perception",
+    "definition": "The ability to judge distance and the positions of objects in relation to one another.",
+    "explanation": "A horse uses visual information to make these judgements. Viewing position and the available details matter, so a learner should allow time to look rather than assume a familiar obstacle will appear unchanged.",
+    "synonyms": [
+      "depth judgment",
+      "depth judgement"
+    ],
+    "categories": [
+      "Behavior",
+      "Biomechanics"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The learner considered depth perception when discussing a change in viewing position."
+    ],
+    "relatedTerms": [
+      "binocular-vision",
+      "monocular-vision",
+      "visual-adaptation"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "visual-adaptation",
+    "slug": "visual-adaptation",
+    "schemaVersion": 1,
+    "term": "Visual Adaptation",
+    "definition": "The adjustment of vision when the surroundings become brighter or darker.",
+    "explanation": "Moving suddenly between differently lit places can leave the horse needing time to see the new surroundings clearly. Allow time to look; a fixed waiting period does not suit every situation.",
+    "synonyms": [
+      "visual adaptation to light"
+    ],
+    "categories": [
+      "Behavior",
+      "Handling"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The handler allowed time for visual adaptation before asking the horse to enter a dimmer space."
+    ],
+    "relatedTerms": [
+      "depth-perception",
+      "binocular-vision",
+      "blind-spot"
+    ],
+    "skillIds": [
+      "rider.theory.senses_perception"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "slow-wave-sleep",
+    "slug": "slow-wave-sleep",
+    "schemaVersion": 1,
+    "term": "Slow-Wave Sleep",
+    "definition": "A sleep stage identified by slower patterns of electrical activity in the brain.",
+    "explanation": "Horses can have this sleep while standing or lying down. It is different from REM sleep, and a still posture alone cannot show which sleep stage a horse is in.",
+    "synonyms": [
+      "slow wave sleep"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The learner explained why standing sleep does not remove the need for a comfortable place to lie down."
+    ],
+    "relatedTerms": [
+      "rem-sleep",
+      "five-domains-model"
+    ],
+    "skillIds": [
+      "rider.theory.sleep_rest"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "rem-sleep",
+    "slug": "rem-sleep",
+    "schemaVersion": 1,
+    "term": "REM Sleep",
+    "definition": "A sleep stage named for rapid eye movements, during which the muscles supporting posture become deeply relaxed.",
+    "explanation": "Horses need to lie down to sustain this sleep safely. Comfortable opportunities to lie down matter even when a horse also sleeps standing. Posture alone does not prove that REM sleep is occurring.",
+    "synonyms": [
+      "rapid eye movement sleep",
+      "rapid-eye-movement sleep",
+      "REM-sleep"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The care team protected a quiet resting area so the horse had the chance to lie down for REM sleep."
+    ],
+    "relatedTerms": [
+      "slow-wave-sleep",
+      "five-domains-model"
+    ],
+    "skillIds": [
+      "rider.theory.sleep_rest"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "disease-isolation",
+    "slug": "disease-isolation",
+    "schemaVersion": 1,
+    "term": "Disease Isolation",
+    "definition": "Separating a horse with known or suspected infectious illness from other horses to help limit disease spread.",
+    "explanation": "The plan covers people, equipment, and movement as well as the horse's location. Follow the veterinarian's instructions and protect essential care; do not choose a release date from a general rule.",
+    "synonyms": [
+      "isolation",
+      "infectious disease isolation",
+      "infectious-disease isolation"
+    ],
+    "categories": [
+      "Health",
+      "Preventive Care"
+    ],
+    "usage": "Isolation also describes social separation and many everyday situations, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The facility plan named who would coordinate disease isolation and contact the veterinarian."
+    ],
+    "relatedTerms": [
+      "quarantine",
+      "biosecurity",
+      "cross-contamination",
+      "disinfection"
+    ],
+    "skillIds": [
+      "rider.husbandry.disease_prevention_planning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "quarantine",
+    "slug": "quarantine",
+    "schemaVersion": 1,
+    "term": "Quarantine",
+    "definition": "Separating horses that may have been exposed to infectious disease while their health status is assessed under an agreed plan.",
+    "explanation": "It often applies to new or returning arrivals, even when they appear well. It differs from isolation for known or suspected illness. Follow veterinary advice and any official restrictions rather than copying a fixed timetable.",
+    "synonyms": [
+      "quarantined",
+      "quarantining"
+    ],
+    "categories": [
+      "Health",
+      "Preventive Care"
+    ],
+    "usage": "Quarantine has wider public-health and everyday uses, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The team checked the agreed quarantine plan before a new horse arrived."
+    ],
+    "relatedTerms": [
+      "disease-isolation",
+      "biosecurity",
+      "cross-contamination"
+    ],
+    "skillIds": [
+      "rider.husbandry.disease_prevention_planning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cross-contamination",
+    "slug": "cross-contamination",
+    "schemaVersion": 1,
+    "term": "Cross-Contamination",
+    "definition": "The transfer of disease-causing germs between horses, people, equipment, supplies, or places.",
+    "explanation": "A shared bucket, tool, hand, or piece of clothing can move germs past a separation plan. Transfer does not prove that infection has occurred; the care team follows the agreed hygiene and equipment arrangements.",
+    "synonyms": [
+      "cross contamination",
+      "cross-contaminating",
+      "cross contaminating"
+    ],
+    "categories": [
+      "Health",
+      "Stable Management"
+    ],
+    "usage": "This entry covers germs; cross-contamination can also describe chemicals or allergens, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The team found that a shared cleaning tool could cause cross-contamination between areas."
+    ],
+    "relatedTerms": [
+      "biosecurity",
+      "disinfection",
+      "disease-isolation",
+      "quarantine"
+    ],
+    "skillIds": [
+      "rider.husbandry.disease_prevention_planning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "bracing-horse",
+    "slug": "bracing-horse",
+    "schemaVersion": 1,
+    "term": "Bracing",
+    "definition": "A stiffening or holding of the horse's body that limits an easy, flexible response to movement or guidance.",
+    "explanation": "It can be noticed in the neck, body, or limbs. The observation alone does not explain the cause; consider comfort, balance, and clarity of communication rather than assuming defiance.",
+    "synonyms": [
+      "brace",
+      "braced",
+      "braces"
+    ],
+    "categories": [
+      "Behavior",
+      "Training"
+    ],
+    "usage": "Brace and bracing also describe equipment, human posture, and everyday actions, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The handler noticed bracing through the neck and asked for help to review comfort and the request."
+    ],
+    "relatedTerms": [
+      "suppleness",
+      "aids",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pivot-horse",
+    "slug": "pivot-horse",
+    "schemaVersion": 1,
+    "term": "Pivot",
+    "definition": "A turn in which one part of the horse moves around a relatively small supporting area.",
+    "explanation": "The supporting feet can step or reposition as the particular turn requires. The word does not require a hoof to remain planted while the body twists; the movement being taught determines the footwork.",
+    "synonyms": [
+      "pivoting",
+      "pivots",
+      "pivoted"
+    ],
+    "categories": [
+      "Movement",
+      "Groundwork"
+    ],
+    "usage": "Pivot also has mechanical, business, and everyday meanings, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The learner watched a comfortable pivot without treating a stuck hind foot as the goal."
+    ],
+    "relatedTerms": [
+      "turn-on-the-forehand",
+      "turn-on-the-haunches",
+      "spin",
+      "walk-pirouette"
+    ],
+    "skillIds": [
+      "horse.in_hand.yield_forequarters"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "bucking",
+    "slug": "bucking",
+    "schemaVersion": 1,
+    "term": "Bucking",
+    "definition": "An upward movement in which a horse lifts its hindquarters, often kicking its hind legs out.",
+    "explanation": "The word describes a movement, not its cause. Bucking during ridden work can be dangerous and needs qualified assessment, including veterinary advice when comfort is a concern.",
+    "synonyms": [
+      "buck",
+      "bucks",
+      "bucked"
+    ],
+    "categories": [
+      "Behavior",
+      "Safety"
+    ],
+    "usage": "Buck and bucking have non-equestrian meanings, including money and resisting a trend, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The rider reported when the bucking occurred rather than assuming disobedience."
+    ],
+    "relatedTerms": [
+      "equine-pain-ethogram",
+      "bolting",
+      "spooking"
+    ],
+    "skillIds": [
+      "horse.mounted.canter"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "head-shyness",
+    "slug": "head-shyness",
+    "schemaVersion": 1,
+    "term": "Head-Shyness",
+    "definition": "Worry or avoidance when a horse's head is approached, touched, or handled.",
+    "explanation": "This describes an observed response, not a diagnosis or a character fault. Review comfort, equipment fit, and handling with the responsible care person; ask a veterinarian about concerns rather than forcing the horse to accept contact.",
+    "synonyms": [
+      "head shyness",
+      "head-shy",
+      "head shy",
+      "headshy",
+      "headshyness"
+    ],
+    "categories": [
+      "Behavior",
+      "Handling"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The carer noticed new head-shyness while haltering and reported it for a comfort and handling review."
+    ],
+    "relatedTerms": [
+      "halter",
+      "bridle",
+      "poll",
+      "blind-spot"
+    ],
+    "skillIds": [
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "saddle-horn",
+    "slug": "saddle-horn",
+    "schemaVersion": 1,
+    "term": "Saddle Horn",
+    "definition": "The raised projection at the front of many Western saddles.",
+    "explanation": "Shape and construction vary with the saddle's intended work. A horn is different from the cantle at the back, and its presence alone does not establish that a saddle is suitable for roping.",
+    "synonyms": [
+      "saddle horns",
+      "Western saddle horn",
+      "Western saddle horns"
+    ],
+    "categories": [
+      "Tack",
+      "Equipment"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The learner identified the saddle horn and the rear cantle as different parts."
+    ],
+    "relatedTerms": [
+      "saddle-tree",
+      "cantle",
+      "girth-cinch"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ribcage",
+    "slug": "ribcage",
+    "schemaVersion": 1,
+    "term": "Ribcage",
+    "definition": "The framework of ribs around the chest.",
+    "explanation": "It helps protect the heart and lungs and changes shape during breathing. In a horse, barrel describes the broader body region rather than just the ribs.",
+    "synonyms": [
+      "rib cage",
+      "ribcages",
+      "rib cages"
+    ],
+    "categories": [
+      "Anatomy",
+      "Biomechanics"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The observer distinguished the ribcage from the wider outline of the horse's barrel."
+    ],
+    "relatedTerms": [
+      "thoracic-spine",
+      "barrel-horse"
+    ],
+    "skillIds": [
+      "horse.in_hand.longeing"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "biomechanics",
+    "slug": "biomechanics",
+    "schemaVersion": 1,
+    "term": "Biomechanics",
+    "definition": "The study of forces, movement, and balance in living bodies.",
+    "explanation": "In horsemanship this can include how the horse or rider moves and how loads and posture affect that movement. It is a way of studying function, not a name for one ideal pose or proof that a horse is sound.",
+    "synonyms": [
+      "biomechanical",
+      "equine biomechanics",
+      "rider biomechanics"
+    ],
+    "categories": [
+      "Biomechanics",
+      "Theory"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The learner used biomechanics to discuss movement and loading rather than judging a single photograph."
+    ],
+    "relatedTerms": [
+      "conformation",
+      "proprioception",
+      "engagement",
+      "rider-seat-bones"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cross-training",
+    "slug": "cross-training",
+    "schemaVersion": 1,
+    "term": "Cross-Training",
+    "definition": "Using a variety of suitable exercise types to complement a horse's main work.",
+    "explanation": "The mix should suit the individual horse's preparation and needs. It does not require competition in another discipline or justify adding difficult work before the horse is ready.",
+    "synonyms": [
+      "cross training",
+      "cross-trained",
+      "cross trained"
+    ],
+    "categories": [
+      "Training",
+      "Welfare"
+    ],
+    "usage": "Cross-training also describes people learning different work roles, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "An arena horse also did appropriate walking over varied ground and familiar groundwork."
+    ],
+    "relatedTerms": [
+      "flatwork",
+      "groundwork",
+      "proprioception"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "feed-mash",
+    "slug": "feed-mash",
+    "schemaVersion": 1,
+    "term": "Feed Mash",
+    "definition": "Horse feed mixed with water to make a soft, wet meal.",
+    "explanation": "A mash can be made from different feed products; it is not automatically bran or a balanced ration. Follow the product's preparation directions and the horse's agreed feeding plan rather than making an unplanned change.",
+    "synonyms": [
+      "mash",
+      "mashes",
+      "feed mashes"
+    ],
+    "categories": [
+      "Nutrition",
+      "Feeding"
+    ],
+    "usage": "Mash also describes human food and ordinary actions, so automatic matching is disabled.",
+    "regionalUsage": "",
+    "examples": [
+      "The carer checked the instructions and feeding plan before preparing the feed mash."
+    ],
+    "relatedTerms": [
+      "concentrate-feed",
+      "forage",
+      "dry-matter",
+      "as-fed-basis"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "overgrazing",
+    "slug": "overgrazing",
+    "schemaVersion": 1,
+    "term": "Overgrazing",
+    "definition": "Grazing that removes plant growth faster than the pasture can replace it.",
+    "explanation": "Repeated grazing of preferred patches can weaken plants and leave poorer cover. Judge actual ground condition and regrowth, and seek local advice for a recovery plan rather than applying one acreage or calendar rule everywhere.",
+    "synonyms": [
+      "overgraze",
+      "overgrazed",
+      "overgrazes"
+    ],
+    "categories": [
+      "Land Management",
+      "Husbandry"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The learner proposed rest for a repeatedly grazed patch showing signs of overgrazing."
+    ],
+    "relatedTerms": [
+      "pasture",
+      "rotational-grazing",
+      "sacrifice-area",
+      "forage"
+    ],
+    "skillIds": [
+      "rider.husbandry.pasture_grazing_management"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]
