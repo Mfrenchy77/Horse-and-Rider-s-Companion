@@ -51,11 +51,12 @@ SkillTreeSuggestionsRepository _resolveSuggestionsRepo(
 }
 
 /// Opens the community Skill Tree suggestion dialog, automatically attaching
-/// the current [subject], [realm], and optional [targetSkill]/[targetLevel].
+/// the current [subject] and optional [targetSkill]/[targetLevel]. If no
+/// [realm] is supplied, the contributor chooses a category.
 Future<SkillTreeSuggestion?> showSuggestImprovementDialog(
   BuildContext context, {
   required SkillSubject subject,
-  required SkillCategory realm,
+  required SkillCategory? realm,
   String? familyId,
   CurriculumSkill? targetSkill,
   DifficultyState? targetLevel,
@@ -156,7 +157,7 @@ class _SuggestImprovementDialog extends StatefulWidget {
 
   final SkillTreeSuggestionsRepository repository;
   final SkillSubject subject;
-  final SkillCategory realm;
+  final SkillCategory? realm;
   final String? familyId;
   final CurriculumSkill? targetSkill;
   final DifficultyState? targetLevel;
@@ -175,6 +176,7 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
   late SuggestionCategory? _category = widget.targetSkill == null
       ? null
       : SuggestionCategory.componentOrExample;
+  SkillCategory? _selectedRealm;
   bool _creditConsent = false;
   bool _submitting = false;
   String? _error;
@@ -190,7 +192,12 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
 
   Future<void> _submit() async {
     final category = _category;
-    if (!_formKey.currentState!.validate() || category == null) return;
+    final realm = widget.realm ?? _selectedRealm;
+    if (!_formKey.currentState!.validate() ||
+        category == null ||
+        realm == null) {
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -200,7 +207,7 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
         SkillTreeSuggestionDraft(
           contributionCategory: category,
           subject: _wireSubject(widget.subject),
-          realm: _wireRealm(widget.realm),
+          realm: _wireRealm(realm),
           familyId: widget.familyId,
           targetSkillId: widget.targetSkill?.id,
           targetSkillName: widget.targetSkill?.name,
@@ -238,9 +245,10 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
     final theme = Theme.of(context);
     final skill = widget.targetSkill;
     final level = widget.targetLevel;
+    final realm = widget.realm;
     final contextParts = [
       subjectDisplayLabel(widget.subject),
-      realmDisplayLabel(widget.realm),
+      if (realm != null) realmDisplayLabel(realm),
       if (skill != null) skill.name,
       if (level != null && level != DifficultyState.All) level.name,
     ];
@@ -273,6 +281,27 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
                       ),
                   ],
                 ),
+                if (realm == null)
+                  DropdownButtonFormField<SkillCategory>(
+                    key: const Key('suggestionRealmField'),
+                    decoration: const InputDecoration(
+                      labelText: 'Category',
+                      border: OutlineInputBorder(),
+                    ),
+                    hint: const Text('Choose a category'),
+                    validator: (value) =>
+                        value == null ? 'Choose where this fits.' : null,
+                    items: [
+                      for (final category in realmsForSubject(widget.subject))
+                        DropdownMenuItem(
+                          value: category,
+                          child: Text(realmDisplayLabel(category)),
+                        ),
+                    ],
+                    onChanged: _submitting
+                        ? null
+                        : (value) => _selectedRealm = value,
+                  ),
                 DropdownButtonFormField<SuggestionCategory>(
                   key: const Key('suggestionCategoryField'),
                   initialValue: _category,
@@ -363,9 +392,8 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
                   value: _creditConsent,
                   onChanged: _submitting
                       ? null
-                      : (value) => setState(
-                          () => _creditConsent = value ?? false,
-                        ),
+                      : (value) =>
+                            setState(() => _creditConsent = value ?? false),
                   title: const Text('Credit me if my suggestion is used'),
                   subtitle: const Text(
                     'If your suggestion helps improve the Skill Tree, we may '
@@ -489,10 +517,7 @@ class _MySuggestionsDialogState extends State<_MySuggestionsDialog> {
                           ),
                         ],
                       ),
-                      Text(
-                        item.description,
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      Text(item.description, style: theme.textTheme.bodySmall),
                       if (item.publicResolutionNote != null &&
                           item.publicResolutionNote!.isNotEmpty)
                         Container(

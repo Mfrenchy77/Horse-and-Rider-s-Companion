@@ -18,6 +18,7 @@ class SkillTreeV2Header extends StatefulWidget {
     required this.onSelectViewMode,
     required this.onSearchChanged,
     this.showCategoryNavigation = true,
+    this.onClearRealm,
     this.isBrowsingHorseSkills = false,
     this.onReturnToRiderSkills,
   });
@@ -26,6 +27,7 @@ class SkillTreeV2Header extends StatefulWidget {
   final bool hasHorseProfile;
   final String? profileLabel;
   final ValueChanged<SkillCategory> onSelectRealm;
+  final VoidCallback? onClearRealm;
   final ValueChanged<SkillTreeV2ViewMode> onSelectViewMode;
   final ValueChanged<String> onSearchChanged;
   final bool showCategoryNavigation;
@@ -243,6 +245,16 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
               ),
             ),
           ),
+          if (state.realm != null && widget.onClearRealm != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('skillTreeV2AllCategories'),
+                onPressed: widget.onClearRealm,
+                icon: const Icon(Icons.arrow_back, size: 16),
+                label: const Text('All categories'),
+              ),
+            ),
         ],
       ],
     );

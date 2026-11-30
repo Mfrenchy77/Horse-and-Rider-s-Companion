@@ -13,7 +13,7 @@ class SkillTreeV2State extends Equatable {
     this.errorMessage,
     this.actionMessage,
     this.subject = SkillSubject.rider,
-    this.realm = SkillCategory.Husbandry,
+    this.realm,
     this.viewMode = SkillTreeV2ViewMode.browse,
     this.matrixFilter = AbilityMatrixFilter.needsReview,
     this.resourceSort = SkillTreeV2ResourceSort.helpfulness,
@@ -34,7 +34,7 @@ class SkillTreeV2State extends Equatable {
   final String? errorMessage;
   final String? actionMessage;
   final SkillSubject subject;
-  final SkillCategory realm;
+  final SkillCategory? realm;
   final SkillTreeV2ViewMode viewMode;
   final AbilityMatrixFilter matrixFilter;
   final SkillTreeV2ResourceSort resourceSort;
@@ -59,9 +59,7 @@ class SkillTreeV2State extends Equatable {
       .toList();
 
   List<SkillFamily> get realmFamilies =>
-      families
-          .where((f) => f.subject == subject && f.realm == realm)
-          .toList()
+      families.where((f) => f.subject == subject && f.realm == realm).toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
   List<CurriculumSkill> get visibleSkills {
@@ -101,6 +99,7 @@ class SkillTreeV2State extends Equatable {
     bool clearActionMessage = false,
     SkillSubject? subject,
     SkillCategory? realm,
+    bool clearRealm = false,
     SkillTreeV2ViewMode? viewMode,
     AbilityMatrixFilter? matrixFilter,
     SkillTreeV2ResourceSort? resourceSort,
@@ -126,7 +125,7 @@ class SkillTreeV2State extends Equatable {
           ? null
           : (actionMessage ?? this.actionMessage),
       subject: subject ?? this.subject,
-      realm: realm ?? this.realm,
+      realm: clearRealm ? null : (realm ?? this.realm),
       viewMode: viewMode ?? this.viewMode,
       matrixFilter: matrixFilter ?? this.matrixFilter,
       resourceSort: resourceSort ?? this.resourceSort,

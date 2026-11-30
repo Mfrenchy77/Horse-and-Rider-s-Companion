@@ -9,7 +9,9 @@ import 'package:horseandriderscompanion/MainPages/Onboarding/onboarding_prefs.da
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/tutorial_selector_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
@@ -134,13 +136,19 @@ void main() {
       );
       await _pumpFrames(tester);
 
-      // Start Skill Tree Tutorial from root navigator context.
+      harness.cubit.setSkillTree();
+      router.goNamed(SkillTreePage.name);
+      await _pumpFrames(tester);
+      final skillTree = tester
+          .element(find.byKey(const Key('skillTreeV2SearchField')))
+          .read<SkillTreeV2Cubit>();
+      expect(skillTree.state.realm, isNull);
+      expect(skillTree.state.selectedSkill, isNull);
+
+      // Start Skill Tree Tutorial without selecting a category first.
       final navContext = tester.element(find.byType(Navigator).first);
       // ignore: unawaited_futures
-      SkillTreeSpotlightTour.start(
-        navContext,
-        settleDelay: Duration.zero,
-      );
+      SkillTreeSpotlightTour.start(navContext, settleDelay: Duration.zero);
       await _pumpFrames(tester);
 
       const expectedTitles = [
@@ -164,6 +172,13 @@ void main() {
           find.descendant(of: card, matching: find.text(expectedTitles[i])),
           findsOneWidget,
         );
+        if (i == 2) {
+          expect(skillTree.state.realm, SkillCategory.Husbandry);
+          expect(SkillTreeSpotlightTour.familyKey.currentContext, isNotNull);
+        }
+        if (i == 3) {
+          expect(SkillTreeSpotlightTour.skillRowKey.currentContext, isNotNull);
+        }
         // Verify controls remain inside 640px viewport.
         final nextRect = tester.getRect(
           find.byKey(const Key('skillTreeTourNextButton')),

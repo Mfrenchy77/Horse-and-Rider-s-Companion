@@ -81,6 +81,16 @@ void main() {
     );
   }
 
+  Future<void> selectCategory(
+    WidgetTester tester,
+    SkillCategory category,
+  ) async {
+    final tile = find.byKey(Key('skillTreeV2Realm_${category.name}'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+  }
+
   AppState authenticatedRiderState({HorseProfile? horseProfile}) {
     final rider = RiderProfile(
       id: 'alex@example.com',
@@ -524,6 +534,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await selectCategory(tester, SkillCategory.Husbandry);
+
     await tester.tap(
       find.byKey(
         const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
@@ -581,14 +593,15 @@ void main() {
       );
       expect(find.byKey(const Key('reviewVerificationsButton')), findsNothing);
 
-      // Empty state action returns to Explore Skills
+      // Empty state action returns to the deselected Explore Skills overview.
       await tester.tap(find.byKey(const Key('mySkillsEmptyExploreButton')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('skillTreeV2LandingCard')), findsOneWidget);
       expect(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
 
       // Open Horse Profile context: custom horse icon & Handling & Care family
@@ -623,6 +636,7 @@ void main() {
         await tester.tap(horseChip);
         verify(() => mockAppCubit.getHorseProfile(id: horseId)).called(1);
       }
+      await selectCategory(tester, SkillCategory.In_Hand);
       expect(find.text('Handling & Care'), findsOneWidget);
       expect(find.text('Cooperative Care'), findsNothing);
 
@@ -655,6 +669,8 @@ void main() {
         wrapV2(appCubit: mockAppCubit, surfaceSize: const Size(430, 850)),
       );
       await tester.pumpAndSettle();
+
+      await selectCategory(tester, SkillCategory.Husbandry);
 
       // Collapsed by default: family headers & chevrons visible, skills hidden
       expect(
@@ -804,6 +820,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await selectCategory(tester, SkillCategory.Husbandry);
+
     // 1. Open Rider -> Husbandry -> Grooming
     await tester.tap(
       find.byKey(
@@ -941,6 +959,8 @@ void main() {
       // Preview banner clearly distinguishes local session storage
       expect(find.byKey(const Key('skillTreeV2PreviewBanner')), findsOneWidget);
 
+      await selectCategory(tester, SkillCategory.Husbandry);
+
       await tester.tap(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
@@ -1033,6 +1053,8 @@ void main() {
       await tester.pumpWidget(wrapV2(appCubit: mockAppCubit));
       await tester.pumpAndSettle();
 
+      await selectCategory(tester, SkillCategory.Husbandry);
+
       // 1. Own Rider Profile records progress on Grooming
       await tester.tap(
         find.byKey(
@@ -1112,6 +1134,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await selectCategory(tester, SkillCategory.Husbandry);
+
       // Expand the first family in Husbandry so the list is scrollable.
       final safetyHeader = find.byKey(
         const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
@@ -1132,6 +1156,21 @@ void main() {
       final detailScroll = tester.widget<SingleChildScrollView>(
         detailScrollFinder,
       );
+      final cubit = tester.element(detailScrollFinder).read<SkillTreeV2Cubit>();
+      Finder relatedChips() {
+        final id = cubit.state.selectedSkillId;
+        return find.descendant(
+          of: find.byKey(ValueKey('desktopDetail_$id')),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is ActionChip &&
+                widget.key is ValueKey<String> &&
+                (widget.key! as ValueKey<String>).value.startsWith(
+                  'relatedSkillChip_${id}_',
+                ),
+          ),
+        );
+      }
 
       // Scroll the left skill list down independently.
       listScroll.controller!.jumpTo(40);
@@ -1146,9 +1185,7 @@ void main() {
       expect(detailScroll.controller!.offset, greaterThan(0));
 
       // Tap a Related Skill ActionChip inside the detail panel.
-      final firstChip = find
-          .descendant(of: detailScrollFinder, matching: find.byType(ActionChip))
-          .first;
+      final firstChip = relatedChips().first;
       await tester.ensureVisible(firstChip);
       await tester.pumpAndSettle();
       expect(detailScroll.controller!.offset, greaterThan(0));
@@ -1177,12 +1214,16 @@ void main() {
         expect(detailScroll.controller!.offset, afterEnsure);
       }
 
+      // Dismiss the assessment confirmation before tapping a related skill
+      // near the bottom of this short viewport.
+      ScaffoldMessenger.of(
+        tester.element(detailScrollFinder),
+      ).hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+
       // Rapid consecutive related-skill taps stay at top with no glitches.
       for (var i = 0; i < 2; i++) {
-        final chip = find.descendant(
-          of: detailScrollFinder,
-          matching: find.byType(ActionChip),
-        );
+        final chip = relatedChips();
         if (chip.evaluate().isNotEmpty) {
           await tester.ensureVisible(chip.first);
           await tester.pump();
@@ -1208,6 +1249,8 @@ void main() {
         wrapV2(appCubit: mockAppCubit, surfaceSize: surfaceSize),
       );
       await tester.pumpAndSettle();
+
+      await selectCategory(tester, SkillCategory.Husbandry);
 
       final safetyHeader = find.byKey(
         const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
@@ -1302,6 +1345,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+      await selectCategory(tester, SkillCategory.Husbandry);
 
       final safetyHeader = find.byKey(
         const Key('skillFamilyHeader_rider.husbandry.safety_handling'),

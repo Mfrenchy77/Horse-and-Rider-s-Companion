@@ -241,6 +241,11 @@ Future<void> _captureBoundaryPng(
   });
 }
 
+Future<void> _openCategory(WidgetTester tester, SkillCategory realm) async {
+  await tester.tap(find.byKey(Key('skillTreeV2Realm_${realm.name}')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -411,6 +416,8 @@ void main() {
             counting.progressReads +
             counting.verificationReads;
 
+        await _openCategory(tester, SkillCategory.Husbandry);
+
         // Explore Skills must not show personal progress bars.
         expect(find.byType(SkillFamilyListV2), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsNothing);
@@ -511,6 +518,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await _openCategory(tester, SkillCategory.Husbandry);
         final firstMobileRect = tester.getRect(
           find.byKey(const Key('skillFamily_rider.husbandry.safety_handling')),
         );
@@ -540,6 +548,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await _openCategory(tester, SkillCategory.Husbandry);
         final col1Rect = tester.getRect(
           find.byKey(const Key('skillFamily_rider.husbandry.safety_handling')),
         );
@@ -590,6 +599,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await _openCategory(tester, SkillCategory.Husbandry);
         final listRect = tester.getRect(find.byType(SkillFamilyListV2));
         final detailRect = tester.getRect(find.byType(SkillDetailV2Panel));
         expect(listRect.left, lessThan(detailRect.left));
@@ -631,6 +641,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openCategory(tester, SkillCategory.Husbandry);
       await tester.tap(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
@@ -664,6 +675,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openCategory(tester, SkillCategory.Husbandry);
       await tester.tap(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
@@ -693,12 +705,18 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
-        ),
+      await _openCategory(tester, SkillCategory.Husbandry);
+      final mobileGroomingHeader = find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
       );
+      await tester.ensureVisible(mobileGroomingHeader);
       await tester.pumpAndSettle();
+      await tester.tap(mobileGroomingHeader);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+        findsOneWidget,
+      );
       await _captureBoundaryPng(
         tester,
         mobileExploreKey,
@@ -706,7 +724,10 @@ void main() {
       );
 
       // 4) Mobile 390x844 My Skills (icons + progress bars + verification)
-      await tester.tap(find.text('My Skills'));
+      final mySkillsTab = find.text('My Skills');
+      await tester.ensureVisible(mySkillsTab);
+      await tester.pumpAndSettle();
+      await tester.tap(mySkillsTab);
       await tester.pumpAndSettle();
       await _captureBoundaryPng(
         tester,
@@ -754,6 +775,7 @@ void main() {
               counting.progressReads +
               counting.verificationReads;
 
+          await _openCategory(tester, SkillCategory.Husbandry);
           final familyHeader = find.byKey(
             const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
           );
@@ -832,6 +854,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await _openCategory(tester, SkillCategory.In_Hand);
         final horseFamilyHeader = find.byKey(
           Key('skillFamilyHeader_${horseSkill.familyId}'),
         );
@@ -864,6 +887,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _openCategory(tester, SkillCategory.Husbandry);
+        expect(find.byType(SkillDetailV2Panel), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(SkillDetailV2Panel),

@@ -43,7 +43,7 @@ void main() {
       final harness = await AppTestHarness.create();
       addTearDown(harness.close);
 
-      // Find a Rider skill in the default realm that has educational
+      // Find a Rider skill in a category that has educational
       // components.
       final families = (await store.fetchFamilies())
           .where((f) => f.subject == SkillSubject.rider)
@@ -91,6 +91,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Open the sample skill in mobile detail.
+      await tester.tap(
+        find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}')),
+      );
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(sampleFamily.name));
       await tester.tap(find.text(sampleFamily.name));
       await tester.pump();
@@ -201,6 +205,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      expect(find.byKey(const ValueKey('desktopDetail_empty')), findsNothing);
+      await tester.tap(
+        find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}')),
+      );
+      await tester.pumpAndSettle();
       final desktopSwitcher = tester.widget<AnimatedSwitcher>(
         find.ancestor(
           of: find.byKey(ValueKey('desktopDetail_${firstSkill.id}')),
@@ -229,6 +238,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      await tester.tap(
+        find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}')),
+      );
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mobileFamilyList')), findsOneWidget);
 
       await tester.ensureVisible(find.text(firstFamily.name));

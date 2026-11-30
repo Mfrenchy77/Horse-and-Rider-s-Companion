@@ -21,18 +21,15 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   SkillTreeV2Cubit({
     required this.repository,
     SkillSubject initialSubject = SkillSubject.rider,
-  }) : super(
-         SkillTreeV2State(
-           subject: initialSubject,
-           realm: realmsForSubject(initialSubject).first,
-         ),
-       );
+  }) : super(SkillTreeV2State(subject: initialSubject));
 
   final SkillTreeV2Repository repository;
   final Map<String, _ProfileSkillCache> _profileCache = {};
   final Map<String, Future<void>> _inFlightProfileLoads = {};
   final Map<(SkillSubject, SkillCategory), (String skillId, DifficultyState?)>
   _lastSelectionByRealm = {};
+  ({SkillCategory? realm, String? skillId, DifficultyState? level})?
+  _selectionBeforeSearch;
 
   SkillTreeV2Store get store => repository.store;
 
@@ -53,13 +50,17 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     String? profileDocId,
   }) async {
     final subject = initialSubject ?? state.subject;
-    final defaultRealm = realmsForSubject(subject).first;
+    _selectionBeforeSearch = null;
     emit(
       state.copyWith(
         isLoading: true,
         clearError: true,
         subject: subject,
-        realm: defaultRealm,
+        clearRealm: true,
+        searchQuery: '',
+        expandedFamilyIds: const {},
+        clearSelectedSkill: true,
+        clearSelectedLevel: true,
       ),
     );
     try {
@@ -75,15 +76,8 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
       if (isClosed) return;
       final families = curriculum[0] as List<SkillFamily>;
       final skills = curriculum[1] as List<CurriculumSkill>;
-      final firstSkill = _firstSkillFor(skills, subject, defaultRealm);
       emit(
-        state.copyWith(
-          isLoading: false,
-          families: families,
-          skills: skills,
-          selectedSkillId: firstSkill?.id,
-          selectedLevel: firstSkill?.availableLevels.firstOrNull,
-        ),
+        state.copyWith(isLoading: false, families: families, skills: skills),
       );
       await profileFuture;
     } catch (e) {
@@ -212,23 +206,50 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     required SkillSubject subject,
     required String? profileDocId,
   }) async {
-    final nextRealm = realmsForSubject(subject).first;
-    final nextSkill = _firstSkillFor(state.skills, subject, nextRealm);
+    _selectionBeforeSearch = null;
     emit(
       state.copyWith(
         subject: subject,
-        realm: nextRealm,
+        clearRealm: true,
         viewMode: SkillTreeV2ViewMode.browse,
         searchQuery: '',
         expandedFamilyIds: const {},
-        selectedSkillId: nextSkill?.id,
-        selectedLevel: nextSkill?.availableLevels.firstOrNull,
-        clearSelectedSkill: nextSkill == null,
-        clearSelectedLevel: nextSkill == null,
+        clearSelectedSkill: true,
+        clearSelectedLevel: true,
         clearActionMessage: true,
       ),
     );
     await syncProfile(subject: subject, profileDocId: profileDocId);
+  }
+
+  void _rememberRealmSelection() {
+    final realm = state.realm;
+    final skill = state.selectedSkill;
+    if (realm != null &&
+        skill != null &&
+        skill.subject == state.subject &&
+        skill.realm == realm) {
+      _lastSelectionByRealm[(state.subject, realm)] = (
+        skill.id,
+        state.effectiveSelectedLevel,
+      );
+    }
+  }
+
+  void clearRealm() {
+    if (_selectionBeforeSearch == null) _rememberRealmSelection();
+    _selectionBeforeSearch = null;
+    emit(
+      state.copyWith(
+        clearRealm: true,
+        viewMode: SkillTreeV2ViewMode.browse,
+        searchQuery: '',
+        expandedFamilyIds: const {},
+        clearSelectedSkill: true,
+        clearSelectedLevel: true,
+        clearActionMessage: true,
+      ),
+    );
   }
 
   void selectRealm(SkillCategory realm) {
@@ -238,15 +259,8 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         state.viewMode == SkillTreeV2ViewMode.browse) {
       return;
     }
-    final currentSelected = state.selectedSkill;
-    if (currentSelected != null &&
-        currentSelected.subject == state.subject &&
-        currentSelected.realm == state.realm) {
-      _lastSelectionByRealm[(state.subject, state.realm)] = (
-        currentSelected.id,
-        state.effectiveSelectedLevel,
-      );
-    }
+    if (_selectionBeforeSearch == null) _rememberRealmSelection();
+    _selectionBeforeSearch = null;
 
     CurriculumSkill? nextSkill;
     DifficultyState? nextLevel;
@@ -311,6 +325,7 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   }
 
   void openSkillInExplore(CurriculumSkill skill, {DifficultyState? level}) {
+    _selectionBeforeSearch = null;
     emit(
       state.copyWith(
         subject: skill.subject,
@@ -335,22 +350,54 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
 
   void setSearchQuery(String query) {
     final trimmed = query.trim();
-    final filtered = trimmed.isEmpty
-        ? state.activeSubjectSkills
-              .where((s) => s.realm == state.realm)
-              .toList()
-        : state.activeSubjectSkills
-              .where((s) => s.matchesQuery(trimmed))
-              .toList();
-    final keepSelected = filtered.any((s) => s.id == state.selectedSkillId);
-    final nextSkill = keepSelected ? state.selectedSkill : filtered.firstOrNull;
+    if (trimmed.isEmpty) {
+      final previous = _selectionBeforeSearch;
+      _selectionBeforeSearch = null;
+      emit(
+        previous == null
+            ? state.copyWith(searchQuery: query)
+            : state.copyWith(
+                searchQuery: query,
+                realm: previous.realm,
+                clearRealm: previous.realm == null,
+                selectedSkillId: previous.skillId,
+                clearSelectedSkill: previous.skillId == null,
+                selectedLevel: previous.level,
+                clearSelectedLevel: previous.level == null,
+              ),
+      );
+      return;
+    }
+
+    if (_selectionBeforeSearch == null) {
+      _rememberRealmSelection();
+      _selectionBeforeSearch = (
+        realm: state.realm,
+        skillId: state.selectedSkillId,
+        level: state.selectedLevel,
+      );
+    }
+    final matching = state.activeSubjectSkills
+        .where((skill) => skill.matchesQuery(trimmed))
+        .toList();
+    final keepSelected = matching.any(
+      (skill) => skill.id == state.selectedSkillId,
+    );
+    final nextSkill = keepSelected
+        ? state.selectedSkill
+        : _selectionBeforeSearch?.realm == null
+        ? null
+        : matching.firstOrNull;
+    final nextLevel = keepSelected
+        ? state.selectedLevel
+        : nextSkill?.availableLevels.firstOrNull;
     emit(
       state.copyWith(
         searchQuery: query,
         selectedSkillId: nextSkill?.id,
-        selectedLevel: nextSkill?.availableLevels.firstOrNull,
+        selectedLevel: nextLevel,
         clearSelectedSkill: nextSkill == null,
-        clearSelectedLevel: nextSkill == null,
+        clearSelectedLevel: nextLevel == null,
       ),
     );
   }

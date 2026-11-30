@@ -94,8 +94,9 @@ void main() {
 
         await tester.pumpWidget(wrapSkillTree(v2Repo: v2Repo));
         await tester.pumpAndSettle();
+        expect(find.text('Husbandry Skill Families'), findsNothing);
 
-        // Enter Draft Mode via overflow menu.
+        // Enter Draft Mode directly from the category overview.
         await tester.tap(
           find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
         );
@@ -113,6 +114,7 @@ void main() {
           find.byKey(const Key('skillTreeV2AdminDraftBanner')),
           findsOneWidget,
         );
+        expect(find.text('Husbandry Skill Families'), findsOneWidget);
         final publishButton = tester.widget<OutlinedButton>(
           find.byKey(const Key('draftPublishDisabledButton')),
         );

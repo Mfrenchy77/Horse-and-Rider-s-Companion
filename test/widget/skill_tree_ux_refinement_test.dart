@@ -289,6 +289,8 @@ void main() {
           );
           await tester.pumpAndSettle();
 
+          await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
+          await tester.pumpAndSettle();
           final navHeight = tester
               .getRect(find.byType(FeaturedCategoryNavigation))
               .height;
@@ -296,6 +298,7 @@ void main() {
             SkillCategory.Husbandry,
             SkillCategory.In_Hand,
             SkillCategory.Mounted,
+            SkillCategory.Driving,
             SkillCategory.Other,
           ];
 
@@ -815,6 +818,8 @@ void main() {
         stateController.add(horseState);
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+        await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(
             const Key('skillFamilyHeader_horse.in_hand.leading_manners'),
@@ -956,20 +961,20 @@ void main() {
             isTrue,
           );
 
-          // Canonical OrdinalSortKey attaches left-to-right indices (0, 1, 2, 3)
-          // even when Mounted or Theory & Knowledge is enlarged/painted last.
+          // Theory & Knowledge follows Driving in the canonical order even
+          // when another category is enlarged and painted last.
           final semanticsFinder = find.ancestor(
             of: find.byKey(const Key('skillTreeV2Realm_Other')),
             matching: find.byType(Semantics),
           );
-          final hasOrdinalThree = tester
+          final hasOrdinalFour = tester
               .widgetList<Semantics>(semanticsFinder)
               .any(
                 (s) =>
                     s.properties.sortKey is OrdinalSortKey &&
-                    (s.properties.sortKey! as OrdinalSortKey).order == 3.0,
+                    (s.properties.sortKey! as OrdinalSortKey).order == 4.0,
               );
-          expect(hasOrdinalThree, isTrue);
+          expect(hasOrdinalFour, isTrue);
 
           // 2) Sweep responsive widths for zero overflow with long label active.
           for (final size in const [
@@ -1136,14 +1141,16 @@ void main() {
         return;
       }
 
-      // After phase: desktop all 4 categories (Dark), light desktop, tablet
-      // (showing the 4-category ribbon + 2-column family grid), mobile, and all
+      // After phase: desktop category ribbon (Dark), light desktop, tablet
+      // (showing the category ribbon + 2-column family grid), mobile, and all
       // 3 assessment states across different difficulty levels.
       await pumpScene(
         size: const Size(1280, 860),
         theme: mainThemeDark,
         repo: repo,
       );
+      await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
+      await tester.pumpAndSettle();
       await captureBoundaryArtifact(
         tester,
         find.byKey(boundaryKey),

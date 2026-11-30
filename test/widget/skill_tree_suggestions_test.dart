@@ -196,6 +196,8 @@ void main() {
           find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
           findsOneWidget,
         );
+        await tester.tap(find.byKey(const Key('categorySlot_rider_Husbandry')));
+        await tester.pumpAndSettle();
 
         // Empty My Suggestions dialog should be compact.
         await tester.tap(
@@ -240,6 +242,7 @@ void main() {
         expect(find.text('What would you like to improve?'), findsOneWidget);
         expect(find.text('Suggestion Type'), findsNothing);
         expect(find.text('Choose a type of suggestion'), findsOneWidget);
+        expect(find.byKey(const Key('suggestionRealmField')), findsNothing);
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
 
@@ -253,6 +256,7 @@ void main() {
         await tester.tap(find.byKey(suggestKey));
         await tester.pumpAndSettle();
         expect(find.text('Choose a type of suggestion'), findsOneWidget);
+        expect(find.byKey(const Key('suggestionRealmField')), findsNothing);
 
         await tester.enterText(
           find.byKey(const Key('suggestionTitleField')),
@@ -405,7 +409,7 @@ void main() {
     });
 
     testWidgets(
-      'Horse context empty search submits a horse-subject suggestion',
+      'Horse empty search from all categories requires a category to submit',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -468,6 +472,9 @@ void main() {
         await tester.tap(suggest);
         await tester.pumpAndSettle();
         expect(find.text('Choose a type of suggestion'), findsOneWidget);
+        const realmField = Key('suggestionRealmField');
+        expect(find.byKey(realmField), findsOneWidget);
+        expect(find.text('Choose a category'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('suggestionCategoryField')));
         await tester.pumpAndSettle();
@@ -483,12 +490,25 @@ void main() {
         );
         await tester.tap(find.byKey(const Key('suggestionSubmitButton')));
         await tester.pumpAndSettle();
+        expect(find.text('Choose where this fits.'), findsOneWidget);
+        expect(
+          await suggestionsRepo.fetchMySuggestions(submitterUid: 'rider-1'),
+          isEmpty,
+        );
+        await tester.tap(find.byKey(realmField));
+        await tester.pumpAndSettle();
+        expect(find.text('Husbandry'), findsNothing);
+        await tester.tap(find.text('In-Hand').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('suggestionSubmitButton')));
+        await tester.pumpAndSettle();
 
         final submitted = await suggestionsRepo.fetchMySuggestions(
           submitterUid: 'rider-1',
         );
         expect(submitted, hasLength(1));
         expect(submitted.single.subject, 'horse');
+        expect(submitted.single.realm, 'In_Hand');
         expect(submitted.single.targetSkillId, isNull);
         expect(
           submitted.single.contributionCategory,
@@ -555,6 +575,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('categorySlot_rider_Husbandry')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Test Family'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Basic Leading').first);

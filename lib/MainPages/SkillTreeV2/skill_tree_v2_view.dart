@@ -28,6 +28,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/instructor
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_list_v2.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_v2_header.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_v2_landing_card.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/suggest_improvement_dialog.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/share_helper.dart';
@@ -250,6 +251,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       _isPreviewingDraft = true;
       _isDraftBusy = true;
     });
+    if (publishedState.realm == null) {
+      _cubit.selectRealm(publishedState.availableRealms.first);
+    }
 
     try {
       final draftRepo = context.read<SkillTreeDraftRepository?>();
@@ -377,7 +381,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       builder: (_) => EditSkillFamilyDialog(
         initialFamily: initial,
         defaultSubject: effectiveState.subject,
-        defaultRealm: effectiveState.realm,
+        defaultRealm:
+            effectiveState.realm ?? effectiveState.availableRealms.first,
         existingFamilyIds: draft.families.map((f) => f.id).toSet(),
         defaultSortOrder: effectiveState.realmFamilies.length + 1,
       ),
@@ -789,6 +794,15 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
           );
         }
       });
+    } else if (oldWidget.initialSkillId != null &&
+        widget.initialSkillId == null) {
+      _pendingInitialSkillId = null;
+      _pendingInitialLevel = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.initialSkillId != null) return;
+        _returnFromHorseBrowse();
+        _showAllCategories();
+      });
     }
   }
 
@@ -804,8 +818,10 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     }
     final targetId = _pendingInitialSkillId!;
     final targetLevel = _pendingInitialLevel;
-    _pendingInitialSkillId = null;
-    _pendingInitialLevel = null;
+    setState(() {
+      _pendingInitialSkillId = null;
+      _pendingInitialLevel = null;
+    });
 
     final resolved =
         state.skills.where((s) => s.id == targetId).firstOrNull ??
@@ -928,6 +944,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
   void _expandFirstFamilyForTour() {
     if (!mounted) return;
+    _prepareCategoryForTour();
     final state = _cubit.state;
     final visible = state.visibleSkills;
     for (final family in state.realmFamilies) {
@@ -942,6 +959,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
   void _ensureSkillSelectedForTour() {
     if (!mounted) return;
+    _prepareCategoryForTour();
     final state = _cubit.state;
     final isWide = MediaQuery.sizeOf(context).width >= 900;
     if (!isWide && _mobileShowingDetail) return;
@@ -968,8 +986,19 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
   void _showFamilyListForTour() {
     if (!mounted) return;
+    _prepareCategoryForTour();
     if (_mobileShowingDetail) {
       _returnToBrowsingList();
+    }
+  }
+
+  void _prepareCategoryForTour() {
+    final state = _cubit.state;
+    if (state.isLoading) return;
+    if (state.realm == null ||
+        state.viewMode != SkillTreeV2ViewMode.browse ||
+        state.searchQuery.trim().isNotEmpty) {
+      _cubit.selectRealm(state.realm ?? state.availableRealms.first);
     }
   }
 
@@ -1087,10 +1116,14 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   }
 
   void _openMobileDetail(String skillId, {DifficultyState? level}) {
+    _cubit.selectSkill(skillId, level: level);
+    _showMobileDetail();
+  }
+
+  void _showMobileDetail() {
     _savedListScrollOffset = _scrollController.hasClients
         ? _scrollController.offset
         : 0;
-    _cubit.selectSkill(skillId, level: level);
     setState(() => _mobileShowingDetail = true);
     _syncLocalHistoryEntry();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1098,6 +1131,15 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         _scrollController.jumpTo(0);
       }
     });
+  }
+
+  void _showAllCategories() {
+    setState(() {
+      _mobileShowingDetail = false;
+      _detailOpenedFromMySkills = false;
+    });
+    _cubit.clearRealm();
+    _syncLocalHistoryEntry();
   }
 
   void _returnToBrowsingList() {
@@ -1299,6 +1341,25 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     );
   }
 
+  Future<int> _fetchLandingResourceCount(
+    ResourcesStore store,
+    Set<String> lookupIds,
+  ) async {
+    final matches = await Future.wait(
+      lookupIds.map((id) async {
+        try {
+          return await store.getResourcesForSkill(skillId: id).first;
+        } catch (_) {
+          return const <Resource>[];
+        }
+      }),
+    );
+    return {
+      for (final resources in matches)
+        for (final resource in resources) resource.id ?? resource,
+    }.length;
+  }
+
   @override
   Widget build(BuildContext context) {
     // Watch only the profile, identity, permission, and resource-catalogue slices
@@ -1319,8 +1380,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         c.state.horseProfile?.name,
         c.state.horseProfile?.currentOwnerId,
         c.state.horseProfile?.isArchived,
-        c.state.resources.length,
-        c.state.allSkills.length,
+        c.state.hasResourceCatalogue,
+        c.state.resources,
+        c.state.allSkills,
       ),
     );
     final appState = context.read<AppCubit>().state;
@@ -1465,6 +1527,17 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             final isAdminEditActive = isVerifiedAdmin && _isAdminEditMode;
             final publishedState = state;
             final effectiveState = _effectiveState(publishedState);
+            final showOverview =
+                effectiveState.viewMode == SkillTreeV2ViewMode.browse &&
+                effectiveState.realm == null &&
+                effectiveState.searchQuery.trim().isEmpty;
+            final landingProfileId = appState.isGuest
+                ? null
+                : profileDocId?.trim();
+            final landingProfileKey =
+                landingProfileId == null || landingProfileId.isEmpty
+                ? null
+                : '${contextSubject.name}:$landingProfileId';
             final isSelectedSkillRetired =
                 effectiveState.selectedSkill?.status ==
                 CurriculumSkillStatus.retired;
@@ -1504,11 +1577,62 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             }
 
             final Widget body;
-            if (publishedState.isLoading) {
+            if (publishedState.isLoading ||
+                (_pendingInitialSkillId != null &&
+                    publishedState.skills.isNotEmpty)) {
               body = const Center(child: CircularProgressIndicator());
             } else if (publishedState.errorMessage != null) {
               body = Center(child: Text(publishedState.errorMessage!));
             } else {
+              final resourceStore =
+                  showOverview && !appState.hasResourceCatalogue
+                  ? context.read<ResourcesStore?>() ??
+                        context.read<ResourcesRepository?>()
+                  : null;
+              final Widget? overview = !showOverview || isAdminEditActive
+                  ? null
+                  : landingProfileKey != null &&
+                        publishedState.loadedProfileKey != landingProfileKey
+                  ? const LinearProgressIndicator(
+                      semanticsLabel: 'Loading saved practice',
+                    )
+                  : SkillTreeV2LandingCard(
+                      key: ValueKey((contextSubject, landingProfileKey)),
+                      subject: contextSubject,
+                      skills: effectiveState.skills,
+                      progressBySkillId: landingProfileKey == null
+                          ? const {}
+                          : publishedState.progressBySkillId,
+                      verificationsBySkillId: landingProfileKey == null
+                          ? const {}
+                          : publishedState.verificationsBySkillId,
+                      isGuest: appState.isGuest,
+                      linkedResourceCount: (skill) {
+                        final ids = effectiveResourceLookupIds(
+                          skill: skill,
+                          legacySkills: appState.allSkills,
+                        );
+                        return appState.resources
+                            .where(
+                              (resource) =>
+                                  resource.skillTreeIds.any(ids.contains),
+                            )
+                            .length;
+                      },
+                      fetchLinkedResourceCount: resourceStore == null
+                          ? null
+                          : (skill) => _fetchLandingResourceCount(
+                              resourceStore,
+                              effectiveResourceLookupIds(
+                                skill: skill,
+                                legacySkills: appState.allSkills,
+                              ),
+                            ),
+                      onOpen: (skill, level) {
+                        _cubit.openSkillInExplore(skill, level: level);
+                        if (!isWide) _showMobileDetail();
+                      },
+                    );
               final topChrome = <Widget>[
                 if (_cubit.isInMemoryStore)
                   Container(
@@ -1563,6 +1687,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     _syncLocalHistoryEntry();
                   },
                   onSelectViewMode: _selectViewMode,
+                  onClearRealm: isAdminEditActive ? null : _showAllCategories,
                   onSearchChanged: (query) {
                     setState(() {
                       _mobileShowingDetail = false;
@@ -1616,243 +1741,274 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                             CrossAxisAlignment.stretch,
                                         spacing: AppTokens.spaceSm,
                                         children: [
-                                          _CategoryFamiliesHeading(
-                                            state: effectiveState,
-                                          ),
-                                          SkillFamilyListV2(
-                                            state: effectiveState,
-                                            onSuggestFromSearch:
-                                                isAdminEditActive
-                                                ? null
-                                                : () => _suggestForArea(
+                                          if (showOverview)
+                                            Center(
+                                              child: ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      maxWidth: 760,
+                                                    ),
+                                                child: SizedBox(
+                                                  width: double.infinity,
+                                                  child: overview,
+                                                ),
+                                              ),
+                                            )
+                                          else ...[
+                                            _CategoryFamiliesHeading(
+                                              state: effectiveState,
+                                            ),
+                                            SkillFamilyListV2(
+                                              state: effectiveState,
+                                              onSuggestFromSearch:
+                                                  isAdminEditActive
+                                                  ? null
+                                                  : () => _suggestForArea(
+                                                      effectiveState,
+                                                    ),
+                                              isAdminEditMode:
+                                                  isAdminEditActive,
+                                              contributorNames:
+                                                  _contributorNames,
+                                              onSelectSkill: (skill) =>
+                                                  _cubit.selectSkill(skill.id),
+                                              onToggleFamily:
+                                                  _cubit.toggleFamilyExpanded,
+                                              onEditFamily: (family) =>
+                                                  _addOrEditFamily(
                                                     effectiveState,
+                                                    initial: family,
                                                   ),
-                                            isAdminEditMode: isAdminEditActive,
-                                            contributorNames: _contributorNames,
-                                            onSelectSkill: (skill) =>
-                                                _cubit.selectSkill(skill.id),
-                                            onToggleFamily:
-                                                _cubit.toggleFamilyExpanded,
-                                            onEditFamily: (family) =>
-                                                _addOrEditFamily(
-                                                  effectiveState,
-                                                  initial: family,
-                                                ),
-                                            onAddSkillToFamily: (family) =>
-                                                _addOrEditSkill(
-                                                  effectiveState,
-                                                  family: family,
-                                                ),
-                                          ),
+                                              onAddSkillToFamily: (family) =>
+                                                  _addOrEditSkill(
+                                                    effectiveState,
+                                                    family: family,
+                                                  ),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),
                                   ),
-                                  Expanded(
-                                    flex: 7,
-                                    child: SingleChildScrollView(
-                                      key: const Key('skillTreeV2DetailScroll'),
-                                      controller: _detailScrollController,
-                                      child: ClipRect(
-                                        child: AnimatedSwitcher(
-                                          duration: AppTokens.motionDuration(
-                                            context,
-                                            const Duration(milliseconds: 220),
-                                          ),
-                                          reverseDuration:
-                                              AppTokens.motionDuration(
-                                                context,
-                                                const Duration(
-                                                  milliseconds: 160,
+                                  if (effectiveState.realm != null ||
+                                      effectiveState.selectedSkill != null)
+                                    Expanded(
+                                      flex: 7,
+                                      child: SingleChildScrollView(
+                                        key: const Key(
+                                          'skillTreeV2DetailScroll',
+                                        ),
+                                        controller: _detailScrollController,
+                                        child: ClipRect(
+                                          child: AnimatedSwitcher(
+                                            duration: AppTokens.motionDuration(
+                                              context,
+                                              const Duration(milliseconds: 220),
+                                            ),
+                                            reverseDuration:
+                                                AppTokens.motionDuration(
+                                                  context,
+                                                  const Duration(
+                                                    milliseconds: 160,
+                                                  ),
                                                 ),
-                                              ),
-                                          switchInCurve: Curves.easeOutCubic,
-                                          switchOutCurve: Curves.easeOutCubic,
-                                          layoutBuilder: (current, previous) =>
-                                              Stack(
-                                                alignment: Alignment.topCenter,
-                                                children: [
-                                                  ...previous,
-                                                  ?current,
-                                                ],
-                                              ),
-                                          transitionBuilder:
-                                              (child, animation) {
-                                                final slide = Tween<Offset>(
-                                                  begin: const Offset(0.03, 0),
-                                                  end: Offset.zero,
-                                                ).animate(animation);
-                                                return FadeTransition(
-                                                  opacity: animation,
-                                                  child: SlideTransition(
-                                                    position: slide,
-                                                    child: child,
-                                                  ),
-                                                );
-                                              },
-                                          child:
-                                              effectiveState.selectedSkill ==
-                                                  null
-                                              ? const AppSurfaceCard(
-                                                  key: ValueKey(
-                                                    'desktopDetail_empty',
-                                                  ),
-                                                  child: Text(
-                                                    'Select a skill to see '
-                                                    'what you should be able '
-                                                    'to demonstrate.',
-                                                  ),
-                                                )
-                                              : KeyedSubtree(
-                                                  key: ValueKey(
-                                                    'desktopDetail_'
-                                                    '${effectiveState.selectedSkill!.id}',
-                                                  ),
-                                                  child: SkillDetailV2Panel(
-                                                    state: effectiveState,
-                                                    skill: effectiveState
-                                                        .selectedSkill!,
-                                                    allResources:
-                                                        appState.resources,
-                                                    canSelfAssess:
-                                                        effectiveCanSelfAssess,
-                                                    selfAssessDisabledReason:
-                                                        effectiveSelfAssessDisabledReason,
-                                                    canVerify:
-                                                        effectiveCanVerify,
-                                                    isAdminEditMode:
-                                                        isAdminEditActive,
-                                                    onEditSkill: () {
-                                                      final selected =
-                                                          effectiveState
-                                                              .selectedSkill!;
-                                                      final family =
-                                                          effectiveState
-                                                              .families
-                                                              .firstWhere(
-                                                                (f) =>
-                                                                    f.id ==
-                                                                    selected
-                                                                        .familyId,
-                                                              );
-                                                      _addOrEditSkill(
-                                                        effectiveState,
-                                                        family: family,
-                                                        initial: selected,
-                                                      );
-                                                    },
-                                                    canEditResource:
-                                                        canEditResourceFn,
-                                                    onEditResource:
-                                                        editResourceFn,
-                                                    onLinkResourceSkills:
-                                                        linkResourceSkillsFn,
-                                                    onSelectLevel:
-                                                        _cubit.selectLevel,
-                                                    onSelfAssess: (level, nextState) {
-                                                      if (_isHorseBrowse(
-                                                            appState,
-                                                          ) ||
-                                                          profileDocId ==
-                                                              null) {
-                                                        return;
-                                                      }
-                                                      _cubit.setSelfAssessment(
-                                                        skillId: effectiveState
-                                                            .selectedSkill!
-                                                            .id,
-                                                        level: level,
-                                                        levelState: nextState,
-                                                        profileDocId:
-                                                            profileDocId,
-                                                        actorUid:
-                                                            appState.user.id,
-                                                        actorName: appState
-                                                            .usersProfile
-                                                            ?.name,
-                                                      );
-                                                    },
-                                                    onVerifyLevel:
-                                                        (
-                                                          level, {
-                                                          required verified,
-                                                        }) => _handleVerifyLevel(
-                                                          context: context,
-                                                          skill: effectiveState
-                                                              .selectedSkill!,
+                                            switchInCurve: Curves.easeOutCubic,
+                                            switchOutCurve: Curves.easeOutCubic,
+                                            layoutBuilder:
+                                                (current, previous) => Stack(
+                                                  alignment:
+                                                      Alignment.topCenter,
+                                                  children: [
+                                                    ...previous,
+                                                    ?current,
+                                                  ],
+                                                ),
+                                            transitionBuilder:
+                                                (child, animation) {
+                                                  final slide = Tween<Offset>(
+                                                    begin: const Offset(
+                                                      0.03,
+                                                      0,
+                                                    ),
+                                                    end: Offset.zero,
+                                                  ).animate(animation);
+                                                  return FadeTransition(
+                                                    opacity: animation,
+                                                    child: SlideTransition(
+                                                      position: slide,
+                                                      child: child,
+                                                    ),
+                                                  );
+                                                },
+                                            child:
+                                                effectiveState.selectedSkill ==
+                                                    null
+                                                ? const AppSurfaceCard(
+                                                    key: ValueKey(
+                                                      'desktopDetail_empty',
+                                                    ),
+                                                    child: Text(
+                                                      'Select a skill to see '
+                                                      'what you should be able '
+                                                      'to demonstrate.',
+                                                    ),
+                                                  )
+                                                : KeyedSubtree(
+                                                    key: ValueKey(
+                                                      'desktopDetail_'
+                                                      '${effectiveState.selectedSkill!.id}',
+                                                    ),
+                                                    child: SkillDetailV2Panel(
+                                                      state: effectiveState,
+                                                      skill: effectiveState
+                                                          .selectedSkill!,
+                                                      allResources:
+                                                          appState.resources,
+                                                      canSelfAssess:
+                                                          effectiveCanSelfAssess,
+                                                      selfAssessDisabledReason:
+                                                          effectiveSelfAssessDisabledReason,
+                                                      canVerify:
+                                                          effectiveCanVerify,
+                                                      isAdminEditMode:
+                                                          isAdminEditActive,
+                                                      onEditSkill: () {
+                                                        final selected =
+                                                            effectiveState
+                                                                .selectedSkill!;
+                                                        final family =
+                                                            effectiveState
+                                                                .families
+                                                                .firstWhere(
+                                                                  (f) =>
+                                                                      f.id ==
+                                                                      selected
+                                                                          .familyId,
+                                                                );
+                                                        _addOrEditSkill(
+                                                          effectiveState,
+                                                          family: family,
+                                                          initial: selected,
+                                                        );
+                                                      },
+                                                      canEditResource:
+                                                          canEditResourceFn,
+                                                      onEditResource:
+                                                          editResourceFn,
+                                                      onLinkResourceSkills:
+                                                          linkResourceSkillsFn,
+                                                      onSelectLevel:
+                                                          _cubit.selectLevel,
+                                                      onSelfAssess: (level, nextState) {
+                                                        if (_isHorseBrowse(
+                                                              appState,
+                                                            ) ||
+                                                            profileDocId ==
+                                                                null) {
+                                                          return;
+                                                        }
+                                                        _cubit.setSelfAssessment(
+                                                          skillId: effectiveState
+                                                              .selectedSkill!
+                                                              .id,
                                                           level: level,
-                                                          verified: verified,
-                                                          coachingLink:
-                                                              coachingLink,
+                                                          levelState: nextState,
                                                           profileDocId:
                                                               profileDocId,
-                                                          appState: appState,
-                                                        ),
-                                                    onSelectRelatedSkill:
-                                                        _selectRelatedSkill,
-                                                    onChangeResourceSort:
-                                                        _cubit.setResourceSort,
-                                                    onLogPractice:
-                                                        isHorseBrowse ||
-                                                            appState.isGuest ||
-                                                            appState.usersProfile ==
-                                                                null ||
-                                                            effectiveState
-                                                                    .selectedSkill!
-                                                                    .status ==
-                                                                CurriculumSkillStatus
-                                                                    .retired
-                                                        ? null
-                                                        : () => _handleLogPracticeForSkill(
+                                                          actorUid:
+                                                              appState.user.id,
+                                                          actorName: appState
+                                                              .usersProfile
+                                                              ?.name,
+                                                        );
+                                                      },
+                                                      onVerifyLevel:
+                                                          (
+                                                            level, {
+                                                            required verified,
+                                                          }) => _handleVerifyLevel(
                                                             context: context,
-                                                            appState: appState,
                                                             skill: effectiveState
                                                                 .selectedSkill!,
-                                                            selectedLevel:
-                                                                effectiveState
-                                                                    .effectiveSelectedLevel,
+                                                            level: level,
+                                                            verified: verified,
                                                             coachingLink:
                                                                 coachingLink,
                                                             profileDocId:
                                                                 profileDocId,
+                                                            appState: appState,
                                                           ),
-                                                    onSuggestForSkill: () async {
-                                                      final created = await showSuggestImprovementDialog(
-                                                        context,
-                                                        subject: effectiveState
-                                                            .subject,
-                                                        realm: effectiveState
-                                                            .selectedSkill!
-                                                            .realm,
-                                                        familyId: effectiveState
-                                                            .selectedSkill!
-                                                            .familyId,
-                                                        targetSkill:
-                                                            effectiveState
-                                                                .selectedSkill,
-                                                        targetLevel: effectiveState
-                                                            .effectiveSelectedLevel,
-                                                      );
-                                                      if (created != null &&
-                                                          context.mounted) {
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          const SnackBar(
-                                                            content: Text(
-                                                              'Suggestion submitted '
-                                                              'for review. Thank you!',
+                                                      onSelectRelatedSkill:
+                                                          _selectRelatedSkill,
+                                                      onChangeResourceSort:
+                                                          _cubit
+                                                              .setResourceSort,
+                                                      onLogPractice:
+                                                          isHorseBrowse ||
+                                                              appState
+                                                                  .isGuest ||
+                                                              appState.usersProfile ==
+                                                                  null ||
+                                                              effectiveState
+                                                                      .selectedSkill!
+                                                                      .status ==
+                                                                  CurriculumSkillStatus
+                                                                      .retired
+                                                          ? null
+                                                          : () => _handleLogPracticeForSkill(
+                                                              context: context,
+                                                              appState:
+                                                                  appState,
+                                                              skill: effectiveState
+                                                                  .selectedSkill!,
+                                                              selectedLevel:
+                                                                  effectiveState
+                                                                      .effectiveSelectedLevel,
+                                                              coachingLink:
+                                                                  coachingLink,
+                                                              profileDocId:
+                                                                  profileDocId,
                                                             ),
-                                                          ),
+                                                      onSuggestForSkill: () async {
+                                                        final created = await showSuggestImprovementDialog(
+                                                          context,
+                                                          subject:
+                                                              effectiveState
+                                                                  .subject,
+                                                          realm: effectiveState
+                                                              .selectedSkill!
+                                                              .realm,
+                                                          familyId:
+                                                              effectiveState
+                                                                  .selectedSkill!
+                                                                  .familyId,
+                                                          targetSkill:
+                                                              effectiveState
+                                                                  .selectedSkill,
+                                                          targetLevel:
+                                                              effectiveState
+                                                                  .effectiveSelectedLevel,
                                                         );
-                                                      }
-                                                    },
+                                                        if (created != null &&
+                                                            context.mounted) {
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            const SnackBar(
+                                                              content: Text(
+                                                                'Suggestion submitted '
+                                                                'for review. Thank you!',
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                      },
+                                                    ),
                                                   ),
-                                                ),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
                                 ],
                               ),
                             ),
@@ -1887,13 +2043,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                   _cubit.selectRealm(realm);
                                   _syncLocalHistoryEntry();
                                 },
-                                onExploreSkills: () {
-                                  setState(() => _mobileShowingDetail = false);
-                                  _cubit.setViewMode(
-                                    SkillTreeV2ViewMode.browse,
-                                  );
-                                  _syncLocalHistoryEntry();
-                                },
+                                onExploreSkills: _showAllCategories,
                                 onSelectSkill: (skill, level) {
                                   _detailOpenedFromMySkills = true;
                                   _cubit.openSkillInExplore(
@@ -1952,6 +2102,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                           appState: appState,
                                         ),
                               )
+                            else if (showOverview)
+                              ?overview
                             else
                               ClipRect(
                                 child: AnimatedSwitcher(
@@ -2386,13 +2538,15 @@ class _CategoryFamiliesHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isSearching = state.searchQuery.trim().isNotEmpty;
+    final realm = state.realm;
+    if (realm == null && !isSearching) return const SizedBox.shrink();
     final visible = state.visibleSkills;
     final familyCount = state.realmFamilies
         .where((f) => visible.any((s) => s.familyId == f.id))
         .length;
-    final headingTitle = isSearching
+    final headingTitle = isSearching || realm == null
         ? 'Search Results'
-        : '${realmDisplayLabel(state.realm)} Skill Families';
+        : '${realmDisplayLabel(realm)} Skill Families';
     final countLabel = isSearching
         ? '${visible.length} ${visible.length == 1 ? 'skill' : 'skills'}'
         : '$familyCount ${familyCount == 1 ? 'family' : 'families'}';

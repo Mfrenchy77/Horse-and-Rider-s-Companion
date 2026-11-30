@@ -247,6 +247,44 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('Horse browse returns to the Rider overview on $layout', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final app = _MockAppCubit();
+      when(() => app.state).thenReturn(profileState(cachedHorse: true));
+      final initialSkill = ValueNotifier<String?>(null);
+      addTearDown(initialSkill.dispose);
+      await tester.pumpWidget(wrap(app, initialSkill));
+      await tester.pumpAndSettle();
+      final search = find.byKey(const Key('skillTreeV2SearchField'));
+      final cubit = tester.element(search).read<SkillTreeV2Cubit>();
+      expect(cubit.state.realm, isNull);
+      expect(cubit.state.selectedSkill, isNull);
+
+      initialSkill.value = 'horse.mounted.trot';
+      await tester.pumpAndSettle();
+      expect(find.text('Browsing Horse Skills'), findsOneWidget);
+      expect(cubit.state.loadedProfileKey, 'horse:none');
+
+      final returnAction = find.byKey(
+        const Key('skillTreeV2ReturnToRiderSkills'),
+      );
+      await tester.ensureVisible(returnAction);
+      await tester.tap(returnAction);
+      await tester.pumpAndSettle();
+      expect(cubit.state.subject, SkillSubject.rider);
+      expect(cubit.state.loadedProfileKey, 'rider:$riderId');
+      expect(cubit.state.realm, isNull);
+      expect(cubit.state.selectedSkill, isNull);
+      expect(find.byType(SkillDetailV2Panel), findsNothing);
+      expect(search, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets(
@@ -275,9 +313,11 @@ void main() {
       await tester.ensureVisible(trot);
       await tester.tap(trot);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const Key('levelTab_rider.mounted.trot_Intermediate')),
+      final intermediate = find.byKey(
+        const Key('levelTab_rider.mounted.trot_Intermediate'),
       );
+      await tester.ensureVisible(intermediate);
+      await tester.tap(intermediate);
       await tester.pumpAndSettle();
       final cubit = tester
           .element(find.byKey(const Key('skillDetailV2_rider.mounted.trot')))

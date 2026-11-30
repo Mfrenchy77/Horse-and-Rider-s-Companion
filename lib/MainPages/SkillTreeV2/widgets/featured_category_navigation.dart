@@ -19,6 +19,7 @@ import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 ///   enlarges meaningfully in place while neighbors adjust smoothly.
 /// - On mobile (`< 600px`), the active category promotes smoothly into the
 ///   full-width top featured position while remaining categories sit below.
+/// - With no selection, every category uses an equally sized compact tile.
 class FeaturedCategoryNavigation extends StatelessWidget {
   const FeaturedCategoryNavigation({
     super.key,
@@ -32,7 +33,7 @@ class FeaturedCategoryNavigation extends StatelessWidget {
 
   final SkillSubject subject;
   final List<SkillCategory> availableRealms;
-  final SkillCategory selectedRealm;
+  final SkillCategory? selectedRealm;
   final Map<SkillCategory, int> familyCountsByRealm;
   final ValueChanged<SkillCategory> onSelectRealm;
   final bool isSearching;
@@ -43,7 +44,7 @@ class FeaturedCategoryNavigation extends StatelessWidget {
 
     final effectiveSelected = availableRealms.contains(selectedRealm)
         ? selectedRealm
-        : availableRealms.first;
+        : null;
     final unselectedRealms = [
       for (final realm in availableRealms)
         if (realm != effectiveSelected) realm,
@@ -55,17 +56,44 @@ class FeaturedCategoryNavigation extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final isFixedHorizontalRibbon = maxWidth >= 600;
+        final count = availableRealms.length;
         final otherCount = unselectedRealms.length;
         final slotRects = <SkillCategory, Rect>{};
         late final double totalHeight;
         var compactHorizontalTile = false;
 
-        if (isFixedHorizontalRibbon) {
+        if (effectiveSelected == null) {
+          final mobileColumns = maxWidth >= 340 ? 3 : 2;
+          final columns = isFixedHorizontalRibbon || count <= mobileColumns
+              ? count
+              : mobileColumns;
+          final gap = isFixedHorizontalRibbon
+              ? (maxWidth < 760 ? 8.0 : 12.0)
+              : (maxWidth < 480 ? 10.0 : 12.0);
+          final tileWidth = (maxWidth - gap * (columns - 1)) / columns;
+          final tileHeight = isFixedHorizontalRibbon
+              ? (maxWidth >= 900 ? 104.0 : 98.0)
+              : (maxWidth < 360 ? 78.0 : (maxWidth < 520 ? 84.0 : 92.0));
+          final rowCount = (count / columns).ceil();
+          final lastRowCount = count - (rowCount - 1) * columns;
+          final lastRowInset = (columns - lastRowCount) * (tileWidth + gap) / 2;
+          compactHorizontalTile = tileWidth / tileHeight > 2.25;
+          for (var i = 0; i < count; i++) {
+            final row = i ~/ columns;
+            final inset = row == rowCount - 1 ? lastRowInset : 0.0;
+            slotRects[availableRealms[i]] = Rect.fromLTWH(
+              inset + (i % columns) * (tileWidth + gap),
+              row * (tileHeight + gap),
+              tileWidth,
+              tileHeight,
+            );
+          }
+          totalHeight = rowCount * tileHeight + (rowCount - 1) * gap;
+        } else if (isFixedHorizontalRibbon) {
           final gap = maxWidth < 760 ? 8.0 : 12.0;
           final selectedHeight = maxWidth >= 900 ? 132.0 : 122.0;
           final unselectedHeight = maxWidth >= 900 ? 104.0 : 98.0;
           final unselectedTop = (selectedHeight - unselectedHeight) / 2;
-          final count = availableRealms.length;
           final usableWidth = maxWidth - gap * (count - 1);
           final featuredFraction = count <= 1
               ? 1.0
@@ -129,13 +157,18 @@ class FeaturedCategoryNavigation extends StatelessWidget {
         // Paint unselected cards first and the active featured card last so the
         // enlarged or promoted category glow sits cleanly above neighbors while
         // preserving canonical left-to-right keyboard and screen-reader order.
-        final renderOrder = [...unselectedRealms, effectiveSelected];
+        final renderOrder = [
+          ...unselectedRealms,
+          if (effectiveSelected != null) effectiveSelected,
+        ];
         final moveDuration = AppTokens.motionDuration(
           context,
           const Duration(milliseconds: 380),
         );
 
-        return SizedBox(
+        return AnimatedContainer(
+          duration: moveDuration,
+          curve: Curves.easeInOutCubic,
           width: maxWidth,
           height: totalHeight,
           child: FocusTraversalGroup(
