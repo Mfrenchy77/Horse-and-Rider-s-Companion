@@ -58,6 +58,19 @@ below. There is no predefined remaining batch count and no Batch 08 queued.
 
 ## Driving local preparation
 
+**Artwork follow-up:** the owner requested imagery that clearly represents
+Driving and fits the existing illustration set. A new monochrome horse,
+harness, carriage, and driver silhouette adapts the existing horse outline.
+Three matching family illustrations distinguish preparation, coordination,
+and terrain. Both Subjects, all six Driving families, compact profile/Resource
+icons, and custom Driving-family fallbacks now use vehicle artwork. The existing
+theme and Horse profile imagery are retained. Ten focused render/authoring
+checks, three asset catalogue/tint checks, mobile/desktop Driving previews,
+and the Horse-profile icon regression pass; ten-file analysis is clean. The
+matching JavaScript/WebAssembly build passes and all four SVG assets byte-match
+source in the bundle. Local preview artifacts and verification are under
+`build/ui_review/driving_icons/`. This update is local and not deployed.
+
 **Status: verified locally and ready; not published or deployed.** Six new families, 16 skills
 (nine Rider/seven Horse), and 31 version-1 standards bring source totals to
 **39 families/134 skills/273 standards/84 legacy mappings**. All published 33

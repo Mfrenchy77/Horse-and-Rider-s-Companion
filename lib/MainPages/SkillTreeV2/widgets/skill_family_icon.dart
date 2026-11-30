@@ -1,6 +1,7 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:horseandriderscompanion/CommonWidgets/driving_icon.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
@@ -67,10 +68,15 @@ class SkillFamilyIconAssets {
       'assets/icons/skill_families/travel_environments.svg';
   static const String workOnLine =
       'assets/icons/skill_families/work_on_line.svg';
+  static const String drivingHarnessVehicle =
+      'assets/icons/skill_families/driving_harness_vehicle.svg';
+  static const String drivingControl =
+      'assets/icons/skill_families/driving_control.svg';
+  static const String drivingTerrain =
+      'assets/icons/skill_families/driving_terrain.svg';
 
-  /// Maps all 33 Skill Tree 2.0 curriculum families to the 26 bundled SVGs
-  /// (the 6 shared Mounted families plus Ground Control & Yielding share
-  /// artwork across Rider and Horse).
+  /// Maps all 39 curriculum families to 29 bundled SVGs, sharing artwork for
+  /// equivalent Rider and Horse families.
   static const Map<String, String> byFamilyId = {
     'rider.husbandry.safety_handling': safetyHandling,
     'rider.husbandry.daily_care_grooming': dailyCareGrooming,
@@ -88,6 +94,9 @@ class SkillFamilyIconAssets {
     'rider.mounted.lateral_movements': lateralMovements,
     'rider.mounted.terrain_obstacles': terrainObstacles,
     'rider.mounted.object_handling': objectHandling,
+    'rider.driving.harness_vehicle_preparation': drivingHarnessVehicle,
+    'rider.driving.control_coordination': drivingControl,
+    'rider.driving.terrain_outings': drivingTerrain,
     'rider.theory.training_principles': trainingPrinciples,
     'rider.theory.learning': equineLearning,
     'rider.theory.movement_training': equineBiomechanics,
@@ -105,6 +114,9 @@ class SkillFamilyIconAssets {
     'horse.mounted.lateral_movements': lateralMovements,
     'horse.mounted.terrain_obstacles': terrainObstacles,
     'horse.mounted.object_handling': objectHandling,
+    'horse.driving.harness_vehicle_preparation': drivingHarnessVehicle,
+    'horse.driving.control_coordination': drivingControl,
+    'horse.driving.terrain_outings': drivingTerrain,
   };
 
   /// Resolves a bundled SVG asset path for [familyId], or `null` when a
@@ -153,11 +165,11 @@ class SkillFamilyIcon extends StatelessWidget {
     };
   }
 
-  IconData _fallbackIconForRealm(SkillCategory realm) => switch (realm) {
+  IconData? _fallbackIconForRealm(SkillCategory realm) => switch (realm) {
     SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
     SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
     SkillCategory.Mounted => HorseAndRiderIcons.riding,
-    SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
+    SkillCategory.Driving => null,
     _ => HorseAndRiderIcons.riderSkillIcon,
   };
 
@@ -170,6 +182,13 @@ class SkillFamilyIcon extends StatelessWidget {
     );
     final asset = SkillFamilyIconAssets.assetForFamily(familyId);
     if (asset == null) {
+      if (fallbackRealm == SkillCategory.Driving) {
+        return DrivingIcon(
+          size: size * 0.78,
+          color: color,
+          semanticLabel: semanticLabel,
+        );
+      }
       return Icon(
         _fallbackIconForRealm(fallbackRealm),
         size: size * 0.78,

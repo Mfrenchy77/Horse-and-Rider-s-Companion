@@ -561,8 +561,8 @@ void main() {
         wrapV2(appCubit: mockAppCubit, enableLocalInstructorPreview: false),
       );
       await tester.pumpAndSettle();
-      // Header, two horse chips, and the Driving category use owner artwork.
-      expect(find.byIcon(HorseAndRiderIcons.horseIcon), findsNWidgets(4));
+      // The Horse header and two horse profile chips retain owner artwork.
+      expect(find.byIcon(HorseAndRiderIcons.horseIcon), findsNWidgets(3));
       expect(find.byIcon(Icons.pets_outlined), findsNothing);
       for (final horseId in ['horse-comet', 'horse-willow']) {
         final horseChip = find.byKey(Key('skillTreeSelectHorse_$horseId'));

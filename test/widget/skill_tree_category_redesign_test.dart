@@ -246,8 +246,8 @@ void main() {
   });
 
   group('Animated Skill Tree Category Redesign', () {
-    test('bundles all 8 optimized monochrome category SVGs cleanly', () {
-      expect(SkillCategoryIllustrationAssets.allAssets.length, 8);
+    test('bundles all 9 optimized monochrome category SVGs cleanly', () {
+      expect(SkillCategoryIllustrationAssets.allAssets.length, 9);
       for (final assetPath in SkillCategoryIllustrationAssets.allAssets) {
         final file = File(assetPath);
         expect(file.existsSync(), isTrue, reason: 'Missing $assetPath');
@@ -265,7 +265,16 @@ void main() {
               as List<dynamic>;
       expect(familiesJson.length, 39);
 
-      // Existing illustrations retain their mappings; Driving uses an icon.
+      // Existing illustrations retain mappings; Driving shares vehicle art.
+      for (final subject in SkillSubject.values) {
+        expect(
+          SkillCategoryIllustrationAssets.assetFor(
+            subject: subject,
+            realm: SkillCategory.Driving,
+          ),
+          SkillCategoryIllustrationAssets.driving,
+        );
+      }
       expect(
         SkillCategoryIllustrationAssets.assetFor(
           subject: SkillSubject.rider,

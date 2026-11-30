@@ -1,5 +1,6 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/CommonWidgets/driving_icon.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
 /// A card to display a skill level.
@@ -149,16 +150,7 @@ Widget _icon(SkillCategory category, DifficultyState difficulty) {
         ],
       );
     case SkillCategory.Driving:
-      return Icon(
-        HorseAndRiderIcons.horseIcon,
-        color: _color(difficulty),
-        shadows: [
-          Shadow(
-            color: Colors.black.withValues(alpha: .5),
-            offset: const Offset(1, 1),
-          ),
-        ],
-      );
+      return DrivingIcon(color: _color(difficulty));
     case SkillCategory.Other:
       return Icon(
         Icons.school_outlined,

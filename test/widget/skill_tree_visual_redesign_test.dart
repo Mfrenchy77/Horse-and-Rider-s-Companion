@@ -259,10 +259,10 @@ void main() {
   });
 
   group('Phase 3 Skill Tree 2.0 Visual Redesign', () {
-    test('maps all 33 curriculum families to 26 unique clean SVG assets', () {
+    test('maps all 39 curriculum families to 29 unique clean SVG assets', () {
       final jsonText = File('curriculum/v2/families.json').readAsStringSync();
       final decoded = jsonDecode(jsonText) as List<dynamic>;
-      expect(decoded.length, 33);
+      expect(decoded.length, 39);
 
       final familyIds = [
         for (final entry in decoded)
@@ -280,7 +280,7 @@ void main() {
       final uniqueAssets = {
         for (final id in familyIds) SkillFamilyIconAssets.assetForFamily(id)!,
       };
-      expect(uniqueAssets.length, 26);
+      expect(uniqueAssets.length, 29);
       expect(
         SkillFamilyIconAssets.assetForFamily(
           'horse.in_hand.ground_control_yielding',
@@ -300,6 +300,9 @@ void main() {
         'mounted.lateral_movements',
         'mounted.terrain_obstacles',
         'mounted.object_handling',
+        'driving.harness_vehicle_preparation',
+        'driving.control_coordination',
+        'driving.terrain_outings',
       ]) {
         expect(
           SkillFamilyIconAssets.assetForFamily('rider.$sharedSuffix'),

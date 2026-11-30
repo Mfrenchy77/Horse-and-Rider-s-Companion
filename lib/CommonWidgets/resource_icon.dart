@@ -1,5 +1,6 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/CommonWidgets/driving_icon.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
 /// A widget that returns the icon for the resource based on the category
@@ -27,8 +28,7 @@ class ResourceIcon extends StatelessWidget {
         iconData = HorseAndRiderIcons.riding;
         break;
       case SkillCategory.Driving:
-        iconData = HorseAndRiderIcons.horseIcon;
-        break;
+        return DrivingIcon(color: _color(difficulty));
       case SkillCategory.Other:
         iconData = Icons.school_outlined;
         break;

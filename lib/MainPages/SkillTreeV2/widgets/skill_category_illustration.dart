@@ -1,6 +1,7 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:horseandriderscompanion/CommonWidgets/driving_icon.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
 /// Bundled monochrome landscape SVG illustrations for primary Skill Tree
@@ -15,8 +16,7 @@ import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 /// - Rider exposes Husbandry, In-Hand, Mounted, Driving, and
 ///   Theory & Knowledge.
 /// - Horse exposes In-Hand, Mounted, and Driving.
-/// - Driving reuses the owner's horse icon until dedicated artwork is
-///   available.
+/// - Driving shares harness-and-vehicle artwork across Rider and Horse.
 /// - The remaining two complementary Horse illustrations
 ///   ([horseCareWellbeing] and [horsePartnershipConfidence]) are bundled for
 ///   reuse in Horse Profile wellness summaries, Training Logbook milestones, or
@@ -33,6 +33,7 @@ class SkillCategoryIllustrationAssets {
       'assets/icons/skill_categories/rider_mounted.svg';
   static const String riderTheoryKnowledge =
       'assets/icons/skill_categories/rider_theory_knowledge.svg';
+  static const String driving = DrivingIcon.assetPath;
 
   static const String horseInHand =
       'assets/icons/skill_categories/horse_in_hand.svg';
@@ -56,6 +57,7 @@ class SkillCategoryIllustrationAssets {
     horseMounted,
     horseCareWellbeing,
     horsePartnershipConfidence,
+    driving,
   ];
 
   /// Resolves the category illustration asset for [subject] and [realm].
@@ -67,7 +69,7 @@ class SkillCategoryIllustrationAssets {
       return switch (realm) {
         SkillCategory.In_Hand => horseInHand,
         SkillCategory.Mounted => horseMounted,
-        SkillCategory.Driving => null,
+        SkillCategory.Driving => driving,
         SkillCategory.Husbandry => horseCareWellbeing,
         SkillCategory.Other => horsePartnershipConfidence,
       };
@@ -76,7 +78,7 @@ class SkillCategoryIllustrationAssets {
       SkillCategory.Husbandry => riderHusbandry,
       SkillCategory.In_Hand => riderInHand,
       SkillCategory.Mounted => riderMounted,
-      SkillCategory.Driving => null,
+      SkillCategory.Driving => driving,
       SkillCategory.Other => riderTheoryKnowledge,
     };
   }
@@ -107,11 +109,11 @@ class SkillCategoryIllustration extends StatelessWidget {
   final String? semanticLabel;
   final String? assetOverride;
 
-  IconData _fallbackIcon() => switch (realm) {
+  IconData? _fallbackIcon() => switch (realm) {
     SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
     SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
     SkillCategory.Mounted => HorseAndRiderIcons.riding,
-    SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
+    SkillCategory.Driving => null,
     SkillCategory.Other =>
       subject == SkillSubject.horse
           ? HorseAndRiderIcons.horseIcon
@@ -127,6 +129,13 @@ class SkillCategoryIllustration extends StatelessWidget {
           realm: realm,
         );
     if (asset == null) {
+      if (realm == SkillCategory.Driving) {
+        return DrivingIcon(
+          size: (height ?? width ?? 48) * 0.72,
+          color: color,
+          semanticLabel: semanticLabel,
+        );
+      }
       return Icon(
         _fallbackIcon(),
         size: (height ?? width ?? 48) * 0.72,

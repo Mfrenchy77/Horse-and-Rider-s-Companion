@@ -227,6 +227,10 @@ The application uses a dark teal visual identity, coral accents, gradient surfac
 
 The overall design should feel polished, welcoming, and uncluttered.
 
+Driving imagery uses the existing monochrome silhouette style with a harnessed
+horse and carriage. Use the shared Driving artwork across category cards,
+families, profile skill rows, and Resource icons.
+
 Prefer **progressive disclosure**:
 
 - Content first.

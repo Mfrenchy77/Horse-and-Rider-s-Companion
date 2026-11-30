@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/CommonWidgets/driving_icon.dart';
 import 'package:horseandriderscompanion/CommonWidgets/skill_progress_badge.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/profile_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
@@ -1121,7 +1122,7 @@ class _ProfileV2SkillRow extends StatelessWidget {
     final radius = BorderRadius.circular(AppTokens.radiusSm);
     final icon = switch (entry.skill.realm) {
       SkillCategory.Mounted => HorseAndRiderIcons.riding,
-      SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
+      SkillCategory.Driving => null,
       SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
       SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
       SkillCategory.Other => Icons.menu_book_outlined,
@@ -1165,13 +1166,20 @@ class _ProfileV2SkillRow extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Icon(
-                      icon,
-                      size: 20,
-                      color: isDark
-                          ? AppTokens.coralAccent
-                          : colors.onSecondaryContainer,
-                    ),
+                    child: entry.skill.realm == SkillCategory.Driving
+                        ? DrivingIcon(
+                            size: 20,
+                            color: isDark
+                                ? AppTokens.coralAccent
+                                : colors.onSecondaryContainer,
+                          )
+                        : Icon(
+                            icon,
+                            size: 20,
+                            color: isDark
+                                ? AppTokens.coralAccent
+                                : colors.onSecondaryContainer,
+                          ),
                   ),
                 ),
                 const SizedBox(width: AppTokens.spaceMd),
@@ -1326,7 +1334,7 @@ class _LegacyProfileSkillRow extends StatelessWidget {
     final radius = BorderRadius.circular(AppTokens.radiusSm);
     final icon = switch (skill.category) {
       SkillCategory.Mounted => HorseAndRiderIcons.riding,
-      SkillCategory.Driving => HorseAndRiderIcons.horseIcon,
+      SkillCategory.Driving => null,
       SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
       SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
       SkillCategory.Other => Icons.school_outlined,
@@ -1363,13 +1371,20 @@ class _LegacyProfileSkillRow extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Icon(
-                icon,
-                size: 20,
-                color: isDark
-                    ? AppTokens.coralAccent
-                    : colors.onSecondaryContainer,
-              ),
+              child: skill.category == SkillCategory.Driving
+                  ? DrivingIcon(
+                      size: 20,
+                      color: isDark
+                          ? AppTokens.coralAccent
+                          : colors.onSecondaryContainer,
+                    )
+                  : Icon(
+                      icon,
+                      size: 20,
+                      color: isDark
+                          ? AppTokens.coralAccent
+                          : colors.onSecondaryContainer,
+                    ),
             ),
           ),
           title: Text(
