@@ -284,6 +284,7 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
                 if (realm == null)
                   DropdownButtonFormField<SkillCategory>(
                     key: const Key('suggestionRealmField'),
+                    initialValue: _selectedRealm,
                     decoration: const InputDecoration(
                       labelText: 'Category',
                       border: OutlineInputBorder(),
@@ -300,7 +301,7 @@ class _SuggestImprovementDialogState extends State<_SuggestImprovementDialog> {
                     ],
                     onChanged: _submitting
                         ? null
-                        : (value) => _selectedRealm = value,
+                        : (value) => setState(() => _selectedRealm = value),
                   ),
                 DropdownButtonFormField<SuggestionCategory>(
                   key: const Key('suggestionCategoryField'),

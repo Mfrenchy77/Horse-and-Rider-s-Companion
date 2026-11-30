@@ -172,7 +172,7 @@ SkillTreeLandingSuggestion? _nextStep(
   for (final entry in completed) {
     final highest = highestBySkill[entry.skill.id]!;
     final nextLevel = kOrderedDifficultyLevels
-        .skip(highest.index + 1)
+        .skip(kOrderedDifficultyLevels.indexOf(highest) + 1)
         .where(entry.skill.hasLevel)
         .firstOrNull;
     if (nextLevel != null) {
