@@ -57,7 +57,7 @@ and a short feedback loop.
 
 ## Git Workflow
 
-For each completed development task:
+For each completed Codex development task:
 
 1. Inspect the existing implementation.
 2. Implement the requested change.
@@ -66,10 +66,29 @@ For each completed development task:
 5. Stage only task-related files.
 6. Create a descriptive local Git commit.
 7. Report the commit hash and any outstanding issues.
+8. Prepare a reviewable Antigravity handoff identifying the local commits,
+   prepared scope, checks, known findings, and release verification needed.
 
-**Never push to GitHub without explicit authorization.**
+### Owner-Authorized Codex and Antigravity Workflow
 
-**Never deploy to Firebase or modify production data without explicit authorization.**
+The owner explicitly selected this workflow on 2026-11-29:
+
+- **Codex prepares locally:** implement, test, review, and commit the work, then
+  provide an Antigravity prompt to assess and release the prepared scope. Codex
+  does not perform production writes by default; the owner can explicitly assign
+  that work to Codex separately.
+- **Antigravity reviews and releases:** assess the prepared work, fix findings
+  within that scope, rerun relevant checks, publish the prepared curriculum or
+  publishable Dictionary changes where included, and deploy the matching app to
+  Firebase. This workflow is the owner's authorization for those scoped Firebase
+  publication and deployment actions. Do not ask for redundant deployment
+  confirmation when carrying out this authorized handoff.
+- **"Live" means Firebase:** it does not authorize a GitHub push. Keep local
+  preparation, review findings, and verified production results clearly separated
+  in reports. All existing data-preservation, privacy, permission, build,
+  verification, and rollback safeguards still apply.
+
+**Never push to GitHub without separate, explicit owner authorization.**
 
 Do not commit secrets, credentials, generated build artifacts, or temporary debugging files.
 
@@ -174,11 +193,13 @@ These are historical release counts. Antigravity's user-supplied `build/release/
 
 **Batch 08 local preparation—not published or deployed:** Baseline source `15e4295` is now the reported published Driving curriculum at **39 families/134 skills/273 standards/84 mappings** (`rev_000016`). Three new records add five standards: Equine Senses & Perception and Equine Sleep & Rest each at Introductory/Intermediate, and Disease Prevention Planning at Intermediate. Rider/Horse Mounted Sidepass, Rider Half-Halt, and Rider Trailer Loading each gain version-1 Introductory, for **three new records/nine standards** and full source totals **39/137/282/84**. Seven records are affected; 130 prior records, all 273 earlier standards/versions, all 39 families, and prior fields/exercises are preserved. Each modified guide receives one appended exercise within the three-exercise limit. Driving's 16 records and nine private Dictionary definitions are untouched; public seed remains 235. Batch 08 has 15 private Dictionary meanings, eight manual-only; all 15 drafts and public seed 235 pass server validation. All 30 core, seven practical, four knowledge, six Dictionary, 38 navigation regressions (27 V2 view/11 browse-return), and four-file Node checks pass. All five changed Dart test files analyze clean, and the local JS/WASM build passes. All ten curriculum assets, public seed 235, and four approved Antigravity SVGs match the local bundle; private archives/proposal are excluded. Evidence is saved at `build/curriculum/batch_08_verification.json`. The regenerated `build/curriculum/batch_08_import.json` includes active Driving and targets **39/137/282/84** against revision 16. The former filtered **33/121/251/84** bundle is archived as `batch_08_pre_driving_review_only.json` and **must not be published over revision 16**, where it could remove Driving. Main import checksum is `e656b5a2ef8282c541d2d14b150c0adebdb05dda2f2daf340cb2a8a0413981b7`; root owns final verification and any release action. This work changes no production data.
 
-**Batch 09 local follow-on:** The owner accepted Sidepass, Leg Yield, and Half-Pass as distinct skills based on movement path and alignment; see Curriculum Guide Case Study C. One Advanced version-1 level extends the existing Rider Riding with Others skill to planning, briefing, and leading a small prepared group in a familiar controlled setting, with appropriate adult support. One third exercise and two aliases are appended; all 282 prior standards/versions, earlier exercises/fields, 39 families, 84 mappings, Driving, and 136 other skill records are preserved. Combined local source is **39/137/283/84**. Ten private Dictionary drafts, five manual-only, pass server validation alongside unchanged public seed 235. All 22 core checks, six Dictionary tests, three-file analysis, curriculum/export checks, and the initial content-only JS/WASM build pass. Import checksum is `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`; it retains Driving and pending Batch 08 additions. Antigravity's supplied read-only audit supports the core design and identifies focused navigation/Category-label follow-ups being addressed separately; no audit live query or production release is claimed. No production writes or push.
+**Batch 09 local follow-on:** The owner accepted Sidepass, Leg Yield, and Half-Pass as distinct skills based on movement path and alignment; see Curriculum Guide Case Study C. One Advanced version-1 level extends the existing Rider Riding with Others skill to planning, briefing, and leading a small prepared group in a familiar controlled setting, with appropriate adult support. One third exercise and two aliases are appended; all 282 prior standards/versions, earlier exercises/fields, 39 families, 84 mappings, Driving, and 136 other skill records are preserved. Combined local source is **39/137/283/84**. Ten private Dictionary drafts, five manual-only, pass server validation alongside unchanged public seed 235. All 22 core checks, six Dictionary tests, three-file analysis, curriculum/export checks, and the initial content-only JS/WASM build pass. Import checksum is `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`; it retains Driving and pending Batch 08 additions. Antigravity's supplied read-only audit supports the core design and identifies focused navigation/Category-label follow-ups fixed locally and verified; no audit live query or production release is claimed. No production writes or push.
 
 **Current Driving status: published/deployed per Antigravity's user-supplied release report.** `build/release/driving_release.json` records source `15e4295`, active **`rev_000016` / 39 families / 134 skills / 273 standards / 84 mappings**, checksum `9cdbcd5bc631fc073180a3cba6d8b60553b9759fe0bd1c89c27981f26ffeb78b`, completed/immutable status, idle publication, and cleared draft. Six families, 16 records, and 31 standards were added without modifying earlier curriculum records/standards. Dictionary remains **235/catalogue 12**; the nine Driving definitions remain private/unpublished. Hosting is **`8557b88809fb0b89`**, released **`2026-11-30T05:19:32.027Z`**. The report records deployment of the six affected curriculum/suggestion Functions and 38 public artifact checks, with rollback channel `pre-driving-20261129` preserving `8f1d53009473a949`. Independent read-only evidence `build/curriculum/batch_08_live_baseline.json` confirms active revision 16 matches `15e4295` at **39/134/273/84**. Hosted fallback instead has **134 skills/277 standards**: Rider Mounted has new Introductory Half-Halt and Sidepass, Horse Mounted new Introductory Sidepass, and Rider In-Hand new Introductory Trailer Loading. These three files differ; seven others match. The four levels are not active curriculum standards, and normal operation uses the active revision. This concrete discrepancy remains outstanding; the full hosted/source asset-match claim is not supported. Independent Rider/Horse grading, unchanged In-Hand Ground Driving, singles/pairs/teams as evidence scope, and the owner-approved Antigravity artwork remain the design decisions. Older installed binaries map Driving to Other and still require refresh/update; new source cannot retrofit them. Production actions were performed by Antigravity, not this documentation pass; no push is recorded. Batch 07 remains historical, and Batch 08 remains local. Haunches-Out and Rollback remain deferred.
 
 **Navigation fix `e725301` (included in reported source `15e4295`):** 11 regression tests and clean analysis verify same-Subject Related Skills in both areas, My Skills using the actual profile, a clear Back to Rider action, and app/system Back restoring the origin and difficulty level. This changes no skill metadata or progress; current hosted behavior is not rechecked by this documentation pass.
+
+The current prepared review/release prompt is `docs/ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md`. It includes Batch 08/09, the audit fixes, and the 34 pending Dictionary meanings (review candidate 269, source/public seed still 235). Use the commit containing that prompt and the final checks in `docs/PROJECT_STATE.md`; Antigravity owns review, corrections, publication, and deployment under the standing owner-authorized workflow.
 
 ### Existing Documentation
 
@@ -295,7 +316,11 @@ Before a production release:
 - Verify the build.
 - Prepare a rollback path.
 
-Production deployment always requires explicit owner authorization.
+Production publication and deployment must stay within the owner-authorized
+scope. The Antigravity workflow above supplies that authorization for its
+prepared handoff; it does not require the owner to confirm the same release
+again. It does not authorize unrelated production data changes or changes to
+custom claims.
 
 ## General Development Principle
 

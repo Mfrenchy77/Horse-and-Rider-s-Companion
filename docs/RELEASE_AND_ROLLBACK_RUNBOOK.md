@@ -4,6 +4,21 @@ Target Firebase Project: `horse-and-riders-compani-d2bd4`
 Production URL: `https://horse-and-riders-compani-d2bd4.web.app`
 Pre-Optimization Baseline Commit: `d1d6c77c3bf5d22fb93d91e7bb019835d985558e` (`1365c21~1`)
 
+## Current review and release workflow
+
+Codex prepares, tests, reviews, and commits locally, then supplies an Antigravity
+handoff. The owner's standing workflow authorizes Antigravity to review, fix,
+publish the included content, and deploy the matching app without another
+routine release-confirmation request. See `AGENTS.md`. GitHub pushes require
+separate explicit authorization.
+
+Select components from the actual reviewed changes. The all-components sequence
+below describes the earlier storage/authentication migration; a client/content
+release does not require deploying unchanged rules or Functions. Capture fresh
+rollback baselines and verify the final active curriculum, public Dictionary,
+and bundled assets agree. Build from the reviewed source commit in a clean
+checkout or worktree.
+
 ---
 
 ## 1. Staged Rollout Order (Do Not Reorder)

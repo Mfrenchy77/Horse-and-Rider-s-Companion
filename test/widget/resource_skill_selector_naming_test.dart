@@ -92,6 +92,52 @@ ResourceSkillSelector _selector({
 void main() {
   setUpAll(loadPortableTestFonts);
 
+  testWidgets('category filters follow the canonical browsing order', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final selected = <CategoryFilter?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: mainThemeDark,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ResourceSkillSelector(
+              state: _state({}),
+              enabled: true,
+              showCategoryFilter: true,
+              onCategoryFilterChanged: selected.add,
+              onSearchChanged: (_) {},
+              onSubjectFilterChanged: (_) {},
+              onToggleSkill: (_) {},
+              onSelectSuggestedSkill: (_) {},
+              onRetryLoadSkills: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<FilterChip>(find.byType(FilterChip))
+          .map((chip) => (chip.label as Text).data),
+      [
+        'All',
+        'Husbandry',
+        'In-Hand',
+        'Mounted',
+        'Driving',
+        'Theory & Knowledge',
+      ],
+    );
+    await tester.tap(find.byKey(const Key('skillCategory_Driving')));
+    await tester.pumpAndSettle();
+    expect(selected, [CategoryFilter.Driving]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('equal titles keep context and independent selections by ID', (
     tester,
   ) async {

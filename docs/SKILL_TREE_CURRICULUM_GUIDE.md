@@ -482,7 +482,7 @@ Before any curriculum change is merged or published:
 1. Run `node tool/validate_curriculum_v2.js` and `flutter test test/domain/curriculum_v2_validation_test.dart`.
 2. Automated validation lives in the shared [curriculum_validator.js](file:///home/matteo/Pictures/Projects/Horse-and-Rider-s-Companion/functions/curriculum_validator.js) module—reused by both `tool/validate_curriculum_v2.js` and the server-side `saveSkillTreeCurriculumDraft` Cloud Function—enforcing:
    - Unique `familyId`s and `skillId`s (`schemaVersion === 2`).
-   - Valid `subject` and `realm` combinations (`Horse` may only use `In_Hand` and `Mounted`).
+   - Valid `subject` and `realm` combinations (`Horse` may use `In_Hand`, `Mounted`, and `Driving`).
    - Every skill references an existing `familyId` with matching `subject` and `realm`.
    - `availableLevels` contains 1 to 3 levels in strict `["introductory", "intermediate", "advanced"]` order, matching `Object.keys(levels)`.
    - Every level defines non-empty `overview`, `learning`, `proficient`, and `standardVersion >= 1` (preserving `standardUpdatedAt`).

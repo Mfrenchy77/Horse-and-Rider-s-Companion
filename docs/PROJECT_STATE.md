@@ -15,6 +15,50 @@ active curriculum. The normal app uses the active revision. This is not a full
 hosted/source artifact match. Full Batch 08 **39/137/282/84** remains local, and
 Batch 07 is retained below as history.
 
+## Antigravity review and release handoff
+
+The owner selected the standing workflow on November 29, 2026: **Codex prepares,
+tests, reviews, and commits locally; Antigravity assesses the prepared work,
+fixes scoped findings, publishes reviewed content, and deploys the matching
+Firebase app.** That handoff carries the owner's release authorization without
+another routine confirmation. GitHub pushes remain separately authorized.
+
+The ready-to-copy instructions are in
+[Antigravity review and release — Batch 08/09](ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md).
+They include Batch 08 `6d94c32`, Batch 09 `8dfc6e6`, and the later audit-fix
+commit containing the handoff. Use that committed source plus reviewed fixes
+in a clean checkout/worktree. Do not deploy a cached build from a changing
+shared working tree.
+
+The local audit corrections cover desktop Horse-browse Back, repeated grid →
+My Skills → Explore Back, stale My Skills return state after Category/search
+changes, Category/level labels on profile chips/suggestions/rows, cross-Category
+Related Skill labels, and precise Resource Driving context/filter order.
+On-foot drawn-vehicle work remains Driving; unhitched Ground Driving and
+ordinary non-equestrian phrases remain protected. Approved artwork is retained.
+
+Verification passes **29 V2 view, 16 browse-return, 13 profile, and 25 Resource/
+Category tests** (83 app checks), plus the 28 Batch 09 content/Dictionary checks.
+All ten changed app/test files analyze clean. Mobile dark and desktop light
+profile captures were inspected under `build/ui_review/audit_profile_categories/`.
+The final local JS/WASM build passes. All ten curriculum assets, public seed
+235, and four approved SVGs match source; private archives and the review
+candidate are excluded. Final evidence is saved at
+`build/curriculum/audit_followup_verification.json`.
+
+The separate, non-bundled Dictionary review candidate is
+`build/curriculum/dictionary_review_candidate_08_09.json`: **269 entries**,
+including **34 new public-whitelist projections** (Driving 9/Batch 08 15/Batch 09
+10), **19 new manual-only meanings**, and all **235 previous source objects
+exact**. All 269 server validations and skill/meaning links pass; the summary
+records input hashes and publisher caveats. New private editorial fields are
+excluded; historical starter metadata on earlier source objects is preserved.
+The source/bundled public seed stays 235 until Antigravity completes editorial
+review and prepares the approved publication projections. Pending content totals
+are **39/137/283/84**; the live baseline is still the separately recorded revision
+16 and its fallback discrepancy. No production writes, deployment, or GitHub
+push is performed by Codex in this handoff.
+
 ## Current production release
 
 - Target: `horse-and-riders-compani-d2bd4`;
@@ -63,7 +107,8 @@ and Half-Pass as distinct skills, with their path and alignment differences
 recorded in [Curriculum Guide, Case Study C](SKILL_TREE_CURRICULUM_GUIDE.md#case-study-c-why-sidepass-leg-yield-and-half-pass-remain-separate).
 The owner supplied Antigravity's read-only audit of the Driving/navigation
 commits. It supports the curriculum and subject boundaries and identifies
-focused navigation/Category-label follow-ups now being addressed locally. Its
+focused navigation/Category-label follow-ups now fixed locally, as recorded in
+the handoff above. Its
 106 Flutter and 40 Node passes are reported audit results; it performed no live
 Firebase query. The report's 282-standard count is its earlier snapshot, before
 this follow-on's 283rd standard. The supplied report is retained at
@@ -97,7 +142,8 @@ the new leadership text. Server validation passes all ten drafts and public
 seed 235. All 22 core checks (four leadership/nine global/nine guide, rendering
 all 137 skills/all 283 levels) and six Dictionary checks pass; three-file
 analysis and curriculum/export validation are clean. The initial content-only
-JS/WASM build passes; audit fixes are verified separately before a final build.
+JS/WASM build passes; the audit fixes and final client build are recorded in the
+handoff above.
 The full `build/curriculum/batch_09_import.json` preserves Driving and includes
 Batch 08's pending additions, with checksum
 `b9386b74448e29e4a3b7c18817c41f913f0cc2f6a3e00f938a6f895ab00a7562`.

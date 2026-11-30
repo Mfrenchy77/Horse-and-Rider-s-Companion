@@ -99,6 +99,53 @@ void main() {
     );
   }
 
+  for (final surfaceSize in [const Size(390, 844), const Size(1200, 900)]) {
+    testWidgets('Related skill chips identify a different Category at '
+        '${surfaceSize.width}px and open the correct skill', (tester) async {
+      await tester.binding.setSurfaceSize(surfaceSize);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final appCubit = _MockAppCubit();
+      when(() => appCubit.state).thenReturn(authenticatedRiderState());
+      await tester.pumpWidget(
+        wrapV2(
+          appCubit: appCubit,
+          surfaceSize: surfaceSize,
+          initialSkillId: 'rider.theory.gaits_footfalls',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final walkChip = find.byKey(
+        const Key(
+          'relatedSkillChip_rider.theory.gaits_footfalls_rider.mounted.walk',
+        ),
+      );
+      expect(
+        find.descendant(of: walkChip, matching: find.text('Walk · Mounted')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(walkChip);
+      await tester.tap(walkChip);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SkillDetailV2Panel>(find.byType(SkillDetailV2Panel))
+            .skill
+            .id,
+        'rider.mounted.walk',
+      );
+
+      final trotChip = find.byKey(
+        const Key('relatedSkillChip_rider.mounted.walk_rider.mounted.trot'),
+      );
+      expect(
+        find.descendant(of: trotChip, matching: find.text('Trot')),
+        findsOneWidget,
+        reason: 'Links within the same Category keep their compact label.',
+      );
+    });
+  }
+
   testWidgets(
     'SkillTreePage always mounts permanent Skill Tree without legacy toggle',
     (tester) async {

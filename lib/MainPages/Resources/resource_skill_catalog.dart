@@ -553,15 +553,49 @@ class ResourceSkillCatalog {
         fullTextPadded.contains(' posting trot ') ||
         fullTextPadded.contains(' sitting trot ') ||
         fullTextPadded.contains(' stirrups ');
-    // A vehicle or drawn load distinguishes Driving from unhitched ground
-    // driving. The word "driving" alone must not move In-Hand recommendations.
-    final mentionsDriving =
-        fullTextPadded.contains(' carriage ') ||
-        fullTextPadded.contains(' harness driving ') ||
-        fullTextPadded.contains(' horse drawn ') ||
-        fullTextPadded.contains(' driving vehicle ') ||
+    // Explicit vehicle work can coexist with ground preparation. Harness-only
+    // wording needs more care because the same equipment is used on foot.
+    final negatedVehicle = RegExp(
+      r'\b(?:without|no) (?:a |an |any )?(?:driving )?'
+      '(?:vehicle|cart|carriage|drawn load)'
+      '(?: (?:or |and )?(?:a |an |any )?(?:driving )?'
+      r'(?:vehicle|cart|carriage|drawn load))*\b',
+    );
+    final vehicleContext = fullTextPadded.replaceAll(negatedVehicle, ' ');
+    final mentionsVehicleDriving =
+        vehicleContext.contains(' carriage ') ||
+        vehicleContext.contains(' cart ') ||
+        vehicleContext.contains(' vehicle ') ||
+        vehicleContext.contains(' drawn load ') ||
+        vehicleContext.contains(' horse drawn ') ||
         fullTextPadded.contains(' hitching ') ||
-        fullTextPadded.contains(' unhitching ');
+        fullTextPadded.contains(' unhitching ') ||
+        fullTextPadded.contains(' combined driving ') ||
+        fullTextPadded.contains(' pleasure driving ');
+    final mentionsNonVehiclePractice =
+        fullTextPadded.contains(' ground driving ') ||
+        fullTextPadded.contains(' long lining ') ||
+        fullTextPadded.contains(' long reining ') ||
+        fullTextPadded.contains(' unhitched ') ||
+        negatedVehicle.hasMatch(fullTextPadded);
+    final mentionsGroundPractice =
+        mentionsNonVehiclePractice ||
+        fullTextPadded.contains(' in hand ') ||
+        fullTextPadded.contains(' on foot ') ||
+        fullTextPadded.contains(' from the ground ');
+    final hasHarnessOrVehicleContext =
+        fullTextPadded.contains(' harness ') ||
+        fullTextPadded.contains(' harnessing ') ||
+        fullTextPadded.contains(' vehicle ') ||
+        fullTextPadded.contains(' cart ');
+    final mentionsDriving =
+        mentionsVehicleDriving ||
+        (!mentionsGroundPractice &&
+            (fullTextPadded.contains(' harness driving ') ||
+                fullTextPadded.contains(' in harness ') ||
+                (hasHarnessOrVehicleContext &&
+                    (fullTextPadded.contains(' putting to ') ||
+                        fullTextPadded.contains(' taking out ')))));
 
     final scored = <({Skill skill, int score})>[];
     final seenSkillIds = <String>{};
@@ -575,6 +609,17 @@ class ResourceSkillCatalog {
 
       final v2 = v2ById[skill.id];
       final rawName = v2?.name ?? skill.skillName;
+      // Shared gait/transition names need vehicle evidence for on-foot work.
+      // Specific preparation skills can still match their own names or aliases.
+      if (v2?.realm == SkillCategory.Driving &&
+          !mentionsVehicleDriving &&
+          (mentionsNonVehiclePractice ||
+              (mentionsGroundPractice &&
+                  _genericSingleWordNames.contains(
+                    _tokenizeForPhrase(rawName),
+                  )))) {
+        continue;
+      }
 
       // Preserve informative parenthetical concepts while separating context
       // qualifiers like "(Under Saddle)" or "(In-Hand)".
@@ -672,6 +717,13 @@ class ResourceSkillCatalog {
       var aliasBestScore = 0;
       var aliasHits = 0;
       for (final alias in aliasPhrases) {
+        // These ordinary phrases name hitching tasks only in the right context.
+        // Keep them searchable without recommending vehicle skills for errands.
+        if (v2?.realm == SkillCategory.Driving &&
+            (alias == 'putting to' || alias == 'taking out') &&
+            !mentionsDriving) {
+          continue;
+        }
         final aliasMeaningful = _stemmedMeaningfulWords(alias);
         final aliasTokens = alias
             .split(' ')

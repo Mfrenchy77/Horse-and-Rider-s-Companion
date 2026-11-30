@@ -353,7 +353,12 @@ class SkillDetailV2Panel extends StatelessWidget {
                 for (final related in relatedSkills)
                   ActionChip(
                     key: Key('relatedSkillChip_${skill.id}_${related.id}'),
-                    label: Text(related.name),
+                    label: Text(
+                      related.realm == skill.realm
+                          ? related.name
+                          : '${related.name} · '
+                                '${realmDisplayLabel(related.realm)}',
+                    ),
                     onPressed: () => onSelectRelatedSkill(related.id),
                   ),
               ],

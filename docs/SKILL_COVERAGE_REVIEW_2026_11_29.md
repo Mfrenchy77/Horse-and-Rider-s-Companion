@@ -11,7 +11,7 @@ skills. The movement-path and alignment rationale is recorded in
 [Curriculum Guide, Case Study C](SKILL_TREE_CURRICULUM_GUIDE.md#case-study-c-why-sidepass-leg-yield-and-half-pass-remain-separate).
 The owner has supplied Antigravity's read-only audit. It supports the curriculum
 and subject separation and identifies focused client navigation/Category-label
-follow-ups now being fixed locally; it did not query live Firebase in that pass.
+follow-ups now fixed locally; it did not query live Firebase in that pass.
 
 One distinct progression is added locally: **Riding with Others Advanced**,
 covering planning, briefing, and leading a small prepared group while monitoring
@@ -30,7 +30,7 @@ Mash, and Overgrazing. Five are manual-only; all ten drafts and public seed 235
 pass server validation. All 22 core checks (leadership/global/all-137/all-283
 guide rendering), six Dictionary tests, three-file analysis, and curriculum/export
 validation pass. The initial content-only JS/WASM build passes; the final client
-build follows the audit fixes. This follow-on is local only; the published
+checks and release handoff are recorded in Project State. This follow-on is local only; the published
 revision and hosted fallback discrepancy described above are unchanged.
 
 ## Batch 08 local coverage preparation

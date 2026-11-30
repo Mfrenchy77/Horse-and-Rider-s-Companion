@@ -67,20 +67,31 @@ void main() {
     );
   }
 
-  Widget wrap(_MockAppCubit app, ValueNotifier<String?> initialSkill) {
+  Widget wrap(
+    _MockAppCubit app,
+    ValueNotifier<String?> initialSkill, {
+    bool enableInstructorPreview = false,
+    bool withParentRoute = false,
+  }) {
+    final page = ValueListenableBuilder<String?>(
+      valueListenable: initialSkill,
+      builder: (context, id, _) => SkillTreeV2View(
+        repository: repository,
+        initialSkillId: id,
+        initialLevel: DifficultyState.Intermediate,
+        enableLocalInstructorPreview: enableInstructorPreview,
+      ),
+    );
     return SettingsControllerScope(
       controller: settings,
       child: BlocProvider<AppCubit>.value(
         value: app,
         child: MaterialApp(
-          home: ValueListenableBuilder<String?>(
-            valueListenable: initialSkill,
-            builder: (context, id, _) => SkillTreeV2View(
-              repository: repository,
-              initialSkillId: id,
-              initialLevel: DifficultyState.Intermediate,
-            ),
-          ),
+          home: withParentRoute
+              ? const Scaffold(body: Text('Previous page'))
+              : page,
+          initialRoute: withParentRoute ? '/skills' : '/',
+          routes: {if (withParentRoute) '/skills': (_) => page},
         ),
       ),
     );
@@ -236,6 +247,157 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  }
+
+  testWidgets(
+    'desktop Explore Horse link system Back restores Rider origin and level',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final app = _MockAppCubit();
+      when(() => app.state).thenReturn(profileState(cachedHorse: true));
+      final initialSkill = ValueNotifier<String?>(null);
+      addTearDown(initialSkill.dispose);
+      await tester.pumpWidget(wrap(app, initialSkill, withParentRoute: true));
+      await tester.pumpAndSettle();
+
+      // Browse normally without first visiting My Skills or opening a URL.
+      await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('skillTreeV2SearchField')),
+        'Trot',
+      );
+      await tester.pumpAndSettle();
+      final trot = find.byKey(const Key('skillCard_rider.mounted.trot'));
+      await tester.ensureVisible(trot);
+      await tester.tap(trot);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('levelTab_rider.mounted.trot_Intermediate')),
+      );
+      await tester.pumpAndSettle();
+      final cubit = tester
+          .element(find.byKey(const Key('skillDetailV2_rider.mounted.trot')))
+          .read<SkillTreeV2Cubit>();
+
+      // Resource and Dictionary requests enter through initialSkillId too.
+      initialSkill.value = 'horse.mounted.trot';
+      await tester.pumpAndSettle();
+      final horsePanel = tester.widget<SkillDetailV2Panel>(
+        find.byType(SkillDetailV2Panel),
+      );
+      expect(horsePanel.state.loadedProfileKey, 'horse:none');
+      expect(horsePanel.canSelfAssess, isFalse);
+      expect(horsePanel.onLogPractice, isNull);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Previous page'), findsNothing);
+      expect(cubit.state.viewMode, SkillTreeV2ViewMode.browse);
+      expect(cubit.state.subject, SkillSubject.rider);
+      expect(cubit.state.selectedSkillId, 'rider.mounted.trot');
+      expect(cubit.state.effectiveSelectedLevel, DifficultyState.Intermediate);
+      expect(cubit.state.loadedProfileKey, 'rider:$riderId');
+      expect(find.text('Browsing Horse Skills'), findsNothing);
+      expect(app.state.isForRider, isTrue);
+      verifyNever(
+        () => app.setSkillSubject(isForRider: any(named: 'isForRider')),
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Previous page'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final size in [const Size(390, 844), const Size(1200, 900)]) {
+    final layout = size.width < 900 ? 'mobile' : 'desktop';
+    testWidgets('matrix Back restores summary then Explore on $layout', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final app = _MockAppCubit();
+      when(() => app.state).thenReturn(profileState());
+      final initialSkill = ValueNotifier<String?>(null);
+      addTearDown(initialSkill.dispose);
+      await tester.pumpWidget(
+        wrap(
+          app,
+          initialSkill,
+          enableInstructorPreview: true,
+          withParentRoute: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final cubit = tester
+          .element(find.byKey(const Key('skillTreeV2View')))
+          .read<SkillTreeV2Cubit>();
+      await tester.tap(find.text('My Skills'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reviewVerificationsButton')));
+      await tester.pumpAndSettle();
+      expect(cubit.state.viewMode, SkillTreeV2ViewMode.matrix);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(cubit.state.viewMode, SkillTreeV2ViewMode.summary);
+      expect(find.text('Previous page'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(cubit.state.viewMode, SkillTreeV2ViewMode.browse);
+      expect(find.byKey(const Key('skillTreeV2SearchField')), findsOneWidget);
+      expect(find.text('Previous page'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Previous page'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final action in ['Category selection', 'nonempty search']) {
+    testWidgets('desktop $action clears the old My Skills return', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final app = _MockAppCubit();
+      when(() => app.state).thenReturn(profileState());
+      final initialSkill = ValueNotifier<String?>(null);
+      addTearDown(initialSkill.dispose);
+      await tester.pumpWidget(wrap(app, initialSkill, withParentRoute: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My Skills'));
+      await tester.pumpAndSettle();
+      final mounting = find.byKey(const Key('mySkillCard_$mountingId'));
+      await tester.ensureVisible(mounting);
+      await tester.tap(mounting);
+      await tester.pumpAndSettle();
+
+      if (action == 'Category selection') {
+        await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+      } else {
+        await tester.enterText(
+          find.byKey(const Key('skillTreeV2SearchField')),
+          'Walk',
+        );
+      }
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Previous page'), findsOneWidget);
+      expect(find.byKey(const Key('mySkillCard_$mountingId')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('Explicit Horse profile keeps Horse My Skills and recording', (

@@ -937,6 +937,28 @@ class _SectionSubheader extends StatelessWidget {
   }
 }
 
+class _ProfileSkillContext extends StatelessWidget {
+  const _ProfileSkillContext({required this.skill, required this.level});
+
+  final CurriculumSkill skill;
+  final DifficultyState level;
+
+  @override
+  Widget build(BuildContext context) {
+    final category = realmDisplayLabel(skill.realm);
+    final difficulty = difficultyDisplayLabel(level);
+    return Text(
+      '$category · $difficulty',
+      semanticsLabel: 'Category: $category. Level: $difficulty.',
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: AppTokens.secondaryTextColor(context),
+      ),
+    );
+  }
+}
+
 class _ProficientSkillChip extends StatelessWidget {
   const _ProficientSkillChip({required this.entry, required this.onTap});
 
@@ -949,9 +971,7 @@ class _ProficientSkillChip extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final colors = theme.colorScheme;
     final radius = BorderRadius.circular(AppTokens.radiusSm);
-    final checkColor = isDark
-        ? AppTokens.successDark
-        : const Color(0xFF2E7D32);
+    final checkColor = isDark ? AppTokens.successDark : const Color(0xFF2E7D32);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -981,9 +1001,7 @@ class _ProficientSkillChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  entry.verified
-                      ? Icons.verified
-                      : Icons.check_circle_outline,
+                  entry.verified ? Icons.verified : Icons.check_circle_outline,
                   size: 16,
                   color: entry.verified
                       ? (isDark
@@ -993,15 +1011,25 @@ class _ProficientSkillChip extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text(
-                    '${entry.skill.name} · '
-                    '${difficultyDisplayLabel(entry.level)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppTokens.primaryTextColor(context),
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        entry.skill.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTokens.primaryTextColor(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      _ProfileSkillContext(
+                        skill: entry.skill,
+                        level: entry.level,
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -1073,12 +1101,15 @@ class _SuggestedNextSkillCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${suggestion.skill.name} · '
-                        '${difficultyDisplayLabel(suggestion.level)}',
+                        suggestion.skill.name,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: AppTokens.primaryTextColor(context),
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                      _ProfileSkillContext(
+                        skill: suggestion.skill,
+                        level: suggestion.level,
                       ),
                       Text(
                         suggestion.reason,
@@ -1200,11 +1231,9 @@ class _ProfileV2SkillRow extends StatelessWidget {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(
-                            difficultyDisplayLabel(entry.level),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: AppTokens.secondaryTextColor(context),
-                            ),
+                          _ProfileSkillContext(
+                            skill: entry.skill,
+                            level: entry.level,
                           ),
                           SkillProgressBadge(
                             level: entry.effectiveState,

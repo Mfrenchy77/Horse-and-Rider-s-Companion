@@ -226,6 +226,134 @@ void main() {
       );
     });
 
+    test('ranks Driving Transitions first for a video titled in harness', () {
+      final ids = suggestIds(
+        title: 'Transitions in Harness',
+        resourceType: ResourceType.video,
+        limit: 10,
+      );
+      expect(ids.take(2), [
+        'rider.driving.transitions',
+        'horse.driving.transitions',
+      ]);
+      for (final id in [
+        'rider.mounted.transitions',
+        'horse.mounted.transitions',
+      ]) {
+        if (ids.contains(id)) {
+          expect(
+            ids.indexOf('horse.driving.transitions'),
+            lessThan(ids.indexOf(id)),
+          );
+        }
+      }
+    });
+
+    test('recognizes precise Driving phrases around canonical skill names', () {
+      for (final title in [
+        'Transitions for Combined Driving',
+        'Transitions for Pleasure Driving',
+        'Harness Driving Transitions',
+        'Walk in Harness',
+        'Steering & Navigation for Pleasure Driving',
+      ]) {
+        final ids = suggestIds(title: title, resourceType: ResourceType.video);
+        expect(ids, isNotEmpty, reason: title);
+        expect(v2ById[ids.first]!.realm, SkillCategory.Driving, reason: title);
+      }
+      final metadataIds = suggestIds(
+        title: 'Saved Link',
+        metadataTitle: 'Transitions in Harness',
+        resourceType: ResourceType.video,
+      );
+      expect(metadataIds.first, 'rider.driving.transitions');
+    });
+
+    test(
+      'requires harness or vehicle context for putting to and taking out',
+      () {
+        for (final title in [
+          'Putting To: Harness Checks',
+          'Putting-to a Carriage',
+          'Taking Out of Harness',
+          'Harnessing & Hitching for a Carriage',
+        ]) {
+          expect(
+            suggestIds(title: title),
+            contains('rider.driving.harnessing_hitching'),
+            reason: title,
+          );
+        }
+        for (final title in [
+          'Putting to a Vote at the Barn',
+          'Taking Out the Bins',
+          'Driving to the Barn',
+        ]) {
+          expect(suggestIds(title: title), isEmpty, reason: title);
+        }
+      },
+    );
+
+    test(
+      'keeps harness-only ground practice out of vehicle recommendations',
+      () {
+        final groundIds = suggestIds(
+          title: 'Ground Driving Transitions in Harness',
+          description: 'On-foot practice without a vehicle.',
+          resourceType: ResourceType.video,
+        );
+        expect(groundIds, isNotEmpty);
+        expect(v2ById[groundIds.first]!.realm, SkillCategory.In_Hand);
+        expect(
+          groundIds,
+          containsAll([
+            'rider.in_hand.ground_driving',
+            'horse.in_hand.ground_driving',
+          ]),
+        );
+        for (final title in [
+          'Ground Driving Transitions in Harness',
+          'Long Reining Transitions in Harness',
+          'Transitions in Harness from the Ground without a Vehicle',
+          'Transitions in Harness with no Cart',
+          'Transitions in Harness without a Carriage, Cart or Vehicle',
+          'In-Hand Harness Practice: Putting To',
+        ]) {
+          final ids = suggestIds(
+            title: title,
+            resourceType: ResourceType.video,
+          );
+          expect(
+            ids.where((id) => v2ById[id]!.realm == SkillCategory.Driving),
+            isEmpty,
+            reason: title,
+          );
+        }
+      },
+    );
+
+    test('keeps drawn-vehicle work eligible when the person is on foot', () {
+      for (final title in [
+        'Transitions Driving a Cart on Foot',
+        'Transitions Driving a Vehicle on Foot',
+        'Transitions with a Drawn Load on Foot',
+        'Transitions with a Horse-Drawn Cart from the Ground',
+      ]) {
+        final ids = suggestIds(title: title, resourceType: ResourceType.video);
+        expect(ids, isNotEmpty, reason: title);
+        expect(v2ById[ids.first]!.realm, SkillCategory.Driving, reason: title);
+      }
+      expect(
+        suggestIds(title: 'Harness Acceptance on Foot'),
+        contains('horse.driving.harness_vehicle_confidence'),
+      );
+      final harnessOnly = suggestIds(
+        title: 'Transitions in Harness from the Ground',
+        resourceType: ResourceType.video,
+      );
+      expect(v2ById[harnessOnly.first]!.realm, isNot(SkillCategory.Driving));
+    });
+
     test(
       'uses secondary fetched metadata hints when user title is generic',
       () {

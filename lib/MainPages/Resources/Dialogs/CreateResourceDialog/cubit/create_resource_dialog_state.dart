@@ -10,7 +10,7 @@ enum SkillsCatalogStatus { initial, loading, loaded, error }
 
 enum DifficultyFilter { All, Introductory, Intermediate, Advanced }
 
-enum CategoryFilter { All, In_Hand, Husbandry, Mounted, Other, Driving }
+enum CategoryFilter { All, Husbandry, In_Hand, Mounted, Driving, Other }
 
 enum ResourceInputType { link, pdf }
 

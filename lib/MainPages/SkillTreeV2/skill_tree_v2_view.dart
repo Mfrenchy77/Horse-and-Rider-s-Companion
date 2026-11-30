@@ -850,8 +850,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     final isWide = MediaQuery.sizeOf(context).width >= 900;
     if (!isWide) {
       setState(() => _mobileShowingDetail = true);
-      _syncLocalHistoryEntry();
     }
+    _syncLocalHistoryEntry();
     _resetDetailScrollToTop();
   }
 
@@ -1032,6 +1032,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     }
     if (_cubit.state.viewMode == SkillTreeV2ViewMode.matrix) {
       _cubit.setViewMode(SkillTreeV2ViewMode.summary);
+      _syncLocalHistoryEntry();
       return;
     }
     if (_cubit.state.viewMode != SkillTreeV2ViewMode.browse) {
@@ -1540,13 +1541,21 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                           _mobileShowingDetail &&
                           effectiveState.selectedSkill != null),
                   onSelectRealm: (realm) {
-                    setState(() => _mobileShowingDetail = false);
+                    setState(() {
+                      _mobileShowingDetail = false;
+                      _detailOpenedFromMySkills = false;
+                    });
                     _cubit.selectRealm(realm);
                     _syncLocalHistoryEntry();
                   },
                   onSelectViewMode: _selectViewMode,
                   onSearchChanged: (query) {
-                    setState(() => _mobileShowingDetail = false);
+                    setState(() {
+                      _mobileShowingDetail = false;
+                      if (query.trim().isNotEmpty) {
+                        _detailOpenedFromMySkills = false;
+                      }
+                    });
                     _cubit.setSearchQuery(query);
                     _syncLocalHistoryEntry();
                   },
