@@ -24,6 +24,10 @@ Inspect the current repository before assuming implementation details.
 
 ## Working With the Project Owner
 
+Use role names such as rider, handler, driver, owner, and instructor in public
+copy, or address the reader directly. The owner prefers concrete situations and
+asks us to avoid calling people “learners,” including in Dictionary examples.
+
 The owner is an experienced professional horse trainer and Flutter application developer.
 
 They prefer:

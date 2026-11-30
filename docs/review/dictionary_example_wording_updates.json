@@ -1,0 +1,453 @@
+{
+  "status": "review-only",
+  "purpose": "Use practical situations and specific roles in Dictionary copy.",
+  "baseline": "50fdf3e",
+  "entries": [
+    {
+      "id": "interdental-space",
+      "slug": "interdental-space",
+      "term": "Interdental Space",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "A labelled dental diagram helped the learner distinguish the interdental space from the bars of the lower jaw."
+          ],
+          "after": [
+            "On a dental diagram, the instructor pointed out the interdental space and the bars along the lower jaw within that gap."
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumbar-spine",
+      "slug": "lumbar-spine",
+      "term": "Lumbar Spine",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner identified the lumbar region on a horse diagram and distinguished it from the sacroiliac joints."
+          ],
+          "after": [
+            "The saddle fitter pointed to the lumbar region on a diagram of the horse’s back, then showed where the sacroiliac joints sit."
+          ]
+        }
+      }
+    },
+    {
+      "id": "stride-phases",
+      "slug": "stride-phases",
+      "term": "Stride Phases",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "In slow-motion video, the learner identified stance and swing for one hind leg before discussing cue timing."
+          ],
+          "after": [
+            "In slow-motion video, the rider watched one hind hoof support weight during stance, then lift and travel forward during swing."
+          ]
+        }
+      }
+    },
+    {
+      "id": "draw-reins",
+      "slug": "draw-reins",
+      "term": "Draw Reins",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner identified draw reins by tracing their route through the bit rings."
+          ],
+          "after": [
+            "In a tack demonstration, the instructor showed the path of the draw reins through the bit rings and back to the rider’s hands."
+          ]
+        }
+      }
+    },
+    {
+      "id": "spur-riding",
+      "slug": "spur-riding",
+      "term": "Spur (Riding)",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner explained why controlled leg position matters before considering spurs."
+          ],
+          "after": [
+            "The instructor watched the rider give a light cue with a steady lower leg before discussing whether spurs would help."
+          ]
+        }
+      }
+    },
+    {
+      "id": "bell-boots",
+      "slug": "bell-boots",
+      "term": "Bell Boots",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner identified the bell boots around the pasterns, separate from the leg boots."
+          ],
+          "after": [
+            "Before turnout, the owner checked that the bell boots sat around the pasterns and covered the heels."
+          ]
+        }
+      }
+    },
+    {
+      "id": "tendon-boots",
+      "slug": "tendon-boots",
+      "term": "Tendon Boots",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner compared the areas covered by a tendon boot and a brushing boot."
+          ],
+          "after": [
+            "The rider compared how much of the back and sides of the lower leg each boot protected before choosing between tendon boots and brushing boots."
+          ]
+        }
+      }
+    },
+    {
+      "id": "dry-matter",
+      "slug": "dry-matter",
+      "term": "Dry Matter",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner compared both forage reports on a dry-matter basis."
+          ],
+          "after": [
+            "The owner compared hay and haylage on a dry-matter basis to account for the difference in water content."
+          ]
+        }
+      }
+    },
+    {
+      "id": "body-clipping",
+      "slug": "body-clipping",
+      "term": "Body Clipping",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner used a supplied case to plan whether body clipping was appropriate and what care would change afterwards."
+          ],
+          "after": [
+            "Before deciding on body clipping, the owner considered how much the horse sweated in work and how a shorter coat would affect its care afterwards."
+          ]
+        }
+      }
+    },
+    {
+      "id": "hoof-nippers",
+      "slug": "hoof-nippers",
+      "term": "Hoof Nippers",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "explanation": {
+          "before": "They are different from a hoof pick, which clears debris without cutting horn. Knowing the tool helps learners understand a farrier visit; safe trimming requires appropriate training.",
+          "after": "A hoof pick clears debris. Hoof nippers cut hoof horn, and a farrier or other trained hoof care professional uses them during trimming."
+        }
+      }
+    },
+    {
+      "id": "exercise-bandage",
+      "slug": "exercise-bandage",
+      "term": "Exercise Bandage",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner compared an exercise bandage with a standing bandage before choosing suitable equipment."
+          ],
+          "after": [
+            "At the stable, the instructor showed which bandages were designed for work and which were for standing in the stall."
+          ]
+        }
+      }
+    },
+    {
+      "id": "stimulus-learning",
+      "slug": "stimulus-learning",
+      "term": "Stimulus (Learning)",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner separated the sound of the clippers from the horse’s response to that stimulus."
+          ],
+          "after": [
+            "When the clippers switched on, the horse raised its head. The sound was the stimulus and the head movement was the response."
+          ]
+        }
+      }
+    },
+    {
+      "id": "veterinary-triage",
+      "slug": "veterinary-triage",
+      "term": "Veterinary Triage",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "explanation": {
+          "before": "A clear report of signs and changes helps the team make that decision. Triage is not the same as a final diagnosis, and a learner should not delay contacting a veterinarian while trying to classify an emergency alone.",
+          "after": "A clear report of signs and changes helps the veterinary team decide how urgently care is needed. Contact the veterinarian promptly if you’re concerned about an emergency and describe what you’ve observed."
+        }
+      }
+    },
+    {
+      "id": "driving-breastcollar",
+      "slug": "driving-breastcollar",
+      "term": "Driving Breastcollar",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner distinguished a driving breastcollar from the breastplate used with a riding saddle."
+          ],
+          "after": [
+            "The driver showed how the driving breastcollar connects the horse’s pulling effort to the traces."
+          ]
+        }
+      }
+    },
+    {
+      "id": "binocular-vision",
+      "slug": "binocular-vision",
+      "term": "Binocular Vision",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner compared the binocular view in front with the horse's wider side views."
+          ],
+          "after": [
+            "The instructor used a diagram to show the area in front of the horse where the views from both eyes overlap."
+          ]
+        }
+      }
+    },
+    {
+      "id": "depth-perception",
+      "slug": "depth-perception",
+      "term": "Depth Perception",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner considered depth perception when discussing a change in viewing position."
+          ],
+          "after": [
+            "At the barn entrance, the handler paused to give the horse time to see the step down and judge how far it was."
+          ]
+        },
+        "explanation": {
+          "before": "A horse uses visual information to make these judgements. Viewing position and the available details matter, so a learner should allow time to look rather than assume a familiar obstacle will appear unchanged.",
+          "after": "A horse uses visual information to judge distance. A familiar obstacle can look different from a new position, so give the horse time to look when the approach changes."
+        }
+      }
+    },
+    {
+      "id": "slow-wave-sleep",
+      "slug": "slow-wave-sleep",
+      "term": "Slow-Wave Sleep",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner explained why standing sleep does not remove the need for a comfortable place to lie down."
+          ],
+          "after": [
+            "After seeing the horse doze on its feet, the owner asked the veterinarian how standing rest, slow-wave sleep, and sleep while lying down fit together."
+          ]
+        }
+      }
+    },
+    {
+      "id": "pivot-horse",
+      "slug": "pivot-horse",
+      "term": "Pivot",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner watched a comfortable pivot without treating a stuck hind foot as the goal."
+          ],
+          "after": [
+            "In a turn on the haunches, the horse pivoted around a small area. Its shoulders came around while the hind feet kept stepping."
+          ]
+        }
+      }
+    },
+    {
+      "id": "saddle-horn",
+      "slug": "saddle-horn",
+      "term": "Saddle Horn",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner identified the saddle horn and the rear cantle as different parts."
+          ],
+          "after": [
+            "The rider showed where the saddle horn rises at the front of the Western saddle and where the cantle curves up behind the seat."
+          ]
+        }
+      }
+    },
+    {
+      "id": "biomechanics",
+      "slug": "biomechanics",
+      "term": "Biomechanics",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner used biomechanics to discuss movement and loading rather than judging a single photograph."
+          ],
+          "after": [
+            "The instructor compared two video clips to see how a change in the rider’s position affected the horse’s movement and balance."
+          ]
+        }
+      }
+    },
+    {
+      "id": "overgrazing",
+      "slug": "overgrazing",
+      "term": "Overgrazing",
+      "source": "functions/dictionary_seed.json",
+      "sourceStatus": "published",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner proposed rest for a repeatedly grazed patch showing signs of overgrazing."
+          ],
+          "after": [
+            "The owner rested an overgrazed patch of pasture to give the grass time to grow back."
+          ]
+        }
+      }
+    },
+    {
+      "id": "rider-pelvis",
+      "slug": "rider-pelvis",
+      "term": "Pelvis (Rider)",
+      "source": "curriculum/dictionary/batch_10_drafts.json",
+      "sourceStatus": "draft",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner identified the pelvis and its seat-bone landmarks on a human anatomy diagram."
+          ],
+          "after": [
+            "The instructor pointed to the seat bones on a diagram of the pelvis before asking where the rider felt their weight in the saddle."
+          ]
+        }
+      }
+    },
+    {
+      "id": "starch",
+      "slug": "starch",
+      "term": "Starch",
+      "source": "curriculum/dictionary/batch_10_drafts.json",
+      "sourceStatus": "draft",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner identified starch on supplied feed information before discussing the whole feeding plan."
+          ],
+          "after": [
+            "The owner checked the starch figure in the feed information and discussed it alongside the rest of the horse’s feeding plan."
+          ]
+        }
+      }
+    },
+    {
+      "id": "musculoskeletal-system",
+      "slug": "musculoskeletal-system",
+      "term": "Musculoskeletal System",
+      "source": "curriculum/dictionary/batch_10_drafts.json",
+      "sourceStatus": "draft",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner explained that a musculoskeletal concern can involve more than a single muscle."
+          ],
+          "after": [
+            "When the owner reported a change in how the horse moved, the veterinarian checked its musculoskeletal system, including its muscles and joints."
+          ]
+        }
+      }
+    },
+    {
+      "id": "training-periodization",
+      "slug": "training-periodization",
+      "term": "Training Periodization",
+      "source": "curriculum/dictionary/batch_10_drafts.json",
+      "sourceStatus": "draft",
+      "sourceRevision": 1,
+      "fields": {
+        "examples": {
+          "before": [
+            "The learner used training periodization to discuss how work and recovery could change across a season."
+          ],
+          "after": [
+            "The trainer used training periodization to plan building fitness and recovery at different points in the season, then adjusted the plan as the horse responded."
+          ]
+        }
+      }
+    }
+  ]
+}

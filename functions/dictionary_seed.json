@@ -5629,7 +5629,7 @@
       "Health"
     ],
     "examples": [
-      "A labelled dental diagram helped the learner distinguish the interdental space from the bars of the lower jaw."
+      "On a dental diagram, the instructor pointed out the interdental space and the bars along the lower jaw within that gap."
     ],
     "relatedTerms": [
       "mouth-bars",
@@ -5646,7 +5646,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -5782,7 +5782,7 @@
       "Anatomy"
     ],
     "examples": [
-      "The learner identified the lumbar region on a horse diagram and distinguished it from the sacroiliac joints."
+      "The saddle fitter pointed to the lumbar region on a diagram of the horse’s back, then showed where the sacroiliac joints sit."
     ],
     "relatedTerms": [
       "loins",
@@ -5799,7 +5799,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
@@ -5860,7 +5860,7 @@
       "Riding"
     ],
     "examples": [
-      "In slow-motion video, the learner identified stance and swing for one hind leg before discussing cue timing."
+      "In slow-motion video, the rider watched one hind hoof support weight during stance, then lift and travel forward during swing."
     ],
     "relatedTerms": [
       "gait-suspension",
@@ -5878,7 +5878,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -6657,7 +6657,7 @@
       "Welfare"
     ],
     "examples": [
-      "The learner identified draw reins by tracing their route through the bit rings."
+      "In a tack demonstration, the instructor showed the path of the draw reins through the bit rings and back to the rider’s hands."
     ],
     "relatedTerms": [
       "bridle",
@@ -6673,7 +6673,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -6769,7 +6769,7 @@
       "Welfare"
     ],
     "examples": [
-      "The learner explained why controlled leg position matters before considering spurs."
+      "The instructor watched the rider give a light cue with a steady lower leg before discussing whether spurs would help."
     ],
     "relatedTerms": [
       "aids",
@@ -6785,7 +6785,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
@@ -6850,7 +6850,7 @@
       "Care"
     ],
     "examples": [
-      "The learner identified the bell boots around the pasterns, separate from the leg boots."
+      "Before turnout, the owner checked that the bell boots sat around the pasterns and covered the heels."
     ],
     "relatedTerms": [
       "overreaching",
@@ -6866,7 +6866,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -6923,7 +6923,7 @@
       "Care"
     ],
     "examples": [
-      "The learner compared the areas covered by a tendon boot and a brushing boot."
+      "The rider compared how much of the back and sides of the lower leg each boot protected before choosing between tendon boots and brushing boots."
     ],
     "relatedTerms": [
       "tendon",
@@ -6938,7 +6938,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -7287,7 +7287,7 @@
       "Feeding"
     ],
     "examples": [
-      "The learner compared both forage reports on a dry-matter basis."
+      "The owner compared hay and haylage on a dry-matter basis to account for the difference in water content."
     ],
     "relatedTerms": [
       "as-fed-basis",
@@ -7302,7 +7302,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -8308,7 +8308,7 @@
       "Welfare"
     ],
     "examples": [
-      "The learner used a supplied case to plan whether body clipping was appropriate and what care would change afterwards."
+      "Before deciding on body clipping, the owner considered how much the horse sweated in work and how a shorter coat would affect its care afterwards."
     ],
     "relatedTerms": [
       "cooler-rug",
@@ -8324,7 +8324,7 @@
     "usage": "Clipping here means shortening a horse’s coat, not attaching a snap or cutting a video.",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
@@ -8658,7 +8658,7 @@
     "slug": "hoof-nippers",
     "term": "Hoof Nippers",
     "definition": "A handled cutting tool used by a hoof-care professional to remove excess hoof wall during trimming.",
-    "explanation": "They are different from a hoof pick, which clears debris without cutting horn. Knowing the tool helps learners understand a farrier visit; safe trimming requires appropriate training.",
+    "explanation": "A hoof pick clears debris. Hoof nippers cut hoof horn, and a farrier or other trained hoof care professional uses them during trimming.",
     "synonyms": [
       "nippers",
       "hoof nipper"
@@ -8683,7 +8683,7 @@
     "usage": "Nippers also names non-equine tools and has everyday meanings, so automatic matching is disabled.",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
@@ -8706,7 +8706,7 @@
       "Horse Care"
     ],
     "examples": [
-      "The learner compared an exercise bandage with a standing bandage before choosing suitable equipment."
+      "At the stable, the instructor showed which bandages were designed for work and which were for standing in the stall."
     ],
     "relatedTerms": [
       "standing-bandage",
@@ -8722,7 +8722,7 @@
     "usage": "",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": true,
     "attributions": [],
     "schemaVersion": 1
@@ -8887,7 +8887,7 @@
       "Training"
     ],
     "examples": [
-      "The learner separated the sound of the clippers from the horse’s response to that stimulus."
+      "When the clippers switched on, the horse raised its head. The sound was the stimulus and the head movement was the response."
     ],
     "relatedTerms": [
       "classical-conditioning",
@@ -8903,7 +8903,7 @@
     "usage": "Stimulus is also used in economics and other subjects; this meaning concerns animal learning.",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
@@ -9054,7 +9054,7 @@
     "slug": "veterinary-triage",
     "term": "Veterinary Triage",
     "definition": "An initial assessment used by a veterinary team to decide how urgently an animal needs care and what should be addressed first.",
-    "explanation": "A clear report of signs and changes helps the team make that decision. Triage is not the same as a final diagnosis, and a learner should not delay contacting a veterinarian while trying to classify an emergency alone.",
+    "explanation": "A clear report of signs and changes helps the veterinary team decide how urgently care is needed. Contact the veterinarian promptly if you’re concerned about an emergency and describe what you’ve observed.",
     "synonyms": [
       "triage",
       "triaging"
@@ -9079,7 +9079,7 @@
     "usage": "Triage also describes sorting suggestions and other work; this entry concerns veterinary urgency assessment.",
     "regionalUsage": "",
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
@@ -9450,7 +9450,7 @@
     "usage": "Only qualified driving or harness phrases identify this meaning. Bare breastcollar and breast collar retain the separate published riding entry.",
     "regionalUsage": "",
     "examples": [
-      "The learner distinguished a driving breastcollar from the breastplate used with a riding saddle."
+      "The driver showed how the driving breastcollar connects the horse’s pulling effort to the traces."
     ],
     "relatedTerms": [
       "driving-harness",
@@ -9464,7 +9464,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -9744,7 +9744,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner compared the binocular view in front with the horse's wider side views."
+      "The instructor used a diagram to show the area in front of the horse where the views from both eyes overlap."
     ],
     "relatedTerms": [
       "monocular-vision",
@@ -9758,7 +9758,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -9767,7 +9767,7 @@
     "schemaVersion": 1,
     "term": "Depth Perception",
     "definition": "The ability to judge distance and the positions of objects in relation to one another.",
-    "explanation": "A horse uses visual information to make these judgements. Viewing position and the available details matter, so a learner should allow time to look rather than assume a familiar obstacle will appear unchanged.",
+    "explanation": "A horse uses visual information to judge distance. A familiar obstacle can look different from a new position, so give the horse time to look when the approach changes.",
     "synonyms": [
       "depth judgment",
       "depth judgement"
@@ -9779,7 +9779,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner considered depth perception when discussing a change in viewing position."
+      "At the barn entrance, the handler paused to give the horse time to see the step down and judge how far it was."
     ],
     "relatedTerms": [
       "binocular-vision",
@@ -9793,7 +9793,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -9847,7 +9847,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner explained why standing sleep does not remove the need for a comfortable place to lie down."
+      "After seeing the horse doze on its feet, the owner asked the veterinarian how standing rest, slow-wave sleep, and sleep while lying down fit together."
     ],
     "relatedTerms": [
       "rem-sleep",
@@ -9860,7 +9860,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10062,7 +10062,7 @@
     "usage": "Pivot also has mechanical, business, and everyday meanings, so automatic matching is disabled.",
     "regionalUsage": "",
     "examples": [
-      "The learner watched a comfortable pivot without treating a stuck hind foot as the goal."
+      "In a turn on the haunches, the horse pivoted around a small area. Its shoulders came around while the hind feet kept stepping."
     ],
     "relatedTerms": [
       "turn-on-the-forehand",
@@ -10077,7 +10077,7 @@
     "contextual": false,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10174,7 +10174,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner identified the saddle horn and the rear cantle as different parts."
+      "The rider showed where the saddle horn rises at the front of the Western saddle and where the cantle curves up behind the seat."
     ],
     "relatedTerms": [
       "saddle-tree",
@@ -10188,7 +10188,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10245,7 +10245,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner used biomechanics to discuss movement and loading rather than judging a single photograph."
+      "The instructor compared two video clips to see how a change in the rider’s position affected the horse’s movement and balance."
     ],
     "relatedTerms": [
       "conformation",
@@ -10260,7 +10260,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10355,7 +10355,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner proposed rest for a repeatedly grazed patch showing signs of overgrazing."
+      "The owner rested an overgrazed patch of pasture to give the grass time to grow back."
     ],
     "relatedTerms": [
       "pasture",
@@ -10370,7 +10370,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10646,7 +10646,7 @@
     "usage": "Bare pelvis can refer to a horse or another animal; this rider-specific meaning requires manual lookup.",
     "regionalUsage": "",
     "examples": [
-      "The learner identified the pelvis and its seat-bone landmarks on a human anatomy diagram."
+      "The instructor pointed to the seat bones on a diagram of the pelvis before asking where the rider felt their weight in the saddle."
     ],
     "relatedTerms": [
       "rider-seat-bones",
@@ -10659,7 +10659,7 @@
     "contextual": false,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10712,7 +10712,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner identified starch on supplied feed information before discussing the whole feeding plan."
+      "The owner checked the starch figure in the feed information and discussed it alongside the rest of the horse’s feeding plan."
     ],
     "relatedTerms": [
       "concentrate-feed",
@@ -10726,7 +10726,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10748,7 +10748,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The learner explained that a musculoskeletal concern can involve more than a single muscle."
+      "When the owner reported a change in how the horse moved, the veterinarian checked its musculoskeletal system, including its muscles and joints."
     ],
     "relatedTerms": [
       "tendon",
@@ -10762,7 +10762,7 @@
     "contextual": true,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {
@@ -10786,7 +10786,7 @@
     "usage": "Periodization also has historical and other non-training meanings, so automatic matching is disabled.",
     "regionalUsage": "",
     "examples": [
-      "The learner used training periodization to discuss how work and recovery could change across a season."
+      "The trainer used training periodization to plan building fitness and recovery at different points in the season, then adjusted the plan as the horse responded."
     ],
     "relatedTerms": [
       "tendon",
@@ -10800,7 +10800,7 @@
     "contextual": false,
     "media": [],
     "status": "published",
-    "revision": 1,
+    "revision": 2,
     "attributions": []
   },
   {

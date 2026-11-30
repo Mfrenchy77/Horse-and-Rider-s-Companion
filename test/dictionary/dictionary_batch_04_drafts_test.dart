@@ -97,16 +97,35 @@ void main() {
       'revision',
       'attributions',
     };
+    final wordingUpdates = {
+      for (final raw
+          in (jsonDecode(
+                    File(
+                      'docs/review/dictionary_example_wording_updates.json',
+                    ).readAsStringSync(),
+                  )
+                  as Map)['entries']
+              as List)
+        (raw as Map)['id'] as String:
+            (raw['fields'] as Map).cast<String, dynamic>(),
+    };
     for (final draft in drafts) {
       final live = published.singleWhere((entry) => entry.id == draft.id);
-      expect(live.published, isTrue);
-      expect(live.data['revision'], 1);
-      expect(live.data.keys.toSet().difference(publicFields), isEmpty);
-      expect(live.data, {
+      final updates = wordingUpdates[draft.id];
+      final expected = <String, dynamic>{
         for (final field in draft.data.entries)
           if (publicFields.contains(field.key)) field.key: field.value,
         'status': 'published',
-      });
+        if (updates != null) ...{
+          for (final entry in updates.entries)
+            entry.key: (entry.value as Map)['after'],
+          'revision': (draft.data['revision'] as int) + 1,
+        },
+      };
+      expect(live.published, isTrue);
+      expect(live.data['revision'], expected['revision']);
+      expect(live.data.keys.toSet().difference(publicFields), isEmpty);
+      expect(live.data, expected);
       expect(draft.data['editorial'], isNotEmpty);
       // Historical draft content must not replace its approved public meaning.
       final mixedLookup = lookupSelectedDictionaryTerm(draft.term, [

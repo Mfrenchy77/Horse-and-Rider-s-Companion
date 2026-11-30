@@ -212,10 +212,31 @@ void main() {
   test('published seed uses only public projections without repeated IDs', () {
     expect(published, hasLength(283));
     expect(published.map((e) => e.id).toSet(), hasLength(published.length));
+    final wordingUpdates = {
+      for (final raw
+          in (jsonDecode(
+                    File(
+                      'docs/review/dictionary_example_wording_updates.json',
+                    ).readAsStringSync(),
+                  )
+                  as Map)['entries']
+              as List)
+        (raw as Map)['id'] as String:
+            (raw['fields'] as Map).cast<String, dynamic>(),
+    };
     for (final draft in drafts) {
       final entry = published.singleWhere((e) => e.id == draft.id);
+      final wording = wordingUpdates[draft.id];
+      final expected = <String, dynamic>{
+        ..._publicPreview(draft).data,
+        if (wording != null) ...{
+          for (final item in wording.entries)
+            item.key: (item.value as Map)['after'],
+          'revision': (draft.data['revision'] as int) + 1,
+        },
+      };
       expect(entry.published, isTrue);
-      expect(entry.data, _publicPreview(draft).data);
+      expect(entry.data, expected);
       expect(entry.data.keys.toSet().difference(_publicFields), isEmpty);
       expect(entry.data, isNot(contains('editorial')));
       expect(draft.data['editorial'], isNotEmpty);

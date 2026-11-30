@@ -324,5 +324,46 @@ void main() {
         }
       },
     );
+
+    test(
+      'revised examples use natural role wording without learner phrasing',
+      () {
+        final updates =
+            (jsonDecode(
+                      File(
+                        'docs/review/dictionary_example_wording_updates.json',
+                      ).readAsStringSync(),
+                    )
+                    as Map)['entries']
+                as List;
+        final seedById = {for (final entry in seedEntries) entry.id: entry};
+        for (final raw in updates.cast<Map<dynamic, dynamic>>()) {
+          final id = raw['id'] as String;
+          final live = seedById[id]!;
+          expect(live.data['revision'], 2, reason: id);
+          for (final item in (raw['fields'] as Map).entries) {
+            expect(
+              live.data[item.key],
+              (item.value as Map)['after'],
+              reason: '$id.${item.key}',
+            );
+          }
+        }
+        final clinicalPattern = RegExp(r'\blearners?\b', caseSensitive: false);
+        for (final entry in seedEntries) {
+          final text = [
+            entry.definition,
+            entry.explanation,
+            entry.text('usage'),
+            ...entry.strings('examples'),
+          ].join(' ');
+          expect(
+            clinicalPattern.hasMatch(text),
+            isFalse,
+            reason: '${entry.id} still uses clinical learner wording: $text',
+          );
+        }
+      },
+    );
   });
 }

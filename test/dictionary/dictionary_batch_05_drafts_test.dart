@@ -100,15 +100,34 @@ void main() {
       'revision',
       'attributions',
     };
+    final wordingUpdates = {
+      for (final raw
+          in (jsonDecode(
+                    File(
+                      'docs/review/dictionary_example_wording_updates.json',
+                    ).readAsStringSync(),
+                  )
+                  as Map)['entries']
+              as List)
+        (raw as Map)['id'] as String:
+            (raw['fields'] as Map).cast<String, dynamic>(),
+    };
     for (final draft in [...drafts, ...updates]) {
       final live = published.singleWhere((entry) => entry.id == draft.id);
-      expect(live.published, isTrue);
-      expect(live.data.keys.toSet().difference(publicFields), isEmpty);
-      expect(live.data, {
+      final wording = wordingUpdates[draft.id];
+      final expected = <String, dynamic>{
         for (final field in draft.data.entries)
           if (publicFields.contains(field.key)) field.key: field.value,
         'status': 'published',
-      });
+        if (wording != null) ...{
+          for (final entry in wording.entries)
+            entry.key: (entry.value as Map)['after'],
+          'revision': (draft.data['revision'] as int) + 1,
+        },
+      };
+      expect(live.published, isTrue);
+      expect(live.data.keys.toSet().difference(publicFields), isEmpty);
+      expect(live.data, expected);
       expect(draft.data['editorial'], isNotEmpty);
       final mixedLookup = lookupSelectedDictionaryTerm(draft.term, [
         ...drafts,

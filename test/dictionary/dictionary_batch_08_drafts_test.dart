@@ -166,15 +166,34 @@ void main() {
 
   test('Batch 08 published seed contains public whitelist fields only', () {
     expect(published, hasLength(283));
+    final wordingUpdates = {
+      for (final raw
+          in (jsonDecode(
+                    File(
+                      'docs/review/dictionary_example_wording_updates.json',
+                    ).readAsStringSync(),
+                  )
+                  as Map)['entries']
+              as List)
+        (raw as Map)['id'] as String:
+            (raw['fields'] as Map).cast<String, dynamic>(),
+    };
     for (final draft in drafts) {
       final projected = published.singleWhere((entry) => entry.id == draft.id);
-      expect(projected.published, isTrue);
-      expect(projected.data.keys.toSet().difference(_publicFields), isEmpty);
-      expect(projected.data, {
+      final wording = wordingUpdates[draft.id];
+      final expected = <String, dynamic>{
         for (final field in draft.data.entries)
           if (_publicFields.contains(field.key)) field.key: field.value,
         'status': 'published',
-      });
+        if (wording != null) ...{
+          for (final entry in wording.entries)
+            entry.key: (entry.value as Map)['after'],
+          'revision': (draft.data['revision'] as int) + 1,
+        },
+      };
+      expect(projected.published, isTrue);
+      expect(projected.data.keys.toSet().difference(_publicFields), isEmpty);
+      expect(projected.data, expected);
       expect(projected.data, isNot(contains('editorial')));
       expect(draft.data['editorial'], isNotEmpty);
     }
