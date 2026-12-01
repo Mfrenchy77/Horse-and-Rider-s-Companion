@@ -1,7 +1,28 @@
 # Project State
 
+Batch 11 (`codex/batch-11` **`ff4189e`**, handoff **`be343a2`**, Dictionary promotion **`ac39c0b`**) is reviewed, published, and deployed to `horse-and-riders-compani-d2bd4` from clean worktree **`ac39c0b`**. Five new Skill Tree 2.0 standards (**Haunches-Out** Rider & Horse Advanced, **Rollback** Rider & Horse Advanced, **Driving with Others** Rider Intermediate) published via the versioned chunked draft workflow as **`rev_000020`** (**39 families, 142 skills, 291 standards, 84 legacy mappings**, checksum `69231456c6326636ff3dc5163024412a28815633f3c2b6f6ac350339c4c72f26`, `completed`, `immutable: true`, `publicationState: idle`, draft cleared). Five approved Dictionary meanings (**Rollback**, **Turnout (Driving)**, **Footing**, **Reins** contextual, **Stride**) published additively into **`DictionaryEntries`** (**288 meanings / catalogue version 40**, all **283** baseline documents exact, private editorial notes kept in `curriculum/dictionary/batch_11_drafts.json`). Matching Hosting **`bdcc7d8f4f0214fc`** (`2026-12-01T03:41:16.145Z`) passes **44/44** exact SHA-256 live artifact checks and **6/6** HTTP 200 SSR route checks across both domains; interactive Chrome DevTools verification was not run because `/home/matteo/.config/google-chrome/DevToolsActivePort` was unavailable. Prior chunked draft storage, Skill Tree landing, Scope Follow-Up, Dictionary wording, and Batch history are retained below.
+
+## Current production release — Batch 11
+
+- Target: `horse-and-riders-compani-d2bd4`;
+  [horseandriderscompanion.com](https://horseandriderscompanion.com) and
+  [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/batch_11_release.json`, recorded from `ff4189e` (`codex/batch-11`), handoff `be343a2`, and Dictionary promotion commit **`ac39c0b`**.
+- Verification:
+  - `node tool/validate_curriculum_v2.js`: **39 families / 142 skills / 291 standards / 84 legacy mappings**, `823.5 KB`, **0** errors.
+  - `node --test functions/test/{dictionary,curriculum_validator,curriculum_revisions,curriculum_drafts,export_curriculum_v2,suggestions}.test.js`: **49/49 passed**.
+  - `flutter analyze --no-pub test/domain/curriculum_batch11_practical_test.dart test/domain/curriculum_v2_validation_test.dart test/domain/driving_curriculum_content_test.dart test/widget/develop_this_skill_section_test.dart test/dictionary/`: `No issues found!`.
+  - `flutter test --no-pub` across **15** curriculum, Driving, widget, and Dictionary suites: **111/111 passed** (3 older archive tests — `dictionary_batch_01_drafts_test.dart`, `dictionary_batch_06_drafts_test.dart`, `dictionary_batch_07_drafts_test.dart` — had pre-existing quote mismatches on `main` `d98f216`).
+- Curriculum publication: **`rev_000020`** (`39/142/291/84`, `completed`, `immutable: true`, `publicationState: "idle"`, `draftCleared: true`, checksum `69231456c6326636ff3dc5163024412a28815633f3c2b6f6ac350339c4c72f26`), published through `chunked-v1` (4 private parts `<= 256 KiB` each), matching `SkillTreeCurriculumPublic/active` and compatibility collections.
+- Dictionary publication (additive): **288 published meanings / catalogue version 40** (`5` created: `rollback`, `driving-turnout`, `footing`, `reins` contextual, `stride`; `0` updated; **283** baseline entries exact; `functions/dictionary_seed.json` SHA-256 `35d390a32cf62b132391224adf7b00112073dc12fd3b79fa37fb6744219b08b5`).
+- Hosting: **`bdcc7d8f4f0214fc`**, released **`2026-12-01T03:41:16.145Z`** from clean worktree `ac39c0b` (`firebase deploy --only hosting`). **44/44** exact SHA-256 artifact parity checks pass across both domains (`10` curriculum JSONs, `288` Dictionary seed, `4` Driving SVGs, `6` core web files, and private `batch_11_drafts.json` absent); **6/6** HTTP `200` SSR route checks pass (`/SkillTree`, `/Dictionary/{rollback,driving-turnout,footing,reins,stride}`). Interactive Chrome browser rendering was blocked by missing `/home/matteo/.config/google-chrome/DevToolsActivePort`.
+- Rollback: Hosting channel **`pre-batch-11-20261130`** preserves **`0bc17ba20c7f90d9`**; previous active revision **`rev_000019`** (`39/137/286/84`, checksum `dd2979cb6f8e553b5d4d66072a828bc597ff0bd4b0da8a80be6531abc99ad48a`) and backups (`build/release/batch_11_curriculum_before/`, `build/release/batch_11_dictionary_before.json`).
+- Functions, Firestore rules, custom claims, user progress/verifications untouched; no GitHub push performed.
+
+## Prior chunked curriculum drafts release
+
 Chunked curriculum draft storage (`codex/chunked-curriculum-drafts` **`ab0f88a`**
-and **`6e3dbc9`**) is reviewed, verified, and deployed to `horse-and-riders-compani-d2bd4`
+and **`6e3dbc9`**) was reviewed, verified, and deployed to `horse-and-riders-compani-d2bd4`
 from clean worktree **`6e3dbc9`**. Five scoped Cloud Functions
 (`fetchSkillTreeCurriculumDraft`, `saveSkillTreeCurriculumDraft`,
 `discardSkillTreeCurriculumDraft`, `publishSkillTreeCurriculumDraft`, and
@@ -69,7 +90,7 @@ editorial review; Antigravity subsequently completed that review, promoted the
 version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 `affeac5` without pushing to GitHub.
 
-## Current production release
+## Prior chunked curriculum drafts release details
 
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
