@@ -1,20 +1,22 @@
 # Project State
 
-The new Skill Tree landing (`codex/skill-tree-landing` `737befc` and `48caf2a`,
-with scoped review fixes in `21e224c` and follow-up active-category toggle
-in **`2e9be76`**) is deployed to Firebase Hosting ONLY at **`fdd2fb72bbfd9541`**
-(`2026-11-30T20:43:21.662Z`). Opening `/SkillTree` without a selected skill
-now shows unselected illustrated category tiles, search directly below, and one
-adaptive landing card (*Where would you like to start?*, *Continue practicing*,
-or *Try next*), and tapping either `All categories` or the already-selected
-category banner returns to the deselected overview and clears `?skillId=...`
-while preserving deep links, cross-category search, empty-search suggestions,
-the 11-step tutorial, Admin Edit Mode, and read-only Horse browsing. Active
-curriculum **`rev_000019`** (**39 families, 137 skills, 286 standards, 84 legacy
-mappings**) and Dictionary (**283 meanings / catalogue version 39**) remain
-unchanged. **42/42** public artifact checks pass across both domains. Prior
-Scope Follow-Up, Dictionary wording, Batch 07–10, and Batch 08/09 history are
-retained below.
+Chunked curriculum draft storage (`codex/chunked-curriculum-drafts` **`ab0f88a`**
+and **`6e3dbc9`**) is reviewed, verified, and deployed to `horse-and-riders-compani-d2bd4`
+from clean worktree **`6e3dbc9`**. Five scoped Cloud Functions
+(`fetchSkillTreeCurriculumDraft`, `saveSkillTreeCurriculumDraft`,
+`discardSkillTreeCurriculumDraft`, `publishSkillTreeCurriculumDraft`, and
+`rollbackSkillTreeCurriculumRevision`) deployed first (`us-central1`,
+`CURRICULUM_PUBLISHING_ENABLED=true` preserved), followed by matching Hosting
+**`0bc17ba20c7f90d9`** (`2026-12-01T03:03:36.321Z`). Validated drafts up to **4 MiB**
+now save atomically in private `SkillTreeCurriculumDrafts/default/Chunks` parts
+(<= 256 KiB per part) behind strict verified-admin checks while preserving legacy
+inline draft reads and blocking stale clients from overwriting/discarding/publishing
+chunked drafts. Unauthenticated `fetchSkillTreeCurriculumDraft` returns HTTP `401`
+(`UNAUTHENTICATED`). Active curriculum **`rev_000019`** (**39 families, 137 skills,
+286 standards, 84 legacy mappings**) and Dictionary (**283 meanings / catalogue
+version 39**) remain unchanged, and **42/42** exact artifact checks pass across
+both domains. Prior Skill Tree landing, Scope Follow-Up, Dictionary wording, and
+Batch history are retained below.
 
 ## Antigravity review and release handoff
 
@@ -24,11 +26,11 @@ fixes scoped findings, publishes reviewed content, and deploys the matching
 Firebase app.** That handoff carries the owner's release authorization without
 another routine confirmation. GitHub pushes remain separately authorized.
 
-The reviewed [Skill Tree landing](ANTIGRAVITY_REVIEW_AND_RELEASE_SKILL_TREE_LANDING.md)
-(`737befc`, handoff `48caf2a`, review fixes `21e224c`, active-category toggle
-`2e9be76`) is now deployed to Firebase Hosting ONLY (`fdd2fb72bbfd9541`).
-Curriculum batches, Dictionary writes, Functions, rules, and custom claims
-remain on hold / unchanged.
+The reviewed [chunked curriculum drafts update](ANTIGRAVITY_REVIEW_CHUNKED_CURRICULUM_DRAFTS.md)
+(`ab0f88a`, handoff `6e3dbc9`) is now deployed (5 scoped Functions + Hosting
+`0bc17ba20c7f90d9`). Administrators should refresh the app before working on a
+chunked draft. Curriculum batches, Dictionary writes, Firestore rules, and custom
+claims remain on hold / unchanged.
 
 The ready-to-copy instructions are in
 [Antigravity review and release — Batch 08/09](ANTIGRAVITY_REVIEW_AND_RELEASE_BATCH_08_09.md).
@@ -68,6 +70,48 @@ version 13**, and deployed Hosting **`41fd141492871e50`** from clean worktree
 `affeac5` without pushing to GitHub.
 
 ## Current production release
+
+- Target: `horse-and-riders-compani-d2bd4`;
+  [horseandriderscompanion.com](https://horseandriderscompanion.com) and
+  [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/chunked_drafts_release.json`,
+  recorded from local source commits **`ab0f88a`** (`codex/chunked-curriculum-drafts`)
+  and **`6e3dbc9`** (handoff) on top of `8f83230`. Zero changes to `curriculum/`,
+  `functions/dictionary_seed.json`, or `firebase/firestore.rules`.
+- Verification:
+  - `npm --prefix functions run lint`: passed (`eslint .`).
+  - `node --test functions/test/{curriculum_drafts,curriculum_revisions,curriculum_validator,export_curriculum_v2}.test.js`: **30/30 passed**.
+  - `node tool/validate_curriculum_v2.js`: **39 families / 137 skills / 286 standards / 84 legacy mappings**, `800.3 KB`, `0` errors.
+  - `flutter analyze --no-pub` across all **6** changed Dart files: `No issues found!`.
+  - `flutter test --no-pub` across all **5** draft/import/validator suites (`curriculum_import_validator_test`, `skill_tree_draft_cloud_store_test`, `skill_tree_curriculum_draft_test`, `skill_tree_curriculum_import_test`, `skill_tree_curriculum_revisions_test`): **27/27 passed**.
+  - Local Auth & Firestore emulator workflow (`firebase emulators:exec --only firestore,auth --project demo-hrc-chunked-drafts 'node functions/test/curriculum_revisions_emulator.js'`): passed (current `819,542`-byte draft saved/reloaded in **4 chunks**, larger valid `1,348,679`-byte draft in **7 chunks**, Unicode surrogate preservation, private chunk read/write denial, legacy inline read + stale-client rejection, publish/resume/rollback, and progress/verification preservation).
+- Scoped Cloud Functions deployed (`us-central1`, prior to Hosting):
+  `fetchSkillTreeCurriculumDraft` (created), `saveSkillTreeCurriculumDraft`,
+  `discardSkillTreeCurriculumDraft`, `publishSkillTreeCurriculumDraft`, and
+  `rollbackSkillTreeCurriculumRevision` (`CURRICULUM_PUBLISHING_ENABLED=true`
+  verified preserved post-deploy; unauthenticated POST to
+  `fetchSkillTreeCurriculumDraft` returns HTTP `401` `UNAUTHENTICATED`).
+- Hosting: **`0bc17ba20c7f90d9`**, released **`2026-12-01T03:03:36.321Z`**
+  from clean worktree `6e3dbc9`. **42/42** exact build-to-live artifact parity
+  checks pass across both live domains (`10` curriculum JSONs, `283` Dictionary
+  seed, `4` Driving SVGs, and `6` web bundle files; private drafts and
+  `docs/review/` excluded).
+- Unchanged production content (verified pre- and post-deploy read-only): active
+  curriculum **`rev_000019`** (**39 families / 137 skills / 286 standards / 84
+  legacy mappings**, `completed`, `immutable: true`, `publicationState: "idle"`,
+  `draftCleared: true`, checksum
+  `dd2979cb6f8e553b5d4d66072a828bc597ff0bd4b0da8a80be6531abc99ad48a`); Dictionary
+  **283 published meanings / catalogue version 39**; Firestore rules, custom
+  claims, Rider/Horse progress, and verifications untouched.
+- Rollback: Hosting channel **`pre-chunked-drafts-20261130`** preserves
+  **`fdd2fb72bbfd9541`**; previous Functions source is commit **`8f83230`**
+  (pre/post snapshots at `build/release/chunked_drafts_functions_before.json` and
+  `chunked_drafts_functions_after.json`). Before reverting draft Functions,
+  check for and back up any saved chunked draft via `fetchSkillTreeCurriculumDraft`.
+- Live browser check (read-only Guest on `/SkillTree`): `"Where would you like to start?"` loads cleanly with **0** console errors.
+- No GitHub push was performed.
+
+## Prior Skill Tree landing release
 
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
