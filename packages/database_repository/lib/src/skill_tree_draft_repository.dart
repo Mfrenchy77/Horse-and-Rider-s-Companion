@@ -392,6 +392,7 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
     firebase_auth.FirebaseAuth? auth,
     http.Client? httpClient,
     Future<String?> Function()? tokenProvider,
+    Uri? fetchEndpoint,
     Uri? saveEndpoint,
     Uri? discardEndpoint,
     Uri? publishEndpoint,
@@ -403,6 +404,8 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
         _httpClient = httpClient ?? http.Client(),
         // ignore: prefer_initializing_formals
         _tokenProvider = tokenProvider,
+        // ignore: prefer_initializing_formals
+        _fetchEndpoint = fetchEndpoint,
         // ignore: prefer_initializing_formals
         _saveEndpoint = saveEndpoint,
         // ignore: prefer_initializing_formals
@@ -422,11 +425,14 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
   static const _metaCollection = 'SkillTreeCurriculumMeta';
   static const _metaDocId = 'current';
   static const _defaultDocId = 'default';
+  static const _chunkedDraftFormat = 'chunked-v1';
+  static const _draftStorageVersion = 1;
 
   final FirebaseFirestore _firestore;
   final firebase_auth.FirebaseAuth _auth;
   final http.Client _httpClient;
   final Future<String?> Function()? _tokenProvider;
+  final Uri? _fetchEndpoint;
   final Uri? _saveEndpoint;
   final Uri? _discardEndpoint;
   final Uri? _publishEndpoint;
@@ -501,7 +507,34 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
         await _firestore.collection(_collection).doc(_defaultDocId).get();
     final data = snap.data();
     if (!snap.exists || data == null) return null;
-    return SkillTreeCurriculumDraft.fromMap(normalizeFirestoreTimestamps(data));
+    final storageFormat = data['storageFormat'];
+    if (storageFormat == null) {
+      return SkillTreeCurriculumDraft.fromMap(
+        normalizeFirestoreTimestamps(data),
+      );
+    }
+    if (storageFormat != _chunkedDraftFormat) {
+      throw SkillTreeDraftException(
+        'Update the app to open this curriculum draft.',
+        code: 'failed-precondition',
+      );
+    }
+
+    final result = await _callFunction(
+      _endpoint('fetchSkillTreeCurriculumDraft', _fetchEndpoint),
+      const {},
+    );
+    final raw = result['draft'];
+    if (result.containsKey('draft') && raw == null) return null;
+    if (raw is! Map<String, dynamic> ||
+        raw['families'] is! List<dynamic> ||
+        raw['skills'] is! List<dynamic>) {
+      throw SkillTreeDraftException(
+        'Unable to read the saved curriculum draft.',
+        code: 'data-loss',
+      );
+    }
+    return SkillTreeCurriculumDraft.fromMap(raw);
   }
 
   @override
@@ -512,6 +545,7 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
     final result = await _callFunction(
       _endpoint('saveSkillTreeCurriculumDraft', _saveEndpoint),
       {
+        'draftStorageVersion': _draftStorageVersion,
         'families': draft.families.map((f) => f.toMap()).toList(),
         'skills': draft.skills.map((s) => s.toMap()).toList(),
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
@@ -528,7 +562,7 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
   Future<void> discardDraft() async {
     await _callFunction(
       _endpoint('discardSkillTreeCurriculumDraft', _discardEndpoint),
-      const {},
+      const {'draftStorageVersion': _draftStorageVersion},
     );
   }
 
@@ -612,6 +646,7 @@ class CloudSkillTreeDraftStore implements SkillTreeDraftStore {
     final result = await _callFunction(
       _endpoint('publishSkillTreeCurriculumDraft', _publishEndpoint),
       {
+        'draftStorageVersion': _draftStorageVersion,
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
         if (resumeFailedPublication) 'resumeFailedPublication': true,
         if (requestId != null && requestId.trim().isNotEmpty)

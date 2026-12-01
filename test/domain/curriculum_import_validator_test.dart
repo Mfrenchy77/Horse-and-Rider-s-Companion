@@ -133,6 +133,43 @@ void main() {
       },
     );
 
+    test(
+      'accepts an expanded draft above the former Firestore document limit',
+      () async {
+        const loader = AssetCurriculumV2Loader();
+        final families = await loader.loadFamilies();
+        final skills = await loader.loadSkills();
+        final copies = skills
+            .take(80)
+            .map(
+              (skill) => {
+                ...skill.toMap(),
+                'id': 'test.copy.${skill.id}',
+                'name': '${skill.name} (test copy)',
+                'legacyIds': <String>[],
+                'relatedSkills': <Map<String, dynamic>>[],
+              },
+            );
+        final payload = jsonEncode({
+          'schemaVersion': 2,
+          'families': families.map((family) => family.toMap()).toList(),
+          'skills': [...skills.map((skill) => skill.toMap()), ...copies],
+        });
+
+        final result = parseAndValidateCurriculumImportJson(
+          payload,
+          publishedFamilies: families,
+          publishedSkills: skills,
+        );
+
+        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+        expect(result.sizeBytes, greaterThan(1024 * 1024));
+        expect(result.families, hasLength(families.length));
+        expect(result.skills, hasLength(skills.length + 80));
+        expect(result.warnings, isEmpty);
+      },
+    );
+
     test('preserves timestamps and optional metadata on valid payload', () {
       final raw = jsonEncode(_basePayload());
       final result = parseAndValidateCurriculumImportJson(raw);

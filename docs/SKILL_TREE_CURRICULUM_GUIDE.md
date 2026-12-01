@@ -492,7 +492,12 @@ Before any curriculum change is merged or published:
    - Valid retirement state: `replacedBy` is permitted only on `retired` skills and must point to an `active` skill of the same `subject`.
    - Published identity & progress protection: published skill IDs cannot be deleted (`status: "retired"` required), `subject` and published `availableLevels` cannot be removed, published `legacyIds` cannot be dropped, and material `proficient` standard edits require incrementing `standardVersion`.
    - All 84 legacy IDs in `migrate_working_dir/skills_snapshot.json` remain mapped **exactly once** across `legacyIds[]` and `legacy_mapping.json` (verified by CLI validation).
-   - Single-document draft size monitoring: warns above `700 KB` and blocks saves above `900 KB` ahead of Firestore's `1 MiB` document limit. Measure the current export rather than relying on historical bundle sizes.
+   - The updated importer and draft service accept up to `4 MiB` of validated
+     draft content. The service stores the draft in private chunks and checks
+     their integrity before loading it. Existing inline drafts can still be
+     opened and are converted on the next save from the updated app. Legacy
+     clients retain the `900 KiB` inline limit. Measure each current export
+     with the validator.
 3. Production publication (`SkillFamilies` and `SkillsV2`) is managed through the versioned draft-and-revision workflow below (never mutating `Rider_Profile`, `Horse_Profile`, `SkillProgress`, `SkillVerifications`, or `Resources`).
 
 ### 8.7 Editorial Import & Revision Publishing Workflow

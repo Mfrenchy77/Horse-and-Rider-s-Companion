@@ -19,6 +19,8 @@ const MAX_FAMILIES = 100;
 const MAX_SKILLS = 250;
 const WARN_DRAFT_DOC_BYTES = 700 * 1024;
 const MAX_DRAFT_DOC_BYTES = 900 * 1024;
+// Leave room for metadata and replacing a previous draft in one transaction.
+const MAX_DRAFT_PAYLOAD_BYTES = 4 * 1024 * 1024;
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -877,6 +879,7 @@ function validateCurriculum({
   legacyMapping = null,
   requireFamilyDescription = false,
   enforceSizeLimit = false,
+  maxPayloadBytes = MAX_DRAFT_PAYLOAD_BYTES,
 } = {}) {
   const errors = [];
   const warnings = [];
@@ -925,16 +928,18 @@ function validateCurriculum({
       JSON.stringify({families: sanitizedFamilies, skills: sanitizedSkills}),
       'utf8',
   );
-  if (sizeBytes > WARN_DRAFT_DOC_BYTES) {
+  const legacyInline = maxPayloadBytes === MAX_DRAFT_DOC_BYTES;
+  if (enforceSizeLimit && legacyInline && sizeBytes > WARN_DRAFT_DOC_BYTES) {
     warnings.push(
         `Draft payload size (${Math.round(sizeBytes / 1024)} KB) is approaching Firestore's 1 MiB document limit.`,
     );
   }
-  if (enforceSizeLimit && sizeBytes > MAX_DRAFT_DOC_BYTES) {
+  if (enforceSizeLimit && sizeBytes > maxPayloadBytes) {
     const sizeKb = Math.round(sizeBytes / 1024);
-    const limitKb = Math.round(MAX_DRAFT_DOC_BYTES / 1024);
+    const limitKb = Math.round(maxPayloadBytes / 1024);
+    const limitLabel = legacyInline ? 'safe single-document limit' : 'draft upload limit';
     errors.push(
-        `Draft payload size (${sizeKb} KB) exceeds safe single-document limit (${limitKb} KB).`,
+        `Draft payload size (${sizeKb} KB) exceeds ${limitLabel} (${limitKb} KB).`,
     );
   }
 
@@ -963,5 +968,6 @@ module.exports = {
   MAX_SKILLS,
   WARN_DRAFT_DOC_BYTES,
   MAX_DRAFT_DOC_BYTES,
+  MAX_DRAFT_PAYLOAD_BYTES,
   validateCurriculum,
 };

@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   MAX_DRAFT_DOC_BYTES,
+  MAX_DRAFT_PAYLOAD_BYTES,
   WARN_DRAFT_DOC_BYTES,
   validateCurriculum,
 } = require('../curriculum_validator');
@@ -268,7 +269,7 @@ test('validateCurriculum protects published skill IDs, levels, legacyIds, and st
   assert.equal(validRes.ok, true, validRes.errors.join('; '));
 });
 
-test('validateCurriculum checks single-document draft size thresholds', () => {
+test('validateCurriculum checks modern and legacy draft limits in UTF-8 bytes', () => {
   const family = makeFamily();
   const largeSummary = 'x'.repeat(980);
   const skills = [];
@@ -309,12 +310,30 @@ test('validateCurriculum checks single-document draft size thresholds', () => {
     families: [family],
     skills,
     enforceSizeLimit: true,
+    maxPayloadBytes: MAX_DRAFT_DOC_BYTES,
   });
   assert.ok(res.sizeBytes > WARN_DRAFT_DOC_BYTES);
   assert.ok(res.warnings.length > 0);
   assert.ok(res.sizeBytes > MAX_DRAFT_DOC_BYTES);
   assert.equal(res.ok, false);
   assert.ok(res.errors.some((e) => e.includes('exceeds safe single-document limit')));
+
+  const modern = validateCurriculum({families: [family], skills, enforceSizeLimit: true});
+  assert.ok(modern.sizeBytes > 1024 * 1024);
+  assert.ok(modern.sizeBytes < MAX_DRAFT_PAYLOAD_BYTES);
+  assert.equal(modern.ok, true, modern.errors.join('\n'));
+  assert.deepEqual(modern.warnings, []);
+
+  for (const skill of skills) {
+    skill.summary = largeSummary.replaceAll('x', 'é');
+    skill.purpose = skill.summary;
+    for (const level of Object.values(skill.levels)) level.overview = skill.summary;
+  }
+  const tooLarge = validateCurriculum({families: [family], skills, enforceSizeLimit: true});
+  assert.ok(tooLarge.sizeBytes > MAX_DRAFT_PAYLOAD_BYTES);
+  assert.equal(tooLarge.ok, false);
+  assert.equal(tooLarge.errors.length, 1);
+  assert.match(tooLarge.errors[0], /draft upload limit/);
 });
 
 test('validateCurriculum validates optional learningGuide without requiring standardVersion bumps', () => {

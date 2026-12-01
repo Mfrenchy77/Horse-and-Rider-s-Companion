@@ -190,6 +190,16 @@ test('deterministic checksum and multi-chunk snapshot integrity verification', (
   );
 });
 
+test('Unicode text round trips through UTF-8 chunk storage without splitting a character', () => {
+  // The first split adjustment falls between the two UTF-16 code units of the emoji.
+  const serialized = `${'a'.repeat(767)}🐴${'é'.repeat(256)}`;
+  const chunks = splitIntoChunks(serialized, 1024);
+  assert.ok(chunks.length > 1);
+  assert.ok(chunks.every((chunk) => chunk.byteLength <= 1024));
+  const roundTrip = chunks.map((chunk) => Buffer.from(chunk.payload, 'utf8').toString('utf8')).join('');
+  assert.equal(roundTrip, serialized);
+});
+
 test('publishCurriculumDraftHandler enforces admin-only auth and publishingEnabled gate', async () => {
   const db = createFakeFirestore();
   const disabledHandler = publishCurriculumDraftHandler(db, {publishingEnabled: false});

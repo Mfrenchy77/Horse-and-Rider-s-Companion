@@ -13,6 +13,7 @@ const {connectionHandler} = require('./connections');
 const {accountDeletionHandler, DEFAULT_ADMIN_ACCOUNT_EMAIL} = require('./account_deletion');
 const {submitSuggestionHandler, reviewSuggestionHandler} = require('./suggestions');
 const {
+  fetchCurriculumDraftHandler,
   saveCurriculumDraftHandler,
   discardCurriculumDraftHandler,
 } = require('./curriculum_drafts');
@@ -108,6 +109,11 @@ exports.submitSkillTreeSuggestion = onCall(
 exports.reviewSkillTreeSuggestion = onCall(
     {region: 'us-central1'},
     (request) => reviewSuggestionHandler(admin.firestore())(request),
+);
+
+exports.fetchSkillTreeCurriculumDraft = onCall(
+    {region: 'us-central1'},
+    (request) => fetchCurriculumDraftHandler(admin.firestore())(request),
 );
 
 exports.saveSkillTreeCurriculumDraft = onCall(

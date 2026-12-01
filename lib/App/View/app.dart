@@ -102,6 +102,9 @@ class _AppState extends State<App> {
         store: CloudSkillTreeDraftStore(
           firestore: widget._firestore,
           tokenProvider: widget._authenticationRepository.getAccessToken,
+          fetchEndpoint: FirebaseEmulators.enabled
+              ? FirebaseEmulators.fetchCurriculumDraftEndpoint()
+              : null,
           saveEndpoint: FirebaseEmulators.enabled
               ? FirebaseEmulators.saveCurriculumDraftEndpoint()
               : null,

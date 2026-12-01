@@ -3,10 +3,17 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
+const {randomUUID} = require('node:crypto');
 const admin = require('firebase-admin');
-const {saveCurriculumDraftHandler} = require('../curriculum_drafts');
+const {loadActiveCurriculumReadOnly, loadLocalCurriculumV2} = require('../../tool/export_curriculum_v2');
+const {validateCurriculum} = require('../curriculum_validator');
+const {
+  DRAFTS_COLLECTION,
+  DEFAULT_DRAFT_ID,
+  saveCurriculumDraftHandler,
+  fetchCurriculumDraftHandler,
+  discardCurriculumDraftHandler,
+} = require('../curriculum_drafts');
 const {
   REVISIONS_COLLECTION,
   CHUNKS_SUBCOLLECTION,
@@ -14,176 +21,285 @@ const {
   META_DOC_ID,
   PUBLIC_COLLECTION,
   PUBLIC_ACTIVE_DOC_ID,
+  computeCurriculumChecksum,
   publishCurriculumDraftHandler,
-  abortFailedPublicationHandler,
   rollbackCurriculumRevisionHandler,
 } = require('../curriculum_revisions');
 
-const PROJECT_ID = process.env.GCLOUD_PROJECT || 'demo-horse-rules';
-if (!admin.apps.length) {
-  admin.initializeApp({projectId: PROJECT_ID});
-}
-const db = admin.firestore();
+const PROJECT_ID = process.env.GCLOUD_PROJECT || 'demo-hrc-chunked-drafts';
+const DRAFT_VERSION = {draftStorageVersion: 1};
+const MEBIBYTE = 1024 * 1024;
+const TARGET_SKILL = 'rider.mounted.shoulder_in';
 
-function loadRealCurriculum() {
-  const v2Dir = path.resolve(__dirname, '../../curriculum/v2');
-  const families = JSON.parse(fs.readFileSync(path.join(v2Dir, 'families.json'), 'utf8'));
-  const files = [
-    'skills_rider_husbandry.json',
-    'skills_rider_in_hand.json',
-    'skills_rider_mounted.json',
-    'skills_rider_theory.json',
-    'skills_horse_in_hand.json',
-    'skills_horse_mounted.json',
-  ];
-  const skills = [];
-  for (const f of files) {
-    skills.push(...JSON.parse(fs.readFileSync(path.join(v2Dir, f), 'utf8')));
+function localEmulatorHost(name) {
+  const host = process.env[name] || '';
+  assert.match(host, /^127\.0\.0\.1:[1-9][0-9]*$/, `${name} must point to a loopback emulator.`);
+  return host;
+}
+
+function largeCopyOf(baseline) {
+  const larger = structuredClone(baseline);
+  const example = 'Synthetic local storage fixture 🐴. '.repeat(23).trim();
+  for (const skill of larger.skills) {
+    for (const level of Object.values(skill.levels)) {
+      level.components.push(
+          {title: 'Storage test example A', description: example},
+          {title: 'Storage test example B', description: example},
+      );
+    }
   }
-  return {families, skills};
+  const revisedStandard = larger.skills.find((skill) => skill.id === TARGET_SKILL).levels.intermediate;
+  revisedStandard.proficient += ' Revised in the local lifecycle test.';
+  revisedStandard.standardVersion += 1;
+  return larger;
+}
+
+async function signInTestUser(auth, authHost, {claims = {}, verified = true} = {}) {
+  const email = `test-${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const user = await auth.createUser({email, password, emailVerified: verified});
+  await auth.setCustomUserClaims(user.uid, claims);
+  const signIn = await fetch(
+      `http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-key`,
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email, password, returnSecureToken: true}),
+      },
+  );
+  assert.equal(signIn.status, 200);
+  const {idToken} = await signIn.json();
+  return {
+    idToken,
+    requestAuth: {
+      uid: user.uid,
+      token: await auth.verifyIdToken(idToken),
+    },
+  };
+}
+
+async function firestoreStatus(firestoreHost, docPath, token, method = 'GET') {
+  const headers = token ? {Authorization: `Bearer ${token}`} : {};
+  const options = method === 'GET' ? {headers} : {
+    method,
+    headers: {...headers, 'Content-Type': 'application/json'},
+    body: JSON.stringify({fields: {payload: {stringValue: 'Unauthorised'}}}),
+  };
+  const response = await fetch(
+      `http://${firestoreHost}/v1/projects/${PROJECT_ID}/databases/(default)/documents/${docPath}`,
+      options,
+  );
+  await response.arrayBuffer();
+  return response.status;
+}
+
+async function assertChunkedRoundTrip(draftRef, load, adminAuth, saved) {
+  const header = (await draftRef.get()).data();
+  assert.equal(header.storageFormat, 'chunked-v1');
+  assert.equal(header.families, undefined);
+  assert.equal(header.skills, undefined);
+  const snapshot = await draftRef.collection(CHUNKS_SUBCOLLECTION).get();
+  assert.equal(snapshot.size, header.chunkCount);
+  assert.ok(snapshot.size > 1);
+  let payloadBytes = 0;
+  for (const doc of snapshot.docs) {
+    const payloadSize = Buffer.byteLength(doc.data().payload, 'utf8');
+    assert.ok(payloadSize <= 256 * 1024, 'Each chunk must fit comfortably in a Firestore document');
+    payloadBytes += payloadSize;
+  }
+  assert.equal(payloadBytes, header.snapshotByteLength);
+  assert.deepEqual(await load({auth: adminAuth}), {draft: saved.draft});
+  return {chunkCount: header.chunkCount, payloadBytes};
 }
 
 async function main() {
-  const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
-  const clearRes = await fetch(
-      `http://${firestoreHost}/emulator/v1/projects/${PROJECT_ID}/databases/(default)/documents`,
-      {method: 'DELETE'},
-  );
-  assert.equal(clearRes.status, 200, 'Emulator Firestore reset must succeed');
+  assert.match(PROJECT_ID, /^demo-[a-z0-9-]+$/, 'Only a demo Firebase project may run this test.');
+  const firestoreHost = localEmulatorHost('FIRESTORE_EMULATOR_HOST');
+  const authHost = localEmulatorHost('FIREBASE_AUTH_EMULATOR_HOST');
+  const app = admin.initializeApp({projectId: PROJECT_ID});
+  try {
+    const db = app.firestore();
+    const auth = app.auth();
+    const draftRef = db.collection(DRAFTS_COLLECTION).doc(DEFAULT_DRAFT_ID);
+    const chunks = draftRef.collection(CHUNKS_SUBCOLLECTION);
+    const active = db.collection(PUBLIC_COLLECTION).doc(PUBLIC_ACTIVE_DOC_ID);
+    const meta = db.collection(META_COLLECTION).doc(META_DOC_ID);
+    assert.equal((await active.get()).exists, false, 'Start with a fresh Firestore emulator');
+    assert.equal((await draftRef.get()).exists, false, 'Start with a fresh Firestore emulator');
 
-  const {families, skills} = loadRealCurriculum();
-  const adminAuth = {
-    uid: 'emu-admin-1',
-    token: {email: 'admin@example.com', email_verified: true, admin: true, name: 'Emulator Admin'},
-  };
+    const baseline = loadLocalCurriculumV2();
+    const larger = largeCopyOf(baseline);
+    const validation = validateCurriculum({...baseline, requireFamilyDescription: true});
+    assert.deepEqual(validation.errors, []);
+    assert.equal(baseline.skills.flatMap((skill) => skill.legacyIds || []).length, 84);
 
-  // Seed existing rider progress and verification to prove publishing never touches them.
-  const progressRef = db.doc('Rider_Profile/emu-rider@example.com/SkillProgress/rider.mounted.shoulder_in');
-  const verifRef = db.doc('Rider_Profile/emu-rider@example.com/SkillVerifications/rider.mounted.shoulder_in');
-  await progressRef.set({
-    skillId: 'rider.mounted.shoulder_in',
-    subject: 'rider',
-    schemaVersion: 2,
-    levels: {intermediate: {state: 'PROFICIENT', updatedByUid: 'emu-rider'}},
-  });
-  await verifRef.set({
-    skillId: 'rider.mounted.shoulder_in',
-    levels: {intermediate: {verifiedState: 'PROFICIENT', verifiedByName: 'Coach', standardVersion: 1}},
-  });
+    const adminUser = await signInTestUser(auth, authHost, {claims: {admin: true}});
+    const rider = await signInTestUser(auth, authHost);
+    const moderator = await signInTestUser(auth, authHost, {claims: {moderator: true}});
+    const unverified = await signInTestUser(auth, authHost, {claims: {admin: true}, verified: false});
+    const adminAuth = adminUser.requestAuth;
+    const load = fetchCurriculumDraftHandler(db);
+    const save = saveCurriculumDraftHandler(db);
+    const discard = discardCurriculumDraftHandler(db);
+    const publish = publishCurriculumDraftHandler(db, {publishingEnabled: true});
+    const rollback = rollbackCurriculumRevisionHandler(db, {publishingEnabled: true});
 
-  const saveDraft = saveCurriculumDraftHandler(db);
-  const publish = publishCurriculumDraftHandler(db, {
-    publishingEnabled: true,
-    chunkByteLimit: 64 * 1024, // Force multi-chunk snapshot (~175 KB -> 3 chunks)
-  });
-  const rollback = rollbackCurriculumRevisionHandler(db, {
-    publishingEnabled: true,
-    chunkByteLimit: 64 * 1024,
-  });
+    const fixtures = [
+      ['Rider_Profile/emu-rider@example.test', TARGET_SKILL, 'rider'],
+      ['Horse_Profile/emu-horse', 'horse.in_hand.standing_quietly', 'horse'],
+    ].flatMap(([profile, skillId, subject]) => [
+      [db.doc(`${profile}/SkillProgress/${skillId}`), {
+        skillId,
+        subject,
+        schemaVersion: 2,
+        levels: {intermediate: {state: 'PROFICIENT', updatedByUid: 'emu-owner'}},
+      }],
+      [db.doc(`${profile}/SkillVerifications/${skillId}`), {
+        skillId,
+        levels: {intermediate: {verifiedState: 'PROFICIENT', verifiedByName: 'Coach', standardVersion: 1}},
+      }],
+    ]);
+    const seed = db.batch();
+    for (const [ref, payload] of fixtures) seed.set(ref, payload);
+    await seed.commit();
 
-  // 1. Save and publish full 33-family / 84-skill baseline as rev_000001.
-  await saveDraft({auth: adminAuth, data: {families, skills, note: 'Baseline import'}});
-  const rev1 = await publish({auth: adminAuth, data: {notes: 'Baseline 84-skill publish'}});
-  assert.equal(rev1.revision.id, 'rev_000001');
-  assert.equal(rev1.revision.skillCount, 84);
-  assert.ok(rev1.revision.chunkCount >= 2, 'Expected multi-chunk snapshot');
+    const legacy = await save({auth: adminAuth, data: baseline});
+    assert.ok(Array.isArray((await draftRef.get()).data().skills));
+    assert.deepEqual(await load({auth: adminAuth}), {draft: legacy.draft});
 
-  const chunksSnap = await db
-      .collection(REVISIONS_COLLECTION)
-      .doc('rev_000001')
-      .collection(CHUNKS_SUBCOLLECTION)
-      .get();
-  assert.equal(chunksSnap.size, rev1.revision.chunkCount);
+    const largerSave = await save({auth: adminAuth, data: {...larger, ...DRAFT_VERSION}});
+    const largerStats = await assertChunkedRoundTrip(draftRef, load, adminAuth, largerSave);
+    assert.ok(largerStats.payloadBytes > MEBIBYTE, 'Large copy must exceed the former document size limit');
+    assert.equal((await active.get()).exists, false, 'Saving cannot publish curriculum');
+    assert.equal((await db.collection('SkillsV2').get()).size, 0);
+    assert.equal((await db.collection('SkillFamilies').get()).size, 0);
 
-  const activeAfterRev1 = (await db.collection(PUBLIC_COLLECTION).doc(PUBLIC_ACTIVE_DOC_ID).get()).data();
-  assert.equal(activeAfterRev1.activeRevisionId, 'rev_000001');
-  assert.equal(activeAfterRev1.skillCount, 84);
+    for (const [requestAuth, code] of [
+      [null, 'unauthenticated'],
+      [unverified.requestAuth, 'failed-precondition'],
+      [rider.requestAuth, 'permission-denied'],
+      [moderator.requestAuth, 'permission-denied'],
+    ]) {
+      await assert.rejects(() => load({auth: requestAuth}), (err) => err.code === code);
+    }
+    assert.equal(await firestoreStatus(firestoreHost, draftRef.path, adminUser.idToken), 200);
+    assert.equal(await firestoreStatus(firestoreHost, draftRef.path, rider.idToken), 403);
+    assert.equal(await firestoreStatus(firestoreHost, draftRef.path), 403);
+    const firstChunk = chunks.doc('0000');
+    assert.equal(await firestoreStatus(firestoreHost, firstChunk.path, rider.idToken), 403);
+    assert.equal(await firestoreStatus(firestoreHost, firstChunk.path, adminUser.idToken), 403);
+    assert.equal(await firestoreStatus(firestoreHost, firstChunk.path, adminUser.idToken, 'PATCH'), 403);
+    for (const [handler, data] of [[save, baseline], [discard, {}], [publish, {}]]) {
+      await assert.rejects(() => handler({auth: adminAuth, data}), (err) => err.code === 'failed-precondition');
+    }
+    assert.deepEqual(await load({auth: adminAuth}), {draft: largerSave.draft});
 
-  // 2. Edit a published skill's proficient standard (with standardVersion bump).
-  //    First simulate an interruption right before atomic activation and verify
-  //    SkillTreeCurriculumPublic/active stays on rev_000001 until resumed.
-  const editedSkills = structuredClone(skills);
-  const target = editedSkills.find((s) => s.id === 'rider.mounted.shoulder_in');
-  const baseShoulderInVersion = target.levels.intermediate.standardVersion;
-  target.levels.intermediate.proficient = `${target.levels.intermediate.proficient} (Updated in rev 2)`;
-  target.levels.intermediate.standardVersion = baseShoulderInVersion + 1;
+    const standardSave = await save({auth: adminAuth, data: {...baseline, ...DRAFT_VERSION}});
+    const standardStats = await assertChunkedRoundTrip(draftRef, load, adminAuth, standardSave);
+    assert.ok(standardStats.chunkCount < largerStats.chunkCount, 'Smaller replacement removes surplus chunks');
+    assert.deepEqual(standardSave.draft.skills, legacy.draft.skills, 'Modern storage keeps all inline skill data');
+    assert.deepEqual(standardSave.draft.families, legacy.draft.families);
+    const originalChunk = (await firstChunk.get()).data();
+    await firstChunk.set({payload: 'invalid'}, {merge: true});
+    await assert.rejects(() => load({auth: adminAuth}), (err) => err.code === 'data-loss');
+    await firstChunk.set(originalChunk);
 
-  await saveDraft({auth: adminAuth, data: {families, skills: editedSkills, note: 'Update shoulder-in'}});
-  const interruptedPublish = publishCurriculumDraftHandler(db, {
-    publishingEnabled: true,
-    chunkByteLimit: 64 * 1024,
-    onBeforeActivate: async () => {
-      throw new Error('Simulated pre-activation interruption');
-    },
-  });
-  await assert.rejects(
-      () => interruptedPublish({auth: adminAuth, data: {notes: 'Updated shoulder-in intermediate standard'}}),
-      (err) => err.code === 'internal',
-  );
-  const activeDuringFailure = (await db.collection(PUBLIC_COLLECTION).doc(PUBLIC_ACTIVE_DOC_ID).get()).data();
-  assert.equal(activeDuringFailure.activeRevisionId, 'rev_000001');
+    await discard({auth: adminAuth, data: DRAFT_VERSION});
+    assert.deepEqual(await load({auth: adminAuth}), {draft: null});
+    assert.equal((await chunks.get()).size, 0);
+    await save({auth: adminAuth, data: {...baseline, ...DRAFT_VERSION}});
 
-  // Resume interrupted publication -> atomically switches pointer to rev_000002.
-  const rev2 = await publish({
-    auth: adminAuth,
-    data: {resumeFailedPublication: true},
-  });
-  assert.equal(rev2.resumed, true);
-  assert.equal(rev2.revision.id, 'rev_000002');
-  assert.deepEqual(rev2.revision.summary.modifiedSkillIds, ['rider.mounted.shoulder_in']);
-  const activeAfterRev2 = (await db.collection(PUBLIC_COLLECTION).doc(PUBLIC_ACTIVE_DOC_ID).get()).data();
-  assert.equal(activeAfterRev2.activeRevisionId, 'rev_000002');
+    const first = (await publish({auth: adminAuth, data: DRAFT_VERSION})).revision;
+    const baseChecksum = computeCurriculumChecksum(baseline).checksum;
+    assert.equal(first.checksum, baseChecksum);
+    assert.equal(first.familyCount, baseline.families.length);
+    assert.equal(first.skillCount, baseline.skills.length);
+    assert.equal(first.totalLevels, validation.totalLevels);
+    assert.deepEqual(await load({auth: adminAuth}), {draft: null});
+    assert.equal((await chunks.get()).size, 0);
+    const activeBaseline = (await active.get()).data();
 
-  // Also test aborting an unpublished staging failure leaves rev_000002 active.
-  const editedAgain = structuredClone(editedSkills);
-  editedAgain.find((s) => s.id === 'rider.mounted.shoulder_in').summary = 'Temp aborted summary';
-  await saveDraft({auth: adminAuth, data: {families, skills: editedAgain, note: 'Temp aborted edit'}});
-  const stagingFailPublish = publishCurriculumDraftHandler(db, {
-    publishingEnabled: true,
-    chunkByteLimit: 64 * 1024,
-    commitBatch: async (batch, _idx, _count, stage) => {
-      if (stage === 'staging') {
-        throw new Error('Simulated staging failure');
-      }
-      await batch.commit();
-    },
-  });
-  await assert.rejects(() => stagingFailPublish({auth: adminAuth, data: {}}));
-  const abort = abortFailedPublicationHandler(db, {publishingEnabled: true});
-  const abortRes = await abort({auth: adminAuth, data: {}});
-  assert.equal(abortRes.aborted, true);
-  assert.equal(
-      (await db.collection(PUBLIC_COLLECTION).doc(PUBLIC_ACTIVE_DOC_ID).get()).data().activeRevisionId,
-      'rev_000002',
-  );
+    const nextSave = await save({auth: adminAuth, data: {...larger, ...DRAFT_VERSION}});
+    const invalid = structuredClone(larger);
+    invalid.skills[0].familyId = 'unknown.family';
+    await assert.rejects(
+        () => save({auth: adminAuth, data: {...invalid, ...DRAFT_VERSION}}),
+        (err) => err.code === 'invalid-argument',
+    );
+    assert.deepEqual(await load({auth: adminAuth}), {draft: nextSave.draft});
+    assert.deepEqual((await active.get()).data(), activeBaseline, 'Draft changes must stay private');
 
-  // 3. Roll back to rev_000001 -> creates rev_000003 with standardVersion bumped to 3.
-  const rev3 = await rollback({
-    auth: adminAuth,
-    data: {targetRevisionId: 'rev_000001', notes: 'Restore rev 1 wording'},
-  });
-  assert.equal(rev3.revision.id, 'rev_000003');
-  assert.equal(rev3.revision.kind, 'rollback');
-  assert.equal(rev3.revision.rollbackOfRevisionId, 'rev_000001');
+    let mutationGuardWasTested = false;
+    const interruptedPublish = publishCurriculumDraftHandler(db, {
+      publishingEnabled: true,
+      commitBatch: async (batch, _index, _count, stage) => {
+        if (stage === 'staging') {
+          const isPublishing = (err) => ['aborted', 'failed-precondition'].includes(err.code);
+          await assert.rejects(
+              () => save({auth: adminAuth, data: {...baseline, ...DRAFT_VERSION}}),
+              isPublishing,
+          );
+          await assert.rejects(() => discard({auth: adminAuth, data: DRAFT_VERSION}), isPublishing);
+          mutationGuardWasTested = true;
+          throw new Error('Simulated staging failure after checking the mutation guard');
+        }
+        await batch.commit();
+      },
+    });
+    await assert.rejects(
+        () => interruptedPublish({auth: adminAuth, data: DRAFT_VERSION}),
+        (err) => err.code === 'internal' && err.message.includes('Simulated staging failure'),
+    );
+    assert.equal(mutationGuardWasTested, true);
+    assert.deepEqual((await active.get()).data(), activeBaseline);
+    assert.deepEqual(await load({auth: adminAuth}), {draft: nextSave.draft});
 
-  const liveShoulderIn = (await db.doc('SkillsV2/rider.mounted.shoulder_in').get()).data();
-  assert.equal(liveShoulderIn.levels.intermediate.standardVersion, baseShoulderInVersion + 2);
-  assert.equal(
-      (await db.collection(PUBLIC_COLLECTION).doc(PUBLIC_ACTIVE_DOC_ID).get()).data().activeRevisionId,
-      'rev_000003',
-  );
+    const resumed = await publish({
+      auth: adminAuth,
+      data: {...DRAFT_VERSION, resumeFailedPublication: true},
+    });
+    assert.equal(resumed.resumed, true);
+    assert.equal(resumed.revision.checksum, computeCurriculumChecksum(larger).checksum);
+    assert.equal((await active.get()).data().activeRevisionId, resumed.revision.id);
+    assert.equal((await meta.get()).data().publicationState, 'idle');
+    assert.equal((await chunks.get()).size, 0);
+    assert.deepEqual(await load({auth: adminAuth}), {draft: null});
+    const largerRevision = await loadActiveCurriculumReadOnly(db);
+    assert.equal(largerRevision.revisionId, resumed.revision.id);
+    assert.equal(largerRevision.checksum, resumed.revision.checksum);
+    assert.ok(computeCurriculumChecksum(largerRevision).byteLength > MEBIBYTE);
 
-  // 4. Verify meta pointer, immutable revisions, and untouched user progress/verifications.
-  const meta = (await db.collection(META_COLLECTION).doc(META_DOC_ID).get()).data();
-  assert.equal(meta.currentRevisionId, 'rev_000003');
-  assert.equal(meta.publicationState, 'idle');
-  assert.equal((await progressRef.get()).data().levels.intermediate.state, 'PROFICIENT');
-  assert.equal((await verifRef.get()).data().levels.intermediate.standardVersion, 1);
-
-  console.log('ALL CURRICULUM REVISIONS EMULATOR ASSERTIONS PASSED');
+    const originalStandard = baseline.skills.find((skill) => skill.id === TARGET_SKILL).levels.intermediate;
+    const restored = (await rollback({auth: adminAuth, data: {targetRevisionId: first.id}})).revision;
+    assert.equal(restored.kind, 'rollback');
+    assert.equal(restored.rollbackOfRevisionId, first.id);
+    assert.equal((await active.get()).data().activeRevisionId, restored.id);
+    assert.equal((await meta.get()).data().publicationState, 'idle');
+    const mirrored = (await db.doc(`SkillsV2/${TARGET_SKILL}`).get()).data().levels.intermediate;
+    assert.equal(mirrored.proficient, originalStandard.proficient);
+    assert.equal(mirrored.standardVersion, originalStandard.standardVersion + 2);
+    assert.deepEqual(mirrored.components, originalStandard.components);
+    const baselineRevision = (await db.collection(REVISIONS_COLLECTION).doc(first.id).get()).data();
+    assert.equal(baselineRevision.immutable, true);
+    assert.equal(baselineRevision.checksum, baseChecksum);
+    for (const [ref, payload] of fixtures) {
+      assert.deepEqual((await ref.get()).data(), payload, `Preserved ${ref.path}`);
+    }
+    console.log(
+        `Validated ${first.familyCount} families, ${first.skillCount} skills, ${first.totalLevels} standards ` +
+        'and 84 legacy mappings under the current catalogue.',
+    );
+    console.log(`Current draft ${standardStats.payloadBytes} bytes across ${standardStats.chunkCount} chunks.`);
+    console.log(`Larger draft ${largerStats.payloadBytes} bytes across ${largerStats.chunkCount} chunks.`);
+    console.log(
+        'Private reads, replacement, discard, publish, staging recovery, rollback and progress preservation passed.',
+    );
+  } finally {
+    await app.delete();
+  }
 }
 
 main().catch((err) => {
   console.error(err);
-  process.exit(1);
+  process.exitCode = 1;
 });

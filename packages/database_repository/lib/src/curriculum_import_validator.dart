@@ -6,8 +6,8 @@ import 'package:database_repository/src/models/skill_family.dart';
 
 const int _maxFamilies = 100;
 const int _maxSkills = 250;
-const int _warnDraftDocBytes = 700 * 1024;
-const int _maxDraftDocBytes = 900 * 1024;
+// Keep this aligned with the backend limit for a chunked draft save.
+const int _maxDraftBytes = 4 * 1024 * 1024;
 
 final RegExp _docIdRegex = RegExp(r'^[A-Za-z0-9._-]{1,120}$');
 final RegExp _dictionarySlugRegex = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
@@ -54,7 +54,7 @@ class CurriculumImportResult {
   /// Actionable validation errors preventing import.
   final List<String> errors;
 
-  /// Non-blocking validation warnings (for example approaching size limit).
+  /// Non-blocking validation warnings.
   final List<String> warnings;
 
   /// Count of difficulty-level standards across all imported skills.
@@ -98,7 +98,6 @@ CurriculumImportResult parseAndValidateCurriculumImportJson(
 
   final root = Map<String, dynamic>.from(decoded);
   final errors = <String>[];
-  final warnings = <String>[];
 
   final schemaVersion = root['schemaVersion'];
   if (schemaVersion != 2) {
@@ -163,26 +162,15 @@ CurriculumImportResult parseAndValidateCurriculumImportJson(
       )
       .length;
 
-  if (payloadBytes > _warnDraftDocBytes) {
-    final sizeKb = (payloadBytes / 1024).round();
-    warnings.add(
-      "Draft payload size ($sizeKb KB) is approaching Firestore's "
-      '1 MiB document limit.',
-    );
-  }
-  if (enforceSizeLimit && payloadBytes > _maxDraftDocBytes) {
-    final sizeKb = (payloadBytes / 1024).round();
-    final limitKb = (_maxDraftDocBytes / 1024).round();
+  if (enforceSizeLimit && payloadBytes > _maxDraftBytes) {
     errors.add(
-      'Draft payload size ($sizeKb KB) exceeds safe single-document limit '
-      '($limitKb KB).',
+      'Draft exceeds the 4 MiB curriculum import limit.',
     );
   }
 
   if (errors.isNotEmpty) {
     return CurriculumImportResult(
       errors: List<String>.unmodifiable(errors),
-      warnings: List<String>.unmodifiable(warnings),
       totalLevels: graph.totalLevels,
       sizeBytes: payloadBytes,
     );
@@ -191,7 +179,6 @@ CurriculumImportResult parseAndValidateCurriculumImportJson(
   return CurriculumImportResult(
     families: List<SkillFamily>.unmodifiable(parsedFamilies),
     skills: List<CurriculumSkill>.unmodifiable(parsedSkills),
-    warnings: List<String>.unmodifiable(warnings),
     totalLevels: graph.totalLevels,
     sizeBytes: payloadBytes,
   );

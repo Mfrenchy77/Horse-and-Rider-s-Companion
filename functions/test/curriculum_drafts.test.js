@@ -8,6 +8,7 @@ const {
   DRAFTS_COLLECTION,
   DEFAULT_DRAFT_ID,
   saveCurriculumDraftHandler,
+  fetchCurriculumDraftHandler,
   discardCurriculumDraftHandler,
 } = require('../curriculum_drafts');
 
@@ -69,6 +70,15 @@ function createFakeFirestore() {
           for (const op of ops) op();
         },
       };
+    },
+    async runTransaction(fn) {
+      const batch = this.batch();
+      const result = await fn({
+        ...batch,
+        get: (ref) => ref.get(),
+      });
+      await batch.commit();
+      return result;
     },
   };
 }
@@ -313,4 +323,50 @@ test('verified admin can save and discard draft without touching published colle
   assert.equal(discarded.discarded, true);
   assert.equal(db._store.has(draftKey), false);
   assert.equal(db._store.get(`${draftKey}/AuditEvents/evt_2`).type, 'draft_discarded');
+});
+
+test('draft fetch is private, accepts an inline draft, and reports an absent draft', async () => {
+  const db = createFakeFirestore();
+  const load = fetchCurriculumDraftHandler(db);
+  const save = saveCurriculumDraftHandler(db);
+  const admin = {uid: 'a1', token: {email_verified: true, admin: true}};
+  const unauthorised = [
+    [null, 'unauthenticated'],
+    [{uid: 'a2', token: {email_verified: false, admin: true}}, 'failed-precondition'],
+    [{uid: 'm1', token: {email_verified: true, moderator: true}}, 'permission-denied'],
+    [{uid: 'u1', token: {email_verified: true}}, 'permission-denied'],
+  ];
+  for (const [auth, code] of unauthorised) {
+    await assert.rejects(() => load({auth}), (error) => error.code === code);
+  }
+
+  assert.deepEqual(await load({auth: admin}), {draft: null});
+  const {draft} = await save({auth: admin, data: validDraftPayload()});
+  assert.deepEqual(await load({auth: admin}), {draft});
+});
+
+test('chunked draft read detects damage and legacy clients cannot replace or discard it', async () => {
+  const db = createFakeFirestore();
+  const load = fetchCurriculumDraftHandler(db);
+  const save = saveCurriculumDraftHandler(db);
+  const discard = discardCurriculumDraftHandler(db);
+  const auth = {uid: 'a1', token: {email_verified: true, admin: true}};
+  const data = {...validDraftPayload(), draftStorageVersion: 1};
+  const draftKey = `${DRAFTS_COLLECTION}/${DEFAULT_DRAFT_ID}`;
+
+  const {draft} = await save({auth, data});
+  assert.equal(db._store.get(draftKey).storageFormat, 'chunked-v1');
+  assert.deepEqual(await load({auth}), {draft});
+  await assert.rejects(
+      () => save({auth, data: validDraftPayload()}),
+      (err) => err.code === 'failed-precondition',
+  );
+  await assert.rejects(() => discard({auth, data: {}}), (err) => err.code === 'failed-precondition');
+  assert.deepEqual(await load({auth}), {draft});
+
+  const chunkKey = `${draftKey}/Chunks/0000`;
+  db._store.delete(chunkKey);
+  await assert.rejects(() => load({auth}), (err) => err.code === 'data-loss');
+  await discard({auth, data: {draftStorageVersion: 1}});
+  assert.deepEqual(await load({auth}), {draft: null});
 });

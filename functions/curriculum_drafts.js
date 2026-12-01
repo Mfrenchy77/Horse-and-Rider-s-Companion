@@ -5,14 +5,27 @@
 const {randomUUID} = require('node:crypto');
 const {HttpsError} = require('firebase-functions/v2/https');
 const {
+  MAX_DRAFT_DOC_BYTES,
   MAX_FAMILIES,
   MAX_SKILLS,
   validateCurriculum,
 } = require('./curriculum_validator');
 
-const DRAFTS_COLLECTION = 'SkillTreeCurriculumDrafts';
-const AUDIT_SUBCOLLECTION = 'AuditEvents';
-const DEFAULT_DRAFT_ID = 'default';
+const {CHUNKS_SUBCOLLECTION} = require('./curriculum_chunks');
+const {
+  AUDIT_SUBCOLLECTION,
+  DRAFTS_COLLECTION,
+  DEFAULT_DRAFT_ID,
+  META_COLLECTION,
+  META_DOC_ID,
+  curriculumDraftRef,
+  encodeDraft,
+  isChunkedDraft,
+  parseDraftStorageVersion,
+  readDraftChunks,
+  readStoredDraft,
+  requireWritableDraftFormat,
+} = require('./curriculum_draft_storage');
 
 function requireVerifiedAdmin(request) {
   const auth = request && request.auth;
@@ -50,32 +63,24 @@ function optionalString(value, maxLen, label) {
   return trimmed;
 }
 
-async function fetchPublishedCurriculum(db) {
-  if (!db || typeof db.collection !== 'function') {
-    return {publishedFamilies: [], publishedSkills: []};
+async function readDraftForMutation(db, tx, draftRef, storageVersion) {
+  const metaSnap = await tx.get(db.collection(META_COLLECTION).doc(META_DOC_ID));
+  if ((metaSnap.data()?.publicationState || 'idle') !== 'idle') {
+    throw new HttpsError(
+        'failed-precondition',
+        'Finish or recover the curriculum publication before changing its draft.',
+    );
   }
-  const skillsCol = db.collection('SkillsV2');
-  const familiesCol = db.collection('SkillFamilies');
+  const draftSnap = await tx.get(draftRef);
+  const header = draftSnap.data();
+  requireWritableDraftFormat(header, storageVersion);
+  return isChunkedDraft(header) ? readDraftChunks(tx, draftRef) : [];
+}
 
-  const publishedSkills = [];
-  if (skillsCol && typeof skillsCol.get === 'function') {
-    const snap = await skillsCol.get();
-    for (const doc of snap.docs || []) {
-      const data = typeof doc.data === 'function' ? doc.data() : {};
-      publishedSkills.push({id: doc.id, ...(data || {})});
-    }
-  }
-
-  const publishedFamilies = [];
-  if (familiesCol && typeof familiesCol.get === 'function') {
-    const snap = await familiesCol.get();
-    for (const doc of snap.docs || []) {
-      const data = typeof doc.data === 'function' ? doc.data() : {};
-      publishedFamilies.push({id: doc.id, ...(data || {})});
-    }
-  }
-
-  return {publishedFamilies, publishedSkills};
+function actorNameFromToken(token) {
+  if (typeof token.name === 'string' && token.name.trim()) return token.name.trim();
+  if (typeof token.email === 'string' && token.email.trim()) return token.email.trim();
+  return 'Administrator';
 }
 
 function saveCurriculumDraftHandler(
@@ -84,7 +89,8 @@ function saveCurriculumDraftHandler(
 ) {
   return async (request) => {
     const {uid, token} = requireVerifiedAdmin(request);
-    const data = (request && request.data) || {};
+    const data = request.data || {};
+    const storageVersion = parseDraftStorageVersion(data.draftStorageVersion);
 
     if (!Array.isArray(data.families) || data.families.length > MAX_FAMILIES) {
       throw new HttpsError(
@@ -100,66 +106,71 @@ function saveCurriculumDraftHandler(
     }
 
     const note = optionalString(data.note, 500, 'note');
-    const {publishedFamilies, publishedSkills} = await fetchPublishedCurriculum(db);
-
-    const validation = validateCurriculum({
-      families: data.families,
-      skills: data.skills,
-      publishedFamilies,
-      publishedSkills,
-      requireFamilyDescription: false,
-      enforceSizeLimit: true,
-    });
-
-    if (!validation.ok) {
-      const summary = validation.errors.slice(0, 5).join(' ');
-      throw new HttpsError('invalid-argument', summary, {
-        errors: validation.errors,
-      });
-    }
-
-    const actorName =
-      typeof token.name === 'string' && token.name.trim() ?
-        token.name.trim() :
-        (typeof token.email === 'string' ? token.email.toLowerCase() : 'Administrator');
+    const actorName = actorNameFromToken(token);
     const current = now();
-    const draftRef = db.collection(DRAFTS_COLLECTION).doc(DEFAULT_DRAFT_ID);
+    const draftRef = curriculumDraftRef(db);
+    const chunksRef = draftRef.collection(CHUNKS_SUBCOLLECTION);
     const auditRef = draftRef.collection(AUDIT_SUBCOLLECTION).doc(uuid());
 
-    const draftDoc = {
-      id: DEFAULT_DRAFT_ID,
-      schemaVersion: 2,
-      families: validation.families,
-      skills: validation.skills,
-      updatedByUid: uid,
-      updatedByName: actorName,
-      updatedAt: current,
-      published: false,
-    };
+    return db.runTransaction(async (tx) => {
+      const previousChunks = await readDraftForMutation(db, tx, draftRef, storageVersion);
+      const [familiesSnap, skillsSnap] = await Promise.all([
+        tx.get(db.collection('SkillFamilies')),
+        tx.get(db.collection('SkillsV2')),
+      ]);
+      const validation = validateCurriculum({
+        families: data.families,
+        skills: data.skills,
+        publishedFamilies: familiesSnap.docs.map((doc) => ({id: doc.id, ...doc.data()})),
+        publishedSkills: skillsSnap.docs.map((doc) => ({id: doc.id, ...doc.data()})),
+        requireFamilyDescription: false,
+        enforceSizeLimit: true,
+        maxPayloadBytes: storageVersion == null ? MAX_DRAFT_DOC_BYTES : undefined,
+      });
 
-    const batch = db.batch();
-    batch.set(draftRef, draftDoc);
-    batch.set(auditRef, {
-      id: auditRef.id,
-      type: 'draft_saved',
-      actorUid: uid,
-      actorName,
-      familyCount: validation.families.length,
-      skillCount: validation.skills.length,
-      draftSizeBytes: validation.sizeBytes,
-      note: note || null,
-      at: current,
+      if (!validation.ok) {
+        throw new HttpsError('invalid-argument', validation.errors.slice(0, 5).join(' '), {
+          errors: validation.errors,
+        });
+      }
+
+      const draftDoc = {
+        id: DEFAULT_DRAFT_ID,
+        schemaVersion: 2,
+        families: validation.families,
+        skills: validation.skills,
+        updatedByUid: uid,
+        updatedByName: actorName,
+        updatedAt: current,
+        published: false,
+      };
+      const {header, chunks} = storageVersion === 1 ?
+        encodeDraft(draftDoc) : {header: draftDoc, chunks: []};
+      const nextIds = new Set(chunks.map((chunk) => chunk.id));
+
+      for (const chunk of previousChunks) {
+        if (!nextIds.has(chunk.id)) tx.delete(chunksRef.doc(chunk.id));
+      }
+      for (const chunk of chunks) tx.set(chunksRef.doc(chunk.id), chunk);
+      tx.set(draftRef, header);
+      tx.set(auditRef, {
+        id: auditRef.id,
+        type: 'draft_saved',
+        actorUid: uid,
+        actorName,
+        at: current,
+        familyCount: validation.families.length,
+        skillCount: validation.skills.length,
+        draftSizeBytes: validation.sizeBytes,
+        note: note || null,
+      });
+
+      return {
+        draft: {...draftDoc, updatedAt: current.toISOString()},
+        warnings: validation.warnings,
+        sizeBytes: validation.sizeBytes,
+      };
     });
-    await batch.commit();
-
-    return {
-      draft: {
-        ...draftDoc,
-        updatedAt: current.toISOString(),
-      },
-      warnings: validation.warnings,
-      sizeBytes: validation.sizeBytes,
-    };
   };
 }
 
@@ -169,32 +180,51 @@ function discardCurriculumDraftHandler(
 ) {
   return async (request) => {
     const {uid, token} = requireVerifiedAdmin(request);
-    const actorName =
-      typeof token.name === 'string' && token.name.trim() ?
-        token.name.trim() :
-        (typeof token.email === 'string' ? token.email.toLowerCase() : 'Administrator');
+    const storageVersion = parseDraftStorageVersion(request.data?.draftStorageVersion);
+    const actorName = actorNameFromToken(token);
     const current = now();
-    const draftRef = db.collection(DRAFTS_COLLECTION).doc(DEFAULT_DRAFT_ID);
+    const draftRef = curriculumDraftRef(db);
     const auditRef = draftRef.collection(AUDIT_SUBCOLLECTION).doc(uuid());
 
-    const batch = db.batch();
-    batch.delete(draftRef);
-    batch.set(auditRef, {
-      id: auditRef.id,
-      type: 'draft_discarded',
-      actorUid: uid,
-      actorName,
-      at: current,
+    await db.runTransaction(async (tx) => {
+      const chunks = await readDraftForMutation(db, tx, draftRef, storageVersion);
+      for (const chunk of chunks) {
+        tx.delete(draftRef.collection(CHUNKS_SUBCOLLECTION).doc(chunk.id));
+      }
+      tx.delete(draftRef);
+      tx.set(auditRef, {
+        id: auditRef.id,
+        type: 'draft_discarded',
+        actorUid: uid,
+        actorName,
+        at: current,
+      });
     });
-    await batch.commit();
 
     return {discarded: true};
+  };
+}
+
+function fetchCurriculumDraftHandler(db) {
+  return async (request) => {
+    requireVerifiedAdmin(request);
+    const draft = await readStoredDraft(db);
+    if (draft == null) return {draft: null};
+    const savedAt = draft.updatedAt;
+    const updatedAt = typeof savedAt?.toDate === 'function' ? savedAt.toDate() : savedAt;
+    return {
+      draft: {
+        ...draft,
+        updatedAt: updatedAt instanceof Date ? updatedAt.toISOString() : updatedAt ?? null,
+      },
+    };
   };
 }
 
 module.exports = {
   DRAFTS_COLLECTION,
   DEFAULT_DRAFT_ID,
+  fetchCurriculumDraftHandler,
   saveCurriculumDraftHandler,
   discardCurriculumDraftHandler,
 };

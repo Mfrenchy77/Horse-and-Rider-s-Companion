@@ -2,23 +2,33 @@
 /* eslint max-len: ["error", {"code": 120}] */
 'use strict';
 
-const {createHash, randomUUID} = require('node:crypto');
+const {randomUUID} = require('node:crypto');
 const {HttpsError} = require('firebase-functions/v2/https');
 const {validateCurriculum} = require('./curriculum_validator');
 const {
-  DRAFTS_COLLECTION,
-  DEFAULT_DRAFT_ID,
-} = require('./curriculum_drafts');
+  CHUNKS_SUBCOLLECTION,
+  DEFAULT_CHUNK_BYTE_LIMIT,
+  joinVerifiedChunks,
+  sha256Hex,
+  splitIntoChunks,
+} = require('./curriculum_chunks');
+const {
+  AUDIT_SUBCOLLECTION,
+  META_COLLECTION,
+  META_DOC_ID,
+  curriculumDraftRef,
+  isChunkedDraft,
+  parseDraftStorageVersion,
+  readDraftChunks,
+  readDraftPayload,
+  readStoredDraft,
+  requireWritableDraftFormat,
+} = require('./curriculum_draft_storage');
 
 const REVISIONS_COLLECTION = 'SkillTreeCurriculumRevisions';
-const CHUNKS_SUBCOLLECTION = 'Chunks';
-const META_COLLECTION = 'SkillTreeCurriculumMeta';
-const META_DOC_ID = 'current';
 const PUBLIC_COLLECTION = 'SkillTreeCurriculumPublic';
 const PUBLIC_ACTIVE_DOC_ID = 'active';
-const AUDIT_SUBCOLLECTION = 'AuditEvents';
 
-const DEFAULT_CHUNK_BYTE_LIMIT = 256 * 1024;
 const LOCK_LEASE_MS = 5 * 60 * 1000;
 const APPLY_BATCH_LIMIT = 400;
 
@@ -81,10 +91,6 @@ function optionalRequestId(value) {
 
 function formatRevisionId(revisionNumber) {
   return `rev_${String(revisionNumber).padStart(6, '0')}`;
-}
-
-function sha256Hex(text) {
-  return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
 function sortKeysDeep(value) {
@@ -235,67 +241,11 @@ function computeCurriculumChecksum({families, skills}) {
   };
 }
 
-function splitIntoChunks(serialized, chunkByteLimit = DEFAULT_CHUNK_BYTE_LIMIT) {
-  const limit = Math.max(1024, chunkByteLimit);
-  const chunks = [];
-  let offset = 0;
-  let index = 0;
-  while (offset < serialized.length || chunks.length === 0) {
-    let end = Math.min(serialized.length, offset + limit);
-    while (end > offset && Buffer.byteLength(serialized.slice(offset, end), 'utf8') > limit) {
-      end -= Math.max(1, Math.floor((end - offset) / 4));
-    }
-    const payload = serialized.slice(offset, end);
-    chunks.push({
-      id: String(index).padStart(4, '0'),
-      index,
-      payload,
-      chunkChecksum: sha256Hex(payload),
-      byteLength: Buffer.byteLength(payload, 'utf8'),
-    });
-    offset = end;
-    index += 1;
-    if (offset >= serialized.length) break;
-  }
-  return chunks;
-}
-
 function reassembleAndVerifySnapshot(header, chunkDocs) {
   if (!header || typeof header !== 'object') {
     throw new HttpsError('not-found', 'Revision record not found.');
   }
-  const ordered = [...chunkDocs].sort((a, b) => a.index - b.index);
-  if (ordered.length !== header.chunkCount) {
-    throw new HttpsError(
-        'data-loss',
-        `Revision ${header.id} is incomplete: expected ${header.chunkCount} chunks, found ${ordered.length}.`,
-    );
-  }
-  let serialized = '';
-  for (let i = 0; i < ordered.length; i += 1) {
-    const chunk = ordered[i];
-    if (chunk.index !== i) {
-      throw new HttpsError(
-          'data-loss',
-          `Revision ${header.id} chunk index mismatch at position ${i}.`,
-      );
-    }
-    const expected = sha256Hex(chunk.payload || '');
-    if (expected !== chunk.chunkChecksum) {
-      throw new HttpsError(
-          'data-loss',
-          `Revision ${header.id} chunk ${i} failed checksum verification.`,
-      );
-    }
-    serialized += chunk.payload || '';
-  }
-  const fullChecksum = sha256Hex(serialized);
-  if (fullChecksum !== header.checksum) {
-    throw new HttpsError(
-        'data-loss',
-        `Revision ${header.id} failed snapshot integrity checksum verification.`,
-    );
-  }
+  const serialized = joinVerifiedChunks(header, chunkDocs, `Revision ${header.id}`);
   const parsed = JSON.parse(serialized);
   const families = Array.isArray(parsed.families) ? parsed.families : [];
   const skills = Array.isArray(parsed.skills) ? parsed.skills : [];
@@ -320,7 +270,7 @@ function reassembleAndVerifySnapshot(header, chunkDocs) {
   return {
     families,
     skills,
-    checksum: fullChecksum,
+    checksum: header.checksum,
     byteLength: Buffer.byteLength(serialized, 'utf8'),
   };
 }
@@ -453,6 +403,8 @@ function serializeRevisionResponse(header, fallbackDate) {
 }
 
 async function acquirePublicationLock(db, {
+  kind,
+  storageVersion,
   uid,
   actorName,
   nowDate,
@@ -517,6 +469,10 @@ async function acquirePublicationLock(db, {
             'is currently recovering the interrupted publication.',
         );
       }
+      if (kind === 'publish') {
+        const draftSnap = await tx.get(curriculumDraftRef(db));
+        requireWritableDraftFormat(draftSnap.data(), storageVersion);
+      }
       const nextLease = new Date(nowDate.getTime() + LOCK_LEASE_MS);
       const alreadyActivated =
         meta.failedStage === 'syncing_legacy' ||
@@ -539,6 +495,18 @@ async function acquirePublicationLock(db, {
         revisionNumber: alreadyActivated ? currentRevisionNumber : currentRevisionNumber + 1,
         previousRevisionId: currentRevisionId,
       };
+    }
+
+    let draft = null;
+    if (kind === 'publish') {
+      const draftRef = curriculumDraftRef(db);
+      const draftSnap = await tx.get(draftRef);
+      const draftHeader = draftSnap.data();
+      requireWritableDraftFormat(draftHeader, storageVersion);
+      draft = await readDraftPayload(tx, draftRef, draftHeader);
+      if (!draft) {
+        throw new HttpsError('failed-precondition', 'No saved curriculum draft exists to publish.');
+      }
     }
 
     const nextNumber = currentRevisionNumber + 1;
@@ -564,6 +532,7 @@ async function acquirePublicationLock(db, {
       idempotentReplay: false,
       resumed: false,
       alreadyActivated: false,
+      draft,
       revisionId,
       revisionNumber: nextNumber,
       previousRevisionId: currentRevisionId,
@@ -725,6 +694,7 @@ async function executePublicationStateMachine(db, {
   requestId = null,
   candidateFamilies,
   candidateSkills,
+  storageVersion = null,
   rollbackOfRevisionId = null,
   resumeFailedPublication = false,
   nowDate,
@@ -734,6 +704,8 @@ async function executePublicationStateMachine(db, {
   onBeforeActivate = null,
 }) {
   const lock = await acquirePublicationLock(db, {
+    kind,
+    storageVersion,
     uid,
     actorName,
     nowDate,
@@ -778,20 +750,25 @@ async function executePublicationStateMachine(db, {
     }
 
     if (!stagedAlready) {
-      // If resuming a failed staging step without candidate payload, reload saved draft.
-      let familiesInput = candidateFamilies;
-      let skillsInput = candidateSkills;
+      let familiesInput = lock.draft?.families ?? candidateFamilies;
+      let skillsInput = lock.draft?.skills ?? candidateSkills;
+      // If the interrupted revision never finished staging, retry from the
+      // complete saved draft. Draft mutations remain blocked by the lock.
       if (lock.resumed && (!Array.isArray(skillsInput) || skillsInput.length === 0)) {
-        const draftSnap = await db.collection(DRAFTS_COLLECTION).doc(DEFAULT_DRAFT_ID).get();
-        if (!draftSnap.exists || !draftSnap.data()) {
-          await releaseLockToIdle(db, nowDate, 'Interrupted staging had no saved draft to resume.');
-          throw new HttpsError(
-              'failed-precondition',
-              'No saved curriculum draft is available to resume the interrupted staging.',
-          );
+        try {
+          const draft = await readStoredDraft(db);
+          if (!draft) {
+            throw new HttpsError(
+                'failed-precondition',
+                'No saved curriculum draft is available to resume the interrupted staging.',
+            );
+          }
+          familiesInput = draft.families;
+          skillsInput = draft.skills;
+        } catch (err) {
+          await releaseLockToIdle(db, nowDate, err.message);
+          throw err;
         }
-        familiesInput = draftSnap.data().families || [];
-        skillsInput = draftSnap.data().skills || [];
       }
 
       let published;
@@ -1003,37 +980,51 @@ async function executePublicationStateMachine(db, {
     );
   }
 
-  // Finalize: release lock to idle and clear working draft on publish.
-  const finalBatch = db.batch();
-  finalBatch.set(metaRef, {
-    publicationState: 'idle',
-    activePublicationId: null,
-    activeRequestId: null,
-    failedStage: null,
-    lockOwnerUid: null,
-    lockOwnerName: null,
-    lockAcquiredAt: null,
-    lockExpiresAt: null,
-    lastError: null,
-    updatedAt: nowDate,
-  }, {merge: true});
-
-  if ((revisionHeader.kind || kind) === 'publish') {
-    const draftRef = db.collection(DRAFTS_COLLECTION).doc(DEFAULT_DRAFT_ID);
-    const auditRef = draftRef.collection(AUDIT_SUBCOLLECTION).doc(uuid());
-    finalBatch.delete(draftRef);
-    finalBatch.set(auditRef, {
-      id: auditRef.id,
-      type: 'draft_published',
-      revisionId: revisionHeader.id,
-      revisionNumber: revisionHeader.revisionNumber,
-      actorUid: uid,
-      actorName,
-      notes: revisionHeader.notes || null,
-      at: nowDate,
-    });
-  }
-  await finalBatch.commit();
+  // Finalize under the same lock that excludes draft saves and discards.
+  // A duplicate recovery must not clear a newer draft after finalization.
+  const clearDraft = (revisionHeader.kind || kind) === 'publish';
+  const draftRef = clearDraft ? curriculumDraftRef(db) : null;
+  const auditRef = draftRef?.collection(AUDIT_SUBCOLLECTION).doc(uuid());
+  await db.runTransaction(async (tx) => {
+    const metaSnap = await tx.get(metaRef);
+    const meta = metaSnap.data() || {};
+    if (meta.activePublicationId !== lock.revisionId) {
+      if (meta.publicationState === 'idle' && meta.currentRevisionId === lock.revisionId) return;
+      throw new HttpsError('aborted', 'Publication lock ownership changed before finalization.');
+    }
+    if (clearDraft) {
+      const draftSnap = await tx.get(draftRef);
+      if (isChunkedDraft(draftSnap.data())) {
+        const chunks = await readDraftChunks(tx, draftRef);
+        for (const chunk of chunks) {
+          tx.delete(draftRef.collection(CHUNKS_SUBCOLLECTION).doc(chunk.id));
+        }
+      }
+      tx.delete(draftRef);
+      tx.set(auditRef, {
+        id: auditRef.id,
+        type: 'draft_published',
+        revisionId: revisionHeader.id,
+        revisionNumber: revisionHeader.revisionNumber,
+        actorUid: uid,
+        actorName,
+        notes: revisionHeader.notes || null,
+        at: nowDate,
+      });
+    }
+    tx.set(metaRef, {
+      publicationState: 'idle',
+      activePublicationId: null,
+      activeRequestId: null,
+      failedStage: null,
+      lockOwnerUid: null,
+      lockOwnerName: null,
+      lockAcquiredAt: null,
+      lockExpiresAt: null,
+      lastError: null,
+      updatedAt: nowDate,
+    }, {merge: true});
+  });
 
   return {
     revision: serializeRevisionResponse({
@@ -1074,21 +1065,7 @@ function publishCurriculumDraftHandler(
     const actorName = actorNameFromToken(token);
     const nowDate = now();
 
-    let draftFamilies = [];
-    let draftSkills = [];
-    if (!resumeFailedPublication) {
-      const draftSnap = await db.collection(DRAFTS_COLLECTION).doc(DEFAULT_DRAFT_ID).get();
-      if (draftSnap.exists && draftSnap.data()) {
-        const draft = draftSnap.data();
-        draftFamilies = Array.isArray(draft.families) ? draft.families : [];
-        draftSkills = Array.isArray(draft.skills) ? draft.skills : [];
-      } else if (!requestId) {
-        throw new HttpsError(
-            'failed-precondition',
-            'No saved curriculum draft exists to publish.',
-        );
-      }
-    }
+    const storageVersion = parseDraftStorageVersion(data.draftStorageVersion);
 
     return executePublicationStateMachine(db, {
       uid,
@@ -1096,8 +1073,7 @@ function publishCurriculumDraftHandler(
       kind: 'publish',
       notes,
       requestId,
-      candidateFamilies: draftFamilies,
-      candidateSkills: draftSkills,
+      storageVersion,
       resumeFailedPublication,
       nowDate,
       uuid,

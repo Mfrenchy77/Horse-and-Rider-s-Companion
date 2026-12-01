@@ -39,6 +39,11 @@ class FirebaseEmulators {
     '/$projectId/us-central1/reviewSkillTreeSuggestion',
   );
 
+  static Uri fetchCurriculumDraftEndpoint() => Uri.http(
+    '$_host:5001',
+    '/$projectId/us-central1/fetchSkillTreeCurriculumDraft',
+  );
+
   static Uri saveCurriculumDraftEndpoint() => Uri.http(
     '$_host:5001',
     '/$projectId/us-central1/saveSkillTreeCurriculumDraft',
