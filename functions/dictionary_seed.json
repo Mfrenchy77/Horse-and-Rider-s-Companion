@@ -10875,5 +10875,193 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "rollback",
+    "slug": "rollback",
+    "schemaVersion": 1,
+    "term": "Rollback",
+    "definition": "A mounted change of direction that connects a stop, a half turn around the horse’s hindquarters, and a forward departure in the opposite direction.",
+    "explanation": "In reining, the horse lopes out of the turn. The three parts flow together, with room for a brief pause to regain balance. A walking turn on the haunches keeps the walk steps going through the turn. A sliding stop refers to the stop itself. A rollback carries the movement through the turn and back into forward travel.",
+    "synonyms": [
+      "rollbacks",
+      "roll-back",
+      "roll-backs",
+      "reining rollback",
+      "ranch rollback"
+    ],
+    "categories": [
+      "Movement",
+      "Western",
+      "Riding"
+    ],
+    "usage": "Common in ranch and reining patterns. Use manual lookup for this meaning because rollback also describes restoring earlier settings or records.",
+    "regionalUsage": "",
+    "examples": [
+      "After a quiet stop, the horse finished a rollback to the left and loped back down the line it had come along.",
+      "The instructor gave the pair more room so the horse could finish the rollback in balance and lope away straight."
+    ],
+    "relatedTerms": [
+      "canter",
+      "canter-lead",
+      "hindquarters",
+      "turn-on-the-haunches",
+      "sliding-stop"
+    ],
+    "skillIds": [
+      "rider.mounted.rollback",
+      "horse.mounted.rollback"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "driving-turnout",
+    "slug": "driving-turnout",
+    "schemaVersion": 1,
+    "term": "Turnout (Driving)",
+    "definition": "The whole combination prepared to drive together, including the horse or horses, harness, vehicle, driver, and any helpers.",
+    "explanation": "When drivers share space, they allow room for each whole turnout, including where its wheels will travel as it turns. In horse care, turnout means time for a horse to move freely in an enclosed outdoor area.",
+    "synonyms": [
+      "driving turnout",
+      "driving turnouts",
+      "carriage turnout",
+      "carriage turnouts"
+    ],
+    "categories": [
+      "Driving"
+    ],
+    "usage": "Use driving turnout or carriage turnout when the context could be confused with horse care.",
+    "regionalUsage": "",
+    "examples": [
+      "We waited in the open area while the other driving turnout went through the gate."
+    ],
+    "relatedTerms": [
+      "turnout",
+      "driving-harness",
+      "driving-groom",
+      "hitching-driving"
+    ],
+    "skillIds": [
+      "rider.driving.driving_with_others",
+      "rider.driving.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "footing",
+    "slug": "footing",
+    "schemaVersion": 1,
+    "term": "Footing",
+    "definition": "The ground or prepared surface a horse stands and moves on.",
+    "explanation": "Footing affects how securely a horse can place its feet. Check how even, firm, or slippery the ground is and whether it suits the work. Conditions can change after rain or heavy use.",
+    "synonyms": [
+      "arena footing",
+      "riding surface"
+    ],
+    "categories": [
+      "Safety",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "Applies to surfaces in arenas, on tracks, and out on trails.",
+    "regionalUsage": "",
+    "examples": [
+      "The drivers took the wider route after noticing slick footing at the gate."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "sliding-stop"
+    ],
+    "skillIds": [
+      "rider.mounted.rollback",
+      "rider.driving.driving_with_others"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "reins",
+    "slug": "reins",
+    "schemaVersion": 1,
+    "term": "Reins",
+    "definition": "The straps or lines held by a rider or driver to give cues through the horse’s bridle.",
+    "explanation": "Reins can attach to the mouthpiece, called a bit, or to a bitless bridle. The horse can feel changes in the reins, which work alongside other familiar cues. Driving reins reach the driver in the vehicle.",
+    "synonyms": [
+      "rein",
+      "driving reins"
+    ],
+    "categories": [
+      "Tack",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "Rein refers to one strap or line. Reins is the usual plural.",
+    "regionalUsage": "",
+    "examples": [
+      "The rider softened the reins after the horse understood the request."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "rein-contact",
+      "draped-rein"
+    ],
+    "skillIds": [
+      "rider.mounted.rollback",
+      "rider.driving.driver_position_rein_handling"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "stride",
+    "slug": "stride",
+    "schemaVersion": 1,
+    "term": "Stride",
+    "definition": "One full repeat of a horse’s pattern of steps.",
+    "explanation": "Choose one hoof to watch. From the moment that hoof lands until it next lands, the horse has taken one stride. Stride length is the distance covered during that repeat.",
+    "synonyms": [
+      "strides"
+    ],
+    "categories": [
+      "Movement",
+      "Gaits"
+    ],
+    "usage": "Riders may count strides in flatwork, when jumping, or when watching a horse move.",
+    "regionalUsage": "",
+    "examples": [
+      "At trot, the instructor counted each time the same front hoof landed to show where a new stride began."
+    ],
+    "relatedTerms": [
+      "stride-phases",
+      "stride-lengthening",
+      "trot"
+    ],
+    "skillIds": [
+      "rider.mounted.haunches_out"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]

@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(283));
+        expect(seedEntries, hasLength(288));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -199,6 +199,10 @@ void main() {
           'rider-pelvis',
           'training-periodization',
           'lay-up-horse',
+          'rollback',
+          'driving-turnout',
+          'footing',
+          'stride',
         });
 
         final leakedPattern = RegExp(

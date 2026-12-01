@@ -119,24 +119,38 @@ void main() {
     },
   );
 
-  test('new Dictionary meanings stay private and link to valid skills', () {
+  test('approved Batch 11 meanings publish while drafts stay private', () {
+    final seedEntries = _records('functions/dictionary_seed.json');
+    final seedBySlug = {
+      for (final entry in seedEntries) entry['slug'] as String: entry,
+    };
     final drafts = _records('curriculum/dictionary/batch_11_drafts.json');
-    expect(publishedTerms, hasLength(283));
-    expect(drafts.map((draft) => draft['slug']).toSet(), {
+    expect(publishedTerms, hasLength(288));
+    const expectedSlugs = {
       'driving-turnout',
       'footing',
       'reins',
       'rollback',
       'stride',
-    });
+    };
+    expect(drafts.map((draft) => draft['slug']).toSet(), expectedSlugs);
     for (final draft in drafts) {
+      final slug = draft['slug'] as String;
       expect(draft['status'], 'draft');
-      expect(draft['contextual'], draft['slug'] == 'reins');
-      expect(draft['slug'], isNot(isIn(publishedTerms)));
+      expect(draft['contextual'], slug == 'reins');
+      expect(slug, isIn(publishedTerms));
       expect(draft['examples'], isNotEmpty);
       expect(draft['skillIds'], everyElement(isIn(byId.keys)));
       expect(draft['relatedTerms'], everyElement(isIn(publishedTerms)));
       expect(jsonEncode(draft).toLowerCase(), isNot(contains('learner')));
+
+      final published = seedBySlug[slug]!;
+      expect(published['status'], 'published');
+      expect(published['contextual'], slug == 'reins');
+      expect(published.containsKey('editorial'), isFalse);
+      expect(published['examples'], isNotEmpty);
+      expect(published['skillIds'], everyElement(isIn(byId.keys)));
+      expect(published['relatedTerms'], everyElement(isIn(publishedTerms)));
     }
   });
 }
