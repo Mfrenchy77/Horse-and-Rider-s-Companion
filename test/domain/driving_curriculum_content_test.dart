@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 
+const _groupDrivingId = 'rider.driving.driving_with_others';
+
 const _pairedSkills = {
   'harnessing_hitching': 'harness_vehicle_confidence',
   'walk': 'walk',
@@ -60,10 +62,10 @@ void main() {
   test(
     'Driving has independent subject families and bounded level choices',
     () {
-      expect(driving, hasLength(16));
+      expect(driving, hasLength(17));
       expect(
         driving.where((skill) => skill.subject == SkillSubject.rider),
-        hasLength(9),
+        hasLength(10),
       );
       expect(
         driving.where((skill) => skill.subject == SkillSubject.horse),
@@ -92,7 +94,10 @@ void main() {
         expect(family.subject, skill.subject);
         expect(family.realm, SkillCategory.Driving);
         expect(skill.availableLevels, [
-          if (skill.id != 'rider.driving.road_driving_judgment')
+          if (!{
+            _groupDrivingId,
+            'rider.driving.road_driving_judgment',
+          }.contains(skill.id))
             DifficultyState.Introductory,
           DifficultyState.Intermediate,
         ]);
@@ -136,13 +141,14 @@ void main() {
     for (final id in [
       'rider.driving.driver_position_rein_handling',
       'rider.driving.road_driving_judgment',
+      _groupDrivingId,
     ]) {
       expect(
         byId[id]!.relatedSkills.where(
           (link) => link.relation == SkillRelationType.counterpart,
         ),
         isEmpty,
-        reason: 'Human position and road decisions have no forced Horse copy.',
+        reason: 'Driver-only assessments do not have Horse counterparts.',
       );
     }
   });
@@ -273,6 +279,29 @@ void main() {
         query: 'carriage roadcraft',
       ).visibleSkills.map((skill) => skill.id),
       contains(road.id),
+    );
+  });
+
+  test('group driving stays in the Rider tree and covers teams waiting', () {
+    const alias = 'driving in company';
+    final groupDriving = state(
+      SkillSubject.rider,
+      query: alias,
+    ).visibleSkills.singleWhere((skill) => skill.id == _groupDrivingId);
+    expect(groupDriving.name, 'Driving with Others');
+    expect(groupDriving.familyId, 'rider.driving.control_coordination');
+    expect(groupDriving.availableLevels, [DifficultyState.Intermediate]);
+    expect(state(SkillSubject.horse, query: alias).visibleSkills, isEmpty);
+
+    final standard = groupDriving.levelDefinition(
+      DifficultyState.Intermediate,
+    )!;
+    expect(standard.overview, contains('supervised enclosed area'));
+    expect(standard.proficient, contains('agrees a route and signals'));
+    expect(standard.proficient, contains('each horse or team and its vehicle'));
+    expect(
+      standard.proficient,
+      contains('waits or takes an agreed wider route'),
     );
   });
 }

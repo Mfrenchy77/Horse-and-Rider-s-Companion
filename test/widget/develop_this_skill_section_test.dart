@@ -725,7 +725,7 @@ void main() {
     'handles unknown links gracefully and smoke-renders all active skills without errors',
     (tester) async {
       final allSkills = await baseStore.fetchSkills();
-      expect(allSkills.length, 137);
+      expect(allSkills.length, 142);
 
       final sampleSkill = allSkills.first;
       final baseGuide = sampleSkill.learningGuide!;

@@ -666,7 +666,7 @@ test('Driving curriculum bundle canonicalizes, chunks, and reassembles with lear
   );
 
   assert.equal(families.length, 39);
-  assert.equal(skills.length, 137);
+  assert.equal(skills.length, 142);
   for (const skill of skills) {
     assert.ok(skill.learningGuide, `${skill.id} missing learningGuide`);
     assert.ok(
@@ -676,12 +676,12 @@ test('Driving curriculum bundle canonicalizes, chunks, and reassembles with lear
   }
 
   const snap = computeCurriculumChecksum({families, skills});
-  assert.equal(snap.canonical.skills.length, 137);
+  assert.equal(snap.canonical.skills.length, 142);
   const chunks = splitIntoChunks(snap.serialized);
   assert.ok(chunks.length >= 1);
   const header = {id: 'rev_local', chunkCount: chunks.length, checksum: snap.checksum};
   const reassembled = reassembleAndVerifySnapshot(header, chunks);
-  assert.equal(reassembled.skills.length, 137);
+  assert.equal(reassembled.skills.length, 142);
   assert.equal(reassembled.checksum, snap.checksum);
   assert.equal(reassembled.byteLength, snap.byteLength);
   assert.deepEqual(reassembled.families, snap.canonical.families);

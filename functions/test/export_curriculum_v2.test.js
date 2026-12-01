@@ -37,8 +37,8 @@ test('buildExportFiles produces deterministic JSON matching curriculum/v2 file s
   });
 
   assert.equal(exportA.familyCount, 39);
-  assert.equal(exportA.skillCount, 137);
-  assert.equal(exportA.totalLevels, 286);
+  assert.equal(exportA.skillCount, 142);
+  assert.equal(exportA.totalLevels, 291);
   assert.equal(exportA.checksum, exportB.checksum);
   assert.equal(exportA.files.size, 9);
 
@@ -78,15 +78,15 @@ test('Driving survives file export and import with independent subject identitie
   for (const subject of ['rider', 'horse']) {
     const file = `skills_${subject}_driving.json`;
     const records = JSON.parse(exported.files.get(file));
-    assert.equal(records.length, subject === 'rider' ? 9 : 7);
+    assert.equal(records.length, subject === 'rider' ? 10 : 7);
     assert.ok(records.every((s) => s.subject === subject && s.realm === 'Driving'));
     assert.ok(records.some((s) => s.id === `${subject}.driving.walk` && s.name === 'Walk'));
     assert.ok(records.every((s) => !s.name.includes('(Driving)')));
   }
   const bundled = buildCanonicalImportPayload(curriculum);
   const driving = bundled.payload.skills.filter((s) => s.realm === 'Driving');
-  assert.equal(driving.length, 16);
-  assert.equal(new Set(driving.map((s) => s.id)).size, 16);
+  assert.equal(driving.length, 17);
+  assert.equal(new Set(driving.map((s) => s.id)).size, 17);
   const roundTrip = buildExportFiles(bundled.payload);
   assert.equal(roundTrip.checksum, exported.checksum);
   assert.equal(
@@ -101,8 +101,8 @@ test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without 
 
   assert.equal(bundled.payload.schemaVersion, 2);
   assert.equal(bundled.familyCount, 39);
-  assert.equal(bundled.skillCount, 137);
-  assert.equal(bundled.totalLevels, 286);
+  assert.equal(bundled.skillCount, 142);
+  assert.equal(bundled.totalLevels, 291);
   assert.ok(bundled.json.endsWith('\n'));
   assert.ok(
       DEFAULT_IMPORT_OUT_FILE.endsWith(
@@ -123,7 +123,7 @@ test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without 
     const parsed = JSON.parse(fs.readFileSync(outFile, 'utf8'));
     assert.equal(parsed.schemaVersion, 2);
     assert.equal(parsed.families.length, 39);
-    assert.equal(parsed.skills.length, 137);
+    assert.equal(parsed.skills.length, 142);
     for (const skill of parsed.skills) {
       assert.ok(skill.learningGuide, `${skill.id} missing learningGuide`);
       assert.ok(skill.learningGuide.exercises.length >= 1, `${skill.id} missing exercises`);

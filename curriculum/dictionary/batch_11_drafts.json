@@ -1,0 +1,325 @@
+[
+  {
+    "id": "rollback",
+    "slug": "rollback",
+    "term": "Rollback",
+    "definition": "A mounted change of direction that connects a stop, a half turn around the horse’s hindquarters, and a forward departure in the opposite direction.",
+    "explanation": "In reining, the horse lopes out of the turn. The three parts flow together, with room for a brief pause to regain balance. A walking turn on the haunches keeps the walk steps going through the turn. A sliding stop refers to the stop itself. A rollback carries the movement through the turn and back into forward travel.",
+    "synonyms": [
+      "rollbacks",
+      "roll-back",
+      "roll-backs",
+      "reining rollback",
+      "ranch rollback"
+    ],
+    "categories": [
+      "Movement",
+      "Western",
+      "Riding"
+    ],
+    "examples": [
+      "After a quiet stop, the horse finished a rollback to the left and loped back down the line it had come along.",
+      "The instructor gave the pair more room so the horse could finish the rollback in balance and lope away straight."
+    ],
+    "relatedTerms": [
+      "canter",
+      "canter-lead",
+      "hindquarters",
+      "turn-on-the-haunches",
+      "sliding-stop"
+    ],
+    "skillIds": [
+      "rider.mounted.rollback",
+      "horse.mounted.rollback"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Common in ranch and reining patterns. Use manual lookup for this meaning because rollback also describes restoring earlier settings or records.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 11 curriculum vocabulary draft independently written for editorial review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Reining Horse Association 2026–2027 Handbook, Judges’ Guide, Rollbacks, printed page 145",
+          "url": "https://nrha.com/wp-content/uploads/2026/02/2026-NRHA-Handbook.pdf#page=148"
+        },
+        {
+          "title": "American Ranch Horse Association 2026–2027 Rule Book, Working Ranch Horse Pattern 1",
+          "url": "https://americanranchhorse.net/uploads/forms/ARHA%20Rule%20Book%2026-27_WEB_v4.pdf#page=144"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.rollback",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "name",
+          "phrase": "Rollback"
+        },
+        {
+          "skillId": "horse.mounted.rollback",
+          "file": "curriculum/v2/skills_horse_mounted.json",
+          "field": "name",
+          "phrase": "Rollback"
+        }
+      ],
+      "reviewNotes": "The NRHA definition supports a 180-degree reversal linked to a lope departure and allows a brief pause to regain balance. The ARHA pattern demonstrates ranch use. The curriculum evaluates the observable coordination at a safe practice pace and leaves speed, slide distance, and individual competition rules to discipline coaching. The spelling Roll-back is an alias. Manual lookup avoids confusion with the software homonym."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-turnout",
+    "slug": "driving-turnout",
+    "term": "Turnout (Driving)",
+    "definition": "The whole combination prepared to drive together, including the horse or horses, harness, vehicle, driver, and any helpers.",
+    "explanation": "When drivers share space, they allow room for each whole turnout, including where its wheels will travel as it turns. In horse care, turnout means time for a horse to move freely in an enclosed outdoor area.",
+    "synonyms": [
+      "driving turnout",
+      "driving turnouts",
+      "carriage turnout",
+      "carriage turnouts"
+    ],
+    "categories": [
+      "Driving"
+    ],
+    "examples": [
+      "We waited in the open area while the other driving turnout went through the gate."
+    ],
+    "relatedTerms": [
+      "turnout",
+      "driving-harness",
+      "driving-groom",
+      "hitching-driving"
+    ],
+    "skillIds": [
+      "rider.driving.driving_with_others",
+      "rider.driving.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Use driving turnout or carriage turnout when the context could be confused with horse care.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 11 curriculum vocabulary draft prepared for editorial review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Equestrian Carriage Pleasure Driving, CP102 and CP105",
+          "url": "https://www.usef.org/forms-pubs/tmtv8Lxq308/cp-carriage-pleasure-driving-division"
+        },
+        {
+          "title": "Carriage Association of America Sporting Day of Traditional Driving guidelines, Turnout Inspection",
+          "url": "https://www.carriageassociationofamerica.com/wp-content/uploads/2015/07/SDTD-general-guidelines-for-web.pdf#page=2"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.driving.driving_with_others",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "levels.intermediate.components[1].description",
+          "phrase": "each driving turnout"
+        },
+        {
+          "skillId": "rider.driving.terrain_obstacles",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "learningGuide.exercises[0].title",
+          "phrase": "Check a Simple Surface Change for the Whole Turnout"
+        }
+      ],
+      "reviewNotes": "This is the carriage driving meaning for the whole combination. Qualified synonyms avoid colliding with Turnout (Horse Management). Manual only because the unqualified word has more than one equestrian meaning."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "footing",
+    "slug": "footing",
+    "term": "Footing",
+    "definition": "The ground or prepared surface a horse stands and moves on.",
+    "explanation": "Footing affects how securely a horse can place its feet. Check how even, firm, or slippery the ground is and whether it suits the work. Conditions can change after rain or heavy use.",
+    "synonyms": [
+      "arena footing",
+      "riding surface"
+    ],
+    "categories": [
+      "Safety",
+      "Riding",
+      "Driving"
+    ],
+    "examples": [
+      "The drivers took the wider route after noticing slick footing at the gate."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "sliding-stop"
+    ],
+    "skillIds": [
+      "rider.mounted.rollback",
+      "rider.driving.driving_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Applies to surfaces in arenas, on tracks, and out on trails.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 11 curriculum vocabulary draft independently written for editorial review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI and World Horse Welfare, Equestrian Surfaces — A Guide",
+          "url": "https://inside.fei.org/system/files/Equestrian_Surfaces-A_Guide.pdf#page=21"
+        },
+        {
+          "title": "University of Kentucky Equine Programs, Evaluating Arena Footing",
+          "url": "https://equine.mgcafe.uky.edu/news-story/surface-testing-part-two-evaluating-arena-footing"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.rollback",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "safety[0]",
+          "phrase": "suitable footing"
+        },
+        {
+          "skillId": "rider.driving.driving_with_others",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "safety[1]",
+          "phrase": "Check footing"
+        }
+      ],
+      "reviewNotes": "Ground condition is relevant across riding and driving. Manual lookup keeps the everyday senses of footing separate."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "reins",
+    "slug": "reins",
+    "term": "Reins",
+    "definition": "The straps or lines held by a rider or driver to give cues through the horse’s bridle.",
+    "explanation": "Reins can attach to the mouthpiece, called a bit, or to a bitless bridle. The horse can feel changes in the reins, which work alongside other familiar cues. Driving reins reach the driver in the vehicle.",
+    "synonyms": [
+      "rein",
+      "driving reins"
+    ],
+    "categories": [
+      "Tack",
+      "Riding",
+      "Driving"
+    ],
+    "examples": [
+      "The rider softened the reins after the horse understood the request."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "rein-contact",
+      "draped-rein"
+    ],
+    "skillIds": [
+      "rider.mounted.rollback",
+      "rider.driving.driver_position_rein_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Rein refers to one strap or line. Reins is the usual plural.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 11 curriculum vocabulary draft independently written for editorial review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension, The 4-H Horse Project, bridle parts and reins",
+          "url": "https://extension.oregonstate.edu/catalog/4-h-130-4-h-horse-project"
+        },
+        {
+          "title": "Montana State University Extension, Montana 4-H Bit Rules & Equipment Guide, snaffle and bosal reins",
+          "url": "https://www.cbe.montana.edu/extension/4h/projects/animal_science/horse_docs/BitRulesandEquipmentGuide.html"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.rollback",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "levels.advanced.components[2].description",
+          "phrase": "soften your reins"
+        },
+        {
+          "skillId": "rider.driving.driver_position_rein_handling",
+          "file": "curriculum/v2/skills_rider_driving.json",
+          "field": "name",
+          "phrase": "Rein Handling"
+        }
+      ],
+      "reviewNotes": "A core tack term in both riding and driving. Specific rein types and techniques retain their own entries."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "stride",
+    "slug": "stride",
+    "term": "Stride",
+    "definition": "One full repeat of a horse’s pattern of steps.",
+    "explanation": "Choose one hoof to watch. From the moment that hoof lands until it next lands, the horse has taken one stride. Stride length is the distance covered during that repeat.",
+    "synonyms": [
+      "strides"
+    ],
+    "categories": [
+      "Movement",
+      "Gaits"
+    ],
+    "examples": [
+      "At trot, the instructor counted each time the same front hoof landed to show where a new stride began."
+    ],
+    "relatedTerms": [
+      "stride-phases",
+      "stride-lengthening",
+      "trot"
+    ],
+    "skillIds": [
+      "rider.mounted.haunches_out"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders may count strides in flatwork, when jumping, or when watching a horse move.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch 11 curriculum vocabulary draft independently written for editorial review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "French Institute for Horse and Riding, The horse’s gaits: definitions and figures",
+          "url": "https://equipedia.ifce.fr/en/equipedia-the-universe-of-the-horse-ifce/equestrian-instruction-and-teaching/didactics-and-equestrian-techniques/interdisciplinary-principles/the-horses-gaits-definitions-and-figures"
+        }
+      ],
+      "curriculumUsage": [
+        {
+          "skillId": "rider.mounted.haunches_out",
+          "file": "curriculum/v2/skills_rider_mounted.json",
+          "field": "learningGuide.exercises[1].summary",
+          "phrase": "a few strides at trot"
+        }
+      ],
+      "reviewNotes": "A whole repeat is distinct from one footfall. Existing stride phases and stride lengthening entries cover separate concepts. Manual lookup reduces repeated cues on this common word."
+    },
+    "schemaVersion": 1
+  }
+]

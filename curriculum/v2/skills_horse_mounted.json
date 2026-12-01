@@ -1649,6 +1649,107 @@
     }
   },
   {
+    "id": "horse.mounted.haunches_out",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.lateral_movements",
+    "name": "Haunches-Out",
+    "aliases": [
+      "Renvers"
+    ],
+    "summary": "The horse's ability to maintain an outer hindquarter track and a slightly more inward shoulder track with a gentle outward body bend, then return to straight travel willingly.",
+    "purpose": "Records the horse's coordination of bend, track, and rhythm through the movement under a capable rider.",
+    "safety": [
+      "Build up with a capable rider and an instructor, starting at walk on good footing with space to return straight.",
+      "Keep the angle slight and the work brief. Give the horse easy straight steps and a break if it braces, loses rhythm, or shows discomfort."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Maintaining gentle outward body bend and clear shoulder and hindquarter tracks through a short, balanced trot Haunches-Out in both directions, followed by willing straight steps.",
+        "components": [
+          {
+            "title": "Steady track for shoulders and hindquarters",
+            "description": "The hindquarters stay on the chosen outer line while the shoulders travel on a parallel line farther inward. Inward points toward the arena interior or circle centre, and outward points away. Use a clear straight reference for assessment."
+          },
+          {
+            "title": "Outward body bend at a regular trot",
+            "description": "The body bends gently toward the outer side of the reference while the horse continues forward with coordinated crossing and an even trot rhythm. At the arena boundary, the horse bends toward the boundary and its shoulders travel farther into the arena."
+          },
+          {
+            "title": "Willing entry and straight exit",
+            "description": "Respond to clear cues at the start, maintain the separate shoulder and hindquarter lines for a short stretch, and bring the shoulders back in line with the hindquarters when asked to straighten."
+          }
+        ],
+        "learning": "With a capable rider, develops Haunches-Out with occasional loss of body bend, shoulder or hindquarter drift, uneven steps, or a delayed return to straight travel.",
+        "proficient": "With a capable rider, carries brief, balanced Haunches-Out at trot in both directions. Maintains soft outward body bend, an even rhythm, coordinated crossing, the hindquarters on the chosen outer track, and the shoulders on a parallel inward line. Enters and straightens willingly on clear cues without sustained bracing or rushing.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.haunches_out",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.travers",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "horse.mounted.shoulder_in",
+        "relation": "foundation",
+        "level": "intermediate"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 35,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "Separate Lines at a Comfortable Walk",
+          "focusLevel": "advanced",
+          "summary": "Have a capable rider ask for a few walk steps along a clear straight reference with a little more space between the shoulders and the outer line. Follow with easy straight walking. Repeat in the other direction if the horse is comfortable.",
+          "whatToNotice": "Look for a soft curve through the body, with the hindquarters keeping their track and the shoulders a little farther inward."
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Steady Trot and Willing Recovery",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider, allow a short Haunches-Out line at a comfortable trot on suitable footing and return straight before the horse tires. Use easy forward stretches between attempts.",
+          "whatToNotice": "Look for the same trot rhythm into, through, and out of the movement, with the shoulders returning smoothly onto the hindquarters' line at the end."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse loses its bend as the shoulders move in",
+          "guidance": "Let the horse travel straight, then ask for a smaller adjustment at walk with a capable rider. Look for an easy bend through the body before increasing the difficulty."
+        },
+        {
+          "issue": "Steps get rushed or uneven",
+          "guidance": "Reduce the angle and length, and allow a straight break. If irregular steps or discomfort persist, stop and check the horse's comfort with qualified help."
+        }
+      ],
+      "trainerInsight": "The arena or circle gives the track reference for in and out. The inside of the bend is the side the body curves toward. In Haunches-Out beside an arena boundary, the body curves toward the boundary.",
+      "welfareNote": "Give the horse time and space to straighten between tries. Ease the work if the horse becomes tired, tense, or less willing.",
+      "relatedDictionaryTerms": [
+        "haunches-out",
+        "line-of-travel",
+        "inside-outside-riding",
+        "bend"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.travers",
+        "horse.mounted.shoulder_in"
+      ]
+    }
+  },
+  {
     "id": "horse.mounted.sidepass",
     "schemaVersion": 2,
     "status": "active",
@@ -2842,6 +2943,109 @@
       "relatedSkillIds": [
         "rider.mounted.canter_pirouette",
         "horse.mounted.canter"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.rollback",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.pivots_body_control",
+    "name": "Rollback",
+    "aliases": [
+      "Roll-back",
+      "Reining rollback",
+      "Ranch rollback"
+    ],
+    "summary": "The horse’s ability to stop straight, turn its shoulders around its hindquarters, and canter (lope) away in the opposite direction on familiar cues.",
+    "purpose": "Records the horse’s balance and willing response through a connected change of direction near the stop.",
+    "safety": [
+      "Practice with a capable rider and qualified instructor, after the horse is prepared for balanced stops, turns and departures. Use suitable footing and a clear space to turn and leave on a straight line.",
+      "Keep efforts brief and allow the feet to adjust. Stop for repeated slipping, uneven steps, soreness or signs of fatigue."
+    ],
+    "availableLevels": [
+      "advanced"
+    ],
+    "levels": {
+      "advanced": {
+        "overview": "Stopping straight from a controlled canter (lope), making a half turn around the supporting hindquarters, and departing straight in both directions on light cues.",
+        "components": [
+          {
+            "title": "Straight approach and balanced stop",
+            "description": "Maintain an even approach and finish the stop in alignment before responding to the turn cue. Stay ready to respond without starting the turn early."
+          },
+          {
+            "title": "Organized half turn",
+            "description": "Move the shoulders around the hindquarters through a half turn (180 degrees), with the hind feet free to adjust. Begin the turn from the stop without taking an extra step forward or back. A brief pause to find balance is acceptable."
+          },
+          {
+            "title": "Calm departure",
+            "description": "Finish facing the opposite direction and canter out straight on the requested lead with an even rhythm."
+          }
+        ],
+        "learning": "With a capable rider, begins to connect the stop, turn and departure. May step out of the line, pause while finding its balance, or need a simpler request to depart calmly on the chosen lead.",
+        "proficient": "With a capable rider, stops straight from a controlled canter (lope), turns its shoulders around its supporting hindquarters through a half turn, and departs promptly and straight on the requested lead. Keeps its feet organized and adjusts for balance as needed. Stays willing and responsive through the connected sequence in both directions.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.rollback",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.turn_on_haunches",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "horse.mounted.canter",
+        "relation": "foundation",
+        "level": "intermediate"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 60,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Preparation Exercise",
+          "title": "A quiet stop with a choice of exit",
+          "focusLevel": "advanced",
+          "summary": "With a capable rider and instructor, use a clear practice lane and short easy efforts. Observe the horse’s straight stop, relaxed wait, and response to a walk departure or a walking turn on separate attempts.",
+          "whatToNotice": "Does the horse wait for the next cue, or does it start turning before the rider asks? Check for even, unhurried steps in both directions."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "A connected change of direction",
+          "focusLevel": "advanced",
+          "summary": "When the separate parts are easy, have the capable rider and instructor link a stop, a half turn and a canter departure at a controlled pace on good footing. Keep repetitions few and walk straight between efforts.",
+          "whatToNotice": "Notice whether the horse stays balanced through the turn, waits for the departure cue and finds the requested lead. Compare the ease of both directions."
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The horse crowds the turn or loses safe foot placement.",
+          "guidance": "Simplify to a separate turn at walk and review balance, footing and comfort with the instructor. Give the horse room to adjust its feet."
+        },
+        {
+          "issue": "The horse leaves the turn tense or hurried.",
+          "guidance": "Allow a relaxed break and return to quiet, separate departures. Check whether the horse understands the cue and has finished the turn in balance."
+        }
+      ],
+      "trainerInsight": "A willing, balanced departure is a useful sign that the horse finished the turn with room to move forward.",
+      "welfareNote": "Repeated slips, uneven steps or strong difficulty on one side call for a pause and a review of comfort, footing and preparation.",
+      "relatedDictionaryTerms": [
+        "turn-on-the-haunches",
+        "canter-lead",
+        "hindquarters",
+        "sliding-stop"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.turn_on_haunches",
+        "horse.mounted.sliding_stop"
       ]
     }
   },

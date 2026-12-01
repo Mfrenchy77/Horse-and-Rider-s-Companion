@@ -833,6 +833,104 @@
     }
   },
   {
+    "id": "rider.driving.driving_with_others",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Driving",
+    "familyId": "rider.driving.control_coordination",
+    "name": "Driving with Others",
+    "aliases": [
+      "Group driving",
+      "Driving in company",
+      "Shared driving space"
+    ],
+    "summary": "Sharing a driving area with another driver by agreeing where to go, communicating changes, and leaving room for each horse or team and its vehicle to turn and stop.",
+    "purpose": "Helps drivers work safely and considerately around other horse-drawn vehicles during practice, in a warm-up area, or on a private outing.",
+    "safety": [
+      "Use a qualified driving instructor, prepared horses, suitable harness and vehicles, and capable helpers in a quiet enclosed space. Children need active adult supervision.",
+      "Check footing, equipment, and safe waiting places. Keep control of each hitched horse and keep people clear of moving wheels and the spaces between vehicles.",
+      "Begin at walk with generous space. Pause if a horse becomes distressed, a driver loses control, or the agreed route cannot be kept clear."
+    ],
+    "availableLevels": [
+      "intermediate"
+    ],
+    "levels": {
+      "intermediate": {
+        "overview": "Joining, sharing, and leaving an agreed route at walk with another driver in a supervised enclosed area. Each driver works with a prepared horse, pair, or team.",
+        "components": [
+          {
+            "title": "Agree where to go and how to signal",
+            "description": "Check the route with the instructor and other driver. Agree the direction, walking pace, start and waiting places, and simple messages for slowing, stopping, or leaving. Confirm who will pass on messages if helpers are involved."
+          },
+          {
+            "title": "Leave room for both vehicles",
+            "description": "Look ahead and leave space for each driving turnout, meaning the horse or horses, harness, vehicle, and people driving or helping. Allow room beside and behind each vehicle for its full path through turns and stops."
+          },
+          {
+            "title": "Wait or change the route early",
+            "description": "Slow down in time, signal the change, and wait in an agreed open place if a gate or bend is too narrow for both vehicles. Continue when the other driver has confirmed the plan and there is space to proceed."
+          }
+        ],
+        "learning": "Shares a simple route at walk but needs reminders to signal a change early, leave enough stopping space, or wait before a narrow section.",
+        "proficient": "With a prepared horse or team and capable help, independently agrees a route and signals with another driver. Joins, shares, and leaves the route at walk, leaving room for each horse or team and its vehicle to turn and stop. Signals changes early and waits or takes an agreed wider route when space is limited.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.driving.driver_position_rein_handling",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.transitions",
+        "relation": "foundation",
+        "level": "introductory"
+      },
+      {
+        "skillId": "rider.driving.steering_navigation",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.rider_readiness_responsibility",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 70,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Practice Idea",
+          "title": "Share a Walk Route With Room to Wait",
+          "focusLevel": "intermediate",
+          "summary": "With your instructor and another driver, use a broad enclosed route with an open waiting area. Agree where each vehicle will join, turn, and leave. Use a marker to represent a narrow passage and take turns using the marked line, with the waiting vehicle clear of the route.",
+          "whatToNotice": "Watch for room in front, behind, and around the wheels on turns. Can both drivers confirm a change before either vehicle moves?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Following too closely before a turn or stop",
+          "guidance": "Choose an easier line, increase the gap early, and tell the other driver where you will wait. Ask the instructor to reset the exercise if the horses are losing confidence."
+        }
+      ],
+      "trainerInsight": "Choose a place where either driver can wait without blocking the other's path. A calm wait gives the horses a chance to settle.",
+      "welfareNote": "Use calm, familiar horses and keep the exercise brief. Choose an easier route if any horse shows lasting tension, irregular steps, or difficulty settling.",
+      "relatedDictionaryTerms": [
+        "driving-harness",
+        "driving-groom",
+        "hitching-driving"
+      ],
+      "relatedSkillIds": [
+        "rider.driving.steering_navigation",
+        "rider.driving.transitions",
+        "rider.mounted.riding_with_others"
+      ]
+    }
+  },
+  {
     "id": "rider.driving.terrain_obstacles",
     "schemaVersion": 2,
     "status": "active",
