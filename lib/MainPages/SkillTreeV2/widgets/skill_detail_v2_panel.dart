@@ -97,7 +97,6 @@ class SkillDetailV2Panel extends StatelessWidget {
 
     return AppSurfaceCard(
       key: Key('skillDetailV2_${skill.id}'),
-      frameStyle: AppCardFrameStyle.doubleLedger,
       padding: EdgeInsets.all(
         isCompact ? AppTokens.spaceMd : AppTokens.spaceLg,
       ),

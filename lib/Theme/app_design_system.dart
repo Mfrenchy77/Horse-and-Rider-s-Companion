@@ -360,15 +360,16 @@ class AppSurfaceCard extends StatelessWidget {
               child: inner,
             )
           : inner;
+      final effectiveBorderColor =
+          borderColor ??
+          theme.colorScheme.outlineVariant.withValues(
+            alpha: frameStyle == AppCardFrameStyle.none ? 0.72 : 0.28,
+          );
       return DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
           gradient: gradient,
-          border: Border.all(
-            color:
-                borderColor ??
-                theme.colorScheme.outlineVariant.withValues(alpha: 0.72),
-          ),
+          border: Border.all(color: effectiveBorderColor),
           boxShadow: const [
             BoxShadow(
               color: Color(0x140E2733),
@@ -401,11 +402,16 @@ class AppSurfaceCard extends StatelessWidget {
       type: MaterialType.transparency,
       child: Padding(padding: padding, child: child),
     );
+    final effectiveDarkBorder =
+        borderColor ??
+        (frameStyle == AppCardFrameStyle.none
+            ? AppTokens.cardBorderDark
+            : AppTokens.cardBorderDark.withValues(alpha: 0.16));
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
         gradient: darkGradient,
-        border: Border.all(color: borderColor ?? AppTokens.cardBorderDark),
+        border: Border.all(color: effectiveDarkBorder),
         boxShadow: const [
           BoxShadow(
             color: Color(0x40000000),
@@ -543,7 +549,9 @@ class AppGlassSurface extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: gradient,
             borderRadius: radius,
-            border: Border.all(color: borderColor, width: 1.2),
+            border: frameStyle == AppCardFrameStyle.none
+                ? Border.all(color: borderColor, width: 1.2)
+                : null,
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(

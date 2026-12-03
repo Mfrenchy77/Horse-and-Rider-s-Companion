@@ -588,9 +588,6 @@ class _DictionaryPageState extends State<DictionaryPage> {
 
     return AppSurfaceCard(
       padding: EdgeInsets.zero,
-      frameStyle: heroUrl == null
-          ? AppCardFrameStyle.doubleLedger
-          : AppCardFrameStyle.none,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         child: Column(

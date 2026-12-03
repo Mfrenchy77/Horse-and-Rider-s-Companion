@@ -127,12 +127,7 @@ class LogbookEntryCard extends StatelessWidget {
     if (!isDark) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppTokens.spaceSm + 2),
-        child: AppSurfaceCard(
-          padding: EdgeInsets.zero,
-          frameStyle: AppCardFrameStyle.doubleLedger,
-          frameInset: 5.5,
-          child: cardContent,
-        ),
+        child: AppSurfaceCard(padding: EdgeInsets.zero, child: cardContent),
       );
     }
 
@@ -159,14 +154,7 @@ class LogbookEntryCard extends StatelessWidget {
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: AppCardFrameOverlay(
-            style: AppCardFrameStyle.doubleLedger,
-            inset: 5.5,
-            child: cardContent,
-          ),
-        ),
+        child: ClipRRect(borderRadius: radius, child: cardContent),
       ),
     );
   }
