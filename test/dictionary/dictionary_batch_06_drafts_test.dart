@@ -39,7 +39,7 @@ void main() {
 
   test('Batch 06 archive has distinct meanings and current usage evidence', () {
     expect(drafts, hasLength(26));
-    expect(published, hasLength(288));
+    expect(published, hasLength(296));
     expect(drafts.map((entry) => entry.id).toSet(), hasLength(26));
     final ids = published.map((entry) => entry.id).toSet();
     for (final entry in drafts) {

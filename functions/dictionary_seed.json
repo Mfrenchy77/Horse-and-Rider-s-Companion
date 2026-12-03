@@ -11063,5 +11063,308 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "breakaway-link",
+    "slug": "breakaway-link",
+    "schemaVersion": 1,
+    "term": "Breakaway Link",
+    "definition": "A part of a horse’s tying setup designed to give way if the horse pulls hard.",
+    "explanation": "The link can connect a rope or cross-tie to a solid anchor such as a tie ring. Unlike a quick-release knot or snap that a person opens by hand, a breakaway link is meant to part under pressure on its own. A breakaway halter has its release feature on the headgear. Ask an experienced handler to show you how the setup at your barn works.",
+    "synonyms": [
+      "breakaway links",
+      "breakaway loop",
+      "breakaway loops",
+      "breakaway tie",
+      "breakaway ties"
+    ],
+    "categories": [
+      "Handling",
+      "Safety",
+      "Equipment"
+    ],
+    "usage": "Used when describing how a single rope or cross-ties are attached.",
+    "regionalUsage": "",
+    "examples": [
+      "Before grooming, the instructor showed the rider which part of the tying setup was the breakaway link."
+    ],
+    "relatedTerms": [
+      "quick-release-knot",
+      "breakaway-halter",
+      "cross-tying"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "manger",
+    "slug": "manger",
+    "schemaVersion": 1,
+    "term": "Manger",
+    "definition": "A trough or open container that holds feed for a horse or other animal.",
+    "explanation": "A manger may be fixed in a stall or placed in a feeding area. Some hold hay and others hold grain or prepared feed.",
+    "synonyms": [
+      "mangers",
+      "feed manger",
+      "feed mangers",
+      "feeding trough",
+      "feeding troughs",
+      "feed trough",
+      "feed troughs"
+    ],
+    "categories": [
+      "Feeding",
+      "Stable Care"
+    ],
+    "usage": "Feed trough is another common name for a manger.",
+    "regionalUsage": "",
+    "examples": [
+      "The owner brushed yesterday’s feed out of the manger before bringing in the next meal."
+    ],
+    "relatedTerms": [
+      "concentrate-feed",
+      "forage",
+      "feed-ration"
+    ],
+    "skillIds": [
+      "rider.husbandry.feeding"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "waterer",
+    "slug": "waterer",
+    "schemaVersion": 1,
+    "term": "Waterer",
+    "definition": "A container or fixture that provides drinking water to horses or other animals.",
+    "explanation": "A waterer can be a bucket, a trough, or a bowl. Some barns use the word for an automatic waterer, which refills from a water supply.",
+    "synonyms": [
+      "waterers",
+      "horse waterer",
+      "horse waterers"
+    ],
+    "categories": [
+      "Stable Care",
+      "Daily Care"
+    ],
+    "usage": "Use automatic waterer when the refill feature matters.",
+    "regionalUsage": "",
+    "examples": [
+      "On the morning barn check, the owner saw that the waterer had stopped refilling and told the barn manager."
+    ],
+    "relatedTerms": [
+      "paddock",
+      "turnout"
+    ],
+    "skillIds": [
+      "rider.husbandry.stable_care"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "horse-blanket",
+    "slug": "horse-blanket",
+    "schemaVersion": 1,
+    "term": "Horse Blanket",
+    "definition": "A fitted cover worn over a horse’s back and sides, often for warmth or weather protection.",
+    "explanation": "A stable blanket is made for indoor use. A turnout blanket is made for outdoor use and usually has a waterproof outer layer. A sheet is a lighter cover with little or no filling.",
+    "synonyms": [
+      "horse blankets",
+      "horse rug",
+      "horse rugs",
+      "equine blanket",
+      "equine rug"
+    ],
+    "categories": [
+      "Equipment",
+      "Daily Care"
+    ],
+    "usage": "Blanketing and rugging describe putting these covers on or managing their use.",
+    "regionalUsage": "Blanket is common in North America. Rug is common in the UK and Ireland.",
+    "examples": [
+      "The barn manager showed the owner which horse blanket was meant for turnout in wet weather."
+    ],
+    "relatedTerms": [
+      "cooler-rug",
+      "shoulder-gusset",
+      "surcingle"
+    ],
+    "skillIds": [
+      "rider.husbandry.blanketing"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "bit",
+    "slug": "bit",
+    "schemaVersion": 1,
+    "term": "Bit",
+    "definition": "A piece of bridle equipment with a part that rests in the horse’s mouth and helps carry signals from the reins.",
+    "explanation": "The part inside the mouth is the mouthpiece. A snaffle bit and a curb bit send the rein signal in different ways. A bitless bridle carries signals through other points of contact on the head.",
+    "synonyms": [
+      "bits",
+      "horse bit",
+      "horse bits",
+      "bridle bit",
+      "bridle bits"
+    ],
+    "categories": [
+      "Tack",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "A general term for many styles. Specific names help describe how each style works.",
+    "regionalUsage": "",
+    "examples": [
+      "The instructor pointed out the mouthpiece before showing the rider where the reins attach to the bit."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "reins",
+      "snaffle-bit",
+      "curb-bit"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.in_hand.longeing"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "equine-soundness",
+    "slug": "equine-soundness",
+    "schemaVersion": 1,
+    "term": "Soundness (Horse)",
+    "definition": "The ability to move comfortably without signs of lameness in the activity being observed.",
+    "explanation": "A horse can walk comfortably and show uneven steps at a different gait. When describing soundness, say what you actually saw and what the horse was doing.",
+    "synonyms": [
+      "soundness",
+      "horse soundness",
+      "equine soundness"
+    ],
+    "categories": [
+      "Health",
+      "Movement"
+    ],
+    "usage": "In horse care, soundness often refers to movement and comfort. In equipment checks, soundness refers to condition and strength.",
+    "regionalUsage": "",
+    "examples": [
+      "During the soundness check, the owner told the veterinarian the horse walked evenly but began taking shorter steps at the trot."
+    ],
+    "relatedTerms": [
+      "lameness",
+      "trot"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "horse.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "palpation",
+    "slug": "palpation",
+    "schemaVersion": 1,
+    "term": "Palpation",
+    "definition": "Examining part of a horse’s body by feeling it with the hands.",
+    "explanation": "A person may feel for warmth, swelling, or a change in shape. Limb palpation means feeling along a leg as part of a check. A veterinarian can use what they feel together with other observations.",
+    "synonyms": [
+      "palpate",
+      "palpates",
+      "palpating",
+      "palpated",
+      "limb palpation"
+    ],
+    "categories": [
+      "Health",
+      "Veterinary Care"
+    ],
+    "usage": "In everyday language, say what the person is feeling for, such as an area that feels warm.",
+    "regionalUsage": "",
+    "examples": [
+      "The veterinarian used palpation to compare how the two front legs felt."
+    ],
+    "relatedTerms": [
+      "digital-pulse",
+      "fetlock",
+      "lameness"
+    ],
+    "skillIds": [
+      "horse.in_hand.vet_handling",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pawing",
+    "slug": "pawing",
+    "schemaVersion": 1,
+    "term": "Pawing",
+    "definition": "A horse reaching forward with a front hoof and scraping or striking the ground, often repeatedly.",
+    "explanation": "Horses may paw in different situations, including when exploring the ground, waiting, or uncomfortable. The setting and any other changes in behavior help explain what may be happening.",
+    "synonyms": [
+      "pawing the ground",
+      "pawing at the ground"
+    ],
+    "categories": [
+      "Behavior",
+      "Handling"
+    ],
+    "usage": "Describe when it happened and what else you noticed.",
+    "regionalUsage": "",
+    "examples": [
+      "The handler noticed the horse pawing at the ground while waiting in the aisle and made a note of when it started."
+    ],
+    "relatedTerms": [
+      "equine-pain-ethogram",
+      "colic"
+    ],
+    "skillIds": [
+      "horse.in_hand.standing_quietly",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]
