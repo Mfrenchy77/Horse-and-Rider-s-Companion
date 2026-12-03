@@ -48,9 +48,30 @@ void main() {
             expect(contrast, greaterThan(4.5));
           }
         }
+
+        if (theme.brightness == Brightness.light) {
+          final minCard = gradients.surface.colors
+              .map((c) => c.computeLuminance())
+              .reduce((a, b) => a < b ? a : b);
+          final maxCanvas = gradients.background.colors
+              .map((c) => c.computeLuminance())
+              .reduce((a, b) => a > b ? a : b);
+          expect(minCard, greaterThan(maxCanvas));
+        }
       }
     });
   }
+
+  test('mainThemeLight lifts cards cleanly above canvas', () {
+    final gradients = mainThemeLight.extension<SurfaceGradients>()!;
+    final minCard = gradients.surface.colors
+        .map((c) => c.computeLuminance())
+        .reduce((a, b) => a < b ? a : b);
+    final maxCanvas = gradients.background.colors
+        .map((c) => c.computeLuminance())
+        .reduce((a, b) => a > b ? a : b);
+    expect(minCard, greaterThan(maxCanvas));
+  });
 
   test('caches ThemeData instances across repeated theme lookups', () async {
     SharedPreferences.setMockInitialValues({});

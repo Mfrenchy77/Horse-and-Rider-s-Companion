@@ -214,10 +214,11 @@ final mainThemeLight = ThemeData(
 final mainThemeDark = ThemeData(
   brightness: Brightness.dark,
   extensions: const [
+    CardGradientTheme(gradient: AppTokens.cardSurfaceGradient),
     SurfaceGradients(
       background: OceanCoralGradients.background,
       rail: OceanCoralGradients.rail,
-      surface: OceanCoralGradients.surface,
+      surface: AppTokens.cardSurfaceGradient,
     ),
   ],
   colorScheme:
@@ -573,19 +574,25 @@ ThemeData _seasonalTheme({
       ? chromeBase
       : Color.lerp(chromeBase, Colors.black, .25)!;
   final chromeEnd = Color.lerp(chrome, Colors.black, .23)!;
-  final surface = tint(base, isDark ? .18 : .08);
-  final canvas = tint(base, isDark ? .12 : .15);
-  final shade = tint(base, isDark ? .25 : .27);
+  final surface = isDark
+      ? tint(base, .22)
+      : Color.lerp(Colors.white, base, .14)!;
+  final surfaceEnd = isDark
+      ? tint(base, .14)
+      : Color.lerp(Colors.white, tint(base, .24), .38)!;
+  final canvas = tint(base, isDark ? .05 : .17);
+  final shade = tint(base, isDark ? .12 : .27);
+  final shadeEnd = tint(base, isDark ? .08 : .34);
   final card = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [surface, tint(base, isDark ? .28 : .19)],
+    colors: [surface, surfaceEnd],
   );
   final gradients = SurfaceGradients(
     background: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [canvas, shade, tint(base, isDark ? .07 : .32)],
+      colors: [canvas, shade, shadeEnd],
       stops: const [0, .56, 1],
     ),
     chrome: LinearGradient(colors: [chrome, chromeEnd]),
@@ -606,7 +613,7 @@ ThemeData _seasonalTheme({
   const selectedInk = Color(0xFF16242D);
   final ink = isDark ? const Color(0xFFF4F2F0) : selectedInk;
   final muted = isDark ? const Color(0xFFCCC8C4) : const Color(0xFF3C464B);
-  final outline = Color.lerp(surface, ink, .3)!;
+  final outline = Color.lerp(surface, ink, isDark ? .3 : .24)!;
 
   return ThemeData(
     colorScheme: seed.copyWith(

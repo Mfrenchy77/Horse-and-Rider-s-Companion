@@ -60,6 +60,7 @@ class GradientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final style =
         theme.extension<CardGradientTheme>() ??
         CardGradientTheme.fromTheme(theme);
@@ -67,13 +68,16 @@ class GradientCard extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: radius,
       side: BorderSide(
-        color: theme.colorScheme.outlineVariant.withValues(alpha: .45),
+        color: theme.colorScheme.outlineVariant.withValues(
+          alpha: isDark ? .55 : .72,
+        ),
       ),
     );
     return Card(
       shape: shape,
       margin: margin,
-      elevation: elevation,
+      elevation: elevation ?? (isDark ? 2 : 3),
+      shadowColor: Colors.black.withValues(alpha: isDark ? .45 : .14),
       color: color,
       // Avoid anti-aliased clipping here. On some web GPU backends that
       // produces an unsupported Skia coverage shader when rendering profile

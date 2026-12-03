@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
+import 'package:horseandriderscompanion/Theme/ocean_coral.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/color_constants.dart';
 
@@ -238,13 +239,31 @@ class AppScaffoldBackdrop extends StatelessWidget {
       if (gradients != null) {
         return DecoratedBox(
           decoration: BoxDecoration(gradient: gradients.background),
-          child: child,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0.85, -0.75),
+                radius: 1.25,
+                colors: [
+                  Colors.white.withValues(alpha: 0.24),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+            child: child,
+          ),
         );
       }
       return ColoredBox(color: theme.colorScheme.surface, child: child);
     }
+    final gradients = theme.extension<SurfaceGradients>();
+    final backdrop =
+        gradients != null &&
+            gradients.background != OceanCoralGradients.background
+        ? BoxDecoration(gradient: gradients.background)
+        : AppTokens.midnightBackdrop;
     return DecoratedBox(
-      decoration: AppTokens.midnightBackdrop,
+      decoration: backdrop,
       child: DecoratedBox(
         decoration: AppTokens.atmosphericOverlay(context),
         child: child,
@@ -308,33 +327,60 @@ class AppSurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final radius = BorderRadius.circular(borderRadius);
     if (theme.brightness != Brightness.dark) {
+      final gradient =
+          theme.extension<CardGradientTheme>()?.gradient ??
+          CardGradientTheme.fromTheme(theme).gradient;
+      final inner = Material(
+        type: MaterialType.transparency,
+        child: Padding(padding: padding, child: child),
+      );
       final content = useDoubleGradient
           ? DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.30),
+                    Colors.white.withValues(alpha: 0.42),
                     Colors.transparent,
                   ],
-                  stops: const [0.0, 0.38],
+                  stops: const [0.0, 0.48],
                 ),
               ),
-              child: Padding(padding: padding, child: child),
+              child: inner,
             )
-          : Padding(padding: padding, child: child);
-      return GradientCard(
-        margin: EdgeInsets.zero,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: content,
+          : inner;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: gradient,
+          border: Border.all(
+            color:
+                borderColor ??
+                theme.colorScheme.outlineVariant.withValues(alpha: 0.72),
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x140E2733),
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+            BoxShadow(
+              color: Color(0x0A0E2733),
+              blurRadius: 4,
+              offset: Offset(0, 1),
+            ),
+          ],
         ),
+        child: ClipRRect(borderRadius: radius, child: content),
       );
     }
 
-    final radius = BorderRadius.circular(borderRadius);
+    final darkGradient =
+        theme.extension<CardGradientTheme>()?.gradient ??
+        AppTokens.cardSurfaceGradient;
     final inner = Material(
       type: MaterialType.transparency,
       child: Padding(padding: padding, child: child),
@@ -342,7 +388,7 @@ class AppSurfaceCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        gradient: AppTokens.cardSurfaceGradient,
+        gradient: darkGradient,
         border: Border.all(color: borderColor ?? AppTokens.cardBorderDark),
         boxShadow: const [
           BoxShadow(
