@@ -152,6 +152,7 @@ test('rescues Eliza Sydnor 422 challenge via Iframely and strips scripts, html, 
     enabled: true,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (String(u).startsWith('https://iframe.ly/api/iframely')) {
@@ -224,6 +225,7 @@ test('handles Facebook & Instagram social responses including single-object link
     enabled: true,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (u.includes(encodeURIComponent(fbUrl))) {
@@ -307,6 +309,7 @@ test('Dressage Today 403 recovers cleanly, negative-caches result, and preserves
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
     memoryCache: cache,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async () => {
       iframelyCalls += 1;
@@ -362,6 +365,7 @@ test('merges missing thumbnail conservatively without downgrading existing title
     enabled: true,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (String(u).startsWith('https://iframe.ly/api/iframely')) {
@@ -435,6 +439,7 @@ test('filters broken 404 images, tiny icons, api_key URLs, and iframe.ly embed U
     enabled: true,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (String(u).startsWith('https://iframe.ly/api/iframely')) {
@@ -469,6 +474,7 @@ test('enforces monthly budget strictly across concurrent distinct requests and d
     getApiKey: () => DUMMY_KEY,
     monthlyBudget: 5,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (String(u).startsWith('https://iframe.ly/api/iframely')) {
@@ -526,6 +532,7 @@ test('uses shared cache across adapter instances and handles timeouts, 404, 429,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
     cacheStore: fakeCacheStore,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     logger,
     fetchFn: async (u) => {
@@ -668,6 +675,7 @@ test('handles Iframely HTTP 200 JSON error envelopes, metrics, logging, and nega
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
     memoryCache: cache,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     logger,
     fetchFn: async (requestUrl) => {
@@ -751,6 +759,7 @@ test('preserves original Facebook and Instagram post URLs across login-wall redi
     enabled: true,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (String(u).startsWith('https://iframe.ly/api/iframely')) {
@@ -836,6 +845,7 @@ test('falls back to Iframely on non-SSRF primary network errors while failing lo
     enabled: true,
     getApiKey: () => DUMMY_KEY,
     quotaStore: quota,
+    nowFn: () => Date.UTC(2026, 10, 28),
     lookupFn: PUBLIC_LOOKUP,
     fetchFn: async (u) => {
       if (String(u).startsWith('https://iframe.ly/api/iframely')) {

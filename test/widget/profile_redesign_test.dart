@@ -221,14 +221,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to Horse & Rider’s Companion'), findsOneWidget);
+    expect(find.text('Welcome to Horse & Rider’s Companion.'), findsOneWidget);
     expect(find.text("Rider's Log Book"), findsNothing);
     expect(find.text('Edit Profile'), findsNothing);
     expect(harness.cubit.isAuthorized(), isFalse);
 
     for (final (action, destination) in [
       ('Explore Skill Tree', 'Public skills'),
-      ('Explore Resources', 'Public resources'),
+      ('Browse Resources', 'Public resources'),
       ('Create account', 'Auth register'),
       ('Sign in', 'Auth login'),
     ]) {
