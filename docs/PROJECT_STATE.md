@@ -1,8 +1,25 @@
 # Project State
 
-Batch 11 (`codex/batch-11` **`ff4189e`**, handoff **`be343a2`**, Dictionary promotion **`ac39c0b`**) is reviewed, published, and deployed to `horse-and-riders-compani-d2bd4` from clean worktree **`ac39c0b`**. Five new Skill Tree 2.0 standards (**Haunches-Out** Rider & Horse Advanced, **Rollback** Rider & Horse Advanced, **Driving with Others** Rider Intermediate) published via the versioned chunked draft workflow as **`rev_000020`** (**39 families, 142 skills, 291 standards, 84 legacy mappings**, checksum `69231456c6326636ff3dc5163024412a28815633f3c2b6f6ac350339c4c72f26`, `completed`, `immutable: true`, `publicationState: idle`, draft cleared). Five approved Dictionary meanings (**Rollback**, **Turnout (Driving)**, **Footing**, **Reins** contextual, **Stride**) published additively into **`DictionaryEntries`** (**288 meanings / catalogue version 40**, all **283** baseline documents exact, private editorial notes kept in `curriculum/dictionary/batch_11_drafts.json`). Matching Hosting **`bdcc7d8f4f0214fc`** (`2026-12-01T03:41:16.145Z`) passes **44/44** exact SHA-256 live artifact checks and **6/6** HTTP 200 SSR route checks across both domains; interactive Chrome DevTools verification was not run because `/home/matteo/.config/google-chrome/DevToolsActivePort` was unavailable. Prior chunked draft storage, Skill Tree landing, Scope Follow-Up, Dictionary wording, and Batch history are retained below.
+Batch 12 everyday horse care Dictionary entries (`codex/batch-12` **`c872b2e`** / **`e894dc2`**, refined & promoted **`2ae8803`**) and the redesigned Guest Home (`1097e2e`, `802b56a`, personal Option 3 copy **`f65557c`**) are reviewed, published additively, and deployed to Firebase Hosting on `horse-and-riders-compani-d2bd4` from clean worktree **`2ae8803`**. Eight approved Dictionary meanings (**Breakaway Link**, **Manger**, **Waterer**, **Horse Blanket**, **Palpation** contextual; **Bit**, **Soundness (Horse)**, **Pawing** manual lookup) published additively into **`DictionaryEntries`** (**296 published meanings / catalogue version 41**, all **288** baseline documents exact; editorial notes remain private in `curriculum/dictionary/batch_12_drafts.json`). Matching Hosting **`6bdff87023ad9731`** (`2026-12-03T02:47:02.226Z`) passes **64/64** exact SHA-256 live artifact and HTTP `200` SSR route checks across both domains; active curriculum **`rev_000020`** (**39 families, 142 skills, 291 standards, 84 legacy mappings**), Cloud Functions, rules, and custom claims remain unchanged. Interactive Chrome DevTools verification could not run because `/home/matteo/.config/google-chrome/DevToolsActivePort` was unavailable.
 
-## Current production release — Batch 11
+## Current production release — Batch 12 & Guest Home
+
+- Target: `horse-and-riders-compani-d2bd4`;
+  [horseandriderscompanion.com](https://horseandriderscompanion.com) and
+  [horse-and-riders-compani-d2bd4.web.app](https://horse-and-riders-compani-d2bd4.web.app).
+- Authority & release evidence: `build/release/batch_12_release.json`, built from **`2ae8803`** (including Guest Home **`1097e2e`**, **`802b56a`**, **`f65557c`**, and merged Batch 12 **`c872b2e`** / **`e894dc2`**).
+- Verification:
+  - `node --test functions/test/dictionary.test.js`: **13/13 passed**.
+  - `node tool/validate_curriculum_v2.js`: **39 families / 142 skills / 291 standards / 84 legacy mappings**, `823.5 KB`, **0** errors.
+  - `flutter analyze --no-pub lib/MainPages/Profiles/Guest/guest_profile.dart test/widget/guest_welcome_test.dart test/domain/curriculum_batch11_practical_test.dart test/dictionary/`: `No issues found!`.
+  - `flutter test --no-pub` across **13** targeted Guest Home, curriculum, and Dictionary suites (including `dictionary_batch_12_test.dart`): **87/87 passed**.
+- Dictionary publication (additive): **296 published meanings / catalogue version 41** (`8` created: `breakaway-link`, `manger`, `waterer`, `horse-blanket`, `palpation` contextual; `bit`, `equine-soundness`, `pawing` manual lookup; `0` updated; **288** baseline entries verified exact; `functions/dictionary_seed.json` SHA-256 `2dcd2ef24f39c55000c29fe912f6a02a1034f01978a46c2be341b053ffcdaf97`).
+- Unchanged curriculum baseline: **`rev_000020`** (`39/142/291/84`, `publicationState: "idle"`, checksum `69231456c6326636ff3dc5163024412a28815633f3c2b6f6ac350339c4c72f26`).
+- Hosting: **`6bdff87023ad9731`**, released **`2026-12-03T02:47:02.226Z`** from clean worktree `2ae8803` (`firebase deploy --only hosting`). **64/64** live checks pass across both domains (`10` curriculum JSONs, `296` Dictionary seed, `4` Driving SVGs, `6` core web files, private `batch_12_drafts.json` absent, and `10` HTTP `200` SSR routes per domain: `/Guest`, `/SkillTree`, and all 8 `/Dictionary/<slug>` entries). Interactive Chrome browser rendering was blocked by missing `/home/matteo/.config/google-chrome/DevToolsActivePort`.
+- Rollback: Hosting channel **`pre-batch-12-20261202`** preserves **`bdcc7d8f4f0214fc`**; Dictionary backup saved at `build/release/batch_12_dictionary_before.json`.
+- Cloud Functions, Firestore rules, custom claims, user progress/verifications untouched; no GitHub push performed.
+
+## Prior production release — Batch 11
 
 - Target: `horse-and-riders-compani-d2bd4`;
   [horseandriderscompanion.com](https://horseandriderscompanion.com) and
