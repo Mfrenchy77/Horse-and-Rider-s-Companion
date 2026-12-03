@@ -320,7 +320,6 @@ class AppSurfaceCard extends StatelessWidget {
     this.borderColor,
     this.useDoubleGradient = false,
     this.frameStyle = AppCardFrameStyle.none,
-    this.frameLabel,
     this.frameInset = 6.5,
   });
 
@@ -330,22 +329,12 @@ class AppSurfaceCard extends StatelessWidget {
   final Color? borderColor;
   final bool useDoubleGradient;
   final AppCardFrameStyle frameStyle;
-  final String? frameLabel;
   final double frameInset;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(borderRadius);
-    final hasFieldLabel =
-        frameStyle == AppCardFrameStyle.fieldGuide &&
-        (frameLabel?.trim().isNotEmpty ?? false);
-    final resolvedPadding = padding.resolve(Directionality.of(context));
-    final minFieldTop = frameInset + 15;
-    final effectivePadding =
-        hasFieldLabel && resolvedPadding.top < minFieldTop
-        ? resolvedPadding.copyWith(top: minFieldTop)
-        : padding;
 
     if (theme.brightness != Brightness.dark) {
       final gradient =
@@ -353,7 +342,7 @@ class AppSurfaceCard extends StatelessWidget {
           CardGradientTheme.fromTheme(theme).gradient;
       final inner = Material(
         type: MaterialType.transparency,
-        child: Padding(padding: effectivePadding, child: child),
+        child: Padding(padding: padding, child: child),
       );
       final body = useDoubleGradient
           ? DecoratedBox(
@@ -397,7 +386,6 @@ class AppSurfaceCard extends StatelessWidget {
           borderRadius: radius,
           child: AppCardFrameOverlay(
             style: frameStyle,
-            label: frameLabel,
             inset: frameInset,
             borderRadius: borderRadius,
             child: body,
@@ -411,7 +399,7 @@ class AppSurfaceCard extends StatelessWidget {
         AppTokens.cardSurfaceGradient;
     final inner = Material(
       type: MaterialType.transparency,
-      child: Padding(padding: effectivePadding, child: child),
+      child: Padding(padding: padding, child: child),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -430,7 +418,6 @@ class AppSurfaceCard extends StatelessWidget {
         borderRadius: radius,
         child: AppCardFrameOverlay(
           style: frameStyle,
-          label: frameLabel,
           inset: frameInset,
           borderRadius: borderRadius,
           child: useDoubleGradient
@@ -491,7 +478,6 @@ class AppGlassSurface extends StatelessWidget {
     this.density = AppGlassDensity.standard,
     this.highlightFocusedFields = false,
     this.frameStyle = AppCardFrameStyle.none,
-    this.frameLabel,
     this.frameInset = 6.5,
   });
 
@@ -502,7 +488,6 @@ class AppGlassSurface extends StatelessWidget {
   final AppGlassDensity density;
   final bool highlightFocusedFields;
   final AppCardFrameStyle frameStyle;
-  final String? frameLabel;
   final double frameInset;
 
   @override
@@ -575,7 +560,6 @@ class AppGlassSurface extends StatelessWidget {
             ),
             child: AppCardFrameOverlay(
               style: frameStyle,
-              label: frameLabel,
               inset: frameInset,
               borderRadius: borderRadius,
               child: Material(

@@ -13,10 +13,6 @@ enum AppCardFrameStyle {
   /// B4: Tight perimeter border with concave quarter-circle cove corners and
   /// tiny brass corner pins.
   brassPlate,
-
-  /// B7: Tight perimeter border with the top rule opening cleanly around an
-  /// uppercase field-guide label.
-  fieldGuide,
 }
 
 /// Shared color helpers for ornamental rules and inset borders.
@@ -259,7 +255,6 @@ class AppCardFrameOverlay extends StatelessWidget {
     super.key,
     required this.child,
     required this.style,
-    this.label,
     this.inset = 6.5,
     this.borderRadius = 16,
     this.color,
@@ -267,7 +262,6 @@ class AppCardFrameOverlay extends StatelessWidget {
 
   final Widget child;
   final AppCardFrameStyle style;
-  final String? label;
   final double inset;
   final double borderRadius;
   final Color? color;
@@ -279,12 +273,9 @@ class AppCardFrameOverlay extends StatelessWidget {
     return CustomPaint(
       foregroundPainter: _CardFramePainter(
         style: style,
-        label: label,
         inset: inset,
         borderRadius: borderRadius,
         color: effectiveColor,
-        textScaler: MediaQuery.textScalerOf(context),
-        textDirection: Directionality.of(context),
       ),
       child: child,
     );
@@ -294,21 +285,15 @@ class AppCardFrameOverlay extends StatelessWidget {
 class _CardFramePainter extends CustomPainter {
   const _CardFramePainter({
     required this.style,
-    required this.label,
     required this.inset,
     required this.borderRadius,
     required this.color,
-    required this.textScaler,
-    required this.textDirection,
   });
 
   final AppCardFrameStyle style;
-  final String? label;
   final double inset;
   final double borderRadius;
   final Color color;
-  final TextScaler textScaler;
-  final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -321,8 +306,6 @@ class _CardFramePainter extends CustomPainter {
         _paintDoubleLedger(canvas, size);
       case AppCardFrameStyle.brassPlate:
         _paintBrassPlate(canvas, size);
-      case AppCardFrameStyle.fieldGuide:
-        _paintFieldGuide(canvas, size);
     }
   }
 
@@ -437,86 +420,10 @@ class _CardFramePainter extends CustomPainter {
       );
   }
 
-  void _paintFieldGuide(Canvas canvas, Size size) {
-    final left = inset;
-    final top = inset;
-    final right = size.width - inset;
-    final bottom = size.height - inset;
-    final r = math.max(4, math.min(borderRadius - inset, (right - left) / 4))
-        .toDouble();
-    final trimmedLabel = (label ?? '').trim().toUpperCase();
-
-    if (trimmedLabel.isEmpty || size.width < inset * 2 + 80) {
-      final rect = Rect.fromLTRB(left, top, right, bottom);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(r)),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.05,
-      );
-      return;
-    }
-
-    final textPainter = TextPainter(
-      text: TextSpan(
-        text: trimmedLabel,
-        style: TextStyle(
-          color: color.withValues(alpha: math.min(1, color.a * 1.18)),
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.05,
-          height: 1,
-        ),
-      ),
-      textDirection: textDirection,
-      textScaler: textScaler,
-      maxLines: 1,
-      ellipsis: '…',
-    );
-
-    final maxLabelWidth = math.max<double>(0, (right - left) - r * 2 - 26);
-    textPainter.layout(maxWidth: maxLabelWidth);
-
-    final gapStart = left + r + 8.0;
-    final gapEnd = math.min(
-      right - r - 6.0,
-      gapStart + textPainter.width + 12.0,
-    );
-    final labelCenterY = top - textPainter.height / 2;
-
-    final framePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.05
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(gapEnd, top)
-      ..lineTo(right - r, top)
-      ..arcToPoint(Offset(right, top + r), radius: Radius.circular(r))
-      ..lineTo(right, bottom - r)
-      ..arcToPoint(Offset(right - r, bottom), radius: Radius.circular(r))
-      ..lineTo(left + r, bottom)
-      ..arcToPoint(Offset(left, bottom - r), radius: Radius.circular(r))
-      ..lineTo(left, top + r)
-      ..arcToPoint(Offset(left + r, top), radius: Radius.circular(r))
-      ..lineTo(gapStart, top);
-
-    canvas.drawPath(path, framePaint);
-    textPainter
-      ..paint(canvas, Offset(gapStart + 6.0, labelCenterY))
-      ..dispose();
-  }
-
   @override
   bool shouldRepaint(covariant _CardFramePainter oldDelegate) =>
       oldDelegate.style != style ||
-      oldDelegate.label != label ||
       oldDelegate.inset != inset ||
       oldDelegate.borderRadius != borderRadius ||
-      oldDelegate.color != color ||
-      oldDelegate.textScaler != textScaler ||
-      oldDelegate.textDirection != textDirection;
+      oldDelegate.color != color;
 }

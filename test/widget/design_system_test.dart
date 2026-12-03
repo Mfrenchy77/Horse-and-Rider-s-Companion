@@ -180,8 +180,8 @@ void main() {
   );
 
   testWidgets(
-    'AppSurfaceCard supports B2 doubleLedger, B4 brassPlate, and B7 '
-    'fieldGuide without blocking inner taps',
+    'AppSurfaceCard supports B2 doubleLedger and B4 brassPlate without '
+    'blocking inner taps',
     (tester) async {
       var taps = 0;
       for (final theme in [mainThemeLight, mainThemeDark]) {
@@ -209,14 +209,6 @@ void main() {
                         child: const Text('Brass Plate Action'),
                       ),
                     ),
-                    AppSurfaceCard(
-                      frameStyle: AppCardFrameStyle.fieldGuide,
-                      frameLabel: 'SKILL FIELD GUIDE',
-                      child: TextButton(
-                        onPressed: () => taps++,
-                        child: const Text('Field Guide Action'),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -225,17 +217,13 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.byType(AppCardFrameOverlay), findsNWidgets(3));
-        for (final label in [
-          'Ledger Action',
-          'Brass Plate Action',
-          'Field Guide Action',
-        ]) {
+        expect(find.byType(AppCardFrameOverlay), findsNWidgets(2));
+        for (final label in ['Ledger Action', 'Brass Plate Action']) {
           await tester.tap(find.text(label));
           await tester.pump();
         }
       }
-      expect(taps, 6);
+      expect(taps, 4);
     },
   );
 

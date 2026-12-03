@@ -54,7 +54,6 @@ class ProfileSurfaceCard extends AppSurfaceCard {
     super.padding,
     super.borderRadius,
     super.frameStyle,
-    super.frameLabel,
     super.frameInset,
   });
 }
