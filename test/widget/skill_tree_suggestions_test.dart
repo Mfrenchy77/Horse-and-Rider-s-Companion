@@ -317,6 +317,8 @@ void main() {
         await tester.tap(find.text('Turn on the Haunches').first);
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('skillDetailMetaToggle')));
+        await tester.pumpAndSettle();
         final aliasesTextFinder = find.byKey(
           const Key('skillDetailAliasesText'),
         );

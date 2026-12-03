@@ -347,11 +347,11 @@ void main() {
         );
         expect(
           find.byKey(const Key('profileSkillsProficientViewAll')),
-          findsOneWidget,
+          findsNothing,
         );
         expect(
           find.byKey(const Key('profileSkillsSuggestedNext')),
-          findsOneWidget,
+          findsNothing,
         );
       }
 
@@ -374,10 +374,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      // Open Proficient View All -> shows all 7 items.
+      // Switch to Proficient tab -> View All opens all 7 items.
+      await tester.tap(find.byKey(const Key('profileSkillsProficientMetric')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
       final profViewAll = find.byKey(
         const Key('profileSkillsProficientViewAll'),
       );
+      expect(profViewAll, findsOneWidget);
       await tester.ensureVisible(profViewAll);
       await tester.tap(profViewAll);
       await tester.pump();
@@ -391,6 +395,17 @@ void main() {
             '${profAllSkill.availableLevels.first.name}',
           ),
         ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      // Switch to Verified tab -> shows concise empty state.
+      await tester.tap(find.byKey(const Key('profileSkillsVerifiedMetric')));
+      await tester.pump();
+      expect(
+        find.text('No instructor verifications recorded yet.'),
         findsOneWidget,
       );
     },

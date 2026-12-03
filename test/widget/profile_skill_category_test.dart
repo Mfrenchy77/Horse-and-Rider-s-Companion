@@ -80,33 +80,16 @@ void main() {
             );
             await tester.pumpAndSettle();
 
-            final mountedChip = find.byKey(
-              Key('profileSkillV2_${subject.name}.mounted.walk_Introductory'),
-            );
-            _expectContext(
-              tester,
-              mountedChip,
-              'Walk',
-              'Mounted',
-              'Introductory',
-            );
-
-            final suggestion = find.byKey(
-              const Key('profileSkillsSuggestedNextButton'),
-            );
-            _expectContext(
-              tester,
-              suggestion,
-              'Walk',
-              'Driving',
-              kind == SuggestedNextKind.nextAvailableLevel
-                  ? 'Intermediate'
-                  : 'Introductory',
-            );
             final drivingEntry = find.byKey(
               Key('profileSkillV2_${subject.name}.driving.walk_Introductory'),
             );
-            if (kind != SuggestedNextKind.sameFamilySkill) {
+            final mountedChip = find.byKey(
+              Key('profileSkillV2_${subject.name}.mounted.walk_Introductory'),
+            );
+            final suggestion = find.byKey(
+              const Key('profileSkillsSuggestedNextButton'),
+            );
+            if (kind == SuggestedNextKind.continueLearning) {
               _expectContext(
                 tester,
                 drivingEntry,
@@ -114,6 +97,44 @@ void main() {
                 'Driving',
                 'Introductory',
               );
+              expect(suggestion, findsNothing);
+              await tester.tap(
+                find.byKey(const Key('profileSkillsProficientMetric')),
+              );
+              await tester.pumpAndSettle();
+              _expectContext(
+                tester,
+                mountedChip,
+                'Walk',
+                'Mounted',
+                'Introductory',
+              );
+            } else {
+              _expectContext(
+                tester,
+                mountedChip,
+                'Walk',
+                'Mounted',
+                'Introductory',
+              );
+              _expectContext(
+                tester,
+                suggestion,
+                'Walk',
+                'Driving',
+                kind == SuggestedNextKind.nextAvailableLevel
+                    ? 'Intermediate'
+                    : 'Introductory',
+              );
+              if (kind != SuggestedNextKind.sameFamilySkill) {
+                _expectContext(
+                  tester,
+                  drivingEntry,
+                  'Walk',
+                  'Driving',
+                  'Introductory',
+                );
+              }
             }
             expect(tester.takeException(), isNull);
 
@@ -183,6 +204,16 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final category in ['mounted', 'driving']) {
+        await tester.tap(
+          find.byKey(
+            Key(
+              category == 'mounted'
+                  ? 'profileSkillsProficientMetric'
+                  : 'profileSkillsLearningMetric',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
         final id = '${subject.name}.$category.walk';
         await tester.ensureVisible(
           find.byKey(Key('profileSkillV2_${id}_Introductory')),
@@ -196,16 +227,9 @@ void main() {
         router.go('/profile');
         await tester.pumpAndSettle();
       }
-      await tester.ensureVisible(
-        find.byKey(const Key('profileSkillsSuggestedNextButton')),
-      );
-      await tester.tap(
-        find.byKey(const Key('profileSkillsSuggestedNextButton')),
-      );
-      await tester.pumpAndSettle();
       expect(
-        find.text('${subject.name}.driving.walk Introductory'),
-        findsOneWidget,
+        find.byKey(const Key('profileSkillsSuggestedNextButton')),
+        findsNothing,
       );
       expect(tester.takeException(), isNull);
     });

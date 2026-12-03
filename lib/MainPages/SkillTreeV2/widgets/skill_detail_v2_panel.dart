@@ -15,7 +15,9 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_asse
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-class SkillDetailV2Panel extends StatelessWidget {
+enum _SkillDetailTab { standards, guide, related }
+
+class SkillDetailV2Panel extends StatefulWidget {
   const SkillDetailV2Panel({
     super.key,
     required this.state,
@@ -62,7 +64,43 @@ class SkillDetailV2Panel extends StatelessWidget {
   final VoidCallback? onBack;
 
   @override
+  State<SkillDetailV2Panel> createState() => _SkillDetailV2PanelState();
+}
+
+class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
+  bool _metaExpanded = false;
+  bool _safetyExpanded = false;
+  _SkillDetailTab _activeTab = _SkillDetailTab.standards;
+
+  @override
+  void didUpdateWidget(covariant SkillDetailV2Panel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.skill.id != widget.skill.id) {
+      _metaExpanded = false;
+      _safetyExpanded = false;
+      _activeTab = _SkillDetailTab.standards;
+    }
+  }
+
+  List<String> _visibleAliases(CurriculumSkill skill) {
+    final primaryLower = skill.name.trim().toLowerCase();
+    final seen = <String>{};
+    final visibleAliases = <String>[];
+    for (final raw in skill.aliases) {
+      final trimmed = raw.trim();
+      final lower = trimmed.toLowerCase();
+      if (trimmed.isEmpty || lower == primaryLower || !seen.add(lower)) {
+        continue;
+      }
+      visibleAliases.add(trimmed);
+    }
+    return visibleAliases;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
+    final skill = widget.skill;
     final theme = Theme.of(context);
     final selectedLevel = state.effectiveSelectedLevel;
     final levelDef = selectedLevel == null
@@ -88,12 +126,28 @@ class SkillDetailV2Panel extends StatelessWidget {
         ? null
         : state.skills.where((s) => s.id == skill.replacedBy).firstOrNull;
 
+    final hasGuide = skill.learningGuide?.hasContent ?? false;
+    final visibleAliases = _visibleAliases(skill);
+    final hasPurpose = skill.purpose.trim().isNotEmpty;
+    final hasMeta = hasPurpose || visibleAliases.isNotEmpty;
+    final metaLabel = switch ((hasPurpose, visibleAliases.isNotEmpty)) {
+      (true, true) => 'Purpose & other names (${visibleAliases.length})',
+      (true, false) => 'Purpose',
+      (false, true) => 'Other names (${visibleAliases.length})',
+      (false, false) => '',
+    };
+
+    final effectiveTab =
+        _activeTab == _SkillDetailTab.guide && !hasGuide
+        ? _SkillDetailTab.standards
+        : _activeTab;
+
     final isCompact = MediaQuery.sizeOf(context).width < 600;
     final breadcrumbText =
         '${subjectDisplayLabel(skill.subject)} · '
         '${realmDisplayLabel(skill.realm)}'
         '${family == null ? '' : ' · ${family.name}'}';
-    final showFamilyIconBadge = isCompact || onBack != null;
+    final showFamilyIconBadge = isCompact || widget.onBack != null;
 
     return AppSurfaceCard(
       key: Key('skillDetailV2_${skill.id}'),
@@ -104,12 +158,12 @@ class SkillDetailV2Panel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppTokens.spaceMd,
         children: [
-          if (onBack != null)
+          if (widget.onBack != null)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 key: const Key('skillDetailV2BackButton'),
-                onPressed: onBack,
+                onPressed: widget.onBack,
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Back to skills'),
               ),
@@ -165,10 +219,10 @@ class SkillDetailV2Panel extends StatelessWidget {
                       ).copyWith(fontSize: 22),
                     ),
                   ),
-                  if (isAdminEditMode && onEditSkill != null)
+                  if (widget.isAdminEditMode && widget.onEditSkill != null)
                     OutlinedButton.icon(
                       key: Key('editSkillButton_${skill.id}'),
-                      onPressed: onEditSkill,
+                      onPressed: widget.onEditSkill,
                       icon: const Icon(Icons.edit_outlined, size: 16),
                       label: const Text('Edit Skill'),
                     ),
@@ -190,17 +244,14 @@ class SkillDetailV2Panel extends StatelessWidget {
                   children: [
                     if (skill.summary.trim().isNotEmpty)
                       ContextualDictionaryText(text: skill.summary),
-                    if (skill.purpose.trim().isNotEmpty)
-                      ContextualDictionaryText(
-                        text: 'Purpose: ${skill.purpose}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTokens.secondaryTextColor(context),
-                        ),
-                      ),
-                    if (skill.aliases.isNotEmpty)
-                      _SkillAliasesSection(
-                        key: ValueKey(skill.id),
-                        skill: skill,
+                    if (hasMeta)
+                      _SkillHeaderMetaToggle(
+                        metaLabel: metaLabel,
+                        expanded: _metaExpanded,
+                        purpose: hasPurpose ? skill.purpose : null,
+                        visibleAliases: visibleAliases,
+                        onToggle: () =>
+                            setState(() => _metaExpanded = !_metaExpanded),
                       ),
                   ],
                 ),
@@ -244,7 +295,7 @@ class SkillDetailV2Panel extends StatelessWidget {
                     OutlinedButton.icon(
                       key: const Key('retiredSkillReplacementButton'),
                       onPressed: () =>
-                          onSelectRelatedSkill(replacementSkill.id),
+                          widget.onSelectRelatedSkill(replacementSkill.id),
                       icon: const Icon(Icons.arrow_forward, size: 16),
                       label: Text('View replacement: ${replacementSkill.name}'),
                     ),
@@ -252,31 +303,13 @@ class SkillDetailV2Panel extends StatelessWidget {
               ),
             ),
           if (skill.safety.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(AppTokens.spaceSm),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.errorContainer.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.health_and_safety_outlined,
-                    size: 18,
-                    color: theme.colorScheme.error,
-                  ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  Expanded(
-                    child: ContextualDictionaryText(
-                      text: skill.safety.join(' • '),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                ],
-              ),
+            _CollapsibleSafetyStrip(
+              safety: skill.safety,
+              expanded: _safetyExpanded,
+              onToggle: () =>
+                  setState(() => _safetyExpanded = !_safetyExpanded),
             ),
-          if (skill.availableLevels.isNotEmpty) ...[
+          if (skill.availableLevels.isNotEmpty)
             ValueListenableBuilder<bool>(
               valueListenable: SkillTreeSpotlightTour.isTourActive,
               builder: (context, skillTourActive, child) =>
@@ -314,102 +347,135 @@ class SkillDetailV2Panel extends StatelessWidget {
                 ],
               ),
             ),
-          ],
-          if (selectedLevel != null && levelDef != null) ...[
+          Wrap(
+            spacing: AppTokens.spaceXs,
+            runSpacing: AppTokens.spaceXs,
+            children: [
+              _DetailSectionTabChip(
+                key: const Key('skillDetailTabStandards'),
+                label: 'Standards & Progress',
+                selected: effectiveTab == _SkillDetailTab.standards,
+                onSelected: () =>
+                    setState(() => _activeTab = _SkillDetailTab.standards),
+              ),
+              if (hasGuide)
+                _DetailSectionTabChip(
+                  key: const Key('skillDetailTabGuide'),
+                  label: 'Practice Guide',
+                  selected: effectiveTab == _SkillDetailTab.guide,
+                  onSelected: () =>
+                      setState(() => _activeTab = _SkillDetailTab.guide),
+                ),
+              _DetailSectionTabChip(
+                key: const Key('skillDetailTabRelated'),
+                label: relatedSkills.isEmpty
+                    ? 'Resources'
+                    : 'Related (${relatedSkills.length})',
+                selected: effectiveTab == _SkillDetailTab.related,
+                onSelected: () =>
+                    setState(() => _activeTab = _SkillDetailTab.related),
+              ),
+            ],
+          ),
+          if (effectiveTab == _SkillDetailTab.standards &&
+              selectedLevel != null &&
+              levelDef != null)
             _LevelDetailSection(
               skill: skill,
               level: selectedLevel,
               definition: levelDef,
               selfState: progress?.levels[selectedLevel]?.state,
               verification: verification?.levels[selectedLevel],
-              canSelfAssess: canSelfAssess,
-              selfAssessDisabledReason: selfAssessDisabledReason,
-              canVerify: canVerify,
+              canSelfAssess: widget.canSelfAssess,
+              selfAssessDisabledReason: widget.selfAssessDisabledReason,
+              canVerify: widget.canVerify,
               isSubmitting: state.isSubmitting,
               onSelfAssess: (nextState) =>
-                  onSelfAssess(selectedLevel, nextState),
+                  widget.onSelfAssess(selectedLevel, nextState),
               onVerifyLevel: ({required verified}) =>
-                  onVerifyLevel(selectedLevel, verified: verified),
-            ),
-          ],
-          if (skill.learningGuide?.hasContent ?? false)
+                  widget.onVerifyLevel(selectedLevel, verified: verified),
+            )
+          else if (effectiveTab == _SkillDetailTab.guide && hasGuide)
             DevelopThisSkillSection(
               skill: skill,
               selectedLevel: selectedLevel,
               allSkills: state.skills,
-              onSelectRelatedSkill: onSelectRelatedSkill,
-            ),
-          if (relatedSkills.isNotEmpty) ...[
-            Text(
-              'Related skills',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Wrap(
-              spacing: AppTokens.spaceXs,
-              runSpacing: AppTokens.spaceXs,
-              children: [
-                for (final related in relatedSkills)
-                  ActionChip(
-                    key: Key('relatedSkillChip_${skill.id}_${related.id}'),
-                    label: Text(
-                      related.realm == skill.realm
-                          ? related.name
-                          : '${related.name} · '
-                                '${realmDisplayLabel(related.realm)}',
-                    ),
-                    onPressed: () => onSelectRelatedSkill(related.id),
-                  ),
-              ],
-            ),
-          ],
-          if (skillEvents.isNotEmpty) ...[
-            Text(
-              'Verification audit history',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            for (final event in skillEvents.take(5))
+              onSelectRelatedSkill: widget.onSelectRelatedSkill,
+            )
+          else if (effectiveTab == _SkillDetailTab.related) ...[
+            if (relatedSkills.isNotEmpty) ...[
               Text(
-                [
-                  if (event.type == VerificationEventType.verified)
-                    'Verified'
-                  else
-                    'Revoked',
-                  '(${difficultyDisplayLabel(event.level)}) by',
-                  event.actorName,
-                  if (event.reason != null && event.reason!.isNotEmpty)
-                    '— ${event.reason}',
-                ].join(' '),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppTokens.secondaryTextColor(context),
+                'Related skills',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+              Wrap(
+                spacing: AppTokens.spaceXs,
+                runSpacing: AppTokens.spaceXs,
+                children: [
+                  for (final related in relatedSkills)
+                    ActionChip(
+                      key: Key('relatedSkillChip_${skill.id}_${related.id}'),
+                      label: Text(
+                        related.realm == skill.realm
+                            ? related.name
+                            : '${related.name} · '
+                                  '${realmDisplayLabel(related.realm)}',
+                      ),
+                      onPressed: () =>
+                          widget.onSelectRelatedSkill(related.id),
+                    ),
+                ],
+              ),
+            ],
+            if (skillEvents.isNotEmpty) ...[
+              Text(
+                'Verification audit history',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              for (final event in skillEvents.take(5))
+                Text(
+                  [
+                    if (event.type == VerificationEventType.verified)
+                      'Verified'
+                    else
+                      'Revoked',
+                    '(${difficultyDisplayLabel(event.level)}) by',
+                    event.actorName,
+                    if (event.reason != null && event.reason!.isNotEmpty)
+                      '— ${event.reason}',
+                  ].join(' '),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppTokens.secondaryTextColor(context),
+                  ),
+                ),
+            ],
+            _SkillV2ResourcesSection(
+              skill: skill,
+              fallbackResources: widget.allResources,
+              sort: state.resourceSort,
+              onChangeResourceSort: widget.onChangeResourceSort,
+              canEditResource: widget.canEditResource,
+              onEditResource: widget.onEditResource,
+              onLinkResourceSkills: widget.onLinkResourceSkills,
+            ),
           ],
-          _SkillV2ResourcesSection(
-            skill: skill,
-            fallbackResources: allResources,
-            sort: state.resourceSort,
-            onChangeResourceSort: onChangeResourceSort,
-            canEditResource: canEditResource,
-            onEditResource: onEditResource,
-            onLinkResourceSkills: onLinkResourceSkills,
-          ),
-          if (onLogPractice != null || onSuggestForSkill != null)
+          if (widget.onLogPractice != null || widget.onSuggestForSkill != null)
             Wrap(
               spacing: AppTokens.spaceSm,
               runSpacing: AppTokens.spaceXs,
               children: [
-                if (onLogPractice != null && !isRetired)
+                if (widget.onLogPractice != null && !isRetired)
                   OutlinedButton.icon(
                     key: const Key('skillDetailV2LogPracticeButton'),
-                    onPressed: onLogPractice,
+                    onPressed: widget.onLogPractice,
                     icon: const Icon(Icons.edit_calendar_outlined, size: 18),
                     label: const Text('Log Practice'),
                   ),
-                if (onSuggestForSkill != null)
+                if (widget.onSuggestForSkill != null)
                   ValueListenableBuilder<bool>(
                     valueListenable: SkillTreeSpotlightTour.isTourActive,
                     builder: (context, tourActive, child) => KeyedSubtree(
@@ -422,7 +488,7 @@ class SkillDetailV2Panel extends StatelessWidget {
                     ),
                     child: OutlinedButton.icon(
                       key: const Key('skillDetailV2SuggestButton'),
-                      onPressed: onSuggestForSkill,
+                      onPressed: widget.onSuggestForSkill,
                       icon: const Icon(Icons.lightbulb_outline, size: 18),
                       label: const Text('Suggest Improvement for This Skill'),
                     ),
@@ -494,7 +560,7 @@ class SkillDetailV2Panel extends StatelessWidget {
               letterSpacing: 0.15,
             )
           : null,
-      onSelected: (_) => onSelectLevel(level),
+      onSelected: (_) => widget.onSelectLevel(level),
     );
     if (!isVerified) return chip;
 
@@ -510,74 +576,231 @@ class SkillDetailV2Panel extends StatelessWidget {
   }
 }
 
-class _SkillAliasesSection extends StatefulWidget {
-  const _SkillAliasesSection({required this.skill, super.key});
+class _SkillHeaderMetaToggle extends StatelessWidget {
+  const _SkillHeaderMetaToggle({
+    required this.metaLabel,
+    required this.expanded,
+    required this.purpose,
+    required this.visibleAliases,
+    required this.onToggle,
+  });
 
-  final CurriculumSkill skill;
-
-  @override
-  State<_SkillAliasesSection> createState() => _SkillAliasesSectionState();
-}
-
-class _SkillAliasesSectionState extends State<_SkillAliasesSection> {
-  bool _expanded = false;
+  final String metaLabel;
+  final bool expanded;
+  final String? purpose;
+  final List<String> visibleAliases;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
-    final skill = widget.skill;
-    final primaryLower = skill.name.trim().toLowerCase();
-    final seen = <String>{};
-    final visibleAliases = <String>[];
-    for (final raw in skill.aliases) {
-      final trimmed = raw.trim();
-      final lower = trimmed.toLowerCase();
-      if (trimmed.isEmpty || lower == primaryLower || !seen.add(lower)) {
-        continue;
-      }
-      visibleAliases.add(trimmed);
-    }
-    if (visibleAliases.isEmpty) return const SizedBox.shrink();
-
     final theme = Theme.of(context);
     final baseStyle = theme.textTheme.bodySmall?.copyWith(
       color: AppTokens.secondaryTextColor(context),
     );
-    final canExpand = visibleAliases.length > 3;
+    final accent = AppTokens.accentColor(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppTokens.spaceXs,
       children: [
-        if (!canExpand || _expanded)
-          Text.rich(
-            key: const Key('skillDetailAliasesText'),
-            TextSpan(
+        Semantics(
+          button: true,
+          expanded: expanded,
+          child: InkWell(
+            key: const Key('skillDetailMetaToggle'),
+            borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  Flexible(
+                    child: Text(
+                      metaLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                    color: accent,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (expanded) ...[
+          if (purpose != null)
+            ContextualDictionaryText(
+              text: 'Purpose: $purpose',
               style: baseStyle,
-              children: [
-                TextSpan(
-                  text: 'Also known as: ',
-                  style: baseStyle?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                TextSpan(text: visibleAliases.join(' · ')),
-              ],
             ),
-          ),
-        if (canExpand)
-          Semantics(
-            expanded: _expanded,
-            child: TextButton(
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
-                textStyle: theme.textTheme.bodySmall,
-              ),
-              onPressed: () => setState(() => _expanded = !_expanded),
-              child: Text(
-                _expanded
-                    ? 'Show fewer names'
-                    : 'Other names (${visibleAliases.length})',
+          if (visibleAliases.isNotEmpty)
+            Text.rich(
+              key: const Key('skillDetailAliasesText'),
+              TextSpan(
+                style: baseStyle,
+                children: [
+                  TextSpan(
+                    text: 'Also known as: ',
+                    style: baseStyle?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  TextSpan(text: visibleAliases.join(' · ')),
+                ],
               ),
             ),
-          ),
+        ],
       ],
+    );
+  }
+}
+
+class _CollapsibleSafetyStrip extends StatelessWidget {
+  const _CollapsibleSafetyStrip({
+    required this.safety,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final List<String> safety;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(AppTokens.radiusSm);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer.withValues(alpha: 0.35),
+        borderRadius: radius,
+        border: Border.all(
+          color: theme.colorScheme.error.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              button: true,
+              expanded: expanded,
+              child: InkWell(
+                key: const Key('skillDetailSafetyToggle'),
+                borderRadius: radius,
+                onTap: onToggle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.spaceSm,
+                    vertical: AppTokens.spaceXs + 2,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.health_and_safety_outlined,
+                        size: 18,
+                        color: theme.colorScheme.error,
+                      ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      Expanded(
+                        child: Text.rich(
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          TextSpan(
+                            style: theme.textTheme.bodySmall,
+                            children: [
+                              TextSpan(
+                                text: 'Safety notes (${safety.length})',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              if (!expanded)
+                                TextSpan(
+                                  text: ' · ${safety.first}',
+                                  style: TextStyle(
+                                    color: AppTokens.secondaryTextColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        expanded ? Icons.expand_less : Icons.expand_more,
+                        size: 18,
+                        color: AppTokens.secondaryTextColor(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (expanded)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.spaceSm,
+                  0,
+                  AppTokens.spaceSm,
+                  AppTokens.spaceSm,
+                ),
+                child: ContextualDictionaryText(
+                  text: safety.join(' • '),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailSectionTabChip extends StatelessWidget {
+  const _DetailSectionTabChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppTokens.accentColor(context);
+
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: accent.withValues(alpha: isDark ? 0.22 : 0.14),
+      side: BorderSide(
+        color: selected
+            ? accent
+            : theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+      ),
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: selected ? accent : AppTokens.primaryTextColor(context),
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      onSelected: (_) => onSelected(),
     );
   }
 }
@@ -951,7 +1174,9 @@ class _LevelDetailSection extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (!canSelfAssess && selfAssessDisabledReason != null)
+                if (!canSelfAssess &&
+                    selfAssessDisabledReason != null &&
+                    (canVerify || isVerified))
                   Text(
                     selfAssessDisabledReason!,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -1038,8 +1263,12 @@ class _LevelDetailSection extends StatelessWidget {
                             ],
                           )
                         : Text(
-                            'Instructor verification is recorded by a '
-                            'connected instructor.',
+                            !canSelfAssess
+                                ? (selfAssessDisabledReason ??
+                                      'Sign in to record progress and '
+                                      'instructor verification.')
+                                : 'Instructor verification is recorded by a '
+                                      'connected instructor.',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: AppTokens.secondaryTextColor(context),
                             ),

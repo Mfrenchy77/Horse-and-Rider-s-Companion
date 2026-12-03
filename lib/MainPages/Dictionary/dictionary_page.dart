@@ -60,6 +60,15 @@ class _DictionaryPageState extends State<DictionaryPage> {
   String? _category;
   String? _letter;
   bool _showBrowseFilters = false;
+  bool _detailsExpanded = false;
+
+  @override
+  void didUpdateWidget(covariant DictionaryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.slug != widget.slug) {
+      _detailsExpanded = false;
+    }
+  }
 
   @override
   void dispose() {
@@ -675,176 +684,216 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         horizontal: 14,
                         vertical: 12,
                       ),
-                      child: Text(
-                        entry.definition,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          height: 1.45,
-                          fontWeight: FontWeight.w500,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            entry.definition,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              height: 1.45,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          if (examples.isNotEmpty)
+                            Text(
+                              'Example: ${examples.first}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppTokens.secondaryTextColor(context),
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
                   if (synonyms.isNotEmpty)
-                    _section(
-                      'Also called',
-                      Text(synonyms.join(' · ')),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        'Also called: ${synonyms.join(' · ')}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTokens.secondaryTextColor(context),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     ),
-                  KeyedSubtree(
-                    key: const Key('dictionaryPageKnownTermSection'),
-                    child: DictionaryKnownTermToggle(
-                      entryId: entry.id,
-                      repository: widget.knownTermsRepository,
-                      topSpacing: 12,
-                      showTopDivider: true,
-                      showBottomDivider: true,
-                    ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 10),
+                    child: AppOrnamentalDivider(height: 18, maxWidth: 320),
                   ),
-                  if (explanation.isNotEmpty)
-                    _section(
-                      'Detailed explanation',
-                      DictionaryText(
-                        text: explanation,
-                        entries: entries,
-                        excludeEntryId: entry.id,
-                        knownTermsRepository: widget.knownTermsRepository,
-                      ),
+                  _DictionaryDetailsDisclosure(
+                    expanded: _detailsExpanded,
+                    summary: _detailsSummary(
+                      hasExplanation: explanation.isNotEmpty,
+                      relatedCount:
+                          resolvedRelated.length +
+                          skillIds.length +
+                          resourceIds.length,
                     ),
-                  if (examples.isNotEmpty)
-                    _section(
-                      examples.length == 1
-                          ? 'Practical example'
-                          : 'Practical examples',
-                      DecoratedBox(
-                        key: const Key('dictionaryPracticalExamplesCard'),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHigh
-                              .withValues(alpha: isDark ? 0.28 : 0.5),
-                          borderRadius: BorderRadius.circular(
-                            AppTokens.radiusMd,
+                    onToggle: () =>
+                        setState(() => _detailsExpanded = !_detailsExpanded),
+                  ),
+                  if (_detailsExpanded) ...[
+                    if (explanation.isNotEmpty)
+                      _section(
+                        'Detailed explanation',
+                        DictionaryText(
+                          text: explanation,
+                          entries: entries,
+                          excludeEntryId: entry.id,
+                          knownTermsRepository: widget.knownTermsRepository,
+                        ),
+                      ),
+                    if (examples.isNotEmpty)
+                      _section(
+                        examples.length == 1
+                            ? 'Practical example'
+                            : 'Practical examples',
+                        DecoratedBox(
+                          key: const Key('dictionaryPracticalExamplesCard'),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerHigh
+                                .withValues(alpha: isDark ? 0.28 : 0.5),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusMd,
+                            ),
+                            border: Border.all(
+                              color: theme.colorScheme.outlineVariant
+                                  .withValues(alpha: 0.45),
+                            ),
                           ),
-                          border: Border.all(
-                            color: theme.colorScheme.outlineVariant.withValues(
-                              alpha: 0.45,
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 10,
+                              children: [
+                                for (final example in examples)
+                                  DictionaryText(
+                                    text: example,
+                                    entries: entries,
+                                    excludeEntryId: entry.id,
+                                    knownTermsRepository:
+                                        widget.knownTermsRepository,
+                                  ),
+                              ],
                             ),
                           ),
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 10,
-                            children: [
-                              for (final example in examples)
-                                DictionaryText(
-                                  text: example,
-                                  entries: entries,
-                                  excludeEntryId: entry.id,
-                                  knownTermsRepository:
-                                      widget.knownTermsRepository,
+                      ),
+                    if (usage.isNotEmpty)
+                      _section(
+                        'Discipline & usage',
+                        DictionaryText(
+                          text: usage,
+                          entries: entries,
+                          excludeEntryId: entry.id,
+                          knownTermsRepository: widget.knownTermsRepository,
+                        ),
+                      ),
+                    if (regionalUsage.isNotEmpty)
+                      _section(
+                        'Regional variations',
+                        DictionaryText(
+                          text: regionalUsage,
+                          entries: entries,
+                          excludeEntryId: entry.id,
+                          knownTermsRepository: widget.knownTermsRepository,
+                        ),
+                      ),
+                    if (resolvedRelated.isNotEmpty)
+                      _section(
+                        'Related terminology',
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final related in resolvedRelated)
+                              ActionChip(
+                                label: Text(related.term),
+                                onPressed: () => context.push(
+                                  '/Dictionary/${related.slug}',
                                 ),
-                            ],
-                          ),
+                              ),
+                          ],
                         ),
                       ),
-                    ),
-                  if (usage.isNotEmpty)
-                    _section(
-                      'Discipline & usage',
-                      DictionaryText(
-                        text: usage,
-                        entries: entries,
-                        excludeEntryId: entry.id,
-                        knownTermsRepository: widget.knownTermsRepository,
+                    if (skillIds.isNotEmpty)
+                      _section(
+                        'Related skills',
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final id in skillIds)
+                              ActionChip(
+                                avatar: const Icon(
+                                  Icons.account_tree_outlined,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  _skillLabels[id] ??
+                                      app.allSkills
+                                          .where((skill) => skill?.id == id)
+                                          .firstOrNull
+                                          ?.skillName ??
+                                      'Explore related skill',
+                                ),
+                                onPressed: () => SkillTreePage.openSkill(
+                                  GoRouter.of(context),
+                                  id,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (resourceIds.isNotEmpty)
+                      _section(
+                        'Related Resources',
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final id in resourceIds)
+                              TextButton(
+                                onPressed: () => context.push(
+                                  '/Resources/Comments/'
+                                  '${Uri.encodeComponent(id)}',
+                                ),
+                                child: Text(
+                                  app.resources
+                                          .where(
+                                            (resource) => resource.id == id,
+                                          )
+                                          .firstOrNull
+                                          ?.name ??
+                                      'Read Resource',
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (galleryMedia.isNotEmpty)
+                      _section(
+                        'Educational media',
+                        DictionaryMediaGallery(media: galleryMedia),
+                      ),
+                    if (attributions.isNotEmpty)
+                      _section(
+                        'Community contributors',
+                        Text(attributions.join(', ')),
+                      ),
+                    KeyedSubtree(
+                      key: const Key('dictionaryPageKnownTermSection'),
+                      child: DictionaryKnownTermToggle(
+                        entryId: entry.id,
+                        repository: widget.knownTermsRepository,
+                        topSpacing: 14,
+                        showTopDivider: true,
                       ),
                     ),
-                  if (regionalUsage.isNotEmpty)
-                    _section(
-                      'Regional variations',
-                      DictionaryText(
-                        text: regionalUsage,
-                        entries: entries,
-                        excludeEntryId: entry.id,
-                        knownTermsRepository: widget.knownTermsRepository,
-                      ),
-                    ),
-                  if (resolvedRelated.isNotEmpty)
-                    _section(
-                      'Related terminology',
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final related in resolvedRelated)
-                            ActionChip(
-                              label: Text(related.term),
-                              onPressed: () =>
-                                  context.push('/Dictionary/${related.slug}'),
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (skillIds.isNotEmpty)
-                    _section(
-                      'Related skills',
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final id in skillIds)
-                            ActionChip(
-                              avatar: const Icon(
-                                Icons.account_tree_outlined,
-                                size: 16,
-                              ),
-                              label: Text(
-                                _skillLabels[id] ??
-                                    app.allSkills
-                                        .where((skill) => skill?.id == id)
-                                        .firstOrNull
-                                        ?.skillName ??
-                                    'Explore related skill',
-                              ),
-                              onPressed: () => SkillTreePage.openSkill(
-                                GoRouter.of(context),
-                                id,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (resourceIds.isNotEmpty)
-                    _section(
-                      'Related Resources',
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final id in resourceIds)
-                            TextButton(
-                              onPressed: () => context.push(
-                                '/Resources/Comments/${Uri.encodeComponent(id)}',
-                              ),
-                              child: Text(
-                                app.resources
-                                        .where((resource) => resource.id == id)
-                                        .firstOrNull
-                                        ?.name ??
-                                    'Read Resource',
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (galleryMedia.isNotEmpty)
-                    _section(
-                      'Educational media',
-                      DictionaryMediaGallery(media: galleryMedia),
-                    ),
-                  if (attributions.isNotEmpty)
-                    _section(
-                      'Community contributors',
-                      Text(attributions.join(', ')),
-                    ),
-                  const SizedBox(height: 20),
+                  ],
+                  const SizedBox(height: 16),
                   Wrap(
                     spacing: 10,
                     runSpacing: 8,
@@ -866,18 +915,6 @@ class _DictionaryPageState extends State<DictionaryPage> {
                           size: 18,
                         ),
                         label: const Text('Contribute images'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => shareAppLink(
-                          context,
-                          title: entry.term,
-                          dialogTitle: 'Share definition',
-                          url:
-                              '${resolveShareOrigin()}/Dictionary/${entry.slug}',
-                          text: entry.definition,
-                        ),
-                        icon: const Icon(Icons.share_outlined, size: 18),
-                        label: const Text('Share term'),
                       ),
                     ],
                   ),
@@ -906,6 +943,95 @@ class _DictionaryPageState extends State<DictionaryPage> {
       ],
     ),
   );
+
+  String _detailsSummary({
+    required bool hasExplanation,
+    required int relatedCount,
+  }) {
+    final parts = <String>[
+      if (hasExplanation) 'Explanation & usage',
+      if (relatedCount > 0) '$relatedCount related links',
+      'Term preferences',
+    ];
+    return parts.join(' · ');
+  }
+}
+
+class _DictionaryDetailsDisclosure extends StatelessWidget {
+  const _DictionaryDetailsDisclosure({
+    required this.expanded,
+    required this.summary,
+    required this.onToggle,
+  });
+
+  final bool expanded;
+  final String summary;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(AppTokens.radiusMd);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh.withValues(
+          alpha: isDark ? 0.24 : 0.42,
+        ),
+        borderRadius: radius,
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Semantics(
+          button: true,
+          expanded: expanded,
+          child: InkWell(
+            key: const Key('dictionaryDetailsToggle'),
+            borderRadius: radius,
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          'Detailed explanation & related links',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (!expanded)
+                          Text(
+                            summary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppTokens.secondaryTextColor(context),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    expanded ? Icons.expand_less : Icons.expand_more,
+                    color: AppTokens.secondaryTextColor(context),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ResponsiveDictionaryAppBarTitle extends StatelessWidget {

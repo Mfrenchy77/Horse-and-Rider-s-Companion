@@ -139,6 +139,10 @@ void main() {
         );
         expect(standing.subject, SkillSubject.horse);
         expect(standing.name, 'Standing Under Saddle');
+        final relatedTab = find.byKey(const Key('skillDetailTabRelated'));
+        await tester.ensureVisible(relatedTab);
+        await tester.tap(relatedTab);
+        await tester.pumpAndSettle();
         expect(
           find.byKey(Key('relatedSkillChip_${mountingId}_${standing.id}')),
           findsNothing,

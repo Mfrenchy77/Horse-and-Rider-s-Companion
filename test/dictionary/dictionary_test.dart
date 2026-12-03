@@ -176,6 +176,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
+    await tester.pumpAndSettle();
     expect(find.text('Rider · Mounted · Canter'), findsOneWidget);
     expect(find.text('Old canter title'), findsNothing);
   });
@@ -412,6 +414,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Canter'), findsWidgets);
+    await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Western riding'), findsOneWidget);
     expect(find.text('Sign in'), findsNothing);
     expect(find.byTooltip('Share definition'), findsOneWidget);
@@ -862,6 +866,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
+      await tester.pumpAndSettle();
+
       final defRect = tester.getRect(
         find.byKey(const Key('dictionaryConciseDefinition')),
       );
@@ -909,6 +916,9 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
       await tester.pumpAndSettle();
 
       expect(find.text('Practical example'), findsOneWidget);

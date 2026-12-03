@@ -39,14 +39,16 @@ class ProfileSkills extends StatefulWidget {
   State<ProfileSkills> createState() => _ProfileSkillsState();
 }
 
+enum _ProfileSkillsTab { learning, proficient, verified }
+
 class _ProfileSkillsState extends State<ProfileSkills> {
-  static const int _learningPreviewLimit = 4;
-  static const int _proficientPreviewLimit = 5;
+  static const int _tabPreviewLimit = 4;
 
   bool _loading = false;
   bool _hasError = false;
   bool _hasV2Source = false;
   ProfileSkillsDashboardData? _dashboard;
+  _ProfileSkillsTab? _selectedTab;
   int _requestId = 0;
 
   bool get _canQueryV2 =>
@@ -73,6 +75,7 @@ class _ProfileSkillsState extends State<ProfileSkills> {
     if (oldWidget.subject != widget.subject ||
         oldWidget.profileDocId != widget.profileDocId ||
         oldWidget.repository != widget.repository) {
+      _selectedTab = null;
       unawaited(_loadV2Skills());
     }
   }
@@ -314,92 +317,110 @@ class _ProfileSkillsState extends State<ProfileSkills> {
 
     final dashboard = _dashboard;
     if (dashboard != null && dashboard.hasRecordedProgress) {
-      final learningPreview = dashboard.learningEntries
-          .take(_learningPreviewLimit)
-          .toList();
-      final proficientPreview = dashboard.proficientEntries
-          .take(_proficientPreviewLimit)
-          .toList();
+      final groupedLearning = _groupProfileSkillEntries(
+        dashboard.learningEntries,
+      );
+      final groupedProficient = _groupProfileSkillEntries(
+        dashboard.proficientEntries,
+      );
+      final groupedVerified = _groupProfileSkillEntries(
+        dashboard.verifiedEntries,
+      );
+      final activeTab =
+          _selectedTab ??
+          (groupedLearning.isNotEmpty
+              ? _ProfileSkillsTab.learning
+              : _ProfileSkillsTab.proficient);
+
+      final (tabTitle, rawEntries, groupedItems, viewAllKey, emptyTabText) =
+          switch (activeTab) {
+            _ProfileSkillsTab.learning => (
+              'Currently Learning',
+              dashboard.learningEntries,
+              groupedLearning,
+              const Key('profileSkillsLearningViewAll'),
+              'No skills currently marked Learning.',
+            ),
+            _ProfileSkillsTab.proficient => (
+              'Proficient Skills',
+              dashboard.proficientEntries,
+              groupedProficient,
+              const Key('profileSkillsProficientViewAll'),
+              'No proficient skills recorded yet.',
+            ),
+            _ProfileSkillsTab.verified => (
+              'Verified Skills',
+              dashboard.verifiedEntries,
+              groupedVerified,
+              const Key('profileSkillsVerifiedViewAll'),
+              'No instructor verifications recorded yet.',
+            ),
+          };
+      final tabPreview = groupedItems.take(_tabPreviewLimit).toList();
       final suggestion = dashboard.suggestion;
+      final suppressDuplicateSuggestion =
+          suggestion != null &&
+          groupedLearning.isNotEmpty &&
+          suggestion.skill.id == groupedLearning.first.skill.id;
 
       return Column(
         key: const Key('profileSkillsV2List'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppTokens.spaceMd,
         children: [
-          _SummaryMetricsRow(dashboard: dashboard),
-          if (learningPreview.isNotEmpty)
-            Column(
-              key: const Key('profileSkillsLearningSection'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppTokens.spaceSm,
-              children: [
-                _SectionSubheader(
-                  title: 'Currently Learning',
-                  actionLabel:
-                      dashboard.learningEntries.length > _learningPreviewLimit
-                      ? 'View All (${dashboard.learningEntries.length})'
-                      : null,
-                  actionKey: const Key('profileSkillsLearningViewAll'),
-                  onAction: () => _showAllEntriesDialog(
-                    title: 'Currently Learning',
-                    entries: dashboard.learningEntries,
-                    allowTap: !isGuest,
-                  ),
+          _SummaryMetricsRow(
+            dashboard: dashboard,
+            activeTab: activeTab,
+            onSelectTab: (tab) => setState(() => _selectedTab = tab),
+          ),
+          Column(
+            key: Key('profileSkillsActiveSection_${activeTab.name}'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppTokens.spaceSm,
+            children: [
+              _SectionSubheader(
+                title: tabTitle,
+                actionLabel: groupedItems.length > _tabPreviewLimit
+                    ? 'View All (${rawEntries.length})'
+                    : null,
+                actionKey: viewAllKey,
+                onAction: () => _showAllEntriesDialog(
+                  title: tabTitle,
+                  entries: rawEntries,
+                  allowTap: !isGuest,
                 ),
-                for (final entry in learningPreview)
-                  _ProfileV2SkillRow(
-                    entry: entry,
-                    onTap: isGuest
+              ),
+              if (tabPreview.isEmpty)
+                Text(
+                  emptyTabText,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppTokens.secondaryTextColor(context),
+                  ),
+                )
+              else
+                for (final grouped in tabPreview)
+                  _GroupedProfileV2SkillRow(
+                    grouped: grouped,
+                    onTapEntry: isGuest
                         ? null
-                        : () => _openSkill(entry.skill, entry.level),
+                        : (entry) => _openSkill(entry.skill, entry.level),
                   ),
-              ],
-            ),
-          if (proficientPreview.isNotEmpty)
-            Column(
-              key: const Key('profileSkillsProficientSection'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppTokens.spaceSm,
-              children: [
-                _SectionSubheader(
-                  title: 'Proficient Skills',
-                  actionLabel:
-                      dashboard.proficientEntries.length >
-                          _proficientPreviewLimit
-                      ? 'View All (${dashboard.proficientEntries.length})'
-                      : null,
-                  actionKey: const Key('profileSkillsProficientViewAll'),
-                  onAction: () => _showAllEntriesDialog(
-                    title: 'Proficient Skills',
-                    entries: dashboard.proficientEntries,
-                    allowTap: !isGuest,
-                  ),
-                ),
-                Wrap(
-                  spacing: AppTokens.spaceSm,
-                  runSpacing: AppTokens.spaceSm,
-                  children: [
-                    for (final entry in proficientPreview)
-                      _ProficientSkillChip(
-                        entry: entry,
-                        onTap: isGuest
-                            ? null
-                            : () => _openSkill(entry.skill, entry.level),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+            ],
+          ),
           if (suggestion != null)
             ValueListenableBuilder<bool>(
               valueListenable: ProfileSpotlightTour.isTourActive,
-              builder: (context, tourActive, child) => KeyedSubtree(
-                key: (widget.subject == SkillSubject.rider && tourActive)
-                    ? ProfileSpotlightTour.suggestedNextSkillKey
-                    : null,
-                child: child!,
-              ),
+              builder: (context, tourActive, child) {
+                if (suppressDuplicateSuggestion && !tourActive) {
+                  return const SizedBox.shrink();
+                }
+                return KeyedSubtree(
+                  key: (widget.subject == SkillSubject.rider && tourActive)
+                      ? ProfileSpotlightTour.suggestedNextSkillKey
+                      : null,
+                  child: child!,
+                );
+              },
               child: _SuggestedNextSkillCard(
                 suggestion: suggestion,
                 onTap: isGuest
@@ -446,6 +467,43 @@ class ProfileSkillsDashboardData {
 
   bool get hasRecordedProgress =>
       learningEntries.isNotEmpty || proficientEntries.isNotEmpty;
+
+  List<ProfileSkillEntry> get verifiedEntries => [
+    for (final entry in proficientEntries)
+      if (entry.verified) entry,
+  ];
+}
+
+class _GroupedProfileSkill {
+  const _GroupedProfileSkill({
+    required this.skill,
+    required this.entries,
+    required this.primaryEntry,
+  });
+
+  final CurriculumSkill skill;
+  final List<ProfileSkillEntry> entries;
+  final ProfileSkillEntry primaryEntry;
+
+  bool get anyVerified => entries.any((entry) => entry.verified);
+}
+
+List<_GroupedProfileSkill> _groupProfileSkillEntries(
+  List<ProfileSkillEntry> entries,
+) {
+  final grouped = <String, List<ProfileSkillEntry>>{};
+  for (final entry in entries) {
+    grouped.putIfAbsent(entry.skill.id, () => []).add(entry);
+  }
+  return [
+    for (final skillEntries in grouped.values)
+      _GroupedProfileSkill(
+        skill: skillEntries.first.skill,
+        entries: List<ProfileSkillEntry>.from(skillEntries)
+          ..sort((a, b) => a.level.index.compareTo(b.level.index)),
+        primaryEntry: skillEntries.first,
+      ),
+  ];
 }
 
 /// Single skill + difficulty level progress entry shown on a Profile.
@@ -767,9 +825,15 @@ SuggestedNextSkill? _computeSuggestedNextSkill({
 }
 
 class _SummaryMetricsRow extends StatelessWidget {
-  const _SummaryMetricsRow({required this.dashboard});
+  const _SummaryMetricsRow({
+    required this.dashboard,
+    required this.activeTab,
+    required this.onSelectTab,
+  });
 
   final ProfileSkillsDashboardData dashboard;
+  final _ProfileSkillsTab activeTab;
+  final ValueChanged<_ProfileSkillsTab> onSelectTab;
 
   @override
   Widget build(BuildContext context) {
@@ -787,6 +851,8 @@ class _SummaryMetricsRow extends StatelessWidget {
           ),
           icon: Icons.school_outlined,
           tone: AppStatusTone.coral,
+          selected: activeTab == _ProfileSkillsTab.learning,
+          onTap: () => onSelectTab(_ProfileSkillsTab.learning),
         ),
         _MetricPill(
           key: const Key('profileSkillsProficientMetric'),
@@ -797,6 +863,8 @@ class _SummaryMetricsRow extends StatelessWidget {
           ),
           icon: Icons.check_circle_outline,
           tone: AppStatusTone.success,
+          selected: activeTab == _ProfileSkillsTab.proficient,
+          onTap: () => onSelectTab(_ProfileSkillsTab.proficient),
         ),
         _MetricPill(
           key: const Key('profileSkillsVerifiedMetric'),
@@ -809,6 +877,8 @@ class _SummaryMetricsRow extends StatelessWidget {
                 )} · Instructor',
           icon: Icons.verified_outlined,
           tone: AppStatusTone.warning,
+          selected: activeTab == _ProfileSkillsTab.verified,
+          onTap: () => onSelectTab(_ProfileSkillsTab.verified),
         ),
       ],
     );
@@ -828,12 +898,16 @@ class _MetricPill extends StatelessWidget {
     required this.detailLabel,
     required this.icon,
     required this.tone,
+    required this.selected,
+    required this.onTap,
   });
 
   final String primaryLabel;
   final String detailLabel;
   final IconData icon;
   final AppStatusTone tone;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -850,44 +924,60 @@ class _MetricPill extends StatelessWidget {
         isDark ? AppTokens.infoDark : theme.colorScheme.primary,
       AppStatusTone.neutral => AppTokens.secondaryTextColor(context),
     };
+    final radius = BorderRadius.circular(AppTokens.radiusSm);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceSm + 4,
-        vertical: AppTokens.spaceSm,
-      ),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: isDark
+        color: selected
+            ? color.withValues(alpha: isDark ? 0.18 : 0.12)
+            : isDark
             ? AppTokens.midnightInputFill
             : theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        borderRadius: radius,
+        border: Border.all(
+          color: color.withValues(alpha: selected ? 0.92 : 0.35),
+          width: selected ? 1.5 : 1,
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: AppTokens.spaceSm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                primaryLabel,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: AppTokens.primaryTextColor(context),
-                  fontWeight: FontWeight.w700,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          hoverColor: AppTokens.hoverOverlay(context),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spaceSm + 4,
+              vertical: AppTokens.spaceSm,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: AppTokens.spaceSm),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      primaryLabel,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppTokens.primaryTextColor(context),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      detailLabel,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppTokens.secondaryTextColor(context),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              Text(
-                detailLabel,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: AppTokens.secondaryTextColor(context),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -959,11 +1049,14 @@ class _ProfileSkillContext extends StatelessWidget {
   }
 }
 
-class _ProficientSkillChip extends StatelessWidget {
-  const _ProficientSkillChip({required this.entry, required this.onTap});
+class _GroupedProfileV2SkillRow extends StatelessWidget {
+  const _GroupedProfileV2SkillRow({
+    required this.grouped,
+    required this.onTapEntry,
+  });
 
-  final ProfileSkillEntry entry;
-  final VoidCallback? onTap;
+  final _GroupedProfileSkill grouped;
+  final void Function(ProfileSkillEntry entry)? onTapEntry;
 
   @override
   Widget build(BuildContext context) {
@@ -971,7 +1064,15 @@ class _ProficientSkillChip extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final colors = theme.colorScheme;
     final radius = BorderRadius.circular(AppTokens.radiusSm);
-    final checkColor = isDark ? AppTokens.successDark : const Color(0xFF2E7D32);
+    final skill = grouped.skill;
+    final category = realmDisplayLabel(skill.realm);
+    final icon = switch (skill.realm) {
+      SkillCategory.Mounted => HorseAndRiderIcons.riding,
+      SkillCategory.Driving => null,
+      SkillCategory.In_Hand => HorseAndRiderIcons.inhand,
+      SkillCategory.Husbandry => HorseAndRiderIcons.husbandry,
+      SkillCategory.Other => Icons.menu_book_outlined,
+    };
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -980,8 +1081,8 @@ class _ProficientSkillChip extends StatelessWidget {
             : colors.surfaceContainerLow,
         borderRadius: radius,
         border: Border.all(
-          color: entry.verified
-              ? AppTokens.warningDark.withValues(alpha: 0.5)
+          color: grouped.anyVerified
+              ? AppTokens.warningDark.withValues(alpha: 0.48)
               : isDark
               ? AppTokens.cardBorderDark.withValues(alpha: 0.65)
               : colors.outlineVariant.withValues(alpha: 0.55),
@@ -990,53 +1091,157 @@ class _ProficientSkillChip extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          key: Key('profileSkillV2_${entry.skill.id}_${entry.level.name}'),
+          key: grouped.entries.length == 1
+              ? Key(
+                  'profileSkillV2_${skill.id}_'
+                  '${grouped.primaryEntry.level.name}',
+                )
+              : Key('profileSkillGroupV2_${skill.id}'),
           borderRadius: radius,
           hoverColor: AppTokens.hoverOverlay(context),
-          highlightColor: AppTokens.pressOverlay(context),
-          onTap: onTap,
+          onTap: onTapEntry == null
+              ? null
+              : () => onTapEntry!(grouped.primaryEntry),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spaceMd,
+              vertical: AppTokens.spaceSm + 2,
+            ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  entry.verified ? Icons.verified : Icons.check_circle_outline,
-                  size: 16,
-                  color: entry.verified
-                      ? (isDark
-                            ? AppTokens.warningDark
-                            : const Color(0xFFED6C02))
-                      : checkColor,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppTokens.coralAccent.withValues(alpha: 0.14)
+                        : colors.secondaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: skill.realm == SkillCategory.Driving
+                        ? DrivingIcon(
+                            size: 20,
+                            color: isDark
+                                ? AppTokens.coralAccent
+                                : colors.onSecondaryContainer,
+                          )
+                        : Icon(
+                            icon,
+                            size: 20,
+                            color: isDark
+                                ? AppTokens.coralAccent
+                                : colors.onSecondaryContainer,
+                          ),
+                  ),
                 ),
-                const SizedBox(width: 6),
-                Flexible(
+                const SizedBox(width: AppTokens.spaceMd),
+                Expanded(
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
+                    spacing: 4,
                     children: [
                       Text(
-                        entry.skill.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
+                        skill.name,
+                        style: theme.textTheme.titleSmall?.copyWith(
                           color: AppTokens.primaryTextColor(context),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      _ProfileSkillContext(
-                        skill: entry.skill,
-                        level: entry.level,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (grouped.entries.length == 1) ...[
+                            _ProfileSkillContext(
+                              skill: skill,
+                              level: grouped.primaryEntry.level,
+                            ),
+                            SkillProgressBadge(
+                              level: grouped.primaryEntry.effectiveState,
+                              verified: grouped.primaryEntry.verified,
+                            ),
+                          ] else ...[
+                            Text(
+                              category,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: AppTokens.secondaryTextColor(context),
+                              ),
+                            ),
+                            for (final entry in grouped.entries)
+                              _CompactLevelBadge(
+                                entry: entry,
+                                onTap: onTapEntry == null
+                                    ? null
+                                    : () => onTapEntry!(entry),
+                              ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
                 ),
+                if (onTapEntry != null)
+                  Icon(
+                    Icons.chevron_right,
+                    color: AppTokens.secondaryTextColor(context),
+                  ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CompactLevelBadge extends StatelessWidget {
+  const _CompactLevelBadge({required this.entry, required this.onTap});
+
+  final ProfileSkillEntry entry;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isLearning = entry.effectiveState == LevelState.LEARNING;
+    final tint = entry.verified
+        ? (isDark ? AppTokens.warningDark : const Color(0xFFED6C02))
+        : isLearning
+        ? AppTokens.accentColor(context)
+        : (isDark ? AppTokens.successDark : const Color(0xFF2E7D32));
+    final levelName = difficultyDisplayLabel(entry.level);
+    final chip = DecoratedBox(
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: isDark ? 0.16 : 0.11),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tint.withValues(alpha: 0.42)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            if (entry.verified) Icon(Icons.verified, size: 12, color: tint),
+            Text(
+              levelName,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: tint,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (onTap == null) return chip;
+    return InkWell(
+      key: Key('profileSkillV2_${entry.skill.id}_${entry.level.name}'),
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: chip,
     );
   }
 }

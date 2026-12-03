@@ -120,8 +120,8 @@ void main() {
       String aliasesText() =>
           tester.widget<Text>(aliasesFinder).textSpan!.toPlainText();
       expect(aliasesFinder, findsNothing);
-      final otherNames = find.text('Other names (5)');
-      expect(otherNames, findsOneWidget);
+      final metaToggle = find.byKey(const Key('skillDetailMetaToggle'));
+      expect(metaToggle, findsOneWidget);
       expect(tester.takeException(), isNull);
       await captureBoundaryArtifact(
         tester,
@@ -129,29 +129,27 @@ void main() {
         'skill_tree_readability_${layout}_dark.png',
       );
 
-      await tester.ensureVisible(otherNames);
-      await tester.tap(otherNames);
+      await tester.ensureVisible(metaToggle);
+      await tester.tap(metaToggle);
       await tester.pumpAndSettle();
       expect(aliasesText(), contains(previousTitle));
-      expect(find.text('Show fewer names'), findsOneWidget);
       expect(
         find.descendant(of: aliasesFinder, matching: find.byType(Chip)),
         findsNothing,
       );
 
-      await tester.tap(find.text('Show fewer names'));
+      await tester.tap(metaToggle);
       await tester.pumpAndSettle();
       expect(aliasesFinder, findsNothing);
-      await tester.tap(otherNames);
+      await tester.tap(metaToggle);
       await tester.pumpAndSettle();
 
       // Opening a different skill must not carry over alias disclosure state.
       final cubit = tester.element(panel).read<SkillTreeV2Cubit>()
         ..selectSkill('horse.in_hand.yield_forequarters');
       await tester.pumpAndSettle();
-      expect(otherNames, findsOneWidget);
+      expect(metaToggle, findsOneWidget);
       expect(aliasesFinder, findsNothing);
-      expect(find.text('Show fewer names'), findsNothing);
       cubit.selectSkill(_skillId);
       await tester.pumpAndSettle();
       expect(aliasesFinder, findsNothing);

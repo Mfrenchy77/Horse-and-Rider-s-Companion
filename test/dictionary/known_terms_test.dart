@@ -617,7 +617,12 @@ void main() {
             find.text('A three-beat gait with a moment of suspension.'),
             findsOneWidget,
           );
-          expect(find.text('Also called'), findsOneWidget);
+          expect(
+            find.textContaining('Also called: lope · cantering · loping'),
+            findsOneWidget,
+          );
+          await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
+          await tester.pumpAndSettle();
           expect(find.text('Detailed explanation'), findsOneWidget);
           expect(
             find.byKey(const Key('dictionaryKnownTermCheckbox')),
@@ -751,6 +756,9 @@ void main() {
           );
           await tester.pumpAndSettle();
 
+          await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
+          await tester.pumpAndSettle();
+
           expect(checkboxFinder, findsOneWidget);
           expect(tester.widget<Checkbox>(checkboxFinder).value, isTrue);
           expect(find.text('Detailed explanation'), findsOneWidget);
@@ -758,7 +766,6 @@ void main() {
           expect(find.text('Related skills'), findsOneWidget);
           expect(find.text('Suggest an improvement'), findsOneWidget);
           expect(find.text('Contribute images'), findsOneWidget);
-          expect(find.text('Share term'), findsOneWidget);
           // Existing educational content on full page keeps other terms highlighted.
           expect(find.widgetWithText(TextButton, 'half-halt'), findsOneWidget);
 
@@ -770,7 +777,10 @@ void main() {
             find.text('Detailed explanation'),
           );
           expect(pageCheckboxRect.top, greaterThan(pageDefRect.bottom));
-          expect(pageCheckboxRect.bottom, lessThan(detailedExplanationRect.top));
+          expect(
+            pageCheckboxRect.top,
+            greaterThan(detailedExplanationRect.bottom),
+          );
 
           // Verify KnownDictionaryTermsSection shows Canter in sync.
           await tester.pumpWidget(
@@ -805,14 +815,18 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('dictionaryDetailsToggle')));
+          await tester.pumpAndSettle();
           expect(tester.widget<Checkbox>(checkboxFinder).value, isTrue);
 
+          await tester.ensureVisible(checkboxFinder);
           await tester.tap(checkboxFinder);
           await tester.pumpAndSettle();
           expect(tester.widget<Checkbox>(checkboxFinder).value, isFalse);
           expect(repo.isKnown('canter'), isFalse);
 
           // Check again on full DictionaryPage -> verify quick dialog & Settings sync.
+          await tester.ensureVisible(checkboxFinder);
           await tester.tap(checkboxFinder);
           await tester.pumpAndSettle();
           expect(repo.isKnown('canter'), isTrue);
@@ -961,6 +975,8 @@ void main() {
 
           expect(find.widgetWithText(TextButton, 'canter'), findsNothing);
           expect(find.widgetWithText(TextButton, 'half-halt'), findsWidgets);
+          await tester.tap(find.byKey(const Key('skillDetailTabRelated')));
+          await tester.pumpAndSettle();
           final postingTrotChip = find.widgetWithText(
             ActionChip,
             'Posting Trot',

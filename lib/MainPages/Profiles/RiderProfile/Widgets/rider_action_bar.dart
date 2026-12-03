@@ -75,12 +75,16 @@ class RiderActionBar extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final buttonCount =
+            (showLogbook ? 2 : 0) +
+            (showInviteStudent ? 1 : 0) +
+            (showWebsite ? 1 : 0);
         final compact = constraints.maxWidth < 480;
         final textScale = MediaQuery.textScalerOf(context).scale(14);
         final useWrap =
             constraints.maxWidth < 340 ||
             textScale > 20 ||
-            (showInviteStudent && constraints.maxWidth < 460);
+            (buttonCount >= 3 && constraints.maxWidth < 640);
 
         final logLabel = ownProfile ? "Rider's Log Book" : 'Student logbook';
         final addLabel = ownProfile ? 'Add entry' : 'Add lesson';

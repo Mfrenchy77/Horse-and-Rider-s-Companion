@@ -127,6 +127,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final relatedTab = find.byKey(const Key('skillDetailTabRelated'));
+      await tester.ensureVisible(relatedTab);
+      await tester.tap(relatedTab);
+      await tester.pumpAndSettle();
+
       final walkChip = find.byKey(
         const Key(
           'relatedSkillChip_rider.theory.gaits_footfalls_rider.mounted.walk',
@@ -146,6 +151,10 @@ void main() {
             .id,
         'rider.mounted.walk',
       );
+
+      await tester.ensureVisible(relatedTab);
+      await tester.tap(relatedTab);
+      await tester.pumpAndSettle();
 
       final trotChip = find.byKey(
         const Key('relatedSkillChip_rider.mounted.walk_rider.mounted.trot'),
@@ -547,6 +556,8 @@ void main() {
     await tester.tap(
       find.byKey(const Key('skillCard_rider.husbandry.grooming')),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skillDetailTabRelated')));
     await tester.pumpAndSettle();
 
     expect(find.text('Related Resources (2)'), findsOneWidget);
@@ -1179,7 +1190,12 @@ void main() {
       await tester.pump();
       expect(listScroll.controller!.offset, greaterThan(0));
 
-      // Scroll the right detail panel down toward Related skills.
+      // Switch to Related tab and scroll down toward Related skills.
+      final relatedTab = find.byKey(const Key('skillDetailTabRelated'));
+      await tester.ensureVisible(relatedTab);
+      await tester.tap(relatedTab);
+      await tester.pumpAndSettle();
+
       final maxDetail = detailScroll.controller!.position.maxScrollExtent;
       expect(maxDetail, greaterThan(0));
       detailScroll.controller!.jumpTo(maxDetail);
@@ -1225,6 +1241,12 @@ void main() {
 
       // Rapid consecutive related-skill taps stay at top with no glitches.
       for (var i = 0; i < 2; i++) {
+        final tabFinder = find.byKey(const Key('skillDetailTabRelated'));
+        if (tabFinder.evaluate().isNotEmpty) {
+          await tester.ensureVisible(tabFinder.last);
+          await tester.tap(tabFinder.last);
+          await tester.pumpAndSettle();
+        }
         final chip = relatedChips();
         if (chip.evaluate().isNotEmpty) {
           await tester.ensureVisible(chip.first);
@@ -1265,6 +1287,10 @@ void main() {
       await tester.ensureVisible(find.text('Safe Handling & Restraint'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Safe Handling & Restraint'));
+      await tester.pumpAndSettle();
+      final relatedTab = find.byKey(const Key('skillDetailTabRelated'));
+      await tester.ensureVisible(relatedTab);
+      await tester.tap(relatedTab);
       await tester.pumpAndSettle();
 
       final mobileScrollFinder = find.byKey(const Key('skillTreeV2View'));
@@ -1360,6 +1386,8 @@ void main() {
       await tester.tap(
         find.byKey(const Key('skillCard_rider.husbandry.safe_handling')),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillDetailTabRelated')));
       await tester.pumpAndSettle();
 
       expect(find.text('Related Resources (2)'), findsOneWidget);

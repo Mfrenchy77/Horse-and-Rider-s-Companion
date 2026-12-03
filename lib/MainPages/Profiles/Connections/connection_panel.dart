@@ -13,7 +13,7 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/view_utils.dart';
 import 'package:intl/intl.dart';
 
-class ConnectionPanel extends StatelessWidget {
+class ConnectionPanel extends StatefulWidget {
   const ConnectionPanel({
     super.key,
     this.rider,
@@ -34,6 +34,13 @@ class ConnectionPanel extends StatelessWidget {
   );
 
   @override
+  State<ConnectionPanel> createState() => _ConnectionPanelState();
+}
+
+class _ConnectionPanelState extends State<ConnectionPanel> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
     final isGuest = context.select((AppCubit c) => c.state.isGuest);
     final profile = context.select((AppCubit c) => c.state.usersProfile);
@@ -50,8 +57,8 @@ class ConnectionPanel extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final email = profile.email.toLowerCase();
-    final horse = this.horse;
-    final rider = this.rider;
+    final horse = widget.horse;
+    final rider = widget.rider;
     final ownProfile = rider?.email.toLowerCase() == email;
     final horseOwner = horse?.currentOwnerId.toLowerCase() == email;
     final isTrainer = profile.isTrainer ?? false;
@@ -143,82 +150,124 @@ class ConnectionPanel extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final mustExpand =
+        pending > 0 ||
+        actions.isNotEmpty ||
+        state.loading ||
+        state.error ||
+        requestsError ||
+        state.actionFeedback != null ||
+        !ownProfile;
+
     return ValueListenableBuilder<bool>(
       valueListenable: ProfileSpotlightTour.isTourActive,
-      builder: (context, tourActive, child) => KeyedSubtree(
-        key: (ownProfile && tourActive)
-            ? ProfileSpotlightTour.connectionsSectionKey
-            : null,
-        child: child!,
-      ),
-      child: AppSurfaceCard(
-        key: const Key('profileConnectionsSection'),
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          AppSectionHeader(
-            title: pending == 0
-                ? 'Connections and requests'
-                : 'Connections and requests ($pending new)',
+      builder: (context, tourActive, _) {
+        final showBody = _expanded || mustExpand || tourActive;
+        final headerTitle = pending > 0
+            ? 'Connections and requests ($pending new)'
+            : links.isNotEmpty
+            ? 'Connections (${links.length} active)'
+            : 'Connections and requests';
+        return KeyedSubtree(
+          key: (ownProfile && tourActive)
+              ? ProfileSpotlightTour.connectionsSectionKey
+              : null,
+          child: AppSurfaceCard(
+            key: const Key('profileConnectionsSection'),
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: showBody ? 10 : 0,
+              children: [
+                if (mustExpand || tourActive)
+                  AppSectionHeader(title: headerTitle)
+                else
+                  InkWell(
+                    key: const Key('profileConnectionsToggle'),
+                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              headerTitle,
+                              style: AppTokens.sectionTitleStyle(context),
+                            ),
+                          ),
+                          Icon(
+                            showBody ? Icons.expand_less : Icons.expand_more,
+                            color: AppTokens.secondaryTextColor(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (showBody) ...[
+                  if (actions.isNotEmpty)
+                    Wrap(spacing: 8, runSpacing: 8, children: actions),
+                  if (state.loading) const LinearProgressIndicator(),
+                  if (state.error)
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('Connections could not be loaded.'),
+                        TextButton(
+                          onPressed: cubit!.retry,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  if (requestsError)
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('Requests could not be loaded.'),
+                        TextButton(
+                          onPressed: appCubit.retryRequests,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  if (ownProfile &&
+                      !state.loading &&
+                      !state.error &&
+                      !requestsError &&
+                      links.isEmpty &&
+                      pendingRequests.isEmpty)
+                    Text(
+                      hasProfileRelationships
+                          ? 'No pending requests. Existing students, '
+                                'instructors, and student horses appear in '
+                                'your profile lists.'
+                          : 'No active connections or pending requests.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppTokens.secondaryTextColor(context),
+                      ),
+                    ),
+                  for (final link in links)
+                    _connection(context, link, email, saving, cubit!, horse),
+                  for (final req in pendingRequests)
+                    _pendingRequest(
+                      context,
+                      req,
+                      email,
+                      profile.name,
+                      requestActionBusy,
+                      appCubit,
+                    ),
+                  if (state.actionFeedback != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(state.actionFeedback!),
+                    ),
+                ],
+              ],
+            ),
           ),
-          if (actions.isNotEmpty)
-            Wrap(spacing: 8, runSpacing: 8, children: actions),
-          if (state.loading) const LinearProgressIndicator(),
-          if (state.error)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text('Connections could not be loaded.'),
-                TextButton(
-                  onPressed: cubit!.retry,
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
-          if (requestsError)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text('Requests could not be loaded.'),
-                TextButton(
-                  onPressed: appCubit.retryRequests,
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
-          if (ownProfile &&
-              !state.loading &&
-              !state.error &&
-              !requestsError &&
-              links.isEmpty &&
-              pendingRequests.isEmpty)
-            Text(
-              hasProfileRelationships
-                  ? 'No pending requests. Existing students, instructors, '
-                        'and student horses appear in your profile lists.'
-                  : 'No active connections or pending requests.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTokens.secondaryTextColor(context),
-              ),
-            ),
-          for (final link in links)
-            _connection(context, link, email, saving, cubit!, horse),
-          for (final req in pendingRequests)
-            _pendingRequest(
-              context,
-              req,
-              email,
-              profile.name,
-              requestActionBusy,
-              appCubit,
-            ),
-          if (state.actionFeedback != null)
-            Semantics(liveRegion: true, child: Text(state.actionFeedback!)),
-        ],
-      ),
-      ),
+        );
+      },
     );
   }
 
@@ -286,7 +335,7 @@ class ConnectionPanel extends StatelessWidget {
                 onPressed: saving ? null : () => cubit.change(link, 'cancel'),
                 child: const Text('Cancel request'),
               ),
-            if (showRecordActions && active && email == link.coach)
+            if (widget.showRecordActions && active && email == link.coach)
               FilledButton(
                 onPressed: saving || (horse?.isArchived ?? false)
                     ? null
@@ -310,7 +359,7 @@ class ConnectionPanel extends StatelessWidget {
                       : 'Add training record',
                 ),
               ),
-            if (showRecordActions &&
+            if (widget.showRecordActions &&
                 active &&
                 (email == link.coach || link.kind == 'horse'))
               TextButton(
