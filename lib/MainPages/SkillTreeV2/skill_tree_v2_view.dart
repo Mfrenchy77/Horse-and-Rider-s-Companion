@@ -44,6 +44,7 @@ class SkillTreeV2View extends StatefulWidget {
     this.enableCurriculumPublishing = kEnableCurriculumPublishing,
     this.initialSkillId,
     this.initialLevel,
+    this.initialStartDiscover = false,
     this.onPickCurriculumImportFile,
   });
 
@@ -52,6 +53,7 @@ class SkillTreeV2View extends StatefulWidget {
   final bool enableCurriculumPublishing;
   final String? initialSkillId;
   final DifficultyState? initialLevel;
+  final bool initialStartDiscover;
   final CurriculumImportFilePicker? onPickCurriculumImportFile;
 
   static InMemorySkillTreeV2Store _previewProgressStore =
@@ -802,7 +804,15 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.initialSkillId != null) return;
         _returnFromHorseBrowse();
-        _showAllCategories();
+        _showAllCategories(preserveDiscoverQuery: widget.initialStartDiscover);
+      });
+    } else if (!oldWidget.initialStartDiscover &&
+        widget.initialStartDiscover &&
+        widget.initialSkillId == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.initialSkillId != null) return;
+        _returnFromHorseBrowse();
+        _showAllCategories(preserveDiscoverQuery: true);
       });
     }
   }
@@ -1134,14 +1144,18 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     });
   }
 
-  void _showAllCategories() {
+  void _showAllCategories({bool preserveDiscoverQuery = false}) {
     setState(() {
       _mobileShowingDetail = false;
       _detailOpenedFromMySkills = false;
     });
     _cubit.clearRealm();
     _syncLocalHistoryEntry();
-    if (!_browsingHorseSkillsFromRider && widget.initialSkillId != null) {
+    final hasSkillQuery = widget.initialSkillId != null;
+    final clearDiscoverQuery =
+        !preserveDiscoverQuery && widget.initialStartDiscover;
+    if (!_browsingHorseSkillsFromRider &&
+        (hasSkillQuery || clearDiscoverQuery)) {
       GoRouter.maybeOf(context)?.go('/SkillTree');
     }
   }
@@ -1611,6 +1625,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                           ? const {}
                           : publishedState.verificationsBySkillId,
                       isGuest: appState.isGuest,
+                      initialShowDiscovery: widget.initialStartDiscover,
                       linkedResourceCount: (skill) {
                         final ids = effectiveResourceLookupIds(
                           skill: skill,

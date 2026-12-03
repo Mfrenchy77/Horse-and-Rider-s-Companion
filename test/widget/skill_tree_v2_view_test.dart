@@ -58,6 +58,7 @@ void main() {
     bool enableLocalInstructorPreview = true,
     String? initialSkillId,
     DifficultyState? initialLevel,
+    bool initialStartDiscover = false,
     ThemeData? theme,
   }) {
     return MediaQuery(
@@ -74,6 +75,7 @@ void main() {
               enableLocalInstructorPreview: enableLocalInstructorPreview,
               initialSkillId: initialSkillId,
               initialLevel: initialLevel,
+              initialStartDiscover: initialStartDiscover,
             ),
           ),
         ),
@@ -2313,6 +2315,81 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'SkillTreeV2View(initialStartDiscover: true) pre-selects Already '
+    'experienced while default starts on Starting with the essentials',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final mockAppCubit = _MockAppCubit();
+      final state = const AppState.authenticated(User.empty).copyWith(
+        isGuest: true,
+        hasResourceCatalogue: true,
+        resources: const <Resource>[],
+      );
+      when(() => mockAppCubit.state).thenReturn(state);
+      whenListen(
+        mockAppCubit,
+        const Stream<AppState>.empty(),
+        initialState: state,
+      );
+
+      await tester.pumpWidget(
+        wrapV2(appCubit: mockAppCubit, enableLocalInstructorPreview: false),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(const Key('skillTreeV2LandingEssentials')),
+            )
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(const Key('skillTreeV2LandingExperienced')),
+            )
+            .selected,
+        isFalse,
+      );
+
+      await tester.pumpWidget(
+        wrapV2(
+          appCubit: mockAppCubit,
+          enableLocalInstructorPreview: false,
+          initialStartDiscover: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(const Key('skillTreeV2LandingEssentials')),
+            )
+            .selected,
+        isFalse,
+      );
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(const Key('skillTreeV2LandingExperienced')),
+            )
+            .selected,
+        isTrue,
+      );
+      expect(
+        find.byKey(const Key('skillTreeV2LandingShowAnother')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _ErroringV2Store implements SkillTreeV2Store {

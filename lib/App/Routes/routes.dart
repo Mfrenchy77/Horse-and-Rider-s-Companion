@@ -306,9 +306,14 @@ class Routes {
                         : DifficultyState.values
                               .where((l) => l.name == levelParam)
                               .firstOrNull;
+                    final startDiscover =
+                        state.uri.queryParameters[SkillTreePage
+                            .startQueryParam] ==
+                        SkillTreePage.startDiscoverValue;
                     return SkillTreePage(
                       initialSkillId: skillId,
                       initialLevel: level,
+                      initialStartDiscover: startDiscover,
                     );
                   },
                   routes: [

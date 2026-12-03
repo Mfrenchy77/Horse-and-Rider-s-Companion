@@ -9,14 +9,18 @@ class SkillTreePage extends StatelessWidget {
     super.key,
     this.initialSkillId,
     this.initialLevel,
+    this.initialStartDiscover = false,
   });
 
   final String? initialSkillId;
   final DifficultyState? initialLevel;
+  final bool initialStartDiscover;
 
   static const path = '/SkillTree';
   static const name = 'SkillTree';
   static const skillPathParam = 'skillId';
+  static const startQueryParam = 'start';
+  static const startDiscoverValue = 'discover';
   static const legacySkillsListPath = 'Skills';
   static const legacySkillLevelPath = 'Skill::$skillPathParam';
 
@@ -36,6 +40,15 @@ class SkillTreePage extends StatelessWidget {
     );
   }
 
+  /// Opens the Skill Tree overview with the "Already experienced" discovery
+  /// card selected via [GoRouter] at `/SkillTree?start=discover`.
+  static void openDiscover(GoRouter router) {
+    router.goNamed(
+      name,
+      queryParameters: const {startQueryParam: startDiscoverValue},
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     SkillTreeV2Repository? repository;
@@ -49,6 +62,7 @@ class SkillTreePage extends StatelessWidget {
       repository: repository,
       initialSkillId: initialSkillId,
       initialLevel: initialLevel,
+      initialStartDiscover: initialStartDiscover,
     );
   }
 }

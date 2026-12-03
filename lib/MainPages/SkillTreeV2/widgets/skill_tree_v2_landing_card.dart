@@ -15,6 +15,7 @@ class SkillTreeV2LandingCard extends StatefulWidget {
     required this.onOpen,
     this.fetchLinkedResourceCount,
     this.isGuest = false,
+    this.initialShowDiscovery = false,
   });
 
   final SkillSubject subject;
@@ -25,15 +26,33 @@ class SkillTreeV2LandingCard extends StatefulWidget {
   final Future<int> Function(CurriculumSkill)? fetchLinkedResourceCount;
   final void Function(CurriculumSkill, DifficultyState) onOpen;
   final bool isGuest;
+  final bool initialShowDiscovery;
 
   @override
   State<SkillTreeV2LandingCard> createState() => _SkillTreeV2LandingCardState();
 }
 
 class _SkillTreeV2LandingCardState extends State<SkillTreeV2LandingCard> {
-  bool _showDiscovery = false;
+  late bool _showDiscovery;
   int _discoveryIndex = 0;
   final _resourceCounts = <String, Future<int>>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _showDiscovery = widget.initialShowDiscovery;
+  }
+
+  @override
+  void didUpdateWidget(covariant SkillTreeV2LandingCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialShowDiscovery != oldWidget.initialShowDiscovery) {
+      _showDiscovery = widget.initialShowDiscovery;
+      if (_showDiscovery) {
+        _discoveryIndex = 0;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

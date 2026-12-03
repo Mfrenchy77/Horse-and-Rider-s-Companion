@@ -1,3 +1,4 @@
+import 'package:authentication_repository/authentication_repository.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Guest/guest_profile.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
@@ -33,8 +35,8 @@ void main() {
   });
 
   testWidgets(
-    'GuestProfile renders wordmark, welcome card, and responsive Explore cards '
-    'with navigation to Skill Tree and Resources',
+    'GuestProfile renders Direction B 4-card 2x2 grid on desktop, stacks on '
+    'mobile, and routes each starting door accurately',
     (tester) async {
       final harness = await AppTestHarness.create();
       addTearDown(harness.close);
@@ -64,9 +66,9 @@ void main() {
       );
       addTearDown(router.dispose);
 
-      // 1. Desktop layout: side-by-side Explore cards.
+      // 1. Desktop layout: 2x2 grid of 4 equal starting doors.
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(1280, 860);
+      tester.view.physicalSize = const Size(1280, 920);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
 
@@ -100,49 +102,108 @@ void main() {
       expect(find.byKey(const Key('GuestSearchButton')), findsOneWidget);
       expect(find.byKey(const Key('GuestTutorialButton')), findsOneWidget);
       expect(find.byKey(const Key('guestWelcomeCard')), findsOneWidget);
-      expect(
-        find.text('Welcome to Horse & Rider’s Companion'),
-        findsOneWidget,
-      );
+      expect(find.text('Where would you like to start?'), findsOneWidget);
       expect(find.byKey(const Key('guestCreateAccount')), findsOneWidget);
       expect(find.byKey(const Key('guestSignIn')), findsOneWidget);
 
+      final basicsCard = find.byKey(const Key('guestStartBasicsCard'));
       final skillsCard = find.byKey(const Key('guestExploreSkillTreeCard'));
+      final dictionaryCard = find.byKey(const Key('guestExploreDictionary'));
       final resourcesCard = find.byKey(const Key('guestExploreResourcesCard'));
+      expect(basicsCard, findsOneWidget);
       expect(skillsCard, findsOneWidget);
+      expect(dictionaryCard, findsOneWidget);
       expect(resourcesCard, findsOneWidget);
 
-      // Side-by-side on desktop (same top Y, Resources to the right).
+      // 2x2 grid on desktop: Basics & Skill Tree on top row; Dictionary &
+      // Resources on bottom row.
       expect(
+        tester.getTopLeft(basicsCard).dy,
         tester.getTopLeft(skillsCard).dy,
+      );
+      expect(
+        tester.getTopLeft(skillsCard).dx,
+        greaterThan(tester.getTopLeft(basicsCard).dx),
+      );
+      expect(
+        tester.getTopLeft(dictionaryCard).dy,
+        greaterThan(tester.getBottomLeft(basicsCard).dy),
+      );
+      expect(
+        tester.getTopLeft(dictionaryCard).dy,
         tester.getTopLeft(resourcesCard).dy,
       );
       expect(
         tester.getTopLeft(resourcesCard).dx,
-        greaterThan(tester.getTopLeft(skillsCard).dx),
+        greaterThan(tester.getTopLeft(dictionaryCard).dx),
       );
 
-      // Tap Explore Skill Tree -> navigates to /SkillTree.
+      // Card 1: Start with the basics -> Health Monitoring (Introductory).
+      await tester.tap(basicsCard);
+      await tester.pumpAndSettle();
+      final basicsUri = router.routeInformationProvider.value.uri;
+      expect(basicsUri.path, SkillTreePage.path);
+      expect(
+        basicsUri.queryParameters[SkillTreePage.skillPathParam],
+        'rider.husbandry.health_monitoring',
+      );
+      expect(basicsUri.queryParameters['level'], 'Introductory');
+      expect(find.text('Health Monitoring'), findsWidgets);
+
+      // Card 2: Sharpen your horsemanship -> /SkillTree?start=discover with
+      // Already experienced pre-selected.
+      router.goNamed(ProfilePage.name);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(skillsCard);
       await tester.tap(skillsCard);
+      await tester.pumpAndSettle();
+      final discoverUri = router.routeInformationProvider.value.uri;
+      expect(discoverUri.path, SkillTreePage.path);
+      expect(
+        discoverUri.queryParameters[SkillTreePage.startQueryParam],
+        SkillTreePage.startDiscoverValue,
+      );
+      final experiencedChip = tester.widget<ChoiceChip>(
+        find.byKey(const Key('skillTreeV2LandingExperienced')),
+      );
+      expect(experiencedChip.selected, isTrue);
+      expect(
+        find.byKey(const Key('skillTreeV2LandingShowAnother')),
+        findsOneWidget,
+      );
+
+      // Return to GuestProfile on mobile layout: 1-column vertical stack.
+      tester.view.physicalSize = const Size(420, 840);
+      router.goNamed(ProfilePage.name);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(skillsCard).dy,
+        greaterThan(tester.getBottomLeft(basicsCard).dy),
+      );
+      expect(
+        tester.getTopLeft(dictionaryCard).dy,
+        greaterThan(tester.getBottomLeft(skillsCard).dy),
+      );
+      expect(
+        tester.getTopLeft(resourcesCard).dy,
+        greaterThan(tester.getBottomLeft(dictionaryCard).dy),
+      );
+
+      // Card 3: Look up a horse term -> /Dictionary.
+      await tester.ensureVisible(dictionaryCard);
+      await tester.tap(dictionaryCard);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 280));
       expect(
         router.routeInformationProvider.value.uri.path,
-        SkillTreePage.path,
+        DictionaryPage.path,
       );
 
-      // Return to GuestProfile on mobile layout: stacked Explore cards.
-      tester.view.physicalSize = const Size(420, 840);
+      // Card 4: Watch & read guides -> /Resources.
       router.goNamed(ProfilePage.name);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 280));
-
-      expect(
-        tester.getTopLeft(resourcesCard).dy,
-        greaterThan(tester.getBottomLeft(skillsCard).dy),
-      );
-
-      // Tap Explore Resources -> navigates to /Resources.
       await tester.ensureVisible(resourcesCard);
       await tester.tap(resourcesCard);
       await tester.pump();
@@ -151,6 +212,40 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         ResourcesPage.path,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'GuestProfile light theme & needsProfile state preserve setup prompt',
+    (tester) async {
+      final harness = await AppTestHarness.create();
+      addTearDown(harness.close);
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(
+          isGuest: false,
+          user: const User(
+            id: 'u-new',
+            name: 'New Rider',
+            email: 'new@example.com',
+          ),
+          pageStatus: AppPageStatus.loaded,
+        ),
+      );
+
+      await tester.pumpWidget(
+        BlocProvider<AppCubit>.value(
+          value: harness.cubit,
+          child: MaterialApp(theme: mainThemeLight, home: const GuestProfile()),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Set up your rider profile'), findsOneWidget);
+      expect(find.text('Set up profile'), findsOneWidget);
+      expect(find.byKey(const Key('guestCreateAccount')), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 }
