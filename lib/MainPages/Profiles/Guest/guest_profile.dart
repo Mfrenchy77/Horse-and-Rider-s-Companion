@@ -67,10 +67,39 @@ class GuestProfile extends StatelessWidget {
                       padding: EdgeInsets.all(
                         isCompact ? AppTokens.spaceMd : AppTokens.spaceLg,
                       ),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final actions = Wrap(
-                            spacing: AppTokens.spaceSm,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            needsProfile
+                                ? 'Set up your rider profile'
+                                : 'Welcome to Horse & Rider’s Companion',
+                            style: AppTokens.sectionTitleStyle(
+                              context,
+                            ).copyWith(fontSize: isCompact ? 22 : 26),
+                          ),
+                          const SizedBox(height: AppTokens.spaceSm + 2),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 680),
+                            child: Text(
+                              needsProfile
+                                  ? 'Add your name and tell the community '
+                                        'about yourself.'
+                                  : 'Explore horsemanship skills, '
+                                        'plain-language terms, and curated '
+                                        'guides for you and your horse. '
+                                        'Create an account anytime to track '
+                                        'progress, keep a logbook, and share '
+                                        'what helps.',
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: AppTokens.secondaryTextColor(context),
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppTokens.spaceLg),
+                          Wrap(
+                            spacing: AppTokens.spaceSm + 4,
                             runSpacing: AppTokens.spaceSm,
                             children: [
                               if (needsProfile)
@@ -104,49 +133,17 @@ class GuestProfile extends StatelessWidget {
                                 ),
                               ],
                             ],
-                          );
-                          final heading = Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                needsProfile
-                                    ? 'Set up your rider profile'
-                                    : 'Where would you like to start?',
-                                style: AppTokens.sectionTitleStyle(
-                                  context,
-                                ).copyWith(fontSize: isCompact ? 22 : 25),
-                              ),
-                              const SizedBox(height: AppTokens.spaceXs + 2),
-                              Text(
-                                needsProfile
-                                    ? 'Add your name and tell the community '
-                                          'about yourself.'
-                                    : 'Free to explore skills, guides, and '
-                                          'horse terms right away. Create an '
-                                          'account anytime to track your '
-                                          'progress and horses.',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: AppTokens.secondaryTextColor(context),
-                                  height: 1.45,
-                                ),
-                              ),
-                            ],
-                          );
-                          if (constraints.maxWidth >= 700) {
-                            return Row(
-                              spacing: AppTokens.spaceLg,
-                              children: [
-                                Expanded(child: heading),
-                                actions,
-                              ],
-                            );
-                          }
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: AppTokens.spaceMd,
-                            children: [heading, actions],
-                          );
-                        },
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppTokens.spaceXs),
+                      child: Text(
+                        'Where would you like to start?',
+                        style: AppTokens.sectionTitleStyle(
+                          context,
+                        ).copyWith(fontSize: isCompact ? 18 : 20),
                       ),
                     ),
                     LayoutBuilder(

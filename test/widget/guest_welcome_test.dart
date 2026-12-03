@@ -102,9 +102,15 @@ void main() {
       expect(find.byKey(const Key('GuestSearchButton')), findsOneWidget);
       expect(find.byKey(const Key('GuestTutorialButton')), findsOneWidget);
       expect(find.byKey(const Key('guestWelcomeCard')), findsOneWidget);
-      expect(find.text('Where would you like to start?'), findsOneWidget);
+      final welcomeTitle = find.text('Welcome to Horse & Rider’s Companion');
+      expect(welcomeTitle, findsOneWidget);
       expect(find.byKey(const Key('guestCreateAccount')), findsOneWidget);
       expect(find.byKey(const Key('guestSignIn')), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('guestCreateAccount'))).dy,
+        greaterThan(tester.getBottomLeft(welcomeTitle).dy),
+      );
+      expect(find.text('Where would you like to start?'), findsOneWidget);
 
       final basicsCard = find.byKey(const Key('guestStartBasicsCard'));
       final skillsCard = find.byKey(const Key('guestExploreSkillTreeCard'));
