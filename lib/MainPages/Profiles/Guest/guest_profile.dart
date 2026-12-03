@@ -73,7 +73,7 @@ class GuestProfile extends StatelessWidget {
                           Text(
                             needsProfile
                                 ? 'Set up your rider profile'
-                                : 'Welcome to Horse & Rider’s Companion',
+                                : 'Welcome to Horse & Rider’s Companion.',
                             style: AppTokens.sectionTitleStyle(
                               context,
                             ).copyWith(fontSize: isCompact ? 22 : 26),
@@ -85,12 +85,13 @@ class GuestProfile extends StatelessWidget {
                               needsProfile
                                   ? 'Add your name and tell the community '
                                         'about yourself.'
-                                  : 'Explore horsemanship skills, '
-                                        'plain-language terms, and curated '
-                                        'guides for you and your horse. '
-                                        'Create an account anytime to track '
-                                        'progress, keep a logbook, and share '
-                                        'what helps.',
+                                  : 'A practical place to build real skills '
+                                        'with your horse — in daily care, on '
+                                        'the ground, in the saddle, or in '
+                                        'harness. Explore freely, and create '
+                                        'a free account whenever you want to '
+                                        'save your progress and keep a '
+                                        'logbook for your horses.',
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: AppTokens.secondaryTextColor(context),
                                 height: 1.45,

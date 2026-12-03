@@ -102,7 +102,7 @@ void main() {
       expect(find.byKey(const Key('GuestSearchButton')), findsOneWidget);
       expect(find.byKey(const Key('GuestTutorialButton')), findsOneWidget);
       expect(find.byKey(const Key('guestWelcomeCard')), findsOneWidget);
-      final welcomeTitle = find.text('Welcome to Horse & Rider’s Companion');
+      final welcomeTitle = find.text('Welcome to Horse & Rider’s Companion.');
       expect(welcomeTitle, findsOneWidget);
       expect(find.byKey(const Key('guestCreateAccount')), findsOneWidget);
       expect(find.byKey(const Key('guestSignIn')), findsOneWidget);
