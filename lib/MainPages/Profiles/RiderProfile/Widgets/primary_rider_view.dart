@@ -154,6 +154,7 @@ class _RiderAboutState extends State<_RiderAbout> {
     final accent = ProfileTokens.accentColor(context);
 
     return ProfileSurfaceCard(
+      frameStyle: AppCardFrameStyle.brassPlate,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

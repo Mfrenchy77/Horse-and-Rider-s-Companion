@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/Theme/app_ornaments.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
 import 'package:horseandriderscompanion/Theme/ocean_coral.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/color_constants.dart';
+
+export 'package:horseandriderscompanion/Theme/app_ornaments.dart';
 
 /// Centralized design tokens for Horse & Rider's Companion.
 class AppTokens {
@@ -316,6 +319,9 @@ class AppSurfaceCard extends StatelessWidget {
     this.borderRadius = AppTokens.radiusLg,
     this.borderColor,
     this.useDoubleGradient = false,
+    this.frameStyle = AppCardFrameStyle.none,
+    this.frameLabel,
+    this.frameInset = 6.5,
   });
 
   final Widget child;
@@ -323,20 +329,33 @@ class AppSurfaceCard extends StatelessWidget {
   final double borderRadius;
   final Color? borderColor;
   final bool useDoubleGradient;
+  final AppCardFrameStyle frameStyle;
+  final String? frameLabel;
+  final double frameInset;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(borderRadius);
+    final hasFieldLabel =
+        frameStyle == AppCardFrameStyle.fieldGuide &&
+        (frameLabel?.trim().isNotEmpty ?? false);
+    final resolvedPadding = padding.resolve(Directionality.of(context));
+    final minFieldTop = frameInset + 15;
+    final effectivePadding =
+        hasFieldLabel && resolvedPadding.top < minFieldTop
+        ? resolvedPadding.copyWith(top: minFieldTop)
+        : padding;
+
     if (theme.brightness != Brightness.dark) {
       final gradient =
           theme.extension<CardGradientTheme>()?.gradient ??
           CardGradientTheme.fromTheme(theme).gradient;
       final inner = Material(
         type: MaterialType.transparency,
-        child: Padding(padding: padding, child: child),
+        child: Padding(padding: effectivePadding, child: child),
       );
-      final content = useDoubleGradient
+      final body = useDoubleGradient
           ? DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -374,7 +393,16 @@ class AppSurfaceCard extends StatelessWidget {
             ),
           ],
         ),
-        child: ClipRRect(borderRadius: radius, child: content),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: AppCardFrameOverlay(
+            style: frameStyle,
+            label: frameLabel,
+            inset: frameInset,
+            borderRadius: borderRadius,
+            child: body,
+          ),
+        ),
       );
     }
 
@@ -383,7 +411,7 @@ class AppSurfaceCard extends StatelessWidget {
         AppTokens.cardSurfaceGradient;
     final inner = Material(
       type: MaterialType.transparency,
-      child: Padding(padding: padding, child: child),
+      child: Padding(padding: effectivePadding, child: child),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -400,12 +428,18 @@ class AppSurfaceCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: useDoubleGradient
-            ? DecoratedBox(
-                decoration: AppTokens.atmosphericOverlay(context),
-                child: inner,
-              )
-            : inner,
+        child: AppCardFrameOverlay(
+          style: frameStyle,
+          label: frameLabel,
+          inset: frameInset,
+          borderRadius: borderRadius,
+          child: useDoubleGradient
+              ? DecoratedBox(
+                  decoration: AppTokens.atmosphericOverlay(context),
+                  child: inner,
+                )
+              : inner,
+        ),
       ),
     );
   }
@@ -456,6 +490,9 @@ class AppGlassSurface extends StatelessWidget {
     this.customBorderRadius,
     this.density = AppGlassDensity.standard,
     this.highlightFocusedFields = false,
+    this.frameStyle = AppCardFrameStyle.none,
+    this.frameLabel,
+    this.frameInset = 6.5,
   });
 
   final Widget child;
@@ -464,6 +501,9 @@ class AppGlassSurface extends StatelessWidget {
   final BorderRadius? customBorderRadius;
   final AppGlassDensity density;
   final bool highlightFocusedFields;
+  final AppCardFrameStyle frameStyle;
+  final String? frameLabel;
+  final double frameInset;
 
   @override
   Widget build(BuildContext context) {
@@ -533,16 +573,22 @@ class AppGlassSurface extends StatelessWidget {
                 stops: const [0.0, 0.38],
               ),
             ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Padding(
-                padding: padding,
-                child: highlightFocusedFields
-                    ? Theme(
-                        data: AppTokens.withSelectionFields(theme),
-                        child: child,
-                      )
-                    : child,
+            child: AppCardFrameOverlay(
+              style: frameStyle,
+              label: frameLabel,
+              inset: frameInset,
+              borderRadius: borderRadius,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: padding,
+                  child: highlightFocusedFields
+                      ? Theme(
+                          data: AppTokens.withSelectionFields(theme),
+                          child: child,
+                        )
+                      : child,
+                ),
               ),
             ),
           ),
@@ -568,6 +614,8 @@ class AppGlassDialog extends StatelessWidget {
     this.scrollable = true,
     this.density = AppGlassDensity.standard,
     this.highlightFocusedFields = false,
+    this.frameStyle = AppCardFrameStyle.doubleLedger,
+    this.showOrnamentalDivider = true,
   });
 
   final Widget? title;
@@ -579,6 +627,8 @@ class AppGlassDialog extends StatelessWidget {
   final bool scrollable;
   final AppGlassDensity density;
   final bool highlightFocusedFields;
+  final AppCardFrameStyle frameStyle;
+  final bool showOrnamentalDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -618,6 +668,7 @@ class AppGlassDialog extends StatelessWidget {
             padding: padding,
             density: density,
             highlightFocusedFields: highlightFocusedFields,
+            frameStyle: frameStyle,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -631,7 +682,18 @@ class AppGlassDialog extends StatelessWidget {
                       child: title!,
                     ),
                   ),
-                if (title != null && contentWidget != null)
+                if (title != null &&
+                    contentWidget != null &&
+                    showOrnamentalDivider)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: AppOrnamentalDivider(
+                      maxWidth: 260,
+                      height: 18,
+                      padding: EdgeInsets.zero,
+                    ),
+                  )
+                else if (title != null && contentWidget != null)
                   const SizedBox(height: AppTokens.spaceMd),
                 ?contentWidget,
                 if (actionWidgets.isNotEmpty) ...[

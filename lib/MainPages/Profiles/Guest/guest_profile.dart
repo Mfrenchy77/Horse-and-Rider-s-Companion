@@ -64,6 +64,8 @@ class GuestProfile extends StatelessWidget {
                     AppSurfaceCard(
                       key: const Key('guestWelcomeCard'),
                       useDoubleGradient: true,
+                      frameStyle: AppCardFrameStyle.fieldGuide,
+                      frameLabel: 'HORSEMANSHIP COMPANION',
                       padding: EdgeInsets.all(
                         isCompact ? AppTokens.spaceMd : AppTokens.spaceLg,
                       ),

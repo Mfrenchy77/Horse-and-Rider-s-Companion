@@ -91,6 +91,8 @@ class _SkillTreeV2LandingCardState extends State<SkillTreeV2LandingCard> {
 
     return AppSurfaceCard(
       key: const Key('skillTreeV2LandingCard'),
+      frameStyle: AppCardFrameStyle.fieldGuide,
+      frameLabel: 'SUGGESTED NEXT STEP',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppTokens.spaceSm,

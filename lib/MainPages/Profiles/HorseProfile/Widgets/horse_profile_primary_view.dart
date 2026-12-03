@@ -256,6 +256,7 @@ class _HorseDetailsState extends State<_HorseDetails> {
 
     return AppSurfaceCard(
       key: const Key('horseDetails'),
+      frameStyle: AppCardFrameStyle.brassPlate,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,

@@ -152,4 +152,118 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'AppOrnamentalDivider renders without overflow at narrow and wide widths',
+    (tester) async {
+      for (final theme in [mainThemeLight, mainThemeDark]) {
+        for (final width in [220.0, 520.0]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: theme,
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: width,
+                    child: const AppOrnamentalDivider(),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(find.byType(AppOrnamentalDivider), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'AppSurfaceCard supports B2 doubleLedger, B4 brassPlate, and B7 '
+    'fieldGuide without blocking inner taps',
+    (tester) async {
+      var taps = 0;
+      for (final theme in [mainThemeLight, mainThemeDark]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    AppSurfaceCard(
+                      frameStyle: AppCardFrameStyle.doubleLedger,
+                      child: TextButton(
+                        onPressed: () => taps++,
+                        child: const Text('Ledger Action'),
+                      ),
+                    ),
+                    AppSurfaceCard(
+                      frameStyle: AppCardFrameStyle.brassPlate,
+                      child: TextButton(
+                        onPressed: () => taps++,
+                        child: const Text('Brass Plate Action'),
+                      ),
+                    ),
+                    AppSurfaceCard(
+                      frameStyle: AppCardFrameStyle.fieldGuide,
+                      frameLabel: 'SKILL FIELD GUIDE',
+                      child: TextButton(
+                        onPressed: () => taps++,
+                        child: const Text('Field Guide Action'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.byType(AppCardFrameOverlay), findsNWidgets(3));
+        for (final label in [
+          'Ledger Action',
+          'Brass Plate Action',
+          'Field Guide Action',
+        ]) {
+          await tester.tap(find.text(label));
+          await tester.pump();
+        }
+      }
+      expect(taps, 6);
+    },
+  );
+
+  testWidgets(
+    'AppGlassDialog includes default doubleLedger frame and D2 divider',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: mainThemeLight,
+          home: Scaffold(
+            body: AppGlassDialog(
+              title: const Text('Record Practice Session'),
+              content: const Text('Log notes for today’s ride.'),
+              actions: [
+                TextButton(onPressed: () {}, child: const Text('Close')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final surface = tester.widget<AppGlassSurface>(
+        find.byType(AppGlassSurface),
+      );
+      expect(surface.frameStyle, AppCardFrameStyle.doubleLedger);
+      expect(find.byType(AppOrnamentalDivider), findsOneWidget);
+      expect(find.text('Record Practice Session'), findsOneWidget);
+    },
+  );
 }

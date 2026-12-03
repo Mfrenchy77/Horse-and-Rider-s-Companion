@@ -49,6 +49,7 @@ class AbilitySummaryV2View extends StatelessWidget {
       spacing: AppTokens.spaceMd,
       children: [
         AppSurfaceCard(
+          frameStyle: AppCardFrameStyle.brassPlate,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppTokens.spaceSm,

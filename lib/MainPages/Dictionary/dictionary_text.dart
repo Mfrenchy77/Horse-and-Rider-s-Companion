@@ -476,7 +476,8 @@ class DictionaryKnownTermToggle extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (topSpacing > 0) SizedBox(height: topSpacing),
-              if (showTopDivider) const Divider(height: 12),
+              if (showTopDivider)
+                const AppOrnamentalDivider(height: 18, maxWidth: 320),
               Semantics(
                 container: true,
                 checked: isKnown,
@@ -544,7 +545,8 @@ class DictionaryKnownTermToggle extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showBottomDivider) const Divider(height: 12),
+              if (showBottomDivider)
+                const AppOrnamentalDivider(height: 18, maxWidth: 320),
             ],
           );
         },

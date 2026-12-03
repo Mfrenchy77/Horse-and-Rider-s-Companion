@@ -608,12 +608,20 @@ class _DictionaryPageState extends State<DictionaryPage> {
               heightBuilder: (maxWidth, {required hasImage}) =>
                   (maxWidth * 0.52).clamp(220.0, 380.0),
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppTokens.spaceMd),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (heroUrl != null &&
+            AppCardFrameOverlay(
+              style: AppCardFrameStyle.fieldGuide,
+              label: 'DICTIONARY ENTRY',
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.spaceMd,
+                  22,
+                  AppTokens.spaceMd,
+                  AppTokens.spaceMd,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (heroUrl != null &&
                       (heroCaption.isNotEmpty ||
                           heroMedia!.explanation.isNotEmpty ||
                           heroMedia.attribution != null ||
@@ -881,7 +889,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
                       ),
                     ],
                   ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

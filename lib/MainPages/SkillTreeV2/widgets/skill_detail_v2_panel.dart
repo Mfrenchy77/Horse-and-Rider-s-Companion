@@ -97,6 +97,8 @@ class SkillDetailV2Panel extends StatelessWidget {
 
     return AppSurfaceCard(
       key: Key('skillDetailV2_${skill.id}'),
+      frameStyle: AppCardFrameStyle.fieldGuide,
+      frameLabel: 'SKILL FIELD GUIDE',
       padding: EdgeInsets.all(
         isCompact ? AppTokens.spaceMd : AppTokens.spaceLg,
       ),
@@ -884,7 +886,7 @@ class _LevelDetailSection extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(),
+          const AppOrnamentalDivider(),
           ValueListenableBuilder<bool>(
             valueListenable: SkillTreeSpotlightTour.isTourActive,
             builder: (context, tourActive, child) => KeyedSubtree(
@@ -975,7 +977,7 @@ class _LevelDetailSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppTokens.spaceSm,
                     children: [
-                      const Divider(),
+                      const AppOrnamentalDivider(),
                       Text(
                         'Instructor verification',
                         style: theme.textTheme.labelLarge?.copyWith(
@@ -1301,7 +1303,7 @@ class _EducationalComponentsSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(),
+        const AppOrnamentalDivider(),
         Semantics(
           button: true,
           expanded: _expanded,

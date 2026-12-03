@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
+export 'package:horseandriderscompanion/Theme/app_ornaments.dart';
+
 /// Profile-scoped aliases backed by the centralized [AppTokens] design system.
 class ProfileTokens {
   const ProfileTokens._();
@@ -51,6 +53,9 @@ class ProfileSurfaceCard extends AppSurfaceCard {
     required super.child,
     super.padding,
     super.borderRadius,
+    super.frameStyle,
+    super.frameLabel,
+    super.frameInset,
   });
 }
 
