@@ -2,23 +2,29 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:horseandriderscompanion/firebase_options.dart';
 
 class FirebaseEmulators {
   static const enabled =
       kIsWeb && kDebugMode && bool.fromEnvironment('FIREBASE_EMULATORS');
-  static const projectId = 'demo-horse-rules';
+  static const projectId = String.fromEnvironment(
+    'FIREBASE_EMULATOR_PROJECT_ID',
+    defaultValue: 'demo-horse-rules',
+  );
 
   static const _host = '127.0.0.1';
 
   static Future<void> initialize() async {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: 'demo-api-key',
-        appId: '1:1234567890:web:1234567890abcdef',
-        messagingSenderId: '1234567890',
-        projectId: projectId,
-      ),
-    );
+    final defaultOptions = DefaultFirebaseOptions.currentPlatform;
+    final options = projectId == defaultOptions.projectId
+        ? defaultOptions
+        : const FirebaseOptions(
+            apiKey: 'demo-api-key',
+            appId: '1:1234567890:web:1234567890abcdef',
+            messagingSenderId: '1234567890',
+            projectId: projectId,
+          );
+    await Firebase.initializeApp(options: options);
     await FirebaseAuth.instance.useAuthEmulator(_host, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(_host, 8080);
   }
