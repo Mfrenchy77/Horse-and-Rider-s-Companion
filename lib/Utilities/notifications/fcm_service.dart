@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/push_notification_service.dart';
+import 'package:horseandriderscompanion/Utilities/notifications/service_worker_tap_bridge.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FcmService implements PushNotificationService {
@@ -72,6 +73,12 @@ class FcmService implements PushNotificationService {
         );
         if (tap != null) {
           _foregroundController.add(tap);
+        }
+      });
+      attachServiceWorkerNotificationClickListener((data) {
+        final tap = PushNotificationTap.parseFromData(data);
+        if (tap != null) {
+          _tapController.add(tap);
         }
       });
     } catch (_) {

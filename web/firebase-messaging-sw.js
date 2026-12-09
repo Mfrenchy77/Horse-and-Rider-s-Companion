@@ -1,6 +1,14 @@
 // Service worker handling background Web Push notifications from FCM and
 // opening the target Resource page when the rider taps a notification.
 
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
@@ -60,24 +68,31 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = (event.notification && event.notification.data) || {};
   const rawTarget = data.route || data.url || '/';
+  const resourceId =
+    typeof data.resourceId === 'string' ? data.resourceId.trim() : '';
   const targetUrl = new URL(rawTarget, self.location.origin).href;
 
   event.waitUntil(
     self.clients
       .matchAll({type: 'window', includeUncontrolled: true})
       .then(async (windowClients) => {
-        for (const client of windowClients) {
-          if (client && 'focus' in client) {
-            await client.focus();
-            if ('navigate' in client) {
-              try {
-                await client.navigate(targetUrl);
-                return;
-              } catch (_) {
-                // Fall through to opening a fresh window if navigate is blocked.
-              }
-            }
+        const sameOriginClient = windowClients.find(
+          (client) =>
+            client &&
+            typeof client.url === 'string' &&
+            client.url.startsWith(self.location.origin),
+        );
+        if (sameOriginClient) {
+          sameOriginClient.postMessage({
+            type: 'hrc_notification_click',
+            resourceId,
+            route: rawTarget,
+            url: targetUrl,
+          });
+          if ('focus' in sameOriginClient) {
+            await sameOriginClient.focus();
           }
+          return undefined;
         }
         if (self.clients.openWindow) {
           return self.clients.openWindow(targetUrl);
