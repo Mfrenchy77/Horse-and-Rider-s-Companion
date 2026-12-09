@@ -306,7 +306,7 @@ class _ResourceNotificationsSettingsSectionState
       PushDeviceStatus.enabled =>
         'Push notifications are enabled on this device.',
       PushDeviceStatus.permissionNeeded =>
-        'Permission not granted yet. Tap Enable push on this device.',
+        'Not enabled on this device yet. Tap Enable push on this device.',
       PushDeviceStatus.denied =>
         'Notifications are blocked in browser or device settings. '
             'Allow them there and try again.',

@@ -18,6 +18,7 @@ class FcmService implements PushNotificationService {
   static const String webVapidKey = String.fromEnvironment('FCM_WEB_VAPID_KEY');
   static const String webServiceWorkerPath = '/push/firebase-messaging-sw.js';
   static const String _storedTokenPrefsKey = 'fcm_registered_device_token';
+  static const String _deviceDisabledPrefsKey = 'fcm_device_push_disabled';
 
   static StreamSubscription<String>? _onRegisteredSubscription;
   static final StreamController<PushNotificationTap> _tapController =
@@ -122,12 +123,22 @@ class FcmService implements PushNotificationService {
       final normalizedEmail = userEmail.trim().toLowerCase();
       if (normalizedEmail.isEmpty) return;
       if (kIsWeb && _effectiveWebVapidKey.isEmpty) return;
+      if (await _isDeviceDisabled()) return;
 
       final messaging = FirebaseMessaging.instance;
       if (!await messaging.isSupported()) return;
 
       final settings = await messaging.getNotificationSettings();
       if (!_isAuthorized(settings.authorizationStatus)) return;
+
+      if (kIsWeb) {
+        final storedToken = await _readStoredToken();
+        final hasSub = await hasActiveWebPushSubscription(webServiceWorkerPath);
+        if ((storedToken == null || storedToken.isEmpty) && !hasSub) {
+          return;
+        }
+        await prepareWebPushServiceWorker(webServiceWorkerPath);
+      }
 
       _ensureMessageStreamsWired();
       await _registerAndPersistToken(
@@ -156,25 +167,24 @@ class FcmService implements PushNotificationService {
       if (!_isAuthorized(settings.authorizationStatus)) {
         return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
       }
+      if (await _isDeviceDisabled()) {
+        return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
+      }
       final storedToken = await _readStoredToken();
+      if (kIsWeb) {
+        final hasSub = await hasActiveWebPushSubscription(webServiceWorkerPath);
+        if (!hasSub) {
+          await _clearStoredToken();
+          return const PushDeviceState(
+            status: PushDeviceStatus.permissionNeeded,
+          );
+        }
+      }
       if (storedToken != null && storedToken.isNotEmpty) {
         return PushDeviceState(
           status: PushDeviceStatus.enabled,
           token: storedToken,
         );
-      }
-      final normalizedEmail = userEmail.trim().toLowerCase();
-      if (normalizedEmail.isNotEmpty) {
-        final refreshed = await _registerAndPersistToken(
-          messaging: messaging,
-          normalizedEmail: normalizedEmail,
-        );
-        if (refreshed != null && refreshed.isNotEmpty) {
-          return PushDeviceState(
-            status: PushDeviceStatus.enabled,
-            token: refreshed,
-          );
-        }
       }
       return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
     } catch (e) {
@@ -222,6 +232,10 @@ class FcmService implements PushNotificationService {
       }
 
       _ensureMessageStreamsWired();
+      await _setDeviceDisabled(false);
+      if (kIsWeb) {
+        await prepareWebPushServiceWorker(webServiceWorkerPath);
+      }
       final token = await _registerAndPersistToken(
         messaging: messaging,
         normalizedEmail: normalizedEmail,
@@ -245,6 +259,7 @@ class FcmService implements PushNotificationService {
   @override
   Future<PushDeviceState> disableOnThisDevice(String userEmail) async {
     try {
+      await _setDeviceDisabled(true);
       final normalizedEmail = userEmail.trim().toLowerCase();
       final storedToken = await _readStoredToken();
       if (normalizedEmail.isNotEmpty &&
@@ -260,9 +275,18 @@ class FcmService implements PushNotificationService {
       await _clearStoredToken();
       final messaging = FirebaseMessaging.instance;
       if (await messaging.isSupported()) {
-        await messaging.unregister();
+        try {
+          await messaging.unregister();
+        } catch (_) {}
       }
-      return await getDeviceStatus(userEmail);
+      if (kIsWeb) {
+        await unsubscribeWebPushServiceWorker(webServiceWorkerPath);
+      }
+      final settings = await messaging.getNotificationSettings();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        return const PushDeviceState(status: PushDeviceStatus.denied);
+      }
+      return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
     } catch (e) {
       return PushDeviceState(
         status: PushDeviceStatus.error,
@@ -292,14 +316,16 @@ class FcmService implements PushNotificationService {
 
     final vapidKey = kIsWeb ? _effectiveWebVapidKey : null;
     const swPath = kIsWeb ? webServiceWorkerPath : null;
-    await messaging.register(
-      vapidKey: vapidKey,
-      serviceWorkerScriptPath: swPath,
-    );
+    try {
+      await messaging.register(
+        vapidKey: vapidKey,
+        serviceWorkerScriptPath: swPath,
+      );
+    } catch (_) {}
 
     String? token;
     try {
-      token = await completer.future.timeout(const Duration(seconds: 2));
+      token = await completer.future.timeout(const Duration(seconds: 5));
     } on TimeoutException {
       token = null;
     }
@@ -362,6 +388,22 @@ class FcmService implements PushNotificationService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_storedTokenPrefsKey);
+    } catch (_) {}
+  }
+
+  static Future<bool> _isDeviceDisabled() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_deviceDisabledPrefsKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> _setDeviceDisabled(bool disabled) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_deviceDisabledPrefsKey, disabled);
     } catch (_) {}
   }
 
