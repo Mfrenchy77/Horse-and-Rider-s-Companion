@@ -247,6 +247,18 @@ class FcmService implements PushNotificationService {
           detail: 'Could not register a push token for this device.',
         );
       }
+      if (kIsWeb) {
+        final hasSub = await hasActiveWebPushSubscription(webServiceWorkerPath);
+        if (!hasSub) {
+          await _clearStoredToken();
+          return const PushDeviceState(
+            status: PushDeviceStatus.error,
+            detail:
+                'Browser push subscription was not created for this device. '
+                'Reload and try again.',
+          );
+        }
+      }
       return PushDeviceState(status: PushDeviceStatus.enabled, token: token);
     } catch (e) {
       return PushDeviceState(

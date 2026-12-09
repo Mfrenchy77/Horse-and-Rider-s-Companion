@@ -60,9 +60,32 @@ Future<bool> hasActiveWebPushSubscription(String scriptPath) async {
   }
 }
 
+Future<void> _deleteFirebaseMessagingIndexedDb() async {
+  try {
+    final request = web.window.indexedDB.deleteDatabase(
+      'firebase-messaging-database',
+    );
+    final completer = Completer<void>();
+    final complete = ((web.Event _) {
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+    }).toJS;
+    request
+      ..addEventListener('success', complete)
+      ..addEventListener('error', complete)
+      ..addEventListener('blocked', complete);
+    await completer.future.timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
+    );
+  } catch (_) {}
+}
+
 /// Cleans up any legacy root-scope `/firebase-messaging-sw.js` registration,
-/// registers [scriptPath], and waits briefly until the worker is activated so
-/// FCM registration does not race Firefox's first activation.
+/// registers [scriptPath], waits briefly until the worker is activated, and
+/// clears Firebase Messaging's cached IndexedDB registration if no active
+/// `PushSubscription` exists yet for [scriptPath].
 Future<void> prepareWebPushServiceWorker(String scriptPath) async {
   try {
     final container = web.window.navigator.serviceWorker;
@@ -78,31 +101,36 @@ Future<void> prepareWebPushServiceWorker(String scriptPath) async {
     }
 
     final reg = await container.register(scriptPath.toJS).toDart;
-    if (reg.active != null && reg.active!.state == 'activated') {
-      return;
+    if (reg.active == null || reg.active!.state != 'activated') {
+      final worker = reg.installing ?? reg.waiting ?? reg.active;
+      if (worker != null && worker.state != 'activated') {
+        final completer = Completer<void>();
+        worker.addEventListener(
+          'statechange',
+          ((web.Event _) {
+            final state = worker.state;
+            if ((state == 'activated' || state == 'redundant') &&
+                !completer.isCompleted) {
+              completer.complete();
+            }
+          }).toJS,
+        );
+        await completer.future.timeout(
+          const Duration(seconds: 5),
+          onTimeout: () {},
+        );
+      }
     }
-    final worker = reg.installing ?? reg.waiting ?? reg.active;
-    if (worker != null && worker.state != 'activated') {
-      final completer = Completer<void>();
-      worker.addEventListener(
-        'statechange',
-        ((web.Event _) {
-          final state = worker.state;
-          if ((state == 'activated' || state == 'redundant') &&
-              !completer.isCompleted) {
-            completer.complete();
-          }
-        }).toJS,
-      );
-      await completer.future.timeout(
-        const Duration(seconds: 5),
-        onTimeout: () {},
-      );
+
+    final hasSub = await hasActiveWebPushSubscription(scriptPath);
+    if (!hasSub) {
+      await _deleteFirebaseMessagingIndexedDb();
     }
   } catch (_) {}
 }
 
-/// Unsubscribes any active Web Push subscription owned by [scriptPath].
+/// Unsubscribes any active Web Push subscription owned by [scriptPath] and
+/// clears Firebase Messaging's cached IndexedDB state.
 Future<void> unsubscribeWebPushServiceWorker(String scriptPath) async {
   try {
     final registrations =
@@ -119,4 +147,5 @@ Future<void> unsubscribeWebPushServiceWorker(String scriptPath) async {
       } catch (_) {}
     }
   } catch (_) {}
+  await _deleteFirebaseMessagingIndexedDb();
 }
