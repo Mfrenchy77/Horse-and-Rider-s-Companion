@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:authentication_repository/authentication_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:database_repository/database_repository.dart';
@@ -11,12 +13,16 @@ import 'package:horseandriderscompanion/Initialization/firebase_emulators.dart';
 import 'package:horseandriderscompanion/MainPages/Delete/firebase_account_deletion_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Logbook/logbook_connection_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
+import 'package:horseandriderscompanion/Settings/resource_notification_preferences.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/skill_tree_layout.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
+import 'package:horseandriderscompanion/Utilities/notifications/fcm_service.dart';
+import 'package:horseandriderscompanion/Utilities/notifications/push_notification_service.dart';
 
 class App extends StatefulWidget {
   const App({
@@ -37,6 +43,8 @@ class App extends StatefulWidget {
     this.useCompositeRequestStore = kUseCompositeRequestStore,
     this.mirrorRequestWritesToLegacy = kMirrorRequestWritesToLegacy,
     this._firestore,
+    this._pushNotificationService,
+    this._notificationPreferencesStore,
     // ignore: prefer_initializing_formals
   }) : _messagesRepository = messagesRepository;
 
@@ -68,6 +76,8 @@ class App extends StatefulWidget {
   final bool useCompositeRequestStore;
   final bool mirrorRequestWritesToLegacy;
   final FirebaseFirestore? _firestore;
+  final PushNotificationService? _pushNotificationService;
+  final ResourceNotificationPreferencesStore? _notificationPreferencesStore;
 
   @override
   State<App> createState() => _AppState();
@@ -164,6 +174,16 @@ class _AppState extends State<App> {
               mirrorWritesToLegacy: widget.mirrorRequestWritesToLegacy,
             )
           : FirestoreConnectionRequestStore(firestore: widget._firestore));
+  late final PushNotificationService _pushNotificationService =
+      widget._pushNotificationService ?? const FcmService();
+  late final ResourceNotificationPreferencesStore
+  _notificationPreferencesStore =
+      widget._notificationPreferencesStore ??
+      FirestoreResourceNotificationPreferencesStore(
+        firestore: widget._firestore,
+      );
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
   late final GoRouter _router;
 
   @override
@@ -179,6 +199,7 @@ class _AppState extends State<App> {
       riderProfileRepository: widget._riderProfileRepository,
       authenticationRepository: widget._authenticationRepository,
       accountDeletionRepository: _accountDeletionRepository,
+      pushNotificationService: _pushNotificationService,
       submitCoachingAction: _connections.submit,
       fetchConnection: (id) async {
         final firestore = widget._firestore ?? FirebaseFirestore.instance;
@@ -266,6 +287,12 @@ class _AppState extends State<App> {
         RepositoryProvider<InvitationRepository>.value(
           value: _invitationRepository,
         ),
+        RepositoryProvider<PushNotificationService>.value(
+          value: _pushNotificationService,
+        ),
+        RepositoryProvider<ResourceNotificationPreferencesStore>.value(
+          value: _notificationPreferencesStore,
+        ),
         if (widget._authenticationRepository
             case final AuthenticationRepository repo)
           RepositoryProvider<AuthenticationRepository>.value(value: repo),
@@ -278,6 +305,8 @@ class _AppState extends State<App> {
           child: AppView(
             settingsController: widget.settingsController,
             router: _router,
+            scaffoldMessengerKey: _scaffoldMessengerKey,
+            pushNotificationService: _pushNotificationService,
           ),
         ),
       ),
@@ -285,39 +314,126 @@ class _AppState extends State<App> {
   }
 }
 
-class AppView extends StatelessWidget {
+class AppView extends StatefulWidget {
   const AppView({
     super.key,
     required this.settingsController,
     required this.router,
+    this.scaffoldMessengerKey,
+    this.pushNotificationService,
   });
 
   final SettingsController settingsController;
   final GoRouter router;
+  final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey;
+  final PushNotificationService? pushNotificationService;
+
+  @override
+  State<AppView> createState() => _AppViewState();
+}
+
+class _AppViewState extends State<AppView> {
+  StreamSubscription<PushNotificationTap>? _tapSubscription;
+  StreamSubscription<PushNotificationTap>? _foregroundSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    final pushService = widget.pushNotificationService;
+    if (pushService != null) {
+      _tapSubscription = pushService.onNotificationTap.listen(
+        _openNotificationTarget,
+      );
+      _foregroundSubscription = pushService.onForegroundNotification.listen(
+        _showForegroundNotification,
+      );
+      unawaited(_handleInitialNotificationTap(pushService));
+    }
+  }
+
+  Future<void> _handleInitialNotificationTap(
+    PushNotificationService pushService,
+  ) async {
+    final initialTap = await pushService.getInitialNotificationTap();
+    if (!mounted || initialTap == null) return;
+    _openNotificationTarget(initialTap);
+  }
+
+  void _openNotificationTarget(PushNotificationTap tap) {
+    final resourceId = tap.resourceId?.trim() ?? '';
+    if (resourceId.isNotEmpty) {
+      widget.router.goNamed(
+        ResourceCommentPage.name,
+        pathParameters: {ResourceCommentPage.pathParams: resourceId},
+      );
+      return;
+    }
+    final route = tap.route?.trim() ?? '';
+    if (route.startsWith('/')) {
+      widget.router.go(route);
+    }
+  }
+
+  void _showForegroundNotification(PushNotificationTap tap) {
+    final messenger = widget.scaffoldMessengerKey?.currentState;
+    if (messenger == null) return;
+    final title = tap.title?.trim() ?? '';
+    final body = tap.body?.trim() ?? '';
+    final message = [
+      if (title.isNotEmpty) title,
+      if (body.isNotEmpty) body,
+    ].join(' — ');
+    if (message.isEmpty) return;
+
+    final hasTarget =
+        (tap.resourceId?.trim().isNotEmpty ?? false) ||
+        (tap.route?.startsWith('/') ?? false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: hasTarget
+              ? SnackBarAction(
+                  label: 'Open',
+                  onPressed: () => _openNotificationTarget(tap),
+                )
+              : null,
+        ),
+      );
+  }
+
+  @override
+  void dispose() {
+    _tapSubscription?.cancel();
+    _foregroundSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: settingsController,
+      animation: widget.settingsController,
       builder: (context, child) {
         return MaterialApp.router(
+          scaffoldMessengerKey: widget.scaffoldMessengerKey,
           title: "Horse & Rider's Companion",
           debugShowCheckedModeBanner: false,
 
           // Theme
-          theme: settingsController.theme,
-          darkTheme: settingsController.darkTheme,
-          themeMode: settingsController.darkMode,
+          theme: widget.settingsController.theme,
+          darkTheme: widget.settingsController.darkTheme,
+          themeMode: widget.settingsController.darkMode,
           builder: (context, child) {
             final gradients = Theme.of(context).extension<SurfaceGradients>();
             return DecoratedBox(
               decoration: BoxDecoration(gradient: gradients?.background),
               child: SettingsControllerScope(
-                controller: settingsController,
+                controller: widget.settingsController,
                 child: ResourceLayoutScope(
-                  layout: settingsController.resourceLayout,
+                  layout: widget.settingsController.resourceLayout,
                   child: SkillTreeLayoutScope(
-                    layout: settingsController.skillTreeLayout,
+                    layout: widget.settingsController.skillTreeLayout,
                     child: child ?? const SizedBox.shrink(),
                   ),
                 ),
@@ -326,7 +442,7 @@ class AppView extends StatelessWidget {
           },
 
           // Modern, single-parameter config
-          routerConfig: router,
+          routerConfig: widget.router,
 
           // Localization (English only + Quill)
           localizationsDelegates: const [

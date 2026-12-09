@@ -889,6 +889,24 @@ async function cleanupProfileAndTokens(db, uid, email) {
     }
   }
 
+  for (const collectionName of [
+    'NewResourceWeeklyQueue',
+    'NewResourceNotificationDeliveries',
+  ]) {
+    const col = db.collection(collectionName);
+    if (typeof col.where === 'function') {
+      const qs = await col.where('uid', '==', uid).get();
+      for (const doc of qs.docs) {
+        await doc.ref.delete();
+      }
+    }
+  }
+  const prefsRef = db.collection('NotificationPreferences').doc(uid);
+  const prefsSnap = await prefsRef.get();
+  if (prefsSnap.exists) {
+    await prefsRef.delete();
+  }
+
   const profileIds = new Set([profileId(email), profileId(normalized)].filter(Boolean));
   const uidProfiles = await db.collection('Rider_Profile').where('ownerUid', '==', uid).get();
   for (const doc of uidProfiles.docs) {

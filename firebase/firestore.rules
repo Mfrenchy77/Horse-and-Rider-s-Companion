@@ -596,6 +596,66 @@ service cloud.firestore {
         || (verifiedAuth() && emailDoc.lower() == verifiedLowerEmail());
     }
 
+    function validNewResourcesChannelMap(channels) {
+      return channels is map
+        && channels.keys().hasOnly(['email', 'push'])
+        && channels.get('email', true) is bool
+        && channels.get('push', false) is bool;
+    }
+
+    function validNewResourcesConfig(config) {
+      return config is map
+        && config.keys().hasOnly([
+          'mode',
+          'channels',
+          'includeMyLearningSkills',
+          'selectedHorseIds',
+          'enabledAt',
+          'updatedAt'
+        ])
+        && config.mode in ['off', 'weekly', 'instant']
+        && (!('channels' in config) || validNewResourcesChannelMap(config.channels))
+        && (!('includeMyLearningSkills' in config) || config.includeMyLearningSkills is bool)
+        && (
+          !('selectedHorseIds' in config)
+          || (
+            config.selectedHorseIds is list
+            && config.selectedHorseIds.size() <= 100
+          )
+        );
+    }
+
+    match /NotificationPreferences/{uid} {
+      allow get, delete: if verifiedAuth() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if verifiedAuth()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'ownerUid',
+          'riderEmail',
+          'riderProfileId',
+          'newResources',
+          'updatedAt'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.riderEmail is string
+        && request.resource.data.riderEmail.lower() == verifiedLowerEmail()
+        && request.resource.data.get('riderProfileId', '') is string
+        && validNewResourcesConfig(request.resource.data.newResources);
+    }
+
+    match /ResourceNotificationState/{resourceId} {
+      allow read, write: if false;
+    }
+
+    match /NewResourceNotificationDeliveries/{deliveryId} {
+      allow read, write: if false;
+    }
+
+    match /NewResourceWeeklyQueue/{queueId} {
+      allow read, write: if false;
+    }
+
     match /Invitations/{invitationId} {
       allow read, write: if false;
 

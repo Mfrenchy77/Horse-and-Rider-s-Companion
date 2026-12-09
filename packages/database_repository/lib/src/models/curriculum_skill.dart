@@ -575,13 +575,13 @@ class CurriculumSkill {
   bool matchesQuery(String query) {
     final q = normalizeSearchText(query);
     if (q.isEmpty) return true;
-    if (normalizeSearchText(name).contains(q)) return true;
+    if (matchesSearchPhrase(name, query)) return true;
     for (final alias in aliases) {
-      if (normalizeSearchText(alias).contains(q)) return true;
+      if (matchesSearchPhrase(alias, query)) return true;
     }
     for (final def in levels.values) {
       for (final c in def.components) {
-        if (normalizeSearchText(c.title).contains(q)) return true;
+        if (matchesSearchPhrase(c.title, query)) return true;
       }
     }
     return false;
@@ -650,6 +650,74 @@ DateTime? parseFlexibleDateTime(Object? value) {
   if (value is String) return DateTime.tryParse(value);
   if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
   return null;
+}
+
+/// Matches [candidate] against [query] with accent-folding, case-insensitive
+/// substring matching plus light multi-word stemming fallback (e.g.
+/// "Yielding the Hindquarters" matches "Yield the hindquarters").
+bool matchesSearchPhrase(String candidate, String query) {
+  final normalizedQuery = normalizeSearchText(query);
+  if (normalizedQuery.isEmpty) return true;
+  final normalizedCandidate = normalizeSearchText(candidate);
+  if (normalizedCandidate.contains(normalizedQuery)) return true;
+
+  final queryTokens = _meaningfulStems(normalizedQuery);
+  if (queryTokens.length < 2) return false;
+  final candidateTokens = _meaningfulStems(normalizedCandidate);
+  return _containsAdjacentStems(candidateTokens, queryTokens);
+}
+
+bool _containsAdjacentStems(List<String> candidate, List<String> query) {
+  if (query.isEmpty || candidate.length < query.length) return false;
+  for (var i = 0; i <= candidate.length - query.length; i++) {
+    var matched = true;
+    for (var j = 0; j < query.length; j++) {
+      if (candidate[i + j] != query[j]) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return true;
+  }
+  return false;
+}
+
+const Set<String> _searchStopWords = {
+  'a',
+  'an',
+  'and',
+  'for',
+  'from',
+  'in',
+  'of',
+  'on',
+  'the',
+  'to',
+  'with',
+};
+
+List<String> _meaningfulStems(String normalizedText) {
+  return normalizedText
+      .split(RegExp('[^a-z0-9]+'))
+      .where((token) => token.isNotEmpty && !_searchStopWords.contains(token))
+      .map(_stemSearchToken)
+      .toList();
+}
+
+String _stemSearchToken(String token) {
+  if (token.length >= 6 && token.endsWith('ing')) {
+    return token.substring(0, token.length - 3);
+  }
+  if (token.length >= 5 && token.endsWith('ed')) {
+    return token.substring(0, token.length - 2);
+  }
+  if (token.length >= 5 && token.endsWith('es') && !token.endsWith('sses')) {
+    return token.substring(0, token.length - 2);
+  }
+  if (token.length >= 4 && token.endsWith('s') && !token.endsWith('ss')) {
+    return token.substring(0, token.length - 1);
+  }
+  return token;
 }
 
 /// Lowercase + basic diacritic folding for accent-insensitive search.

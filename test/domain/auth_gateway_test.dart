@@ -141,10 +141,7 @@ class _InMemoryAuthGateway implements AuthGateway {
   Future<void> dispose() => _controller.close();
 }
 
-class _NoOpPushService implements PushNotificationService {
-  @override
-  Future<void> ensureRegistered(String userEmail) async {}
-}
+class _NoOpPushService extends NoOpPushNotificationService {}
 
 class _StubMessagesStore implements MessagesStore {
   @override

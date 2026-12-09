@@ -111,10 +111,7 @@ class _FakeAccountDeletionRepository implements AccountDeletionRepository {
   }
 }
 
-class _NoOpPushService implements PushNotificationService {
-  @override
-  Future<void> ensureRegistered(String userEmail) async {}
-}
+class _NoOpPushService extends NoOpPushNotificationService {}
 
 class _EmptyMessagesStore implements MessagesStore {
   @override

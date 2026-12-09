@@ -32,6 +32,14 @@ const {
 const {defineSecret} = require('firebase-functions/params');
 const dictionaryRateSecret = defineSecret('DICTIONARY_RATE_SECRET');
 const iframelyApiKeySecret = defineSecret('IFRAMELY_API_KEY');
+const emailApiKeySecret = defineSecret('EMAIL_API_KEY');
+const notificationUnsubscribeSecret = defineSecret('NOTIFICATION_UNSUBSCRIBE_SECRET');
+const {createEmailSender} = require('./email_delivery');
+const {
+  onResourceWrittenHandler,
+  runWeeklyResourceRoundup,
+  unsubscribeResourceNotificationsHandler,
+} = require('./resource_notifications');
 
 exports.submitDictionarySuggestion = onCall(
     {region: 'us-central1', enforceAppCheck: !dictionaryEmulator, secrets: [dictionaryRateSecret]},
@@ -278,17 +286,27 @@ async function sendPush(tokens, payload) {
   }
 }
 
-async function sendEmail(emails, mail) {
-  if (!emails || emails.length === 0) return;
-  // TODO: Integrate a provider (SendGrid/Mailgun) and set API key env.
-  logger.info('Email notification stub skipped', {
-    recipientCount: emails.length,
-    hasSubject: Boolean(mail && mail.subject),
+function safeSecretValue(secret) {
+  try {
+    return String(secret.value() || '').trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+function resolveNotificationEmailSender() {
+  return createEmailSender({
+    apiKey: safeSecretValue(emailApiKeySecret),
+    log: logger,
   });
 }
 
+async function sendEmail(emails, mail) {
+  return resolveNotificationEmailSender()(emails, mail);
+}
+
 exports.onRequestCreated = onDocumentCreated(
-    'Requests/{requestId}',
+    {document: 'Requests/{requestId}', secrets: [emailApiKeySecret]},
     async (event) => {
       try {
         const snap = event.data;
@@ -325,4 +343,49 @@ exports.onRequestCreated = onDocumentCreated(
         logger.error('onRequestCreated error', e);
       }
     },
+);
+
+/** ------------------------------------------------------------------------ */
+/** New Resources for Skills I'm Learning Notifications                      */
+/** ------------------------------------------------------------------------ */
+
+exports.onResourceWritten = onDocumentWritten(
+    {
+      document: 'Resources/{resourceId}',
+      region: 'us-central1',
+      secrets: [emailApiKeySecret, notificationUnsubscribeSecret],
+    },
+    async (event) => onResourceWrittenHandler(admin.firestore(), {
+      auth: admin.auth(),
+      messaging: admin.messaging(),
+      sendEmail: resolveNotificationEmailSender(),
+      unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
+    })(event),
+);
+
+exports.sendWeeklyResourceRoundup = onSchedule(
+    {
+      schedule: 'every monday 14:00',
+      timeZone: 'UTC',
+      region: 'us-central1',
+      secrets: [emailApiKeySecret, notificationUnsubscribeSecret],
+    },
+    async () => {
+      const result = await runWeeklyResourceRoundup(admin.firestore(), {
+        auth: admin.auth(),
+        sendEmail: resolveNotificationEmailSender(),
+        unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
+      });
+      logger.info('Completed weekly resource notification roundup', result);
+    },
+);
+
+exports.unsubscribeResourceNotifications = onRequest(
+    {
+      region: 'us-central1',
+      secrets: [notificationUnsubscribeSecret],
+    },
+    (req, res) => unsubscribeResourceNotificationsHandler(admin.firestore(), {
+      unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
+    })(req, res),
 );

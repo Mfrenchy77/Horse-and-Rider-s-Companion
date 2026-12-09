@@ -4,20 +4,40 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/push_notification_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FcmService implements PushNotificationService {
-  const FcmService();
+  const FcmService({this.webVapidKeyOverride});
+
+  /// Optional Web Push key override (useful in tests).
+  final String? webVapidKeyOverride;
+
+  /// Web Push certificate key passed at build time via
+  /// `--dart-define=FCM_WEB_VAPID_KEY=<public-vapid-key>`.
+  static const String webVapidKey = String.fromEnvironment('FCM_WEB_VAPID_KEY');
+  static const String webServiceWorkerPath = '/firebase-messaging-sw.js';
+  static const String _storedTokenPrefsKey = 'fcm_registered_device_token';
 
   static StreamSubscription<String>? _onRegisteredSubscription;
+  static final StreamController<PushNotificationTap> _tapController =
+      StreamController<PushNotificationTap>.broadcast();
+  static final StreamController<PushNotificationTap> _foregroundController =
+      StreamController<PushNotificationTap>.broadcast();
+  static bool _messageStreamsWired = false;
 
-  @override
-  Future<void> ensureRegistered(String userEmail) {
-    return FcmService.registerDevice(userEmail);
+  String get _effectiveWebVapidKey {
+    final override = webVapidKeyOverride?.trim() ?? '';
+    return override.isNotEmpty ? override : webVapidKey.trim();
   }
 
   /// Returns the normalized platform identifier for FCM token records.
   @visibleForTesting
-  static String platformName([TargetPlatform? platform]) {
+  static String platformName([TargetPlatform? platform]) =>
+      platformNameFor(platform: platform);
+
+  @visibleForTesting
+  static String platformNameFor({TargetPlatform? platform, bool? isWeb}) {
+    if (isWeb ?? kIsWeb) return 'web';
     final target = platform ?? defaultTargetPlatform;
     return switch (target) {
       TargetPlatform.android => 'android',
@@ -26,42 +46,320 @@ class FcmService implements PushNotificationService {
     };
   }
 
-  /// Request permission, get token, and store it under
-  /// `RiderProfiles/<email>/tokens/<token>`.
-  static Future<void> registerDevice(String email) async {
+  static bool _isAuthorized(AuthorizationStatus status) =>
+      status == AuthorizationStatus.authorized ||
+      status == AuthorizationStatus.provisional;
+
+  void _ensureMessageStreamsWired() {
+    if (_messageStreamsWired) return;
+    _messageStreamsWired = true;
     try {
-      final normalizedEmail = email.trim().toLowerCase();
-      if (kIsWeb || normalizedEmail.isEmpty) return;
+      FirebaseMessaging.onMessageOpenedApp.listen((message) {
+        final tap = PushNotificationTap.parseFromData(
+          message.data,
+          title: message.notification?.title,
+          body: message.notification?.body,
+        );
+        if (tap != null) {
+          _tapController.add(tap);
+        }
+      });
+      FirebaseMessaging.onMessage.listen((message) {
+        final tap = PushNotificationTap.parseFromData(
+          message.data,
+          title: message.notification?.title,
+          body: message.notification?.body,
+        );
+        if (tap != null) {
+          _foregroundController.add(tap);
+        }
+      });
+    } catch (_) {
+      _messageStreamsWired = false;
+    }
+  }
+
+  @override
+  Stream<PushNotificationTap> get onNotificationTap {
+    _ensureMessageStreamsWired();
+    return _tapController.stream;
+  }
+
+  @override
+  Stream<PushNotificationTap> get onForegroundNotification {
+    _ensureMessageStreamsWired();
+    return _foregroundController.stream;
+  }
+
+  @override
+  Future<PushNotificationTap?> getInitialNotificationTap() async {
+    try {
+      final message = await FirebaseMessaging.instance.getInitialMessage();
+      if (message == null) return null;
+      return PushNotificationTap.parseFromData(
+        message.data,
+        title: message.notification?.title,
+        body: message.notification?.body,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Silently refreshes the device token only when notification permission is
+  /// already granted so loading a profile never surprises a web or native user
+  /// with an unprompted permission dialog.
+  @override
+  Future<void> ensureRegistered(String userEmail) async {
+    try {
+      final normalizedEmail = userEmail.trim().toLowerCase();
+      if (normalizedEmail.isEmpty) return;
+      if (kIsWeb && _effectiveWebVapidKey.isEmpty) return;
 
       final messaging = FirebaseMessaging.instance;
-      final db = FirebaseFirestore.instance;
+      if (!await messaging.isSupported()) return;
 
-      // Request permissions on iOS
-      await messaging.requestPermission();
+      final settings = await messaging.getNotificationSettings();
+      if (!_isAuthorized(settings.authorizationStatus)) return;
 
-      await _onRegisteredSubscription?.cancel();
-      _onRegisteredSubscription = messaging.onRegistered.listen((token) async {
-        if (token.isEmpty) return;
+      _ensureMessageStreamsWired();
+      await _registerAndPersistToken(
+        messaging: messaging,
+        normalizedEmail: normalizedEmail,
+      );
+    } catch (_) {
+      // Best-effort refresh; UI status reports explicit problems on demand.
+    }
+  }
 
-        final doc = db
+  @override
+  Future<PushDeviceState> getDeviceStatus(String userEmail) async {
+    try {
+      if (kIsWeb && _effectiveWebVapidKey.isEmpty) {
+        return const PushDeviceState(status: PushDeviceStatus.missingWebConfig);
+      }
+      final messaging = FirebaseMessaging.instance;
+      if (!await messaging.isSupported()) {
+        return const PushDeviceState(status: PushDeviceStatus.unsupported);
+      }
+      final settings = await messaging.getNotificationSettings();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        return const PushDeviceState(status: PushDeviceStatus.denied);
+      }
+      if (!_isAuthorized(settings.authorizationStatus)) {
+        return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
+      }
+      final storedToken = await _readStoredToken();
+      if (storedToken != null && storedToken.isNotEmpty) {
+        return PushDeviceState(
+          status: PushDeviceStatus.enabled,
+          token: storedToken,
+        );
+      }
+      final normalizedEmail = userEmail.trim().toLowerCase();
+      if (normalizedEmail.isNotEmpty) {
+        final refreshed = await _registerAndPersistToken(
+          messaging: messaging,
+          normalizedEmail: normalizedEmail,
+        );
+        if (refreshed != null && refreshed.isNotEmpty) {
+          return PushDeviceState(
+            status: PushDeviceStatus.enabled,
+            token: refreshed,
+          );
+        }
+      }
+      return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
+    } catch (e) {
+      return PushDeviceState(
+        status: PushDeviceStatus.error,
+        detail: e.toString(),
+      );
+    }
+  }
+
+  @override
+  Future<PushDeviceState> enableOnThisDevice(
+    String userEmail, {
+    String? uid,
+  }) async {
+    try {
+      final normalizedEmail = userEmail.trim().toLowerCase();
+      if (normalizedEmail.isEmpty) {
+        return const PushDeviceState(
+          status: PushDeviceStatus.error,
+          detail: 'Sign in with a verified email to enable push notifications.',
+        );
+      }
+      if (kIsWeb && _effectiveWebVapidKey.isEmpty) {
+        return const PushDeviceState(status: PushDeviceStatus.missingWebConfig);
+      }
+      final messaging = FirebaseMessaging.instance;
+      if (!await messaging.isSupported()) {
+        return const PushDeviceState(status: PushDeviceStatus.unsupported);
+      }
+
+      final current = await messaging.getNotificationSettings();
+      if (current.authorizationStatus == AuthorizationStatus.denied) {
+        return const PushDeviceState(status: PushDeviceStatus.denied);
+      }
+
+      final settings = _isAuthorized(current.authorizationStatus)
+          ? current
+          : await messaging.requestPermission();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        return const PushDeviceState(status: PushDeviceStatus.denied);
+      }
+      if (!_isAuthorized(settings.authorizationStatus)) {
+        return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
+      }
+
+      _ensureMessageStreamsWired();
+      final token = await _registerAndPersistToken(
+        messaging: messaging,
+        normalizedEmail: normalizedEmail,
+        uid: uid,
+      );
+      if (token == null || token.isEmpty) {
+        return const PushDeviceState(
+          status: PushDeviceStatus.error,
+          detail: 'Could not register a push token for this device.',
+        );
+      }
+      return PushDeviceState(status: PushDeviceStatus.enabled, token: token);
+    } catch (e) {
+      return PushDeviceState(
+        status: PushDeviceStatus.error,
+        detail: e.toString(),
+      );
+    }
+  }
+
+  @override
+  Future<PushDeviceState> disableOnThisDevice(String userEmail) async {
+    try {
+      final normalizedEmail = userEmail.trim().toLowerCase();
+      final storedToken = await _readStoredToken();
+      if (normalizedEmail.isNotEmpty &&
+          storedToken != null &&
+          storedToken.isNotEmpty) {
+        await FirebaseFirestore.instance
             .collection('RiderProfiles')
             .doc(normalizedEmail)
             .collection('tokens')
-            .doc(token);
-
-        await doc.set(
-          {
-            'token': token,
-            'platform': platformName(),
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-          SetOptions(merge: true),
-        );
-      });
-
-      await messaging.register();
-    } catch (_) {
-      // Silently ignore; notifications are best-effort
+            .doc(storedToken)
+            .delete();
+      }
+      await _clearStoredToken();
+      final messaging = FirebaseMessaging.instance;
+      if (await messaging.isSupported()) {
+        await messaging.unregister();
+      }
+      return await getDeviceStatus(userEmail);
+    } catch (e) {
+      return PushDeviceState(
+        status: PushDeviceStatus.error,
+        detail: e.toString(),
+      );
     }
+  }
+
+  Future<String?> _registerAndPersistToken({
+    required FirebaseMessaging messaging,
+    required String normalizedEmail,
+    String? uid,
+  }) async {
+    final completer = Completer<String?>();
+    await _onRegisteredSubscription?.cancel();
+    _onRegisteredSubscription = messaging.onRegistered.listen((token) async {
+      if (token.isEmpty) return;
+      await _persistToken(
+        normalizedEmail: normalizedEmail,
+        token: token,
+        uid: uid,
+      );
+      if (!completer.isCompleted) {
+        completer.complete(token);
+      }
+    });
+
+    final vapidKey = kIsWeb ? _effectiveWebVapidKey : null;
+    const swPath = kIsWeb ? webServiceWorkerPath : null;
+    await messaging.register(
+      vapidKey: vapidKey,
+      serviceWorkerScriptPath: swPath,
+    );
+
+    String? token;
+    try {
+      token = await completer.future.timeout(const Duration(seconds: 2));
+    } on TimeoutException {
+      token = null;
+    }
+
+    if (token == null || token.isEmpty) {
+      // ignore: deprecated_member_use
+      final fallback = await messaging.getToken(
+        vapidKey: vapidKey,
+        serviceWorkerScriptPath: swPath,
+      );
+      if (fallback != null && fallback.isNotEmpty) {
+        token = fallback;
+        await _persistToken(
+          normalizedEmail: normalizedEmail,
+          token: token,
+          uid: uid,
+        );
+      }
+    }
+    return token;
+  }
+
+  Future<void> _persistToken({
+    required String normalizedEmail,
+    required String token,
+    String? uid,
+  }) async {
+    await _writeStoredToken(token);
+    final doc = FirebaseFirestore.instance
+        .collection('RiderProfiles')
+        .doc(normalizedEmail)
+        .collection('tokens')
+        .doc(token);
+    final trimmedUid = uid?.trim() ?? '';
+    await doc.set({
+      'token': token,
+      'platform': platformName(),
+      if (trimmedUid.isNotEmpty) 'uid': trimmedUid,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  static Future<String?> _readStoredToken() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(_storedTokenPrefsKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _writeStoredToken(String token) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_storedTokenPrefsKey, token);
+    } catch (_) {}
+  }
+
+  static Future<void> _clearStoredToken() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_storedTokenPrefsKey);
+    } catch (_) {}
+  }
+
+  /// Legacy compatibility helper preserving existing callers.
+  static Future<void> registerDevice(String email) {
+    return const FcmService().ensureRegistered(email);
   }
 }

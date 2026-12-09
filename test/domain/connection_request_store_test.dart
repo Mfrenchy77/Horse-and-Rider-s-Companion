@@ -13,10 +13,7 @@ import 'package:horseandriderscompanion/Utilities/notifications/push_notificatio
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _NoOpPushService implements PushNotificationService {
-  @override
-  Future<void> ensureRegistered(String userEmail) async {}
-}
+class _NoOpPushService extends NoOpPushNotificationService {}
 
 class _MockMessagesStore extends Mock implements MessagesStore {}
 

@@ -32,7 +32,7 @@ class _MockHorseProfileRepository extends Mock
 class _MockAuthenticationRepository extends Mock
     implements AuthenticationRepository {}
 
-class _FakePushNotificationService implements PushNotificationService {
+class _FakePushNotificationService extends NoOpPushNotificationService {
   final List<String> registeredEmails = [];
 
   @override

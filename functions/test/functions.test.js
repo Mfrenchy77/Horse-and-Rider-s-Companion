@@ -57,7 +57,11 @@ function harness({fetch, conversation, tokens = ['token-1'], existingRequestIds 
     'cors': () => (req, res, next) => next(),
     'firebase-admin': admin,
     'firebase-functions/logger': {error: (...args) => errors.push(args), info() {}},
-    'firebase-functions/params': {defineSecret: () => ({value: () => 'test-secret'})},
+    'firebase-functions/params': {
+      defineSecret: (name) => ({
+        value: () => (name === 'EMAIL_API_KEY' ? '' : 'test-secret'),
+      }),
+    },
     'firebase-functions/v2/https': {onRequest: (_, handler) => handler, onCall: (_, handler) => handler},
     'firebase-functions/v2/firestore': {
       onDocumentCreated: (_, handler) => handler,
@@ -80,7 +84,10 @@ function harness({fetch, conversation, tokens = ['token-1'], existingRequestIds 
       id === './curriculum_revisions' ? require('../curriculum_revisions') :
       id === './share_preview' ? require('../share_preview') :
       id === './public_horse_profile' ? require('../public_horse_profile') :
-      id === './public_rider_profile' ? require('../public_rider_profile') : require(id)),
+      id === './public_rider_profile' ? require('../public_rider_profile') :
+      id === './email_delivery' ? require('../email_delivery') :
+      id === './resource_notifications' ? require('../resource_notifications') :
+      id === './curriculum_chunks' ? require('../curriculum_chunks') : require(id)),
   }, {filename: 'index.js'});
   return {handlers: exports, pushes, errors, tokenOwners};
 }

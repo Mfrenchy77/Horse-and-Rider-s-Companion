@@ -140,7 +140,7 @@ class ResourceSkillCatalog {
   }) {
     final q = normalizeSearchText(query);
     if (q.isEmpty) return true;
-    if (normalizeSearchText(skill.skillName).contains(q)) return true;
+    if (matchesSearchPhrase(skill.skillName, query)) return true;
     final subjectText = skill.rider ? 'rider' : 'horse';
     final realmText = normalizeSearchText(
       skill.category.name.replaceAll('_', ' '),

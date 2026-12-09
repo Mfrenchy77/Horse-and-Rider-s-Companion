@@ -93,6 +93,15 @@
         ]
       },
       {
+        "source": "/firebase-messaging-sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/version.json",
         "headers": [
           {
@@ -120,6 +129,10 @@
       {
         "source": "/invite/**",
         "function": "sharePreview"
+      },
+      {
+        "source": "/notifications/unsubscribe",
+        "function": "unsubscribeResourceNotifications"
       },
       {
         "source": "**",

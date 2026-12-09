@@ -6,6 +6,7 @@ import 'package:horseandriderscompanion/CommonWidgets/max_width_box.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Delete/delete_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_settings_section.dart';
+import 'package:horseandriderscompanion/Settings/notifications_settings_section.dart';
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/skill_tree_layout.dart';
@@ -187,6 +188,7 @@ class SettingsView extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const _SettingsNotificationsSection(),
                       const _SettingsDictionarySection(),
                       const _SettingsAccountSection(),
                     ],
@@ -197,6 +199,38 @@ class SettingsView extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SettingsNotificationsSection extends StatelessWidget {
+  const _SettingsNotificationsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    AppCubit? cubit;
+    try {
+      cubit = context.read<AppCubit>();
+    } catch (_) {
+      cubit = null;
+    }
+    if (cubit == null) return const SizedBox.shrink();
+
+    return BlocSelector<AppCubit, AppState, bool>(
+      bloc: cubit,
+      selector: (state) => state.isSignedInUser,
+      builder: (context, isSignedIn) {
+        if (!isSignedIn) return const SizedBox.shrink();
+        return const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: AppTokens.spaceLg),
+            AppSectionHeader(title: 'Notifications'),
+            SizedBox(height: AppTokens.spaceSm),
+            ResourceNotificationsSettingsSection(),
+          ],
+        );
+      },
     );
   }
 }
