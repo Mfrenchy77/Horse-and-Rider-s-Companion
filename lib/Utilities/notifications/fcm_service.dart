@@ -16,7 +16,7 @@ class FcmService implements PushNotificationService {
   /// Web Push certificate key passed at build time via
   /// `--dart-define=FCM_WEB_VAPID_KEY=<public-vapid-key>`.
   static const String webVapidKey = String.fromEnvironment('FCM_WEB_VAPID_KEY');
-  static const String webServiceWorkerPath = '/firebase-messaging-sw.js';
+  static const String webServiceWorkerPath = '/push/firebase-messaging-sw.js';
   static const String _storedTokenPrefsKey = 'fcm_registered_device_token';
 
   static StreamSubscription<String>? _onRegisteredSubscription;

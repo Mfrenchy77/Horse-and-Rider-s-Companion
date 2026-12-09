@@ -93,7 +93,7 @@
         ]
       },
       {
-        "source": "/firebase-messaging-sw.js",
+        "source": "/push/firebase-messaging-sw.js",
         "headers": [
           {
             "key": "Cache-Control",
