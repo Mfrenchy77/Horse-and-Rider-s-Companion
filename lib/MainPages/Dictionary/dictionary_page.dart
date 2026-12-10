@@ -16,6 +16,8 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_reposito
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_suggestion_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_card.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -28,12 +30,14 @@ class DictionaryPage extends StatefulWidget {
     this.initialQuery = '',
     this.repository,
     this.knownTermsRepository,
+    this.termOfTheWeekRepository,
   });
   static const path = '/Dictionary';
   final String? slug;
   final String initialQuery;
   final DictionaryRepository? repository;
   final KnownTermsRepository? knownTermsRepository;
+  final TermOfTheWeekRepository? termOfTheWeekRepository;
 
   @override
   State<DictionaryPage> createState() => _DictionaryPageState();
@@ -41,7 +45,11 @@ class DictionaryPage extends StatefulWidget {
 
 class _DictionaryPageState extends State<DictionaryPage> {
   late final repository = widget.repository ?? DictionaryRepository();
+  late final _termOfTheWeekRepository =
+      widget.termOfTheWeekRepository ?? const TermOfTheWeekRepository();
   late Future<List<DictionaryEntry>> _entries = _load();
+  late final Future<TermOfTheWeekEdition?> _termOfTheWeek =
+      _termOfTheWeekRepository.fetchCurrent();
   Map<String, String> _skillLabels = {};
 
   Future<List<DictionaryEntry>> _load() async {
@@ -262,6 +270,20 @@ class _DictionaryPageState extends State<DictionaryPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!hasFilters)
+          FutureBuilder<TermOfTheWeekEdition?>(
+            future: _termOfTheWeek,
+            builder: (context, totwSnapshot) {
+              final edition = totwSnapshot.data;
+              if (edition == null || !edition.isValid) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppTokens.spaceMd),
+                child: TermOfTheWeekCard(edition: edition),
+              );
+            },
+          ),
         AppSurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

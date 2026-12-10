@@ -40,6 +40,10 @@ const {
   runWeeklyResourceRoundup,
   unsubscribeResourceNotificationsHandler,
 } = require('./resource_notifications');
+const {
+  dispatchTermOfTheWeek,
+  unsubscribeTermOfTheWeekHandler,
+} = require('./term_of_the_week');
 
 exports.submitDictionarySuggestion = onCall(
     {region: 'us-central1', enforceAppCheck: !dictionaryEmulator, secrets: [dictionaryRateSecret]},
@@ -388,6 +392,42 @@ exports.unsubscribeResourceNotifications = onRequest(
       secrets: [notificationUnsubscribeSecret],
     },
     (req, res) => unsubscribeResourceNotificationsHandler(admin.firestore(), {
+      unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
+    })(req, res),
+);
+
+/** ------------------------------------------------------------------------ */
+/** Term of the Week Notifications                                           */
+/** ------------------------------------------------------------------------ */
+
+exports.dispatchTermOfTheWeek = onSchedule(
+    {
+      schedule: 'every 30 minutes',
+      timeZone: 'UTC',
+      region: 'us-central1',
+      secrets: [emailApiKeySecret, notificationUnsubscribeSecret],
+    },
+    async () => {
+      // Guarded until release authorization and active cadence approval.
+      if (process.env.TERM_OF_THE_WEEK_DISPATCH_ENABLED !== 'true') {
+        return;
+      }
+      const result = await dispatchTermOfTheWeek(admin.firestore(), {
+        auth: admin.auth(),
+        messaging: admin.messaging(),
+        sendEmail: resolveNotificationEmailSender(),
+        unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
+      });
+      logger.info('Completed Term of the Week dispatch pass', result);
+    },
+);
+
+exports.unsubscribeTermOfTheWeek = onRequest(
+    {
+      region: 'us-central1',
+      secrets: [notificationUnsubscribeSecret],
+    },
+    (req, res) => unsubscribeTermOfTheWeekHandler(admin.firestore(), {
       unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
     })(req, res),
 );

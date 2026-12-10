@@ -106,11 +106,16 @@ function renderAppDarkEmailShell({
   introHtml = '',
   contentHtml,
   footerReason,
+  footerSecondaryNote = 'Connection requests and account emails are managed separately.',
+  unsubscribeLinkLabel = 'Unsubscribe from New Resource updates',
   unsubscribeUrl,
   appOrigin,
 }) {
   const origin = String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
   const settingsUrl = `${origin}/Profile/Settings`;
+  const footerLine = footerSecondaryNote ?
+    `${escapeHtml(footerReason)} ${escapeHtml(footerSecondaryNote)}` :
+    escapeHtml(footerReason);
 
   return [
     '<!DOCTYPE html>',
@@ -140,11 +145,11 @@ function renderAppDarkEmailShell({
     '</td></tr>',
     // Footer
     '<tr><td style="background-color:#102126;padding:18px 24px;border-top:1px solid #2A434A;font-size:12px;line-height:1.6;color:#8FA1A6;">',
-    `<p style="margin:0 0 8px;">${escapeHtml(footerReason)} Connection requests and account emails are managed separately.</p>`,
+    `<p style="margin:0 0 8px;">${footerLine}</p>`,
     '<p style="margin:0;">',
-    `<a href="${escapeHtml(settingsUrl)}" style="color:#F29A81;text-decoration:underline;">Manage notification settings</a>`,
+    `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#F29A81;text-decoration:underline;">${escapeHtml(unsubscribeLinkLabel)}</a>`,
     ' &nbsp;&middot;&nbsp; ',
-    `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#F29A81;text-decoration:underline;">Unsubscribe from New Resource updates</a>`,
+    `<a href="${escapeHtml(settingsUrl)}" style="color:#F29A81;text-decoration:underline;">Manage notification settings</a>`,
     '</p>',
     '</td></tr>',
     '</table>',
@@ -1818,9 +1823,12 @@ module.exports = {
   DELIVERIES_COLLECTION,
   PREFERENCES_COLLECTION,
   RESOURCE_STATE_COLLECTION,
+  STALE_TOKEN_ERROR_CODES,
+  TOKEN_PARENTS_COLLECTION,
   WEEKLY_CLAIMS_COLLECTION,
   WEEKLY_QUEUE_COLLECTION,
   claimWeeklyRoundupBatch,
+  escapeHtml,
   formatInstantEmail,
   formatPushPayload,
   formatWeeklyRoundupEmail,
@@ -1831,12 +1839,17 @@ module.exports = {
   isOwnResource,
   isResourceVisible,
   loadActiveSkillsIndex,
+  normalizeEmail,
   normalizePreferencesDoc,
   onResourceWrittenHandler,
   profileIdForEmail,
+  renderAppDarkEmailShell,
+  renderBrandHeaderHtml,
   resolveCanonicalSkillIds,
   resolveOwnedRiderProfileId,
+  resolveVerifiedRecipientAuth,
   runWeeklyResourceRoundup,
   seedResourceNotificationBaseline,
+  toMillis,
   unsubscribeResourceNotificationsHandler,
 };

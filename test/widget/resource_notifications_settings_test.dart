@@ -350,9 +350,12 @@ void main() {
       expect(pushService.enableCalls, 0);
 
       // Select Weekly roundup -> shows My learning skills & active horses only.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 250));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.byKey(const Key('resourceNotifMode_weekly')),
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('resourceNotifMode_weekly')));
       await tester.pumpAndSettle();
 
@@ -420,9 +423,12 @@ void main() {
       expect(saved.emailEnabled, isFalse);
       expect(saved.pushEnabled, isTrue);
 
+      await tester.drag(find.byType(ListView).first, const Offset(0, 250));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.byKey(const Key('resourceNotifMode_weekly')),
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('resourceNotifMode_weekly')));
       await tester.pumpAndSettle();
       saved = await prefsStore.fetch('uid-matt');

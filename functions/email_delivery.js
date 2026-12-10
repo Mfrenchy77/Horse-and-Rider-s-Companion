@@ -41,11 +41,19 @@ function signPayload(encodedPayload, secret) {
       .digest('base64url');
 }
 
-// Mints a signed HMAC-SHA256 unsubscribe token scoped strictly to
-// `newResources` so a one-click link in email cannot alter connection or
-// account emails.
+// Mints a signed HMAC-SHA256 unsubscribe token scoped strictly to a
+// notification category (and optionally a specific channel such as `email`)
+// so a one-click link in email cannot alter unrelated categories or account
+// emails.
 function createUnsubscribeToken(
-    {uid, scope = 'newResources', ttlMs = DEFAULT_UNSUBSCRIBE_TTL_MS, nowFn = Date.now},
+    {
+      uid,
+      scope = 'newResources',
+      channel = null,
+      version = null,
+      ttlMs = DEFAULT_UNSUBSCRIBE_TTL_MS,
+      nowFn = Date.now,
+    },
     {secret = '', env = process.env} = {},
 ) {
   const trimmedUid = typeof uid === 'string' ? uid.trim() : '';
@@ -56,9 +64,13 @@ function createUnsubscribeToken(
   if (!signingKey) {
     throw new Error('NOTIFICATION_UNSUBSCRIBE_SECRET is not configured');
   }
+  const normalizedChannel =
+    typeof channel === 'string' && channel.trim() ? channel.trim() : null;
   const payload = {
     uid: trimmedUid,
     scope,
+    ...(normalizedChannel ? {channel: normalizedChannel} : {}),
+    ...(typeof version === 'number' && Number.isInteger(version) ? {v: version} : {}),
     exp: nowFn() + ttlMs,
   };
   const encoded = encodeBase64Url(JSON.stringify(payload));
@@ -68,7 +80,13 @@ function createUnsubscribeToken(
 
 function verifyUnsubscribeToken(
     token,
-    {secret = '', env = process.env, nowFn = Date.now, expectedScope = 'newResources'} = {},
+    {
+      secret = '',
+      env = process.env,
+      nowFn = Date.now,
+      expectedScope = 'newResources',
+      expectedChannel = null,
+    } = {},
 ) {
   if (typeof token !== 'string' || !token.includes('.')) {
     return {valid: false, reason: 'malformed'};
@@ -106,15 +124,39 @@ function verifyUnsubscribeToken(
   if (parsed.scope !== expectedScope) {
     return {valid: false, reason: 'invalid_scope'};
   }
+  const parsedChannel =
+    typeof parsed.channel === 'string' && parsed.channel.trim() ?
+      parsed.channel.trim() :
+      null;
+  if (expectedChannel !== null && expectedChannel !== undefined) {
+    if (parsedChannel !== expectedChannel) {
+      return {valid: false, reason: 'invalid_channel'};
+    }
+  } else if (parsedChannel !== null) {
+    // Reject channel-bound tokens on legacy endpoints that do not expect one.
+    return {valid: false, reason: 'unexpected_channel'};
+  }
   if (typeof parsed.exp !== 'number' || parsed.exp < nowFn()) {
     return {valid: false, reason: 'expired'};
   }
-  return {valid: true, uid: parsed.uid.trim(), scope: parsed.scope};
+  return {
+    valid: true,
+    uid: parsed.uid.trim(),
+    scope: parsed.scope,
+    ...(parsedChannel ? {channel: parsedChannel} : {}),
+    ...(typeof parsed.v === 'number' ? {version: parsed.v} : {}),
+  };
 }
 
-function buildUnsubscribeUrl(token, {appOrigin = DEFAULT_APP_ORIGIN} = {}) {
+function buildUnsubscribeUrl(
+    token,
+    {appOrigin = DEFAULT_APP_ORIGIN, path = '/notifications/unsubscribe'} = {},
+) {
   const origin = String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
-  return `${origin}/notifications/unsubscribe?token=${encodeURIComponent(token)}`;
+  const normalizedPath = String(path || '/notifications/unsubscribe').startsWith('/') ?
+    String(path || '/notifications/unsubscribe') :
+    `/${path}`;
+  return `${origin}${normalizedPath}?token=${encodeURIComponent(token)}`;
 }
 
 // Creates a real HTTPS email sender supporting Resend and SendGrid via Node 22

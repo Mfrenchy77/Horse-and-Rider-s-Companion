@@ -135,6 +135,10 @@
         "function": "unsubscribeResourceNotifications"
       },
       {
+        "source": "/notifications/unsubscribe-term-of-the-week",
+        "function": "unsubscribeTermOfTheWeek"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

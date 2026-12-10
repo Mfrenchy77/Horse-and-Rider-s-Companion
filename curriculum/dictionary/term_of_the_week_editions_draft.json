@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "note": "Private editorial drafts for the first four Term of the Week editions. Nothing in this file is published, scheduled, emailed, pushed, or bundled in public assets.",
+  "editions": [
+    {
+      "schemaVersion": 1,
+      "editionId": "totw_000001",
+      "proposedOrder": 1,
+      "state": "draft",
+      "dictionary": {
+        "id": "rhythm",
+        "slug": "rhythm",
+        "revision": 1
+      },
+      "copyRevision": 1,
+      "approvedCopy": {
+        "term": "Rhythm",
+        "alsoKnownAs": null,
+        "definition": "The regularity and evenness of a horse's footfalls within a gait, keeping consistent spacing between beats.",
+        "noticeThis": "As the horse moves, can you hear a clear footfall pattern repeating from stride to stride?",
+        "canonicalPath": "/Dictionary/rhythm",
+        "pushTitle": "Term of the Week: Rhythm",
+        "pushBody": "Listen for the footfall pattern that repeats with each stride.",
+        "emailSubject": "This week’s term: Rhythm",
+        "emailIntro": "This week, notice the repeating pattern of the horse’s footfalls. Explore what rhythm means, then listen or watch for the pattern from one stride to the next.",
+        "shareCaption": "Rhythm — the regularity and evenness of a horse’s footfalls within a gait. Can you hear a clear pattern repeating from stride to stride?\nExplore the term in Horse & Rider’s Companion:\nhttps://horseandriderscompanion.com/Dictionary/rhythm",
+        "altText": "Term of the Week: Rhythm. The regularity and evenness of a horse’s footfalls within a gait, keeping consistent spacing between beats. Observation question: As the horse moves, can you hear a clear footfall pattern repeating from stride to stride? Horse & Rider’s Companion."
+      },
+      "approvedBy": null,
+      "approvedAt": null,
+      "scheduledFor": null,
+      "expiresAt": null
+    },
+    {
+      "schemaVersion": 1,
+      "editionId": "totw_000002",
+      "proposedOrder": 2,
+      "state": "draft",
+      "dictionary": {
+        "id": "rein-contact",
+        "slug": "rein-contact",
+        "revision": 1
+      },
+      "copyRevision": 1,
+      "approvedCopy": {
+        "term": "Rein Contact",
+        "alsoKnownAs": null,
+        "definition": "A soft, steady, elastic feel between the rider's hands and the horse's mouth or nose through the reins, maintained without pulling or slack jerking.",
+        "noticeThis": "At walk, do the rider’s hands follow the movement of the horse’s head and neck?",
+        "canonicalPath": "/Dictionary/rein-contact",
+        "pushTitle": "Term of the Week: Rein Contact",
+        "pushBody": "A soft, following feel. What does it look like at walk?",
+        "emailSubject": "This week’s term: Rein Contact",
+        "emailIntro": "This week, we’re looking at the feel between the rider’s hands and the horse’s mouth or nose. Explore the definition, then notice how the hands follow the movement at walk.",
+        "shareCaption": "Rein Contact — a soft, steady, elastic feel through the reins. At walk, do the rider’s hands follow the movement of the horse’s head and neck?\nExplore the term in Horse & Rider’s Companion:\nhttps://horseandriderscompanion.com/Dictionary/rein-contact",
+        "altText": "Term of the Week: Rein Contact. A soft, steady, elastic feel between the rider’s hands and the horse’s mouth or nose through the reins, maintained without pulling or slack jerking. Observation question: At walk, do the rider’s hands follow the movement of the horse’s head and neck? Horse & Rider’s Companion."
+      },
+      "approvedBy": null,
+      "approvedAt": null,
+      "scheduledFor": null,
+      "expiresAt": null
+    },
+    {
+      "schemaVersion": 1,
+      "editionId": "totw_000003",
+      "proposedOrder": 3,
+      "state": "draft",
+      "dictionary": {
+        "id": "free-walk",
+        "slug": "free-walk",
+        "revision": 1
+      },
+      "copyRevision": 1,
+      "approvedCopy": {
+        "term": "Free Walk",
+        "alsoKnownAs": null,
+        "definition": "A relaxed, ground-covering four-beat walk on a long or loose rein in which the horse stretches its head and neck willingly forward and down while swinging evenly over its back.",
+        "noticeThis": "As the reins lengthen, does the horse keep four clear beats while reaching forward and down?",
+        "canonicalPath": "/Dictionary/free-walk",
+        "pushTitle": "Term of the Week: Free Walk",
+        "pushBody": "What stays steady when the reins get longer?",
+        "emailSubject": "This week’s term: Free Walk",
+        "emailIntro": "This week’s term brings together a longer rein, a willing stretch, and a clear four-beat walk. Read the definition and notice what happens to the rhythm as the horse reaches forward and down.",
+        "shareCaption": "Free Walk — a relaxed, ground-covering four-beat walk with the horse reaching willingly forward and down on a long or loose rein. What happens to the rhythm as the reins lengthen?\nExplore the term in Horse & Rider’s Companion:\nhttps://horseandriderscompanion.com/Dictionary/free-walk",
+        "altText": "Term of the Week: Free Walk. A relaxed, ground-covering four-beat walk on a long or loose rein in which the horse stretches its head and neck willingly forward and down while swinging evenly over its back. Observation question: As the reins lengthen, does the horse keep four clear beats while reaching forward and down? Horse & Rider’s Companion."
+      },
+      "approvedBy": null,
+      "approvedAt": null,
+      "scheduledFor": null,
+      "expiresAt": null
+    },
+    {
+      "schemaVersion": 1,
+      "editionId": "totw_000004",
+      "proposedOrder": 4,
+      "state": "draft",
+      "publicationDependency": "Hold until Dictionary meaning stretching-trot revision 1 is published and verified.",
+      "dictionary": {
+        "id": "stretching-trot",
+        "slug": "stretching-trot",
+        "revision": 1
+      },
+      "copyRevision": 1,
+      "approvedCopy": {
+        "term": "Stretching Trot",
+        "alsoKnownAs": "stretchy trot",
+        "definition": "A trot exercise in which the horse lengthens its neck forward and down into soft rein contact while keeping its balance, an even two-beat rhythm, and a steady tempo.",
+        "noticeThis": "Does the horse reach forward and down without hurrying or losing its regular trot?",
+        "canonicalPath": "/Dictionary/stretching-trot",
+        "pushTitle": "Term of the Week: Stretching Trot",
+        "pushBody": "A longer neck, the same steady trot. Explore stretching into contact.",
+        "emailSubject": "This week’s term: Stretching Trot",
+        "emailIntro": "Often called “stretchy trot,” this exercise combines a willing reach into soft contact with balance and a regular trot. Explore the definition and what to notice as the neck lengthens.",
+        "shareCaption": "Stretching Trot, also called “stretchy trot”: the horse lengthens its neck forward and down into soft contact while maintaining balance, an even two-beat rhythm, and a steady tempo. What stays steady as the neck gets longer?\nExplore the term in Horse & Rider’s Companion:\nhttps://horseandriderscompanion.com/Dictionary/stretching-trot",
+        "altText": "Term of the Week: Stretching Trot, also known as stretchy trot. A trot exercise in which the horse lengthens its neck forward and down into soft rein contact while keeping its balance, an even two-beat rhythm, and a steady tempo. Observation question: Does the horse reach forward and down without hurrying or losing its regular trot? Horse & Rider’s Companion."
+      },
+      "approvedBy": null,
+      "approvedAt": null,
+      "scheduledFor": null,
+      "expiresAt": null
+    }
+  ]
+}

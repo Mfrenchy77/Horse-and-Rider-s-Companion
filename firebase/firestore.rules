@@ -639,6 +639,59 @@ service cloud.firestore {
         );
     }
 
+    function validTermOfTheWeekChannelCreate(ch) {
+      return ch is map
+        && ch.keys().hasOnly(['enabled', 'enabledAt', 'consentVersion'])
+        && ch.enabled is bool
+        && ch.consentVersion is int
+        && (
+          (ch.enabled == false && ch.enabledAt == null && ch.consentVersion == 0)
+          || (ch.enabled == true && ch.enabledAt == request.time && ch.consentVersion == 1)
+        );
+    }
+
+    function validTermOfTheWeekChannelUpdate(nextCh, prevCh) {
+      return nextCh is map
+        && prevCh is map
+        && nextCh.keys().hasOnly(['enabled', 'enabledAt', 'consentVersion'])
+        && nextCh.enabled is bool
+        && nextCh.consentVersion is int
+        && prevCh.consentVersion is int
+        && (
+          (
+            nextCh.enabled == prevCh.enabled
+            && nextCh.consentVersion == prevCh.consentVersion
+            && nextCh.enabledAt == prevCh.enabledAt
+          )
+          || (
+            nextCh.enabled != prevCh.enabled
+            && nextCh.consentVersion == prevCh.consentVersion + 1
+            && (
+              (nextCh.enabled == true && nextCh.enabledAt == request.time)
+              || (nextCh.enabled == false && nextCh.enabledAt == null)
+            )
+          )
+        );
+    }
+
+    function validTermOfTheWeekCategoryEnvelope(data) {
+      return data.keys().hasOnly([
+          'schemaVersion',
+          'ownerUid',
+          'category',
+          'channels',
+          'updatedAt'
+        ])
+        && data.schemaVersion == 1
+        && data.ownerUid == request.auth.uid
+        && data.category == 'termOfTheWeek'
+        && data.updatedAt == request.time
+        && data.channels is map
+        && data.channels.keys().hasOnly(['email', 'push'])
+        && 'email' in data.channels
+        && 'push' in data.channels;
+    }
+
     match /NotificationPreferences/{uid} {
       allow get, delete: if verifiedAuth() && request.auth.uid == uid;
       allow list: if false;
@@ -656,6 +709,51 @@ service cloud.firestore {
         && request.resource.data.riderEmail.lower() == verifiedLowerEmail()
         && validOwnRiderProfileId(request.resource.data.get('riderProfileId', ''))
         && validNewResourcesConfig(request.resource.data.newResources);
+
+      match /categories/{categoryId} {
+        allow get: if verifiedAuth()
+          && request.auth.uid == uid
+          && categoryId == 'termOfTheWeek';
+        allow list, delete: if false;
+        allow create: if verifiedAuth()
+          && request.auth.uid == uid
+          && categoryId == 'termOfTheWeek'
+          && validTermOfTheWeekCategoryEnvelope(request.resource.data)
+          && validTermOfTheWeekChannelCreate(request.resource.data.channels.email)
+          && validTermOfTheWeekChannelCreate(request.resource.data.channels.push);
+        allow update: if verifiedAuth()
+          && request.auth.uid == uid
+          && categoryId == 'termOfTheWeek'
+          && validTermOfTheWeekCategoryEnvelope(request.resource.data)
+          && resource.data.get('ownerUid', '') == request.auth.uid
+          && resource.data.get('category', '') == 'termOfTheWeek'
+          && resource.data.get('channels', null) is map
+          && validTermOfTheWeekChannelUpdate(
+            request.resource.data.channels.email,
+            resource.data.channels.email
+          )
+          && validTermOfTheWeekChannelUpdate(
+            request.resource.data.channels.push,
+            resource.data.channels.push
+          );
+      }
+    }
+
+    match /TermOfTheWeekPublic/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /TermOfTheWeekEditions/{editionId} {
+      allow read, write: if false;
+    }
+
+    match /TermOfTheWeekDeliveries/{deliveryId} {
+      allow read, write: if false;
+
+      match /devices/{deviceKey} {
+        allow read, write: if false;
+      }
     }
 
     match /ResourceNotificationState/{resourceId} {

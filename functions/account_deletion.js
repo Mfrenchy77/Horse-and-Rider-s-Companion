@@ -892,6 +892,7 @@ async function cleanupProfileAndTokens(db, uid, email) {
   for (const collectionName of [
     'NewResourceWeeklyQueue',
     'NewResourceNotificationDeliveries',
+    'NewResourceWeeklyClaims',
   ]) {
     const col = db.collection(collectionName);
     if (typeof col.where === 'function') {
@@ -901,7 +902,18 @@ async function cleanupProfileAndTokens(db, uid, email) {
       }
     }
   }
+  const totwDeliveriesCol = db.collection('TermOfTheWeekDeliveries');
+  if (typeof totwDeliveriesCol.where === 'function') {
+    const totwQs = await totwDeliveriesCol.where('uid', '==', uid).get();
+    for (const doc of totwQs.docs) {
+      await deleteSubcollectionDocs(doc.ref, 'devices');
+      await doc.ref.delete();
+    }
+  }
   const prefsRef = db.collection('NotificationPreferences').doc(uid);
+  // Explicitly remove nested category preference docs even if the parent
+  // NotificationPreferences/{uid} document does not exist.
+  await deleteSubcollectionDocs(prefsRef, 'categories');
   const prefsSnap = await prefsRef.get();
   if (prefsSnap.exists) {
     await prefsRef.delete();

@@ -87,6 +87,7 @@ function harness({fetch, conversation, tokens = ['token-1'], existingRequestIds 
       id === './public_rider_profile' ? require('../public_rider_profile') :
       id === './email_delivery' ? require('../email_delivery') :
       id === './resource_notifications' ? require('../resource_notifications') :
+      id === './term_of_the_week' ? require('../term_of_the_week') :
       id === './curriculum_chunks' ? require('../curriculum_chunks') : require(id)),
   }, {filename: 'index.js'});
   return {handlers: exports, pushes, errors, tokenOwners};

@@ -245,6 +245,8 @@ class _ResourceNotificationsSettingsSectionState
     }
   }
 
+  // Transport-only: disables push delivery on this device across categories
+  // without changing the rider's category subscriptions or email preferences.
   Future<void> _disableDevicePush(AppState appState) async {
     final email = appState.user.email.trim().toLowerCase();
     setState(() {
@@ -259,13 +261,10 @@ class _ResourceNotificationsSettingsSectionState
     setState(() {
       _deviceState = nextStatus;
       _updatingDevicePush = false;
+      _statusMessage =
+          'Push disabled on this device. Your notification subscriptions and '
+          'email preferences were not changed.';
     });
-    if (_prefs.pushEnabled) {
-      await _savePreferences(
-        appState,
-        _prefs.copyWith(pushEnabled: false, emailEnabled: true),
-      );
-    }
   }
 
   List<_SelectableHorse> _authorizedHorses(RiderProfile? profile) {

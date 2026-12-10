@@ -10,6 +10,7 @@ import 'package:horseandriderscompanion/Settings/notifications_settings_section.
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/skill_tree_layout.dart';
+import 'package:horseandriderscompanion/Settings/term_of_the_week_settings_section.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 /// Displays the various settings that can be customized by the user.
@@ -228,6 +229,8 @@ class _SettingsNotificationsSection extends StatelessWidget {
             AppSectionHeader(title: 'Notifications'),
             SizedBox(height: AppTokens.spaceSm),
             ResourceNotificationsSettingsSection(),
+            SizedBox(height: AppTokens.spaceMd),
+            TermOfTheWeekSettingsSection(),
           ],
         );
       },
