@@ -1,0 +1,398 @@
+[
+  {
+    "id": "equestrian-vaulting",
+    "slug": "equestrian-vaulting",
+    "term": "Equestrian Vaulting",
+    "definition": "Gymnastics and movement performed on a horse, with a lunger guiding the horse on a circle.",
+    "explanation": "Introductory programs may also use a practice barrel or suitable work at walk or trot. Learn with a qualified vaulting coach and a horse prepared for the task.",
+    "synonyms": [
+      "horse vaulting",
+      "vaulting"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Our equestrian vaulting lesson began with practice on a barrel."
+    ],
+    "relatedTerms": [
+      "longeing",
+      "rhythm",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Equestrian: Vaulting overview",
+          "url": "https://www.usef.org/compete/disciplines/vaulting"
+        },
+        {
+          "title": "VaultCanada: About Vaulting Competitions",
+          "url": "https://vaultcanada.org/about-vaulting/About-Vaulting-Competition"
+        }
+      ],
+      "sourceScope": [
+        "Sport overview; its cantering competition emphasis does not exclude walk/trot introduction or barrel work.",
+        "Broad test descriptions and walk/trot/canter pathways; omit page’s class-specific times and scoring percentages."
+      ],
+      "reviewNotes": "Do not merge with trick riding. No sport-specific assessment record exists yet.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "lunger-vaulting",
+    "slug": "lunger-vaulting",
+    "term": "Lunger (Vaulting)",
+    "definition": "The person guiding the horse on a longe line while vaulters work.",
+    "explanation": "The lunger coordinates the horse’s path and rhythm with the activity. Ordinary longeing proficiency does not establish readiness to manage vaulters.",
+    "synonyms": [
+      "vaulting lunger",
+      "vaulting longeur",
+      "longeur"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Our lunger checked the circle before the vaulter approached."
+    ],
+    "relatedTerms": [
+      "longeing",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.in_hand.longeing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Vaulting Rules 2026, 10th edition, updates January 1, 2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI_Vaulting%20Rules%202026_clean%20version_Tack%20removed_V2.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Chapters VII–X: tests/competition formats. Governing 2026 source."
+      ],
+      "reviewNotes": "Role explanation supports existing line-management knowledge, not a vaulting-lunger certification.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-surcingle",
+    "slug": "vaulting-surcingle",
+    "term": "Vaulting Surcingle",
+    "definition": "A specialized band around the horse’s body with handles for a vaulter to use.",
+    "explanation": "It works with suitable padding. A blanket strap or ordinary groundwork surcingle is not automatically suitable for vaulting.",
+    "synonyms": [
+      "vaulting surcingles",
+      "vaulting roller"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The coach checked the vaulting surcingle and pad before the lesson."
+    ],
+    "relatedTerms": [
+      "surcingle",
+      "wither-clearance"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Equestrian Vaulting USA: Vaulting Equipment",
+          "url": "https://equestrianvaulting.org/vaulting-equipment/"
+        },
+        {
+          "title": "FEI Tack and Equipment Requirements — Vaulting 2026",
+          "url": "https://inside.fei.org/sites/default/files/Tack%20%20Equipment%20Requirements%20-%20Vaulting%202026_clean%20version.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Surcingle handles and trained-horse context; general education, not all statements are current competition requirements.",
+        "Specialized vaulting tack; no equipment construction or fitting prescription in this package."
+      ],
+      "reviewNotes": "Specialized equipment subtype; do not alias bare surcingle or roller to this meaning.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-barrel",
+    "slug": "vaulting-barrel",
+    "term": "Vaulting Barrel",
+    "definition": "A practice apparatus shaped to support vaulting exercises without using a horse.",
+    "explanation": "A coach can use it to teach positions and routines before suitable work on horseback. Barrel work does not prove the same skill on a moving horse.",
+    "synonyms": [
+      "vaulting barrels",
+      "practice barrel vaulting"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced the routine on the vaulting barrel before working with our horse."
+    ],
+    "relatedTerms": [
+      "barrel-horse",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Equestrian Vaulting USA: Vaulting Barrel",
+          "url": "https://equestrianvaulting.org/vaulting-barrel/"
+        }
+      ],
+      "sourceScope": [
+        "Practice apparatus and reducing repetitions on the horse; no DIY construction or guarantee of skill transfer adopted."
+      ],
+      "reviewNotes": "Third proposed Barrel meaning, separate from anatomy and pending pattern marker. No bare barrel alias.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-compulsories",
+    "slug": "vaulting-compulsories",
+    "term": "Compulsories (Vaulting)",
+    "definition": "The required exercises performed in a specified order in a vaulting test.",
+    "explanation": "The exercises depend on the competition level and rules.",
+    "synonyms": [
+      "vaulting compulsory exercises",
+      "vaulting compulsory test",
+      "compulsory vaulting"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We checked the order of the vaulting compulsories with our coach."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Vaulting Rules 2026, 10th edition, updates January 1, 2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI_Vaulting%20Rules%202026_clean%20version_Tack%20removed_V2.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Chapters VII–X: tests/competition formats. Governing 2026 source."
+      ],
+      "reviewNotes": "Standalone test format; do not create one assessed micro-skill per compulsory.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-freestyle",
+    "slug": "vaulting-freestyle",
+    "term": "Freestyle (Vaulting)",
+    "definition": "A planned vaulting routine that lets the vaulter or group choose exercises within the rules.",
+    "explanation": "Music, transitions, and the arrangement of movements contribute to the performance. Required content and limits depend on the class.",
+    "synonyms": [
+      "vaulting freestyle",
+      "vaulting free test"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We chose music that suited the rhythm of our vaulting freestyle."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "VaultCanada: About Vaulting Competitions",
+          "url": "https://vaultcanada.org/about-vaulting/About-Vaulting-Competition"
+        }
+      ],
+      "sourceScope": [
+        "Broad test descriptions and walk/trot/canter pathways; omit page’s class-specific times and scoring percentages."
+      ],
+      "reviewNotes": "Different from published Freestyle Reining; no bare freestyle alias.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-technical-test",
+    "slug": "vaulting-technical-test",
+    "term": "Technical Test (Vaulting)",
+    "definition": "A vaulting routine that includes specified technical exercises alongside chosen movements.",
+    "explanation": "It combines required content with a routine planned by the vaulter and coach.",
+    "synonyms": [
+      "vaulting technical test"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The coach checked which exercises belonged in our vaulting technical test."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "VaultCanada: About Vaulting Competitions",
+          "url": "https://vaultcanada.org/about-vaulting/About-Vaulting-Competition"
+        },
+        {
+          "title": "FEI Vaulting Rules 2026, 10th edition, updates January 1, 2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI_Vaulting%20Rules%202026_clean%20version_Tack%20removed_V2.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Broad test descriptions and walk/trot/canter pathways; omit page’s class-specific times and scoring percentages.",
+        "Chapters VII–X: tests/competition formats. Governing 2026 source."
+      ],
+      "reviewNotes": "Standalone format; omit changing exercise lists, durations and score formulas.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pas-de-deux-vaulting",
+    "slug": "pas-de-deux-vaulting",
+    "term": "Pas de Deux (Vaulting)",
+    "definition": "A vaulting performance for two vaulters sharing one horse.",
+    "explanation": "The pair coordinates movements with each other and the horse under the lunger’s guidance.",
+    "synonyms": [
+      "vaulting pas de deux",
+      "pas-de-deux vaulting",
+      "vaulting pairs"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The pas de deux pair rehearsed together before working with the horse."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Vaulting Rules 2026, 10th edition, updates January 1, 2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI_Vaulting%20Rules%202026_clean%20version_Tack%20removed_V2.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Chapters VII–X: tests/competition formats. Governing 2026 source."
+      ],
+      "reviewNotes": "Do not claim every compulsory segment places both vaulters on the horse simultaneously.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

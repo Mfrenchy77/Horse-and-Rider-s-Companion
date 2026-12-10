@@ -17549,5 +17549,961 @@
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "barrel-racing",
+    "slug": "barrel-racing",
+    "term": "Barrel Racing",
+    "definition": "A timed event in which a horse and rider follow a cloverleaf course around three barrels.",
+    "explanation": "The rider plans the approach, each turn, and the return through the finish. Penalties depend on the organization.",
+    "synonyms": [
+      "barrel race",
+      "barrel races"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We watched barrel racing before signing up for a local schooling day."
+    ],
+    "relatedTerms": [
+      "circle",
+      "transitions",
+      "footing"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "barrel-pattern-marker",
+    "slug": "barrel-pattern-marker",
+    "term": "Barrel (Pattern Marker)",
+    "definition": "An upright drum used as a marker that a horse and rider turn around in a riding pattern.",
+    "explanation": "This is equipment. The horse’s barrel is the body region behind the shoulders.",
+    "synonyms": [
+      "pattern barrel",
+      "barrel racing barrel",
+      "barrel racing barrels"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We left plenty of room around each barrel when setting up the practice pattern."
+    ],
+    "relatedTerms": [
+      "barrel-horse",
+      "circle"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "cloverleaf-pattern",
+    "slug": "cloverleaf-pattern",
+    "term": "Cloverleaf Pattern",
+    "definition": "A three-barrel riding course with one turn in one direction and two in the other.",
+    "explanation": "The rider may start right or left and follows the matching route back to the finish.",
+    "synonyms": [
+      "cloverleaf barrel pattern",
+      "barrel racing pattern"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We traced the cloverleaf pattern on paper before riding it at a walk."
+    ],
+    "relatedTerms": [
+      "circle",
+      "change-of-rein",
+      "off-pattern"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Course size and arena layout depend on the event; check the posted pattern.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "divisional-barrel-racing",
+    "slug": "divisional-barrel-racing",
+    "term": "Divisional Barrel Racing",
+    "definition": "A barrel-racing format that places runs into time brackets based on a reference fastest time.",
+    "explanation": "Labels such as 1D, 2D, and 4D identify divisions. A division is not a permanent rider or horse skill grade.",
+    "synonyms": [
+      "divisional barrels",
+      "4D barrel racing",
+      "5D barrel racing",
+      "1D",
+      "2D",
+      "3D",
+      "4D",
+      "5D"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "My run placed in a different division at this divisional barrel race."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the event’s splits and whether you are reading payout results or qualification points. Their reference times and formats may differ.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "no-time-barrel-racing",
+    "slug": "no-time-barrel-racing",
+    "term": "No Time (Barrel Racing)",
+    "definition": "A result showing that a barrel-racing run has no valid competition time.",
+    "explanation": "The rules specify which faults cause it. A no time does not mean the clock read zero.",
+    "synonyms": [
+      "no time barrel racing",
+      "barrel racing no-time",
+      "NT barrel racing"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "The results listed a no time because I missed the required pattern."
+    ],
+    "relatedTerms": [
+      "off-pattern"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The 2025 NBHA book lists a knocked-over barrel as a no time. Other formats add a time penalty. Confirm the current event rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "rate-barrel-racing",
+    "slug": "rate-barrel-racing",
+    "term": "Rate (Barrel Racing)",
+    "definition": "Adjusting speed and balance before a barrel turn while continuing forward.",
+    "explanation": "The point where a horse begins to rate depends on the approach, the horse, and the turn. It is not simply turning sooner.",
+    "synonyms": [
+      "rating a barrel",
+      "rate a barrel",
+      "rating for a barrel",
+      "rate point barrel racing"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "I asked my horse to rate before the turn instead of rushing straight to the barrel."
+    ],
+    "relatedTerms": [
+      "transitions",
+      "balance",
+      "half-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions",
+      "horse.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Trainers use rate somewhat differently. It does not by itself establish the formal movement quality called Collection.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "pocket-barrel-racing",
+    "slug": "pocket-barrel-racing",
+    "term": "Pocket (Barrel Racing)",
+    "definition": "The room left between a barrel and the horse’s path through the turn.",
+    "explanation": "Enough space helps the horse follow the chosen line without crowding the barrel. The useful amount varies with the horse and approach.",
+    "synonyms": [
+      "barrel pocket",
+      "barrel racing pocket"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We widened the pocket so my horse could follow the turn without leaning into the barrel."
+    ],
+    "relatedTerms": [
+      "circle",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "exhibition-run-barrel-racing",
+    "slug": "exhibition-run-barrel-racing",
+    "term": "Exhibition Run (Barrel Racing)",
+    "definition": "A practice opportunity over the barrel pattern at an organized event.",
+    "explanation": "It may help a horse and rider become familiar with the arena. The organizer sets the time allowance and permitted work.",
+    "synonyms": [
+      "barrel racing exhibition",
+      "barrel exhibition",
+      "exhibition barrels"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We booked an exhibition run to practice a quiet entrance and an easy pattern."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "alleyway-arena",
+    "slug": "alleyway-arena",
+    "term": "Alleyway (Arena)",
+    "definition": "The passage leading into or out of an arena.",
+    "explanation": "At barrel events, it may connect the holding area to the course. Keep the route clear for horses entering or leaving.",
+    "synonyms": [
+      "arena alleyway",
+      "barrel racing alleyway",
+      "barrel racing alley"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "I waited out of the alleyway while the previous horse left the arena."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Follow the gate official’s instructions; access and exit rules vary by venue.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "pole-bending",
+    "slug": "pole-bending",
+    "term": "Pole Bending",
+    "definition": "A timed riding event with six upright poles in a line. Riders travel to the far end, weave down and back, then return to the finish.",
+    "explanation": "The pattern can begin on either side. Pole spacing and penalties follow the event’s rules.",
+    "synonyms": [
+      "pole bending race",
+      "pole bending event"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We walked the pole bending course before trying it in practice."
+    ],
+    "relatedTerms": [
+      "serpentine",
+      "transitions",
+      "footing"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "bending-pole",
+    "slug": "bending-pole",
+    "term": "Bending Pole",
+    "definition": "An upright marker used in a pole-bending course.",
+    "explanation": "A bending pole stands above the ground. A ground pole lies on it, and a driving pole is part of a vehicle.",
+    "synonyms": [
+      "bending poles",
+      "pole bending pole",
+      "pole bending poles"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We checked that each bending pole was upright before the next rider started."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "driving-pole"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "gymkhana",
+    "slug": "gymkhana",
+    "term": "Gymkhana",
+    "definition": "An equestrian event offering riding games, often judged against the clock.",
+    "explanation": "The program may include pole bending, barrel racing, or other courses. Names and formats vary between regions and clubs.",
+    "synonyms": [
+      "equestrian gymkhana",
+      "horse gymkhana",
+      "gymkhanas"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The gymkhana schedule listed several games we could try."
+    ],
+    "relatedTerms": [
+      "off-pattern"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Gymkhana and the specific team sport called Mounted Games are not exact synonyms.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "equestrian-vaulting",
+    "slug": "equestrian-vaulting",
+    "term": "Equestrian Vaulting",
+    "definition": "Gymnastics and movement performed on a horse, with a lunger guiding the horse on a circle.",
+    "explanation": "Introductory programs may also use a practice barrel or suitable work at walk or trot. Learn with a qualified vaulting coach and a horse prepared for the task.",
+    "synonyms": [
+      "horse vaulting",
+      "vaulting"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Our equestrian vaulting lesson began with practice on a barrel."
+    ],
+    "relatedTerms": [
+      "longeing",
+      "rhythm",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "lunger-vaulting",
+    "slug": "lunger-vaulting",
+    "term": "Lunger (Vaulting)",
+    "definition": "The person guiding the horse on a longe line while vaulters work.",
+    "explanation": "The lunger coordinates the horse’s path and rhythm with the activity. Ordinary longeing proficiency does not establish readiness to manage vaulters.",
+    "synonyms": [
+      "vaulting lunger",
+      "vaulting longeur",
+      "longeur"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Our lunger checked the circle before the vaulter approached."
+    ],
+    "relatedTerms": [
+      "longeing",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.in_hand.longeing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-surcingle",
+    "slug": "vaulting-surcingle",
+    "term": "Vaulting Surcingle",
+    "definition": "A specialized band around the horse’s body with handles for a vaulter to use.",
+    "explanation": "It works with suitable padding. A blanket strap or ordinary groundwork surcingle is not automatically suitable for vaulting.",
+    "synonyms": [
+      "vaulting surcingles",
+      "vaulting roller"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The coach checked the vaulting surcingle and pad before the lesson."
+    ],
+    "relatedTerms": [
+      "surcingle",
+      "wither-clearance"
+    ],
+    "skillIds": [
+      "rider.theory.training_equipment"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-barrel",
+    "slug": "vaulting-barrel",
+    "term": "Vaulting Barrel",
+    "definition": "A practice apparatus shaped to support vaulting exercises without using a horse.",
+    "explanation": "A coach can use it to teach positions and routines before suitable work on horseback. Barrel work does not prove the same skill on a moving horse.",
+    "synonyms": [
+      "vaulting barrels",
+      "practice barrel vaulting"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced the routine on the vaulting barrel before working with our horse."
+    ],
+    "relatedTerms": [
+      "barrel-horse",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-compulsories",
+    "slug": "vaulting-compulsories",
+    "term": "Compulsories (Vaulting)",
+    "definition": "The required exercises performed in a specified order in a vaulting test.",
+    "explanation": "The exercises depend on the competition level and rules.",
+    "synonyms": [
+      "vaulting compulsory exercises",
+      "vaulting compulsory test",
+      "compulsory vaulting"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We checked the order of the vaulting compulsories with our coach."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-freestyle",
+    "slug": "vaulting-freestyle",
+    "term": "Freestyle (Vaulting)",
+    "definition": "A planned vaulting routine that lets the vaulter or group choose exercises within the rules.",
+    "explanation": "Music, transitions, and the arrangement of movements contribute to the performance. Required content and limits depend on the class.",
+    "synonyms": [
+      "vaulting freestyle",
+      "vaulting free test"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We chose music that suited the rhythm of our vaulting freestyle."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "vaulting-technical-test",
+    "slug": "vaulting-technical-test",
+    "term": "Technical Test (Vaulting)",
+    "definition": "A vaulting routine that includes specified technical exercises alongside chosen movements.",
+    "explanation": "It combines required content with a routine planned by the vaulter and coach.",
+    "synonyms": [
+      "vaulting technical test"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The coach checked which exercises belonged in our vaulting technical test."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "pas-de-deux-vaulting",
+    "slug": "pas-de-deux-vaulting",
+    "term": "Pas de Deux (Vaulting)",
+    "definition": "A vaulting performance for two vaulters sharing one horse.",
+    "explanation": "The pair coordinates movements with each other and the horse under the lunger’s guidance.",
+    "synonyms": [
+      "vaulting pas de deux",
+      "pas-de-deux vaulting",
+      "vaulting pairs"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The pas de deux pair rehearsed together before working with the horse."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo",
+    "slug": "polo",
+    "term": "Polo",
+    "definition": "A mounted team sport in which players use mallets to move a ball toward the opposing goal.",
+    "explanation": "Outdoor and arena formats use different playing areas and rules. Horses and riders need preparation for the game.",
+    "synonyms": [
+      "horse polo",
+      "equestrian polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We watched a polo lesson before deciding to try an introductory session."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "arena-polo",
+    "slug": "arena-polo",
+    "term": "Arena Polo",
+    "definition": "A form of polo played in an enclosed arena.",
+    "explanation": "Its playing surface, ball, and rules differ from outdoor field polo.",
+    "synonyms": [
+      "indoor polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Arena polo let us watch the play close to the boards."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "An arena need not have a roof.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "chukker",
+    "slug": "chukker",
+    "term": "Chukker",
+    "definition": "A period of play in a polo match.",
+    "explanation": "Matches contain several chukkers with breaks between them. The format determines timing and rest arrangements.",
+    "synonyms": [
+      "chukka",
+      "chukkas",
+      "chukkers"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "After that chukker, the player changed horses."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo-pony",
+    "slug": "polo-pony",
+    "term": "Polo Pony",
+    "definition": "A horse used for playing polo.",
+    "explanation": "Pony is the traditional sport term; it does not set a height limit or name a single breed.",
+    "synonyms": [
+      "polo ponies"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The polo pony waited quietly while the groom checked its tack."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo-mallet",
+    "slug": "polo-mallet",
+    "term": "Polo Mallet",
+    "definition": "The long-handled striking tool used to hit the ball in polo.",
+    "explanation": "It is also called a polo stick. Safe use requires space and instruction.",
+    "synonyms": [
+      "polo mallets",
+      "polo stick",
+      "polo sticks"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced holding the polo mallet on a stationary training horse."
+    ],
+    "relatedTerms": [
+      "garrocha"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "line-of-the-ball-polo",
+    "slug": "line-of-the-ball-polo",
+    "term": "Line of the Ball (Polo)",
+    "definition": "The ball’s path, extended as an imaginary line used to judge polo play.",
+    "explanation": "It helps officials assess positions. It is distinct from a player’s right of way.",
+    "synonyms": [
+      "polo line of the ball",
+      "line of ball polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The coach asked us to point out the line of the ball before discussing the play."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Current rules determine how the line is established or changes.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "right-of-way-polo",
+    "slug": "right-of-way-polo",
+    "term": "Right of Way (Polo)",
+    "definition": "A protected path of travel assigned to players under polo’s rules.",
+    "explanation": "It depends on the play and is distinct from the line of the ball. Having priority never permits dangerous riding.",
+    "synonyms": [
+      "polo right of way",
+      "right-of-way polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We paused the video to discuss which player had the right of way."
+    ],
+    "relatedTerms": [
+      "right-of-way-trail"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Learn the current rules with a qualified polo instructor before participating in play.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "ride-off-polo",
+    "slug": "ride-off-polo",
+    "term": "Ride-Off (Polo)",
+    "definition": "A controlled contact challenge between mounted players that is permitted only within polo’s rules.",
+    "explanation": "Unsafe contact is a foul. This is not an instruction to practice contact.",
+    "synonyms": [
+      "polo ride-off",
+      "polo ride off",
+      "ride-offs polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The umpire stopped play after an unsafe ride-off."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hook-polo",
+    "slug": "hook-polo",
+    "term": "Hook (Polo)",
+    "definition": "A defensive action using a mallet to interfere with an opponent’s mallet during a shot, within the rules.",
+    "explanation": "Unsafe hooking is a foul. Learn the permitted situations with a polo instructor.",
+    "synonyms": [
+      "polo hook",
+      "hooking polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The umpire explained why the hook was unsafe."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo-handicap",
+    "slug": "polo-handicap",
+    "term": "Handicap (Polo)",
+    "definition": "An official rating of a polo player’s playing ability, expressed in goals.",
+    "explanation": "Player ratings help set team ratings and competition eligibility. They do not mean the number of goals scored in one match.",
+    "synonyms": [
+      "polo handicap",
+      "polo goal rating"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The team checked its combined polo handicap before entering the tournament."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Rating scales and categories depend on the organization and format.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]

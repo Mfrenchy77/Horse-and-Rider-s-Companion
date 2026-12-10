@@ -1,0 +1,471 @@
+[
+  {
+    "id": "barrel-racing",
+    "slug": "barrel-racing",
+    "term": "Barrel Racing",
+    "definition": "A timed event in which a horse and rider follow a cloverleaf course around three barrels.",
+    "explanation": "The rider plans the approach, each turn, and the return through the finish. Penalties depend on the organization.",
+    "synonyms": [
+      "barrel race",
+      "barrel races"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We watched barrel racing before signing up for a local schooling day."
+    ],
+    "relatedTerms": [
+      "circle",
+      "transitions",
+      "footing"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NBHA 2025 Season Official Rulebook, updated January 2025",
+          "url": "https://nbha.com/wp-content/uploads/2024/12/NBHA-Rulebook-2025-Edition.pdf"
+        },
+        {
+          "title": "University of Nebraska–Lincoln 4-H Horse Show Judging Guide: Barrel Racing Pattern",
+          "url": "https://4h.unl.edu/nebraska-4-h-horse-show-judging-guide/speed-level-2/barrel-racing-pattern/"
+        }
+      ],
+      "sourceScope": [
+        "Historical primary reference: Section A.1 and A.8. Current hub advertises 2026 but retrieval was blocked; do not claim 2025 PDF is the verified 2026 edition.",
+        "Basic pattern, course and space to stop; association-specific format, not universal dimensions or penalties."
+      ],
+      "reviewNotes": "Standalone sport overview; a sport label alone does not establish a specific assessment target.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "barrel-pattern-marker",
+    "slug": "barrel-pattern-marker",
+    "term": "Barrel (Pattern Marker)",
+    "definition": "An upright drum used as a marker that a horse and rider turn around in a riding pattern.",
+    "explanation": "This is equipment. The horse’s barrel is the body region behind the shoulders.",
+    "synonyms": [
+      "pattern barrel",
+      "barrel racing barrel",
+      "barrel racing barrels"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We left plenty of room around each barrel when setting up the practice pattern."
+    ],
+    "relatedTerms": [
+      "barrel-horse",
+      "circle"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NBHA 2025 Season Official Rulebook, updated January 2025",
+          "url": "https://nbha.com/wp-content/uploads/2024/12/NBHA-Rulebook-2025-Edition.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Historical primary reference: Section A.1 and A.8. Current hub advertises 2026 but retrieval was blocked; do not claim 2025 PDF is the verified 2026 edition."
+      ],
+      "reviewNotes": "Propose one Barrel headword with separate Anatomy and Pattern Marker meanings. Preserve published barrel-horse and its bare barrel alias; do not duplicate that alias here.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cloverleaf-pattern",
+    "slug": "cloverleaf-pattern",
+    "term": "Cloverleaf Pattern",
+    "definition": "A three-barrel riding course with one turn in one direction and two in the other.",
+    "explanation": "The rider may start right or left and follows the matching route back to the finish.",
+    "synonyms": [
+      "cloverleaf barrel pattern",
+      "barrel racing pattern"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We traced the cloverleaf pattern on paper before riding it at a walk."
+    ],
+    "relatedTerms": [
+      "circle",
+      "change-of-rein",
+      "off-pattern"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Course size and arena layout depend on the event; check the posted pattern.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Nebraska–Lincoln 4-H Horse Show Judging Guide: Barrel Racing Pattern",
+          "url": "https://4h.unl.edu/nebraska-4-h-horse-show-judging-guide/speed-level-2/barrel-racing-pattern/"
+        },
+        {
+          "title": "NBHA 2025 Season Official Rulebook, updated January 2025",
+          "url": "https://nbha.com/wp-content/uploads/2024/12/NBHA-Rulebook-2025-Edition.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Basic pattern, course and space to stop; association-specific format, not universal dimensions or penalties.",
+        "Historical primary reference: Section A.1 and A.8. Current hub advertises 2026 but retrieval was blocked; do not claim 2025 PDF is the verified 2026 edition."
+      ],
+      "reviewNotes": "",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "divisional-barrel-racing",
+    "slug": "divisional-barrel-racing",
+    "term": "Divisional Barrel Racing",
+    "definition": "A barrel-racing format that places runs into time brackets based on a reference fastest time.",
+    "explanation": "Labels such as 1D, 2D, and 4D identify divisions. A division is not a permanent rider or horse skill grade.",
+    "synonyms": [
+      "divisional barrels",
+      "4D barrel racing",
+      "5D barrel racing",
+      "1D",
+      "2D",
+      "3D",
+      "4D",
+      "5D"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "My run placed in a different division at this divisional barrel race."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the event’s splits and whether you are reading payout results or qualification points. Their reference times and formats may differ.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NBHA District Director Handbook, revised January 2026",
+          "url": "https://nbha.com/wp-content/uploads/2026/01/District-Director-Handbook-12.30.25.pdf"
+        }
+      ],
+      "sourceScope": [
+        "PDF pp.19–20 / indices18–19: divisions, district points, separate payout options. Do not confuse qualifier points with payout."
+      ],
+      "reviewNotes": "Standalone format; no skill association. Do not map D divisions to Skill Tree levels.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "no-time-barrel-racing",
+    "slug": "no-time-barrel-racing",
+    "term": "No Time (Barrel Racing)",
+    "definition": "A result showing that a barrel-racing run has no valid competition time.",
+    "explanation": "The rules specify which faults cause it. A no time does not mean the clock read zero.",
+    "synonyms": [
+      "no time barrel racing",
+      "barrel racing no-time",
+      "NT barrel racing"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "The results listed a no time because I missed the required pattern."
+    ],
+    "relatedTerms": [
+      "off-pattern"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The 2025 NBHA book lists a knocked-over barrel as a no time. Other formats add a time penalty. Confirm the current event rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NBHA 2025 Season Official Rulebook, updated January 2025",
+          "url": "https://nbha.com/wp-content/uploads/2024/12/NBHA-Rulebook-2025-Edition.pdf"
+        },
+        {
+          "title": "NHSRA General Information: Barrel Racing",
+          "url": "https://nhsra.com/general-information/"
+        }
+      ],
+      "sourceScope": [
+        "Historical primary reference: Section A.1 and A.8. Current hub advertises 2026 but retrieval was blocked; do not claim 2025 PDF is the verified 2026 edition.",
+        "Primary overview independently illustrating five-second knocked-barrel penalties, without establishing a current edition-specific rulebook."
+      ],
+      "reviewNotes": "Dated example retained in usage; NBHA current competition edition needs confirmation before release. No automatic bare NT alias.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rate-barrel-racing",
+    "slug": "rate-barrel-racing",
+    "term": "Rate (Barrel Racing)",
+    "definition": "Adjusting speed and balance before a barrel turn while continuing forward.",
+    "explanation": "The point where a horse begins to rate depends on the approach, the horse, and the turn. It is not simply turning sooner.",
+    "synonyms": [
+      "rating a barrel",
+      "rate a barrel",
+      "rating for a barrel",
+      "rate point barrel racing"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "I asked my horse to rate before the turn instead of rushing straight to the barrel."
+    ],
+    "relatedTerms": [
+      "transitions",
+      "balance",
+      "half-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions",
+      "horse.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Trainers use rate somewhat differently. It does not by itself establish the formal movement quality called Collection.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Horse Illustrated: Rating Your Run",
+          "url": "https://www.horseillustrated.com/horse-exclusives-rate-barrel-horse-run/"
+        },
+        {
+          "title": "Barrel Racing Report, April 14, 2020: One-Two Turn with Kayla Jones, p.23",
+          "url": "https://www.barrelracingreport.com/issues/4_14_20_BarrelRacingReport_HighRes.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Search-index explanatory excerpt: slowing/positioning before a turn; rate distances depend on turning style. Full-page retrieval blocked. No fixed distance or cue prescription derived.",
+        "Indexed trainer explanation: rate while continuing forward, not turning prematurely. Historical teaching example, not a formal collection standard."
+      ],
+      "reviewNotes": "Movement preparation within existing transitions/steering. Do not add bare rate as an automatic link or exact Collection synonym.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pocket-barrel-racing",
+    "slug": "pocket-barrel-racing",
+    "term": "Pocket (Barrel Racing)",
+    "definition": "The room left between a barrel and the horse’s path through the turn.",
+    "explanation": "Enough space helps the horse follow the chosen line without crowding the barrel. The useful amount varies with the horse and approach.",
+    "synonyms": [
+      "barrel pocket",
+      "barrel racing pocket"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We widened the pocket so my horse could follow the turn without leaning into the barrel."
+    ],
+    "relatedTerms": [
+      "circle",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "BarrelRacing.com: Setting the Pocket for Each Barrel, November 7, 2024",
+          "url": "https://barrelracing.com/videos/setting-the-pocket-for-each-barrel/"
+        }
+      ],
+      "sourceScope": [
+        "Accessible explanatory text on clearance and approach; one trainer’s method. Do not make a universal horse-length formula."
+      ],
+      "reviewNotes": "One trainer’s explanation of line/clearance; no universal distance or horse-length formula.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "exhibition-run-barrel-racing",
+    "slug": "exhibition-run-barrel-racing",
+    "term": "Exhibition Run (Barrel Racing)",
+    "definition": "A practice opportunity over the barrel pattern at an organized event.",
+    "explanation": "It may help a horse and rider become familiar with the arena. The organizer sets the time allowance and permitted work.",
+    "synonyms": [
+      "barrel racing exhibition",
+      "barrel exhibition",
+      "exhibition barrels"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We booked an exhibition run to practice a quiet entrance and an easy pattern."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "West Coast Barrel Racing Association: Chowchilla Western Stampede event listing",
+          "url": "https://westcoastbarrelracing.com/event/chowchilla-western-stampede-3/"
+        }
+      ],
+      "sourceScope": [
+        "Indexed event schedule explicitly describes exhibitions as practice runs; no universal duration, price or eligibility inferred."
+      ],
+      "reviewNotes": "Standalone event format; no unsupported exact time-only alias, price, or compulsory competitive speed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "alleyway-arena",
+    "slug": "alleyway-arena",
+    "term": "Alleyway (Arena)",
+    "definition": "The passage leading into or out of an arena.",
+    "explanation": "At barrel events, it may connect the holding area to the course. Keep the route clear for horses entering or leaving.",
+    "synonyms": [
+      "arena alleyway",
+      "barrel racing alleyway",
+      "barrel racing alley"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "I waited out of the alleyway while the previous horse left the arena."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Follow the gate official’s instructions; access and exit rules vary by venue.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Barrel Racing — independently written private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Elite Barrel Racing June 2026 Ground Rules",
+          "url": "https://www.elitebarrelracing.com/p/june-2026/rules"
+        }
+      ],
+      "sourceScope": [
+        "Producer rules on alley access and clear run space; exact local procedures are not universal."
+      ],
+      "reviewNotes": "Standalone venue term. Do not imply every arena has a center alley or that a gate problem is disobedience.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

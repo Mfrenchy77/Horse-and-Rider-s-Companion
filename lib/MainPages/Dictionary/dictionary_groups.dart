@@ -71,6 +71,41 @@ const List<DictionaryWordGroup> kDictionaryWordGroups = [
       ),
     ],
   ),
+  DictionaryWordGroup(
+    slug: 'barrel',
+    headword: 'Barrel',
+    lookupKeys: ['barrel', 'barrels'],
+    senses: [
+      DictionarySenseSpec(entryId: 'barrel-horse', label: 'Anatomy', order: 1),
+      DictionarySenseSpec(
+        entryId: 'barrel-pattern-marker',
+        label: 'Pattern Marker',
+        order: 2,
+      ),
+      DictionarySenseSpec(
+        entryId: 'vaulting-barrel',
+        label: 'Vaulting Apparatus',
+        order: 3,
+      ),
+    ],
+  ),
+  DictionaryWordGroup(
+    slug: 'right-of-way',
+    headword: 'Right of Way',
+    lookupKeys: ['right of way', 'right-of-way'],
+    senses: [
+      DictionarySenseSpec(
+        entryId: 'right-of-way-trail',
+        label: 'Trail',
+        order: 1,
+      ),
+      DictionarySenseSpec(
+        entryId: 'right-of-way-polo',
+        label: 'Polo',
+        order: 2,
+      ),
+    ],
+  ),
 ];
 
 /// Returns the curated [DictionaryWordGroup] containing [entryId], if any.

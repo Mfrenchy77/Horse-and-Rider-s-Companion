@@ -41,9 +41,12 @@ void main() {
           inInclusiveRange(1, 4),
           reason: entry.key,
         );
-        expect(adv.components.last.title, entry.value, reason: entry.key);
+        final matched = adv.components
+            .where((c) => c.title == entry.value)
+            .firstOrNull;
+        expect(matched, isNotNull, reason: '${entry.key}: ${entry.value}');
         expect(
-          adv.components.last.description.trim(),
+          matched!.description.trim(),
           isNotEmpty,
           reason: entry.key,
         );
@@ -63,20 +66,24 @@ void main() {
 
       // Steering & Navigation keeps one-handed rein handling distinct from
       // neck reining.
-      final steeringText = byId(
-        'rider.mounted.steering_navigation',
-      ).levels[DifficultyState.Advanced]!.components.last.description;
+      final steeringText = byId('rider.mounted.steering_navigation')
+          .levels[DifficultyState.Advanced]!
+          .components
+          .firstWhere(
+            (c) => c.title == 'One-Handed Riding and Rein Handling (optional)',
+          )
+          .description;
       expect(steeringText, contains('Neck reining is a separate skill.'));
     },
   );
 
   test('Working Equitation 13 existing Dictionary clarifications preserve '
-      '463-entry public seed and key horsemanship distinctions', () {
+      '493-entry public seed and key horsemanship distinctions', () {
     final seedList =
         (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                 as List<dynamic>)
             .cast<Map<String, dynamic>>();
-    expect(seedList, hasLength(463));
+    expect(seedList, hasLength(493));
     final byId = {for (final item in seedList) item['id'] as String: item};
 
     expect(
@@ -118,7 +125,7 @@ void main() {
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(seedList, hasLength(463));
+      expect(seedList, hasLength(493));
       final seedById = {
         for (final item in seedList) item['id'] as String: item,
       };

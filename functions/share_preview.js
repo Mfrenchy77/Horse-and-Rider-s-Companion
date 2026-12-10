@@ -16,6 +16,14 @@ const DICTIONARY_WORD_GROUPS = {
     headword: 'Optimum Time',
     senseIds: ['optimum-time', 'optimum-time-eventing'],
   },
+  'barrel': {
+    headword: 'Barrel',
+    senseIds: ['barrel-horse', 'barrel-pattern-marker', 'vaulting-barrel'],
+  },
+  'right-of-way': {
+    headword: 'Right of Way',
+    senseIds: ['right-of-way-trail', 'right-of-way-polo'],
+  },
 };
 const PROD_ORIGIN = 'https://horse-and-riders-compani-d2bd4.web.app';
 const ALLOWED_HOSTS = new Set([

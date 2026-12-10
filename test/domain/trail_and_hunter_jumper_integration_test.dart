@@ -94,18 +94,18 @@ void main() {
   );
 
   test(
-    '463-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
+    '493-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
     'and Ranch Riding (8), fixes Pace vs space search, and avoids false "in and out" auto-highlights',
     () {
       final rawSeed =
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(rawSeed, hasLength(463));
+      expect(rawSeed, hasLength(493));
 
       final entries = [for (final item in rawSeed) DictionaryEntry(item)];
 
-      // Real 463-entry seed: searching "pace" returns ONLY Pace senses (and
+      // Real 493-entry seed: searching "pace" returns ONLY Pace senses (and
       // entries whose definition genuinely uses the word "pace"), NEVER "space".
       final paceSearch = DictionaryRepository.search(entries, query: 'pace');
       expect(paceSearch.take(2).map((e) => e.id).toList(), [
@@ -251,6 +251,34 @@ void main() {
       expect(
         trailNav.levels[DifficultyState.Intermediate]!.components.any(
           (c) => c.title == 'Read a Distance Ride Briefing (optional)',
+        ),
+        isTrue,
+      );
+
+      // Barrel Racing (Intermediate) and Pole Bending (Advanced) optional notes.
+      final riderSteering = byId['rider.mounted.steering_navigation']!;
+      expect(
+        riderSteering.levels[DifficultyState.Intermediate]!.components.any(
+          (c) => c.title == 'Plan a Spacious Barrel Line (optional)',
+        ),
+        isTrue,
+      );
+      expect(
+        riderSteering.levels[DifficultyState.Advanced]!.components.any(
+          (c) => c.title == 'Follow a Spacious Weaving Line (optional)',
+        ),
+        isTrue,
+      );
+      final horseSteering = byId['horse.mounted.steering_navigation']!;
+      expect(
+        horseSteering.levels[DifficultyState.Intermediate]!.components.any(
+          (c) => c.title == 'Follow a Spacious Barrel Line (optional)',
+        ),
+        isTrue,
+      );
+      expect(
+        horseSteering.levels[DifficultyState.Advanced]!.components.any(
+          (c) => c.title == 'Follow a Spacious Weaving Line (optional)',
         ),
         isTrue,
       );

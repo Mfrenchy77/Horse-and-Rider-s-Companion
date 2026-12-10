@@ -1,0 +1,166 @@
+[
+  {
+    "id": "pole-bending",
+    "slug": "pole-bending",
+    "term": "Pole Bending",
+    "definition": "A timed riding event with six upright poles in a line. Riders travel to the far end, weave down and back, then return to the finish.",
+    "explanation": "The pattern can begin on either side. Pole spacing and penalties follow the event’s rules.",
+    "synonyms": [
+      "pole bending race",
+      "pole bending event"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We walked the pole bending course before trying it in practice."
+    ],
+    "relatedTerms": [
+      "serpentine",
+      "transitions",
+      "footing"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses: Judging Horse Events — Timed Event Classes",
+          "url": "https://horses.extension.org/judging-horse-events-timed-event-classes/"
+        },
+        {
+          "title": "NHSRA General Information: Pole Bending",
+          "url": "https://nhsra.com/general-information/"
+        }
+      ],
+      "sourceScope": [
+        "Pole Bending route and six poles; broad educational overview, not a current universal rulebook.",
+        "Six-pole event overview; do not treat undated overview as a verified current rule edition."
+      ],
+      "reviewNotes": "Standalone sport overview. Do not equate a weaving exercise with a completed timed event.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "bending-pole",
+    "slug": "bending-pole",
+    "term": "Bending Pole",
+    "definition": "An upright marker used in a pole-bending course.",
+    "explanation": "A bending pole stands above the ground. A ground pole lies on it, and a driving pole is part of a vehicle.",
+    "synonyms": [
+      "bending poles",
+      "pole bending pole",
+      "pole bending poles"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We checked that each bending pole was upright before the next rider started."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "driving-pole"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NHSRA General Information: Pole Bending",
+          "url": "https://nhsra.com/general-information/"
+        },
+        {
+          "title": "Australian Quarter Horse Association Rule Book, August 2026",
+          "url": "https://storage.googleapis.com/kms-au.appspot.com/sites/aqha/assets/e58038b1-9073-4dfd-876e-3f2366d05e45/AQHA%20Rule%20Book%20August%2026.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Six-pole event overview; do not treat undated overview as a verified current rule edition.",
+        "Sporting Pole Bending diagram indexed; Australian association, not the American AQHA. No universal dimensions or penalties adopted."
+      ],
+      "reviewNotes": "No bare pole alias; preserve existing equipment meanings.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "gymkhana",
+    "slug": "gymkhana",
+    "term": "Gymkhana",
+    "definition": "An equestrian event offering riding games, often judged against the clock.",
+    "explanation": "The program may include pole bending, barrel racing, or other courses. Names and formats vary between regions and clubs.",
+    "synonyms": [
+      "equestrian gymkhana",
+      "horse gymkhana",
+      "gymkhanas"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The gymkhana schedule listed several games we could try."
+    ],
+    "relatedTerms": [
+      "off-pattern"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Gymkhana and the specific team sport called Mounted Games are not exact synonyms.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Pony Clubs: Gymkhana",
+          "url": "https://secure.ponyclub.org/learn/disciplines/gymkhana"
+        },
+        {
+          "title": "Extension Horses: Judging Horse Events — Timed Event Classes",
+          "url": "https://horses.extension.org/judging-horse-events-timed-event-classes/"
+        }
+      ],
+      "sourceScope": [
+        "Sport introduction; regional event programs vary. Indexed preview retrieved.",
+        "Pole Bending route and six poles; broad educational overview, not a current universal rulebook."
+      ],
+      "reviewNotes": "Standalone umbrella event label; do not imply all games are speed-only or require a specific tack style.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

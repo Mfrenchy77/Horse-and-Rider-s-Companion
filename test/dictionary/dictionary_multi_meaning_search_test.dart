@@ -248,4 +248,51 @@ void main() {
       );
     },
   );
+
+  test(
+    'Barrel (3 senses) and Right of Way (2 senses) group cleanly and preserve stable numbering when a sense is unpublished',
+    () {
+      final barrelGroup = dictionaryWordGroupForSlug('barrel')!;
+      expect(barrelGroup.headword, 'Barrel');
+      final rowGroup = dictionaryWordGroupForSlug('right-of-way')!;
+      expect(rowGroup.headword, 'Right of Way');
+
+      final partialEntries = [
+        DictionaryEntry({
+          'id': 'barrel-horse',
+          'slug': 'barrel-horse',
+          'term': 'Barrel (Horse)',
+          'definition': 'The ribcage area of a horse.',
+          'explanation': 'Anatomy',
+          'synonyms': ['barrel'],
+          'status': 'published',
+          'contextual': false,
+        }),
+        DictionaryEntry({
+          'id': 'barrel-pattern-marker',
+          'slug': 'barrel-pattern-marker',
+          'term': 'Barrel (Pattern Marker)',
+          'definition': 'A drum used as a course marker.',
+          'explanation': 'Pattern marker',
+          'status': 'draft',
+          'contextual': false,
+        }),
+        DictionaryEntry({
+          'id': 'vaulting-barrel',
+          'slug': 'vaulting-barrel',
+          'term': 'Vaulting Barrel',
+          'definition': 'A stationary practice apparatus for vaulting.',
+          'explanation': 'Apparatus',
+          'status': 'published',
+          'contextual': true,
+        }),
+      ];
+
+      final resolved = resolvePublishedGroupSenses(barrelGroup, partialEntries);
+      expect(resolved.map((s) => (s.spec.order, s.spec.entryId)).toList(), [
+        (1, 'barrel-horse'),
+        (3, 'vaulting-barrel'),
+      ]);
+    },
+  );
 }

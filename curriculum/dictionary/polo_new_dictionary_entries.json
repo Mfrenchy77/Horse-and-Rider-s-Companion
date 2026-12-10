@@ -1,0 +1,469 @@
+[
+  {
+    "id": "polo",
+    "slug": "polo",
+    "term": "Polo",
+    "definition": "A mounted team sport in which players use mallets to move a ball toward the opposing goal.",
+    "explanation": "Outdoor and arena formats use different playing areas and rules. Horses and riders need preparation for the game.",
+    "synonyms": [
+      "horse polo",
+      "equestrian polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We watched a polo lesson before deciding to try an introductory session."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Hurlingham Polo Association: About Polo",
+          "url": "https://hpa-polo.co.uk/about-polo/"
+        }
+      ],
+      "sourceScope": [
+        "Official sport overview; no universal match-duration or player-count claims for all formats."
+      ],
+      "reviewNotes": "Standalone sport overview; do not equate existing Object Handling with playing competence.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "arena-polo",
+    "slug": "arena-polo",
+    "term": "Arena Polo",
+    "definition": "A form of polo played in an enclosed arena.",
+    "explanation": "Its playing surface, ball, and rules differ from outdoor field polo.",
+    "synonyms": [
+      "indoor polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Arena polo let us watch the play close to the boards."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "An arena need not have a roof.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Hurlingham Polo Association: Arena Polo",
+          "url": "https://hpa-polo.co.uk/arena/"
+        }
+      ],
+      "sourceScope": [
+        "Arena variant; its rulebook and local format must be checked separately from outdoor polo."
+      ],
+      "reviewNotes": "Do not use one format’s player count, equipment or time rules as universal.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "chukker",
+    "slug": "chukker",
+    "term": "Chukker",
+    "definition": "A period of play in a polo match.",
+    "explanation": "Matches contain several chukkers with breaks between them. The format determines timing and rest arrangements.",
+    "synonyms": [
+      "chukka",
+      "chukkas",
+      "chukkers"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "After that chukker, the player changed horses."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USPA 2024 Rulebook — Outdoor Rules23–24",
+          "url": "https://d3uxdg7queknzi.cloudfront.net/assets/pdf/2024-Rulebook.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Historical primary distinction between line of ball and right of way. Current USPA rules endpoint inaccessible; no claim to confirm2026 exceptions."
+      ],
+      "reviewNotes": "No universal duration or horse-use quota; a sport period is not an assessment level.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo-pony",
+    "slug": "polo-pony",
+    "term": "Polo Pony",
+    "definition": "A horse used for playing polo.",
+    "explanation": "Pony is the traditional sport term; it does not set a height limit or name a single breed.",
+    "synonyms": [
+      "polo ponies"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The polo pony waited quietly while the groom checked its tack."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Hurlingham Polo Association: About Polo",
+          "url": "https://hpa-polo.co.uk/about-polo/"
+        },
+        {
+          "title": "HPA Pony Welfare",
+          "url": "https://hpa-polo.co.uk/pony-welfare/page/18/"
+        }
+      ],
+      "sourceScope": [
+        "Official sport overview; no universal match-duration or player-count claims for all formats.",
+        "Official welfare context; no conditioning prescription or horse-use quota adopted."
+      ],
+      "reviewNotes": "Sport role, not proof of suitability or a separate breed. No Horse counterpart inferred from rider ratings.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo-mallet",
+    "slug": "polo-mallet",
+    "term": "Polo Mallet",
+    "definition": "The long-handled striking tool used to hit the ball in polo.",
+    "explanation": "It is also called a polo stick. Safe use requires space and instruction.",
+    "synonyms": [
+      "polo mallets",
+      "polo stick",
+      "polo sticks"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced holding the polo mallet on a stationary training horse."
+    ],
+    "relatedTerms": [
+      "garrocha"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Hurlingham Polo Association: About Polo",
+          "url": "https://hpa-polo.co.uk/about-polo/"
+        }
+      ],
+      "sourceScope": [
+        "Official sport overview; no universal match-duration or player-count claims for all formats."
+      ],
+      "reviewNotes": "Only the tool-handling connection is represented by Object Handling; it does not assess striking, hooks or live play.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "line-of-the-ball-polo",
+    "slug": "line-of-the-ball-polo",
+    "term": "Line of the Ball (Polo)",
+    "definition": "The ball’s path, extended as an imaginary line used to judge polo play.",
+    "explanation": "It helps officials assess positions. It is distinct from a player’s right of way.",
+    "synonyms": [
+      "polo line of the ball",
+      "line of ball polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The coach asked us to point out the line of the ball before discussing the play."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Current rules determine how the line is established or changes.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USPA 2024 Rulebook — Outdoor Rules23–24",
+          "url": "https://d3uxdg7queknzi.cloudfront.net/assets/pdf/2024-Rulebook.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Historical primary distinction between line of ball and right of way. Current USPA rules endpoint inaccessible; no claim to confirm2026 exceptions."
+      ],
+      "reviewNotes": "Historical primary conceptual reference; current rule exceptions require governing-body confirmation. No automatic LOB alias.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "right-of-way-polo",
+    "slug": "right-of-way-polo",
+    "term": "Right of Way (Polo)",
+    "definition": "A protected path of travel assigned to players under polo’s rules.",
+    "explanation": "It depends on the play and is distinct from the line of the ball. Having priority never permits dangerous riding.",
+    "synonyms": [
+      "polo right of way",
+      "right-of-way polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We paused the video to discuss which player had the right of way."
+    ],
+    "relatedTerms": [
+      "right-of-way-trail"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Learn the current rules with a qualified polo instructor before participating in play.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USPA 2024 Rulebook — Outdoor Rules23–24",
+          "url": "https://d3uxdg7queknzi.cloudfront.net/assets/pdf/2024-Rulebook.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Historical primary distinction between line of ball and right of way. Current USPA rules endpoint inaccessible; no claim to confirm2026 exceptions."
+      ],
+      "reviewNotes": "New reviewed sense under Right of Way. Do not duplicate the existing trail meaning’s bare alias.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ride-off-polo",
+    "slug": "ride-off-polo",
+    "term": "Ride-Off (Polo)",
+    "definition": "A controlled contact challenge between mounted players that is permitted only within polo’s rules.",
+    "explanation": "Unsafe contact is a foul. This is not an instruction to practice contact.",
+    "synonyms": [
+      "polo ride-off",
+      "polo ride off",
+      "ride-offs polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The umpire stopped play after an unsafe ride-off."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Fairfield Polo Club: Polo Terms to Know",
+          "url": "https://www.fairfieldpolo.com/learn/glossary"
+        }
+      ],
+      "sourceScope": [
+        "Accessible club vocabulary: chukker, hook, ride-off, equipment and handicap. Numerical rules/ranges are not adopted."
+      ],
+      "reviewNotes": "Standalone spectator/rules concept. General Riding with Others does not assess contact challenges.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hook-polo",
+    "slug": "hook-polo",
+    "term": "Hook (Polo)",
+    "definition": "A defensive action using a mallet to interfere with an opponent’s mallet during a shot, within the rules.",
+    "explanation": "Unsafe hooking is a foul. Learn the permitted situations with a polo instructor.",
+    "synonyms": [
+      "polo hook",
+      "hooking polo"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The umpire explained why the hook was unsafe."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Fairfield Polo Club: Polo Terms to Know",
+          "url": "https://www.fairfieldpolo.com/learn/glossary"
+        }
+      ],
+      "sourceScope": [
+        "Accessible club vocabulary: chukker, hook, ride-off, equipment and handicap. Numerical rules/ranges are not adopted."
+      ],
+      "reviewNotes": "No technique tutorial or general object-handling competence implied.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "polo-handicap",
+    "slug": "polo-handicap",
+    "term": "Handicap (Polo)",
+    "definition": "An official rating of a polo player’s playing ability, expressed in goals.",
+    "explanation": "Player ratings help set team ratings and competition eligibility. They do not mean the number of goals scored in one match.",
+    "synonyms": [
+      "polo handicap",
+      "polo goal rating"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The team checked its combined polo handicap before entering the tournament."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Rating scales and categories depend on the organization and format.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private sport review batch — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "HPA Handicap Changes",
+          "url": "https://hpa-polo.co.uk/membership/handicap-changes/"
+        },
+        {
+          "title": "Fairfield Polo Club: Polo Terms to Know",
+          "url": "https://www.fairfieldpolo.com/learn/glossary"
+        }
+      ],
+      "sourceScope": [
+        "Official player-handicap context; no numerical range adopted across organizations and formats.",
+        "Accessible club vocabulary: chukker, hook, ride-off, equipment and handicap. Numerical rules/ranges are not adopted."
+      ],
+      "reviewNotes": "No Skill Tree conversion, permanent ability inference, universal range or Horse rating.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]
