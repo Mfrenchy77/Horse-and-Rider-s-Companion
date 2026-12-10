@@ -533,3 +533,79 @@ test('sharePreview ignores spoofed X-Forwarded-Host and caches index.html across
   // First call fetches PROD_ORIGIN/index.html; second fetches custom domain; third uses cache.
   assert.equal(fetchCount, 2);
 });
+
+test('sharePreview uses Term of the Week 1200x630 card image for active edition slug and Dictionary landing', async () => {
+  const baseDb = fakeDb({}, {}, {
+    rhythm: {
+      id: 'rhythm',
+      slug: 'rhythm',
+      status: 'published',
+      term: 'Rhythm',
+      definition: 'The regularity and evenness of a horse\'s footfalls within a gait.',
+      media: [],
+    },
+    canter: {
+      id: 'canter',
+      slug: 'canter',
+      status: 'published',
+      term: 'Canter',
+      definition: 'A three-beat gait.',
+      media: [],
+    },
+  });
+  const totwDocs = {
+    current: {editionId: 'totw_000001'},
+    totw_000001: {
+      editionId: 'totw_000001',
+      dictionary: {id: 'rhythm', slug: 'rhythm', revision: 1},
+      term: 'Rhythm',
+      altText: 'Term of the Week: Rhythm.',
+      shareImagePath: '/images/term-of-the-week/totw_000001.png',
+      expiresAt: new Date(Date.now() + 86_400_000),
+    },
+  };
+  const db = {
+    collection(name) {
+      if (name === 'TermOfTheWeekPublic') {
+        return {
+          doc(id) {
+            return {
+              async get() {
+                const exists = Object.prototype.hasOwnProperty.call(totwDocs, id);
+                return {id, exists, data: () => totwDocs[id]};
+              },
+            };
+          },
+        };
+      }
+      return baseDb.collection(name);
+    },
+  };
+
+  const handler = sharePreviewHandler(db, {fetchFn: async () => ({ok: false})});
+
+  const rhythmRes = makeRes();
+  await handler(
+    {headers: {host: 'horseandriderscompanion.com'}, path: '/Dictionary/rhythm', query: {}},
+    rhythmRes,
+  );
+  assert.equal(rhythmRes.statusCode, 200);
+  assert.match(
+    rhythmRes.body,
+    /<meta property="og:image" content="https:\/\/horseandriderscompanion\.com\/images\/term-of-the-week\/totw_000001\.png">/,
+  );
+  assert.match(rhythmRes.body, /<meta property="og:image:width" content="1200">/);
+  assert.match(rhythmRes.body, /<meta name="twitter:card" content="summary_large_image">/);
+
+  // Other Dictionary entries continue using the standard dictionary image fallback.
+  const canterRes = makeRes();
+  await handler(
+    {headers: {host: 'horseandriderscompanion.com'}, path: '/Dictionary/canter', query: {}},
+    canterRes,
+  );
+  assert.equal(canterRes.statusCode, 200);
+  assert.match(
+    canterRes.body,
+    /<meta property="og:image" content="https:\/\/horseandriderscompanion\.com\/images\/dictionary-share-default\.png">/,
+  );
+});

@@ -112,6 +112,15 @@ function buildPublicProjection(edition, {publishedAtMs, expiresAtMs}) {
       copy.canonicalPath.trim() :
       `/Dictionary/${encodeURIComponent(slug)}`;
 
+  const rawShareImagePath =
+    typeof edition.shareImagePath === 'string' && edition.shareImagePath.trim() ?
+      edition.shareImagePath.trim() :
+      (typeof copy.shareImagePath === 'string' ? copy.shareImagePath.trim() : '');
+  const shareImagePath =
+    /^\/images\/term-of-the-week\/[A-Za-z0-9._-]+\.png$/.test(rawShareImagePath) ?
+      rawShareImagePath :
+      null;
+
   return {
     schemaVersion: 1,
     editionId: String(edition.editionId || '').trim(),
@@ -131,6 +140,7 @@ function buildPublicProjection(edition, {publishedAtMs, expiresAtMs}) {
     canonicalPath,
     shareCaption: String(copy.shareCaption || '').trim(),
     altText: String(copy.altText || '').trim(),
+    ...(shareImagePath ? {shareImagePath} : {}),
     publishedAt: new Date(publishedAtMs),
     expiresAt: new Date(expiresAtMs),
   };

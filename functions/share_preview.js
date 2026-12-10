@@ -62,6 +62,10 @@ function buildMetaTagsHtml(meta) {
   const image = escapeHtml(meta.image);
   const url = escapeHtml(meta.url);
   const siteName = escapeHtml(DEFAULT_TITLE);
+  const twitterCard = escapeHtml(meta.twitterCard || 'summary');
+  const imageWidth = meta.imageWidth ? Number(meta.imageWidth) : null;
+  const imageHeight = meta.imageHeight ? Number(meta.imageHeight) : null;
+  const imageAlt = meta.imageAlt ? escapeHtml(meta.imageAlt) : '';
 
   return [
     `<title>${title}</title>`,
@@ -71,9 +75,12 @@ function buildMetaTagsHtml(meta) {
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:image" content="${image}">`,
+    ...(imageWidth ? [`<meta property="og:image:width" content="${imageWidth}">`] : []),
+    ...(imageHeight ? [`<meta property="og:image:height" content="${imageHeight}">`] : []),
+    ...(imageAlt ? [`<meta property="og:image:alt" content="${imageAlt}">`] : []),
     `<meta property="og:url" content="${url}">`,
     `<link rel="canonical" href="${url}">`,
-    '<meta name="twitter:card" content="summary">',
+    `<meta name="twitter:card" content="${twitterCard}">`,
     `<meta name="twitter:title" content="${title}">`,
     `<meta name="twitter:description" content="${description}">`,
     `<meta name="twitter:image" content="${image}">`,
@@ -197,6 +204,39 @@ function buildHorsePreviewMeta(origin, horse) {
     url: `${origin}/Profile/Horse_Profile/${encodeURIComponent(horse.id)}`,
   };
 }
+async function resolveActiveTermOfTheWeekPreview(db, nowMs) {
+  try {
+    const currentSnap = await db.collection('TermOfTheWeekPublic').doc('current').get();
+    if (!currentSnap.exists) return null;
+    const editionId = String(currentSnap.data()?.editionId || '').trim();
+    if (!editionId) return null;
+    const editionSnap = await db.collection('TermOfTheWeekPublic').doc(editionId).get();
+    if (!editionSnap.exists) return null;
+    const data = editionSnap.data() || {};
+    const expiresAt = data.expiresAt;
+    const expiresMs =
+      expiresAt && typeof expiresAt.toMillis === 'function' ?
+        expiresAt.toMillis() :
+        (expiresAt instanceof Date ? expiresAt.getTime() : null);
+    if (expiresMs !== null && nowMs >= expiresMs) return null;
+    const shareImagePath =
+      typeof data.shareImagePath === 'string' &&
+      /^\/images\/term-of-the-week\/[A-Za-z0-9._-]+\.png$/.test(data.shareImagePath.trim()) ?
+        data.shareImagePath.trim() :
+        '';
+    if (!shareImagePath) return null;
+    return {
+      editionId,
+      slug: String(data.dictionary?.slug || data.dictionary?.id || '').trim(),
+      term: String(data.term || '').trim(),
+      altText: String(data.altText || '').trim(),
+      shareImagePath,
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 function dictionaryPreviewImage(entry, origin) {
   const fallback = `${origin}${DICTIONARY_IMAGE_PATH}`;
   if (!entry || !Array.isArray(entry.media)) return fallback;
@@ -286,11 +326,23 @@ function sharePreviewHandler(db, {
         cacheControl = canShareRich ? 'private, max-age=60' : 'no-store';
       } else if (dictionaryMatch) {
         const entry = dictionaryMatch[1] ? await publicEntry(db, dictionaryMatch[1]) : null;
+        const activeTotw = await resolveActiveTermOfTheWeekPreview(db, now());
+        const useTotwCard =
+          Boolean(activeTotw) &&
+          (!dictionaryMatch[1] || (entry && entry.slug === activeTotw.slug));
         meta = {
           title: entry ? entry.term + ' — Equestrian Dictionary — ' + DEFAULT_TITLE :
             'Equestrian Dictionary — ' + DEFAULT_TITLE,
           description: entry ? entry.definition : 'Explore plain-language equestrian definitions for every discipline.',
-          image: dictionaryPreviewImage(entry, origin),
+          image: useTotwCard ?
+            `${origin}${activeTotw.shareImagePath}` :
+            dictionaryPreviewImage(entry, origin),
+          ...(useTotwCard ? {
+            imageWidth: 1200,
+            imageHeight: 630,
+            imageAlt: activeTotw.altText || `Term of the Week: ${activeTotw.term}`,
+            twitterCard: 'summary_large_image',
+          } : {}),
           url: origin + '/Dictionary' + (entry ? '/' + entry.slug : ''),
         };
         if (dictionaryMatch[1] && !entry) cacheControl = 'public, max-age=60, s-maxage=120';

@@ -330,24 +330,41 @@ class _DictionaryPageState extends State<DictionaryPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  expanded: _showBrowseFilters,
-                  child: TextButton.icon(
-                    key: const Key('dictionaryBrowseFiltersToggle'),
-                    onPressed: () => setState(
-                      () => _showBrowseFilters = !_showBrowseFilters,
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(
+                    expanded: _showBrowseFilters,
+                    child: TextButton.icon(
+                      key: const Key('dictionaryBrowseFiltersToggle'),
+                      onPressed: () => setState(
+                        () => _showBrowseFilters = !_showBrowseFilters,
+                      ),
+                      icon: Icon(
+                        _showBrowseFilters
+                            ? Icons.expand_less
+                            : Icons.expand_more,
+                        size: 18,
+                      ),
+                      label: const Text('Browse by category or letter'),
                     ),
-                    icon: Icon(
-                      _showBrowseFilters
-                          ? Icons.expand_less
-                          : Icons.expand_more,
-                      size: 18,
-                    ),
-                    label: const Text('Browse by category or letter'),
                   ),
-                ),
+                  TextButton.icon(
+                    key: const Key('dictionarySuggestNewTermButton'),
+                    onPressed: () => _suggest(null, categories: categories),
+                    icon: const Icon(Icons.add_comment_outlined, size: 18),
+                    label: const Text('Suggest a New Term'),
+                  ),
+                  if (identity.canContribute)
+                    TextButton.icon(
+                      key: const Key('dictionaryMyContributionsButton'),
+                      onPressed: _openMyContributions,
+                      icon: const Icon(Icons.history_edu_outlined, size: 18),
+                      label: const Text('My Contributions'),
+                    ),
+                ],
               ),
               if (_showBrowseFilters) ...[
                 Wrap(
@@ -426,27 +443,6 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   ),
                 ),
               ],
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  TextButton.icon(
-                    key: const Key('dictionarySuggestNewTermButton'),
-                    onPressed: () => _suggest(null, categories: categories),
-                    icon: const Icon(Icons.add_comment_outlined, size: 18),
-                    label: const Text('Suggest a New Term'),
-                  ),
-                  if (identity.canContribute)
-                    TextButton.icon(
-                      key: const Key('dictionaryMyContributionsButton'),
-                      onPressed: _openMyContributions,
-                      icon: const Icon(Icons.history_edu_outlined, size: 18),
-                      label: const Text('My Contributions'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
             ],
           ),
         ),
@@ -469,103 +465,145 @@ class _DictionaryPageState extends State<DictionaryPage> {
             ),
           )
         else
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final twoColumn = constraints.maxWidth >= 720;
-              if (!twoColumn) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          _wordIndex(
+            matches,
+            showLetterHeaders: _search.text.trim().isEmpty && _letter == null,
+          ),
+      ],
+    );
+  }
+
+  Widget _wordIndex(
+    List<DictionaryEntry> matches, {
+    required bool showLetterHeaders,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 720
+            ? 3
+            : constraints.maxWidth >= 520
+            ? 2
+            : 1;
+
+        Widget buildGrid(List<DictionaryEntry> groupEntries) {
+          if (columns == 1) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final entry in groupEntries) ...[
+                  _termCard(entry),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            );
+          }
+          const spacing = 10.0;
+          final cardWidth =
+              (constraints.maxWidth - spacing * (columns - 1)) / columns;
+          return Wrap(
+            spacing: spacing,
+            runSpacing: spacing,
+            children: [
+              for (final entry in groupEntries)
+                SizedBox(width: cardWidth, child: _termCard(entry)),
+            ],
+          );
+        }
+
+        if (!showLetterHeaders) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: buildGrid(matches),
+          );
+        }
+
+        final grouped = <String, List<DictionaryEntry>>{};
+        for (final entry in matches) {
+          final first = entry.term.trim().isNotEmpty
+              ? entry.term.trim()[0].toUpperCase()
+              : '#';
+          final bucket = RegExp('[A-Z]').hasMatch(first) ? first : '#';
+          grouped.putIfAbsent(bucket, () => []).add(entry);
+        }
+        final letters = grouped.keys.toList()..sort();
+        final theme = Theme.of(context);
+        final isDark = theme.brightness == Brightness.dark;
+        final letterColor = isDark
+            ? AppTokens.warningDark
+            : theme.colorScheme.primary;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < letters.length; i++) ...[
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 2 : 16, bottom: 8),
+                child: Row(
                   children: [
-                    for (final entry in matches) ...[
-                      _termCard(entry),
-                      const SizedBox(height: 12),
-                    ],
-                  ],
-                );
-              }
-              final cardWidth = (constraints.maxWidth - 12) / 2;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final entry in matches)
-                      SizedBox(width: cardWidth, child: _termCard(entry)),
+                    Text(
+                      letters[i],
+                      key: Key('dictionaryLetterHeader_${letters[i]}'),
+                      style: AppTokens.sectionTitleStyle(
+                        context,
+                      ).copyWith(fontSize: 18, color: letterColor),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Divider(
+                        height: 1,
+                        color: letterColor.withValues(alpha: 0.25),
+                      ),
+                    ),
                   ],
                 ),
-              );
-            },
-          ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => _suggest(null, categories: categories),
-            icon: const Icon(Icons.add),
-            label: const Text('Suggest a term'),
-          ),
-        ),
-      ],
+              ),
+              buildGrid(grouped[letters[i]]!),
+            ],
+            const SizedBox(height: 12),
+          ],
+        );
+      },
     );
   }
 
   Widget _termCard(DictionaryEntry entry) {
     final matchedSyn = _matchedSynonym(entry, _search.text);
-    final categories = entry.strings('categories');
-    final synonyms = entry.strings('synonyms');
     return AppSurfaceCard(
       padding: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         onTap: () => context.push('/Dictionary/${entry.slug}'),
         child: Padding(
-          padding: const EdgeInsets.all(AppTokens.spaceMd),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.spaceMd,
+            vertical: 12,
+          ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
                   children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          entry.term,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        if (matchedSyn != null)
-                          AppStatusBadge(
-                            label: 'Also called: $matchedSyn',
-                            tone: AppStatusTone.coral,
-                          ),
-                        for (final cat in categories)
-                          AppStatusBadge(label: cat, tone: AppStatusTone.info),
-                      ],
-                    ),
                     Text(
-                      entry.definition,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      entry.term,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    if (synonyms.isNotEmpty && matchedSyn == null)
-                      Text(
-                        'Also called: ${synonyms.join(' · ')}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppTokens.secondaryTextColor(context),
-                        ),
+                    if (matchedSyn != null)
+                      AppStatusBadge(
+                        label: 'Also called: $matchedSyn',
+                        tone: AppStatusTone.coral,
                       ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Icon(
                 Icons.chevron_right,
+                size: 20,
                 color: AppTokens.secondaryTextColor(context),
               ),
             ],
@@ -697,9 +735,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         alpha: isDark ? 0.36 : 0.6,
                       ),
                       borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border(
-                        left: BorderSide(color: accent, width: 3),
-                      ),
+                      border: Border(left: BorderSide(color: accent, width: 3)),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -834,9 +870,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
                             for (final related in resolvedRelated)
                               ActionChip(
                                 label: Text(related.term),
-                                onPressed: () => context.push(
-                                  '/Dictionary/${related.slug}',
-                                ),
+                                onPressed: () =>
+                                    context.push('/Dictionary/${related.slug}'),
                               ),
                           ],
                         ),
