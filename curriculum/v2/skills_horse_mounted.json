@@ -274,7 +274,9 @@
       "Trot under saddle",
       "Jog under saddle",
       "Working trot (horse)",
-      "Trot (Under Saddle)"
+      "Trot (Under Saddle)",
+      "Stretching trot",
+      "Stretchy trot"
     ],
     "summary": "The horse's ability to carry a rider in a symmetrical two-beat diagonal trot or jog—progressing from steady rhythm to balanced turns and adjustable self-carriage.",
     "purpose": "Develops under-saddle balance, two-beat symmetry, muscular stamina, and responsive tempo adjustment across English and Western styles.",
@@ -305,6 +307,10 @@
           {
             "title": "Balance on curves and tempo control",
             "description": "Maintaining two-beat symmetry through corners and circles without falling inward on the shoulder, and responding softly to moderate tempo adjustments on either light contact or a loose rein."
+          },
+          {
+            "title": "Stretching Trot",
+            "description": "As an optional application when both partners are ready, and with a balanced rider giving clear, light cues, lengthen the neck forward and down toward a soft rein feel while keeping even diagonal steps, a steady tempo, and balance on the chosen line. Return calmly to the previous rein length without rushing, bracing, or losing the trot."
           }
         ],
         "learning": "Adjusts trot tempo or holds balance through turns with intermittent rushing, leaning, or falling inward.",
@@ -363,6 +369,13 @@
           "focusLevel": "intermediate",
           "summary": "Guide smooth tempo checks and gentle stride lengthenings along straight tracks and balanced turns—and for advanced horses, clear self-carriage across within-gait lengthenings and collectable poise without scurrying.",
           "whatToNotice": "Check whether lengthening happens through wider ground cover rather than simply faster, frantic choppy legs."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "A Brief Stretch and Calm Return",
+          "focusLevel": "intermediate",
+          "summary": "With a capable rider and after a suitable warm-up, offer a little more rein on a straight line or large curve. Let the horse reach forward and down within the stretch it can balance comfortably, then invite a calm return as the reins are gathered. Keep the effort brief and return to easier work if the horse hurries, leans, becomes uneven, or shows tension.",
+          "whatToNotice": "Does the horse continue even two-beat steps at a similar tempo, with a lengthening neck and freely moving back? Look for a calm return to the previous rein length without leaning on the reins for support."
         }
       ],
       "commonDifficulties": [

@@ -603,7 +603,9 @@
       "Posting trot",
       "Rising trot",
       "Sitting trot",
-      "Trot diagonals"
+      "Trot diagonals",
+      "Stretching trot",
+      "Stretchy trot"
     ],
     "summary": "Riding the two-beat trot or jog in a balanced position suited to the horse, task, and riding style, progressing to precise, independent coordination through more demanding work.",
     "purpose": "Builds rider core stability, rhythm awareness, diagonal coordination, and supple shock absorption across a two-beat gait.",
@@ -643,6 +645,10 @@
           {
             "title": "Posting diagonals where used",
             "description": "When rising trot is used, identify the posting diagonal and change it deliberately and smoothly as appropriate to the curve, task, and horse. Develop awareness by feel; a brief visual check is acceptable if it does not disturb balance or attention to the route."
+          },
+          {
+            "title": "Stretching Trot",
+            "description": "As an optional application when both partners are ready, allow the reins to lengthen as a reasonably prepared horse reaches its neck forward and down toward a soft, following feel. Keep your own balance, chosen line, and quiet hands as the reins lengthen and shorten, without using the contact for balance."
           }
         ],
         "learning": "Maintains a suitable trot position through routine work but sometimes stiffens, loses balance in turns or transitions, or needs reminders to keep hands quiet. When posting, is developing accurate diagonal recognition and smooth changes.",
@@ -710,6 +716,13 @@
           "focusLevel": "intermediate",
           "summary": "On a prepared horse, ride balanced trot or jog through generous turns and routine transitions in a position suited to the horse, task, and riding style. When posting, feel or briefly check the outside shoulder to identify the diagonal, then practice smooth diagonal changes without disturbing rhythm. Explore changes of position only where they suit the task and the horse’s readiness.",
           "whatToNotice": "Does your chosen position keep you centered with quiet hands through each turn or transition? When posting, notice whether checking or changing a diagonal leaves that balance and rhythm intact."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Following the Stretch at Trot",
+          "focusLevel": "intermediate",
+          "summary": "After an easy warm-up on a prepared horse, choose a straight line or large curve and a sitting, rising, or light position that lets you stay balanced. Gradually lengthen the reins with the horse’s forward-and-down reach, keeping a light, following feel. Offer a brief stretch, then gather the reins smoothly. Return to an easier trot or walk if you lose balance or the horse becomes hurried or tense.",
+          "whatToNotice": "Can you give and gather rein without tipping forward, fixing your elbows, or pulling backward? Notice whether your balance and following hands stay quiet while you observe the horse’s two-beat rhythm and tempo."
         }
       ],
       "commonDifficulties": [
