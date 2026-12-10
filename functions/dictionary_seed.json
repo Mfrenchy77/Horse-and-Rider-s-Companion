@@ -11405,5 +11405,364 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "walk",
+    "slug": "walk",
+    "schemaVersion": 1,
+    "term": "Walk",
+    "definition": "A gait with four separate hoofbeats in a regular order. At least one foot is on the ground at all times.",
+    "explanation": "Each foot lands on its own: left hind, left fore, right hind, then right fore, for example. The head and neck normally move with the steps. Walk can become more collected or cover more ground while keeping four clear beats. Quicker steps increase the tempo; longer strides carry the horse farther with each full cycle.",
+    "synonyms": [
+      "walking"
+    ],
+    "categories": [
+      "Gaits",
+      "Handling",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "Describes the horse’s gait, whether loose, led, ridden, or driven. Walk and walking also have other meanings in everyday speech.",
+    "regionalUsage": "",
+    "examples": [
+      "The handler listened for four separate hoofbeats as the horse walked beside them.",
+      "The driver kept an unhurried walk as the horse pulled the carriage along a level track."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "tempo",
+      "free-walk",
+      "collected-walk",
+      "extended-walk",
+      "stride-lengthening"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk",
+      "rider.driving.walk",
+      "horse.driving.walk",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "medium-walk",
+    "slug": "medium-walk",
+    "schemaVersion": 1,
+    "term": "Medium Walk",
+    "definition": "An active walk with four clear beats and light, following rein contact. Its steps cover more ground than collected walk and less than extended walk.",
+    "explanation": "The horse walks forward calmly. A soft feel on the reins leaves the head and neck free to move with the steps. Medium names a type of walk, not a set speed. Hoofprint spacing or head position alone does not show the quality of the walk.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Training"
+    ],
+    "usage": "Used in dressage and Working Equitation. Other riding and driving traditions may describe a forward walk without using this name. Working walk does not always mean the same thing.",
+    "regionalUsage": "",
+    "examples": [
+      "She rode across the arena in medium walk, keeping a soft feel on the reins."
+    ],
+    "relatedTerms": [
+      "free-walk",
+      "collected-walk",
+      "extended-walk",
+      "rein-contact",
+      "rhythm",
+      "tempo"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "working-trot",
+    "slug": "working-trot",
+    "schemaVersion": 1,
+    "term": "Working Trot",
+    "definition": "An active, balanced trot used for everyday schooling. The horse keeps a steady two-beat rhythm without being asked for collected or clearly lengthened strides.",
+    "explanation": "The horse moves forward with energy from the hindquarters, a relaxed back, and steady steps. It stays responsive to the rider’s or driver’s cues. Working trot is useful for schooling and between harder exercises; it does not simply mean trotting slowly. Stretching the neck forward and down into contact is a separate exercise, described under Stretching Trot.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "usage": "Riders and drivers use working trot in schooling and in mounted or driven dressage. Each discipline and test sets its own judging expectations.",
+    "regionalUsage": "",
+    "examples": [
+      "The driver kept a steady working trot along the track.",
+      "After a few collected strides, she returned to working trot."
+    ],
+    "relatedTerms": [
+      "trot",
+      "rhythm",
+      "tempo",
+      "impulsion",
+      "rein-contact",
+      "stretching-trot"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.driving.trot",
+      "horse.driving.trot",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "collected-trot",
+    "slug": "collected-trot",
+    "schemaVersion": 1,
+    "term": "Collected Trot",
+    "definition": "A trot with shorter, active strides as the hindquarters carry more of the horse’s weight. The horse keeps its two-beat rhythm.",
+    "explanation": "Collection changes the horse’s balance as well as its stride length. The horse carries itself and can adjust its steps. It stays active, without becoming slow, cramped, or held in place by the reins. Pulling the neck into an arch does not create collection. The amount of collection should match the horse’s strength and training.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Biomechanics"
+    ],
+    "usage": "Used in mounted and driven dressage. Other traditions develop similar qualities, but the way they are shown and the amount of collection can differ.",
+    "regionalUsage": "",
+    "examples": [
+      "After a few strides of collected trot, she asked for working trot."
+    ],
+    "relatedTerms": [
+      "trot",
+      "collection",
+      "engagement",
+      "self-carriage",
+      "rhythm",
+      "tempo"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "medium-trot",
+    "slug": "medium-trot",
+    "schemaVersion": 1,
+    "term": "Medium Trot",
+    "definition": "A trot with longer strides than working trot, covering more ground with each stride. The horse stays balanced and keeps a regular two-beat rhythm without rushing.",
+    "explanation": "The horse reaches its neck forward and lengthens its outline to match the longer strides. Medium trot covers less ground per stride than extended trot. Longer strides can increase speed without making the steps quicker. A small increase in stride length may not yet show the balance and reach expected in medium trot. Stretching Trot focuses on reaching forward and down into contact; it does not ask for the same increase in stride length.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "usage": "Used in mounted and driven dressage and Working Equitation. Tests set the expected quality; speed alone does not tell you whether a horse is showing medium trot.",
+    "regionalUsage": "",
+    "examples": [
+      "She asked for a few strides of medium trot, then returned smoothly to working trot."
+    ],
+    "relatedTerms": [
+      "trot",
+      "stride-lengthening",
+      "stretching-trot",
+      "impulsion",
+      "rhythm",
+      "tempo",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "working-canter",
+    "slug": "working-canter",
+    "schemaVersion": 1,
+    "term": "Working Canter",
+    "definition": "An active, balanced canter used for everyday schooling. The horse keeps a regular three-beat rhythm without being asked for collected or clearly lengthened strides.",
+    "explanation": "The horse keeps its forward energy and stays on the intended lead and line. It responds to changes of pace or direction. Working canter describes the quality of the movement, not a set speed. The rider or driver can develop shorter or longer strides from this canter while keeping the horse balanced.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "usage": "Used in riding and in driving tests that include canter. Lope names the same basic gait in many Western traditions, while a particular class may expect a different tempo or presentation.",
+    "regionalUsage": "",
+    "examples": [
+      "She rode a large circle in working canter, then came back to trot."
+    ],
+    "relatedTerms": [
+      "canter",
+      "canter-lead",
+      "rhythm",
+      "tempo",
+      "transitions",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "collected-canter",
+    "slug": "collected-canter",
+    "schemaVersion": 1,
+    "term": "Collected Canter",
+    "definition": "A canter with shorter, active strides and more weight carried by the hindquarters. The horse keeps its three-beat rhythm as its balance becomes more uphill.",
+    "explanation": "Uphill balance means the hindquarters provide more support, freeing the front of the horse to move. The horse keeps its energy and carries itself as the strides shorten. Raising the head or holding the horse up with the reins does not create this balance. Slowing down until the strides lose energy does not create collection. The amount of collection should suit the horse’s training and the task.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Biomechanics"
+    ],
+    "usage": "Used in mounted and driven dressage and as a foundation for some advanced riding movements. Collection develops over time; a particular head angle or slower speed alone does not show that the horse is collected.",
+    "regionalUsage": "",
+    "examples": [
+      "She moved from collected canter into longer strides without losing the rhythm."
+    ],
+    "relatedTerms": [
+      "canter",
+      "collection",
+      "engagement",
+      "self-carriage",
+      "rhythm",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "medium-canter",
+    "slug": "medium-canter",
+    "schemaVersion": 1,
+    "term": "Medium Canter",
+    "definition": "A canter with longer strides than working canter. The horse covers more ground with each stride while keeping its balance and regular three-beat rhythm.",
+    "explanation": "The horse reaches its neck forward and lengthens its outline to match the longer strides. Medium canter covers less ground per stride than extended canter. Hurrying through short strides does not produce the same movement. The rider should still be able to shorten the strides smoothly while keeping the canter rhythm.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Training"
+    ],
+    "usage": "Used in mounted dressage and Working Equitation. Other traditions may talk about lengthening the canter or lope without using this set of gait names.",
+    "regionalUsage": "",
+    "examples": [
+      "She asked for medium canter along the long side, then shortened the strides before the corner."
+    ],
+    "relatedTerms": [
+      "canter",
+      "stride-lengthening",
+      "rhythm",
+      "tempo",
+      "transitions",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "extended-canter",
+    "slug": "extended-canter",
+    "schemaVersion": 1,
+    "term": "Extended Canter",
+    "definition": "A canter with the horse’s longest balanced strides. The horse lengthens its outline, keeps a regular three-beat rhythm, and stays responsive to the rider or driver.",
+    "explanation": "Extended canter covers more ground per stride than medium canter. The horse has forward energy and room to lengthen its neck without rushing or losing balance. It keeps the canter pattern; changing to gallop does not meet the same aim. The effort should suit the horse’s training and strength, the footing, and the task.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "usage": "Used in some mounted and driven dressage tests. The test and the horse’s training determine what is expected. Extended canter does not mean racing at top speed.",
+    "regionalUsage": "",
+    "examples": [
+      "The horse lengthened its strides in extended canter, then shortened them smoothly when the rider asked."
+    ],
+    "relatedTerms": [
+      "canter",
+      "stride-lengthening",
+      "impulsion",
+      "self-carriage",
+      "rhythm",
+      "tempo",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]

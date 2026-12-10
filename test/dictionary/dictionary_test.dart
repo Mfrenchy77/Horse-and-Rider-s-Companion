@@ -185,7 +185,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(297));
+      expect(entries, hasLength(306));
       const starterTerms = [
         'Green',
         'Green Broke',
@@ -268,12 +268,15 @@ void main() {
           letter: 'W',
         ).map((entry) => entry.slug),
         unorderedEquals([
+          'walk',
           'withers',
           'wither-clearance',
           'windpuffs',
           'walk-pirouette',
           'warm-up',
           'waterer',
+          'working-canter',
+          'working-trot',
         ]),
       );
       expect(

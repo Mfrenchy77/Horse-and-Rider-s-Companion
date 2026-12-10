@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(297));
+        expect(seedEntries, hasLength(306));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -104,6 +104,7 @@ void main() {
             .map((e) => e.id)
             .toSet();
         expect(nonContextualIds, {
+          'walk',
           'green',
           'collection',
           'poll',

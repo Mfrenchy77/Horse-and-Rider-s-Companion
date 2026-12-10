@@ -80,59 +80,63 @@ void main() {
     },
   );
 
-  test('Batch A 9 private Dictionary drafts stay private, have valid links, '
-      'and disable contextual auto-highlighting on plain Walk', () {
-    final drafts =
-        (jsonDecode(
-                  File(
-                    'curriculum/dictionary/batch_a_gait_qualities_drafts.json',
-                  ).readAsStringSync(),
-                )
-                as List<dynamic>)
-            .cast<Map<String, dynamic>>();
+  test(
+    'Batch A 9 gait meanings are published in public seed without private '
+    'editorial fields and disable contextual auto-highlighting on plain Walk',
+    () {
+      final drafts =
+          (jsonDecode(
+                    File(
+                      'curriculum/dictionary/batch_a_gait_qualities_drafts.json',
+                    ).readAsStringSync(),
+                  )
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
 
-    expect(drafts, hasLength(9));
-    final expectedIds = [
-      'walk',
-      'medium-walk',
-      'working-trot',
-      'collected-trot',
-      'medium-trot',
-      'working-canter',
-      'collected-canter',
-      'medium-canter',
-      'extended-canter',
-    ];
-    expect(drafts.map((d) => d['id']).toList(), expectedIds);
+      expect(drafts, hasLength(9));
+      final expectedIds = [
+        'walk',
+        'medium-walk',
+        'working-trot',
+        'collected-trot',
+        'medium-trot',
+        'working-canter',
+        'collected-canter',
+        'medium-canter',
+        'extended-canter',
+      ];
+      expect(drafts.map((d) => d['id']).toList(), expectedIds);
 
-    final seedList =
-        (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
-                as List<dynamic>)
-            .cast<Map<String, dynamic>>();
-    expect(seedList, hasLength(297));
-    final publishedIds = {for (final item in seedList) item['id'] as String};
+      final seedList =
+          (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      expect(seedList, hasLength(306));
+      final seedById = {
+        for (final item in seedList) item['id'] as String: item,
+      };
 
-    for (final draft in drafts) {
-      final id = draft['id'] as String;
-      expect(draft['status'], 'draft', reason: id);
-      expect(
-        publishedIds.contains(id),
-        isFalse,
-        reason: '$id must remain private until publication',
-      );
-      expect(
-        draft['contextual'],
-        id == 'walk' ? isFalse : isTrue,
-        reason: 'Contextual matching flag for $id',
-      );
-      for (final rel
-          in (draft['relatedTerms'] as List<dynamic>).cast<String>()) {
+      for (final draft in drafts) {
+        final id = draft['id'] as String;
+        expect(draft['status'], 'draft', reason: id);
+        final published = seedById[id];
+        expect(published, isNotNull, reason: '$id should be published in seed');
+        expect(published!['status'], 'published', reason: id);
+        expect(published.containsKey('editorial'), isFalse, reason: id);
         expect(
-          publishedIds.contains(rel),
-          isTrue,
-          reason: '$id references missing published term $rel',
+          published['contextual'],
+          id == 'walk' ? isFalse : isTrue,
+          reason: 'Contextual matching flag for $id',
         );
+        for (final rel
+            in (draft['relatedTerms'] as List<dynamic>).cast<String>()) {
+          expect(
+            seedById.containsKey(rel),
+            isTrue,
+            reason: '$id references missing published term $rel',
+          );
+        }
       }
-    }
-  });
+    },
+  );
 }
