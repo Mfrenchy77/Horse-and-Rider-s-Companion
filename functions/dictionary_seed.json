@@ -166,7 +166,7 @@
       "Training"
     ],
     "examples": [
-      "Practising a calm halt while leading is groundwork."
+      "Our groundwork session began with leading and halting."
     ],
     "relatedTerms": [
       "ground-tie",
@@ -326,7 +326,7 @@
     "slug": "counter-canter",
     "term": "Counter-Canter",
     "definition": "A deliberate canter on the lead opposite to the direction of a turn.",
-    "explanation": "A horse travelling around a left curve on the right lead is in counter-canter when the lead is intentional. The exercise asks for balance without changing leads. Progress gradually and choose a line suited to the horse’s strength.",
+    "explanation": "A horse traveling around a left curve on the right lead is in counter-canter when the lead is intentional. The exercise asks for balance without changing leads. Progress gradually and choose a line suited to the horse’s strength.",
     "synonyms": [
       "counter canter",
       "counter canters"
@@ -336,7 +336,7 @@
       "Riding"
     ],
     "examples": [
-      "A shallow loop can introduce counter-canter without a tight turn."
+      "She rode a shallow loop in counter-canter."
     ],
     "relatedTerms": [
       "canter",
@@ -354,7 +354,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Taught progressively after reliable inside-lead canter balance; optional specialization rather than a mandatory requirement for fundamental canter horsemanship.",
+    "usage": "Introduce it after the horse can balance reliably on the inside lead. Counter-canter is an optional exercise beyond basic canter skills.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -2612,15 +2612,15 @@
     "id": "desensitization",
     "slug": "desensitization",
     "term": "Desensitization",
-    "definition": "Systematic, gradual exposure to an unfamiliar object, sound, or touch at low intensity—staying below the horse's fear threshold—so confidence builds step by step.",
-    "explanation": "Systematic desensitization breaks unfamiliar sights, sounds, or touches into tiny manageable steps below the fear threshold. Practitioners vary in method—some pair each calm step with immediate retreat of the stimulus (approach-and-retreat) while others pair mild exposure with food or scratching rewards—but all ethical approaches avoid trapping a panicked horse above threshold, which crosses into flooding.",
+    "definition": "Gradual exposure to an unfamiliar object, sound, or touch at a low intensity. Each step stays below the horse’s fear threshold so confidence can build.",
+    "explanation": "Start at an intensity the horse can handle calmly, then build up in small steps. Methods vary. Some move the stimulus away immediately after a calm step; others pair mild exposure with food or scratching rewards. Keeping a panicked horse trapped with the stimulus crosses into flooding.",
     "synonyms": [],
     "categories": [
       "Learning Theory",
       "Behavior"
     ],
     "examples": [
-      "Introducing clipper hum across the barn aisle before touching a relaxed shoulder builds calm confidence through gradual desensitization."
+      "We started desensitization with the clippers running quietly across the barn aisle."
     ],
     "relatedTerms": [
       "habituation",
@@ -2636,7 +2636,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Essential across trailer loading, spray bottles, medical prep, ground-driving lines, and obstacle schooling.",
+    "usage": "Used for trailer loading, spray bottles, preparing for medical care, introducing ground-driving lines, and obstacle schooling.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -2859,8 +2859,8 @@
     "id": "travers",
     "slug": "travers",
     "term": "Haunches-In",
-    "definition": "A bent lateral movement with the forehand on the reference track and the hindquarters positioned inward, with a gentle bend toward that inward side.",
-    "explanation": "Also called Travers. Inward means toward the arena interior or circle centre, rather than simply the side called inside because of the horse’s bend. The forehand follows its track while the haunches follow a separate inward track. On an open straight line, state the reference first. Half-Pass is a related form performed on a diagonal line.",
+    "definition": "A lateral movement with the forehand on its reference track and the hindquarters positioned inward. The horse bends gently toward that inward side.",
+    "explanation": "Also called Travers. Here, inward means toward the arena interior or the center of the circle. This reference is separate from the inside of the horse’s bend. The forehand follows its track, with the haunches on a separate track farther inward. On an open straight line, name the reference first. Half-Pass is a related movement on a diagonal line.",
     "synonyms": [
       "Travers",
       "haunches-in",
@@ -2871,7 +2871,7 @@
       "Biomechanics"
     ],
     "examples": [
-      "Along the long side in Haunches-In, the forehand stays on the wall-side track while the hindquarters are farther into the arena."
+      "She rode Haunches-In along the long side, keeping the forehand near the wall and the haunches farther into the arena."
     ],
     "relatedTerms": [
       "shoulder-in",
@@ -3098,8 +3098,8 @@
     "id": "counter-conditioning",
     "slug": "counter-conditioning",
     "term": "Counter-Conditioning",
-    "definition": "Deliberately changing a horse's learned emotional response to a worrying stimulus from fear or tension to calm anticipation by repeatedly pairing low-level exposure with something positive (such as food, scratching, or gentle rest).",
-    "explanation": "Counter-conditioning differs from simple habituation or desensitization by actively building a pleasant association (e.g., an oral syringe or trailer step predicts a tasty reward) while staying calmly below arousal threshold. If the horse refuses a reward because worry is too high, move farther away and lower intensity first.",
+    "definition": "Changing a horse’s learned emotional response to something worrying by repeatedly pairing it with something pleasant. The aim is to replace fear or tension with calm anticipation.",
+    "explanation": "The horse learns that something worrying predicts a pleasant experience. For example, the sight of an oral syringe may come before a food reward. Keep the exposure mild enough for the horse to stay calm. This builds a positive association, while habituation or desensitization can reduce a response through exposure. If worry makes the horse refuse a reward, move farther away and reduce the intensity.",
     "synonyms": [
       "counter conditioning"
     ],
@@ -3108,7 +3108,7 @@
       "Training"
     ],
     "examples": [
-      "Combine sub-threshold exposure with pleasant scratches or small food rewards as counter-conditioning for a horse worried about clippers."
+      "She used counter-conditioning with the clippers, pairing their quiet hum with a treat."
     ],
     "relatedTerms": [
       "desensitization",
@@ -3122,7 +3122,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Used widely in veterinary prep, cooperative care, head-shyness rehabilitation, and trailer confidence.",
+    "usage": "Used when preparing a horse for veterinary care, teaching cooperative care, helping a head-shy horse, or building confidence around a trailer.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -3970,7 +3970,7 @@
       "Tack & Equipment"
     ],
     "examples": [
-      "The fitter checked whether the saddle tree suited the horse."
+      "The saddler showed her the saddle tree inside the unfinished saddle."
     ],
     "relatedTerms": [
       "wither-clearance",
@@ -4652,7 +4652,7 @@
     "slug": "deworming",
     "term": "Deworming",
     "definition": "Giving an appropriate medicine to control internal parasites, such as certain worms, as part of a horse’s veterinary care plan.",
-    "explanation": "Different medicines work against different parasites and life stages. Unnecessary or ineffective treatment can favour drug-resistant parasites. A veterinarian uses the horse’s situation and suitable testing to plan treatment; deworming is not a reason to give every horse the same repeated schedule.",
+    "explanation": "Different medicines target different parasites and life stages. Unnecessary or ineffective treatment can favor drug-resistant parasites. The vet uses the horse’s situation and suitable tests to plan treatment. Horses do not all need the same repeated deworming schedule.",
     "synonyms": [
       "de-worming",
       "worming",
@@ -4663,7 +4663,7 @@
       "Stable Management"
     ],
     "examples": [
-      "The owner asked the veterinarian to review the parasite-control plan before choosing a dewormer."
+      "She checked the deworming plan with her vet before buying a dewormer."
     ],
     "relatedTerms": [
       "biosecurity",
@@ -4956,7 +4956,7 @@
       "Health"
     ],
     "examples": [
-      "The carer noted a change in the neck crest alongside the horse’s body condition score."
+      "The mare’s neck crest felt firmer than it had last month."
     ],
     "relatedTerms": [
       "body-condition-score",
@@ -5058,7 +5058,7 @@
     "id": "shaping-learning",
     "slug": "shaping-learning",
     "term": "Shaping (Learning)",
-    "definition": "Teaching a behaviour by reinforcing small steps that gradually become closer to the response being taught.",
+    "definition": "Teaching a behavior by reinforcing small steps that gradually become closer to the response being taught.",
     "explanation": "Those closer steps are called successive approximations. Begin with something the horse can manage, make the next step clear, and reduce the difficulty if confusion or worry grows. Shaping builds understanding rather than demanding a complete new task at once.",
     "synonyms": [
       "shaping",
@@ -5072,7 +5072,7 @@
       "Training"
     ],
     "examples": [
-      "The handler first rewarded a calm step toward the trailer, then gradually worked toward walking inside."
+      "The trainer used shaping for trailer loading, rewarding a step toward the ramp before asking for more."
     ],
     "relatedTerms": [
       "reinforcement",
@@ -5111,7 +5111,7 @@
       "Training"
     ],
     "examples": [
-      "The horse practised a familiar standing cue in a quiet new area before trying it in a busy setting."
+      "We practiced the standing cue in a new arena to help the horse generalize it."
     ],
     "relatedTerms": [
       "classical-conditioning",
@@ -5136,8 +5136,8 @@
     "id": "punishment-learning",
     "slug": "punishment-learning",
     "term": "Punishment (Learning)",
-    "definition": "In learning science, a consequence that makes a behaviour less likely to happen again.",
-    "explanation": "Positive punishment adds something to reduce a behaviour; negative punishment removes something valued to reduce it. These labels describe effects, not good or bad intentions. Negative reinforcement is different: removing pressure increases a response. The technical definition does not recommend using pain or fear to train a horse.",
+    "definition": "In learning science, a consequence that makes a behavior less likely to happen again.",
+    "explanation": "Positive punishment adds something that reduces a behavior. Negative punishment removes something valued and reduces a behavior. These names describe the effect on behavior, not a person’s intentions. Negative reinforcement is different: removing pressure makes a response more likely. This definition does not recommend using pain or fear to train a horse.",
     "synonyms": [
       "punishment",
       "positive punishment",
@@ -5148,7 +5148,7 @@
       "Welfare"
     ],
     "examples": [
-      "The student distinguished a consequence that reduced a behaviour from reinforcement that made a response more likely."
+      "“That’s negative punishment,” the trainer said. “You stopped stroking him when he nudged, and he nudged less.”"
     ],
     "relatedTerms": [
       "operant-conditioning",
@@ -5176,7 +5176,7 @@
     "slug": "serpentine",
     "term": "Serpentine",
     "definition": "A riding pattern made of connected curves or half-circles that alternate from one side to the other.",
-    "explanation": "The loops form an S-like route. Schooling versions can be broad and simple; formal tests may specify exact geometry. Changes of direction help practise accuracy and balance without making the turns too tight for the horse.",
+    "explanation": "The loops form an S-like route. Schooling versions can be broad and simple; formal tests may specify exact geometry. Changes of direction help practice accuracy and balance without making the turns too tight for the horse.",
     "synonyms": [
       "serpentines",
       "serpentine loops",
@@ -5187,7 +5187,7 @@
       "School Figures"
     ],
     "examples": [
-      "The rider chose wide walk serpentine loops that left time to prepare each change of direction."
+      "She rode wide serpentine loops at the walk, with time to prepare for each turn."
     ],
     "relatedTerms": [
       "bend",
@@ -5253,7 +5253,7 @@
     "slug": "inside-outside-riding",
     "term": "Inside and Outside (Riding)",
     "definition": "Words used to identify the two sides of a horse or rider in relation to a bend, turn, circle, or arena direction.",
-    "explanation": "On an ordinary circle, inside is toward its centre and outside is away from it. The inside rein or leg and outside rein or leg are on those respective sides. In exercises with counter-bend, ask whether the reference is the horse’s bend or the arena direction: those may differ.",
+    "explanation": "On an ordinary circle, inside is toward its center and outside is away from it. The inside rein or leg and outside rein or leg are on those respective sides. In exercises with counter-bend, ask whether the reference is the horse’s bend or the arena direction: those may differ.",
     "synonyms": [
       "inside rein",
       "outside rein",
@@ -5267,7 +5267,7 @@
       "Communication"
     ],
     "examples": [
-      "Before a counter-bend exercise, the coach clarified which rein was being called the inside rein."
+      "“By inside rein, do you mean the bend or the circle?” she asked before the counter-bend exercise."
     ],
     "relatedTerms": [
       "bend",
@@ -5351,7 +5351,7 @@
       "Safety"
     ],
     "examples": [
-      "The carer checked that the halter had a suitable breakaway feature before following the yard’s turnout plan."
+      "She replaced the worn strap on the breakaway halter."
     ],
     "relatedTerms": [
       "quick-release-knot",
@@ -5406,7 +5406,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Reining competition often asks for a series of complete rotations. Schooling can focus on a short, balanced working segment. This meaning describes an organised trained movement; an unexpected spin from fear is a different use of the ordinary verb.",
+    "usage": "Reining competition often asks for a series of complete rotations. Schooling can focus on a short, balanced working segment. This meaning describes an organized trained movement; an unexpected spin from fear is a different use of the ordinary verb.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -5418,8 +5418,8 @@
     "id": "canter-pirouette",
     "slug": "canter-pirouette",
     "term": "Canter Pirouette",
-    "definition": "An advanced collected-canter turn in which the forehand travels through a larger arc around hindquarters stepping within a much smaller area, with active canter steps on the same lead.",
-    "explanation": "The horse bends toward the turn while the inside hind leg lifts and steps within a compact area rather than staying fixed to the ground. This keeps the hindquarters more centred than in an ordinary canter circle. A full pirouette turns all the way around; a half-pirouette turns halfway. It needs substantial preparation, strength, and qualified guidance, and is not required for every riding goal.",
+    "definition": "An advanced turn in collected canter. The forehand moves around the hindquarters, which keep stepping within a much smaller area. The horse keeps active canter steps on the same lead.",
+    "explanation": "The horse bends toward the turn while the inside hind leg lifts and steps within a compact area rather than staying fixed to the ground. This keeps the hindquarters more centered than in an ordinary canter circle. A full pirouette turns all the way around; a half-pirouette turns halfway. It needs substantial preparation, strength, and qualified guidance, and is not required for every riding goal.",
     "synonyms": [
       "canter pirouettes",
       "pirouette in canter",
@@ -5655,7 +5655,7 @@
     "id": "saddle-flocking",
     "slug": "saddle-flocking",
     "term": "Saddle Flocking",
-    "definition": "The loose fibre stuffing, often wool, placed inside the panels of some saddles to help shape their contact with the horse’s back.",
+    "definition": "Loose fiber stuffing, often wool, inside the panels of some saddles. It helps shape their contact with the horse’s back.",
     "explanation": "Not every saddle uses flocked panels. Stuffing can settle or become uneven; checking and adjusting it belongs to an appropriately trained saddler or fitter. Adding padding outside the saddle does not automatically correct a problem inside it.",
     "synonyms": [
       "flocking",
@@ -5887,8 +5887,8 @@
     "id": "sensitization-learning",
     "slug": "sensitization-learning",
     "term": "Sensitization (Learning)",
-    "definition": "An increase in a horse’s response to a stimulus after experience with it, rather than becoming less responsive through habituation.",
-    "explanation": "Repeated exposure does not always make something less worrying. An overwhelming experience can leave a horse more reactive the next time. Reduce demands, consider comfort, and use appropriate help instead of assuming that continuing exposure will make the response disappear.",
+    "definition": "An increase in how strongly a horse responds to a stimulus after experience with it. With habituation, the response becomes weaker.",
+    "explanation": "Repeated exposure does not always make a horse less worried. After an overwhelming experience, it may react more strongly the next time. Make the task easier, check the horse’s comfort, and get suitable help. Continuing the exposure may increase the response.",
     "synonyms": [
       "sensitization",
       "sensitisation"
@@ -5898,7 +5898,7 @@
       "Welfare"
     ],
     "examples": [
-      "The horse reacted more strongly each time the noisy object appeared, so the handler stopped and reviewed the setup."
+      "“He’s more jumpy each time we turn it on—could this be sensitization?” she asked about the clippers."
     ],
     "relatedTerms": [
       "habituation",
@@ -5924,8 +5924,8 @@
     "id": "overshadowing-learning",
     "slug": "overshadowing-learning",
     "term": "Overshadowing (Learning)",
-    "definition": "When learning about one signal is reduced because another signal presented with it attracts more attention or has greater influence.",
-    "explanation": "A horse may respond to the more noticeable signal without learning the quieter one a handler intended to teach. Check which signals are actually present and keep teaching clear. The word describes a learning effect, not a reason to make cues stronger or more frightening.",
+    "definition": "When two signals occur together, the horse learns less about one because the other has more influence.",
+    "explanation": "A horse may learn the more noticeable signal without learning the quieter one you meant to teach. Check which signals are present and keep your teaching clear. This describes a learning effect; it does not mean cues should become stronger or more frightening.",
     "synonyms": [
       "overshadowing",
       "over-shadowing"
@@ -5935,7 +5935,7 @@
       "Communication"
     ],
     "examples": [
-      "The coach checked whether a large body movement was overshadowing the quiet voice cue."
+      "“Could my big hand signal be overshadowing the voice cue I give with it?” the handler asked."
     ],
     "relatedTerms": [
       "classical-conditioning",
@@ -6034,7 +6034,7 @@
     "id": "vaccination",
     "slug": "vaccination",
     "term": "Vaccination",
-    "definition": "Giving a vaccine to help the horse’s immune system, the body’s defence against disease, develop protection against a particular disease.",
+    "definition": "Giving a vaccine to help the horse’s immune system, the body’s defense against disease, develop protection against a particular disease.",
     "explanation": "Protection takes time to develop and may be incomplete. The appropriate products and timing depend on the individual horse and veterinary advice. Vaccination works alongside hygiene and other preventive care; it does not replace daily observation or guarantee that disease cannot spread.",
     "synonyms": [
       "vaccinations",
@@ -6610,7 +6610,7 @@
     "id": "counter-flexion",
     "slug": "counter-flexion",
     "term": "Counter-Flexion",
-    "definition": "A small sideways positioning of the head and upper neck away from the inside of the curve being travelled.",
+    "definition": "A slight sideways position of the head and upper neck toward the outside of the curve the horse is following.",
     "explanation": "Flexion concerns the head and upper neck; bend describes alignment through more of the body. Counter-flexion does not necessarily mean the whole horse is counter-bent, and it should not be forced.",
     "synonyms": [
       "counter flexion",
@@ -6621,7 +6621,7 @@
       "Riding"
     ],
     "examples": [
-      "An observer noticed a little outward head positioning on the curved track."
+      "She asked for a little counter-flexion, with the horse’s head turned slightly toward the outside of the circle."
     ],
     "relatedTerms": [
       "flexion",
@@ -6731,7 +6731,7 @@
       "Riding"
     ],
     "examples": [
-      "The instructor offered a neck strap while the rider practised following the horse’s movement."
+      "The rider held a neck strap while practicing how to follow the horse’s movement."
     ],
     "relatedTerms": [
       "independent-seat",
@@ -6997,7 +6997,7 @@
       "Care"
     ],
     "examples": [
-      "The carer checked the standing bandage while the horse rested."
+      "The gelding wore standing bandages while he rested in his stall."
     ],
     "relatedTerms": [
       "cannon-bone",
@@ -7129,7 +7129,7 @@
     "slug": "pace-gait",
     "term": "Pace (Gait)",
     "definition": "A two-beat gait in which the front and hind legs on the same side move together, alternating with the pair on the other side.",
-    "explanation": "This lateral pairing differs from the diagonal pairing of trot and from four-beat ambling gaits. Pace is a natural, selected gait in some horses; recognising it is different from assuming any uneven or tense movement is a correct pace.",
+    "explanation": "Some horses naturally pace, and some breeds are selected for this gait. It uses same-side leg pairs, unlike trot’s diagonal pairs or four-beat ambling gaits. Uneven or tense steps alone do not show that a horse is pacing correctly.",
     "synonyms": [
       "pace",
       "pacing",
@@ -7140,7 +7140,7 @@
       "Gaits"
     ],
     "examples": [
-      "The observer identified same-side pairs in the pace, rather than the opposite-side pairs of trot."
+      "At the pace, the horse’s left legs moved together, followed by its right legs."
     ],
     "relatedTerms": [
       "trot",
@@ -7241,7 +7241,7 @@
     "slug": "forage-analysis",
     "term": "Forage Analysis",
     "definition": "Laboratory testing of a forage sample to measure or estimate the nutrients it contains.",
-    "explanation": "A useful sample represents the forage being fed; a report cannot describe every bale or mouthful. Its units, water basis, and sampling quality matter. A veterinarian or qualified equine nutritionist can use the results when reviewing the whole feeding plan.",
+    "explanation": "The sample should represent the forage you feed. The results cannot describe every bale or mouthful. Check the report’s units and whether its figures include water weight. Sampling quality also affects the results. A vet or qualified equine nutritionist can use the report to review the whole feeding plan.",
     "synonyms": [
       "forage analyses",
       "hay analysis",
@@ -7252,7 +7252,7 @@
       "Feeding"
     ],
     "examples": [
-      "The carer brought the forage analysis and feed labels to the nutrition review."
+      "The forage analysis showed how much protein was in the new hay."
     ],
     "relatedTerms": [
       "forage",
@@ -7349,7 +7349,7 @@
     "slug": "line-of-travel",
     "term": "Line of Travel",
     "definition": "The intended path or route along which the horse moves. It may be straight or curved.",
-    "explanation": "During lateral work, the horse’s body can be angled relative to this route. A straight line alone has no inherent inside or outside. For Haunches-In and Haunches-Out, use the arena interior or circle centre as the reference; on an open straight line, state the chosen reference first.",
+    "explanation": "The horse’s body may be angled to its line of travel during lateral work. A straight line has no inside or outside by itself. For Haunches-In and Haunches-Out, use the arena interior or circle center as the reference. On an open straight line, name the reference first.",
     "synonyms": [
       "line-of-travel",
       "lines of travel"
@@ -7359,7 +7359,7 @@
       "Movement"
     ],
     "examples": [
-      "In a diagonal half-pass, the route crosses the arena while the horse’s body stays angled to that route."
+      "In half-pass, her line of travel crossed the arena diagonally while the horse’s body stayed at an angle to it."
     ],
     "relatedTerms": [
       "straightness",
@@ -7392,7 +7392,7 @@
     "slug": "haunches-out",
     "term": "Haunches-Out",
     "definition": "A bent lateral movement with the hindquarters on the reference track and the forehand set inward, while the horse is bent outward.",
-    "explanation": "Also called Renvers. Here, inward is toward the arena interior or circle centre; outward is away. Along a wall, the hindquarters stay near it and the shoulders travel farther into the arena. This arena/circle reference differs from calling a side inside because of the horse’s bend.",
+    "explanation": "Also called Renvers. Here, inward is toward the arena interior or circle center; outward is away. Along a wall, the hindquarters stay near it and the shoulders travel farther into the arena. This arena/circle reference differs from calling a side inside because of the horse’s bend.",
     "synonyms": [
       "haunches out",
       "Renvers"
@@ -7503,7 +7503,7 @@
     "slug": "rain-rot",
     "term": "Rain Rot",
     "definition": "A bacterial skin infection, also called rain scald or dermatophilosis, that can cause crusts and matted patches of hair.",
-    "explanation": "It is often associated with prolonged dampness, but similar-looking skin changes can have other causes. Ask a veterinarian to identify the problem and guide care; the name is not a diagnosis made from wet weather alone.",
+    "explanation": "Long periods of dampness can make rain rot more likely. Other skin problems can look similar. Ask a vet to identify the cause and guide care. Wet weather alone does not tell you whether a horse has rain rot.",
     "synonyms": [
       "rain scald",
       "dermatophilosis"
@@ -7512,7 +7512,7 @@
       "Health"
     ],
     "examples": [
-      "Crusty patches after wet weather prompted the carer to ask a veterinarian about possible rain rot."
+      "“Could these crusty patches be rain rot?” she asked the vet."
     ],
     "relatedTerms": [
       "biosecurity",
@@ -7536,7 +7536,7 @@
     "slug": "windpuffs",
     "term": "Windpuffs",
     "definition": "Soft, fluid-filled swellings around a horse’s fetlock, often involving the tendon sheath behind the joint.",
-    "explanation": "Some longstanding swellings may be painless, while a new, hot, painful, or changing swelling needs veterinary advice. The term describes appearance and location; it does not establish the cause or whether a horse is sound.",
+    "explanation": "Windpuffs that have been there for a long time may be painless. Ask a vet about any swelling that is new, hot, painful, or changing. The name describes how the swelling looks and where it is. It does not tell you the cause or whether the horse is sound.",
     "synonyms": [
       "windpuff",
       "wind puffs",
@@ -7547,7 +7547,7 @@
       "Anatomy"
     ],
     "examples": [
-      "The carer compared a new fetlock swelling with the horse’s normal appearance and contacted the veterinarian."
+      "The vet checked the gelding’s windpuffs during his leg exam."
     ],
     "relatedTerms": [
       "fetlock",
@@ -7572,8 +7572,8 @@
     "id": "cooler-rug",
     "slug": "cooler-rug",
     "term": "Cooler (Horse Rug)",
-    "definition": "A breathable horse rug used to help a damp or sweaty coat dry while limiting chilling when conditions call for it.",
-    "explanation": "Often called a cooler or wicking cooler. It is different from a waterproof turnout rug. Choose and monitor it for the individual horse and weather, and change or remove it when no longer appropriate.",
+    "definition": "A breathable horse blanket that helps a damp or sweaty coat dry and limits chilling when needed.",
+    "explanation": "Also called a wicking cooler. It is different from a waterproof turnout blanket. Choose one to suit the horse and the weather. Check the horse while it wears the cooler, and change or remove it when needed.",
     "synonyms": [
       "cooler",
       "coolers",
@@ -7587,7 +7587,7 @@
       "Horse Care"
     ],
     "examples": [
-      "The carer checked the damp horse regularly while it wore a suitable cooler."
+      "She put a cooler on the sweaty horse in the chilly barn."
     ],
     "relatedTerms": [
       "surcingle"
@@ -7597,7 +7597,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Cooler here means a horse rug, not a cold-storage container or a change in temperature.",
+    "usage": "Here, cooler means a horse blanket. The word can also mean a container for keeping things cold or a lower temperature.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -7610,7 +7610,7 @@
     "slug": "sclera",
     "term": "Sclera",
     "definition": "The tough outer coat of the eyeball, including the area commonly called the white of the eye.",
-    "explanation": "How much is visible varies with eye position and the individual horse’s colouring. Visible sclera alone does not prove fear or pain; read the whole horse and the situation.",
+    "explanation": "How much is visible varies with eye position and the individual horse’s coloring. Visible sclera alone does not prove fear or pain; read the whole horse and the situation.",
     "synonyms": [
       "scleral",
       "white of the eye",
@@ -7621,7 +7621,7 @@
       "Behaviour"
     ],
     "examples": [
-      "The observer considered visible sclera together with posture, breathing, and the horse’s usual appearance."
+      "A strip of white sclera showed as the horse looked toward the gate."
     ],
     "relatedTerms": [
       "blind-spot",
@@ -7896,7 +7896,7 @@
     "id": "trailer-butt-bar",
     "slug": "trailer-butt-bar",
     "term": "Butt Bar (Horse Trailer)",
-    "definition": "A bar fitted behind a horse in some trailers to help keep the horse within its travelling space.",
+    "definition": "A bar behind the horse in some trailers that helps keep it within its space during travel.",
     "explanation": "Also called a breeching bar. Its position and release system depend on the trailer. It is different from the bar in front of the chest; fitting and operating either should follow the maker’s instructions with capable help.",
     "synonyms": [
       "butt bar",
@@ -7911,7 +7911,7 @@
       "Equipment"
     ],
     "examples": [
-      "The team identified the butt bar and its release before planning loading."
+      "Before loading, she asked the driver to show her how the butt bar releases."
     ],
     "relatedTerms": [
       "trailer-chest-bar"
@@ -7934,7 +7934,7 @@
     "id": "trailer-chest-bar",
     "slug": "trailer-chest-bar",
     "term": "Chest Bar (Horse Trailer)",
-    "definition": "A bar fitted in front of a horse’s chest in some trailers to form the front of its travelling space.",
+    "definition": "A bar fitted in front of a horse’s chest in some trailers to form the front of its traveling space.",
     "explanation": "Also called a breast bar. It is different from the rear butt or breeching bar. Trailer layouts and emergency releases vary; learn the actual equipment from the maker’s instructions with capable help.",
     "synonyms": [
       "chest bar",
@@ -8017,7 +8017,7 @@
       "Feeding"
     ],
     "examples": [
-      "The carer opened the hay flakes to inspect them, then weighed the planned forage amount."
+      "She pulled two hay flakes from the bale and weighed them."
     ],
     "relatedTerms": [
       "forage",
@@ -8152,7 +8152,7 @@
     "slug": "hoof-picking",
     "term": "Hoof Picking",
     "definition": "Cleaning debris from the underside of a lifted hoof with a small hand tool called a hoof pick.",
-    "explanation": "It is part of routine hoof care and observation, not cutting or trimming the hoof. Learn safe handling and support for the individual horse, and ask the responsible carer, farrier, or veterinarian about pain or concerning changes.",
+    "explanation": "Hoof picking is part of routine hoof care. It does not involve cutting or trimming the hoof. Learn how to hold and support each horse’s hoof safely. Ask the person responsible for the horse, a farrier, or a vet about pain or worrying changes.",
     "synonyms": [
       "hoof picking",
       "picking hooves",
@@ -8164,7 +8164,7 @@
       "Handling"
     ],
     "examples": [
-      "The groom noticed an uncomfortable response during hoof picking and asked for help."
+      "During hoof picking, she found a small stone beside the frog."
     ],
     "relatedTerms": [
       "hoof-sole",
@@ -8371,7 +8371,7 @@
     "id": "saddle-panel",
     "slug": "saddle-panel",
     "term": "Saddle Panel",
-    "definition": "One of the padded bearing sections on the underside of many saddles, lying on either side of the spine channel.",
+    "definition": "A padded, weight-bearing section on the underside of many saddles. The panels lie on either side of the channel for the horse’s spine.",
     "explanation": "Panels form part of the contact between saddle and horse. Their shape, filling, and fit matter together; they are different from the separate saddle pad and from the saddle tree inside the saddle.",
     "synonyms": [
       "saddle panels",
@@ -8382,7 +8382,7 @@
       "Tack"
     ],
     "examples": [
-      "The fitter checked whether the two saddle panels met the horse’s back evenly."
+      "She turned the saddle over so the fitter could look at both saddle panels."
     ],
     "relatedTerms": [
       "saddle-tree",
@@ -8395,7 +8395,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Panel has many everyday and app-interface meanings, so this entry is available through manual lookup.",
+    "usage": "Here, panel means part of a saddle. The word also names many other kinds of sections or surfaces.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -8481,8 +8481,8 @@
     "id": "shoulder-gusset",
     "slug": "shoulder-gusset",
     "term": "Shoulder Gusset (Horse Rug)",
-    "definition": "A fold or extra section of fabric near a horse rug’s shoulder that opens to allow room for movement.",
-    "explanation": "It may help the rug move with the horse, but does not guarantee good fit. Check for rubbing or restriction when the horse moves or lowers its head.",
+    "definition": "A fold or extra piece of fabric near a horse blanket’s shoulder that opens to give the horse room to move.",
+    "explanation": "The gusset may help the blanket move with the horse, but it does not guarantee a good fit. Check for rubbing or restricted movement when the horse moves or lowers its head.",
     "synonyms": [
       "shoulder gusset",
       "shoulder gussets"
@@ -8492,7 +8492,7 @@
       "Horse Care"
     ],
     "examples": [
-      "The carer checked that the shoulder gusset opened freely as the horse moved."
+      "The blanket’s shoulder gusset opened as the mare stretched her foreleg forward."
     ],
     "relatedTerms": [
       "cooler-rug",
@@ -8515,7 +8515,7 @@
     "id": "trailer-divider",
     "slug": "trailer-divider",
     "term": "Trailer Divider",
-    "definition": "A partition inside a horse trailer that separates or helps define the horses’ travelling spaces.",
+    "definition": "A partition inside a horse trailer that separates or helps define each horse’s space during travel.",
     "explanation": "Designs may separate the head, shoulders, or more of the stall. Removal and adjustment depend on the trailer; use the maker’s instructions and capable help for the actual horse and layout.",
     "synonyms": [
       "trailer dividers",
@@ -8529,7 +8529,7 @@
       "Equipment"
     ],
     "examples": [
-      "The team checked divider clearance before loading the horse."
+      "She checked the trailer divider’s position before loading the horse."
     ],
     "relatedTerms": [
       "trailer-butt-bar",
@@ -8842,7 +8842,7 @@
     "id": "resource-guarding",
     "slug": "resource-guarding",
     "term": "Resource Guarding",
-    "definition": "Behaviour used to keep another individual away from something the horse values, such as food, water, space, or a companion.",
+    "definition": "Behavior used to keep another individual away from something the horse values, such as food, water, space, or a companion.",
     "explanation": "It may include threats, blocking access, or chasing. The description does not prove that the horse is a fixed herd leader or is trying to dominate a person. Keep people safe and review resources, space, comfort, and group management with suitable help.",
     "synonyms": [
       "resource guarding",
@@ -8853,7 +8853,7 @@
       "Welfare"
     ],
     "examples": [
-      "The team noticed resource guarding around a feeding area and reviewed safe access for every horse."
+      "The mare’s resource guarding at the hay feeder kept the other horses from eating there."
     ],
     "relatedTerms": [
       "affiliative-grooming",
@@ -8876,7 +8876,7 @@
     "id": "stimulus-learning",
     "slug": "stimulus-learning",
     "term": "Stimulus (Learning)",
-    "definition": "An event or change that an animal can sense and that may affect its behaviour, such as a sound, touch, sight, or smell.",
+    "definition": "An event or change that an animal can sense and that may affect its behavior, such as a sound, touch, sight, or smell.",
     "explanation": "The plural is stimuli. A stimulus may be a trained cue, something neutral, or something the horse finds worrying; it is not automatically a reward, a punishment, or a deliberate signal from a person.",
     "synonyms": [
       "stimulus",
@@ -8947,7 +8947,7 @@
     "id": "mucking-out",
     "slug": "mucking-out",
     "term": "Mucking Out",
-    "definition": "Cleaning a horse’s stable or shelter by removing droppings and dirty or wet bedding and restoring a suitable clean bed.",
+    "definition": "Cleaning a horse’s stall or shelter by removing manure and wet or dirty bedding and leaving a clean bed.",
     "explanation": "The routine depends on the housing and bedding system. Cleaning should protect the horse’s breathing and safety, including keeping it away from avoidable dust and tools.",
     "synonyms": [
       "muck out",
@@ -8959,7 +8959,7 @@
       "Horse Care"
     ],
     "examples": [
-      "The carer moved the horse to a suitable place before mucking out its dusty bed."
+      "He was mucking out the stall while the horse was in the paddock."
     ],
     "relatedTerms": [
       "bedding-horse",
@@ -9053,7 +9053,7 @@
     "id": "veterinary-triage",
     "slug": "veterinary-triage",
     "term": "Veterinary Triage",
-    "definition": "An initial assessment used by a veterinary team to decide how urgently an animal needs care and what should be addressed first.",
+    "definition": "A veterinary team’s first assessment of how urgently an animal needs care and which problems need attention first.",
     "explanation": "A clear report of signs and changes helps the veterinary team decide how urgently care is needed. Contact the veterinarian promptly if you’re concerned about an emergency and describe what you’ve observed.",
     "synonyms": [
       "triage",
@@ -9064,7 +9064,7 @@
       "Safety"
     ],
     "examples": [
-      "The carer gave the veterinarian a clear timeline and observations to help with triage."
+      "During triage, the vet asked when the mare had last eaten and passed manure."
     ],
     "relatedTerms": [
       "vital-signs-tpr",
@@ -9076,7 +9076,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Triage also describes sorting suggestions and other work; this entry concerns veterinary urgency assessment.",
+    "usage": "Triage can also mean sorting other work by urgency. This entry describes decisions about veterinary care.",
     "regionalUsage": "",
     "status": "published",
     "revision": 2,
@@ -9549,7 +9549,7 @@
     "schemaVersion": 1,
     "term": "Physical Conditioning",
     "definition": "Building the horse's ability to do suitable exercise through gradual work, rest, and recovery.",
-    "explanation": "The body adapts over time, and plans should match the individual horse. This differs from conditioning in learning theory, which concerns learned associations or the consequences of behaviour. Appearance or a body condition score alone does not measure fitness.",
+    "explanation": "The body adapts over time, and plans should match the individual horse. This differs from conditioning in learning theory, which concerns learned associations or the consequences of behavior. Appearance or a body condition score alone does not measure fitness.",
     "synonyms": [
       "conditioning",
       "equine conditioning",
@@ -9559,7 +9559,7 @@
       "Training",
       "Welfare"
     ],
-    "usage": "Conditioning has different fitness and learning meanings, so this entry requires manual lookup.",
+    "usage": "Conditioning can refer to physical fitness or to learning. This meaning concerns physical fitness.",
     "regionalUsage": "",
     "examples": [
       "The conditioning plan increased the horse's workload gradually and allowed recovery."
@@ -9661,7 +9661,7 @@
     "schemaVersion": 1,
     "term": "Feed Ration",
     "definition": "The total feed provided to a horse over a day, including forage and any other feeds or supplements.",
-    "explanation": "A ration means the whole diet, not just one scoop or the bagged feed. Reviewing it means considering all its parts alongside the horse's needs, with professional advice for balancing or changes when needed.",
+    "explanation": "A ration is the whole diet, not just the bagged feed or one scoop. Review all the feeds together and consider the horse’s needs. Get professional advice when you need help balancing the diet or making changes.",
     "synonyms": [
       "feed rations",
       "ration",
@@ -9671,10 +9671,10 @@
       "Nutrition",
       "Feeding"
     ],
-    "usage": "Ration also has everyday meanings outside feeding horses, so automatic matching is disabled.",
+    "usage": "Ration has other everyday meanings. Here, it means the horse’s total daily feed.",
     "regionalUsage": "",
     "examples": [
-      "The carer included pasture, hay, prepared feed, and supplements when discussing the ration."
+      "Her horse’s daily ration included pasture, hay, and a small amount of bagged feed."
     ],
     "relatedTerms": [
       "forage",
@@ -10305,7 +10305,7 @@
     "schemaVersion": 1,
     "term": "Feed Mash",
     "definition": "Horse feed mixed with water to make a soft, wet meal.",
-    "explanation": "A mash can be made from different feed products; it is not automatically bran or a balanced ration. Follow the product's preparation directions and the horse's agreed feeding plan rather than making an unplanned change.",
+    "explanation": "Different feeds can be made into a mash. A mash is not always made from bran, and it is not necessarily a balanced ration. Follow the product’s directions and the horse’s agreed feeding plan when preparing it.",
     "synonyms": [
       "mash",
       "mashes",
@@ -10315,10 +10315,10 @@
       "Nutrition",
       "Feeding"
     ],
-    "usage": "Mash also describes human food and ordinary actions, so automatic matching is disabled.",
+    "usage": "Mash can also refer to human food or the action of crushing something. Here, it means wet horse feed.",
     "regionalUsage": "",
     "examples": [
-      "The carer checked the instructions and feeding plan before preparing the feed mash."
+      "She mixed water into the feed and left the mash to soak as the label directed."
     ],
     "relatedTerms": [
       "concentrate-feed",
@@ -10595,7 +10595,7 @@
     "schemaVersion": 1,
     "term": "Oral Syringe",
     "definition": "A needle-free syringe used to measure or deliver a substance through the mouth.",
-    "explanation": "An oral syringe is different from an injection syringe. Its markings and intended use must match the supplied product instructions and veterinary plan; the name alone does not establish a suitable dose or method.",
+    "explanation": "An oral syringe is used through the mouth, not for injections. Check that its markings and intended use match the product instructions and veterinary plan. The name alone does not tell you the right dose or how to give it.",
     "synonyms": [
       "oral syringes",
       "oral dosing syringe",
@@ -10610,7 +10610,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The carer identified the oral syringe before checking the instructions with the responsible person."
+      "The vet showed her how to read the markings on the oral syringe."
     ],
     "relatedTerms": [
       "interdental-space",
@@ -10667,7 +10667,7 @@
     "slug": "ammonia",
     "schemaVersion": 1,
     "term": "Ammonia",
-    "definition": "A colourless, sharp-smelling gas that can be released as urine-soiled bedding and other waste break down.",
+    "definition": "A colorless, sharp-smelling gas that can be released as urine-soiled bedding and other waste break down.",
     "explanation": "It can irritate eyes and airways. Stable hygiene and ventilation affect exposure, but smell alone cannot establish a safe air quality level.",
     "synonyms": [
       "ammonia gas"
@@ -10679,7 +10679,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The care team reviewed soiled bedding and ventilation after noticing ammonia odour."
+      "She noticed a sharp ammonia smell while cleaning out the wet bedding."
     ],
     "relatedTerms": [
       "bedding-horse",
@@ -10748,7 +10748,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "When the owner reported a change in how the horse moved, the veterinarian checked its musculoskeletal system, including its muscles and joints."
+      "The vet checked the mare’s musculoskeletal system after she began moving stiffly."
     ],
     "relatedTerms": [
       "tendon",
@@ -10809,7 +10809,7 @@
     "schemaVersion": 1,
     "term": "Lay-Up",
     "definition": "A period away from a horse's usual work, commonly to allow recovery after illness or injury.",
-    "explanation": "Care and permitted movement depend on the reason for the break. The word does not specify strict stall rest or a universal return-to-work timetable; recovery plans belong with the appropriate care professionals.",
+    "explanation": "The horse’s care and allowed movement depend on why it is taking a break. Lay-up does not always mean strict stall rest or a set timetable for returning to work. Discuss the recovery plan with the appropriate care professionals.",
     "synonyms": [
       "layup",
       "lay up",
@@ -10821,10 +10821,10 @@
       "Care",
       "Training"
     ],
-    "usage": "Layup and lay-up also describe sports actions and construction processes, so automatic matching is disabled.",
+    "usage": "Layup and lay-up also have meanings in sports and construction. Here, they refer to a horse’s time away from its usual work.",
     "regionalUsage": "",
     "examples": [
-      "The carer followed the individual plan during the horse's lay-up."
+      "The mare was on lay-up after a tendon injury."
     ],
     "relatedTerms": [
       "tendon",
