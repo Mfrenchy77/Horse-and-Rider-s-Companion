@@ -177,6 +177,7 @@ class _ResourceNotificationsSettingsSectionState
   ) async {
     if (nextMode == null || nextMode == _prefs.mode) return;
     final shouldEnableEmail =
+        nextMode == ResourceNotificationMode.weekly ||
         (nextMode == ResourceNotificationMode.instant &&
             !_prefs.hasInstantChannel) ||
         _prefs.emailEnabled;

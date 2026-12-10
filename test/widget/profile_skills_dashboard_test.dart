@@ -250,6 +250,133 @@ void main() {
       expect(dash.verifiedLevelCount, 1);
       expect(dash.proficientEntries.single.skill.id, legacyTarget.id);
     });
+
+    test(
+      'merges untouched legacy skills on mixed profiles without overwriting '
+      'existing V2 progress or verifications',
+      () {
+        final candidates = allCurriculumSkills
+            .where(
+              (s) => s.subject == SkillSubject.rider && s.legacyIds.isNotEmpty,
+            )
+            .toList();
+        final v2ProgressSkill = candidates[0];
+        final v2VerifSkill = candidates[1];
+        final untouchedSkill = candidates.firstWhere(
+          (s) =>
+              s.id != v2ProgressSkill.id &&
+              s.id != v2VerifSkill.id &&
+              s.legacyIds.length >= 2,
+          orElse: () => candidates[2],
+        );
+
+        final v2UpdatedAt = DateTime.utc(2026, 12);
+        final progress = <String, SkillProgressRecord>{
+          v2ProgressSkill.id: SkillProgressRecord(
+            skillId: v2ProgressSkill.id,
+            subject: SkillSubject.rider,
+            levels: {
+              v2ProgressSkill.availableLevels.first: LevelProgress(
+                state: LevelState.LEARNING,
+                updatedAt: v2UpdatedAt,
+                updatedByName: 'Rider Self',
+              ),
+            },
+            updatedAt: v2UpdatedAt,
+          ),
+        };
+        final verifs = <String, SkillVerificationRecord>{
+          v2VerifSkill.id: SkillVerificationRecord(
+            skillId: v2VerifSkill.id,
+            levels: {
+              v2VerifSkill.availableLevels.first: LevelVerification(
+                verifiedByName: 'V2 Coach',
+                verifiedAt: v2UpdatedAt,
+              ),
+            },
+            updatedAt: v2UpdatedAt,
+          ),
+        };
+
+        mergeLegacySkillLevelsIntoV2(
+          subject: SkillSubject.rider,
+          legacySkillLevels: [
+            // Attempts to overwrite V2 LEARNING with legacy PROFICIENT/VERIFIED
+            // -> MUST be ignored so existing V2 takes precedence.
+            SkillLevel(
+              skillId: v2ProgressSkill.legacyIds.first,
+              skillName: v2ProgressSkill.name,
+              lastEditBy: 'Old Coach',
+              lastEditDate: DateTime.utc(2025),
+              levelState: LevelState.PROFICIENT,
+              verified: true,
+            ),
+            // Attempts to overwrite V2 verification -> MUST be ignored.
+            SkillLevel(
+              skillId: v2VerifSkill.legacyIds.first,
+              skillName: v2VerifSkill.name,
+              lastEditBy: 'Old Coach',
+              lastEditDate: DateTime.utc(2025),
+              levelState: LevelState.LEARNING,
+              verified: true,
+            ),
+            // Two legacy entries mapping to the same untouched V2 skill:
+            // PROFICIENT first, then LEARNING -> higher progress must win.
+            SkillLevel(
+              skillId: untouchedSkill.legacyIds.first,
+              skillName: untouchedSkill.name,
+              lastEditBy: 'Old Coach',
+              lastEditDate: DateTime.utc(2025, 2),
+              levelState: LevelState.PROFICIENT,
+              verified: true,
+            ),
+            SkillLevel(
+              skillId: untouchedSkill.legacyIds.last,
+              skillName: untouchedSkill.name,
+              lastEditBy: 'Self',
+              lastEditDate: DateTime.utc(2025, 3),
+              levelState: LevelState.LEARNING,
+            ),
+          ],
+          legacyCatalog: const [],
+          v2Skills: allCurriculumSkills,
+          progressBySkill: progress,
+          verificationsBySkill: verifs,
+        );
+
+        // Existing V2 progress skill kept intact (not overwritten).
+        expect(
+          progress[v2ProgressSkill.id]
+              ?.levels[v2ProgressSkill.availableLevels.first]
+              ?.state,
+          LevelState.LEARNING,
+        );
+        expect(verifs.containsKey(v2ProgressSkill.id), isFalse);
+
+        // Existing V2 verified skill kept intact (not overwritten).
+        expect(
+          verifs[v2VerifSkill.id]
+              ?.levels[v2VerifSkill.availableLevels.first]
+              ?.verifiedByName,
+          'V2 Coach',
+        );
+        expect(progress.containsKey(v2VerifSkill.id), isFalse);
+
+        // Untouched legacy skill merged cleanly with higher state preserved.
+        expect(
+          progress[untouchedSkill.id]
+              ?.levels[untouchedSkill.availableLevels.first]
+              ?.state,
+          LevelState.PROFICIENT,
+        );
+        expect(
+          verifs[untouchedSkill.id]
+              ?.levels[untouchedSkill.availableLevels.first]
+              ?.verifiedByName,
+          'Old Coach',
+        );
+      },
+    );
   });
 
   testWidgets(

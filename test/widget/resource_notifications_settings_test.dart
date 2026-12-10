@@ -355,6 +355,26 @@ void main() {
             .data,
         'Push notifications are enabled on this device.',
       );
+
+      // Switching from push-only instant delivery to Weekly roundup must
+      // explicitly re-enable email so saved channel preferences agree.
+      await tester.ensureVisible(
+        find.byKey(const Key('resourceNotifChannel_email')),
+      );
+      await tester.tap(find.byKey(const Key('resourceNotifChannel_email')));
+      await tester.pumpAndSettle();
+      saved = await prefsStore.fetch('uid-matt');
+      expect(saved.emailEnabled, isFalse);
+      expect(saved.pushEnabled, isTrue);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('resourceNotifMode_weekly')),
+      );
+      await tester.tap(find.byKey(const Key('resourceNotifMode_weekly')));
+      await tester.pumpAndSettle();
+      saved = await prefsStore.fetch('uid-matt');
+      expect(saved.mode, ResourceNotificationMode.weekly);
+      expect(saved.emailEnabled, isTrue);
     },
   );
 

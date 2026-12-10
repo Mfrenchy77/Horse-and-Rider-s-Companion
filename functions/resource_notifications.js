@@ -27,6 +27,7 @@ const STALE_TOKEN_ERROR_CODES = new Set([
   'messaging/registration-token-not-registered',
   'messaging/invalid-registration-token',
 ]);
+const DELIVERY_CLAIM_LEASE_MS = 2 * 60 * 1000;
 
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -180,6 +181,50 @@ function isOwnResource(resourceData, {uid, email}) {
   return authorId === normalized || lastEditBy === normalized;
 }
 
+function isOwnedRiderProfile(riderData, {uid, email}) {
+  if (!riderData || typeof riderData !== 'object') return false;
+  const ownerUid = typeof riderData.ownerUid === 'string' ? riderData.ownerUid.trim() : '';
+  if (ownerUid) {
+    return Boolean(uid && ownerUid === uid);
+  }
+  const profileEmail = normalizeEmail(riderData.email);
+  const normalized = normalizeEmail(email);
+  return Boolean(profileEmail && normalized && profileEmail === normalized);
+}
+
+async function resolveOwnedRiderProfileId(db, prefs, authUser) {
+  const requestedId = typeof prefs.riderProfileId === 'string' ? prefs.riderProfileId.trim() : '';
+  if (requestedId) {
+    const snap = await db.collection(RIDER_PROFILE_COLLECTION).doc(requestedId).get();
+    if (snap.exists && isOwnedRiderProfile(snap.data(), authUser)) {
+      return snap.id;
+    }
+    return null;
+  }
+
+  const canonicalId = authUser.email ? profileIdForEmail(authUser.email) : '';
+  if (canonicalId) {
+    const snap = await db.collection(RIDER_PROFILE_COLLECTION).doc(canonicalId).get();
+    if (snap.exists && isOwnedRiderProfile(snap.data(), authUser)) {
+      return snap.id;
+    }
+  }
+
+  if (authUser.uid) {
+    const ownedSnap = await db
+        .collection(RIDER_PROFILE_COLLECTION)
+        .where('ownerUid', '==', authUser.uid)
+        .get();
+    for (const doc of ownedSnap.docs) {
+      if (isOwnedRiderProfile(doc.data(), authUser)) {
+        return doc.id;
+      }
+    }
+  }
+
+  return null;
+}
+
 function isAuthorizedHorseReader(horseData, {uid, email, isAdmin = false}) {
   if (!horseData || typeof horseData !== 'object') return false;
   if (isAdmin) return true;
@@ -221,9 +266,7 @@ function normalizePreferencesDoc(docData, fallbackUid = '') {
     fallbackUid;
   const riderEmail = normalizeEmail(docData.riderEmail);
   const riderProfileId =
-    typeof docData.riderProfileId === 'string' && docData.riderProfileId.trim() ?
-      docData.riderProfileId.trim() :
-      (riderEmail ? profileIdForEmail(riderEmail) : '');
+    typeof docData.riderProfileId === 'string' ? docData.riderProfileId.trim() : '';
 
   return {
     uid: ownerUid,
@@ -716,6 +759,7 @@ async function sendMulticastWithTokenCleanup({
   };
   const response = await messaging.sendEachForMulticast(message);
   let sentCount = 0;
+  let failedCount = 0;
   const staleDocIds = [];
   const responses = Array.isArray(response?.responses) ? response.responses : [];
   responses.forEach((item, index) => {
@@ -723,6 +767,8 @@ async function sendMulticastWithTokenCleanup({
       sentCount += 1;
     } else if (STALE_TOKEN_ERROR_CODES.has(item?.error?.code)) {
       staleDocIds.push(entries[index].docId);
+    } else {
+      failedCount += 1;
     }
   });
   for (const docId of staleDocIds) {
@@ -730,8 +776,11 @@ async function sendMulticastWithTokenCleanup({
   }
   if (responses.length === 0 && typeof response?.successCount === 'number') {
     sentCount = response.successCount;
+    if (typeof response?.failureCount === 'number') {
+      failedCount = response.failureCount;
+    }
   }
-  return {sentCount, tokenCount: tokens.length, stalePruned: staleDocIds.length};
+  return {sentCount, failedCount, tokenCount: tokens.length, stalePruned: staleDocIds.length};
 }
 
 async function findRecipientMatchesForResource({
@@ -748,17 +797,19 @@ async function findRecipientMatchesForResource({
 
   const matchedSkillMap = new Map();
   if (prefs.includeMyLearningSkills) {
-    const riderProfileId = prefs.riderProfileId || profileIdForEmail(authUser.email);
-    const riderLearning = await getLearningSkillIdsForProfile(
-        db,
-        RIDER_PROFILE_COLLECTION,
-        riderProfileId,
-        'rider',
-        skillsIndex,
-    );
-    for (const skillId of candidateSkillIds) {
-      if (riderLearning.has(skillId)) {
-        matchedSkillMap.set(skillId, skillsIndex.byId.get(skillId));
+    const riderProfileId = await resolveOwnedRiderProfileId(db, prefs, authUser);
+    if (riderProfileId) {
+      const riderLearning = await getLearningSkillIdsForProfile(
+          db,
+          RIDER_PROFILE_COLLECTION,
+          riderProfileId,
+          'rider',
+          skillsIndex,
+      );
+      for (const skillId of candidateSkillIds) {
+        if (riderLearning.has(skillId)) {
+          matchedSkillMap.set(skillId, skillsIndex.byId.get(skillId));
+        }
       }
     }
   }
@@ -798,20 +849,143 @@ async function findRecipientMatchesForResource({
   return {matchedSkills, matchedHorses};
 }
 
-async function claimDeliveryRecord(db, deliveryId, payload, nowFn) {
-  const ref = db.collection(DELIVERIES_COLLECTION).doc(deliveryId);
-  if (typeof db.runTransaction === 'function') {
-    return db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      if (snap.exists) return false;
-      tx.set(ref, {...payload, claimedAtMs: nowFn()});
-      return true;
-    });
+function isDeliveryCompleted(docData) {
+  if (!docData || typeof docData !== 'object') return false;
+  if (docData.status === 'sent') return true;
+  if (docData.status === 'failed' || docData.status === 'partial_failure' || docData.status === 'pending') {
+    return false;
   }
-  const snap = await ref.get();
-  if (snap.exists) return false;
-  await ref.set({...payload, claimedAtMs: nowFn()});
-  return true;
+  // Backward compatibility for historical delivery docs written without `status`.
+  return toMillis(docData.sentAtMs) !== null;
+}
+
+function readSentChannels(docData) {
+  if (!docData || typeof docData !== 'object') return [];
+  const raw = Array.isArray(docData.sentChannels) ?
+    docData.sentChannels :
+    (Array.isArray(docData.channels) ? docData.channels : []);
+  return Array.from(new Set(raw.filter((ch) => ch === 'email' || ch === 'push')));
+}
+
+async function claimOrResumeDeliveryRecord(db, deliveryId, requestedChannels, payload, nowFn) {
+  const ref = db.collection(DELIVERIES_COLLECTION).doc(deliveryId);
+  const runClaim = async (tx) => {
+    const snap = tx ? await tx.get(ref) : await ref.get();
+    const nowMs = nowFn();
+    if (!snap.exists) {
+      const nextDoc = {
+        ...payload,
+        status: 'pending',
+        requestedChannels,
+        sentChannels: [],
+        failedChannels: [],
+        channels: [],
+        attemptCount: 1,
+        claimedAtMs: nowMs,
+        updatedAtMs: nowMs,
+      };
+      if (tx) {
+        tx.set(ref, nextDoc);
+      } else {
+        await ref.set(nextDoc);
+      }
+      return {proceed: true, channelsToSend: [...requestedChannels], alreadySentChannels: [], attemptCount: 1};
+    }
+
+    const existing = snap.data() || {};
+    if (isDeliveryCompleted(existing)) {
+      return {proceed: false, reason: 'already_sent'};
+    }
+
+    const alreadySent = readSentChannels(existing);
+    const alreadySentSet = new Set(alreadySent);
+    const remaining = requestedChannels.filter((ch) => !alreadySentSet.has(ch));
+    if (remaining.length === 0) {
+      return {proceed: false, reason: 'already_sent'};
+    }
+
+    const claimedAtMs = toMillis(existing.claimedAtMs) || 0;
+    if (existing.status === 'pending' && nowMs - claimedAtMs < DELIVERY_CLAIM_LEASE_MS) {
+      return {proceed: false, reason: 'in_flight'};
+    }
+
+    const attemptCount = (typeof existing.attemptCount === 'number' ? existing.attemptCount : 0) + 1;
+    const nextDoc = {
+      ...existing,
+      ...payload,
+      status: 'pending',
+      requestedChannels,
+      sentChannels: alreadySent,
+      channels: alreadySent,
+      failedChannels: remaining,
+      attemptCount,
+      claimedAtMs: nowMs,
+      updatedAtMs: nowMs,
+    };
+    if (tx) {
+      tx.set(ref, nextDoc);
+    } else {
+      await ref.set(nextDoc);
+    }
+    return {proceed: true, channelsToSend: remaining, alreadySentChannels: alreadySent, attemptCount};
+  };
+
+  if (typeof db.runTransaction === 'function') {
+    return db.runTransaction(runClaim);
+  }
+  return runClaim(null);
+}
+
+// Pre-seeds `ResourceNotificationState/{resourceId}` for existing/repaired
+// Resources so legacy backfills and historical repairs produce zero alerts.
+async function seedResourceNotificationBaseline(db, resourceId, canonicalSkillIds = [], {
+  reason = 'legacy_backfill',
+  suppressDurationMs = 0,
+  nowFn = Date.now,
+} = {}) {
+  const trimmedId = typeof resourceId === 'string' ? resourceId.trim() : '';
+  if (!trimmedId) {
+    throw new Error('resourceId is required to seed notification baseline');
+  }
+  const ref = db.collection(RESOURCE_STATE_COLLECTION).doc(trimmedId);
+  const nowMs = nowFn();
+  const normalizedSkills = Array.from(
+      new Set(
+          (Array.isArray(canonicalSkillIds) ? canonicalSkillIds : [])
+              .filter((id) => typeof id === 'string' && id.trim())
+              .map((id) => id.trim()),
+      ),
+  );
+
+  const applySeed = async (tx) => {
+    const snap = tx ? await tx.get(ref) : await ref.get();
+    const prev = snap.exists ? snap.data() || {} : {};
+    const prevKnown = Array.isArray(prev.knownSkillIds) ? prev.knownSkillIds : [];
+    const prevPending = Array.isArray(prev.pendingSkillIds) ? prev.pendingSkillIds : [];
+    const unionKnown = Array.from(new Set([...prevKnown, ...normalizedSkills]));
+    const knownSet = new Set(unionKnown);
+    const nextPending = prevPending.filter((id) => !knownSet.has(id));
+    const nextState = {
+      ...prev,
+      resourceId: trimmedId,
+      knownSkillIds: unionKnown,
+      pendingSkillIds: nextPending,
+      baselineSeededAtMs: nowMs,
+      baselineReason: reason,
+      updatedAtMs: nowMs,
+      ...(suppressDurationMs > 0 ? {suppressUntilMs: nowMs + suppressDurationMs} : {}),
+    };
+    if (tx) {
+      tx.set(ref, nextState);
+    } else {
+      await ref.set(nextState);
+    }
+    return nextState;
+  };
+
+  return typeof db.runTransaction === 'function' ?
+    db.runTransaction(applySeed) :
+    applySeed(null);
 }
 
 // Computes newly added canonical skill IDs for a visible Resource write and
@@ -843,38 +1017,100 @@ function onResourceWrittenHandler(db, {
       return {status: 'ignored', reason: 'no_confirmed_skills'};
     }
 
-    // Atomically compute only skills never previously confirmed on this Resource
-    // so title edits, thumbnail refreshes, retries, and remove+re-add never re-alert.
+    const beforeSnap = event?.data?.before;
+    const beforeData = beforeSnap && beforeSnap.exists ? beforeSnap.data() || {} : null;
+    const beforeVisibleCanonicalIds =
+      beforeData && isResourceVisible(beforeData) ?
+        resolveCanonicalSkillIds(beforeData.skillTreeIds, skillsIndex) :
+        [];
+
+    // Compute unfinished skills without marking them permanently completed
+    // until all recipients succeed. Also seed unbaselined historical updates
+    // from `before` and honor explicit repair suppression windows.
     const stateRef = db.collection(RESOURCE_STATE_COLLECTION).doc(resourceId);
-    const computeTransition = async (tx) => {
+    const prepareTransition = async (tx) => {
+      const nowMs = nowFn();
       const stateSnap = tx ? await tx.get(stateRef) : await stateRef.get();
-      const prevKnown = new Set(
-          stateSnap.exists && Array.isArray(stateSnap.data()?.knownSkillIds) ?
-            stateSnap.data().knownSkillIds.filter((id) => typeof id === 'string') :
+      const stateData = stateSnap.exists ? stateSnap.data() || {} : null;
+
+      if (stateData) {
+        const suppressUntilMs = toMillis(stateData.suppressUntilMs);
+        if (suppressUntilMs !== null && nowMs <= suppressUntilMs) {
+          const prevKnown = Array.isArray(stateData.knownSkillIds) ? stateData.knownSkillIds : [];
+          const unionKnown = Array.from(new Set([...prevKnown, ...currentCanonicalIds]));
+          const knownSet = new Set(unionKnown);
+          const nextPending = (Array.isArray(stateData.pendingSkillIds) ? stateData.pendingSkillIds : [])
+              .filter((id) => !knownSet.has(id));
+          const nextState = {
+            ...stateData,
+            resourceId,
+            knownSkillIds: unionKnown,
+            pendingSkillIds: nextPending,
+            updatedAtMs: nowMs,
+          };
+          if (tx) {
+            tx.set(stateRef, nextState);
+          } else {
+            await stateRef.set(nextState);
+          }
+          return {suppressed: true, candidateSkillIds: []};
+        }
+      }
+
+      const prevKnownList = stateData && Array.isArray(stateData.knownSkillIds) ?
+        stateData.knownSkillIds.filter((id) => typeof id === 'string') :
+        beforeVisibleCanonicalIds;
+      const prevKnown = new Set(prevKnownList);
+      const prevPending = new Set(
+          stateData && Array.isArray(stateData.pendingSkillIds) ?
+            stateData.pendingSkillIds.filter((id) => typeof id === 'string') :
             [],
       );
-      const newlyAddedSkillIds = currentCanonicalIds.filter((id) => !prevKnown.has(id));
-      if (newlyAddedSkillIds.length === 0) {
-        return [];
+
+      const candidateSkillIds = currentCanonicalIds.filter((id) => !prevKnown.has(id));
+      if (candidateSkillIds.length === 0) {
+        if (!stateSnap.exists && prevKnownList.length > 0) {
+          const baselineState = {
+            resourceId,
+            knownSkillIds: Array.from(prevKnown),
+            pendingSkillIds: [],
+            baselineSeededAtMs: nowMs,
+            baselineReason: 'existing_visible_resource_edit',
+            updatedAtMs: nowMs,
+          };
+          if (tx) {
+            tx.set(stateRef, baselineState);
+          } else {
+            await stateRef.set(baselineState);
+          }
+        }
+        return {suppressed: false, candidateSkillIds: []};
       }
-      const unionKnown = Array.from(new Set([...prevKnown, ...currentCanonicalIds]));
+
+      const nextPending = Array.from(new Set([...prevPending, ...candidateSkillIds]));
       const nextState = {
+        ...(stateData || {}),
         resourceId,
-        knownSkillIds: unionKnown,
-        updatedAtMs: nowFn(),
+        knownSkillIds: Array.from(prevKnown),
+        pendingSkillIds: nextPending,
+        updatedAtMs: nowMs,
       };
       if (tx) {
         tx.set(stateRef, nextState);
       } else {
         await stateRef.set(nextState);
       }
-      return newlyAddedSkillIds;
+      return {suppressed: false, candidateSkillIds};
     };
 
-    const newlyAddedSkillIds = typeof db.runTransaction === 'function' ?
-      await db.runTransaction(computeTransition) :
-      await computeTransition(null);
+    const transition = typeof db.runTransaction === 'function' ?
+      await db.runTransaction(prepareTransition) :
+      await prepareTransition(null);
 
+    if (transition.suppressed) {
+      return {status: 'ignored', reason: 'suppressed_for_repair'};
+    }
+    const newlyAddedSkillIds = transition.candidateSkillIds;
     if (newlyAddedSkillIds.length === 0) {
       return {status: 'ignored', reason: 'no_new_skills'};
     }
@@ -897,115 +1133,215 @@ function onResourceWrittenHandler(db, {
       newlyAddedSkillIds,
       instantDeliveries: 0,
       weeklyQueued: 0,
+      failedDeliveries: 0,
     };
+    let inFlightSkipped = 0;
 
     for (const prefDoc of prefsSnap.docs) {
-      const prefs = normalizePreferencesDoc(prefDoc.data(), prefDoc.id);
-      if (!prefs || !prefs.uid) continue;
-      if (prefs.enabledAtMs !== null && eventMs < prefs.enabledAtMs) continue;
-      if (!prefs.includeMyLearningSkills && prefs.selectedHorseIds.length === 0) continue;
+      try {
+        const prefs = normalizePreferencesDoc(prefDoc.data(), prefDoc.id);
+        if (!prefs || !prefs.uid) continue;
+        if (prefs.enabledAtMs !== null && eventMs < prefs.enabledAtMs) continue;
+        if (!prefs.includeMyLearningSkills && prefs.selectedHorseIds.length === 0) continue;
 
-      const authUser = await resolveVerifiedRecipientAuth(auth, prefs.uid, prefs.riderEmail);
-      if (!authUser) continue;
+        const authUser = await resolveVerifiedRecipientAuth(auth, prefs.uid, prefs.riderEmail);
+        if (!authUser) continue;
 
-      const match = await findRecipientMatchesForResource({
-        db,
-        prefs,
-        authUser,
-        resourceData,
-        candidateSkillIds: newlyAddedSkillIds,
-        skillsIndex,
-      });
-      if (!match) continue;
-
-      const deliveryId = `${prefs.uid}__${resourceId}`;
-
-      if (prefs.mode === 'weekly') {
-        const deliverySnap = await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).get();
-        if (deliverySnap.exists) continue;
-        await db.collection(WEEKLY_QUEUE_COLLECTION).doc(deliveryId).set({
-          uid: prefs.uid,
-          riderEmail: authUser.email,
-          resourceId,
-          triggeredAtMs: eventMs,
-          status: 'pending',
-          updatedAtMs: nowFn(),
-        });
-        summary.weeklyQueued += 1;
-        continue;
-      }
-
-      if (!prefs.emailEnabled && !prefs.pushEnabled) continue;
-
-      const claimed = await claimDeliveryRecord(
+        const match = await findRecipientMatchesForResource({
           db,
-          deliveryId,
-          {
+          prefs,
+          authUser,
+          resourceData,
+          candidateSkillIds: newlyAddedSkillIds,
+          skillsIndex,
+        });
+        if (!match) continue;
+
+        const deliveryId = `${prefs.uid}__${resourceId}`;
+
+        if (prefs.mode === 'weekly') {
+          if (!prefs.emailEnabled) continue;
+          const deliverySnap = await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).get();
+          if (deliverySnap.exists && isDeliveryCompleted(deliverySnap.data())) continue;
+          await db.collection(WEEKLY_QUEUE_COLLECTION).doc(deliveryId).set({
             uid: prefs.uid,
             riderEmail: authUser.email,
             resourceId,
-            mode: 'instant',
-            skillIds: match.matchedSkills.map((s) => s.id),
-            skillNames: match.matchedSkills.map((s) => s.name),
-            horseIds: match.matchedHorses.map((h) => h.id),
-            channels: [],
-          },
-          nowFn,
-      );
-      if (!claimed) continue;
-
-      const deliveredChannels = [];
-      if (prefs.pushEnabled) {
-        const pushPayload = formatPushPayload({
-          resourceId,
-          resourceData,
-          matchedSkills: match.matchedSkills,
-          matchedHorses: match.matchedHorses,
-          appOrigin,
-        });
-        const pushResult = await sendMulticastWithTokenCleanup({
-          db,
-          messaging,
-          recipientEmail: authUser.email,
-          payload: pushPayload,
-        });
-        if (pushResult.sentCount > 0) {
-          deliveredChannels.push('push');
+            triggeredAtMs: eventMs,
+            status: 'pending',
+            updatedAtMs: nowFn(),
+          });
+          summary.weeklyQueued += 1;
+          continue;
         }
-      }
 
-      if (prefs.emailEnabled && typeof sendEmail === 'function') {
-        const unsubToken = createUnsubscribeToken(
-            {uid: prefs.uid, nowFn},
-            {secret: unsubscribeSecret},
+        const requestedChannels = [
+          ...(prefs.pushEnabled ? ['push'] : []),
+          ...(prefs.emailEnabled ? ['email'] : []),
+        ];
+        if (requestedChannels.length === 0) continue;
+
+        const metadata = {
+          uid: prefs.uid,
+          riderEmail: authUser.email,
+          resourceId,
+          mode: 'instant',
+          skillIds: match.matchedSkills.map((s) => s.id),
+          skillNames: match.matchedSkills.map((s) => s.name),
+          horseIds: match.matchedHorses.map((h) => h.id),
+        };
+        const claim = await claimOrResumeDeliveryRecord(
+            db,
+            deliveryId,
+            requestedChannels,
+            metadata,
+            nowFn,
         );
-        const unsubscribeUrl = buildUnsubscribeUrl(unsubToken, {appOrigin});
-        const emailPayload = formatInstantEmail({
-          resourceId,
-          resourceData,
-          matchedSkills: match.matchedSkills,
-          matchedHorses: match.matchedHorses,
-          unsubscribeUrl,
-          appOrigin,
-        });
-        const emailResult = await sendEmail(authUser.email, emailPayload);
-        if (emailResult && emailResult.sent) {
-          deliveredChannels.push('email');
+        if (!claim.proceed) {
+          if (claim.reason === 'in_flight') {
+            inFlightSkipped += 1;
+          }
+          continue;
         }
-      }
 
-      await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).set({
-        uid: prefs.uid,
-        riderEmail: authUser.email,
-        resourceId,
-        mode: 'instant',
-        skillIds: match.matchedSkills.map((s) => s.id),
-        skillNames: match.matchedSkills.map((s) => s.name),
-        horseIds: match.matchedHorses.map((h) => h.id),
-        channels: deliveredChannels,
-        sentAtMs: nowFn(),
-      });
-      summary.instantDeliveries += 1;
+        const sentChannels = new Set(claim.alreadySentChannels);
+        const failedChannels = [];
+        const errors = [];
+
+        if (claim.channelsToSend.includes('push')) {
+          try {
+            const pushPayload = formatPushPayload({
+              resourceId,
+              resourceData,
+              matchedSkills: match.matchedSkills,
+              matchedHorses: match.matchedHorses,
+              appOrigin,
+            });
+            const pushResult = await sendMulticastWithTokenCleanup({
+              db,
+              messaging,
+              recipientEmail: authUser.email,
+              payload: pushPayload,
+            });
+            if (pushResult.sentCount > 0) {
+              sentChannels.add('push');
+            } else if (pushResult.failedCount > 0) {
+              failedChannels.push('push');
+              errors.push('push_delivery_failed');
+            }
+          } catch (err) {
+            failedChannels.push('push');
+            errors.push(`push:${err?.message || String(err)}`);
+            logger.error('Instant push notification delivery failed', {
+              uid: prefs.uid,
+              resourceId,
+              error: err?.message || String(err),
+            });
+          }
+        }
+
+        if (claim.channelsToSend.includes('email')) {
+          if (typeof sendEmail !== 'function') {
+            failedChannels.push('email');
+            errors.push('email_sender_unavailable');
+          } else {
+            try {
+              const unsubToken = createUnsubscribeToken(
+                  {uid: prefs.uid, nowFn},
+                  {secret: unsubscribeSecret},
+              );
+              const unsubscribeUrl = buildUnsubscribeUrl(unsubToken, {appOrigin});
+              const emailPayload = formatInstantEmail({
+                resourceId,
+                resourceData,
+                matchedSkills: match.matchedSkills,
+                matchedHorses: match.matchedHorses,
+                unsubscribeUrl,
+                appOrigin,
+              });
+              const emailResult = await sendEmail(authUser.email, emailPayload);
+              if (emailResult && emailResult.sent) {
+                sentChannels.add('email');
+              } else {
+                failedChannels.push('email');
+                errors.push(`email:${emailResult?.reason || 'not_sent'}`);
+              }
+            } catch (err) {
+              failedChannels.push('email');
+              errors.push(`email:${err?.message || String(err)}`);
+              logger.error('Instant email notification delivery failed', {
+                uid: prefs.uid,
+                resourceId,
+                error: err?.message || String(err),
+              });
+            }
+          }
+        }
+
+        const sentList = Array.from(sentChannels);
+        const nowMs = nowFn();
+        const deliveryStatus = failedChannels.length === 0 ?
+          'sent' :
+          (sentList.length > 0 ? 'partial_failure' : 'failed');
+
+        await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).set({
+          ...metadata,
+          status: deliveryStatus,
+          requestedChannels,
+          sentChannels: sentList,
+          channels: sentList,
+          failedChannels,
+          attemptCount: claim.attemptCount,
+          lastError: errors.length > 0 ? errors.join('; ') : null,
+          updatedAtMs: nowMs,
+          ...(deliveryStatus === 'sent' ? {sentAtMs: nowMs} : {}),
+        });
+
+        if (deliveryStatus === 'sent') {
+          summary.instantDeliveries += 1;
+        } else {
+          summary.failedDeliveries += 1;
+        }
+      } catch (err) {
+        summary.failedDeliveries += 1;
+        logger.error('Unexpected error processing notification recipient', {
+          prefDocId: prefDoc.id,
+          resourceId,
+          error: err?.message || String(err),
+        });
+      }
+    }
+
+    if (summary.failedDeliveries === 0 && inFlightSkipped === 0) {
+      const finalizeState = async (tx) => {
+        const nowMs = nowFn();
+        const stateSnap = tx ? await tx.get(stateRef) : await stateRef.get();
+        const prev = stateSnap.exists ? stateSnap.data() || {} : {};
+        const prevKnown = Array.isArray(prev.knownSkillIds) ? prev.knownSkillIds : [];
+        const prevPending = Array.isArray(prev.pendingSkillIds) ? prev.pendingSkillIds : [];
+        const completedSet = new Set(newlyAddedSkillIds);
+        const nextKnown = Array.from(new Set([...prevKnown, ...newlyAddedSkillIds]));
+        const nextPending = prevPending.filter((id) => !completedSet.has(id));
+        const nextState = {
+          ...prev,
+          resourceId,
+          knownSkillIds: nextKnown,
+          pendingSkillIds: nextPending,
+          updatedAtMs: nowMs,
+        };
+        if (tx) {
+          tx.set(stateRef, nextState);
+        } else {
+          await stateRef.set(nextState);
+        }
+      };
+      if (typeof db.runTransaction === 'function') {
+        await db.runTransaction(finalizeState);
+      } else {
+        await finalizeState(null);
+      }
+    } else {
+      summary.status = 'partial_failure';
     }
 
     return summary;
@@ -1027,7 +1363,7 @@ async function runWeeklyResourceRoundup(db, {
       .where('status', '==', 'pending')
       .get();
   if (pendingSnap.empty) {
-    return {emailsSent: 0, recipientsProcessed: 0, itemsIncluded: 0};
+    return {emailsSent: 0, recipientsProcessed: 0, itemsIncluded: 0, failedRecipients: 0};
   }
 
   const byUid = new Map();
@@ -1042,130 +1378,162 @@ async function runWeeklyResourceRoundup(db, {
   const skillsIndex = await loadActiveSkillsIndex(db);
   let emailsSent = 0;
   let itemsIncluded = 0;
+  let failedRecipients = 0;
 
   for (const [uid, queueDocs] of byUid.entries()) {
-    const prefSnap = await db.collection(PREFERENCES_COLLECTION).doc(uid).get();
-    const prefs = prefSnap.exists ? normalizePreferencesDoc(prefSnap.data(), uid) : null;
+    try {
+      const prefSnap = await db.collection(PREFERENCES_COLLECTION).doc(uid).get();
+      const prefs = prefSnap.exists ? normalizePreferencesDoc(prefSnap.data(), uid) : null;
 
-    if (!prefs || prefs.mode !== 'weekly') {
-      await markQueueDocs(queueDocs, 'skipped_opt_out', nowFn);
-      continue;
-    }
-
-    const authUser = await resolveVerifiedRecipientAuth(auth, uid, prefs.riderEmail);
-    if (!authUser) {
-      await markQueueDocs(queueDocs, 'skipped_unverified', nowFn);
-      continue;
-    }
-
-    const validItems = [];
-    const invalidDocs = [];
-    const includedDocs = [];
-    const seenResourceIds = new Set();
-
-    for (const qDoc of queueDocs) {
-      const qData = qDoc.data() || {};
-      const resourceId = typeof qData.resourceId === 'string' ? qData.resourceId.trim() : '';
-      const triggeredAtMs = toMillis(qData.triggeredAtMs);
-      if (
-        !resourceId ||
-        seenResourceIds.has(resourceId) ||
-        (prefs.enabledAtMs !== null && triggeredAtMs !== null && triggeredAtMs < prefs.enabledAtMs)
-      ) {
-        invalidDocs.push(qDoc);
-        continue;
-      }
-      seenResourceIds.add(resourceId);
-
-      const deliveryId = `${uid}__${resourceId}`;
-      const existingDelivery = await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).get();
-      if (existingDelivery.exists) {
-        invalidDocs.push(qDoc);
+      if (!prefs || prefs.mode !== 'weekly' || !prefs.emailEnabled) {
+        await markQueueDocs(queueDocs, 'skipped_opt_out', nowFn);
         continue;
       }
 
-      const resSnap = await db.collection('Resources').doc(resourceId).get();
-      if (!resSnap.exists) {
-        invalidDocs.push(qDoc);
-        continue;
-      }
-      const resourceData = resSnap.data() || {};
-      if (!isResourceVisible(resourceData)) {
-        invalidDocs.push(qDoc);
+      const authUser = await resolveVerifiedRecipientAuth(auth, uid, prefs.riderEmail);
+      if (!authUser) {
+        await markQueueDocs(queueDocs, 'skipped_unverified', nowFn);
         continue;
       }
 
-      const canonicalIds = resolveCanonicalSkillIds(resourceData.skillTreeIds, skillsIndex);
-      if (canonicalIds.length === 0) {
-        invalidDocs.push(qDoc);
-        continue;
-      }
+      const validItems = [];
+      const invalidDocs = [];
+      const includedDocs = [];
+      const seenResourceIds = new Set();
 
-      const match = await findRecipientMatchesForResource({
-        db,
-        prefs,
-        authUser,
-        resourceData,
-        candidateSkillIds: canonicalIds,
-        skillsIndex,
-      });
-      if (!match) {
-        invalidDocs.push(qDoc);
-        continue;
-      }
+      for (const qDoc of queueDocs) {
+        const qData = qDoc.data() || {};
+        const resourceId = typeof qData.resourceId === 'string' ? qData.resourceId.trim() : '';
+        const triggeredAtMs = toMillis(qData.triggeredAtMs);
+        if (
+          !resourceId ||
+          seenResourceIds.has(resourceId) ||
+          (prefs.enabledAtMs !== null && triggeredAtMs !== null && triggeredAtMs < prefs.enabledAtMs)
+        ) {
+          invalidDocs.push(qDoc);
+          continue;
+        }
+        seenResourceIds.add(resourceId);
 
-      validItems.push({
-        resourceId,
-        resourceData,
-        matchedSkills: match.matchedSkills,
-        matchedHorses: match.matchedHorses,
-        deliveryId,
-      });
-      includedDocs.push(qDoc);
-    }
+        const deliveryId = `${uid}__${resourceId}`;
+        const existingDelivery = await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).get();
+        if (existingDelivery.exists && isDeliveryCompleted(existingDelivery.data())) {
+          invalidDocs.push(qDoc);
+          continue;
+        }
 
-    if (invalidDocs.length > 0) {
-      await markQueueDocs(invalidDocs, 'skipped_ineligible', nowFn);
-    }
+        const resSnap = await db.collection('Resources').doc(resourceId).get();
+        if (!resSnap.exists) {
+          invalidDocs.push(qDoc);
+          continue;
+        }
+        const resourceData = resSnap.data() || {};
+        if (!isResourceVisible(resourceData)) {
+          invalidDocs.push(qDoc);
+          continue;
+        }
 
-    if (validItems.length === 0) {
-      continue;
-    }
+        const canonicalIds = resolveCanonicalSkillIds(resourceData.skillTreeIds, skillsIndex);
+        if (canonicalIds.length === 0) {
+          invalidDocs.push(qDoc);
+          continue;
+        }
 
-    const unsubToken = createUnsubscribeToken(
-        {uid, nowFn},
-        {secret: unsubscribeSecret},
-    );
-    const unsubscribeUrl = buildUnsubscribeUrl(unsubToken, {appOrigin});
-    const emailPayload = formatWeeklyRoundupEmail({
-      items: validItems,
-      unsubscribeUrl,
-      appOrigin,
-    });
-
-    let sent = false;
-    if (typeof sendEmail === 'function') {
-      const result = await sendEmail(authUser.email, emailPayload);
-      sent = Boolean(result && result.sent);
-    }
-
-    if (sent) {
-      emailsSent += 1;
-      itemsIncluded += validItems.length;
-      for (const item of validItems) {
-        await db.collection(DELIVERIES_COLLECTION).doc(item.deliveryId).set({
-          uid,
-          riderEmail: authUser.email,
-          resourceId: item.resourceId,
-          mode: 'weekly',
-          skillIds: item.matchedSkills.map((s) => s.id),
-          skillNames: item.matchedSkills.map((s) => s.name),
-          horseIds: item.matchedHorses.map((h) => h.id),
-          channels: ['email'],
-          sentAtMs: nowFn(),
+        const match = await findRecipientMatchesForResource({
+          db,
+          prefs,
+          authUser,
+          resourceData,
+          candidateSkillIds: canonicalIds,
+          skillsIndex,
         });
+        if (!match) {
+          invalidDocs.push(qDoc);
+          continue;
+        }
+
+        validItems.push({
+          resourceId,
+          resourceData,
+          matchedSkills: match.matchedSkills,
+          matchedHorses: match.matchedHorses,
+          deliveryId,
+        });
+        includedDocs.push(qDoc);
       }
-      await markQueueDocs(includedDocs, 'sent', nowFn);
+
+      if (invalidDocs.length > 0) {
+        await markQueueDocs(invalidDocs, 'skipped_ineligible', nowFn);
+      }
+
+      if (validItems.length === 0) {
+        continue;
+      }
+
+      const unsubToken = createUnsubscribeToken(
+          {uid, nowFn},
+          {secret: unsubscribeSecret},
+      );
+      const unsubscribeUrl = buildUnsubscribeUrl(unsubToken, {appOrigin});
+      const emailPayload = formatWeeklyRoundupEmail({
+        items: validItems,
+        unsubscribeUrl,
+        appOrigin,
+      });
+
+      let sent = false;
+      let lastError = null;
+      if (typeof sendEmail === 'function') {
+        try {
+          const result = await sendEmail(authUser.email, emailPayload);
+          sent = Boolean(result && result.sent);
+          if (!sent) {
+            lastError = result?.reason || 'not_sent';
+          }
+        } catch (err) {
+          lastError = err?.message || String(err);
+          logger.error('Weekly roundup email delivery failed', {
+            uid,
+            error: lastError,
+          });
+        }
+      } else {
+        lastError = 'email_sender_unavailable';
+      }
+
+      if (sent) {
+        emailsSent += 1;
+        itemsIncluded += validItems.length;
+        const sentAtMs = nowFn();
+        for (const item of validItems) {
+          await db.collection(DELIVERIES_COLLECTION).doc(item.deliveryId).set({
+            uid,
+            riderEmail: authUser.email,
+            resourceId: item.resourceId,
+            mode: 'weekly',
+            status: 'sent',
+            requestedChannels: ['email'],
+            sentChannels: ['email'],
+            channels: ['email'],
+            failedChannels: [],
+            skillIds: item.matchedSkills.map((s) => s.id),
+            skillNames: item.matchedSkills.map((s) => s.name),
+            horseIds: item.matchedHorses.map((h) => h.id),
+            sentAtMs,
+            updatedAtMs: sentAtMs,
+          });
+        }
+        await markQueueDocs(includedDocs, 'sent', nowFn);
+      } else {
+        failedRecipients += 1;
+        await markQueueDocs(includedDocs, 'pending', nowFn, {lastError});
+      }
+    } catch (err) {
+      failedRecipients += 1;
+      logger.error('Unexpected error processing weekly roundup recipient', {
+        uid,
+        error: err?.message || String(err),
+      });
     }
   }
 
@@ -1173,14 +1541,16 @@ async function runWeeklyResourceRoundup(db, {
     emailsSent,
     recipientsProcessed: byUid.size,
     itemsIncluded,
+    failedRecipients,
   };
 }
 
-async function markQueueDocs(docs, status, nowFn) {
+async function markQueueDocs(docs, status, nowFn, extraFields = {}) {
   for (const doc of docs) {
     await doc.ref.set(
         {
           ...(doc.data ? doc.data() : {}),
+          ...extraFields,
           status,
           processedAtMs: nowFn(),
         },
@@ -1272,6 +1642,8 @@ module.exports = {
   formatWeeklyRoundupEmail,
   getLearningSkillIdsForProfile,
   isAuthorizedHorseReader,
+  isDeliveryCompleted,
+  isOwnedRiderProfile,
   isOwnResource,
   isResourceVisible,
   loadActiveSkillsIndex,
@@ -1279,6 +1651,8 @@ module.exports = {
   onResourceWrittenHandler,
   profileIdForEmail,
   resolveCanonicalSkillIds,
+  resolveOwnedRiderProfileId,
   runWeeklyResourceRoundup,
+  seedResourceNotificationBaseline,
   unsubscribeResourceNotificationsHandler,
 };

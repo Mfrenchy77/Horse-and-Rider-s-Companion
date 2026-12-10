@@ -171,9 +171,7 @@ class _ProfileSkillsState extends State<ProfileSkills> {
         results[2] as Map<String, SkillVerificationRecord>,
       );
 
-      if (progressBySkill.isEmpty &&
-          verificationsBySkill.isEmpty &&
-          (widget.skillLevels?.isNotEmpty ?? false)) {
+      if (widget.skillLevels?.isNotEmpty ?? false) {
         var legacyCatalog = const <Skill?>[];
         try {
           legacyCatalog =
@@ -546,7 +544,13 @@ class SuggestedNextSkill {
 enum SuggestedNextKind { continueLearning, nextAvailableLevel, sameFamilySkill }
 
 /// Maps historical legacy [SkillLevel] records onto V2 [CurriculumSkill]
-/// progress/verification maps when a profile has not yet written V2 docs.
+/// progress/verification maps for skills that have no existing V2 progress or
+/// verification records.
+///
+/// Existing V2 records take strict precedence (including partial levels or
+/// deliberate resets on that skill). When multiple legacy records map to the
+/// same untouched V2 skill and difficulty level, higher progress (`PROFICIENT`
+/// over `LEARNING`) and verification evidence are preserved.
 void mergeLegacySkillLevelsIntoV2({
   required SkillSubject subject,
   required List<SkillLevel> legacySkillLevels,
@@ -555,6 +559,10 @@ void mergeLegacySkillLevelsIntoV2({
   required Map<String, SkillProgressRecord> progressBySkill,
   required Map<String, SkillVerificationRecord> verificationsBySkill,
 }) {
+  final existingV2SkillIds = <String>{
+    ...progressBySkill.keys,
+    ...verificationsBySkill.keys,
+  };
   final legacyById = <String, Skill>{
     for (final skill in legacyCatalog.whereType<Skill>()) skill.id: skill,
   };
@@ -572,6 +580,9 @@ void mergeLegacySkillLevelsIntoV2({
     );
     if (matched.isEmpty) continue;
     final targetSkill = matched.first;
+    // Never overwrite or augment a skill that already has V2 records.
+    if (existingV2SkillIds.contains(targetSkill.id)) continue;
+
     final ordered = _orderedLevelsFor(targetSkill);
     final legacyDifficulty = legacyById[legacy.skillId]?.difficulty;
     final targetLevel =
@@ -588,16 +599,31 @@ void mergeLegacySkillLevelsIntoV2({
     final mappedState = (isVerified || isProficient)
         ? LevelState.PROFICIENT
         : LevelState.LEARNING;
-    nextLevels[targetLevel] = LevelProgress(
-      state: mappedState,
-      updatedAt: legacy.lastEditDate,
-      updatedByName: legacy.lastEditBy,
+    final prevLevelProgress = nextLevels[targetLevel];
+    final shouldReplaceLevel =
+        prevLevelProgress == null ||
+        (prevLevelProgress.state != LevelState.PROFICIENT &&
+            mappedState == LevelState.PROFICIENT) ||
+        (prevLevelProgress.state == mappedState &&
+            legacy.lastEditDate != null &&
+            (prevLevelProgress.updatedAt == null ||
+                legacy.lastEditDate!.isAfter(prevLevelProgress.updatedAt!)));
+    if (shouldReplaceLevel) {
+      nextLevels[targetLevel] = LevelProgress(
+        state: mappedState,
+        updatedAt: legacy.lastEditDate,
+        updatedByName: legacy.lastEditBy,
+      );
+    }
+    final latestProgressDate = _laterDate(
+      existingProgress?.updatedAt,
+      legacy.lastEditDate,
     );
     progressBySkill[targetSkill.id] = SkillProgressRecord(
       skillId: targetSkill.id,
       subject: subject,
       levels: nextLevels,
-      updatedAt: legacy.lastEditDate,
+      updatedAt: latestProgressDate,
     );
 
     if (isVerified) {
@@ -605,17 +631,31 @@ void mergeLegacySkillLevelsIntoV2({
       final nextVerifLevels = Map<DifficultyState, LevelVerification>.from(
         existingVerif?.levels ?? const {},
       );
-      nextVerifLevels[targetLevel] = LevelVerification(
-        verifiedByName: legacy.lastEditBy ?? 'Instructor',
-        verifiedAt: legacy.lastEditDate,
-      );
+      final prevVerif = nextVerifLevels[targetLevel];
+      final shouldReplaceVerif =
+          prevVerif == null ||
+          (legacy.lastEditDate != null &&
+              (prevVerif.verifiedAt == null ||
+                  legacy.lastEditDate!.isAfter(prevVerif.verifiedAt!)));
+      if (shouldReplaceVerif) {
+        nextVerifLevels[targetLevel] = LevelVerification(
+          verifiedByName: legacy.lastEditBy ?? 'Instructor',
+          verifiedAt: legacy.lastEditDate,
+        );
+      }
       verificationsBySkill[targetSkill.id] = SkillVerificationRecord(
         skillId: targetSkill.id,
         levels: nextVerifLevels,
-        updatedAt: legacy.lastEditDate,
+        updatedAt: _laterDate(existingVerif?.updatedAt, legacy.lastEditDate),
       );
     }
   }
+}
+
+DateTime? _laterDate(DateTime? a, DateTime? b) {
+  if (a == null) return b;
+  if (b == null) return a;
+  return b.isAfter(a) ? b : a;
 }
 
 /// Builds dashboard metrics, sorted previews, and one deterministic next-skill

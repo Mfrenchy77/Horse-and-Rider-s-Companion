@@ -625,6 +625,20 @@ service cloud.firestore {
         );
     }
 
+    function validOwnRiderProfileId(riderProfileId) {
+      return riderProfileId is string
+        && (
+          riderProfileId == ''
+          || (
+            exists(/databases/$(database)/documents/Rider_Profile/$(riderProfileId))
+            && isProfileOwner(
+              get(/databases/$(database)/documents/Rider_Profile/$(riderProfileId)).data,
+              get(/databases/$(database)/documents/Rider_Profile/$(riderProfileId)).data.get('email', '')
+            )
+          )
+        );
+    }
+
     match /NotificationPreferences/{uid} {
       allow get, delete: if verifiedAuth() && request.auth.uid == uid;
       allow list: if false;
@@ -640,7 +654,7 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.riderEmail is string
         && request.resource.data.riderEmail.lower() == verifiedLowerEmail()
-        && request.resource.data.get('riderProfileId', '') is string
+        && validOwnRiderProfileId(request.resource.data.get('riderProfileId', ''))
         && validNewResourcesConfig(request.resource.data.newResources);
     }
 

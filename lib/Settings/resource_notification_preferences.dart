@@ -270,9 +270,7 @@ class FirestoreResourceNotificationPreferencesStore
     final data = preferences.toFirestoreMap(
       ownerUid: trimmedUid,
       riderEmail: riderEmail,
-      riderProfileId: riderProfileId.isNotEmpty
-          ? riderProfileId
-          : RiderProfileRepository.profileDocIdForEmail(riderEmail),
+      riderProfileId: riderProfileId.trim(),
       setServerEnabledAt: transitioningFromOff,
       clearEnabledAt: turningOff,
     );

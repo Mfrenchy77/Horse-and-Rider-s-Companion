@@ -241,15 +241,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             } on ProviderNotFoundException {
               v2Repo = null;
             }
-            final legacyMatches = skillIds.isEmpty
-                ? const <Skill>[]
-                : allSkills
-                      .whereType<Skill>()
-                      .where((skill) => skillIds.contains(skill.id))
-                      .toList();
-            final needsV2Lookup =
-                skillIds.isNotEmpty && legacyMatches.length < skillIds.length;
-            final v2Future = needsV2Lookup
+            final v2Future = skillIds.isNotEmpty
                 ? ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
                 : null;
 

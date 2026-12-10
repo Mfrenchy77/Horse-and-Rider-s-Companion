@@ -14,12 +14,14 @@ const {
 const {
   DELIVERIES_COLLECTION,
   PREFERENCES_COLLECTION,
+  RESOURCE_STATE_COLLECTION,
   WEEKLY_QUEUE_COLLECTION,
   formatInstantEmail,
   formatWeeklyRoundupEmail,
   onResourceWrittenHandler,
   profileIdForEmail,
   runWeeklyResourceRoundup,
+  seedResourceNotificationBaseline,
   unsubscribeResourceNotificationsHandler,
 } = require('../resource_notifications');
 
@@ -181,10 +183,18 @@ function createFakeAuth(usersByUid) {
   };
 }
 
-function makeResourceEvent(resourceId, afterData, {updateTimeMs} = {}) {
+function makeResourceEvent(resourceId, afterData, {beforeData = undefined, updateTimeMs} = {}) {
   return {
     params: {resourceId},
     data: {
+      ...(beforeData !== undefined ? {
+        before: beforeData === null ?
+          {exists: false} :
+          {
+            exists: true,
+            data: () => structuredClone(beforeData),
+          },
+      } : {}),
       after: afterData === null ?
         {exists: false} :
         {
@@ -211,6 +221,11 @@ test('two-account complete scenario: recipient gets one exact push/email, sender
   const shareTimeMs = Date.UTC(2026, 11, 8, 11, 0, 0);
 
   // Recipient learns Rider Shoulder-In and opts in to instant push + email.
+  db.store.set(`Rider_Profile/${recipientProfileId}`, {
+    id: recipientProfileId,
+    ownerUid: recipientUid,
+    email: recipientEmail,
+  });
   db.store.set(`${PREFERENCES_COLLECTION}/${recipientUid}`, {
     ownerUid: recipientUid,
     riderEmail: recipientEmail,
@@ -236,6 +251,11 @@ test('two-account complete scenario: recipient gets one exact push/email, sender
   });
 
   // Sharer is ALSO subscribed and learning Shoulder-In, so author skip is proven.
+  db.store.set(`Rider_Profile/${sharerProfileId}`, {
+    id: sharerProfileId,
+    ownerUid: sharerUid,
+    email: sharerEmail,
+  });
   db.store.set(`${PREFERENCES_COLLECTION}/${sharerUid}`, {
     ownerUid: sharerUid,
     riderEmail: sharerEmail,
@@ -325,6 +345,11 @@ test('enforces unconfirmed tag exclusion, AKA/legacy canonical name, difficulty 
   const riderProfileId = profileIdForEmail(email);
   const enabledAtMs = Date.UTC(2026, 11, 8, 9, 0, 0);
 
+  db.store.set(`Rider_Profile/${riderProfileId}`, {
+    id: riderProfileId,
+    ownerUid: uid,
+    email,
+  });
   db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
     ownerUid: uid,
     riderEmail: email,
@@ -577,6 +602,10 @@ test('weekly roundup groups by skill, rechecks pending/deleted resources and sig
   const rProfileId = profileIdForEmail(email);
   const enabledAtMs = Date.UTC(2026, 11, 8, 8, 0, 0);
 
+  db.store.set(`Rider_Profile/${rProfileId}`, {
+    id: rProfileId,
+    email,
+  });
   db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
     ownerUid: uid,
     riderEmail: email,
@@ -711,6 +740,11 @@ test('prunes stale FCM tokens after unregistered push responses without skipping
   const rProfileId = profileIdForEmail(email);
   const nowMs = Date.UTC(2026, 11, 8, 12, 0, 0);
 
+  db.store.set(`Rider_Profile/${rProfileId}`, {
+    id: rProfileId,
+    ownerUid: uid,
+    email,
+  });
   db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
     ownerUid: uid,
     riderEmail: email,
@@ -830,4 +864,423 @@ test('formats App Dark instant and weekly emails with safe thumbnails and anti-a
   assert.match(weekly.html, /Shoulder-In/);
   assert.match(weekly.html, /Turn on the Forehand/);
   assert.match(weekly.html, /for Bella/);
+});
+
+test('enforces rider profile ownership before matching Learning progress (ownerUid and verified-email fallback)', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+
+  const nowMs = Date.UTC(2026, 11, 9, 12, 0, 0);
+  const attackerUid = 'uid-attacker';
+  const attackerEmail = 'attacker@example.com';
+  const victimUid = 'uid-victim';
+  const victimEmail = 'victim@example.com';
+  const victimProfileId = profileIdForEmail(victimEmail);
+  const legacyUid = 'uid-legacy';
+  const legacyEmail = 'legacy@example.com';
+  const legacyProfileId = profileIdForEmail(legacyEmail);
+
+  // Victim owns victimProfileId and is learning Shoulder-In.
+  db.store.set(`Rider_Profile/${victimProfileId}`, {
+    id: victimProfileId,
+    ownerUid: victimUid,
+    email: victimEmail,
+  });
+  db.store.set(`Rider_Profile/${victimProfileId}/SkillProgress/rider.mounted.shoulder_in`, {
+    skillId: 'rider.mounted.shoulder_in',
+    subject: 'rider',
+    levels: {intermediate: {state: 'LEARNING'}},
+  });
+
+  // Attacker attempts to point their preferences at victim's riderProfileId.
+  db.store.set(`${PREFERENCES_COLLECTION}/${attackerUid}`, {
+    ownerUid: attackerUid,
+    riderEmail: attackerEmail,
+    riderProfileId: victimProfileId,
+    newResources: {
+      mode: 'instant',
+      channels: {email: true, push: false},
+      includeMyLearningSkills: true,
+      selectedHorseIds: [],
+      enabledAt: new Date(nowMs - 60000),
+    },
+  });
+
+  // Legacy rider has no ownerUid on Rider_Profile and empty riderProfileId in prefs ->
+  // should resolve via verified email fallback.
+  db.store.set(`Rider_Profile/${legacyProfileId}`, {
+    id: legacyProfileId,
+    email: legacyEmail,
+  });
+  db.store.set(`Rider_Profile/${legacyProfileId}/SkillProgress/rider.mounted.shoulder_in`, {
+    skillId: 'rider.mounted.shoulder_in',
+    subject: 'rider',
+    levels: {intermediate: {state: 'LEARNING'}},
+  });
+  db.store.set(`${PREFERENCES_COLLECTION}/${legacyUid}`, {
+    ownerUid: legacyUid,
+    riderEmail: legacyEmail,
+    riderProfileId: '',
+    newResources: {
+      mode: 'instant',
+      channels: {email: true, push: false},
+      includeMyLearningSkills: true,
+      selectedHorseIds: [],
+      enabledAt: new Date(nowMs - 60000),
+    },
+  });
+
+  const sentEmails = [];
+  const handler = onResourceWrittenHandler(db, {
+    auth: createFakeAuth({
+      [attackerUid]: {uid: attackerUid, email: attackerEmail, emailVerified: true},
+      [victimUid]: {uid: victimUid, email: victimEmail, emailVerified: true},
+      [legacyUid]: {uid: legacyUid, email: legacyEmail, emailVerified: true},
+    }),
+    sendEmail: async (to, mail) => {
+      sentEmails.push({to, mail});
+      return {sent: true};
+    },
+    unsubscribeSecret: 'ownership-secret',
+    nowFn: () => nowMs,
+  });
+
+  await handler(makeResourceEvent('res-ownership-check', {
+    id: 'res-ownership-check',
+    name: 'Shoulder-In Course',
+    authorUid: 'uid-sharer',
+    status: 'published',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  }, {updateTimeMs: nowMs}));
+
+  // Attacker must get ZERO emails; only legacy rider (verified-email owner) gets one.
+  assert.deepEqual(sentEmails.map((e) => e.to), [legacyEmail]);
+});
+
+test('recovers from transient delivery failures without dropping later recipients or duplicating succeeded channels', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+
+  const nowMs = Date.UTC(2026, 11, 9, 13, 0, 0);
+  const uid1 = 'uid-r1';
+  const email1 = 'r1@example.com';
+  const prof1 = profileIdForEmail(email1);
+  const uid2 = 'uid-r2';
+  const email2 = 'r2@example.com';
+  const prof2 = profileIdForEmail(email2);
+
+  for (const [uid, email, prof, channels] of [
+    [uid1, email1, prof1, {email: true, push: true}],
+    [uid2, email2, prof2, {email: true, push: false}],
+  ]) {
+    db.store.set(`Rider_Profile/${prof}`, {id: prof, ownerUid: uid, email});
+    db.store.set(`Rider_Profile/${prof}/SkillProgress/rider.mounted.shoulder_in`, {
+      skillId: 'rider.mounted.shoulder_in',
+      subject: 'rider',
+      levels: {intermediate: {state: 'LEARNING'}},
+    });
+    db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
+      ownerUid: uid,
+      riderEmail: email,
+      riderProfileId: prof,
+      newResources: {
+        mode: 'instant',
+        channels,
+        includeMyLearningSkills: true,
+        selectedHorseIds: [],
+        enabledAt: new Date(nowMs - 60000),
+      },
+    });
+  }
+  db.store.set(`RiderProfiles/${email1}/tokens/tok-r1`, {token: 'tok-r1', platform: 'web'});
+
+  let failR1Email = true;
+  const sentPushes = [];
+  const sentEmails = [];
+  const handler = onResourceWrittenHandler(db, {
+    auth: createFakeAuth({
+      [uid1]: {uid: uid1, email: email1, emailVerified: true},
+      [uid2]: {uid: uid2, email: email2, emailVerified: true},
+    }),
+    messaging: {
+      async sendEachForMulticast(msg) {
+        sentPushes.push(msg);
+        return {responses: msg.tokens.map(() => ({success: true}))};
+      },
+    },
+    sendEmail: async (to, mail) => {
+      if (to === email1 && failR1Email) {
+        throw new Error('temporary_resend_503');
+      }
+      sentEmails.push({to, mail});
+      return {sent: true};
+    },
+    unsubscribeSecret: 'retry-secret',
+    nowFn: () => nowMs,
+  });
+
+  const resourceData = {
+    id: 'res-retry',
+    name: 'Shoulder-In Course',
+    authorUid: 'uid-sharer',
+    status: 'published',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  };
+
+  // Attempt 1: R1 push succeeds, R1 email fails, R2 email MUST STILL SUCCEED!
+  const first = await handler(makeResourceEvent('res-retry', resourceData, {updateTimeMs: nowMs}));
+  assert.equal(first.status, 'partial_failure');
+  assert.equal(first.failedDeliveries, 1);
+  assert.equal(first.instantDeliveries, 1);
+  assert.equal(sentPushes.length, 1);
+  assert.deepEqual(sentEmails.map((e) => e.to), [email2]);
+
+  const stateAfterFirst = db.store.get(`${RESOURCE_STATE_COLLECTION}/res-retry`);
+  assert.deepEqual(stateAfterFirst.knownSkillIds, []);
+  assert.deepEqual(stateAfterFirst.pendingSkillIds, ['rider.mounted.shoulder_in']);
+
+  const r1Delivery = db.store.get(`${DELIVERIES_COLLECTION}/${uid1}__res-retry`);
+  assert.equal(r1Delivery.status, 'partial_failure');
+  assert.deepEqual(r1Delivery.sentChannels, ['push']);
+  assert.deepEqual(r1Delivery.failedChannels, ['email']);
+
+  // Attempt 2 (provider recovers): ONLY R1 email retries; R1 push and R2 email do NOT duplicate.
+  failR1Email = false;
+  const second = await handler(makeResourceEvent('res-retry', resourceData, {updateTimeMs: nowMs}));
+  assert.equal(second.status, 'processed');
+  assert.equal(second.failedDeliveries, 0);
+  assert.equal(second.instantDeliveries, 1);
+  assert.equal(sentPushes.length, 1);
+  assert.deepEqual(sentEmails.map((e) => e.to), [email2, email1]);
+
+  const r1Final = db.store.get(`${DELIVERIES_COLLECTION}/${uid1}__res-retry`);
+  assert.equal(r1Final.status, 'sent');
+  assert.deepEqual(r1Final.sentChannels.sort(), ['email', 'push']);
+  assert.deepEqual(r1Final.failedChannels, []);
+
+  const stateAfterSecond = db.store.get(`${RESOURCE_STATE_COLLECTION}/res-retry`);
+  assert.deepEqual(stateAfterSecond.knownSkillIds, ['rider.mounted.shoulder_in']);
+  assert.deepEqual(stateAfterSecond.pendingSkillIds, []);
+
+  // Attempt 3: fully completed -> ignored with zero sends.
+  const third = await handler(makeResourceEvent('res-retry', resourceData, {updateTimeMs: nowMs}));
+  assert.equal(third.status, 'ignored');
+  assert.equal(third.reason, 'no_new_skills');
+  assert.equal(sentPushes.length, 1);
+  assert.equal(sentEmails.length, 2);
+});
+
+test('prevents historical alerts on edits to unbaselined older Resources and during suppressed legacy repairs', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+
+  const nowMs = Date.UTC(2026, 11, 9, 14, 0, 0);
+  const uid = 'uid-rider';
+  const email = 'rider@example.com';
+  const prof = profileIdForEmail(email);
+
+  db.store.set(`Rider_Profile/${prof}`, {id: prof, ownerUid: uid, email});
+  db.store.set(`Rider_Profile/${prof}/SkillProgress/rider.mounted.shoulder_in`, {
+    skillId: 'rider.mounted.shoulder_in',
+    subject: 'rider',
+    levels: {intermediate: {state: 'LEARNING'}},
+  });
+  db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
+    ownerUid: uid,
+    riderEmail: email,
+    riderProfileId: prof,
+    newResources: {
+      mode: 'instant',
+      channels: {email: true, push: false},
+      includeMyLearningSkills: true,
+      selectedHorseIds: [],
+      enabledAt: new Date(nowMs - 60000),
+    },
+  });
+
+  const sentEmails = [];
+  const handler = onResourceWrittenHandler(db, {
+    auth: createFakeAuth({[uid]: {uid, email, emailVerified: true}}),
+    sendEmail: async (to, mail) => {
+      sentEmails.push({to, mail});
+      return {sent: true};
+    },
+    unsubscribeSecret: 'repair-secret',
+    nowFn: () => nowMs,
+  });
+
+  // 1. Title-only edit on an older visible Resource with NO ResourceNotificationState doc -> 0 alerts!
+  const beforeOld = {
+    id: 'res-legacy-visible',
+    name: 'Old Title',
+    authorUid: 'uid-author',
+    status: 'published',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  };
+  const afterOldTitleEdit = {...beforeOld, name: 'Cleaned Up Title'};
+  const editResult = await handler(
+      makeResourceEvent('res-legacy-visible', afterOldTitleEdit, {
+        beforeData: beforeOld,
+        updateTimeMs: nowMs,
+      }),
+  );
+  assert.equal(editResult.status, 'ignored');
+  assert.equal(editResult.reason, 'no_new_skills');
+  assert.equal(sentEmails.length, 0);
+  assert.deepEqual(
+      db.store.get(`${RESOURCE_STATE_COLLECTION}/res-legacy-visible`).knownSkillIds,
+      ['rider.mounted.shoulder_in'],
+  );
+
+  // 2. Legacy orphan-ID backfill with baseline/suppression -> 0 alerts!
+  await seedResourceNotificationBaseline(db, 'res-orphan-repair', ['rider.mounted.shoulder_in'], {
+    reason: 'legacy_orphan_backfill',
+    suppressDurationMs: 60000,
+    nowFn: () => nowMs,
+  });
+  const repairResult = await handler(
+      makeResourceEvent(
+          'res-orphan-repair',
+          {
+            id: 'res-orphan-repair',
+            name: 'Janet Foy: How to Ride a Shoulder-In',
+            authorUid: 'uid-author',
+            status: 'published',
+            skillTreeIds: ['rider.mounted.shoulder_in'],
+          },
+          {
+            beforeData: {
+              id: 'res-orphan-repair',
+              name: 'Janet Foy: How to Ride a Shoulder-In',
+              authorUid: 'uid-author',
+              status: 'published',
+              skillTreeIds: ['28uayF3a10bh8rKGCRFT0NZWoFr18d'],
+            },
+            updateTimeMs: nowMs,
+          },
+      ),
+  );
+  assert.equal(repairResult.status, 'ignored');
+  assert.equal(repairResult.reason, 'suppressed_for_repair');
+  assert.equal(sentEmails.length, 0);
+
+  // 3. Brand-new Resource still notifies normally!
+  const freshResult = await handler(
+      makeResourceEvent(
+          'res-brand-new',
+          {
+            id: 'res-brand-new',
+            name: 'Brand New Shoulder-In Lesson',
+            authorUid: 'uid-author',
+            status: 'published',
+            skillTreeIds: ['rider.mounted.shoulder_in'],
+          },
+          {beforeData: null, updateTimeMs: nowMs},
+      ),
+  );
+  assert.equal(freshResult.instantDeliveries, 1);
+  assert.equal(sentEmails.length, 1);
+});
+
+test('weekly queue and roundup respect saved email channel preference and isolate recipient failures', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+
+  const nowMs = Date.UTC(2026, 11, 9, 15, 0, 0);
+  const uidNoEmail = 'uid-weekly-email-false';
+  const emailNoEmail = 'noemail@example.com';
+  const profNoEmail = profileIdForEmail(emailNoEmail);
+
+  const uidFail = 'uid-weekly-fail';
+  const emailFail = 'fail@example.com';
+  const profFail = profileIdForEmail(emailFail);
+
+  const uidOk = 'uid-weekly-ok';
+  const emailOk = 'ok@example.com';
+  const profOk = profileIdForEmail(emailOk);
+
+  for (const [uid, email, prof, emailEnabled] of [
+    [uidNoEmail, emailNoEmail, profNoEmail, false],
+    [uidFail, emailFail, profFail, true],
+    [uidOk, emailOk, profOk, true],
+  ]) {
+    db.store.set(`Rider_Profile/${prof}`, {id: prof, ownerUid: uid, email});
+    db.store.set(`Rider_Profile/${prof}/SkillProgress/rider.mounted.shoulder_in`, {
+      skillId: 'rider.mounted.shoulder_in',
+      subject: 'rider',
+      levels: {intermediate: {state: 'LEARNING'}},
+    });
+    db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
+      ownerUid: uid,
+      riderEmail: email,
+      riderProfileId: prof,
+      newResources: {
+        mode: 'weekly',
+        channels: {email: emailEnabled, push: !emailEnabled},
+        includeMyLearningSkills: true,
+        selectedHorseIds: [],
+        enabledAt: new Date(nowMs - 60000),
+      },
+    });
+  }
+
+  const res = {
+    id: 'res-weekly-check',
+    name: 'Weekly Shoulder-In Guide',
+    authorUid: 'uid-other',
+    status: 'published',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  };
+  db.store.set('Resources/res-weekly-check', res);
+
+  // Trigger should NOT queue uidNoEmail (emailEnabled: false).
+  const onWrite = onResourceWrittenHandler(db, {
+    auth: createFakeAuth({
+      [uidNoEmail]: {uid: uidNoEmail, email: emailNoEmail, emailVerified: true},
+      [uidFail]: {uid: uidFail, email: emailFail, emailVerified: true},
+      [uidOk]: {uid: uidOk, email: emailOk, emailVerified: true},
+    }),
+    nowFn: () => nowMs,
+  });
+  const writeSummary = await onWrite(makeResourceEvent('res-weekly-check', res, {updateTimeMs: nowMs}));
+  assert.equal(writeSummary.weeklyQueued, 2);
+  assert.equal(db.store.has(`${WEEKLY_QUEUE_COLLECTION}/${uidNoEmail}__res-weekly-check`), false);
+
+  // Even if a pre-existing pending queue entry existed for uidNoEmail, weekly roundup MUST skip it!
+  db.store.set(`${WEEKLY_QUEUE_COLLECTION}/${uidNoEmail}__res-weekly-check`, {
+    uid: uidNoEmail,
+    riderEmail: emailNoEmail,
+    resourceId: 'res-weekly-check',
+    triggeredAtMs: nowMs,
+    status: 'pending',
+  });
+
+  const sentEmails = [];
+  const roundup = await runWeeklyResourceRoundup(db, {
+    auth: createFakeAuth({
+      [uidNoEmail]: {uid: uidNoEmail, email: emailNoEmail, emailVerified: true},
+      [uidFail]: {uid: uidFail, email: emailFail, emailVerified: true},
+      [uidOk]: {uid: uidOk, email: emailOk, emailVerified: true},
+    }),
+    sendEmail: async (to, mail) => {
+      if (to === emailFail) throw new Error('provider_timeout');
+      sentEmails.push({to, mail});
+      return {sent: true};
+    },
+    unsubscribeSecret: 'weekly-secret',
+    nowFn: () => nowMs + 1000,
+  });
+
+  assert.equal(roundup.emailsSent, 1);
+  assert.equal(roundup.failedRecipients, 1);
+  assert.deepEqual(sentEmails.map((e) => e.to), [emailOk]);
+  assert.equal(
+      db.store.get(`${WEEKLY_QUEUE_COLLECTION}/${uidNoEmail}__res-weekly-check`).status,
+      'skipped_opt_out',
+  );
+  // Failed recipient remains pending so next run retries cleanly.
+  assert.equal(
+      db.store.get(`${WEEKLY_QUEUE_COLLECTION}/${uidFail}__res-weekly-check`).status,
+      'pending',
+  );
 });
