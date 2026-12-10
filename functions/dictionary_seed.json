@@ -2452,8 +2452,8 @@
     "id": "training-pyramid",
     "slug": "training-pyramid",
     "term": "Training Pyramid",
-    "definition": "An interdependent six-element framework—rhythm, relaxation (suppleness), connection (contact), impulsion, straightness, and collection—used to evaluate and guide progressive equine development.",
-    "explanation": "Organized in European classical and cavalry traditions, the Training Pyramid serves best as a flexible, interconnected reference rather than a rigid one-way ladder: riders routinely return to relaxation or rhythm whenever tension appears. Alongside behavioral learning theory and Western, ranch, or gaited horsemanship models, it offers one structured lens for development—never the sole legitimate training system, nor a justification for forced headsets before strength and calm exist.",
+    "definition": "A training guide built around six connected qualities: rhythm, relaxation, connection, impulsion, straightness, and collection.",
+    "explanation": "The Training Pyramid developed in European classical and cavalry traditions. The six qualities work together as a horse progresses. You may return to rhythm or relaxation at any stage. Relaxation is often discussed alongside suppleness, and connection alongside contact. It is one useful guide to training. It can be used with learning theory and other approaches, including Western, ranch, and gaited horsemanship. It does not justify forcing a head position before strength and calm are established.",
     "synonyms": [
       "Training Scale",
       "Skala der Ausbildung"
@@ -2463,7 +2463,7 @@
       "Theory"
     ],
     "examples": [
-      "When straightness falls apart on a circle, look back down the Training Pyramid to check whether tension disrupted rhythm and relaxation first."
+      "The trainer used the Training Pyramid to explain why we returned to rhythm and relaxation when the horse became tense."
     ],
     "relatedTerms": [
       "rhythm",
@@ -2480,7 +2480,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "One widely taught gymnastic model alongside learning theory and diverse regional horsemanship traditions.",
+    "usage": "One widely taught guide to a horse’s physical training. It can be used alongside other training approaches.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -4501,8 +4501,8 @@
     "id": "body-condition-score",
     "slug": "body-condition-score",
     "term": "Body Condition Score",
-    "definition": "A structured estimate of how much body fat a horse carries, made by looking at and feeling specific parts of the body.",
-    "explanation": "It helps track changes that a long coat or a single photograph can hide. Body fat, body weight, muscle development, and fitness are different measures. Record the scoring scale used and discuss concerns with a veterinarian or equine nutritionist.",
+    "definition": "An estimate of a horse’s body fat on a set scale, based on looking at and feeling specific body areas.",
+    "explanation": "A long coat or one photograph can hide changes in body fat. A body condition score helps track those changes. Body fat, body weight, muscle development, and fitness are different measures. Note which scoring scale you used, and discuss concerns with a vet or equine nutritionist.",
     "synonyms": [
       "body condition scoring",
       "body-condition scoring",
@@ -4514,7 +4514,7 @@
       "Nutrition"
     ],
     "examples": [
-      "The carer recorded the horse’s body condition score and the scale used before reviewing its feed plan."
+      "She used the same scale to compare her horse’s body condition score with last month’s."
     ],
     "relatedTerms": [
       "forage",
@@ -4542,7 +4542,7 @@
     "slug": "mucous-membranes",
     "term": "Mucous Membranes",
     "definition": "Moist tissues that line parts of the body, such as the gums and the inside of the lips.",
-    "explanation": "In horse health checks, gum colour and moisture are observations to report alongside behaviour and vital signs. A change from the horse’s normal appearance can need prompt veterinary attention; it does not identify a diagnosis by itself. Learn safe handling with an experienced adult or veterinarian.",
+    "explanation": "Gum color and moisture are useful observations during a horse’s health check. Note them alongside behavior and vital signs. A change from the horse’s usual appearance may need prompt veterinary attention. These observations alone do not tell you what is wrong. Learn safe handling with an experienced adult or a vet.",
     "synonyms": [
       "mucous membrane",
       "mucosal membranes",
@@ -4553,7 +4553,7 @@
       "Anatomy"
     ],
     "examples": [
-      "The rider reported unusually pale gums and the other changes noticed to the veterinarian."
+      "The vet lifted the mare’s lip to check the color of her mucous membranes."
     ],
     "relatedTerms": [
       "capillary-refill-time",
@@ -5692,8 +5692,8 @@
     "id": "saddle-bridging",
     "slug": "saddle-bridging",
     "term": "Bridging (Saddle Fit)",
-    "definition": "Uneven saddle contact in which the front and back bear on the horse while a gap or reduced contact remains beneath the middle.",
-    "explanation": "This can concentrate load rather than spread it comfortably. The whole fit must be assessed, including the horse’s shape, the saddle, pad, rider, and movement. A visible gap or sweat pattern alone is not a complete diagnosis or a reason to improvise a correction.",
+    "definition": "Uneven saddle contact, with pressure at the front and back and a gap or less contact under the middle.",
+    "explanation": "Bridging can put more pressure on the front and back instead of spreading the load comfortably. Check the whole fit, including the horse’s shape, saddle, pad, rider, and movement. A gap or sweat pattern alone is not enough to judge fit or choose a correction.",
     "synonyms": [
       "bridging",
       "saddle bridging",
@@ -5704,7 +5704,7 @@
       "Welfare"
     ],
     "examples": [
-      "The fitter checked whether the saddle bridged instead of judging its fit from the front opening alone."
+      "The fitter checked for bridging with the rider in the saddle."
     ],
     "relatedTerms": [
       "saddle-tree",
@@ -5808,8 +5808,8 @@
     "id": "topline",
     "slug": "topline",
     "term": "Topline",
-    "definition": "The upper outline along a horse’s back, loins, and croup; in training discussion, the word often also includes the neck and the muscles along this line.",
-    "explanation": "A topline is not one muscle. Its appearance depends on build, posture, body fat, and muscle development. A rounded-looking outline alone cannot establish strength, comfort, or correct movement.",
+    "definition": "The upper outline of a horse’s back, loins, and croup. In training, topline often also means the neck and the muscles along this line.",
+    "explanation": "The topline is not one muscle. Its appearance depends on the horse’s build, posture, body fat, and muscle development. A rounded outline alone does not show whether the horse is strong, comfortable, or moving well.",
     "synonyms": [
       "top line",
       "toplines"
@@ -5819,7 +5819,7 @@
       "Training"
     ],
     "examples": [
-      "The carer compared posture and body condition rather than assuming that a rounder topline meant better fitness."
+      "The trainer pointed out the muscles along the mare’s topline."
     ],
     "relatedTerms": [
       "loins",
@@ -5960,8 +5960,8 @@
     "id": "poisoned-cue",
     "slug": "poisoned-cue",
     "term": "Poisoned Cue",
-    "definition": "A training term for a cue that has become linked with conflicting or worrying outcomes instead of a clear, predictable expectation.",
-    "explanation": "The term is used when a familiar signal begins to prompt hesitation, avoidance, or worry. Those observations also need checks for pain, fear, and unclear teaching. This label is not a diagnosis, and combining types of reinforcement does not automatically mean a cue has been poisoned.",
+    "definition": "A training term for a cue that has become linked with conflicting or worrying outcomes, leaving the horse unsure what to expect.",
+    "explanation": "A familiar cue may bring hesitation, avoidance, or worry. Check for pain, fear, and unclear teaching as possible causes. “Poisoned cue” is a training label, not a diagnosis. Combining types of reinforcement does not automatically mean a cue is poisoned.",
     "synonyms": [
       "poisoned cues"
     ],
@@ -5970,7 +5970,7 @@
       "Communication"
     ],
     "examples": [
-      "The trainer reviewed the cue’s history and the horse’s comfort instead of treating hesitation as deliberate disobedience."
+      "“I wonder if that old loading signal has become a poisoned cue,” the trainer said."
     ],
     "relatedTerms": [
       "classical-conditioning",
@@ -6072,7 +6072,7 @@
     "slug": "gut-motility",
     "term": "Gut Motility",
     "definition": "The movements of the digestive tract’s muscles that mix its contents and move them along.",
-    "explanation": "Gut sounds arise as contents move, but listening alone does not tell someone the cause of a change or prove that the horse is healthy. Report changes alongside appetite, manure, behaviour, and other observations, and seek veterinary advice promptly when illness is suspected.",
+    "explanation": "Gut sounds come from contents moving through the digestive tract. Listening alone cannot tell you what caused a change or prove that a horse is healthy. Note changes in appetite, manure, behavior, and anything else unusual along with changes in gut sounds. Ask a vet for advice promptly if you think the horse is ill.",
     "synonyms": [
       "intestinal motility",
       "digestive motility"
@@ -6082,7 +6082,7 @@
       "Anatomy"
     ],
     "examples": [
-      "The carer reported unusually quiet gut sounds together with the horse’s changed behaviour rather than guessing a cause."
+      "The vet listened to the mare’s belly while checking her gut motility."
     ],
     "relatedTerms": [
       "colic",
@@ -6304,7 +6304,7 @@
     "slug": "pasture",
     "term": "Pasture",
     "definition": "Land with growing plants that animals can graze, often grasses and suitable legumes.",
-    "explanation": "A field used for turnout does not necessarily provide enough suitable food for the horses in it. Plant quality, ground condition, season, stocking, and each horse’s health affect how the area can be used. Grazing access and supplementary forage should follow an appropriate care plan.",
+    "explanation": "A turnout field may not provide enough suitable food for the horses using it. Plant quality, ground conditions, season, the number of horses, and each horse’s health all affect grazing. Plan pasture access and any extra hay or other forage around those needs.",
     "synonyms": [
       "pastures",
       "grazing pasture"
@@ -6314,7 +6314,7 @@
       "Land Management"
     ],
     "examples": [
-      "The carer checked the pasture and the horse’s feeding needs rather than assuming a green field supplied a complete diet."
+      "The horses grazed in the lower pasture while the upper field rested."
     ],
     "relatedTerms": [
       "forage",
@@ -7022,7 +7022,7 @@
     "slug": "quidding",
     "term": "Quidding",
     "definition": "Dropping partly chewed food from the mouth, often as damp clumps of hay.",
-    "explanation": "It can be a sign that chewing is uncomfortable or ineffective, including because of dental problems. Report it to the responsible carer and veterinarian rather than treating it as wastefulness or diagnosing the cause yourself.",
+    "explanation": "Quidding can mean that a horse finds chewing difficult or uncomfortable. Dental problems are one possible cause. Tell the person responsible for the horse and ask a vet for advice about the cause.",
     "synonyms": [
       "quidded"
     ],
@@ -7031,7 +7031,7 @@
       "Feeding"
     ],
     "examples": [
-      "The carer found partly chewed hay beside the feeder and reported the quidding."
+      "Her horse was quidding, leaving damp clumps of half-chewed hay beside the feeder."
     ],
     "relatedTerms": [
       "forage",
@@ -7468,7 +7468,7 @@
     "slug": "pastern-dermatitis",
     "term": "Pastern Dermatitis",
     "definition": "Inflamed skin around a horse’s pastern, often called mud fever or scratches.",
-    "explanation": "This is a description covering several possible causes, not one diagnosis. Crusting, soreness, or swelling should be reported to the person responsible for care and assessed by a veterinarian rather than treated from the nickname alone.",
+    "explanation": "Pastern dermatitis describes inflamed skin and can have several causes. Tell the person responsible for the horse about crusting, soreness, or swelling, and have a vet assess it. A nickname such as “mud fever” does not tell you which treatment is appropriate.",
     "synonyms": [
       "mud fever",
       "scratches",
@@ -7479,7 +7479,7 @@
       "Health"
     ],
     "examples": [
-      "The groom reported sore, crusted pastern skin for veterinary assessment."
+      "The vet called the sore, crusty skin around the mare’s pasterns “pastern dermatitis.”"
     ],
     "relatedTerms": [
       "pastern",
@@ -8190,7 +8190,7 @@
     "slug": "affiliative-grooming",
     "term": "Affiliative Grooming",
     "definition": "Social grooming in which horses gently nibble or rub one another, often while standing alongside each other.",
-    "explanation": "Also called mutual grooming or allogrooming. It is one behaviour used to study social relationships; its presence or absence in one moment does not by itself establish friendship, dominance, or welfare.",
+    "explanation": "Also called mutual grooming or allogrooming. This behavior can help us understand horses’ social relationships. One grooming session—or the lack of one—doesn’t tell us whether horses are friends, which horse is dominant, or how well they are doing overall.",
     "synonyms": [
       "mutual grooming",
       "allogrooming",
@@ -8201,7 +8201,7 @@
       "Welfare"
     ],
     "examples": [
-      "The observer recorded affiliative grooming alongside other interactions in the group."
+      "The two horses nibbled each other’s necks during affiliative grooming."
     ],
     "relatedTerms": [
       "five-domains-model"
@@ -10086,7 +10086,7 @@
     "schemaVersion": 1,
     "term": "Bucking",
     "definition": "An upward movement in which a horse lifts its hindquarters, often kicking its hind legs out.",
-    "explanation": "The word describes a movement, not its cause. Bucking during ridden work can be dangerous and needs qualified assessment, including veterinary advice when comfort is a concern.",
+    "explanation": "Bucking describes the movement without telling us why it happened. Bucking with a rider can be dangerous. Get qualified help, including advice from a vet if the horse may be uncomfortable.",
     "synonyms": [
       "buck",
       "bucks",
@@ -10096,10 +10096,10 @@
       "Behavior",
       "Safety"
     ],
-    "usage": "Buck and bucking have non-equestrian meanings, including money and resisting a trend, so automatic matching is disabled.",
+    "usage": "Buck and bucking also have meanings outside horsemanship, including references to money and resisting a trend.",
     "regionalUsage": "",
     "examples": [
-      "The rider reported when the bucking occurred rather than assuming disobedience."
+      "The horse started bucking as he went into canter."
     ],
     "relatedTerms": [
       "equine-pain-ethogram",
@@ -10122,7 +10122,7 @@
     "schemaVersion": 1,
     "term": "Head-Shyness",
     "definition": "Worry or avoidance when a horse's head is approached, touched, or handled.",
-    "explanation": "This describes an observed response, not a diagnosis or a character fault. Review comfort, equipment fit, and handling with the responsible care person; ask a veterinarian about concerns rather than forcing the horse to accept contact.",
+    "explanation": "Head-shyness describes how a horse reacts when someone approaches or handles its head. It does not tell us the cause or mean the horse is being difficult. Check comfort, equipment fit, and handling with the person responsible for the horse. Ask a vet about concerns, and avoid forcing the horse to accept touch.",
     "synonyms": [
       "head shyness",
       "head-shy",
@@ -10137,7 +10137,7 @@
     "usage": "",
     "regionalUsage": "",
     "examples": [
-      "The carer noticed new head-shyness while haltering and reported it for a comfort and handling review."
+      "The head-shy mare pulled away when the handler reached toward her ears."
     ],
     "relatedTerms": [
       "halter",
@@ -10429,10 +10429,10 @@
       "Behavior",
       "Handling"
     ],
-    "usage": "Balk also describes ordinary hesitation outside horsemanship, so automatic matching is disabled.",
+    "usage": "Balk also means to hesitate in everyday speech.",
     "regionalUsage": "",
     "examples": [
-      "The handler reported where the horse began balking and asked for help to understand the situation."
+      "The horse balked at the trailer ramp and stood still when asked to walk forward."
     ],
     "relatedTerms": [
       "spooking",
@@ -11350,7 +11350,7 @@
     "usage": "Describe when it happened and what else you noticed.",
     "regionalUsage": "",
     "examples": [
-      "The handler noticed the horse pawing at the ground while waiting in the aisle and made a note of when it started."
+      "The gelding was pawing at the ground while he waited in the barn aisle."
     ],
     "relatedTerms": [
       "equine-pain-ethogram",
