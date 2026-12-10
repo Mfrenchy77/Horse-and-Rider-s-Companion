@@ -3,6 +3,7 @@
 
 'use strict';
 
+const crypto = require('node:crypto');
 const logger = require('firebase-functions/logger');
 const {reassembleAndVerifySnapshot} = require('./curriculum_revisions');
 const {CHUNKS_SUBCOLLECTION} = require('./curriculum_chunks');
@@ -17,6 +18,7 @@ const PREFERENCES_COLLECTION = 'NotificationPreferences';
 const RESOURCE_STATE_COLLECTION = 'ResourceNotificationState';
 const DELIVERIES_COLLECTION = 'NewResourceNotificationDeliveries';
 const WEEKLY_QUEUE_COLLECTION = 'NewResourceWeeklyQueue';
+const WEEKLY_CLAIMS_COLLECTION = 'NewResourceWeeklyClaims';
 const TOKEN_PARENTS_COLLECTION = 'RiderProfiles';
 const RIDER_PROFILE_COLLECTION = 'Rider_Profile';
 const HORSE_PROFILE_COLLECTION = 'Horse_Profile';
@@ -28,6 +30,8 @@ const STALE_TOKEN_ERROR_CODES = new Set([
   'messaging/invalid-registration-token',
 ]);
 const DELIVERY_CLAIM_LEASE_MS = 2 * 60 * 1000;
+const WEEKLY_CLAIM_LEASE_MS = 5 * 60 * 1000;
+const MAX_RETRY_EVENT_AGE_MS = 24 * 60 * 60 * 1000;
 
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -727,10 +731,24 @@ async function sendMulticastWithTokenCleanup({
   messaging,
   recipientEmail,
   payload,
+  excludeTokens = [],
 }) {
   if (!messaging || typeof messaging.sendEachForMulticast !== 'function') {
-    return {sentCount: 0, tokenCount: 0, skipped: true};
+    return {
+      sentCount: 0,
+      failedCount: 0,
+      tokenCount: 0,
+      stalePruned: 0,
+      sentTokens: [],
+      failedTokens: [],
+      skipped: true,
+    };
   }
+  const excludedSet = new Set(
+      (Array.isArray(excludeTokens) ? excludeTokens : [])
+          .filter((t) => typeof t === 'string' && t.trim())
+          .map((t) => t.trim()),
+  );
   const tokensCol = db
       .collection(TOKEN_PARENTS_COLLECTION)
       .doc(normalizeEmail(recipientEmail))
@@ -740,12 +758,22 @@ async function sendMulticastWithTokenCleanup({
   const seenTokens = new Set();
   for (const doc of tokensSnap.docs) {
     const token = (doc.data() && doc.data().token) || doc.id;
-    if (typeof token !== 'string' || !token.trim() || seenTokens.has(token.trim())) continue;
-    seenTokens.add(token.trim());
-    entries.push({docId: doc.id, token: token.trim()});
+    if (typeof token !== 'string') continue;
+    const trimmed = token.trim();
+    if (!trimmed || seenTokens.has(trimmed) || excludedSet.has(trimmed)) continue;
+    seenTokens.add(trimmed);
+    entries.push({docId: doc.id, token: trimmed});
   }
   if (entries.length === 0) {
-    return {sentCount: 0, tokenCount: 0, skipped: true};
+    return {
+      sentCount: 0,
+      failedCount: 0,
+      tokenCount: 0,
+      stalePruned: 0,
+      sentTokens: [],
+      failedTokens: [],
+      skipped: true,
+    };
   }
 
   const tokens = entries.map((e) => e.token);
@@ -760,15 +788,20 @@ async function sendMulticastWithTokenCleanup({
   const response = await messaging.sendEachForMulticast(message);
   let sentCount = 0;
   let failedCount = 0;
+  const sentTokens = [];
+  const failedTokens = [];
   const staleDocIds = [];
   const responses = Array.isArray(response?.responses) ? response.responses : [];
   responses.forEach((item, index) => {
+    const entry = entries[index];
     if (item && item.success) {
       sentCount += 1;
+      if (entry) sentTokens.push(entry.token);
     } else if (STALE_TOKEN_ERROR_CODES.has(item?.error?.code)) {
-      staleDocIds.push(entries[index].docId);
+      if (entry) staleDocIds.push(entry.docId);
     } else {
       failedCount += 1;
+      if (entry) failedTokens.push(entry.token);
     }
   });
   for (const docId of staleDocIds) {
@@ -779,8 +812,18 @@ async function sendMulticastWithTokenCleanup({
     if (typeof response?.failureCount === 'number') {
       failedCount = response.failureCount;
     }
+    if (failedCount === 0 && sentCount === tokens.length) {
+      sentTokens.push(...tokens);
+    }
   }
-  return {sentCount, failedCount, tokenCount: tokens.length, stalePruned: staleDocIds.length};
+  return {
+    sentCount,
+    failedCount,
+    tokenCount: tokens.length,
+    stalePruned: staleDocIds.length,
+    sentTokens,
+    failedTokens,
+  };
 }
 
 async function findRecipientMatchesForResource({
@@ -878,6 +921,8 @@ async function claimOrResumeDeliveryRecord(db, deliveryId, requestedChannels, pa
         status: 'pending',
         requestedChannels,
         sentChannels: [],
+        sentPushTokens: [],
+        failedPushTokens: [],
         failedChannels: [],
         channels: [],
         attemptCount: 1,
@@ -889,7 +934,13 @@ async function claimOrResumeDeliveryRecord(db, deliveryId, requestedChannels, pa
       } else {
         await ref.set(nextDoc);
       }
-      return {proceed: true, channelsToSend: [...requestedChannels], alreadySentChannels: [], attemptCount: 1};
+      return {
+        proceed: true,
+        channelsToSend: [...requestedChannels],
+        alreadySentChannels: [],
+        alreadySentPushTokens: [],
+        attemptCount: 1,
+      };
     }
 
     const existing = snap.data() || {};
@@ -898,6 +949,13 @@ async function claimOrResumeDeliveryRecord(db, deliveryId, requestedChannels, pa
     }
 
     const alreadySent = readSentChannels(existing);
+    const alreadySentPushTokens = Array.from(
+        new Set(
+            (Array.isArray(existing.sentPushTokens) ? existing.sentPushTokens : [])
+                .filter((t) => typeof t === 'string' && t.trim())
+                .map((t) => t.trim()),
+        ),
+    );
     const alreadySentSet = new Set(alreadySent);
     const remaining = requestedChannels.filter((ch) => !alreadySentSet.has(ch));
     if (remaining.length === 0) {
@@ -916,6 +974,7 @@ async function claimOrResumeDeliveryRecord(db, deliveryId, requestedChannels, pa
       status: 'pending',
       requestedChannels,
       sentChannels: alreadySent,
+      sentPushTokens: alreadySentPushTokens,
       channels: alreadySent,
       failedChannels: remaining,
       attemptCount,
@@ -927,7 +986,13 @@ async function claimOrResumeDeliveryRecord(db, deliveryId, requestedChannels, pa
     } else {
       await ref.set(nextDoc);
     }
-    return {proceed: true, channelsToSend: remaining, alreadySentChannels: alreadySent, attemptCount};
+    return {
+      proceed: true,
+      channelsToSend: remaining,
+      alreadySentChannels: alreadySent,
+      alreadySentPushTokens,
+      attemptCount,
+    };
   };
 
   if (typeof db.runTransaction === 'function') {
@@ -997,6 +1062,8 @@ function onResourceWrittenHandler(db, {
   unsubscribeSecret = '',
   appOrigin = DEFAULT_APP_ORIGIN,
   nowFn = Date.now,
+  throwOnRetryableFailure = false,
+  maxRetryAgeMs = MAX_RETRY_EVENT_AGE_MS,
 } = {}) {
   return async (event) => {
     const resourceId = event?.params?.resourceId;
@@ -1205,6 +1272,8 @@ function onResourceWrittenHandler(db, {
         }
 
         const sentChannels = new Set(claim.alreadySentChannels);
+        const sentPushTokens = new Set(claim.alreadySentPushTokens || []);
+        let failedPushTokens = [];
         const failedChannels = [];
         const errors = [];
 
@@ -1222,12 +1291,17 @@ function onResourceWrittenHandler(db, {
               messaging,
               recipientEmail: authUser.email,
               payload: pushPayload,
+              excludeTokens: Array.from(sentPushTokens),
             });
-            if (pushResult.sentCount > 0) {
-              sentChannels.add('push');
-            } else if (pushResult.failedCount > 0) {
+            for (const tok of pushResult.sentTokens || []) {
+              sentPushTokens.add(tok);
+            }
+            failedPushTokens = Array.isArray(pushResult.failedTokens) ? pushResult.failedTokens : [];
+            if (pushResult.failedCount > 0) {
               failedChannels.push('push');
-              errors.push('push_delivery_failed');
+              errors.push(`push_partial_or_failed:${pushResult.failedCount}`);
+            } else if (pushResult.sentCount > 0 || sentPushTokens.size > 0) {
+              sentChannels.add('push');
             }
           } catch (err) {
             failedChannels.push('push');
@@ -1259,7 +1333,10 @@ function onResourceWrittenHandler(db, {
                 unsubscribeUrl,
                 appOrigin,
               });
-              const emailResult = await sendEmail(authUser.email, emailPayload);
+              const emailResult = await sendEmail(authUser.email, {
+                ...emailPayload,
+                idempotencyKey: `instant-${deliveryId}`,
+              });
               if (emailResult && emailResult.sent) {
                 sentChannels.add('email');
               } else {
@@ -1279,16 +1356,20 @@ function onResourceWrittenHandler(db, {
         }
 
         const sentList = Array.from(sentChannels);
+        const sentPushTokenList = Array.from(sentPushTokens);
         const nowMs = nowFn();
+        const hasPartialProgress = sentList.length > 0 || sentPushTokenList.length > 0;
         const deliveryStatus = failedChannels.length === 0 ?
           'sent' :
-          (sentList.length > 0 ? 'partial_failure' : 'failed');
+          (hasPartialProgress ? 'partial_failure' : 'failed');
 
         await db.collection(DELIVERIES_COLLECTION).doc(deliveryId).set({
           ...metadata,
           status: deliveryStatus,
           requestedChannels,
           sentChannels: sentList,
+          sentPushTokens: sentPushTokenList,
+          failedPushTokens,
           channels: sentList,
           failedChannels,
           attemptCount: claim.attemptCount,
@@ -1342,10 +1423,78 @@ function onResourceWrittenHandler(db, {
       }
     } else {
       summary.status = 'partial_failure';
+      if (throwOnRetryableFailure && summary.failedDeliveries > 0) {
+        const eventAgeMs = Math.max(0, nowFn() - eventMs);
+        if (eventAgeMs <= maxRetryAgeMs) {
+          const retryErr = new Error(
+              `Retryable notification delivery failure for Resource ${resourceId}: ` +
+              `${summary.failedDeliveries} recipient(s) failed`,
+          );
+          retryErr.code = 'NOTIFICATION_DELIVERY_RETRYABLE';
+          retryErr.summary = summary;
+          throw retryErr;
+        }
+        logger.error('Dropping retry for expired notification event past maxRetryAgeMs', {
+          resourceId,
+          eventAgeMs,
+          maxRetryAgeMs,
+          failedDeliveries: summary.failedDeliveries,
+        });
+      }
     }
 
     return summary;
   };
+}
+
+function buildWeeklyClaimId(uid, resourceIds) {
+  const sorted = Array.from(new Set(resourceIds)).sort();
+  const digest = crypto
+      .createHash('sha256')
+      .update(`${uid}:${sorted.join(',')}`)
+      .digest('hex')
+      .slice(0, 24);
+  return `${uid}__${digest}`;
+}
+
+async function claimWeeklyRoundupBatch(db, claimId, {uid, resourceIds}, nowFn) {
+  const ref = db.collection(WEEKLY_CLAIMS_COLLECTION).doc(claimId);
+  const runClaim = async (tx) => {
+    const nowMs = nowFn();
+    const snap = tx ? await tx.get(ref) : await ref.get();
+    if (snap.exists) {
+      const existing = snap.data() || {};
+      if (existing.status === 'sent') {
+        return {proceed: false, reason: 'already_sent'};
+      }
+      const claimedAtMs = toMillis(existing.claimedAtMs) || 0;
+      if (existing.status === 'pending' && nowMs - claimedAtMs < WEEKLY_CLAIM_LEASE_MS) {
+        return {proceed: false, reason: 'in_flight'};
+      }
+    }
+    const attemptCount = (snap.exists && typeof snap.data()?.attemptCount === 'number' ?
+      snap.data().attemptCount :
+      0) + 1;
+    const nextDoc = {
+      claimId,
+      uid,
+      resourceIds,
+      status: 'pending',
+      attemptCount,
+      claimedAtMs: nowMs,
+      updatedAtMs: nowMs,
+    };
+    if (tx) {
+      tx.set(ref, nextDoc);
+    } else {
+      await ref.set(nextDoc);
+    }
+    return {proceed: true, attemptCount};
+  };
+
+  return typeof db.runTransaction === 'function' ?
+    db.runTransaction(runClaim) :
+    runClaim(null);
 }
 
 // Sends one weekly roundup email per subscribed rider, grouping valid matches
@@ -1470,6 +1619,18 @@ async function runWeeklyResourceRoundup(db, {
         continue;
       }
 
+      const itemResourceIds = validItems.map((i) => i.resourceId).sort();
+      const claimId = buildWeeklyClaimId(uid, itemResourceIds);
+      const claim = await claimWeeklyRoundupBatch(
+          db,
+          claimId,
+          {uid, resourceIds: itemResourceIds},
+          nowFn,
+      );
+      if (!claim.proceed) {
+        continue;
+      }
+
       const unsubToken = createUnsubscribeToken(
           {uid, nowFn},
           {secret: unsubscribeSecret},
@@ -1485,7 +1646,10 @@ async function runWeeklyResourceRoundup(db, {
       let lastError = null;
       if (typeof sendEmail === 'function') {
         try {
-          const result = await sendEmail(authUser.email, emailPayload);
+          const result = await sendEmail(authUser.email, {
+            ...emailPayload,
+            idempotencyKey: `weekly-${claimId}`,
+          });
           sent = Boolean(result && result.sent);
           if (!sent) {
             lastError = result?.reason || 'not_sent';
@@ -1505,6 +1669,15 @@ async function runWeeklyResourceRoundup(db, {
         emailsSent += 1;
         itemsIncluded += validItems.length;
         const sentAtMs = nowFn();
+        await db.collection(WEEKLY_CLAIMS_COLLECTION).doc(claimId).set({
+          claimId,
+          uid,
+          resourceIds: itemResourceIds,
+          status: 'sent',
+          attemptCount: claim.attemptCount,
+          sentAtMs,
+          updatedAtMs: sentAtMs,
+        }, {merge: true});
         for (const item of validItems) {
           await db.collection(DELIVERIES_COLLECTION).doc(item.deliveryId).set({
             uid,
@@ -1526,6 +1699,15 @@ async function runWeeklyResourceRoundup(db, {
         await markQueueDocs(includedDocs, 'sent', nowFn);
       } else {
         failedRecipients += 1;
+        await db.collection(WEEKLY_CLAIMS_COLLECTION).doc(claimId).set({
+          claimId,
+          uid,
+          resourceIds: itemResourceIds,
+          status: 'failed',
+          attemptCount: claim.attemptCount,
+          lastError,
+          updatedAtMs: nowFn(),
+        }, {merge: true});
         await markQueueDocs(includedDocs, 'pending', nowFn, {lastError});
       }
     } catch (err) {
@@ -1636,7 +1818,9 @@ module.exports = {
   DELIVERIES_COLLECTION,
   PREFERENCES_COLLECTION,
   RESOURCE_STATE_COLLECTION,
+  WEEKLY_CLAIMS_COLLECTION,
   WEEKLY_QUEUE_COLLECTION,
+  claimWeeklyRoundupBatch,
   formatInstantEmail,
   formatPushPayload,
   formatWeeklyRoundupEmail,

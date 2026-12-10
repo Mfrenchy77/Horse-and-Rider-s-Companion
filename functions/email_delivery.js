@@ -204,11 +204,16 @@ function createEmailSender({
       ...(Object.keys(headers).length > 0 ? {headers} : {}),
       ...(resolvedReplyTo ? {reply_to: resolvedReplyTo} : {}),
     };
+    const idempotencyKey =
+      typeof mail?.idempotencyKey === 'string' && mail.idempotencyKey.trim() ?
+        mail.idempotencyKey.trim().slice(0, 256) :
+        '';
     const resp = await fetchFn('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${resolvedKey}`,
         'Content-Type': 'application/json',
+        ...(idempotencyKey ? {'Idempotency-Key': idempotencyKey} : {}),
       },
       body: JSON.stringify(payload),
     });

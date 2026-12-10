@@ -76,7 +76,6 @@ class AppState extends Equatable {
     this.message,
     this.messages,
     this.resource,
-    this.bannerAd,
     this.messageId,
     this.index = 0,
     this.horseId = '',
@@ -108,7 +107,6 @@ class AppState extends Equatable {
     this.isProfileSetup = false,
     this.sortedSkills = const [],
     this.showFirstLaunch = false,
-    this.isBannerAdReady = false,
     this.viewingProfielEmail = '',
     this.savedResources = const [],
     this.resourceComments = const [],
@@ -213,9 +211,6 @@ class AppState extends Equatable {
   /// Whether Navigation is coming from Profile.
   final bool isFromProfile;
 
-  /// The BannerAd to be shown in the app.
-  final BannerAd? bannerAd;
-
   /// A String used to display an error message a snackbar
   /// message or a message to support
   final String errorMessage;
@@ -228,9 +223,6 @@ class AppState extends Equatable {
 
   /// Whether the app is in the first launch state
   final bool showFirstLaunch;
-
-  /// Whether the BannerAd is ready to be shown.
-  final bool isBannerAdReady;
 
   /// Index of the Skill Tree Tabs
   final int skillTreeTabIndex;
@@ -352,14 +344,12 @@ class AppState extends Equatable {
     AppStatus? status,
     Resource? resource,
     Email? deleteEmail,
-    BannerAd? bannerAd,
     String? messageText,
     bool? isFromProfile,
     bool? isProfileSetup,
     bool? showOnboarding,
     String? errorMessage,
     bool? showFirstLaunch,
-    bool? isBannerAdReady,
     int? skillTreeTabIndex,
     List<Message>? messages,
     List<Skill?>? allSkills,
@@ -412,7 +402,6 @@ class AppState extends Equatable {
       message: message ?? this.message,
       messages: messages ?? this.messages,
       isSearch: isSearch ?? this.isSearch,
-      bannerAd: bannerAd ?? this.bannerAd,
       messageId: messageId ?? this.messageId,
       isMessage: isMessage ?? this.isMessage,
       isViewing: isViewing ?? this.isViewing,
@@ -434,7 +423,6 @@ class AppState extends Equatable {
       isProfileSetup: isProfileSetup ?? this.isProfileSetup,
       savedResources: savedResources ?? this.savedResources,
       showFirstLaunch: showFirstLaunch ?? this.showFirstLaunch,
-      isBannerAdReady: isBannerAdReady ?? this.isBannerAdReady,
       resource: clearResource ? null : resource ?? this.resource,
       resourceComments: resourceComments ?? this.resourceComments,
       commentSortState: commentSortState ?? this.commentSortState,
@@ -489,7 +477,6 @@ class AppState extends Equatable {
     isError,
     messages,
     resource,
-    bannerAd,
     isSearch,
     messageId,
     isMessage,
@@ -515,7 +502,6 @@ class AppState extends Equatable {
     viewingProfile,
     isProfileSetup,
     showFirstLaunch,
-    isBannerAdReady,
     resourceComments,
     commentSortState,
     skillTreeTabIndex,

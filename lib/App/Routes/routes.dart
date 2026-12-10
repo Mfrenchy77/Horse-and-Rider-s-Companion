@@ -158,6 +158,22 @@ class Routes {
           name: AuthPage.name,
           builder: (context, state) => const AuthPage(),
         ),
+        GoRoute(
+          path: PrivacyPolicyPage.rootPath,
+          pageBuilder: (context, state) => AppGlassDialogPage<void>(
+            key: state.pageKey,
+            name: PrivacyPolicyPage.name,
+            child: const PrivacyPolicyPage(),
+          ),
+        ),
+        GoRoute(
+          path: DeletePage.path,
+          pageBuilder: (context, state) => AppGlassDialogPage<void>(
+            key: state.pageKey,
+            name: DeletePage.name,
+            child: const DeletePage(),
+          ),
+        ),
         GoRoute(path: '/invite', redirect: (_, _) => ProfilePage.path),
         GoRoute(
           path: InvitePage.path,

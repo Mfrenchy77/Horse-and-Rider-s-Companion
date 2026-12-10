@@ -86,7 +86,7 @@ service cloud.firestore {
         && data.schemaVersion == 2
         && data.levels is map
         && data.levels.keys().hasOnly(['introductory', 'intermediate', 'advanced'])
-        && data.levels.size() >= 1
+        && data.levels.size() >= 0
         && data.levels.size() <= 3
         && validSkillProgressLevel(skillDoc.data, data.levels, 'introductory')
         && validSkillProgressLevel(skillDoc.data, data.levels, 'intermediate')
@@ -667,6 +667,10 @@ service cloud.firestore {
     }
 
     match /NewResourceWeeklyQueue/{queueId} {
+      allow read, write: if false;
+    }
+
+    match /NewResourceWeeklyClaims/{claimId} {
       allow read, write: if false;
     }
 

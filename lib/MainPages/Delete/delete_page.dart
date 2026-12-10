@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class DeletePage extends StatefulWidget {
@@ -49,33 +52,80 @@ class _DeletePageState extends State<DeletePage> {
             status == AccountDeletionUiStatus.requiresRecentLogin;
         final isGuest = state.isGuest || state.user.isEmpty;
 
-        if (isGuest) {
-          return AppGlassDialog(
-            title: const Text('Delete Account'),
-            content: const AppFeedbackBanner(
-              tone: AppStatusTone.warning,
-              message:
-                  'Sign in to a registered account before requesting account '
-                  'deletion.',
-            ),
-            actions: [
-              AppOutlinedButton(
-                label: 'Cancel',
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              const AppDestructiveButton(
-                label: 'Delete',
-                onPressed: null,
-              ),
-            ],
-          );
-        }
-
         final secondaryTextStyle = Theme.of(context).textTheme.bodySmall
             ?.copyWith(
               color: AppTokens.secondaryTextColor(context),
               height: 1.4,
             );
+
+        if (isGuest) {
+          return AppGlassDialog(
+            title: const Text('Delete Account'),
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppFeedbackBanner(
+                      tone: AppStatusTone.warning,
+                      message:
+                          'Sign in to a registered account to permanently '
+                          'delete your rider login and personal profile.',
+                    ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                    _DeletionSummaryItem(
+                      icon: Icons.delete_outline_rounded,
+                      title: 'What is permanently deleted',
+                      body:
+                          'Your login credentials, Rider Profile, private '
+                          'notes and personal logbook entries, personal Skill '
+                          'Tree progress and verifications, profile photos, '
+                          'notification preferences, and device push tokens.',
+                      textStyle: secondaryTextStyle,
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    _DeletionSummaryItem(
+                      icon: Icons.verified_user_outlined,
+                      title: 'What is preserved',
+                      body:
+                          'Owned horses and their training histories transfer '
+                          "to the Horse & Rider's Companion administrative "
+                          'account (private horses remain private). Shared '
+                          'Resources and comments stay available anonymized '
+                          'as "Deleted User."',
+                      textStyle: secondaryTextStyle,
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    Text(
+                      'Need help deleting an account you can no longer sign '
+                      'into? Email horseandriderscompanion@gmail.com from '
+                      'your account email address.',
+                      style: secondaryTextStyle,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              AppOutlinedButton(
+                label: 'Cancel',
+                onPressed: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  } else {
+                    context.go(ProfilePage.path);
+                  }
+                },
+              ),
+              FilledButton(
+                onPressed: () => context.go(AuthPage.path),
+                child: const Text('Sign in'),
+              ),
+            ],
+          );
+        }
 
         return AppGlassDialog(
           title: const Text('Delete Account'),

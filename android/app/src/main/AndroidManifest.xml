@@ -32,10 +32,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- RIGHT (literal App ID string) -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-7692240231486800~5391797010" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

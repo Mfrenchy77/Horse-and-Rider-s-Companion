@@ -115,12 +115,13 @@ function createMockDb(seed = {}) {
     };
   }
 
+  let txChain = Promise.resolve();
   return {
     store,
     collection(name) {
       return makeCol(name);
     },
-    async runTransaction(fn) {
+    runTransaction(fn) {
       const tx = {
         async get(ref) {
           return ref.get();
@@ -129,7 +130,9 @@ function createMockDb(seed = {}) {
           return ref.set(data, opts);
         },
       };
-      return fn(tx);
+      const run = txChain.then(() => fn(tx));
+      txChain = run.catch(() => {});
+      return run;
     },
   };
 }
@@ -1282,5 +1285,166 @@ test('weekly queue and roundup respect saved email channel preference and isolat
   assert.equal(
       db.store.get(`${WEEKLY_QUEUE_COLLECTION}/${uidFail}__res-weekly-check`).status,
       'pending',
+  );
+});
+
+test('retries only failed push devices on multi-device partial failure and throws for Cloud Functions retry when enabled', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+
+  const nowMs = Date.UTC(2026, 11, 9, 16, 0, 0);
+  const uid = 'uid-multidevice';
+  const email = 'multi@example.com';
+  const prof = profileIdForEmail(email);
+
+  db.store.set(`Rider_Profile/${prof}`, {id: prof, ownerUid: uid, email});
+  db.store.set(`Rider_Profile/${prof}/SkillProgress/rider.mounted.shoulder_in`, {
+    skillId: 'rider.mounted.shoulder_in',
+    subject: 'rider',
+    levels: {intermediate: {state: 'LEARNING'}},
+  });
+  db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
+    ownerUid: uid,
+    riderEmail: email,
+    riderProfileId: prof,
+    newResources: {
+      mode: 'instant',
+      channels: {email: false, push: true},
+      includeMyLearningSkills: true,
+      selectedHorseIds: [],
+      enabledAt: new Date(nowMs - 60000),
+    },
+  });
+  db.store.set(`RiderProfiles/${email}/tokens/tok-phone`, {token: 'tok-phone', platform: 'android'});
+  db.store.set(`RiderProfiles/${email}/tokens/tok-web`, {token: 'tok-web', platform: 'web'});
+
+  let failWebDevice = true;
+  const multicastCalls = [];
+  const handler = onResourceWrittenHandler(db, {
+    auth: createFakeAuth({[uid]: {uid, email, emailVerified: true}}),
+    messaging: {
+      async sendEachForMulticast(msg) {
+        multicastCalls.push(msg.tokens);
+        return {
+          responses: msg.tokens.map((tok) =>
+            tok === 'tok-web' && failWebDevice ?
+              {success: false, error: {code: 'messaging/internal-error'}} :
+              {success: true},
+          ),
+        };
+      },
+    },
+    throwOnRetryableFailure: true,
+    nowFn: () => nowMs,
+  });
+
+  const resourceData = {
+    id: 'res-multidevice',
+    name: 'Shoulder-In Course',
+    authorUid: 'uid-other',
+    status: 'published',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  };
+
+  // Attempt 1: tok-phone succeeds, tok-web temporarily fails -> throws so Cloud Functions retry fires!
+  await assert.rejects(
+      () => handler(makeResourceEvent('res-multidevice', resourceData, {updateTimeMs: nowMs})),
+      (err) => err.code === 'NOTIFICATION_DELIVERY_RETRYABLE',
+  );
+  assert.deepEqual(multicastCalls, [['tok-phone', 'tok-web']]);
+  const midDelivery = db.store.get(`${DELIVERIES_COLLECTION}/${uid}__res-multidevice`);
+  assert.equal(midDelivery.status, 'partial_failure');
+  assert.deepEqual(midDelivery.sentPushTokens, ['tok-phone']);
+  assert.deepEqual(midDelivery.failedPushTokens, ['tok-web']);
+
+  // Attempt 2 (retry succeeds): MUST target ONLY tok-web (never re-sending to tok-phone)!
+  failWebDevice = false;
+  const second = await handler(makeResourceEvent('res-multidevice', resourceData, {updateTimeMs: nowMs}));
+  assert.equal(second.status, 'processed');
+  assert.equal(second.failedDeliveries, 0);
+  assert.deepEqual(multicastCalls, [['tok-phone', 'tok-web'], ['tok-web']]);
+  const finalDelivery = db.store.get(`${DELIVERIES_COLLECTION}/${uid}__res-multidevice`);
+  assert.equal(finalDelivery.status, 'sent');
+  assert.deepEqual(finalDelivery.sentPushTokens.sort(), ['tok-phone', 'tok-web']);
+  assert.deepEqual(finalDelivery.failedPushTokens, []);
+
+  // Verify production trigger exports `retry: true` in functions/index.js.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const indexSource = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
+  assert.match(indexSource, /exports\.onResourceWritten\s*=\s*onDocumentWritten\([\s\S]*retry:\s*true/);
+  assert.match(indexSource, /throwOnRetryableFailure:\s*true/);
+});
+
+test('weekly roundup prevents duplicate sends under concurrent runs and passes Resend Idempotency-Key', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+
+  const nowMs = Date.UTC(2026, 11, 9, 17, 0, 0);
+  const uid = 'uid-overlap';
+  const email = 'overlap@example.com';
+  const prof = profileIdForEmail(email);
+
+  db.store.set(`Rider_Profile/${prof}`, {id: prof, ownerUid: uid, email});
+  db.store.set(`Rider_Profile/${prof}/SkillProgress/rider.mounted.shoulder_in`, {
+    skillId: 'rider.mounted.shoulder_in',
+    subject: 'rider',
+    levels: {intermediate: {state: 'LEARNING'}},
+  });
+  db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
+    ownerUid: uid,
+    riderEmail: email,
+    riderProfileId: prof,
+    newResources: {
+      mode: 'weekly',
+      channels: {email: true, push: false},
+      includeMyLearningSkills: true,
+      selectedHorseIds: [],
+      enabledAt: new Date(nowMs - 60000),
+    },
+  });
+  db.store.set('Resources/res-overlap', {
+    id: 'res-overlap',
+    name: 'Shoulder-In Course',
+    authorUid: 'uid-other',
+    status: 'published',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  });
+  db.store.set(`${WEEKLY_QUEUE_COLLECTION}/${uid}__res-overlap`, {
+    uid,
+    riderEmail: email,
+    resourceId: 'res-overlap',
+    triggeredAtMs: nowMs,
+    status: 'pending',
+  });
+
+  const resendRequests = [];
+  const slowResendSender = createEmailSender({
+    provider: 'resend',
+    apiKey: 're_test_overlap',
+    fetchFn: async (url, init) => {
+      await new Promise((r) => setTimeout(r, 25));
+      resendRequests.push({url, headers: init.headers, body: JSON.parse(init.body)});
+      return {ok: true, async json() { return {id: 'email_overlap_1'}; }};
+    },
+  });
+
+  const opts = {
+    auth: createFakeAuth({[uid]: {uid, email, emailVerified: true}}),
+    sendEmail: slowResendSender,
+    unsubscribeSecret: 'overlap-secret',
+    nowFn: () => nowMs + 1000,
+  };
+
+  const [r1, r2] = await Promise.all([
+    runWeeklyResourceRoundup(db, opts),
+    runWeeklyResourceRoundup(db, opts),
+  ]);
+
+  assert.equal(r1.emailsSent + r2.emailsSent, 1);
+  assert.equal(resendRequests.length, 1);
+  assert.ok(
+      typeof resendRequests[0].headers['Idempotency-Key'] === 'string' &&
+      resendRequests[0].headers['Idempotency-Key'].startsWith('weekly-'),
   );
 });

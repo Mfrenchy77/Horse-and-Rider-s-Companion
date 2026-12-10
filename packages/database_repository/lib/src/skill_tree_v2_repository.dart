@@ -478,11 +478,6 @@ class FirestoreSkillTreeV2Store implements SkillTreeV2Store {
           );
         }
 
-        if (updatedLevels.isEmpty) {
-          if (snap.exists) tx.delete(ref);
-          return;
-        }
-
         final next = SkillProgressRecord(
           skillId: skillId,
           subject: subject,
@@ -593,16 +588,12 @@ class InMemorySkillTreeV2Store implements SkillTreeV2Store {
       );
     }
 
-    if (nextLevels.isEmpty) {
-      bySkill.remove(skillId);
-    } else {
-      bySkill[skillId] = SkillProgressRecord(
-        skillId: skillId,
-        subject: subject,
-        levels: nextLevels,
-        updatedAt: DateTime.now().toUtc(),
-      );
-    }
+    bySkill[skillId] = SkillProgressRecord(
+      skillId: skillId,
+      subject: subject,
+      levels: nextLevels,
+      updatedAt: DateTime.now().toUtc(),
+    );
   }
 
   /// Helper for local preview & tests to simulate backend verification/revocation.

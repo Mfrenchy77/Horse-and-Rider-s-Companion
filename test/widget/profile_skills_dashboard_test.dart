@@ -377,6 +377,74 @@ void main() {
         );
       },
     );
+
+    test(
+      'clearing the final V2 level persists an empty reset record so legacy '
+      'entries do not reappear on profile reload',
+      () async {
+        final store = InMemorySkillTreeV2Store(skills: allCurriculumSkills);
+        final repo = SkillTreeV2Repository(store: store);
+        final target = allCurriculumSkills.firstWhere(
+          (s) => s.subject == SkillSubject.rider && s.legacyIds.isNotEmpty,
+        );
+        final level = target.availableLevels.first;
+
+        // Rider starts with V2 progress, then clears the final level.
+        await repo.setLevelProgress(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider@example.com',
+          skillId: target.id,
+          level: level,
+          state: LevelState.LEARNING,
+          actorUid: 'uid-rider',
+        );
+        await repo.setLevelProgress(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider@example.com',
+          skillId: target.id,
+          level: level,
+          state: LevelState.NO_PROGRESS,
+          actorUid: 'uid-rider',
+        );
+
+        final reloadedProgress = await repo.fetchProgress(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider@example.com',
+        );
+        expect(reloadedProgress.containsKey(target.id), isTrue);
+        expect(reloadedProgress[target.id]!.levels, isEmpty);
+
+        // Merging retained legacy skillLevels on reload must NOT resurrect it.
+        final verifs = <String, SkillVerificationRecord>{};
+        mergeLegacySkillLevelsIntoV2(
+          subject: SkillSubject.rider,
+          legacySkillLevels: [
+            SkillLevel(
+              skillId: target.legacyIds.first,
+              skillName: target.name,
+              lastEditBy: 'Old Coach',
+              lastEditDate: DateTime.utc(2025),
+              levelState: LevelState.PROFICIENT,
+              verified: true,
+            ),
+          ],
+          legacyCatalog: const [],
+          v2Skills: allCurriculumSkills,
+          progressBySkill: reloadedProgress,
+          verificationsBySkill: verifs,
+        );
+
+        final dash = buildProfileSkillsDashboard(
+          subject: SkillSubject.rider,
+          allSkills: allCurriculumSkills,
+          progressBySkill: reloadedProgress,
+          verificationsBySkill: verifs,
+        );
+        expect(dash.learningLevelCount, 0);
+        expect(dash.proficientLevelCount, 0);
+        expect(dash.verifiedLevelCount, 0);
+      },
+    );
   });
 
   testWidgets(

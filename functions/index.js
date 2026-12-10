@@ -353,6 +353,7 @@ exports.onResourceWritten = onDocumentWritten(
     {
       document: 'Resources/{resourceId}',
       region: 'us-central1',
+      retry: true,
       secrets: [emailApiKeySecret, notificationUnsubscribeSecret],
     },
     async (event) => onResourceWrittenHandler(admin.firestore(), {
@@ -360,6 +361,7 @@ exports.onResourceWritten = onDocumentWritten(
       messaging: admin.messaging(),
       sendEmail: resolveNotificationEmailSender(),
       unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
+      throwOnRetryableFailure: true,
     })(event),
 );
 

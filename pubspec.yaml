@@ -42,7 +42,6 @@ dependencies:
   form_inputs:
     path: packages/form_inputs
   go_router: ^18.1.4
-  google_mobile_ads: ^9.2.0
   google_sign_in: ^7.2.0
   graphview: ^1.5.1
   html: ^0.15.7

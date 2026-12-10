@@ -469,16 +469,12 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
           updatedByName: actorName,
         );
       }
-      if (nextLevels.isEmpty) {
-        updatedProgress.remove(skillId);
-      } else {
-        updatedProgress[skillId] = SkillProgressRecord(
-          skillId: skillId,
-          subject: state.subject,
-          levels: nextLevels,
-          updatedAt: now,
-        );
-      }
+      updatedProgress[skillId] = SkillProgressRecord(
+        skillId: skillId,
+        subject: state.subject,
+        levels: nextLevels,
+        updatedAt: now,
+      );
       final trimmedProfile = profileDocId.trim();
       final cacheKey = '${state.subject.name}:$trimmedProfile';
       _profileCache[cacheKey] = _ProfileSkillCache(

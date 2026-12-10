@@ -9,7 +9,6 @@ import 'package:database_repository/database_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:form_inputs/form_inputs.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/onboarding_prefs.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_failure.dart';
