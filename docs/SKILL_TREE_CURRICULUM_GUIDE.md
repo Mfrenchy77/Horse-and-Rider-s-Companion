@@ -269,6 +269,8 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
 
 ## 6. Curriculum Writing Standards
 
+Follow [APP_VOICE_AND_PLAIN_LANGUAGE.md](APP_VOICE_AND_PLAIN_LANGUAGE.md) for voice, reading level (approximately grades 7–9), US English spelling, and concrete, observable wording.
+
 ### 6.1 Editorial Rules for Every Skill Field
 
 1. **Skill ID (`id`):**
@@ -277,24 +279,22 @@ Therefore, Rider progress lives exclusively under `Rider_Profile/{id}/SkillProgr
 2. **Skill Name (`name`):**
    - One concise, plain-language canonical display name for the underlying capability or movement, without parenthetical qualifiers or context tags (`Haunches-In`, `Half-Halt`, `Obstacles & Outings`). See **Skill Name: Canonical Naming Convention** below.
 3. **Summary (`summary`):**
-   - One sentence (15–30 words) stating **what the ability is**.
-   - For Rider skills, begin with an active human verb (*"Guiding a reasonably prepared horse..."*, *"Safely checking tack, mounting..."*).
-   - For Horse skills, begin with *"The horse's ability to..."* or *"The horse's calm cooperation..."*.
+   - One to two short, direct sentences stating **what the ability is** in plain, observable terms (avoid stacked abstract nouns or forced fixed openings).
+   - Keep Rider summaries focused on human actions/choices and Horse summaries focused on the horse's responses and movement.
 4. **Educational Purpose (`purpose`):**
-   - One sentence explaining **why the skill matters** for horse welfare, safety, biomechanics, or practical horsemanship.
+   - One to two clear sentences explaining **why the skill matters** for horse welfare, safety, biomechanics, or practical horsemanship.
 5. **Safety Guidance (`safety[]`):**
    - 1 to 3 concise, actionable imperatives focusing on physical safety, equine welfare, footing/environment checks, and avoiding force.
 6. **Level Overview (`levels.<level>.overview`):**
-   - One sentence summarizing the scope and context of that specific difficulty level.
+   - One to two short sentences summarizing the scope and context of that specific difficulty level.
 7. **Educational Components (`levels.<level>.components[]`):**
    - 1 to 4 `{ "title": "...", "description": "..." }` items naming specific sub-tasks, checks, or representative applications included in that level.
    - Component titles are indexed by search so users searching for a sub-task (e.g., *"pick hooves"*, *"halt on a mark"*, *"tarp"*) land directly on the parent skill.
 8. **Learning Description (`levels.<level>.learning`):**
-   - One sentence describing normal, safe, developing practice at that level (e.g., working with coaching, occasional loss of rhythm/alignment, or needing a reset). Should normalize the learning process without describing reckless or abusive behavior.
+   - One to two short, respectful sentences describing normal, safe, developing practice at that level (e.g., working with coaching, occasional loss of rhythm/alignment, or needing a reset). Normalize learning without describing reckless, dismissive, or unkind behavior.
 9. **Proficient Description (`levels.<level>.proficient`):**
-   - One to two sentences stating observable, verifiable criteria for independent competence.
-   - For Rider skills, typically begins with *"Independently..."* and evaluates human preparation, balance, aid coordination, and safety.
-   - For Horse skills, evaluates calm, willing, balanced execution in response to light cues.
+   - Short, direct sentences (use as many as needed to keep conditions clear) stating observable, verifiable criteria for competence.
+   - Rider criteria evaluate human preparation, balance, aid coordination, judgment, and safety; Horse criteria evaluate calm, willing, balanced execution in response to light cues.
    - Whenever an `Introductory` level intentionally omits a refinement that trainers might otherwise assume (such as correct canter lead selection in `Canter Introductory`, or trot execution in `Shoulder-In Intermediate`), state that boundary explicitly (e.g., *"Correct lead selection is not required at this level."*).
 10. **Aliases (`aliases[]`):**
     - Include cross-discipline synonyms (Classical/French, Western/Ranch, Working Equitation, UK/Commonwealth, Natural Horsemanship) and common task phrases so search works regardless of a user's background.

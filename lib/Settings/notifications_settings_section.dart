@@ -313,8 +313,7 @@ class _ResourceNotificationsSettingsSectionState
       PushDeviceStatus.unsupported =>
         'Push notifications are not supported in this browser or device.',
       PushDeviceStatus.missingWebConfig =>
-        'Web push requires the Web Push VAPID key to be configured for this '
-            'build.',
+        "Push notifications aren't available in this version.",
       PushDeviceStatus.error =>
         state.detail?.isNotEmpty ?? false
             ? state.detail!
@@ -417,8 +416,8 @@ class _ResourceNotificationsSettingsSectionState
                     value: ResourceNotificationMode.instant,
                     title: const Text("As they're added"),
                     subtitle: Text(
-                      'Choose email, push on this device, or explicitly '
-                      'select both.',
+                      'Choose email, push notifications on this device, or '
+                      'both.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: secondary,
                       ),
@@ -430,7 +429,7 @@ class _ResourceNotificationsSettingsSectionState
             if (_prefs.mode == ResourceNotificationMode.instant) ...[
               const Divider(height: AppTokens.spaceLg),
               Text(
-                'Delivery channels',
+                'How to notify me',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -536,7 +535,7 @@ class _ResourceNotificationsSettingsSectionState
                         appState,
                         _prefs.copyWith(includeMyLearningSkills: val),
                       ),
-                title: const Text('My learning skills'),
+                title: const Text('Learning skills'),
                 subtitle: Text(
                   'Include skills marked as Learning on your rider profile.',
                   style: theme.textTheme.bodySmall?.copyWith(color: secondary),
@@ -595,7 +594,7 @@ class _ResourceNotificationsSettingsSectionState
               if (!_prefs.hasAnyScope) ...[
                 const SizedBox(height: AppTokens.spaceXs),
                 Text(
-                  'Select My learning skills or at least one horse to receive '
+                  'Select Learning skills or at least one horse to receive '
                   'matches.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.error,

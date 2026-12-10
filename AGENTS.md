@@ -25,8 +25,10 @@ Inspect the current repository before assuming implementation details.
 ## Working With the Project Owner
 
 Use role names such as rider, handler, driver, owner, and instructor in public
-copy, or address the reader directly. The owner prefers concrete situations and
-asks us to avoid calling people “learners,” including in Dictionary examples.
+copy, or address the reader directly. Follow [docs/APP_VOICE_AND_PLAIN_LANGUAGE.md](docs/APP_VOICE_AND_PLAIN_LANGUAGE.md)
+for all Dictionary, Skill Tree, UI, email, and notification wording (everyday
+US English around grades 7–9, concrete observable actions, natural barn
+examples; never call people “learners” or “carers”).
 
 The owner is an experienced professional horse trainer and Flutter application developer.
 

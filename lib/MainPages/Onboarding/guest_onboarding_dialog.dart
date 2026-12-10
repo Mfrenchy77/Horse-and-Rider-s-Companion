@@ -85,7 +85,7 @@ class _GuestOnboardingDialogState extends State<GuestOnboardingDialog>
               Tab(text: 'Profile'),
               Tab(text: 'Skill Tree'),
               Tab(text: 'Resources'),
-              Tab(text: 'Why Account?'),
+              Tab(text: 'Why create an account?'),
             ],
           ),
           const SizedBox(height: 12),
@@ -110,7 +110,7 @@ class _GuestOnboardingDialogState extends State<GuestOnboardingDialog>
                 _InfoPane(
                   title: 'Resources',
                   description:
-                      'Read community-vetted resources with ratings and'
+                      'Read resources shared by the community with ratings and'
                       ' comments.',
                   icon: Icons.library_books_outlined,
                 ),

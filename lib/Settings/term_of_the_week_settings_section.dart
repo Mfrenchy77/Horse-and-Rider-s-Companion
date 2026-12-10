@@ -270,8 +270,7 @@ class _TermOfTheWeekSettingsSectionState
       PushDeviceStatus.unsupported =>
         'Push notifications are not supported in this browser or device.',
       PushDeviceStatus.missingWebConfig =>
-        'Web push requires the Web Push VAPID key to be configured for this '
-            'build.',
+        "Push notifications aren't available in this version.",
       PushDeviceStatus.error =>
         state.detail?.isNotEmpty ?? false
             ? state.detail!

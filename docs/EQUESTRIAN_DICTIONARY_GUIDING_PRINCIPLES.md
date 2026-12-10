@@ -8,6 +8,8 @@ Make equestrian terminology understandable, accurate, and accessible to everyone
 
 ## Editorial practice
 
+Follow [APP_VOICE_AND_PLAIN_LANGUAGE.md](APP_VOICE_AND_PLAIN_LANGUAGE.md) for tone, reading level, US English spelling, and natural example sentences.
+
 Write a concise plain-language definition for each meaning, followed by optional explanation, useful examples, related terminology, and relevant regional or discipline-specific usage. Explain unavoidable jargon. Prefer observable descriptions over judgments about a horse or rider.
 
 Represent English, Western, driving, ranch, therapeutic, recreational, and competitive communities. Explain legitimate differences between training philosophies and traditions. Distinguish a common convention from an evidence-supported claim. Do not imply every interpretation has equal evidential support.
