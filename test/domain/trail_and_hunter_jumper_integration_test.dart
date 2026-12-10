@@ -94,18 +94,18 @@ void main() {
   );
 
   test(
-    '457-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
+    '463-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
     'and Ranch Riding (8), fixes Pace vs space search, and avoids false "in and out" auto-highlights',
     () {
       final rawSeed =
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(rawSeed, hasLength(457));
+      expect(rawSeed, hasLength(463));
 
       final entries = [for (final item in rawSeed) DictionaryEntry(item)];
 
-      // Real 457-entry seed: searching "pace" returns ONLY Pace senses (and
+      // Real 463-entry seed: searching "pace" returns ONLY Pace senses (and
       // entries whose definition genuinely uses the word "pace"), NEVER "space".
       final paceSearch = DictionaryRepository.search(entries, query: 'pace');
       expect(paceSearch.take(2).map((e) => e.id).toList(), [
@@ -208,6 +208,51 @@ void main() {
       expect(
         byId['extended-canter']?['usage'] as String,
         contains('extended lope'),
+      );
+
+      // Endurance (6 entries) and private draft archive parity.
+      final enduranceDrafts =
+          (jsonDecode(
+                    File(
+                      'curriculum/dictionary/endurance_new_dictionary_entries.json',
+                    ).readAsStringSync(),
+                  )
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      expect(enduranceDrafts, hasLength(6));
+      for (final d in enduranceDrafts) {
+        final id = d['id'] as String;
+        expect(d['status'], 'draft', reason: id);
+        expect(byId[id]?['status'], 'published', reason: id);
+        expect(byId[id]?.containsKey('editorial'), isFalse, reason: id);
+      }
+      expect(
+        byId['cardiac-recovery-index']?['categories'],
+        contains('Health'),
+      );
+    },
+  );
+
+  test(
+    'Endurance optional teaching notes append cleanly without altering standards',
+    () async {
+      final skills = await const AssetCurriculumV2Loader().loadSkills();
+      final byId = {for (final s in skills) s.id: s};
+
+      final health = byId['rider.husbandry.health_monitoring']!;
+      expect(
+        health.levels[DifficultyState.Intermediate]!.components.any(
+          (c) => c.title == 'Describe Recovery at a Ride Check (optional)',
+        ),
+        isTrue,
+      );
+
+      final trailNav = byId['rider.theory.trail_planning_navigation']!;
+      expect(
+        trailNav.levels[DifficultyState.Intermediate]!.components.any(
+          (c) => c.title == 'Read a Distance Ride Briefing (optional)',
+        ),
+        isTrue,
       );
     },
   );

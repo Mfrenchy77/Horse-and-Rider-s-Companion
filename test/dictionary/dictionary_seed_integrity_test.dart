@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(457));
+        expect(seedEntries, hasLength(463));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -182,6 +182,10 @@ void main() {
           'point-of-balance-livestock',
           'versatility-ranch-horse',
           'off-pattern',
+          'crewing-endurance',
+          'crew-point-endurance',
+          'loop-endurance',
+          'mandatory-out-of-competition-period',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',

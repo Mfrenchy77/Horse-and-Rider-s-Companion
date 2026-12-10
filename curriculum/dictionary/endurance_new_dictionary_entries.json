@@ -1,0 +1,306 @@
+[
+  {
+    "id": "vet-gate",
+    "slug": "vet-gate",
+    "term": "Vet Gate",
+    "definition": "An endurance checkpoint area for recovery, veterinary inspection, and required rest.",
+    "explanation": "In FEI use, it includes recovery, vetting, and hold areas. A vet check is the examination.",
+    "synonyms": [
+      "vet gates",
+      "vetgate",
+      "vetgates"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "At the vet gate, we checked where to present our horse."
+    ],
+    "relatedTerms": [
+      "vet-check",
+      "hold-time",
+      "pulse-recovery"
+    ],
+    "skillIds": [
+      "rider.theory.trail_planning_navigation",
+      "horse.in_hand.vet_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Endurance Riding — original private research drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Endurance Rules, updates effective January 1, 2026, clean final",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Endurance%20Rules%20-%201%20January%202026%20-%20Clean%20-%20Final.pdf"
+        },
+        {
+          "title": "AERC Vet Check and Completion Exam How-to",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Review against the applicable organization and ride instructions; no universal medical thresholds or competition requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cardiac-recovery-index",
+    "slug": "cardiac-recovery-index",
+    "term": "Cardiac Recovery Index",
+    "definition": "A veterinary check comparing a horse’s heart rate before and after a short trot-out.",
+    "explanation": "The veterinarian uses the readings with other findings. A favorable result alone does not establish that the horse can continue.",
+    "synonyms": [
+      "cardiac recovery indices",
+      "CRI"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The veterinarian checked the cardiac recovery index after watching our horse trot."
+    ],
+    "relatedTerms": [
+      "pulse-recovery",
+      "trot-out",
+      "fit-to-continue"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "horse.in_hand.vet_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Follow the examining veterinarian’s procedure; this definition is not a home fitness test.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Endurance Riding — original private research drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AERC linked Control Judges Handbook PDF, revised April 2016",
+          "url": "https://aerc.org/wp-content/uploads/2018/08/CJHandbook2016.pdf"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Review against the applicable organization and ride instructions; no universal medical thresholds or competition requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "crewing-endurance",
+    "slug": "crewing-endurance",
+    "term": "Crewing (Endurance)",
+    "definition": "Helping an endurance horse and rider with care and supplies during a ride.",
+    "explanation": "A crew might organize water, equipment, and rest-stop supplies. The ride’s rules determine where and what help is allowed.",
+    "synonyms": [
+      "endurance crewing",
+      "endurance crew",
+      "crewing"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "I’m crewing this weekend, so I packed the spare tack and water buckets."
+    ],
+    "relatedTerms": [
+      "endurance-riding",
+      "hold-time",
+      "vet-check"
+    ],
+    "skillIds": [
+      "rider.theory.session_planning",
+      "rider.in_hand.travel_preparation_care"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Endurance Riding — original private research drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AERC Vet Check and Completion Exam How-to",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        },
+        {
+          "title": "AERC What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Review against the applicable organization and ride instructions; no universal medical thresholds or competition requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "crew-point-endurance",
+    "slug": "crew-point-endurance",
+    "term": "Crew Point (Endurance)",
+    "definition": "A designated endurance-course area where riders may receive permitted help.",
+    "explanation": "The event schedule sets the limits. An unmarked roadside stop is not automatically a crew point.",
+    "synonyms": [
+      "endurance crew point",
+      "crew points"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We checked the map before driving to the next crew point."
+    ],
+    "relatedTerms": [
+      "endurance-riding",
+      "trail-marker"
+    ],
+    "skillIds": [
+      "rider.theory.trail_planning_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Endurance Riding — original private research drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Endurance Rules, updates effective January 1, 2026, clean final",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Endurance%20Rules%20-%201%20January%202026%20-%20Clean%20-%20Final.pdf"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Review against the applicable organization and ride instructions; no universal medical thresholds or competition requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "loop-endurance",
+    "slug": "loop-endurance",
+    "term": "Loop (Endurance)",
+    "definition": "One section of an endurance course between its start and end timing lines.",
+    "explanation": "FEI loop time excludes recovery and vetting time. Loops need not be equal in length.",
+    "synonyms": [
+      "endurance loop",
+      "endurance loops"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The next endurance loop had more climbing, so we planned an easier pace."
+    ],
+    "relatedTerms": [
+      "endurance-riding",
+      "pace-speed",
+      "ride-time"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.trail_planning_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Endurance Riding — original private research drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Endurance Rules, updates effective January 1, 2026, clean final",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Endurance%20Rules%20-%201%20January%202026%20-%20Clean%20-%20Final.pdf"
+        },
+        {
+          "title": "FEI The Performance of Endurance Horses",
+          "url": "https://www.fei.org/stories/sport/endurance/performance-endurance-horses"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Review against the applicable organization and ride instructions; no universal medical thresholds or competition requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "mandatory-out-of-competition-period",
+    "slug": "mandatory-out-of-competition-period",
+    "term": "Mandatory Out of Competition Period",
+    "definition": "A required interval when an endurance horse may not compete.",
+    "explanation": "FEI rules consider distance and other circumstances. Expiry does not establish fitness to return.",
+    "synonyms": [
+      "MOOCP",
+      "mandatory out-of-competition period"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We checked the mandatory out of competition period before considering another entry."
+    ],
+    "relatedTerms": [
+      "endurance-riding",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check current rules and veterinary advice for the individual horse.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Endurance Riding — original private research drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Endurance Rules, updates effective January 1, 2026, clean final",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Endurance%20Rules%20-%201%20January%202026%20-%20Clean%20-%20Final.pdf"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Review against the applicable organization and ride instructions; no universal medical thresholds or competition requirement."
+    },
+    "schemaVersion": 1
+  }
+]
