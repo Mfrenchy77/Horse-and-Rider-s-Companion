@@ -71,12 +71,12 @@ void main() {
   );
 
   test('Working Equitation 13 existing Dictionary clarifications preserve '
-      '306-entry public seed and key horsemanship distinctions', () {
+      '328-entry public seed and key horsemanship distinctions', () {
     final seedList =
         (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                 as List<dynamic>)
             .cast<Map<String, dynamic>>();
-    expect(seedList, hasLength(306));
+    expect(seedList, hasLength(328));
     final byId = {for (final item in seedList) item['id'] as String: item};
 
     expect(
@@ -101,8 +101,8 @@ void main() {
   });
 
   test(
-    'Working Equitation 22 private Dictionary drafts stage cleanly and '
-    'simulate a collision-free 328-entry public catalogue with 11 manual terms',
+    'Working Equitation 22 Dictionary entries are published in public seed '
+    'without private editorial fields and honor all 11 manual-context flags',
     () async {
       final drafts =
           (jsonDecode(
@@ -118,6 +118,7 @@ void main() {
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
+      expect(seedList, hasLength(328));
       final seedById = {
         for (final item in seedList) item['id'] as String: item,
       };
@@ -138,7 +139,7 @@ void main() {
         'coefficient',
       };
 
-      final projected = <DictionaryEntry>[
+      final publishedEntries = <DictionaryEntry>[
         for (final item in seedList) DictionaryEntry(item),
       ];
 
@@ -146,14 +147,13 @@ void main() {
         final id = draft['id'] as String;
         expect(draft['status'], 'draft', reason: id);
         expect(draft.containsKey('editorial'), isTrue, reason: id);
+
+        final published = seedById[id];
+        expect(published, isNotNull, reason: '$id should be published in seed');
+        expect(published!['status'], 'published', reason: id);
+        expect(published.containsKey('editorial'), isFalse, reason: id);
         expect(
-          seedById.containsKey(id),
-          isFalse,
-          reason:
-              '$id must remain private draft until approved for publication',
-        );
-        expect(
-          draft['contextual'],
+          published['contextual'],
           expectedManualIds.contains(id) ? isFalse : isTrue,
           reason: 'Contextual flag for $id',
         );
@@ -173,23 +173,15 @@ void main() {
             reason: '$id references unknown skill $skillId',
           );
         }
-
-        // Simulate public projection (strip editorial, mark published).
-        final publicMap = Map<String, dynamic>.from(draft)
-          ..remove('editorial')
-          ..['status'] = 'published';
-        projected.add(DictionaryEntry(publicMap));
       }
-
-      expect(projected, hasLength(328));
 
       // All 11 manual-context terms must NOT auto-highlight in prose, yet MUST
       // resolve via direct manual lookup.
       for (final id in expectedManualIds) {
-        final entry = projected.firstWhere((e) => e.id == id);
+        final entry = publishedEntries.firstWhere((e) => e.id == id);
         final autoMatches = matchDictionaryTerms(
           'Practice ${entry.term} calmly in the arena.',
-          projected,
+          publishedEntries,
         );
         expect(
           autoMatches.any((m) => m.entry.id == id),
@@ -198,7 +190,7 @@ void main() {
         );
         final manualLookup = lookupSelectedDictionaryTerm(
           entry.term,
-          projected,
+          publishedEntries,
         );
         expect(
           manualLookup.exactMatch?.id,
@@ -209,19 +201,28 @@ void main() {
 
       // Key alias lookups resolve cleanly without colliding with Trot Diagonal.
       expect(
-        lookupSelectedDictionaryTerm('long diagonal', projected).exactMatch?.id,
+        lookupSelectedDictionaryTerm(
+          'long diagonal',
+          publishedEntries,
+        ).exactMatch?.id,
         'arena-diagonal',
       );
       expect(
-        lookupSelectedDictionaryTerm('trot diagonal', projected).exactMatch?.id,
+        lookupSelectedDictionaryTerm(
+          'trot diagonal',
+          publishedEntries,
+        ).exactMatch?.id,
         'trot-diagonal',
       );
       expect(
-        lookupSelectedDictionaryTerm('centreline', projected).exactMatch?.id,
+        lookupSelectedDictionaryTerm(
+          'centreline',
+          publishedEntries,
+        ).exactMatch?.id,
         'centerline',
       );
       expect(
-        lookupSelectedDictionaryTerm('coeff', projected).exactMatch?.id,
+        lookupSelectedDictionaryTerm('coeff', publishedEntries).exactMatch?.id,
         'coefficient',
       );
     },

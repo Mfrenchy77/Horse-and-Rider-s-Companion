@@ -11764,5 +11764,858 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "circle",
+    "slug": "circle",
+    "schemaVersion": 1,
+    "term": "Circle",
+    "definition": "A round path that brings the horse back to the starting point. The path stays the same distance from the center all the way around.",
+    "explanation": "A circle’s size is usually given as its diameter, the distance straight across the middle. On a 20-meter circle, the path stays 10 meters from the center. In practice, choose a size that lets the horse keep its rhythm and balance.",
+    "synonyms": [
+      "circles",
+      "arena circle",
+      "arena circles"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "Riders, handlers, and drivers use circles in schooling. A test may specify the size, direction, and starting point.",
+    "regionalUsage": "",
+    "examples": [
+      "She rode a large circle at the trot and came back to the same cone.",
+      "The driver left room for the carriage wheels on the circle."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "rhythm",
+      "inside-outside-riding",
+      "falling-in",
+      "falling-out"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.driving.steering_navigation",
+      "horse.driving.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "half-circle",
+    "slug": "half-circle",
+    "schemaVersion": 1,
+    "term": "Half-Circle",
+    "definition": "A curved path that follows half of a circle. The horse finishes facing the opposite direction.",
+    "explanation": "The start and finish lie across the circle from each other. A 10-meter half-circle ends 10 meters from where it started, measured straight across. The next line might take you down the centerline or back to the rail.",
+    "synonyms": [
+      "half circle",
+      "half circles",
+      "semicircle",
+      "semicircles"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "When a test gives a size, it usually means the diameter of the full circle.",
+    "regionalUsage": "",
+    "examples": [
+      "We rode a half-circle from the rail to the centerline, then went straight."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "serpentine",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "figure-eight",
+    "slug": "figure-eight",
+    "schemaVersion": 1,
+    "term": "Figure Eight",
+    "definition": "Two loops that meet in the middle. The horse turns one way on the first loop and the other way on the second.",
+    "explanation": "In dressage, the two loops are usually equal circles. Between them, the horse straightens briefly before taking the new bend. At the canter, the test may tell you where and how to change leads.",
+    "synonyms": [
+      "figure of eight",
+      "figure 8",
+      "figure of 8",
+      "figure eights"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "The shape also appears in cone patterns and other schooling exercises. Check the pattern for the size of each loop and the gait to use.",
+    "regionalUsage": "",
+    "examples": [
+      "We walked a figure eight around two cones and changed bend in the middle."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "straightness",
+      "canter-lead",
+      "flying-lead-change"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "volte",
+    "slug": "volte",
+    "schemaVersion": 1,
+    "term": "Volte",
+    "definition": "A small circle ridden in the arena, often 8 or 10 meters across in a dressage test.",
+    "explanation": "The horse follows a round path with a steady rhythm and enough bend to follow the curve. Smaller circles ask more of the horse’s strength and balance. In schooling, use a larger circle if the horse struggles to stay balanced.",
+    "synonyms": [
+      "voltes"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "Check the test for the required diameter. Some tests join two voltes to make a figure eight.",
+    "regionalUsage": "",
+    "examples": [
+      "She rode an 8-meter volte at the walk, then continued along the rail."
+    ],
+    "relatedTerms": [
+      "bend",
+      "rhythm",
+      "line-of-travel",
+      "inside-outside-riding"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "centerline",
+    "slug": "centerline",
+    "schemaVersion": 1,
+    "term": "Centerline",
+    "definition": "The imaginary line that runs down the middle of a rectangular arena, halfway between its long sides.",
+    "explanation": "In a lettered dressage arena, the centerline runs from A to C. X marks the middle of that line. You can use the far end of the arena as a guide when riding straight toward it.",
+    "synonyms": [
+      "center line",
+      "centerlines",
+      "centreline",
+      "centre line",
+      "centrelines"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "A test can ask you to follow the centerline for part of its length or to cross it at a particular point.",
+    "regionalUsage": "",
+    "examples": [
+      "She turned down the centerline at A and halted at X."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "straightness",
+      "halt",
+      "square-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "quarter-line",
+    "slug": "quarter-line",
+    "schemaVersion": 1,
+    "term": "Quarter Line",
+    "definition": "An imaginary line running lengthwise through the arena, halfway between the centerline and one long side.",
+    "explanation": "There are two quarter lines. In a 20-meter-wide arena, each one lies 5 meters from the nearest long side. A pattern may take you from the quarter line to the three-quarter line. That means crossing the centerline to reach the other quarter line.",
+    "synonyms": [
+      "quarter lines",
+      "quarterline",
+      "quarterlines",
+      "1/4 line"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "Riding the quarter line lets you check whether you can keep a straight path without the rail to guide you.",
+    "regionalUsage": "",
+    "examples": [
+      "We started our leg yield on the quarter line and finished at the rail."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "straightness",
+      "leg-yield",
+      "half-pass"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.mounted.leg_yield"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "arena-diagonal",
+    "slug": "arena-diagonal",
+    "schemaVersion": 1,
+    "term": "Arena Diagonal",
+    "definition": "A straight line that takes you across the arena at an angle.",
+    "explanation": "A long diagonal runs from near one corner toward the opposite corner. A shorter diagonal reaches the far side sooner. In a lettered arena, the letters tell you where to leave the rail and where to meet it again.",
+    "synonyms": [
+      "arena diagonals",
+      "across the diagonal",
+      "long diagonal",
+      "short diagonal",
+      "diagonal line across the arena"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "A rider may change direction across the diagonal. In a posting lesson, “change your diagonal” can refer to when you rise and sit at the trot.",
+    "regionalUsage": "",
+    "examples": [
+      "We took the long diagonal from K through X to M."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "straightness",
+      "trot-diagonal",
+      "diagonal-pairs"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "track",
+    "slug": "track",
+    "schemaVersion": 1,
+    "term": "Track",
+    "definition": "The path a horse follows. In an arena, “the track” often means the path just inside the rail or wall.",
+    "explanation": "A rider who leaves the track moves away from the usual path along the edge of the arena. In lateral work, tracks can also refer to the separate lines the horse’s feet follow.",
+    "synonyms": [
+      "arena track",
+      "arena tracks"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "If your instructor asks for the inside track, leave room for another horse to pass along the rail.",
+    "regionalUsage": "",
+    "examples": [
+      "I moved off the track to let the other horse go by."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "three-track-alignment",
+      "shoulder-in",
+      "travers"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "change-of-rein",
+    "slug": "change-of-rein",
+    "schemaVersion": 1,
+    "term": "Change of Rein",
+    "definition": "A change of direction around the arena. If you’ve been riding to the left, a change of rein takes you to the right.",
+    "explanation": "You can change rein by riding across a diagonal or by riding a half-circle and returning to the rail. The side of the horse facing the middle of the arena changes. The phrase describes your route, regardless of which hand holds the reins.",
+    "synonyms": [
+      "change rein",
+      "changes of rein",
+      "changing rein",
+      "change the rein",
+      "changed rein"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "usage": "The direction of travel and the canter lead are separate choices. A pattern may ask you to keep the same lead into counter-canter.",
+    "regionalUsage": "",
+    "examples": [
+      "“Change rein across the diagonal and stay in trot,” my instructor called."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "inside-outside-riding",
+      "bend",
+      "counter-canter",
+      "reins"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "salute",
+    "slug": "salute",
+    "schemaVersion": 1,
+    "term": "Salute",
+    "definition": "A gesture a rider makes to greet or thank the judge, often while the horse stands still.",
+    "explanation": "Under USA Working Equitation’s national rules, the horse stands still facing the judge. The rider nods and lowers or sweeps one hand. The rider can use either hand for the salute.",
+    "synonyms": [
+      "salutes",
+      "saluting",
+      "rider’s salute"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Check the test for where to salute and the show rules for how to do it.",
+    "regionalUsage": "",
+    "examples": [
+      "I waited for my mare to stand still before I gave the judge a salute.",
+      "She rode down the centerline for her final halt and salute."
+    ],
+    "relatedTerms": [
+      "halt",
+      "square-halt",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "frame",
+    "slug": "frame",
+    "schemaVersion": 1,
+    "term": "Frame",
+    "definition": "The outline a horse makes as it carries its head, neck, and body during work.",
+    "explanation": "Watch the whole horse from the side. As the horse takes longer strides, the neck can reach farther forward and the frame can lengthen. A horse can also stretch its neck without taking longer strides. In collection, the frame usually shortens as the hind legs carry more weight.",
+    "synonyms": [
+      "horse’s frame",
+      "horse frame"
+    ],
+    "categories": [
+      "Movement",
+      "Biomechanics",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "A coach may talk about a change in frame during a ride. When discussing a horse’s build, people also use frame to describe body size and shape.",
+    "regionalUsage": "",
+    "examples": [
+      "Can you see how her frame lengthens as she trots across the diagonal?",
+      "My instructor asked for a longer frame, and I could feel the mare reach forward."
+    ],
+    "relatedTerms": [
+      "topline",
+      "collection",
+      "self-carriage",
+      "stretching-trot",
+      "stride-lengthening"
+    ],
+    "skillIds": [
+      "rider.theory.training_pyramid",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "submission",
+    "slug": "submission",
+    "schemaVersion": 1,
+    "term": "Submission",
+    "definition": "A term on some score sheets for how willingly and confidently the horse responds to the rider’s cues.",
+    "explanation": "Judges look for a horse that pays attention, accepts the contact, and moves easily between tasks. A horse can stand quietly and still feel tense. If the horse braces or hesitates, consider discomfort, confusion, or worry before asking again.",
+    "synonyms": [
+      "submission mark",
+      "submission score"
+    ],
+    "categories": [
+      "Competition",
+      "Training",
+      "Welfare"
+    ],
+    "usage": "Check the wording on your test. A submission mark describes what the judge saw during that ride. It tells you little about the horse’s character.",
+    "regionalUsage": "",
+    "examples": [
+      "The judge gave us a good score for submission and liked how softly my mare came back to walk."
+    ],
+    "relatedTerms": [
+      "aids",
+      "rein-contact",
+      "suppleness",
+      "straightness",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.theory.ethical_training",
+      "rider.theory.equine_body_language",
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "balance",
+    "slug": "balance",
+    "schemaVersion": 1,
+    "term": "Balance",
+    "definition": "The ability to stay steady as weight shifts. Horses and riders both adjust their balance when they move, turn, or stop.",
+    "explanation": "A horse in balance can round a turn without rushing or falling inward. A rider in balance can follow the horse’s motion without hanging on the reins. Both keep making small adjustments, even at a walk.",
+    "synonyms": [
+      "dynamic balance",
+      "rider balance",
+      "horse balance"
+    ],
+    "categories": [
+      "Biomechanics",
+      "Movement",
+      "Riding",
+      "Driving"
+    ],
+    "usage": "You may hear about a horse’s balance or a rider’s balance. A horse can stay balanced on a straight line and struggle on a tight turn.",
+    "regionalUsage": "",
+    "examples": [
+      "He kept his balance through the turn and trotted away in the same rhythm.",
+      "I lost my balance for a stride when my pony stepped over the pole."
+    ],
+    "relatedTerms": [
+      "independent-seat",
+      "self-carriage",
+      "rhythm",
+      "falling-in",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.theory.balance_weight",
+      "rider.mounted.seat_balance",
+      "horse.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "one-handed-riding",
+    "slug": "one-handed-riding",
+    "schemaVersion": 1,
+    "term": "One-Handed Riding",
+    "definition": "Riding with the reins in one hand while steering and setting the pace.",
+    "explanation": "The rein hand holds the reins. The other hand, often called the free or working hand, can open a gate or carry a pole. On the flat, you can use your seat, legs, and reins to guide the horse through turns and changes of pace.",
+    "synonyms": [
+      "riding one-handed",
+      "riding with one hand",
+      "riding with the reins in one hand"
+    ],
+    "categories": [
+      "Riding",
+      "Competition",
+      "Communication"
+    ],
+    "usage": "Neck reining is one way to cue a turn. One-handed riding describes how you hold the reins. Show rules may specify which hand to use and when the free hand can help adjust a rein.",
+    "regionalUsage": "",
+    "examples": [
+      "We practiced one-handed riding on big circles before we tried the gate.",
+      "Can you change direction while riding one-handed and keep the reins in the same hand?"
+    ],
+    "relatedTerms": [
+      "reins",
+      "aids",
+      "neck-reining",
+      "flatwork",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "rider.theory.understanding_rider_aids",
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "curb-rein",
+    "slug": "curb-rein",
+    "schemaVersion": 1,
+    "term": "Curb Rein",
+    "definition": "A rein that attaches to the lower end of a curb bit’s shank, the arm that extends below the mouthpiece.",
+    "explanation": "When the rider takes up the curb rein, the shank turns and acts as a lever. The horse can feel pressure in the mouth, under the jaw, and at the poll. The bit’s design, its fit and the rider’s touch all affect how much pressure the horse feels.",
+    "synonyms": [
+      "curb reins"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Communication"
+    ],
+    "usage": "On a double bridle, trace each rein back to its bit to tell the curb rein from the snaffle rein. The way you carry the two pairs depends on your discipline.",
+    "regionalUsage": "",
+    "examples": [
+      "“Which one is the curb rein?” I asked. My trainer pointed to the rein at the bottom of the shank."
+    ],
+    "relatedTerms": [
+      "reins",
+      "curb-bit",
+      "bit",
+      "poll",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "snaffle-rein",
+    "slug": "snaffle-rein",
+    "schemaVersion": 1,
+    "term": "Snaffle Rein",
+    "definition": "A rein that attaches to the ring of a snaffle bit and acts directly on the horse’s mouth.",
+    "explanation": "On a double bridle, the snaffle bit is called the bridoon. It has its own pair of reins. The other pair attaches to the shanks of the curb bit. A snaffle works without the leverage of a curb, but the horse still feels the pull of the reins.",
+    "synonyms": [
+      "snaffle reins",
+      "bridoon rein",
+      "bridoon reins"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Communication"
+    ],
+    "usage": "Under the 2026 international Working Equitation rules, the snaffle reins on a double bridle lie loose on the horse’s neck. National shows may follow different tack rules. Check the rules for your class.",
+    "regionalUsage": "",
+    "examples": [
+      "I followed the snaffle rein back to the little ring on the bridoon."
+    ],
+    "relatedTerms": [
+      "reins",
+      "snaffle-bit",
+      "curb-bit",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "double-bridle",
+    "slug": "double-bridle",
+    "schemaVersion": 1,
+    "term": "Double Bridle",
+    "definition": "A bridle with two bits. One is a small snaffle called a bridoon. The other is a curb. Each bit has its own pair of reins.",
+    "explanation": "The bridoon acts directly on the mouth. The curb uses leverage. With separate reins, a skilled rider can adjust the feel on each bit. Both bits need room in the horse’s mouth, so fit and comfort matter.",
+    "synonyms": [
+      "double bridles",
+      "full bridle",
+      "full bridles"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Riding"
+    ],
+    "usage": "Two pairs of reins can also attach to a single bit, such as a Pelham. Look for two separate bits to identify a double bridle. An experienced fitter can help you check the fit.",
+    "regionalUsage": "",
+    "examples": [
+      "My trainer laid the double bridle on the tack trunk and showed me how the two bits sit together.",
+      "I counted four reins on that double bridle."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "snaffle-bit",
+      "curb-bit",
+      "reins",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "curb-strap",
+    "slug": "curb-strap",
+    "schemaVersion": 1,
+    "term": "Curb Strap",
+    "definition": "A strap that connects the two sides of a curb bit and sits in the groove under the horse’s lower jaw.",
+    "explanation": "As the bit’s shanks turn, the strap tightens against the chin groove and limits how far the bit can turn. A curb chain serves the same purpose. A twist or a poor fit can put too much pressure on a small area.",
+    "synonyms": [
+      "curb straps",
+      "curb chain",
+      "curb chains"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Horse Care"
+    ],
+    "usage": "Riders often say curb strap for leather and curb chain for metal links. Check the fit with someone who knows that bit.",
+    "regionalUsage": "",
+    "examples": [
+      "I found a twist in the curb strap while I was checking the bridle.",
+      "That bridle has a leather curb strap, and this one has a curb chain."
+    ],
+    "relatedTerms": [
+      "curb-bit",
+      "bridle",
+      "bit",
+      "poll"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "spade-bit",
+    "slug": "spade-bit",
+    "schemaVersion": 1,
+    "term": "Spade Bit",
+    "definition": "A traditional California vaquero curb bit with a tall, spoon-shaped piece rising from the middle of the mouthpiece.",
+    "explanation": "The spoon gives the bit its name. Small metal braces usually run up to it from the sides of the mouthpiece. As the bit turns, the spoon can put pressure on the roof of the horse’s mouth. The horse and rider need careful preparation with an experienced trainer.",
+    "synonyms": [
+      "spade bits",
+      "California spade bit",
+      "California spade bits"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Western"
+    ],
+    "usage": "A high port alone doesn’t make a bit a spade bit. Under the 2026 USA Working Equitation rules, a rider using a spade bit holds the reins in one hand at every level.",
+    "regionalUsage": "",
+    "examples": [
+      "The bit maker showed us the spoon and braces on an old California spade bit."
+    ],
+    "relatedTerms": [
+      "curb-bit",
+      "bit",
+      "bridle",
+      "reins"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "collective-marks",
+    "slug": "collective-marks",
+    "schemaVersion": 1,
+    "term": "Collective Marks",
+    "definition": "Scores a judge gives for qualities shown throughout a test, such as the horse’s gaits or the rider’s use of the aids.",
+    "explanation": "A movement score covers one part of the test. A collective mark reflects what the judge saw across the performance. A horse might lose rhythm on one circle yet keep a steady rhythm through most of the test.",
+    "synonyms": [
+      "collective mark",
+      "collective scores",
+      "collective score"
+    ],
+    "categories": [
+      "Competition",
+      "Dressage"
+    ],
+    "usage": "The scored qualities and the weight of each mark depend on the test. Look for the section labeled Collective Marks on the sheet.",
+    "regionalUsage": "",
+    "examples": [
+      "I turned the page to check my collective marks. Impulsion was my best score."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "impulsion",
+      "aids",
+      "straightness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "coefficient",
+    "slug": "coefficient",
+    "schemaVersion": 1,
+    "term": "Coefficient",
+    "definition": "A number that tells you how much a score counts toward the total. Multiply the mark by that number.",
+    "explanation": "A mark of 7 with a coefficient of 2 adds 14 points to the total. A mark of 7 with a coefficient of 1 adds 7 points. The judge’s original mark is 7 in both cases.",
+    "synonyms": [
+      "coefficients",
+      "score coefficient",
+      "scoring coefficient",
+      "coeff"
+    ],
+    "categories": [
+      "Competition",
+      "Dressage"
+    ],
+    "usage": "On a dressage test, the column may be labeled COEFF. Check the number printed for the movement or collective mark.",
+    "regionalUsage": "",
+    "examples": [
+      "“That 7 counts twice because the coefficient is 2,” her coach explained."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "directive-idea",
+    "slug": "directive-idea",
+    "schemaVersion": 1,
+    "term": "Directive Idea",
+    "definition": "A note on a test sheet that tells you which parts of a movement the judge will pay close attention to.",
+    "explanation": "The movement tells you what to ride and where to ride it. The directive idea describes what the judge looks for. For a circle, that might include its shape, the horse’s bend, and the regularity of the steps.",
+    "synonyms": [
+      "directive ideas"
+    ],
+    "categories": [
+      "Competition",
+      "Dressage"
+    ],
+    "usage": "The test writer supplies the directive idea. The judge can add comments about your own ride in the remarks column.",
+    "regionalUsage": "",
+    "examples": [
+      "“Look at the directive ideas for that circle. How did the bend feel to the left?”"
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "rhythm",
+      "straightness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]
