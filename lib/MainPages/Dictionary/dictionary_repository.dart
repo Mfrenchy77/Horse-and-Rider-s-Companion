@@ -4,10 +4,12 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_local_cache.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_store.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_store.dart';
 
+export 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
 export 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_store.dart';
 
 /// Provider-independent facade and reactive cache for the Equestrian
@@ -315,18 +317,51 @@ class DictionaryRepository {
         'reason': reason,
       });
 
+  static String _normalizeSearchPhrase(String raw) {
+    return raw
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\u2013\u2014\-]+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  static RegExp _wordPrefixPattern(String normalizedQuery) {
+    return RegExp(
+      r'(?:^|[^\p{L}\p{N}])' + RegExp.escape(normalizedQuery),
+      unicode: true,
+      caseSensitive: false,
+    );
+  }
+
+  static bool _matchesWordPrefix(String haystack, RegExp pattern) {
+    if (haystack.trim().isEmpty) return false;
+    return pattern.hasMatch(_normalizeSearchPhrase(haystack));
+  }
+
   static DictionaryEntry? resolve(List<DictionaryEntry> entries, String value) {
     final needle = value.toLowerCase().trim();
-    final published = entries.where((entry) => entry.published);
+    if (needle.isEmpty) return null;
+    final published = entries.where((entry) => entry.published).toList();
+    // 1. Exact ID or slug always resolves to its historical meaning.
     for (final entry in published) {
       if (entry.id == needle || entry.slug == needle) return entry;
     }
+    // 2. Curated multi-meaning group lookup resolves to the first published
+    // sense so the grouped card opens with all published senses visible.
+    final group = dictionaryWordGroupForSlug(needle);
+    if (group != null) {
+      final senses = resolvePublishedGroupSenses(group, published);
+      if (senses.isNotEmpty) return senses.first.entry;
+    }
+    // 3. Exact term or synonym match (including hyphen/space variants).
+    final normalizedNeedle = _normalizeSearchPhrase(needle);
     final meanings = published
         .where(
-          (entry) => [
-            entry.term,
-            ...entry.strings('synonyms'),
-          ].any((name) => name.toLowerCase() == needle),
+          (entry) => [entry.term, ...entry.strings('synonyms')].any((name) {
+            final lower = name.toLowerCase().trim();
+            return lower == needle ||
+                _normalizeSearchPhrase(lower) == normalizedNeedle;
+          }),
         )
         .toList();
     if (meanings.length == 1) return meanings.single;
@@ -339,20 +374,93 @@ class DictionaryRepository {
     String? category,
     String? letter,
   }) {
-    final needle = query.trim().toLowerCase();
-    return entries.where((entry) {
-        return entry.published &&
-            (category == null ||
-                entry.strings('categories').contains(category)) &&
-            (letter == null || entry.term.toUpperCase().startsWith(letter)) &&
-            (needle.isEmpty ||
-                [
-                  entry.term,
-                  entry.definition,
-                  ...entry.strings('synonyms'),
-                ].any((text) => text.toLowerCase().contains(needle)));
-      }).toList()
-      ..sort((a, b) => a.term.toLowerCase().compareTo(b.term.toLowerCase()));
+    final rawNeedle = query.trim().toLowerCase();
+    final normalizedNeedle = _normalizeSearchPhrase(query);
+    final pattern = normalizedNeedle.isEmpty
+        ? null
+        : _wordPrefixPattern(normalizedNeedle);
+
+    final scored = <({DictionaryEntry entry, int rank, String sortKey})>[];
+    for (final entry in entries) {
+      if (!entry.published) continue;
+      if (category != null && !entry.strings('categories').contains(category)) {
+        continue;
+      }
+      final group = dictionaryWordGroupForEntryId(entry.id);
+      final displayTitle = group != null ? group.headword : entry.term;
+      if (letter != null &&
+          !entry.term.toUpperCase().startsWith(letter) &&
+          !displayTitle.toUpperCase().startsWith(letter)) {
+        continue;
+      }
+      if (pattern == null) {
+        scored.add((entry: entry, rank: 0, sortKey: entry.term.toLowerCase()));
+        continue;
+      }
+
+      final rank = _searchRank(
+        entry,
+        group: group,
+        rawNeedle: rawNeedle,
+        normalizedNeedle: normalizedNeedle,
+        pattern: pattern,
+      );
+      if (rank == null) continue;
+      scored.add((entry: entry, rank: rank, sortKey: entry.term.toLowerCase()));
+    }
+
+    scored.sort((a, b) {
+      final byRank = a.rank.compareTo(b.rank);
+      if (byRank != 0) return byRank;
+      return a.sortKey.compareTo(b.sortKey);
+    });
+    return [for (final item in scored) item.entry];
+  }
+
+  static int? _searchRank(
+    DictionaryEntry entry, {
+    required DictionaryWordGroup? group,
+    required String rawNeedle,
+    required String normalizedNeedle,
+    required RegExp pattern,
+  }) {
+    final termLower = entry.term.toLowerCase().trim();
+    final termNorm = _normalizeSearchPhrase(entry.term);
+    if (entry.id == rawNeedle ||
+        entry.slug == rawNeedle ||
+        termLower == rawNeedle ||
+        termNorm == normalizedNeedle ||
+        (group != null &&
+            (group.slug == rawNeedle ||
+                group.headword.toLowerCase() == rawNeedle))) {
+      return 0;
+    }
+
+    final synonyms = entry.strings('synonyms');
+    if (synonyms.any((s) {
+          final lower = s.toLowerCase().trim();
+          return lower == rawNeedle ||
+              _normalizeSearchPhrase(lower) == normalizedNeedle;
+        }) ||
+        (group != null && group.lookupKeys.contains(rawNeedle))) {
+      return 1;
+    }
+
+    if (_matchesWordPrefix(entry.term, pattern) ||
+        (group != null && _matchesWordPrefix(group.headword, pattern))) {
+      return 2;
+    }
+
+    if (synonyms.any((s) => _matchesWordPrefix(s, pattern)) ||
+        (group != null &&
+            group.lookupKeys.any((k) => _matchesWordPrefix(k, pattern)))) {
+      return 3;
+    }
+
+    if (_matchesWordPrefix(entry.definition, pattern)) {
+      return 4;
+    }
+    return null;
   }
 
   static String newSubmissionId() {

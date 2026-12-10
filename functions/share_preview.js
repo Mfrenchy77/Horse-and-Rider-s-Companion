@@ -10,6 +10,9 @@ const DEFAULT_DESCRIPTION =
   'Track Rider and Horse horsemanship skills, explore the Skill Tree, and share educational resources.';
 const DEFAULT_IMAGE_PATH = '/icons/Icon-512.png';
 const DICTIONARY_IMAGE_PATH = '/images/dictionary-share-default.png';
+const DICTIONARY_WORD_GROUPS = {
+  pace: {headword: 'Pace', senseIds: ['pace-speed', 'pace-gait']},
+};
 const PROD_ORIGIN = 'https://horse-and-riders-compani-d2bd4.web.app';
 const ALLOWED_HOSTS = new Set([
   'horse-and-riders-compani-d2bd4.web.app',
@@ -325,15 +328,39 @@ function sharePreviewHandler(db, {
           };
         cacheControl = canShareRich ? 'private, max-age=60' : 'no-store';
       } else if (dictionaryMatch) {
-        const entry = dictionaryMatch[1] ? await publicEntry(db, dictionaryMatch[1]) : null;
+        const requestedSlug = dictionaryMatch[1] || '';
+        let entry = requestedSlug ? await publicEntry(db, requestedSlug) : null;
+        let groupMeta = null;
+        if (!entry && requestedSlug && DICTIONARY_WORD_GROUPS[requestedSlug]) {
+          const group = DICTIONARY_WORD_GROUPS[requestedSlug];
+          const resolvedSenses = [];
+          for (const senseId of group.senseIds) {
+            const senseEntry = await publicEntry(db, senseId);
+            if (senseEntry) resolvedSenses.push(senseEntry);
+          }
+          if (resolvedSenses.length > 0) {
+            entry = resolvedSenses[0];
+            if (resolvedSenses.length > 1) {
+              groupMeta = {
+                title: group.headword + ' — Equestrian Dictionary — ' + DEFAULT_TITLE,
+                description: resolvedSenses
+                    .map((s, idx) => `${idx + 1}. ${s.definition}`)
+                    .join(' '),
+                url: `${origin}/Dictionary/${requestedSlug}`,
+              };
+            }
+          }
+        }
         const activeTotw = await resolveActiveTermOfTheWeekPreview(db, now());
         const useTotwCard =
           Boolean(activeTotw) &&
-          (!dictionaryMatch[1] || (entry && entry.slug === activeTotw.slug));
+          (!requestedSlug || (entry && entry.slug === activeTotw.slug));
         meta = {
-          title: entry ? entry.term + ' — Equestrian Dictionary — ' + DEFAULT_TITLE :
+          title: groupMeta ? groupMeta.title :
+            entry ? entry.term + ' — Equestrian Dictionary — ' + DEFAULT_TITLE :
             'Equestrian Dictionary — ' + DEFAULT_TITLE,
-          description: entry ? entry.definition : 'Explore plain-language equestrian definitions for every discipline.',
+          description: groupMeta ? groupMeta.description :
+            entry ? entry.definition : 'Explore plain-language equestrian definitions for every discipline.',
           image: useTotwCard ?
             `${origin}${activeTotw.shareImagePath}` :
             dictionaryPreviewImage(entry, origin),
@@ -343,9 +370,10 @@ function sharePreviewHandler(db, {
             imageAlt: activeTotw.altText || `Term of the Week: ${activeTotw.term}`,
             twitterCard: 'summary_large_image',
           } : {}),
-          url: origin + '/Dictionary' + (entry ? '/' + entry.slug : ''),
+          url: groupMeta ? groupMeta.url :
+            origin + '/Dictionary' + (entry ? '/' + entry.slug : ''),
         };
-        if (dictionaryMatch[1] && !entry) cacheControl = 'public, max-age=60, s-maxage=120';
+        if (requestedSlug && !entry) cacheControl = 'public, max-age=60, s-maxage=120';
       } else if (horseMatch) {
         const rawHorseId = safeDecodeURIComponent(horseMatch[1]);
         const horse = await resolvePublicHorse(db, rawHorseId);

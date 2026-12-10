@@ -69,12 +69,14 @@ class _DictionaryPageState extends State<DictionaryPage> {
   String? _letter;
   bool _showBrowseFilters = false;
   bool _detailsExpanded = false;
+  String? _selectedSenseId;
 
   @override
   void didUpdateWidget(covariant DictionaryPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.slug != widget.slug) {
       _detailsExpanded = false;
+      _selectedSenseId = null;
     }
   }
 
@@ -134,9 +136,22 @@ class _DictionaryPageState extends State<DictionaryPage> {
       builder: (context, snapshot) {
         final entries = snapshot.data ?? [];
         final categories = _categoriesFor(entries);
-        final entry = widget.slug == null
+        final resolvedEntry = widget.slug == null
             ? null
             : DictionaryRepository.resolve(entries, widget.slug!);
+        final activeGroup = resolvedEntry == null
+            ? null
+            : dictionaryWordGroupForEntryId(resolvedEntry.id);
+        final groupSenses = activeGroup == null
+            ? const <ResolvedDictionarySense>[]
+            : resolvePublishedGroupSenses(activeGroup, entries);
+        final entry = (groupSenses.length > 1 && _selectedSenseId != null)
+            ? groupSenses
+                      .where((s) => s.spec.entryId == _selectedSenseId)
+                      .firstOrNull
+                      ?.entry ??
+                  resolvedEntry
+            : resolvedEntry;
         return Scaffold(
           appBar: ThemedAppBar(
             centerTitle: true,
@@ -243,7 +258,16 @@ class _DictionaryPageState extends State<DictionaryPage> {
                                           ],
                                         ),
                                       )
-                                    : _detail(entry, entries)
+                                    : _detail(
+                                        entry,
+                                        entries,
+                                        group: groupSenses.length > 1
+                                            ? activeGroup
+                                            : null,
+                                        groupSenses: groupSenses.length > 1
+                                            ? groupSenses
+                                            : const [],
+                                      )
                               : _browse(entries),
                         ),
                       ),
@@ -255,6 +279,41 @@ class _DictionaryPageState extends State<DictionaryPage> {
     );
   }
 
+  List<_DictionaryBrowseItem> _buildBrowseItems(List<DictionaryEntry> matches) {
+    final items = <_DictionaryBrowseItem>[];
+    final seenGroups = <String>{};
+    for (final entry in matches) {
+      final group = dictionaryWordGroupForEntryId(entry.id);
+      if (group != null) {
+        if (seenGroups.contains(group.slug)) continue;
+        final matchingSenses = matches
+            .where((m) => group.senses.any((s) => s.entryId == m.id))
+            .toList();
+        if (matchingSenses.length > 1) {
+          seenGroups.add(group.slug);
+          items.add(
+            _DictionaryBrowseItem(
+              title: group.headword,
+              slug: group.slug,
+              entry: matchingSenses.first,
+              senseCount: matchingSenses.length,
+            ),
+          );
+          continue;
+        }
+      }
+      items.add(
+        _DictionaryBrowseItem(
+          title: entry.term,
+          slug: entry.slug,
+          entry: entry,
+          senseCount: 1,
+        ),
+      );
+    }
+    return items;
+  }
+
   Widget _browse(List<DictionaryEntry> entries) {
     final identity = DictionaryContributorIdentity.fromContext(context);
     final categories = _categoriesFor(entries);
@@ -264,6 +323,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
       category: _category,
       letter: _letter,
     );
+    final browseItems = _buildBrowseItems(matches);
     final hasFilters =
         _search.text.trim().isNotEmpty || _category != null || _letter != null;
 
@@ -437,8 +497,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     }),
                     icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
                     label: Text(
-                      'Clear filters (${matches.length} '
-                      '${matches.length == 1 ? 'term' : 'terms'})',
+                      'Clear filters (${browseItems.length} '
+                      '${browseItems.length == 1 ? 'term' : 'terms'})',
                     ),
                   ),
                 ),
@@ -447,7 +507,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
           ),
         ),
         const SizedBox(height: 16),
-        if (matches.isEmpty)
+        if (browseItems.isEmpty)
           AppSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,7 +526,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
           )
         else
           _wordIndex(
-            matches,
+            browseItems,
             showLetterHeaders: _search.text.trim().isEmpty && _letter == null,
           ),
       ],
@@ -474,7 +534,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
   }
 
   Widget _wordIndex(
-    List<DictionaryEntry> matches, {
+    List<_DictionaryBrowseItem> items, {
     required bool showLetterHeaders,
   }) {
     return LayoutBuilder(
@@ -485,13 +545,13 @@ class _DictionaryPageState extends State<DictionaryPage> {
             ? 2
             : 1;
 
-        Widget buildGrid(List<DictionaryEntry> groupEntries) {
+        Widget buildGrid(List<_DictionaryBrowseItem> groupItems) {
           if (columns == 1) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final entry in groupEntries) ...[
-                  _termCard(entry),
+                for (final item in groupItems) ...[
+                  _termCard(item),
                   const SizedBox(height: 8),
                 ],
               ],
@@ -504,8 +564,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
             spacing: spacing,
             runSpacing: spacing,
             children: [
-              for (final entry in groupEntries)
-                SizedBox(width: cardWidth, child: _termCard(entry)),
+              for (final item in groupItems)
+                SizedBox(width: cardWidth, child: _termCard(item)),
             ],
           );
         }
@@ -513,17 +573,17 @@ class _DictionaryPageState extends State<DictionaryPage> {
         if (!showLetterHeaders) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: buildGrid(matches),
+            child: buildGrid(items),
           );
         }
 
-        final grouped = <String, List<DictionaryEntry>>{};
-        for (final entry in matches) {
-          final first = entry.term.trim().isNotEmpty
-              ? entry.term.trim()[0].toUpperCase()
+        final grouped = <String, List<_DictionaryBrowseItem>>{};
+        for (final item in items) {
+          final first = item.title.trim().isNotEmpty
+              ? item.title.trim()[0].toUpperCase()
               : '#';
           final bucket = RegExp('[A-Z]').hasMatch(first) ? first : '#';
-          grouped.putIfAbsent(bucket, () => []).add(entry);
+          grouped.putIfAbsent(bucket, () => []).add(item);
         }
         final letters = grouped.keys.toList()..sort();
         final theme = Theme.of(context);
@@ -566,13 +626,15 @@ class _DictionaryPageState extends State<DictionaryPage> {
     );
   }
 
-  Widget _termCard(DictionaryEntry entry) {
-    final matchedSyn = _matchedSynonym(entry, _search.text);
+  Widget _termCard(_DictionaryBrowseItem item) {
+    final matchedSyn = item.senseCount > 1
+        ? null
+        : _matchedSynonym(item.entry, _search.text);
     return AppSurfaceCard(
       padding: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-        onTap: () => context.push('/Dictionary/${entry.slug}'),
+        onTap: () => context.push('/Dictionary/${item.slug}'),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppTokens.spaceMd,
@@ -587,12 +649,14 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   spacing: 4,
                   children: [
                     Text(
-                      entry.term,
+                      item.title,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (matchedSyn != null)
+                    if (item.senseCount > 1)
+                      AppStatusBadge(label: '${item.senseCount} meanings')
+                    else if (matchedSyn != null)
                       AppStatusBadge(
                         label: 'Also called: $matchedSyn',
                         tone: AppStatusTone.coral,
@@ -613,7 +677,12 @@ class _DictionaryPageState extends State<DictionaryPage> {
     );
   }
 
-  Widget _detail(DictionaryEntry entry, List<DictionaryEntry> entries) {
+  Widget _detail(
+    DictionaryEntry entry,
+    List<DictionaryEntry> entries, {
+    DictionaryWordGroup? group,
+    List<ResolvedDictionarySense> groupSenses = const [],
+  }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accent = AppTokens.accentColor(context);
@@ -654,6 +723,9 @@ class _DictionaryPageState extends State<DictionaryPage> {
       for (var i = 0; i < allMedia.length; i++)
         if (i != firstImageIndex) allMedia[i],
     ];
+    final activeSense = groupSenses
+        .where((s) => s.entry.id == entry.id)
+        .firstOrNull;
 
     return AppSurfaceCard(
       padding: EdgeInsets.zero,
@@ -664,7 +736,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
           children: [
             HeroHeader(
               key: const Key('dictionaryHeroHeader'),
-              title: entry.term,
+              title: group != null ? group.headword : entry.term,
               imageUrl: heroUrl,
               imageKey: const Key('dictionaryHeroImage'),
               tapKey: const Key('dictionaryHeroTapTarget'),
@@ -728,43 +800,61 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  DecoratedBox(
-                    key: const Key('dictionaryConciseDefinition'),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHigh.withValues(
-                        alpha: isDark ? 0.36 : 0.6,
-                      ),
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border(left: BorderSide(color: accent, width: 3)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            entry.definition,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              height: 1.45,
-                              fontWeight: FontWeight.w500,
-                            ),
+                  if (groupSenses.length > 1)
+                    Column(
+                      key: const Key('dictionaryGroupedSenses'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 10,
+                      children: [
+                        for (final sense in groupSenses)
+                          _senseCard(
+                            sense,
+                            selected: sense.entry.id == entry.id,
+                            onSelect: () => setState(() {
+                              _selectedSenseId = sense.spec.entryId;
+                            }),
                           ),
-                          if (examples.isNotEmpty)
+                      ],
+                    )
+                  else
+                    DecoratedBox(
+                      key: const Key('dictionaryConciseDefinition'),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHigh
+                            .withValues(alpha: isDark ? 0.36 : 0.6),
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        border: Border(
+                          left: BorderSide(color: accent, width: 3),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 8,
+                          children: [
                             Text(
-                              'Example: ${examples.first}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppTokens.secondaryTextColor(context),
-                                fontStyle: FontStyle.italic,
+                              entry.definition,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                height: 1.45,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                        ],
+                            if (examples.isNotEmpty)
+                              Text(
+                                'Example: ${examples.first}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppTokens.secondaryTextColor(context),
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   if (synonyms.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
@@ -781,6 +871,11 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     child: AppOrnamentalDivider(height: 18, maxWidth: 320),
                   ),
                   _DictionaryDetailsDisclosure(
+                    title: activeSense != null
+                        ? 'Detailed explanation & related links — '
+                              '${activeSense.spec.order}. '
+                              '${activeSense.spec.label}'
+                        : 'Detailed explanation & related links',
                     expanded: _detailsExpanded,
                     summary: _detailsSummary(
                       hasExplanation: explanation.isNotEmpty,
@@ -1001,6 +1096,93 @@ class _DictionaryPageState extends State<DictionaryPage> {
     ),
   );
 
+  Widget _senseCard(
+    ResolvedDictionarySense sense, {
+    required bool selected,
+    required VoidCallback onSelect,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = AppTokens.accentColor(context);
+    final senseExamples = sense.entry
+        .strings('examples')
+        .where((item) => item.trim().isNotEmpty)
+        .toList();
+    final radius = BorderRadius.circular(AppTokens.radiusMd);
+
+    return DecoratedBox(
+      key: Key('dictionarySenseCard_${sense.spec.entryId}'),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh.withValues(
+          alpha: selected ? (isDark ? 0.42 : 0.68) : (isDark ? 0.22 : 0.38),
+        ),
+        borderRadius: radius,
+        border: Border(
+          left: BorderSide(
+            color: selected
+                ? accent
+                : theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+            width: 3,
+          ),
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onSelect,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${sense.spec.order}. ${sense.spec.label}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: selected
+                              ? accent
+                              : AppTokens.secondaryTextColor(context),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (selected)
+                        const AppStatusBadge(
+                          label: 'Selected',
+                          tone: AppStatusTone.coral,
+                        ),
+                    ],
+                  ),
+                  Text(
+                    sense.entry.definition,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      height: 1.45,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (senseExamples.isNotEmpty)
+                    Text(
+                      'Example: ${senseExamples.first}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppTokens.secondaryTextColor(context),
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   String _detailsSummary({
     required bool hasExplanation,
     required int relatedCount,
@@ -1014,13 +1196,29 @@ class _DictionaryPageState extends State<DictionaryPage> {
   }
 }
 
+class _DictionaryBrowseItem {
+  const _DictionaryBrowseItem({
+    required this.title,
+    required this.slug,
+    required this.entry,
+    required this.senseCount,
+  });
+
+  final String title;
+  final String slug;
+  final DictionaryEntry entry;
+  final int senseCount;
+}
+
 class _DictionaryDetailsDisclosure extends StatelessWidget {
   const _DictionaryDetailsDisclosure({
     required this.expanded,
     required this.summary,
     required this.onToggle,
+    this.title = 'Detailed explanation & related links',
   });
 
+  final String title;
   final bool expanded;
   final String summary;
   final VoidCallback onToggle;
@@ -1060,7 +1258,7 @@ class _DictionaryDetailsDisclosure extends StatelessWidget {
                       spacing: 2,
                       children: [
                         Text(
-                          'Detailed explanation & related links',
+                          title,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),

@@ -16,6 +16,24 @@ Represent English, Western, driving, ranch, therapeutic, recreational, and compe
 
 A term may have several meanings. Give each meaning a stable ID and distinct slug, clarify its context, and connect related meanings. Alternate spellings and synonyms point to the canonical meaning. Never silently change the meaning behind a published URL.
 
+### Multiple meanings under one heading
+
+When a familiar word has several reviewed equestrian meanings, present one visible headword in search and A–Z browsing, with numbered meanings together on one card. Show each meaning’s context, concise definition, and example so readers can discover the distinction without already knowing it. An exact phrase may focus the relevant meaning while keeping the other published meanings available.
+
+Keep a separate stable ID and slug for every meaning. Preserve meaning-specific links, media, attribution, revision history, and saved preferences. Group meanings through an explicit reviewed configuration, never by removing parentheses or merging similar names automatically. Only published meanings may appear; filters must not reveal drafts or silently discard the meaning opened by a direct link. Existing meaning URLs continue to open their historical meaning. Ambiguous bare words must not become automatic contextual links.
+
+### Context labels and parenthetical titles
+
+Use the familiar term as the visible Dictionary headword and show a short context label when needed. Do not invent a longer phrase solely to avoid a parenthetical qualifier. Until the interface supports separate context labels, a concise parenthetical qualifier is acceptable for a standalone meaning. Preserve published IDs, slugs, and useful prior titles as search routes when display wording changes. A display change never combines distinct meanings.
+
+### Skill associations
+
+Link a meaning to a skill when someone can use that meaning to practice, explain, or make a decision within the skill’s actual scope. A shared discipline or competition label alone is not enough. A useful standalone term may have no skill links (`skillIds: []`) when the curriculum has no suitable practice target. Record the reason privately and reconsider the link when relevant skills are added. Do not create a skill solely to give a Dictionary meaning somewhere to link.
+
+### Competition rules and field roles
+
+Define the term in plain language and identify the discipline, event, or organization when that scope is essential to its meaning. Use the explanation for practical distinctions and relevant safety or welfare information. Put dated scoring formulas, rule numbers, class-specific exceptions, and regional variations in `usage`. Keep urgent welfare guidance visible near the definition. Never present one organization’s rules as universal. Record the source edition, effective date, exact section, URL, and next review date privately.
+
 Treat subjective expressions such as “green” and “green broke” as descriptions needing context. Avoid presenting them as safety guarantees or standardized qualifications. Clinical, anatomical, and welfare claims require suitable editorial review.
 
 ## Community and privacy

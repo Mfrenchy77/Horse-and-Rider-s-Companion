@@ -220,6 +220,24 @@ DictionaryLookupResult lookupSelectedDictionaryTerm(
   final index = _indexFor(entries);
   final rawLower = trimmed.toLowerCase();
   final normalizedLower = normalized.toLowerCase();
+
+  final group =
+      dictionaryWordGroupForSlug(rawLower) ??
+      (normalizedLower.isEmpty
+          ? null
+          : dictionaryWordGroupForSlug(normalizedLower));
+  if (group != null) {
+    final senses = resolvePublishedGroupSenses(group, entries);
+    if (senses.length > 1) {
+      return DictionaryLookupResult(
+        normalizedQuery: group.headword,
+        ambiguousMatches: List<DictionaryEntry>.unmodifiable([
+          for (final sense in senses) sense.entry,
+        ]),
+      );
+    }
+  }
+
   final matches =
       index.lookupByKey[rawLower] ??
       (normalizedLower.isEmpty ? null : index.lookupByKey[normalizedLower]) ??
