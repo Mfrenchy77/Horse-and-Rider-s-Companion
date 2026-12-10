@@ -94,18 +94,18 @@ void main() {
   );
 
   test(
-    '493-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
+    '525-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
     'and Ranch Riding (8), fixes Pace vs space search, and avoids false "in and out" auto-highlights',
     () {
       final rawSeed =
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(rawSeed, hasLength(493));
+      expect(rawSeed, hasLength(525));
 
       final entries = [for (final item in rawSeed) DictionaryEntry(item)];
 
-      // Real 493-entry seed: searching "pace" returns ONLY Pace senses (and
+      // Real 525-entry seed: searching "pace" returns ONLY Pace senses (and
       // entries whose definition genuinely uses the word "pace"), NEVER "space".
       final paceSearch = DictionaryRepository.search(entries, query: 'pace');
       expect(paceSearch.take(2).map((e) => e.id).toList(), [

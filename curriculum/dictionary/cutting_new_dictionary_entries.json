@@ -1,0 +1,334 @@
+[
+  {
+    "id": "cutting",
+    "slug": "cutting",
+    "term": "Cutting",
+    "definition": "A Western cattle sport where a horse and rider separate one cow from a herd and keep it from returning.",
+    "explanation": "Once the cow is separated cleanly, the rider relaxes the rein hand so the horse can read and mirror the cow’s moves on its own.",
+    "synonyms": [
+      "cutting horse competition",
+      "cutting class"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In cutting, the rider stayed quiet while the horse mirrored every move the calf made."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "cow-sense",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Scoring, time limits, and penalties depend on the association, such as NCHA or AQHA.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA Judging Rules and Rules of Competition",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Standalone sport overview; bare word cutting stays manual-only to avoid everyday English false matches.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "herd-holder",
+    "slug": "herd-holder",
+    "term": "Herd Holder",
+    "definition": "A mounted helper who keeps the unworked cattle calm and grouped at the herd end of the arena.",
+    "explanation": "Good herd holders stop loose cattle from drifting into the working area while keeping pressure quiet and steady.",
+    "synonyms": [
+      "herd holders"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The two herd holders kept the rest of the bunch settled while we stepped in to pick a cow."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In NCHA cutting, contestants typically choose two herd holders to help position the herd.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA Judging Rules — Herd Holders",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Links to Rider Cattle Work for calm livestock positioning.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "turnback-horse",
+    "slug": "turnback-horse",
+    "term": "Turnback Horse",
+    "definition": "A helper horse and rider stationed down the arena to keep a cut cow from running off the working floor.",
+    "explanation": "Turnback riders guide a drifting cow gently back toward the center so the working horse can show its control without chasing the cow down the fence.",
+    "synonyms": [
+      "turnback horses",
+      "turnback rider",
+      "turnback riders"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The turnback horse stepped softly to the left to keep the steer in the middle of the arena."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone",
+      "point-of-balance-livestock"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In NCHA cutting, two turnback riders typically work across the time line opposite the herd.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA Judging Rules — Turnback Riders",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Links to Rider and Horse Cattle Work.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "deep-cut-cutting",
+    "slug": "deep-cut-cutting",
+    "term": "Deep Cut (Cutting)",
+    "definition": "Riding well inside the cattle herd to select and bring out a cow rather than taking an easy animal off the outer edge.",
+    "explanation": "Entering the herd quietly and calmly shows the horse’s focus and confidence without scattering the other cattle.",
+    "synonyms": [
+      "deep in the herd",
+      "deep cut"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "She rode quietly deep in the herd to bring out a fresh steer without disturbing the bunch."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "NCHA rules award credit for clean deep cuts and penalize skimming cattle off the edge of the herd.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA Judging Rules — Degree of Difficulty / Deep Cut",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Manual-only to avoid generic deep cut phrasing.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hot-quit-cutting",
+    "slug": "hot-quit-cutting",
+    "term": "Hot Quit (Cutting)",
+    "definition": "Stopping work on a cow before it has stopped, turned away, or moved past the turnback riders.",
+    "explanation": "In cutting competitions, riders must wait until the cow is clearly finished or turned away before letting it go and picking another animal.",
+    "synonyms": [
+      "hot quit",
+      "quitting a cow early"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "He waited an extra beat for the steer to turn away so he wouldn’t draw a hot quit penalty."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Under NCHA Judging Rule 13, a hot quit carries a 3-point penalty; check your association’s current rulebook.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA Judging Rule 13 — Hot Quit",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Standalone scoring rule.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cut-a-cow",
+    "slug": "cut-a-cow",
+    "term": "Cutting a Cow",
+    "definition": "Quietly separating one chosen animal from a group of cattle and bringing it into open space.",
+    "explanation": "Riders read the cattle’s flight zone and point of balance so the chosen cow steps away cleanly without stirring up the rest of the herd.",
+    "synonyms": [
+      "cut a cow",
+      "shaping a cow"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced cutting a cow calmly at a walk before asking for quicker turns."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone",
+      "point-of-balance-livestock"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Used both in everyday ranch sorting and in competitive cutting and herd work.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA / Ranch Stockmanship Terminology",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Practical cattle work ability linked to Rider and Horse Cattle Work.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "time-line-cutting",
+    "slug": "time-line-cutting",
+    "term": "Time Line (Cutting)",
+    "definition": "The marked line across a cutting arena that starts the run clock when crossed and marks the boundary for turnback riders.",
+    "explanation": "Crossing the time line signals the start of the timed run, and turnback horses use it as a reference when helping control cattle.",
+    "synonyms": [
+      "cutting time line",
+      "cutting timeline"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "The rider paused to settle her horse before walking across the cutting time line."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Exact line placement and run length depend on the sanctioning organization’s rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Cutting research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NCHA Arena & Timing Rules",
+          "url": "https://www.nchacutting.com/"
+        }
+      ],
+      "reviewNotes": "Standalone arena/timing marker.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

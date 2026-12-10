@@ -1,0 +1,474 @@
+[
+  {
+    "id": "roping",
+    "slug": "roping",
+    "term": "Roping",
+    "definition": "Catching livestock with a thrown loop of rope, used in ranch work and timed Western competitions.",
+    "explanation": "Practical ranch roping focuses on calm stock handling for doctoring or sorting, while arena events test accuracy and speed under specific rules.",
+    "synonyms": [
+      "cattle roping",
+      "roping event"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "Before trying live roping, we worked on ground roping and introducing the horse to the sound of a swinging loop."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "flight-zone"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Always learn rope handling and horse preparation with an experienced instructor to protect both people and livestock.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AQHA / PRCA Roping Overview",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Standalone activity overview; manual-only to avoid generic word overlap.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "team-roping",
+    "slug": "team-roping",
+    "term": "Team Roping",
+    "definition": "A timed Western event in which two mounted partners—a header and a heeler—catch a steer by the horns and hind legs.",
+    "explanation": "The header catches the front end and turns the steer so the heeler can catch both hind legs, then both horses face each other to stop the clock.",
+    "synonyms": [
+      "heading and heeling"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "In team roping, clear timing between the header and heeler matters as much as a fast horse."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "rollback"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Legal head catches, leg penalties, and barrier rules depend on the association, such as PRCA, USTRC, or AQHA.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PRCA / AQHA Team Roping Rules",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Standalone competition format.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "breakaway-roping",
+    "slug": "breakaway-roping",
+    "term": "Breakaway Roping",
+    "definition": "A timed roping event where the rope is tied to the saddle horn with light string that snaps free once the calf is caught.",
+    "explanation": "When the rider catches the calf and the horse stops, the rope pulls tight, breaks the string, and releases a flag that stops the clock without throwing the calf.",
+    "synonyms": [
+      "breakaway calf roping",
+      "breakaway roping class"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "Her horse stayed quiet in the box and stopped cleanly as the breakaway roping string snapped."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Never confuse a breakaway roping string with a breakaway halter; check event rules for legal catches and string standards.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "WPRA / PRCA / AQHA Breakaway Roping Overview",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Standalone competition format; omits bare breakaway alias to avoid halter ambiguity.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranch-roping",
+    "slug": "ranch-roping",
+    "term": "Ranch Roping",
+    "definition": "Calm, low-stress roping focused on practical stockmanship, quiet cattle movement, and clean throws rather than high speed.",
+    "explanation": "Ranch ropers prioritize keeping the cattle settled and using smooth loops suited to everyday pasture or branding-pen work.",
+    "synonyms": [
+      "vaquero roping",
+      "stockmanship roping"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Ranch"
+    ],
+    "examples": [
+      "In ranch roping, we trotted quietly into position instead of chasing the steer at a run."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone",
+      "point-of-balance-livestock"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling",
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Competitions and clinics set their own rules for legal shots, dallying, and livestock handling.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Ranch Roping & Stockmanship Practices",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Links to mounted object handling and cattle work.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "header-roping",
+    "slug": "header-roping",
+    "term": "Header (Roping)",
+    "definition": "The first rider in team roping who catches the steer’s horns or head and turns it for the partner.",
+    "explanation": "After catching and dallying, the header guides the steer smoothly to the left so the heeler has a clean, steady shot at the hind legs.",
+    "synonyms": [
+      "team roping header",
+      "heading horse"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "As the header, he waited for the steer to clear the corner before setting up the turn."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In most team roping rules, legal head catches are around both horns, the neck, or one horn and the nose (half-head).",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PRCA / AQHA Team Roping — Header Role",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Manual-only because header is common non-horse vocabulary.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "heeler-roping",
+    "slug": "heeler-roping",
+    "term": "Heeler (Roping)",
+    "definition": "The second rider in team roping who catches the steer’s hind legs after the header turns it.",
+    "explanation": "The heeler matches speed with the turning steer, times the throw as the hind feet hop, dallies, and stops smoothly to finish the run.",
+    "synonyms": [
+      "team roping heeler",
+      "heeling horse"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "The heeler kept his horse balanced on the steer’s left hip until the turn was set."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Catching only one hind leg commonly carries a 5-second penalty; check your event’s rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PRCA / AQHA Team Roping — Heeler Role",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Manual-only to avoid dog-breed or everyday ambiguity.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "dally-roping",
+    "slug": "dally-roping",
+    "term": "Dally",
+    "definition": "Wrapping the loose end of a lariat around the saddle horn after catching livestock so the rope can hold or slip safely under tension.",
+    "explanation": "Taking a dally instead of tying hard-and-fast lets the rope give if needed, helping protect the horse, rider, and animal from sudden shock. Keep your thumb up and clear of the horn so fingers cannot be trapped under the wraps.",
+    "synonyms": [
+      "dallying",
+      "taking a dally",
+      "dally wraps"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Safety"
+    ],
+    "examples": [
+      "Practice taking a clean dally on a stationary dummy with your thumb up before ever roping live cattle."
+    ],
+    "relatedTerms": [
+      "tack",
+      "working-cow-horse"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Comes from the Spanish phrase dar la vuelta (to take a turn). Use properly fitted rubber horn wrap and gloves when learning.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Western Roping Safety & Dally Technique",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Manual-only; keeps hand/thumb safety warning right in explanation.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "roping-box",
+    "slug": "roping-box",
+    "term": "Roping Box",
+    "definition": "The fenced starting chute beside the cattle chute where a horse and rider wait before leaving to rope.",
+    "explanation": "A calm, patient horse in the roping box waits for the rider’s cue rather than rushing the barrier or getting anxious.",
+    "synonyms": [
+      "heading box",
+      "heeling box"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "We spent extra time letting the gelding stand quietly and relax in the roping box."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Box depth and scoring lines vary by arena and association rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AQHA / PRCA Timed Event Arena Setup",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Standalone arena structure.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "barrier-roping",
+    "slug": "barrier-roping",
+    "term": "Barrier (Roping)",
+    "definition": "A release rope stretched across the front of the roping box to give the steer or calf a set head start.",
+    "explanation": "When the livestock reaches the designated distance, the barrier releases cleanly. Leaving too early breaks the barrier and adds a time penalty.",
+    "synonyms": [
+      "roping barrier",
+      "breaking the barrier"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "He waited for the steer to hit the score line so he wouldn’t break the roping barrier."
+    ],
+    "relatedTerms": [
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Breaking the barrier commonly adds a 10-second penalty in rodeo and association timed events; check current rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PRCA / AQHA Barrier Rules",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Manual-only because bare word barrier is everyday English.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "honda-lariat",
+    "slug": "honda-lariat",
+    "term": "Honda (Lariat)",
+    "definition": "The small rigid eye or knot at the end of a lariat through which the main rope slides to form a throwing loop.",
+    "explanation": "The weight and shape of the honda affect how smoothly the loop opens and travels through the air. Quick-release or breakaway hondas are used for specific safety setups.",
+    "synonyms": [
+      "lariat honda",
+      "rope honda",
+      "honda knot"
+    ],
+    "categories": [
+      "Western",
+      "Equipment"
+    ],
+    "examples": [
+      "Before practice, I checked the rope honda for wear so the loop would slide smoothly."
+    ],
+    "relatedTerms": [
+      "tack"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Hondas may be tied in the rope itself or fitted with rawhide, metal, or burner inserts depending on the rope and activity.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Roping research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Western Lariat Anatomy & Equipment",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Manual-only because bare Honda is a brand name.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

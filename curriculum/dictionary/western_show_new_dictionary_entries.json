@@ -1,0 +1,337 @@
+[
+  {
+    "id": "western-pleasure",
+    "slug": "western-pleasure",
+    "term": "Western Pleasure",
+    "definition": "A judged group rail class evaluating a horse’s smooth, relaxed gaits, manners, and ease of ride in Western tack.",
+    "explanation": "Judges look for a quiet, willing horse with a steady walk, jog, and lope on light contact without stiffness, rushing, or resistance.",
+    "synonyms": [
+      "western pleasure class"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In Western Pleasure, the judge evaluated each horse’s rhythm and relaxation in both directions along the rail."
+    ],
+    "relatedTerms": [
+      "trot",
+      "canter",
+      "transitions",
+      "draped-rein"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Judging standards emphasize natural, functional movement and good manners; check your breed or show association’s current rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AQHA Western Pleasure Rules",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Standalone show class overview.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "western-horsemanship",
+    "slug": "western-horsemanship",
+    "term": "Western Horsemanship",
+    "definition": "A judged Western class focused on the rider’s seat, body position, and quiet, accurate control through a pattern and optional rail work.",
+    "explanation": "While the horse’s training supports a smooth performance, the rider is the primary subject being evaluated for balance, clarity of cues, and accuracy.",
+    "synonyms": [
+      "horsemanship class",
+      "western horsemanship class"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "She practiced smooth transitions and square halts to prepare for Western Horsemanship."
+    ],
+    "relatedTerms": [
+      "aids",
+      "transitions",
+      "half-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance",
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Patterns often combine walk, jog, lope, stops, backs, turns, and sidepasses; one-handed vs. two-handed rein rules depend on tack and division.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AQHA Western Horsemanship Rules",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Links to Rider Seat & Balance and Steering & Navigation.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "showmanship-at-halter",
+    "slug": "showmanship-at-halter",
+    "term": "Showmanship at Halter",
+    "definition": "An in-hand judged class evaluating how accurately, safely, and smoothly a handler presents a horse through a pattern and inspection.",
+    "explanation": "The handler is judged on leading precision, setup, turns, backing, and staying out of the judge’s line of sight—not on the horse’s body conformation alone.",
+    "synonyms": [
+      "showmanship",
+      "halter showmanship",
+      "showmanship class"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Handling"
+    ],
+    "examples": [
+      "In Showmanship at Halter, we practiced crisp walk-to-trot transitions and a square setup."
+    ],
+    "relatedTerms": [
+      "halter",
+      "turn-on-the-haunches"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Common in AQHA, APHA, 4-H, and open shows; check the posted pattern and rulebook for turn and setup expectations.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AQHA / Extension Showmanship at Halter Guide",
+          "url": "https://horses.extension.org/"
+        }
+      ],
+      "reviewNotes": "Links to Rider In-Hand Leading.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "quarter-system-showmanship",
+    "slug": "quarter-system-showmanship",
+    "term": "Quarter System (Showmanship)",
+    "definition": "An imaginary four-part grid around the horse that helps a showmanship handler stay opposite the judge during inspection.",
+    "explanation": "Dividing the horse front-to-back and side-to-side lets the handler shift sides cleanly as the judge walks around, keeping the judge’s view unobstructed and the handler in a safe spot.",
+    "synonyms": [
+      "quarter system",
+      "quarter method"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Handling"
+    ],
+    "examples": [
+      "As the judge stepped past the horse’s tail, the handler crossed smoothly in front using the quarter system."
+    ],
+    "relatedTerms": [
+      "halter"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Always move calmly and safely around the horse’s front—never behind the hindquarters—when switching sides during inspection.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension / AQHA Showmanship Quarter System",
+          "url": "https://horses.extension.org/"
+        }
+      ],
+      "reviewNotes": "Manual-only because quarter appears in everyday fractions and quarters.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rail-class",
+    "slug": "rail-class",
+    "term": "Rail Class",
+    "definition": "A judged riding class where competitors work together around the arena perimeter as the judge calls gaits and directions.",
+    "explanation": "Unlike an individual pattern, riders in a rail class must manage spacing, safe passing, and timing while showing their horse’s gaits in a group.",
+    "synonyms": [
+      "rail work class",
+      "group rail class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In a busy rail class, I planned my pass early so we stayed clear of slower horses."
+    ],
+    "relatedTerms": [
+      "working-western-rail",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Used across Western, English, Saddle Seat, and driving divisions with discipline-specific gaits and rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "General Show Class Formats — Rail vs. Pattern",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Links to Riding with Others.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pattern-class",
+    "slug": "pattern-class",
+    "term": "Pattern Class",
+    "definition": "A judged class where each horse and rider enter one at a time to perform a posted sequence of maneuvers.",
+    "explanation": "Pattern classes test planning, accuracy at markers, and smooth transitions from start to finish without other horses sharing the floor.",
+    "synonyms": [
+      "individual pattern class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We walked the arena on foot before the pattern class to plan where each transition would happen."
+    ],
+    "relatedTerms": [
+      "off-pattern",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Examples include Ranch Riding (AQHA), Horsemanship, Equitation, Reining, and Trail.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "General Show Class Formats — Pattern Classes",
+          "url": "https://www.aqha.com/"
+        }
+      ],
+      "reviewNotes": "Links to Rider Steering & Navigation.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "equitation",
+    "slug": "equitation",
+    "term": "Equitation",
+    "definition": "A judged riding class or evaluation focused on the rider’s position, balance, and quiet, effective use of aids.",
+    "explanation": "Equitation tests how well the rider supports and guides the horse through flatwork, patterns, or fences, rather than judging the horse’s movement alone.",
+    "synonyms": [
+      "saddle seat equitation",
+      "equitation class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "During equitation practice, our coach had us drop stirrups briefly to check our balance."
+    ],
+    "relatedTerms": [
+      "hunt-seat-equitation",
+      "aids",
+      "self-carriage",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Offered across Hunt Seat, Saddle Seat, and Western (often called Horsemanship) divisions under each organization’s rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Western Show research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF / AQHA Equitation Overview",
+          "url": "https://www.usef.org/"
+        }
+      ],
+      "reviewNotes": "Links to Rider Seat & Balance; preserves distinct published hunt-seat-equitation record.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

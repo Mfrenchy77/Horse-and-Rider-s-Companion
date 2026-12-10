@@ -18505,5 +18505,1103 @@
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "cutting",
+    "slug": "cutting",
+    "term": "Cutting",
+    "definition": "A Western cattle sport where a horse and rider separate one cow from a herd and keep it from returning.",
+    "explanation": "Once the cow is separated cleanly, the rider relaxes the rein hand so the horse can read and mirror the cow’s moves on its own.",
+    "synonyms": [
+      "cutting horse competition",
+      "cutting class"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In cutting, the rider stayed quiet while the horse mirrored every move the calf made."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "cow-sense",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Scoring, time limits, and penalties depend on the association, such as NCHA or AQHA.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "herd-holder",
+    "slug": "herd-holder",
+    "term": "Herd Holder",
+    "definition": "A mounted helper who keeps the unworked cattle calm and grouped at the herd end of the arena.",
+    "explanation": "Good herd holders stop loose cattle from drifting into the working area while keeping pressure quiet and steady.",
+    "synonyms": [
+      "herd holders"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The two herd holders kept the rest of the bunch settled while we stepped in to pick a cow."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In NCHA cutting, contestants typically choose two herd holders to help position the herd.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "turnback-horse",
+    "slug": "turnback-horse",
+    "term": "Turnback Horse",
+    "definition": "A helper horse and rider stationed down the arena to keep a cut cow from running off the working floor.",
+    "explanation": "Turnback riders guide a drifting cow gently back toward the center so the working horse can show its control without chasing the cow down the fence.",
+    "synonyms": [
+      "turnback horses",
+      "turnback rider",
+      "turnback riders"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The turnback horse stepped softly to the left to keep the steer in the middle of the arena."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone",
+      "point-of-balance-livestock"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In NCHA cutting, two turnback riders typically work across the time line opposite the herd.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "deep-cut-cutting",
+    "slug": "deep-cut-cutting",
+    "term": "Deep Cut (Cutting)",
+    "definition": "Riding well inside the cattle herd to select and bring out a cow rather than taking an easy animal off the outer edge.",
+    "explanation": "Entering the herd quietly and calmly shows the horse’s focus and confidence without scattering the other cattle.",
+    "synonyms": [
+      "deep in the herd",
+      "deep cut"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "She rode quietly deep in the herd to bring out a fresh steer without disturbing the bunch."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "NCHA rules award credit for clean deep cuts and penalize skimming cattle off the edge of the herd.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hot-quit-cutting",
+    "slug": "hot-quit-cutting",
+    "term": "Hot Quit (Cutting)",
+    "definition": "Stopping work on a cow before it has stopped, turned away, or moved past the turnback riders.",
+    "explanation": "In cutting competitions, riders must wait until the cow is clearly finished or turned away before letting it go and picking another animal.",
+    "synonyms": [
+      "hot quit",
+      "quitting a cow early"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "He waited an extra beat for the steer to turn away so he wouldn’t draw a hot quit penalty."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Under NCHA Judging Rule 13, a hot quit carries a 3-point penalty; check your association’s current rulebook.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "cut-a-cow",
+    "slug": "cut-a-cow",
+    "term": "Cutting a Cow",
+    "definition": "Quietly separating one chosen animal from a group of cattle and bringing it into open space.",
+    "explanation": "Riders read the cattle’s flight zone and point of balance so the chosen cow steps away cleanly without stirring up the rest of the herd.",
+    "synonyms": [
+      "cut a cow",
+      "shaping a cow"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced cutting a cow calmly at a walk before asking for quicker turns."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone",
+      "point-of-balance-livestock"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Used both in everyday ranch sorting and in competitive cutting and herd work.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "time-line-cutting",
+    "slug": "time-line-cutting",
+    "term": "Time Line (Cutting)",
+    "definition": "The marked line across a cutting arena that starts the run clock when crossed and marks the boundary for turnback riders.",
+    "explanation": "Crossing the time line signals the start of the timed run, and turnback horses use it as a reference when helping control cattle.",
+    "synonyms": [
+      "cutting time line",
+      "cutting timeline"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "The rider paused to settle her horse before walking across the cutting time line."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Exact line placement and run length depend on the sanctioning organization’s rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "roping",
+    "slug": "roping",
+    "term": "Roping",
+    "definition": "Catching livestock with a thrown loop of rope, used in ranch work and timed Western competitions.",
+    "explanation": "Practical ranch roping focuses on calm stock handling for doctoring or sorting, while arena events test accuracy and speed under specific rules.",
+    "synonyms": [
+      "cattle roping",
+      "roping event"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "Before trying live roping, we worked on ground roping and introducing the horse to the sound of a swinging loop."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "flight-zone"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Always learn rope handling and horse preparation with an experienced instructor to protect both people and livestock.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "team-roping",
+    "slug": "team-roping",
+    "term": "Team Roping",
+    "definition": "A timed Western event in which two mounted partners—a header and a heeler—catch a steer by the horns and hind legs.",
+    "explanation": "The header catches the front end and turns the steer so the heeler can catch both hind legs, then both horses face each other to stop the clock.",
+    "synonyms": [
+      "heading and heeling"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "In team roping, clear timing between the header and heeler matters as much as a fast horse."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "rollback"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Legal head catches, leg penalties, and barrier rules depend on the association, such as PRCA, USTRC, or AQHA.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "breakaway-roping",
+    "slug": "breakaway-roping",
+    "term": "Breakaway Roping",
+    "definition": "A timed roping event where the rope is tied to the saddle horn with light string that snaps free once the calf is caught.",
+    "explanation": "When the rider catches the calf and the horse stops, the rope pulls tight, breaks the string, and releases a flag that stops the clock without throwing the calf.",
+    "synonyms": [
+      "breakaway calf roping",
+      "breakaway roping class"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "Her horse stayed quiet in the box and stopped cleanly as the breakaway roping string snapped."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Never confuse a breakaway roping string with a breakaway halter; check event rules for legal catches and string standards.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranch-roping",
+    "slug": "ranch-roping",
+    "term": "Ranch Roping",
+    "definition": "Calm, low-stress roping focused on practical stockmanship, quiet cattle movement, and clean throws rather than high speed.",
+    "explanation": "Ranch ropers prioritize keeping the cattle settled and using smooth loops suited to everyday pasture or branding-pen work.",
+    "synonyms": [
+      "vaquero roping",
+      "stockmanship roping"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Ranch"
+    ],
+    "examples": [
+      "In ranch roping, we trotted quietly into position instead of chasing the steer at a run."
+    ],
+    "relatedTerms": [
+      "herd-work",
+      "flight-zone",
+      "point-of-balance-livestock"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling",
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Competitions and clinics set their own rules for legal shots, dallying, and livestock handling.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "header-roping",
+    "slug": "header-roping",
+    "term": "Header (Roping)",
+    "definition": "The first rider in team roping who catches the steer’s horns or head and turns it for the partner.",
+    "explanation": "After catching and dallying, the header guides the steer smoothly to the left so the heeler has a clean, steady shot at the hind legs.",
+    "synonyms": [
+      "team roping header",
+      "heading horse"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "As the header, he waited for the steer to clear the corner before setting up the turn."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In most team roping rules, legal head catches are around both horns, the neck, or one horn and the nose (half-head).",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "heeler-roping",
+    "slug": "heeler-roping",
+    "term": "Heeler (Roping)",
+    "definition": "The second rider in team roping who catches the steer’s hind legs after the header turns it.",
+    "explanation": "The heeler matches speed with the turning steer, times the throw as the hind feet hop, dallies, and stops smoothly to finish the run.",
+    "synonyms": [
+      "team roping heeler",
+      "heeling horse"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "The heeler kept his horse balanced on the steer’s left hip until the turn was set."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Catching only one hind leg commonly carries a 5-second penalty; check your event’s rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "dally-roping",
+    "slug": "dally-roping",
+    "term": "Dally",
+    "definition": "Wrapping the loose end of a lariat around the saddle horn after catching livestock so the rope can hold or slip safely under tension.",
+    "explanation": "Taking a dally instead of tying hard-and-fast lets the rope give if needed, helping protect the horse, rider, and animal from sudden shock. Keep your thumb up and clear of the horn so fingers cannot be trapped under the wraps.",
+    "synonyms": [
+      "dallying",
+      "taking a dally",
+      "dally wraps"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Safety"
+    ],
+    "examples": [
+      "Practice taking a clean dally on a stationary dummy with your thumb up before ever roping live cattle."
+    ],
+    "relatedTerms": [
+      "tack",
+      "working-cow-horse"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Comes from the Spanish phrase dar la vuelta (to take a turn). Use properly fitted rubber horn wrap and gloves when learning.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "roping-box",
+    "slug": "roping-box",
+    "term": "Roping Box",
+    "definition": "The fenced starting chute beside the cattle chute where a horse and rider wait before leaving to rope.",
+    "explanation": "A calm, patient horse in the roping box waits for the rider’s cue rather than rushing the barrier or getting anxious.",
+    "synonyms": [
+      "heading box",
+      "heeling box"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "We spent extra time letting the gelding stand quietly and relax in the roping box."
+    ],
+    "relatedTerms": [
+      "working-cow-horse",
+      "transitions"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Box depth and scoring lines vary by arena and association rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "barrier-roping",
+    "slug": "barrier-roping",
+    "term": "Barrier (Roping)",
+    "definition": "A release rope stretched across the front of the roping box to give the steer or calf a set head start.",
+    "explanation": "When the livestock reaches the designated distance, the barrier releases cleanly. Leaving too early breaks the barrier and adds a time penalty.",
+    "synonyms": [
+      "roping barrier",
+      "breaking the barrier"
+    ],
+    "categories": [
+      "Western",
+      "Cattle Work",
+      "Competition"
+    ],
+    "examples": [
+      "He waited for the steer to hit the score line so he wouldn’t break the roping barrier."
+    ],
+    "relatedTerms": [
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Breaking the barrier commonly adds a 10-second penalty in rodeo and association timed events; check current rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "honda-lariat",
+    "slug": "honda-lariat",
+    "term": "Honda (Lariat)",
+    "definition": "The small rigid eye or knot at the end of a lariat through which the main rope slides to form a throwing loop.",
+    "explanation": "The weight and shape of the honda affect how smoothly the loop opens and travels through the air. Quick-release or breakaway hondas are used for specific safety setups.",
+    "synonyms": [
+      "lariat honda",
+      "rope honda",
+      "honda knot"
+    ],
+    "categories": [
+      "Western",
+      "Equipment"
+    ],
+    "examples": [
+      "Before practice, I checked the rope honda for wear so the loop would slide smoothly."
+    ],
+    "relatedTerms": [
+      "tack"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Hondas may be tied in the rope itself or fitted with rawhide, metal, or burner inserts depending on the rope and activity.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "western-pleasure",
+    "slug": "western-pleasure",
+    "term": "Western Pleasure",
+    "definition": "A judged group rail class evaluating a horse’s smooth, relaxed gaits, manners, and ease of ride in Western tack.",
+    "explanation": "Judges look for a quiet, willing horse with a steady walk, jog, and lope on light contact without stiffness, rushing, or resistance.",
+    "synonyms": [
+      "western pleasure class"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In Western Pleasure, the judge evaluated each horse’s rhythm and relaxation in both directions along the rail."
+    ],
+    "relatedTerms": [
+      "trot",
+      "canter",
+      "transitions",
+      "draped-rein"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Judging standards emphasize natural, functional movement and good manners; check your breed or show association’s current rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "western-horsemanship",
+    "slug": "western-horsemanship",
+    "term": "Western Horsemanship",
+    "definition": "A judged Western class focused on the rider’s seat, body position, and quiet, accurate control through a pattern and optional rail work.",
+    "explanation": "While the horse’s training supports a smooth performance, the rider is the primary subject being evaluated for balance, clarity of cues, and accuracy.",
+    "synonyms": [
+      "horsemanship class",
+      "western horsemanship class"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "She practiced smooth transitions and square halts to prepare for Western Horsemanship."
+    ],
+    "relatedTerms": [
+      "aids",
+      "transitions",
+      "half-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance",
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Patterns often combine walk, jog, lope, stops, backs, turns, and sidepasses; one-handed vs. two-handed rein rules depend on tack and division.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "showmanship-at-halter",
+    "slug": "showmanship-at-halter",
+    "term": "Showmanship at Halter",
+    "definition": "An in-hand judged class evaluating how accurately, safely, and smoothly a handler presents a horse through a pattern and inspection.",
+    "explanation": "The handler is judged on leading precision, setup, turns, backing, and staying out of the judge’s line of sight—not on the horse’s body conformation alone.",
+    "synonyms": [
+      "showmanship",
+      "halter showmanship",
+      "showmanship class"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Handling"
+    ],
+    "examples": [
+      "In Showmanship at Halter, we practiced crisp walk-to-trot transitions and a square setup."
+    ],
+    "relatedTerms": [
+      "halter",
+      "turn-on-the-haunches"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Common in AQHA, APHA, 4-H, and open shows; check the posted pattern and rulebook for turn and setup expectations.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "quarter-system-showmanship",
+    "slug": "quarter-system-showmanship",
+    "term": "Quarter System (Showmanship)",
+    "definition": "An imaginary four-part grid around the horse that helps a showmanship handler stay opposite the judge during inspection.",
+    "explanation": "Dividing the horse front-to-back and side-to-side lets the handler shift sides cleanly as the judge walks around, keeping the judge’s view unobstructed and the handler in a safe spot.",
+    "synonyms": [
+      "quarter system",
+      "quarter method"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Handling"
+    ],
+    "examples": [
+      "As the judge stepped past the horse’s tail, the handler crossed smoothly in front using the quarter system."
+    ],
+    "relatedTerms": [
+      "halter"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Always move calmly and safely around the horse’s front—never behind the hindquarters—when switching sides during inspection.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "rail-class",
+    "slug": "rail-class",
+    "term": "Rail Class",
+    "definition": "A judged riding class where competitors work together around the arena perimeter as the judge calls gaits and directions.",
+    "explanation": "Unlike an individual pattern, riders in a rail class must manage spacing, safe passing, and timing while showing their horse’s gaits in a group.",
+    "synonyms": [
+      "rail work class",
+      "group rail class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In a busy rail class, I planned my pass early so we stayed clear of slower horses."
+    ],
+    "relatedTerms": [
+      "working-western-rail",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Used across Western, English, Saddle Seat, and driving divisions with discipline-specific gaits and rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "pattern-class",
+    "slug": "pattern-class",
+    "term": "Pattern Class",
+    "definition": "A judged class where each horse and rider enter one at a time to perform a posted sequence of maneuvers.",
+    "explanation": "Pattern classes test planning, accuracy at markers, and smooth transitions from start to finish without other horses sharing the floor.",
+    "synonyms": [
+      "individual pattern class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We walked the arena on foot before the pattern class to plan where each transition would happen."
+    ],
+    "relatedTerms": [
+      "off-pattern",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Examples include Ranch Riding (AQHA), Horsemanship, Equitation, Reining, and Trail.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "equitation",
+    "slug": "equitation",
+    "term": "Equitation",
+    "definition": "A judged riding class or evaluation focused on the rider’s position, balance, and quiet, effective use of aids.",
+    "explanation": "Equitation tests how well the rider supports and guides the horse through flatwork, patterns, or fences, rather than judging the horse’s movement alone.",
+    "synonyms": [
+      "saddle seat equitation",
+      "equitation class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "During equitation practice, our coach had us drop stirrups briefly to check our balance."
+    ],
+    "relatedTerms": [
+      "hunt-seat-equitation",
+      "aids",
+      "self-carriage",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Offered across Hunt Seat, Saddle Seat, and Western (often called Horsemanship) divisions under each organization’s rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "equine-assisted-services",
+    "slug": "equine-assisted-services",
+    "term": "Equine-Assisted Services",
+    "definition": "An umbrella term for adaptive horsemanship, licensed therapy incorporating horses, and horse-assisted learning programs.",
+    "explanation": "It separates recreational adaptive riding and horsemanship instruction from medical therapy services delivered by licensed healthcare professionals.",
+    "synonyms": [
+      "EAS"
+    ],
+    "categories": [
+      "Riding",
+      "Welfare",
+      "Safety"
+    ],
+    "examples": [
+      "The center offers several equine-assisted services, including adaptive riding lessons and ground horsemanship."
+    ],
+    "relatedTerms": [
+      "aids",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Industry consensus terminology recognized by PATH Intl. and partner organizations.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "therapeutic-riding",
+    "slug": "therapeutic-riding",
+    "term": "Therapeutic Riding",
+    "definition": "Adaptive riding and horsemanship instruction led by a trained instructor for people with physical, cognitive, or emotional disabilities.",
+    "explanation": "Often called adaptive riding, it focuses on teaching horsemanship skills safely with individualized support and equipment rather than providing medical treatment.",
+    "synonyms": [
+      "adaptive riding",
+      "therapeutic horsemanship"
+    ],
+    "categories": [
+      "Riding",
+      "Welfare",
+      "Safety"
+    ],
+    "examples": [
+      "In adaptive riding, the instructor matched the rider with a steady mare and a mounting ramp."
+    ],
+    "relatedTerms": [
+      "aids",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Distinct from hippotherapy, which is a medical treatment provided by a licensed physical, occupational, or speech therapist.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "hippotherapy",
+    "slug": "hippotherapy",
+    "term": "Hippotherapy",
+    "definition": "A medical treatment strategy in which a licensed physical, occupational, or speech therapist uses a horse’s movement as part of a clinical plan.",
+    "explanation": "Unlike adaptive riding lessons that teach riding skills, hippotherapy is healthcare treatment directed toward specific clinical therapy goals.",
+    "synonyms": [
+      "equine-assisted therapy"
+    ],
+    "categories": [
+      "Welfare",
+      "Health"
+    ],
+    "examples": [
+      "The physical therapist used hippotherapy at a steady walk to work on core stability."
+    ],
+    "relatedTerms": [
+      "walk",
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Performed only by appropriately licensed medical or rehabilitation professionals with trained equine support.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "para-equestrian",
+    "slug": "para-equestrian",
+    "term": "Para-Equestrian",
+    "definition": "Competitive equestrian sports, such as Para Dressage and Para Driving, organized for athletes with measurable physical or visual impairments.",
+    "explanation": "Athletes compete in classification grades based on functional ability so tests match the rider or driver’s capabilities while upholding high horsemanship standards.",
+    "synonyms": [
+      "para dressage"
+    ],
+    "categories": [
+      "Competition",
+      "Riding",
+      "Dressage"
+    ],
+    "examples": [
+      "In Para-Equestrian dressage, judges evaluate the horse’s harmony and training just as in any dressage test."
+    ],
+    "relatedTerms": [
+      "aids",
+      "rhythm",
+      "self-carriage"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Classification grades and permitted equipment are governed by FEI and national federations.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "sidewalker",
+    "slug": "sidewalker",
+    "term": "Sidewalker",
+    "definition": "A trained volunteer who walks beside the horse and rider in an adaptive lesson to provide safety support and balance cues.",
+    "explanation": "Sidewalkers follow the instructor’s lead, keep a safe distance from the horse’s legs, and offer only as much physical support as the rider needs.",
+    "synonyms": [
+      "sidewalkers",
+      "side walker"
+    ],
+    "categories": [
+      "Safety",
+      "Handling",
+      "Riding"
+    ],
+    "examples": [
+      "The sidewalker stayed at the rider’s knee and gave a calm verbal cue before the halt."
+    ],
+    "relatedTerms": [
+      "aids",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Sidewalkers should complete center training before assisting in mounted lessons.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "horse-leader-therapeutic",
+    "slug": "horse-leader-therapeutic",
+    "term": "Horse Leader (Adaptive Riding)",
+    "definition": "A trained handler who leads and monitors the horse during an adaptive riding lesson so the rider can focus safely on learning.",
+    "explanation": "The horse leader watches the horse’s comfort, speed, and spacing while allowing the rider to give as many independent cues as appropriate.",
+    "synonyms": [
+      "therapeutic horse leader",
+      "lesson horse leader"
+    ],
+    "categories": [
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "The horse leader kept slack in the lead rope so the rider could practice steering with the reins."
+    ],
+    "relatedTerms": [
+      "halter",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Horse leaders follow the instructor’s directions and keep their primary focus on the horse’s safety and relaxation.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "compensating-aid",
+    "slug": "compensating-aid",
+    "term": "Compensating Aid",
+    "definition": "Approved adaptive equipment or adjustments—such as looped reins, specialized stirrups, or handholds—that help a para-equestrian rider communicate safely.",
+    "explanation": "Compensating aids bridge a physical or sensory impairment so the rider can give clear cues without creating an unfair advantage or interfering with horse welfare.",
+    "synonyms": [
+      "compensating aids",
+      "para compensating aid",
+      "adaptive tack"
+    ],
+    "categories": [
+      "Equipment",
+      "Tack",
+      "Competition"
+    ],
+    "examples": [
+      "With looped reins as an approved compensating aid, the rider kept steady, even contact."
+    ],
+    "relatedTerms": [
+      "aids",
+      "tack",
+      "neck-strap-riding"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In FEI Para Dressage, compensating aids are grouped as standard, profile-specific, or individually approved; check current classification rules before competing.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "mounting-ramp",
+    "slug": "mounting-ramp",
+    "term": "Mounting Ramp",
+    "definition": "An elevated platform with a sloped walkway and railings that lets riders mount comfortably from horse-back height, including from a wheelchair.",
+    "explanation": "Using a ramp reduces strain on the horse’s back and saddle while giving riders and support teams steady footing during mounting and dismounting.",
+    "synonyms": [
+      "adaptive mounting ramp",
+      "elevated mounting ramp"
+    ],
+    "categories": [
+      "Safety",
+      "Riding",
+      "Handling"
+    ],
+    "examples": [
+      "We practiced walking the mare calmly beside the mounting ramp and standing quietly before any rider climbed on."
+    ],
+    "relatedTerms": [
+      "tack"
+    ],
+    "skillIds": [
+      "rider.mounted.mounting",
+      "horse.mounted.standing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Introduce horses to a mounting ramp gradually from the ground before using it with a rider.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]

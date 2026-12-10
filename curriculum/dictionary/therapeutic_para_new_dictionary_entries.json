@@ -1,0 +1,377 @@
+[
+  {
+    "id": "equine-assisted-services",
+    "slug": "equine-assisted-services",
+    "term": "Equine-Assisted Services",
+    "definition": "An umbrella term for adaptive horsemanship, licensed therapy incorporating horses, and horse-assisted learning programs.",
+    "explanation": "It separates recreational adaptive riding and horsemanship instruction from medical therapy services delivered by licensed healthcare professionals.",
+    "synonyms": [
+      "EAS"
+    ],
+    "categories": [
+      "Riding",
+      "Welfare",
+      "Safety"
+    ],
+    "examples": [
+      "The center offers several equine-assisted services, including adaptive riding lessons and ground horsemanship."
+    ],
+    "relatedTerms": [
+      "aids",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Industry consensus terminology recognized by PATH Intl. and partner organizations.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PATH Intl. Optimal Terminology for Equine-Assisted Services",
+          "url": "https://pathintl.org/"
+        }
+      ],
+      "reviewNotes": "Standalone umbrella term; manual-only because of EAS acronym.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "therapeutic-riding",
+    "slug": "therapeutic-riding",
+    "term": "Therapeutic Riding",
+    "definition": "Adaptive riding and horsemanship instruction led by a trained instructor for people with physical, cognitive, or emotional disabilities.",
+    "explanation": "Often called adaptive riding, it focuses on teaching horsemanship skills safely with individualized support and equipment rather than providing medical treatment.",
+    "synonyms": [
+      "adaptive riding",
+      "therapeutic horsemanship"
+    ],
+    "categories": [
+      "Riding",
+      "Welfare",
+      "Safety"
+    ],
+    "examples": [
+      "In adaptive riding, the instructor matched the rider with a steady mare and a mounting ramp."
+    ],
+    "relatedTerms": [
+      "aids",
+      "balance"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Distinct from hippotherapy, which is a medical treatment provided by a licensed physical, occupational, or speech therapist.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PATH Intl. Adaptive / Therapeutic Riding Standards",
+          "url": "https://pathintl.org/"
+        }
+      ],
+      "reviewNotes": "Standalone program overview.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hippotherapy",
+    "slug": "hippotherapy",
+    "term": "Hippotherapy",
+    "definition": "A medical treatment strategy in which a licensed physical, occupational, or speech therapist uses a horse’s movement as part of a clinical plan.",
+    "explanation": "Unlike adaptive riding lessons that teach riding skills, hippotherapy is healthcare treatment directed toward specific clinical therapy goals.",
+    "synonyms": [
+      "equine-assisted therapy"
+    ],
+    "categories": [
+      "Welfare",
+      "Health"
+    ],
+    "examples": [
+      "The physical therapist used hippotherapy at a steady walk to work on core stability."
+    ],
+    "relatedTerms": [
+      "walk",
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Performed only by appropriately licensed medical or rehabilitation professionals with trained equine support.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PATH Intl. / AHA Terminology Distinction — Hippotherapy",
+          "url": "https://pathintl.org/"
+        }
+      ],
+      "reviewNotes": "Standalone clinical distinction; clearly separates medical treatment from riding instruction.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "para-equestrian",
+    "slug": "para-equestrian",
+    "term": "Para-Equestrian",
+    "definition": "Competitive equestrian sports, such as Para Dressage and Para Driving, organized for athletes with measurable physical or visual impairments.",
+    "explanation": "Athletes compete in classification grades based on functional ability so tests match the rider or driver’s capabilities while upholding high horsemanship standards.",
+    "synonyms": [
+      "para dressage"
+    ],
+    "categories": [
+      "Competition",
+      "Riding",
+      "Dressage"
+    ],
+    "examples": [
+      "In Para-Equestrian dressage, judges evaluate the horse’s harmony and training just as in any dressage test."
+    ],
+    "relatedTerms": [
+      "aids",
+      "rhythm",
+      "self-carriage"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Classification grades and permitted equipment are governed by FEI and national federations.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Para Dressage Rules & Classification",
+          "url": "https://inside.fei.org/fei/disc/para-dressage/rules"
+        }
+      ],
+      "reviewNotes": "Standalone competitive sport overview.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sidewalker",
+    "slug": "sidewalker",
+    "term": "Sidewalker",
+    "definition": "A trained volunteer who walks beside the horse and rider in an adaptive lesson to provide safety support and balance cues.",
+    "explanation": "Sidewalkers follow the instructor’s lead, keep a safe distance from the horse’s legs, and offer only as much physical support as the rider needs.",
+    "synonyms": [
+      "sidewalkers",
+      "side walker"
+    ],
+    "categories": [
+      "Safety",
+      "Handling",
+      "Riding"
+    ],
+    "examples": [
+      "The sidewalker stayed at the rider’s knee and gave a calm verbal cue before the halt."
+    ],
+    "relatedTerms": [
+      "aids",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Sidewalkers should complete center training before assisting in mounted lessons.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PATH Intl. Volunteer & Sidewalker Roles",
+          "url": "https://pathintl.org/"
+        }
+      ],
+      "reviewNotes": "Links to Safe Handling around horses.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "horse-leader-therapeutic",
+    "slug": "horse-leader-therapeutic",
+    "term": "Horse Leader (Adaptive Riding)",
+    "definition": "A trained handler who leads and monitors the horse during an adaptive riding lesson so the rider can focus safely on learning.",
+    "explanation": "The horse leader watches the horse’s comfort, speed, and spacing while allowing the rider to give as many independent cues as appropriate.",
+    "synonyms": [
+      "therapeutic horse leader",
+      "lesson horse leader"
+    ],
+    "categories": [
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "The horse leader kept slack in the lead rope so the rider could practice steering with the reins."
+    ],
+    "relatedTerms": [
+      "halter",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "rider.husbandry.safe_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Horse leaders follow the instructor’s directions and keep their primary focus on the horse’s safety and relaxation.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PATH Intl. Horse Leader Responsibilities",
+          "url": "https://pathintl.org/"
+        }
+      ],
+      "reviewNotes": "Manual-only because bare horse leader could match general herd-behavior prose.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "compensating-aid",
+    "slug": "compensating-aid",
+    "term": "Compensating Aid",
+    "definition": "Approved adaptive equipment or adjustments—such as looped reins, specialized stirrups, or handholds—that help a para-equestrian rider communicate safely.",
+    "explanation": "Compensating aids bridge a physical or sensory impairment so the rider can give clear cues without creating an unfair advantage or interfering with horse welfare.",
+    "synonyms": [
+      "compensating aids",
+      "para compensating aid",
+      "adaptive tack"
+    ],
+    "categories": [
+      "Equipment",
+      "Tack",
+      "Competition"
+    ],
+    "examples": [
+      "With looped reins as an approved compensating aid, the rider kept steady, even contact."
+    ],
+    "relatedTerms": [
+      "aids",
+      "tack",
+      "neck-strap-riding"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In FEI Para Dressage, compensating aids are grouped as standard, profile-specific, or individually approved; check current classification rules before competing.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Para Dressage Compensating Aids Guidelines",
+          "url": "https://inside.fei.org/fei/disc/para-dressage/rules"
+        }
+      ],
+      "reviewNotes": "Links to Rider Tack & Equipment.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "mounting-ramp",
+    "slug": "mounting-ramp",
+    "term": "Mounting Ramp",
+    "definition": "An elevated platform with a sloped walkway and railings that lets riders mount comfortably from horse-back height, including from a wheelchair.",
+    "explanation": "Using a ramp reduces strain on the horse’s back and saddle while giving riders and support teams steady footing during mounting and dismounting.",
+    "synonyms": [
+      "adaptive mounting ramp",
+      "elevated mounting ramp"
+    ],
+    "categories": [
+      "Safety",
+      "Riding",
+      "Handling"
+    ],
+    "examples": [
+      "We practiced walking the mare calmly beside the mounting ramp and standing quietly before any rider climbed on."
+    ],
+    "relatedTerms": [
+      "tack"
+    ],
+    "skillIds": [
+      "rider.mounted.mounting",
+      "horse.mounted.standing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Introduce horses to a mounting ramp gradually from the ground before using it with a rider.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Therapeutic & Para-Equestrian research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "PATH Intl. Adaptive Mounting & Safety Standards",
+          "url": "https://pathintl.org/"
+        }
+      ],
+      "reviewNotes": "Links to Rider Mounting and Horse Standing quietly.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

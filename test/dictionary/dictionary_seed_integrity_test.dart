@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(493));
+        expect(seedEntries, hasLength(525));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -142,6 +142,19 @@ void main() {
             'ride-off-polo',
             'hook-polo',
             'polo-handicap',
+            'cutting',
+            'hot-quit-cutting',
+            'time-line-cutting',
+            'roping',
+            'team-roping',
+            'breakaway-roping',
+            'roping-box',
+            'barrier-roping',
+            'western-pleasure',
+            'equine-assisted-services',
+            'therapeutic-riding',
+            'hippotherapy',
+            'para-equestrian',
           },
           reason:
               'Empty skillIds must match the exact reviewed standalone '
@@ -225,6 +238,19 @@ void main() {
           'ride-off-polo',
           'hook-polo',
           'polo-handicap',
+          'cutting',
+          'deep-cut-cutting',
+          'hot-quit-cutting',
+          'time-line-cutting',
+          'roping',
+          'header-roping',
+          'heeler-roping',
+          'dally-roping',
+          'barrier-roping',
+          'honda-lariat',
+          'quarter-system-showmanship',
+          'equine-assisted-services',
+          'horse-leader-therapeutic',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',
