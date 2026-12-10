@@ -11366,5 +11366,44 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "stretching-trot",
+    "slug": "stretching-trot",
+    "schemaVersion": 1,
+    "term": "Stretching Trot",
+    "definition": "A trot exercise in which the horse lengthens its neck forward and down into soft rein contact while keeping its balance, an even two-beat rhythm, and a steady tempo.",
+    "explanation": "Stretching into contact describes the horse reaching toward the rider’s following hand as the rein lengthens. The rider allows that reach without pulling the head down. In this entry, the exercise is at trot. A lower head position alone does not show the same quality: watch the footfalls, balance, and willingness to lengthen the neck. Rhythm concerns the pattern and regularity of the steps; tempo is how quickly they repeat. The reins can be gathered gradually without disrupting the trot. Free Walk is a related exercise in the four-beat walk, with its own definition.",
+    "synonyms": [
+      "stretchy trot"
+    ],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Training"
+    ],
+    "usage": "This entry describes the trot exercise with a soft rein connection. Stretching into contact is a broader idea that can also apply in other gaits; it is explained here rather than listed as an exact synonym. The suitable amount of stretch depends on the horse’s balance, comfort, and preparation.",
+    "regionalUsage": "",
+    "examples": [
+      "The rider let the reins lengthen for a few balanced trot steps, then gathered them without changing the tempo."
+    ],
+    "relatedTerms": [
+      "trot",
+      "rein-contact",
+      "rhythm",
+      "tempo",
+      "suppleness",
+      "free-walk"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]

@@ -50,8 +50,8 @@ void main() {
     );
   });
 
-  test('Stretching Trot Dictionary draft stays private and references valid '
-      'published terms and skills', () {
+  test('Stretching Trot Dictionary entry is published in public seed without '
+      'private editorial fields while retaining its private draft archive', () {
     final draftList =
         jsonDecode(
               File(
@@ -74,12 +74,17 @@ void main() {
     final seedList =
         jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
             as List<dynamic>;
-    final seedIds = {
-      for (final item in seedList) (item as Map<String, dynamic>)['id'],
+    final seedById = {
+      for (final item in seedList)
+        (item as Map<String, dynamic>)['id'] as String: item,
     };
-    expect(seedIds.contains('stretching-trot'), isFalse);
+    final published = seedById['stretching-trot'];
+    expect(published, isNotNull);
+    expect(published!['status'], 'published');
+    expect(published['contextual'], isTrue);
+    expect(published.containsKey('editorial'), isFalse);
     for (final rel in (draft['relatedTerms'] as List<dynamic>).cast<String>()) {
-      expect(seedIds.contains(rel), isTrue, reason: 'Missing $rel in seed');
+      expect(seedById.containsKey(rel), isTrue, reason: 'Missing $rel in seed');
     }
   });
 }
