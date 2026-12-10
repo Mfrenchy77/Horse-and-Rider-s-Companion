@@ -420,8 +420,8 @@
       "Fox trot",
       "Paso llano"
     ],
-    "summary": "The horse's ability to carry a capable rider in its own natural ambling gait with recognizable footfalls, comfortable balance, and responsive transitions.",
-    "purpose": "Recognizes useful gaited-horse abilities while respecting natural differences in gait, conformation, and rhythm instead of imposing trot or a uniform movement pattern.",
+    "summary": "The horse carries a capable rider in its own natural ambling gait with clear footfalls, steady balance, and smooth transitions.",
+    "purpose": "Gives gaited horses credit for their natural movement instead of forcing a trot or a one-size-fits-all gait pattern.",
     "safety": [
       "Keep work within the horse's natural gait, fitness, and comfort on suitable footing; do not force a breed-specific gait the horse does not offer.",
       "Do not use pain, restrictive head position, or action devices to manufacture a gait. Special shoeing is not required; allow head and neck movement appropriate to the gait.",
@@ -548,7 +548,7 @@
       "Balanced canter (horse)",
       "Canter (Under Saddle)"
     ],
-    "summary": "The horse's calm comprehension, three-beat rhythm, lead reliability, simple lead changes, and adaptable self-carriage in canter or lope—prioritizing physical comfort and relaxation over speed or specialized maneuvers.",
+    "summary": "The horse canters or lopes calmly in a clear three-beat rhythm with reliable leads, simple lead changes, and adjustable balance — putting comfort and relaxation ahead of speed.",
     "purpose": "Builds relaxed three-beat balance, symmetrical lead strength, within-gait adjustability, and willing comfort under saddle.",
     "safety": [
       "Ensure adequate space, good footing, and balanced walk or trot preparation before asking a green horse to canter.",
@@ -682,8 +682,8 @@
       "Controlled gallop",
       "Galloping under saddle"
     ],
-    "summary": "The horse's ability to carry a capable rider in a recognizable four-beat gallop with coordinated movement, an appropriate pace, and responsive returns to slower gaits.",
-    "purpose": "Records comfortable, responsive galloping as a distinct gait without equating greater speed, racing results, or exhaustion with proficiency.",
+    "summary": "The horse carries a capable rider in a clear four-beat gallop at a controlled pace and comes smoothly back to slower gaits.",
+    "purpose": "Tracks comfortable, responsive galloping as its own gait without treating speed, racing, or tiring a horse out as skill.",
     "safety": [
       "Introduce controlled galloping with qualified help and a capable rider only when the horse is physically prepared, comfortable, and responsive in slower work.",
       "Choose suitable footing, clear sightlines, generous space, and a planned slowing area; avoid tight turns, crowded routes, roads, or sudden demands near hazards.",
@@ -792,7 +792,7 @@
       "Counter-Canter (Under Saddle)"
     ],
     "summary": "The horse's calm comprehension and balanced three-beat carriage when asked to stay on the outside canter lead through straight lines, shallow loops, and curved tracks without swapping early or losing composure.",
-    "purpose": "Develops symmetrical hindquarter strength, lateral balance, and relaxed responsiveness to rider alignment as an optional extension beyond fundamental lead control.",
+    "purpose": "Builds even hindquarter strength, lateral balance, and relaxed answers to the rider’s alignment as an optional next step beyond basic lead control.",
     "safety": [
       "Build strength gradually on straight lines and wide shallow curves on supportive footing; never force tight counter-canter turns if a horse struggles physically or loses balance.",
       "Repeated cross-cantering, pinned ears, or abrupt swapping on one lead may indicate fatigue, saddle pressure, or stifle/sacroiliac discomfort—assess welfare early."
@@ -1525,8 +1525,8 @@
       "Reculer (horse)",
       "Rein Back (Under Saddle)"
     ],
-    "summary": "The horse's calm comprehension, developing balance and diagonal coordination, and adaptable responsiveness when stepping backward under saddle—prioritizing physical comfort and composure.",
-    "purpose": "Builds attentive softness to light under-saddle requests, balanced body coordination, hindquarter weight acceptance, and calm spatial confidence for everyday handling, gates, trails, and transitions.",
+    "summary": "The horse responds calmly to cues to step backward under saddle. It builds balanced, coordinated diagonal steps and adjusts to different tasks while staying comfortable.",
+    "purpose": "Builds soft answers to light cues, balanced body control, and calm confidence stepping back for gates, trails, and smooth transitions.",
     "safety": [
       "Introduce under saddle only after the horse halts settled under a rider and steps back calmly in-hand; release pressure immediately on calm tries rather than pulling continuously on the mouth.",
       "Practice on level, non-slip footing with open, clear space behind so the horse feels safe.",
@@ -1687,7 +1687,7 @@
         "components": [
           {
             "title": "Steady track for shoulders and hindquarters",
-            "description": "The hindquarters stay on the chosen outer line while the shoulders travel on a parallel line farther inward. Inward points toward the arena interior or circle centre, and outward points away. Use a clear straight reference for assessment."
+            "description": "The hindquarters stay on the chosen outer line while the shoulders travel on a parallel line farther inward. Inward points toward the arena interior or circle center, and outward points away. Use a clear straight reference for assessment."
           },
           {
             "title": "Outward body bend at a regular trot",
@@ -2161,7 +2161,7 @@
         "standardVersion": 1
       },
       "advanced": {
-        "overview": "Travelling cleanly in travers at walk and trot in both directions with true inward bend, steady forehand track, and engaged hindquarters.",
+        "overview": "Traveling cleanly in travers at walk and trot in both directions with true inward bend, steady forehand track, and engaged hindquarters.",
         "components": [
           {
             "title": "Inward bend and hindquarter carrying power",
@@ -2884,7 +2884,7 @@
         "components": [
           {
             "title": "Carrying power and active hind steps",
-            "description": "Collection shortens the strides while the hindquarters carry more weight. Turn the shoulders around a small hindquarter circle, with the inside hind foot continuing to lift and step rather than anchoring to the ground. The forehand travels on a larger arc while the hindquarters keep stepping in a smaller area near the centre of the turn."
+            "description": "Collection shortens the strides while the hindquarters carry more weight. Turn the shoulders around a small hindquarter circle, with the inside hind foot continuing to lift and step rather than anchoring to the ground. The forehand travels on a larger arc while the hindquarters keep stepping in a smaller area near the center of the turn."
           },
           {
             "title": "Clear canter and slight inward bend",
@@ -3075,7 +3075,7 @@
       "Piaffe under saddle"
     ],
     "summary": "The horse's ability to offer highly collected, alternating diagonal steps nearly in place, with balance, a supple back, and a willing forward exit.",
-    "purpose": "Records the horse's specialized near-place diagonal coordination separately from ordinary trot adjustability and the rider's ability to organize the cues.",
+    "purpose": "Tracks highly collected, near-in-place diagonal trot separately from ordinary trot adjustments and the rider’s cue coordination.",
     "safety": [
       "Introduce this work with a capable rider and qualified specialist only after suitable physical preparation, on supportive footing with comfortable tack.",
       "Use brief efforts and generous walking or rest breaks. Do not force a fixed outline, exaggerated leg lift, or stillness through conflicting pressure.",
@@ -3176,8 +3176,8 @@
     "aliases": [
       "Passage under saddle"
     ],
-    "summary": "The horse's ability to travel forward in highly collected, elevated diagonal trot with prolonged suspension, regular rhythm, and willing transitions to easier movement.",
-    "purpose": "Records the horse's specialized suspended trot coordination separately from ordinary trot adjustability, piaffe, and rider cue organization.",
+    "summary": "The horse travels forward in a highly collected, elevated trot with clear hang time, steady rhythm, and smooth transitions back to easier work.",
+    "purpose": "Tracks this specialized suspended trot separately from everyday trot adjustments, piaffe, and the rider’s cues.",
     "safety": [
       "Introduce passage with a capable rider and qualified specialist after appropriate conditioning and soundness preparation, with comfortable tack and supportive footing.",
       "Keep efforts brief with generous easier movement and rest. Never force leg height, a fixed head position, or longer work through fatigue.",
@@ -3233,7 +3233,7 @@
           "title": "Watch for Forward Flow and Even Suspension",
           "focusLevel": "advanced",
           "summary": "With a capable rider and specialist, invite a brief passage effort after balanced preparation on an open line. Observe regular diagonal steps and clear suspension, then return to easier trot before the movement becomes uneven.",
-          "whatToNotice": "Does the horse keep travelling forward with an elastic back, rather than lifting the front legs while the hind steps lose rhythm?"
+          "whatToNotice": "Does the horse keep traveling forward with an elastic back, rather than lifting the front legs while the hind steps lose rhythm?"
         },
         {
           "badge": "Refinement Exercise",

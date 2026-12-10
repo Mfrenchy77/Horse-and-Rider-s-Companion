@@ -538,7 +538,7 @@
       "Wound care",
       "Equine emergency care"
     ],
-    "summary": "Providing safe initial care for minor wounds and stabilizing common equine emergencies while awaiting veterinary guidance.",
+    "summary": "Give safe first care for minor cuts or scrapes and keep a horse calm and stable during common emergencies while waiting for the vet.",
     "purpose": "Prevents contamination or worsening of injuries and keeps the horse calm and safe until a veterinarian arrives.",
     "safety": [
       "Protect human safety first—painful, frightened, or colicking horses can strike, bolt, or drop unpredictably.",
@@ -659,7 +659,7 @@
       "Deworming",
       "Paste syringe"
     ],
-    "summary": "Safely preparing and administering prescribed or approved oral medications according to veterinary or label instructions.",
+    "summary": "Safely measure and give prescribed or approved oral medications by following vet or label directions.",
     "purpose": "Ensures horses receive accurate doses calmly without stress, aspiration, or wasted medication.",
     "safety": [
       "Double-check the five essentials every time: right horse, right medication, right dose, right route, and right time.",
@@ -864,7 +864,7 @@
       "Forage and grain",
       "Equine nutrition basics"
     ],
-    "summary": "Following feeding routines safely, checking feed and water quality, and understanding core equine nutritional principles.",
+    "summary": "Follow feeding routines safely, check hay, grain, and water quality, and apply basic horse nutrition principles.",
     "purpose": "Supports digestive health and reduces the risk of colic, choke, or barn-aisle conflict during feeding time.",
     "safety": [
       "Wait until an overheated, heavily breathing horse has cooled down calmly before offering full grain/concentrate meals, and soak pelleted or senior mashes thoroughly when choke risk is present.",

@@ -18,8 +18,8 @@
       "Contact/Connection",
       "Understanding rein contact"
     ],
-    "summary": "Applying core progressive horsemanship principles—and using the six Training Pyramid elements (rhythm, relaxation, connection, impulsion, straightness, collection) as a flexible, non-exclusive lens—to support calm, sound development across all disciplines.",
-    "purpose": "Equips equestrians across trail, ranch, Western, English, gaited, driving, and general horsemanship to evaluate physical and mental readiness, prioritize clarity and welfare over force, and adapt training thoughtfully to each horse.",
+    "summary": "Use step-by-step horsemanship principles to guide calm, sound development across any discipline. Apply the six Training Pyramid qualities (rhythm, relaxation, connection, impulsion, straightness, and collection) as one flexible guide, not the only system.",
+    "purpose": "Helps riders, drivers, and handlers judge a horse’s physical and mental readiness. Keeps clarity and horse welfare ahead of force while adapting training to each individual horse.",
     "safety": [
       "Never force collection, speed, or demanding exercises when a horse lacks mental relaxation, adequate warm-up, physical comfort, or steady rhythm.",
       "Do not mistake stiffly tucked heads, hurried tempo, or learned helplessness/shutdown for true relaxation, energy, or collection.",
@@ -192,7 +192,7 @@
       "Warm-up and cool-down",
       "Tissue adaptation"
     ],
-    "summary": "Building equine strength, stamina, coordination, and confidence gradually while respecting tissue adaptation timelines, rest, and recovery.",
+    "summary": "Build a horse’s strength, stamina, coordination, and confidence step by step, leaving enough time for muscles, joints, and tendons to adapt and recover.",
     "purpose": "Protects horses from preventable soft-tissue, joint, and mental burnout by matching workload increases to biological adaptation across trail, ranch, arena, driving, and sport horses.",
     "safety": [
       "Cardiovascular fitness improves faster than tendon, ligament, and bone strength; never escalate intensity solely because a horse is no longer breathing hard.",
@@ -469,7 +469,7 @@
       "Habituation",
       "Generalization"
     ],
-    "summary": "Understanding how horses form associations through operant conditioning, classical conditioning, habituation, and generalization—and why they do not act out of spite or human-style reasoning.",
+    "summary": "Understand how horses learn through associations, habit, getting used to new things, and carrying lessons to new places — and why they do not act out of spite.",
     "purpose": "Replaces guesswork and anthropomorphism with evidence-based principles so equestrians can teach new skills clearly, safely, and calmly in any discipline.",
     "safety": [
       "Flooding (trapping an overwhelmed horse with a frightening stimulus) risks panic, injury, and learned helplessness; use gradual sub-threshold habituation instead.",
@@ -613,8 +613,8 @@
       "Shaping",
       "Successive approximations"
     ],
-    "summary": "Understanding negative reinforcement (pressure and release), positive reinforcement, punishment, shaping through successive approximations, and how exact timing and consistency determine what a horse learns.",
-    "purpose": "Horses learn from the exact moment pressure is released or a reward is delivered; mastering timing and distinguishing reinforcement from punishment prevents confusion, dullness, and fear.",
+    "summary": "Understand pressure and release (negative reinforcement), rewards (positive reinforcement), punishment, and step-by-step shaping. Learn how exact timing and consistency decide what a horse actually learns.",
+    "purpose": "Horses learn at the exact moment pressure releases or a reward arrives. Good timing prevents confusion, dullness, and fear.",
     "safety": [
       "Never confuse negative reinforcement with punishment: negative reinforcement removes pressure to strengthen a desired behavior, whereas punishment applies or removes something to suppress behavior and carries high welfare and fear risks.",
       "Do not escalate pressure abruptly if the horse does not understand; clarify or lower criteria instead."
@@ -762,7 +762,7 @@
       "Ear eye muzzle tension"
     ],
     "summary": "Observing and interpreting a horse's ears, eyes, nostrils, muzzle, posture, tail, and movement to understand emotional state, attention, and comfort.",
-    "purpose": "Horses communicate discomfort, confusion, curiosity, and relaxation through subtle physical signals long before major behavioral reactions occur.",
+    "purpose": "Horses show discomfort, confusion, curiosity, and relaxation through small physical clues long before a big reaction happens.",
     "safety": [
       "Treat pinned ears, tight lips, whites of the eyes, rigid posture, or swishing tail as early warning communications—adjust distance, pressure, or environment before escalation.",
       "Do not rely on a single body part in isolation; always read the whole horse in context."
@@ -1045,7 +1045,7 @@
       "Longitudinal and lateral balance"
     ],
     "summary": "Understanding how a horse carries its weight naturally, how rider posture and tack shift the center of gravity, and how balanced carriage supports soundness and agility.",
-    "purpose": "A horse naturally carries roughly 60% of its weight on the forehand; understanding longitudinal and lateral balance helps riders avoid overloading the front legs and encourages comfortable self-carriage.",
+    "purpose": "A horse naturally carries about 60% of its weight on its front legs. Understanding front-to-back and side-to-side balance helps riders protect the front end and encourage easier self-carriage.",
     "safety": [
       "A rider leaning sharply forward, crooked, or behind the motion makes steep terrain, turns, and transitions harder and less safe for the horse.",
       "Do not force an uphill frame with tight reins; true balance comes from hind-leg engagement and rider alignment."
@@ -1333,7 +1333,7 @@
       "Learned helplessness",
       "Confidence building"
     ],
-    "summary": "Understanding equine prey-animal instincts (flight, freeze, fight), recognizing arousal thresholds and shutdown, and building genuine confidence rather than compliance through exhaustion or fear.",
+    "summary": "Understand horse flight-or-freeze instincts, spot rising tension or shutdown early, and build real confidence instead of compliance from fear or exhaustion.",
     "purpose": "A frightened horse cannot think or learn effectively; recognizing stress early and managing thresholds keeps both horse and human safer while developing a calm, trusting partner.",
     "safety": [
       "Never trap, corner, or punish a panicked horse; restore space and lower demands until the horse can think again.",
@@ -1478,8 +1478,8 @@
       "Veterinary evaluation",
       "Physical limitations"
     ],
-    "summary": "Identifying physical, behavioral, and performance signs of pain, discomfort, or fatigue—avoiding the assumption that resistance is disobedience, and involving veterinarians and qualified professionals early.",
-    "purpose": "Many behaviors labeled as 'stubbornness,' 'girthiness,' 'bucking,' or 'refusing' are pain or fatigue signals; recognizing them promptly protects equine welfare and rider safety.",
+    "summary": "Spot physical, behavioral, and movement signs of pain, discomfort, or fatigue early. Avoid writing resistance off as disobedience, and bring in a vet or qualified professional when needed.",
+    "purpose": "Behaviors often labeled as stubbornness, girthiness, bucking, or refusing can signal pain or fatigue. Recognizing them early protects the horse and keeps the rider safe.",
     "safety": [
       "Stop riding or demanding work if a horse shows sudden lameness, acute distress, severe bracing, or unexplained behavioral change.",
       "Do not mask pain with harsher bits, tie-downs, or stronger spurs; consult a veterinarian, farrier, equine dentist, or qualified saddle fitter."
@@ -1502,7 +1502,7 @@
             "description": "Adopting the habit of checking health, hooves, teeth, and tack before treating resistance as a training issue."
           }
         ],
-        "learning": "Treats girthy, grumpy, or reluctant behavior as 'attitude' unless the horse is visibly lame.",
+        "learning": "Begins noticing obvious signs of soreness, tension, or fatigue, and still uses coaching or a checklist to spot subtler clues like girthiness or sudden reluctance.",
         "proficient": "Lists common physical and behavioral signs of pain and fatigue and explains when to pause work and involve a veterinarian or other qualified professional.",
         "standardVersion": 1
       },
@@ -2055,7 +2055,7 @@
       "Cavesson and surcingle",
       "Protective boots"
     ],
-    "summary": "Understanding the mechanical purpose, safe fitting, benefits, and welfare/training limitations of common groundwork, riding, and protective equipment.",
+    "summary": "Understand how common groundwork, riding, and protective gear works, how to fit it safely, and where its limits are for horse welfare and training.",
     "purpose": "Equipment should support safety and clear communication—not force posture or substitute for patient training; understanding how tools work helps equestrians make informed, humane choices.",
     "safety": [
       "Never use tie-downs, draw reins, or restrictive gadgets to force head carriage or compensate for missing basics.",
@@ -2319,8 +2319,8 @@
       "Choosing suitable support",
       "Protective clothing and equipment"
     ],
-    "summary": "Choosing how to participate responsibly by considering personal readiness, appropriate protective equipment, and suitable horse, activity, and support.",
-    "purpose": "Helps equestrians make honest, practical participation choices that protect themselves, the horse, and other people while using suitable individual support.",
+    "summary": "Make honest, safe choices about when and how to participate. Weigh your own readiness, protective gear, the horse, the activity, and the support available.",
+    "purpose": "Helps you make practical decisions that protect yourself, the horse, and the people around you, using the right support for the day.",
     "safety": [
       "Use a correctly fitted, securely fastened equestrian helmet for riding and personal equipment suited to the activity. Ask a qualified person about fit, condition, and safe compatibility of footwear, stirrups, and any adapted equipment.",
       "Pause or change plans when attention, comfort, confidence, or safe coordination is affected. Seek appropriate help for health questions rather than treating this skill as a medical assessment or clearance."
