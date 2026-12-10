@@ -42,6 +42,58 @@
         }
       },
       "admob_app_id": "ca-app-pub-7692240231486800~5391797010"
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:854658032014:android:02385676392e8dde7204df",
+        "android_client_info": {
+          "package_name": "com.horseandriderscompanion.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "854658032014-9udcso03mjhjoq0ogdontc4oi5d360pr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.horseandriderscompanion.app",
+            "certificate_hash": "23359eb0efa9aa993fe3cf853ff216f7959bae7b"
+          }
+        },
+        {
+          "client_id": "854658032014-icb6fsqbp928njp9ub36e22tvu72pq7a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.horseandriderscompanion.app",
+            "certificate_hash": "bfb04144e81b5b49565aaa4e101115928ff06284"
+          }
+        },
+        {
+          "client_id": "854658032014-hlrq1mf9jkv4qv0fkj59h7un5cfddnet.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzca9vVYNsmc_3qsucUH_icFH1ZC2B1tU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "854658032014-hlrq1mf9jkv4qv0fkj59h7un5cfddnet.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "854658032014-q869gh7ekm1n0rahk51vc927j8v5m2o8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.frenchfriedtechnlogy.horseandriderscompanion"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

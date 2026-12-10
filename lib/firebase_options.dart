@@ -57,7 +57,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBzca9vVYNsmc_3qsucUH_icFH1ZC2B1tU',
-    appId: '1:854658032014:android:dd1c2a25b19763c37204df',
+    appId: '1:854658032014:android:02385676392e8dde7204df',
     messagingSenderId: '854658032014',
     projectId: 'horse-and-riders-compani-d2bd4',
     databaseURL: 'https://horse-and-riders-compani-d2bd4.firebaseio.com',

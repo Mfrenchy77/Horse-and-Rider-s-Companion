@@ -1,6 +1,6 @@
 name: horseandriderscompanion
 publish_to: none
-version: 0.0.1
+version: 1.0.0+1
 description: "Horse & Rider's Companion is a robust equestrian platform designed by Matt French, a seasoned horse trainer from San Diego. This app empowers the equestrian community by providing tools for tracking training progress, accessing curated educational resources, and sharing knowledge among riders and enthusiasts. Features include detailed skill tracking for both riders and horses, a library of community-rated educational content, and opportunities for community contributions and feedback. Whether you're a seasoned equestrian or a newcomer, join our community to enhance your training and connect with fellow horse lovers."
 
 dependencies:

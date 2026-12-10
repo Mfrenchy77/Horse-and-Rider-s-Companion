@@ -19,6 +19,8 @@ class FcmService implements PushNotificationService {
   static const String webServiceWorkerPath = '/push/firebase-messaging-sw.js';
   static const String _storedTokenPrefsKey = 'fcm_registered_device_token';
   static const String _deviceDisabledPrefsKey = 'fcm_device_push_disabled';
+  static const String _permissionRequestedPrefsKey =
+      'fcm_notification_permission_requested';
 
   static StreamSubscription<String>? _onRegisteredSubscription;
   static final StreamController<PushNotificationTap> _tapController =
@@ -51,6 +53,39 @@ class FcmService implements PushNotificationService {
   static bool _isAuthorized(AuthorizationStatus status) =>
       status == AuthorizationStatus.authorized ||
       status == AuthorizationStatus.provisional;
+
+  static bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// On Android 13+, `getNotificationSettings()` reports `denied` both before
+  /// the runtime permission has ever been requested and after a refusal.
+  /// Always allow the explicit "Enable push on this device" action to call
+  /// `requestPermission()` on Android when not yet authorized.
+  @visibleForTesting
+  static bool shouldRequestPermission({
+    required AuthorizationStatus currentStatus,
+    required bool isAndroid,
+  }) {
+    if (_isAuthorized(currentStatus)) return false;
+    if (isAndroid) return true;
+    return currentStatus != AuthorizationStatus.denied;
+  }
+
+  /// Resolves the UI status when permission is not currently authorized.
+  @visibleForTesting
+  static PushDeviceStatus statusForUnauthorizedSettings({
+    required AuthorizationStatus status,
+    required bool isAndroid,
+    required bool hasRequestedBefore,
+  }) {
+    if (status == AuthorizationStatus.denied) {
+      if (isAndroid && !hasRequestedBefore) {
+        return PushDeviceStatus.permissionNeeded;
+      }
+      return PushDeviceStatus.denied;
+    }
+    return PushDeviceStatus.permissionNeeded;
+  }
 
   void _ensureMessageStreamsWired() {
     if (_messageStreamsWired) return;
@@ -161,11 +196,15 @@ class FcmService implements PushNotificationService {
         return const PushDeviceState(status: PushDeviceStatus.unsupported);
       }
       final settings = await messaging.getNotificationSettings();
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
-        return const PushDeviceState(status: PushDeviceStatus.denied);
-      }
       if (!_isAuthorized(settings.authorizationStatus)) {
-        return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
+        final requestedBefore = await _hasRequestedPermission();
+        return PushDeviceState(
+          status: statusForUnauthorizedSettings(
+            status: settings.authorizationStatus,
+            isAndroid: _isAndroid,
+            hasRequestedBefore: requestedBefore,
+          ),
+        );
       }
       if (await _isDeviceDisabled()) {
         return const PushDeviceState(status: PushDeviceStatus.permissionNeeded);
@@ -217,13 +256,21 @@ class FcmService implements PushNotificationService {
       }
 
       final current = await messaging.getNotificationSettings();
-      if (current.authorizationStatus == AuthorizationStatus.denied) {
+      if (!_isAuthorized(current.authorizationStatus) &&
+          !shouldRequestPermission(
+            currentStatus: current.authorizationStatus,
+            isAndroid: _isAndroid,
+          )) {
         return const PushDeviceState(status: PushDeviceStatus.denied);
       }
 
-      final settings = _isAuthorized(current.authorizationStatus)
-          ? current
-          : await messaging.requestPermission();
+      final NotificationSettings settings;
+      if (_isAuthorized(current.authorizationStatus)) {
+        settings = current;
+      } else {
+        await _setPermissionRequested(true);
+        settings = await messaging.requestPermission();
+      }
       if (settings.authorizationStatus == AuthorizationStatus.denied) {
         return const PushDeviceState(status: PushDeviceStatus.denied);
       }
@@ -416,6 +463,22 @@ class FcmService implements PushNotificationService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_deviceDisabledPrefsKey, disabled);
+    } catch (_) {}
+  }
+
+  static Future<bool> _hasRequestedPermission() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_permissionRequestedPrefsKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> _setPermissionRequested(bool requested) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_permissionRequestedPrefsKey, requested);
     } catch (_) {}
   }
 

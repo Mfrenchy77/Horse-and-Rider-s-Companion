@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:authentication_repository/authentication_repository.dart';
 import 'package:database_repository/database_repository.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -261,6 +262,58 @@ void main() {
       'android',
     );
   });
+
+  test(
+    'FcmService distinguishes first-time Android 13+ denied status from '
+    'post-request refusal',
+    () {
+      expect(
+        FcmService.statusForUnauthorizedSettings(
+          status: AuthorizationStatus.denied,
+          isAndroid: true,
+          hasRequestedBefore: false,
+        ),
+        PushDeviceStatus.permissionNeeded,
+      );
+      expect(
+        FcmService.statusForUnauthorizedSettings(
+          status: AuthorizationStatus.denied,
+          isAndroid: true,
+          hasRequestedBefore: true,
+        ),
+        PushDeviceStatus.denied,
+      );
+      expect(
+        FcmService.statusForUnauthorizedSettings(
+          status: AuthorizationStatus.denied,
+          isAndroid: false,
+          hasRequestedBefore: false,
+        ),
+        PushDeviceStatus.denied,
+      );
+      expect(
+        FcmService.shouldRequestPermission(
+          currentStatus: AuthorizationStatus.denied,
+          isAndroid: true,
+        ),
+        isTrue,
+      );
+      expect(
+        FcmService.shouldRequestPermission(
+          currentStatus: AuthorizationStatus.denied,
+          isAndroid: false,
+        ),
+        isFalse,
+      );
+      expect(
+        FcmService.shouldRequestPermission(
+          currentStatus: AuthorizationStatus.notDetermined,
+          isAndroid: false,
+        ),
+        isTrue,
+      );
+    },
+  );
 
   testWidgets(
     'Settings -> Notifications supports Off, Weekly roundup, As they are '

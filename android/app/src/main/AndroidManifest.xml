@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
-        android:label="horse_and_riders_companion"
+        android:label="Horse &amp; Rider&apos;s Companion"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity
