@@ -3015,6 +3015,10 @@
           {
             "title": "Slope weight placement and trot-line adjustment",
             "description": "Inclining shoulders quietly over your center of mass uphill (giving crest/mane freedom) and staying stacked upright without bracing backward into the cantle downhill, plus adapting light seat/two-point smoothly over trot poles or uneven earth."
+          },
+          {
+            "title": "Choosing a Water Crossing (optional)",
+            "description": "At a designated ford, check the depth, current, footing, and both banks from a safe spot. If you can’t judge the crossing or see a safe way out, turn back. At a suitable crossing, let the horse ahead clear the far bank before you walk in."
           }
         ],
         "learning": "Rides steeper slopes, natural water, or trot lines with occasional forward pitching, hand snagging, or rushed entry.",
@@ -3139,6 +3143,10 @@
           {
             "title": "Landing and a thoughtful ride away",
             "description": "Absorbing landing through a stable, flexible position, looking toward the planned line, and recovering direction and pace without an abrupt pull. Knowing when to stop and ask for help is part of the skill."
+          },
+          {
+            "title": "Crest Release and Following the Neck (optional)",
+            "description": "Rest your hands lightly along the horse’s crest (short or long crest release) as the horse takes off so the neck can stretch freely. Keep independent balance with flexible joints absorbing the motion and eyes looking ahead—never balance off the reins or lean heavy weight onto the neck."
           }
         ],
         "learning": "Rides a suitable individual fence on a prepared horse with coaching to organize the approach, follow the jump, or regain balanced direction after landing.",
@@ -3155,6 +3163,10 @@
           {
             "title": "Course judgment",
             "description": "Explaining how the horse's experience, footing, space, and recovery affect the plan. A cross-pole, upright, or other suitable schooling fence is an application, not a separate assessment."
+          },
+          {
+            "title": "Course Walk, Track, and Rhythm Between Fences (optional)",
+            "description": "Walk a simple jumping course on foot with your instructor to check footing, ground lines, fillers, and turn space. Plan a smooth, steady track between fences, and change the planned turn when footing leaves too little room for a straight approach."
           }
         ],
         "learning": "Rides linked simple fences with reminders about planning turns, settling approach pace, or recovering a balanced position before the next effort.",
@@ -3171,6 +3183,14 @@
           {
             "title": "Follow the effort and review the decision",
             "description": "Make timely canter adjustments, maintain an independent following position, and organize the next line after landing. Simplify before an unsuitable approach or in the next safe space. Height, competition speed, and fixed fences are not required."
+          },
+          {
+            "title": "Automatic Release and Stride Adjustments (optional)",
+            "description": "With an instructor and an independent lower leg, you may explore an automatic release that follows the mouth softly over the fence. On related lines, decide early whether to keep the normal stride count or smoothly add or leave out a stride rather than chasing a takeoff spot on the last stride."
+          },
+          {
+            "title": "Understanding Hunter, Equitation, and Jumper Rounds (optional)",
+            "description": "Notice how different jumping classes evaluate a ride: hunters reward even rhythm, manners, soundness, and tidy jumping form; hunt seat equitation judges the rider’s position, subtle aids, and course choices; jumpers score objective faults and time. On a familiar line, choose a balanced wider turn over an unsuitable tighter route. Competition and fence height remain optional."
           }
         ],
         "learning": "With specialist guidance on a prepared horse, refines stride regulation before related fences or a combination, following balance, or timely decisions about the next safe line.",
@@ -3297,6 +3317,10 @@
           {
             "title": "Trot object coordination",
             "description": "Carrying or placing appropriate objects smoothly at trot without losing rhythm or line."
+          },
+          {
+            "title": "Managing a Trail Gate With a Group (optional)",
+            "description": "Before opening a closed gate, agree who will handle it and where everyone will wait. Leave room for the gate to swing. Work at a halt or walk and latch it again once everyone is clear. If you can’t control the gate safely from the saddle, stop and ask for help."
           }
         ],
         "learning": "Opens/closes gates or carries objects at trot with occasional repositioning, gate-swing, or tempo changes.",
@@ -4094,6 +4118,14 @@
           {
             "title": "Adapt to companions and shared space",
             "description": "Read developing tension and other users' needs. Plan any gradual leaving or rejoining with prepared companions, and change or decline the task if it would create distress or unsafe separation."
+          },
+          {
+            "title": "Changing Places on a Group Ride (optional)",
+            "description": "With two quiet companions, agree who will move and where. At a wide, level spot, try moving from the middle toward the front at a walk. Leave room to stop. If a horse starts to rush, call for a pause and give each other room."
+          },
+          {
+            "title": "Trail Etiquette Around Hikers and Bikes (optional)",
+            "description": "Imagine a cyclist coming toward you on a narrow trail. Let the group know and speak to the cyclist early. “Could you wait by that wide spot while we walk by?” Follow posted rules and agree on a place with room for everyone before passing."
           }
         ],
         "learning": "Coordinates routine group movement but needs guidance to confirm a change early, adapt spacing, or replace a plan that no longer suits a horse, rider, or setting.",
@@ -4114,6 +4146,10 @@
           {
             "title": "Adapt, stop, or hand over",
             "description": "Recognize when someone needs more space, a simpler task, a pause, or a supported return. Communicate the change to everyone and coordinate a calm adjustment or handover to the responsible adult or qualified helper. Stop and seek help before the group or conditions exceed your ability, then review the outing with the participants."
+          },
+          {
+            "title": "Lead Rider and Sweep Rider (optional)",
+            "description": "On a familiar loop, ask a prepared rider to bring up the rear as the sweep rider. Agree on a signal to stop. At a wide spot past a gate, wait until the sweep rider confirms everyone is through and ready to go."
           }
         ],
         "learning": "Plans and leads a small prepared group but still needs reminders to confirm readiness, watch the whole group, communicate changes early, or hand over before a situation exceeds their ability.",
@@ -4139,6 +4175,10 @@
       {
         "skillId": "rider.theory.rider_readiness_responsibility",
         "relation": "theory"
+      },
+      {
+        "skillId": "horse.mounted.riding_with_others",
+        "relation": "counterpart"
       }
     ],
     "legacyIds": [],

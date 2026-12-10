@@ -1,0 +1,2507 @@
+[
+  {
+    "id": "buddy-sour",
+    "slug": "buddy-sour",
+    "term": "Buddy Sour",
+    "definition": "A barn term for a horse that has a hard time leaving another horse or being left behind.",
+    "explanation": "One horse might call across the fence when a favorite companion leaves. Another might hurry to catch up on a ride. Notice which horse left, what changed, and how long it took the horse to settle. A single call can be a normal part of staying in touch.",
+    "synonyms": [
+      "herd bound",
+      "herd-bound",
+      "herdbound",
+      "buddy sour horse"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "examples": [
+      "She’s a little buddy sour. She’ll walk right past the gate with Gus, but she stops there when he stays behind."
+    ],
+    "relatedTerms": [
+      "affiliative-grooming",
+      "arousal-threshold",
+      "balking",
+      "jigging"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Some people say “herd bound” when a horse wants to stay with the whole group. “Buddy sour” often refers to one particular friend. Both phrases describe a pattern someone has noticed.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "The Horse, Dr. Sue McDonnell’s Help for a Buddy-Sour Horse",
+          "url": "https://thehorse.com/138411/dr-sue-mcdonnells-help-for-a-buddy-sour-horse/"
+        },
+        {
+          "title": "My New Horse, Dealing With a Herd-Bound Horse, equine behaviorist perspective",
+          "url": "https://mynewhorse.equusmagazine.com/2024/08/12/dealing-with-a-herd-bound-horse/"
+        },
+        {
+          "title": "Extension Horses, Horse Herd Instinct",
+          "url": "https://horses.extension.org/horse-herd-instinct/"
+        }
+      ],
+      "reviewNotes": "One informal meaning with two common uses. Keep distress and diagnosis separate from the label."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "barn-sour",
+    "slug": "barn-sour",
+    "term": "Barn Sour",
+    "definition": "A barn term for a horse that often hesitates to leave home or hurries on the way back.",
+    "explanation": "You might notice the walk getting slower near the driveway on the way out. At the same spot on the way home, the horse may break into a jog. The pattern gives you a place to start asking what changed. A new or sudden change deserves a check for pain or discomfort.",
+    "synonyms": [
+      "barnsour",
+      "barn sour horse",
+      "barn sour horses"
+    ],
+    "categories": [
+      "Behavior",
+      "Riding"
+    ],
+    "examples": [
+      "He’s been barn sour lately. He’ll take ten minutes to walk down that driveway and two to come back."
+    ],
+    "relatedTerms": [
+      "jigging",
+      "balking",
+      "spooking",
+      "equine-pain-ethogram"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Ask whether the pattern follows a place, a particular companion, or both. Riders often use “buddy sour” when the main difficulty is leaving another horse.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension, Buying a Horse, barn sour terminology",
+          "url": "https://extension.missouri.edu/publications/g2835"
+        },
+        {
+          "title": "Pacific Northwest 4-H, The 4-H Horse Project, returning home",
+          "url": "https://wpcdn.web.wsu.edu/wp-extension/uploads/sites/2053/2023/04/pnw587-4-HHorse-Project.pdf"
+        },
+        {
+          "title": "Extension Horses, Horse Herd Instinct",
+          "url": "https://horses.extension.org/horse-herd-instinct/"
+        }
+      ],
+      "reviewNotes": "Use the traditional expression as a search term. Never assign intent or treat a faster walk by itself as a problem."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "separation-anxiety",
+    "slug": "separation-anxiety",
+    "term": "Separation Anxiety",
+    "definition": "Distress a horse feels when it expects to lose contact with a companion, while they part, or after they separate.",
+    "explanation": "A horse may pace the fence, call repeatedly, sweat, or stop eating as a friend leaves. A horse may miss a specific companion even with other horses nearby. One whinny alone tells you very little. If the horse is distressed, stop the exercise and get help from a vet or qualified behavior professional.",
+    "synonyms": [
+      "separation distress",
+      "separation-related distress",
+      "equine separation anxiety"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "examples": [
+      "We talked to our vet about separation anxiety after our gelding stopped eating whenever his buddy left the barn."
+    ],
+    "relatedTerms": [
+      "affiliative-grooming",
+      "arousal-threshold",
+      "trigger-stacking",
+      "flooding"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.husbandry.horse_introductions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "You may hear “buddy sour” or “herd bound” at the barn. Those everyday labels cover a range of reactions. Separation anxiety refers specifically to distress.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Applied Animal Behaviour Science, Development of a consensus definition of “separation anxiety” for horses, 2026",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0168159126000286"
+        },
+        {
+          "title": "My New Horse, Dealing With a Herd-Bound Horse, equine behaviorist perspective",
+          "url": "https://mynewhorse.equusmagazine.com/2024/08/12/dealing-with-a-herd-bound-horse/"
+        },
+        {
+          "title": "Extension Horses, Horse Herd Instinct",
+          "url": "https://horses.extension.org/horse-herd-instinct/"
+        }
+      ],
+      "reviewNotes": "Preserve the range of timing and the possibility of a bonded companion of another species. No diagnosis from an isolated sign."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "napping-riding",
+    "slug": "napping-riding",
+    "term": "Napping (Riding)",
+    "definition": "A riding term for a horse stopping, backing up, or turning away when the rider asks it to go on.",
+    "explanation": "Some horses turn back toward the gate. Others stop at the same spot each time they leave the barn. Was anything different about the footing, the route, the tack, or the company? Check for discomfort and give the horse room to settle before deciding what to do next.",
+    "synonyms": [
+      "napping",
+      "nappy horse",
+      "napping under saddle"
+    ],
+    "categories": [
+      "Behavior",
+      "Riding"
+    ],
+    "examples": [
+      "My mare started napping at the turn away from the other horses."
+    ],
+    "relatedTerms": [
+      "balking",
+      "spooking",
+      "footing",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Balking describes a stop or hesitation. Napping can include turning back. The word gives you a starting point for describing the behavior.",
+    "regionalUsage": "In Britain you may hear a rider describe a horse as “nappy.” In the US, a rider might say the horse balked or turned back.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Your Horse, Horse prone to napping? Equine behaviour consultant explains what to do",
+          "url": "https://www.yourhorse.co.uk/horse-care/horse-behaviour/napping/"
+        },
+        {
+          "title": "Extension Horses, Horse Herd Instinct",
+          "url": "https://horses.extension.org/horse-herd-instinct/"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids matching ordinary references to sleep. The parenthetical disambiguates a Dictionary sense."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-riding",
+    "slug": "trail-riding",
+    "term": "Trail Riding",
+    "definition": "Riding a horse on paths or routes through open country, woods, parks, or other outdoor areas.",
+    "explanation": "A trail ride might be a quiet loop behind the barn or a trip into the mountains. Distance tells only part of the story. A short, steep climb on loose ground can take more effort than several miles on a level path.",
+    "synonyms": [
+      "trail ride",
+      "trail rides",
+      "riding on trails",
+      "hacking out",
+      "hack out"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "examples": [
+      "We went trail riding after work and got back just before dark."
+    ],
+    "relatedTerms": [
+      "footing",
+      "walk",
+      "physical-conditioning",
+      "tack"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.riding_with_others",
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders use the term for outings close to home as well as trips into the backcountry. At a horse show, a trail class may take place entirely in an arena.",
+    "regionalUsage": "In Britain, you may hear “hacking out” for riding outside the arena. A hack can also include roads and bridleways.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension, Intermediate Trail Riding",
+          "url": "https://extension.missouri.edu/publications/g2883"
+        },
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        },
+        {
+          "title": "FEI, 5 Tips for Solo Hacking, vocabulary only",
+          "url": "https://www.fei.org/node/5944"
+        }
+      ],
+      "reviewNotes": "Broad riding activity. Keep trail classes, competitive trail riding, and endurance as distinct lookups."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trailhead",
+    "slug": "trailhead",
+    "term": "Trailhead",
+    "definition": "A place where you can get onto a trail.",
+    "explanation": "Some trailheads have a map, a place to unload, and room to turn a trailer around. Others are little more than a sign beside a path. Before hauling in, check horse access, parking, and any closures.",
+    "synonyms": [
+      "trailheads",
+      "trail head",
+      "trail heads",
+      "equestrian trailhead"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "Let’s meet at the lower trailhead. There’s room for both rigs down there."
+    ],
+    "relatedTerms": [
+      "halter",
+      "lead-rope",
+      "biosecurity"
+    ],
+    "skillIds": [
+      "rider.in_hand.travel_preparation_care",
+      "rider.in_hand.trailer_loading",
+      "horse.in_hand.trailer_loading"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A trailhead marked on a map may serve hikers only. Look for a listing that mentions horses and trailer parking.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 8, roads and parking areas",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt08.pdf#page=10"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        },
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        }
+      ],
+      "reviewNotes": "Identify an access point. Parking, services, and horse access vary by site."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-etiquette",
+    "slug": "trail-etiquette",
+    "term": "Trail Etiquette",
+    "definition": "The courtesies that help people share a trail and take care of it.",
+    "explanation": "Slow down before meeting another group. Say hello and agree on a good place to pass. Give other horses room and stay on the marked route. A shortcut across a bend can wear a new path into the hillside.",
+    "synonyms": [
+      "horse trail etiquette",
+      "equestrian trail etiquette"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "My first lesson in trail etiquette was to call out before coming up behind another horse."
+    ],
+    "relatedTerms": [
+      "walk",
+      "blind-spot",
+      "spooking",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.mounted.terrain_obstacles",
+      "rider.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Signs and local rules tell you which activities are allowed. Trail etiquette also covers the little things people do to help each other.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        },
+        {
+          "title": "National Park Service, Santa Monica Mountains, Horse Safety & Etiquette",
+          "url": "https://www.nps.gov/samo/planyourvisit/horsesafety.htm?fullweb=1"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        }
+      ],
+      "reviewNotes": "Trail etiquette includes communication and care for the route. Local rules govern access."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-boss",
+    "slug": "trail-boss",
+    "term": "Trail Boss",
+    "definition": "The person who organizes or leads a group on a trail ride.",
+    "explanation": "The trail boss makes sure riders know the route, the plan for stops, and what to do if someone needs help. On a small ride, that person may also ride in front. A larger ride may have several people helping.",
+    "synonyms": [
+      "trail bosses",
+      "trail ride leader",
+      "trail ride leaders"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "Our trail boss showed us the shorter loop in case the afternoon got too hot."
+    ],
+    "relatedTerms": [
+      "footing",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This term also has a long history in cattle work. On a group ride, ask who is leading and who will bring up the rear.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension, Community Pleasure Trail Riding",
+          "url": "https://extension.missouri.edu/publications/g2884"
+        },
+        {
+          "title": "My Horse University, Riding the Trail",
+          "url": "https://www.myhorseuniversity.com/single-post/2017/09/25/riding-the-trail"
+        }
+      ],
+      "reviewNotes": "Keep role and physical position distinct. No professional qualification implied."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "sweep-rider",
+    "slug": "sweep-rider",
+    "term": "Sweep Rider",
+    "definition": "The rider assigned to stay at the back of a group and look out for anyone who falls behind.",
+    "explanation": "The sweep rider keeps an eye on the last few horses. If someone needs to stop, the sweep rider passes the word forward so the group can wait in a suitable spot.",
+    "synonyms": [
+      "sweep riders",
+      "drag rider",
+      "drag riders",
+      "riding drag",
+      "rear rider"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "The sweep rider let us know that one more horse was still coming through the gate."
+    ],
+    "relatedTerms": [
+      "footing",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "You may hear “drag rider” on an organized trail ride. Riding last by chance doesn’t necessarily mean you have the job.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Missouri Extension, Community Pleasure Trail Riding",
+          "url": "https://extension.missouri.edu/publications/g2884"
+        },
+        {
+          "title": "My Horse University, Riding the Trail",
+          "url": "https://www.myhorseuniversity.com/single-post/2017/09/25/riding-the-trail"
+        }
+      ],
+      "reviewNotes": "The alias describes the group role in this context. Exclude bare sweep and drag."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ponying",
+    "slug": "ponying",
+    "term": "Ponying",
+    "definition": "Leading one horse while riding another.",
+    "explanation": "The rider guides the horse under saddle and manages the second horse’s lead rope. Both horses need room to move and turn. Practice with an experienced instructor in an enclosed area. Keep loose coils clear of your body. Never wrap it around your hand or saddle horn.",
+    "synonyms": [
+      "ponying a horse",
+      "ponied",
+      "ride and lead",
+      "riding and leading"
+    ],
+    "categories": [
+      "Riding",
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "We saw our trainer ponying the young gelding around the arena."
+    ],
+    "relatedTerms": [
+      "lead-rope",
+      "halter",
+      "reins",
+      "groundwork"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.leading",
+      "rider.mounted.seat_balance",
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The horse being led can be any size. A pony is a small equine, while ponying describes what the rider is doing.",
+    "regionalUsage": "“Ride and lead” is a common British expression. Some programs also use it when the second horse carries a rider.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Horse and Rider, How to Pony a Horse with Confidence",
+          "url": "https://horseandrider.com/how-to/ponying-a-horse/"
+        },
+        {
+          "title": "British Horse Society, Stage 2 Riding Out syllabus, sections 1.3 and 5",
+          "url": "https://www.bhs.org.uk/bhs-professional-qualifications-and-careers/bhs-qualifications-and-stages/stage-2/stage-2-riding-out-syllabus/"
+        },
+        {
+          "title": "US Forest Service, horse and packstock handling precautions",
+          "url": "https://www.fs.usda.gov/media/220507#page=2"
+        }
+      ],
+      "reviewNotes": "These skills are foundations. No current skill establishes competence in managing two horses at once."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "right-of-way-trail",
+    "slug": "right-of-way-trail",
+    "term": "Right of Way (Trail)",
+    "definition": "Who has priority when people meet on a trail and there’s only room for one group to go ahead.",
+    "explanation": "On many shared trails, hikers and cyclists yield to horses. Check the posted rules. If someone needs more space, stop where there’s room and talk through the pass. Never assume the other person has seen you.",
+    "synonyms": [
+      "right of way",
+      "trail right of way",
+      "right of way on the trail"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "The horses had the right of way, but we waited in the wide spot so the hikers could get by."
+    ],
+    "relatedTerms": [
+      "walk",
+      "halt",
+      "blind-spot"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "To yield means to let someone else go first. On a map or property record, right of way can also refer to access across land.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        },
+        {
+          "title": "National Park Service, Santa Monica Mountains, Horse Safety & Etiquette",
+          "url": "https://www.nps.gov/samo/planyourvisit/horsesafety.htm?fullweb=1"
+        }
+      ],
+      "reviewNotes": "Manual lookup. Use trail courtesy and posted rules. Avoid universal priority or a legal interpretation."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "shared-use-trail",
+    "slug": "shared-use-trail",
+    "term": "Shared-Use Trail",
+    "definition": "A trail open to more than one kind of use, such as riding, hiking, or cycling.",
+    "explanation": "Check the signs for the activities allowed on that particular trail. On one loop you might meet hikers and bikes. The next loop could be open only to hikers and horses.",
+    "synonyms": [
+      "shared use trails",
+      "multiuse trail",
+      "multiuse trails",
+      "multi-use trail",
+      "multi-use trails"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "It’s a shared-use trail, so we usually see a few bikes on the way to the lake."
+    ],
+    "relatedTerms": [
+      "spooking",
+      "blind-spot",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.theory.rider_readiness_responsibility",
+      "rider.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A shared-use trail can still be narrow enough that people have to travel single file.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Park Service, Santa Monica Mountains, Horse Safety & Etiquette",
+          "url": "https://www.nps.gov/samo/planyourvisit/horsesafety.htm?fullweb=1"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        },
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 4, tread width",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt04.pdf#page=8"
+        }
+      ],
+      "reviewNotes": "Access and trail width are separate. Shared use alone says nothing about permission to take a horse."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "singletrack",
+    "slug": "singletrack",
+    "term": "Singletrack",
+    "definition": "A narrow trail with room for riders to travel one behind the other.",
+    "explanation": "There may be stretches where two horses can’t pass side by side. Look ahead for a wider spot where you can stop and make room for someone coming the other way.",
+    "synonyms": [
+      "single track",
+      "singletrack trail",
+      "single-track trail",
+      "singletrack trails"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "examples": [
+      "We rode side by side on the dirt road, then fell into single file on the singletrack."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "footing",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The word describes the width of the path. A singletrack trail may carry traffic in both directions.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 4, tread width",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt04.pdf#page=8"
+        },
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 4, switchbacks and passing areas",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt04.pdf#page=18"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids confusion with tracks made by a horse’s feet during arena work. A narrow trail can allow several uses."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "switchback",
+    "slug": "switchback",
+    "term": "Switchback",
+    "definition": "A sharp turn where a trail doubles back as it climbs or descends a slope.",
+    "explanation": "A series of switchbacks spreads a steep climb over a longer distance. Follow the full bend. Cutting straight between turns can loosen the soil and give running water a path downhill.",
+    "synonyms": [
+      "switchbacks",
+      "switchback turn",
+      "switchback turns"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "examples": [
+      "From the last switchback, we could see the horses on the trail below us."
+    ],
+    "relatedTerms": [
+      "bend",
+      "line-of-travel",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The shape of the trail gives the turn its name. How much room the horse has to turn varies from one bend to the next.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 4, switchbacks and passing areas",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt04.pdf#page=18"
+        },
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        }
+      ],
+      "reviewNotes": "Geometry and trail preservation. Avoid any requirement to pivot on a slope."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-junction",
+    "slug": "trail-junction",
+    "term": "Trail Junction",
+    "definition": "A place where two or more trails meet, cross, or split.",
+    "explanation": "A sign may give a trail name, a number, or the distance to a landmark. Match it to the map before choosing a branch. A trail can look different when you come back from the other direction.",
+    "synonyms": [
+      "trail junctions",
+      "trail intersection",
+      "trail intersections"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "examples": [
+      "At the first trail junction, we took the left fork toward the creek."
+    ],
+    "relatedTerms": [
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders often use junctions as landmarks when giving directions or describing where they turned around.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Park Service, Twin Arches trail map and profile, trail junctions",
+          "url": "https://www.nps.gov/biso/planyourvisit/upload/Twin-Arches-Trails-and-Trail-Profile.pdf#page=1"
+        },
+        {
+          "title": "National Park Service, Horse Riding at Point Reyes National Seashore",
+          "url": "https://www.nps.gov/pore/planyourvisit/horse.htm"
+        },
+        {
+          "title": "National Park Service, Ice Age National Scenic Trail, trail signs and blazes",
+          "url": "https://home.nps.gov/iatr/planyourvisit/index.htm"
+        }
+      ],
+      "reviewNotes": "Map references explain the term only. They do not establish horse access. Current rider readiness content is adjacent to wayfinding."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-marker",
+    "slug": "trail-marker",
+    "term": "Trail Marker",
+    "definition": "A sign, symbol, or mark that helps you follow a particular trail.",
+    "explanation": "A painted mark on a tree or post is often called a blaze. A numbered sign may identify the trail at a fork. Check the local map to see what the colors and numbers mean.",
+    "synonyms": [
+      "trail markers",
+      "trail blaze",
+      "trail blazes",
+      "route marker",
+      "route markers"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "examples": [
+      "We spotted the next trail marker on a post just past the creek."
+    ],
+    "relatedTerms": [],
+    "skillIds": [
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders may call a painted trail marker a blaze. The same word can also describe a white marking on a horse’s face.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Park Service, Ice Age National Scenic Trail, trail signs and blazes",
+          "url": "https://home.nps.gov/iatr/planyourvisit/index.htm"
+        },
+        {
+          "title": "National Park Service, Twin Arches trail map and profile, trail junctions",
+          "url": "https://www.nps.gov/biso/planyourvisit/upload/Twin-Arches-Trails-and-Trail-Profile.pdf#page=1"
+        }
+      ],
+      "reviewNotes": "Manual lookup. Painted trail blazes are a familiar form of marker. Exclude the unqualified word blaze and avoid claiming any universal color code."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "water-crossing",
+    "slug": "water-crossing",
+    "term": "Water Crossing",
+    "definition": "A place where the route takes the horse through water, or the act of going through it.",
+    "explanation": "A shallow place used to cross a stream is called a ford. Rain upstream can change the depth, current, and footing at a familiar ford. Turn back if you’re unsure about the water, the bottom, or the way out.",
+    "synonyms": [
+      "water crossings",
+      "stream crossing",
+      "stream crossings",
+      "creek crossing",
+      "creek crossings"
+    ],
+    "categories": [
+      "Riding",
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "We took the ridge trail home because the water crossing was too deep after the rain."
+    ],
+    "relatedTerms": [
+      "footing",
+      "visual-adaptation",
+      "depth-perception",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.in_hand.obstacles_outings",
+      "horse.in_hand.obstacles_outings",
+      "rider.driving.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In a lesson, a water crossing may be a shallow pool built for practice. On the trail, conditions can change from one visit to the next.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 5, stream fords",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt05.pdf#page=10"
+        },
+        {
+          "title": "National Park Service, Capitol Reef, Flash Floods",
+          "url": "https://www.nps.gov/care/planyourvisit/flash-floods.htm"
+        }
+      ],
+      "reviewNotes": "Ford is the narrower natural feature and belongs in the explanation. Keep the existing mounted and driven crossing skill aliases. The word ford also has unrelated everyday uses."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "wash-trail",
+    "slug": "wash-trail",
+    "term": "Wash (Terrain)",
+    "definition": "A channel in dry country that carries water after rain and may be dry much of the year.",
+    "explanation": "Rain miles upstream can send a flash flood down a wash even when the sky above you is clear. If storms are possible upstream, choose a route that stays out of washes.",
+    "synonyms": [
+      "wash",
+      "washes",
+      "dry wash",
+      "dry washes",
+      "arroyo",
+      "arroyos"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "The wash was dry yesterday, but there’s rain in the mountains today. Let’s take the ridge."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.theory.rider_readiness_responsibility",
+      "rider.husbandry.emergency_preparedness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "On a trail map, a wash may have its own name just like a creek.",
+    "regionalUsage": "In the Southwest, riders may also call a dry stream channel an arroyo.",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Park Service, Arid and Semi-arid Region Landforms",
+          "url": "https://home.nps.gov/subjects/geology/arid-landforms.htm"
+        },
+        {
+          "title": "National Park Service, Capitol Reef, Flash Floods",
+          "url": "https://www.nps.gov/care/planyourvisit/flash-floods.htm"
+        }
+      ],
+      "reviewNotes": "Manual lookup keeps the common verb wash out of automatic links. A mapped drainage gives no assurance about crossing conditions."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "deadfall",
+    "slug": "deadfall",
+    "term": "Deadfall",
+    "definition": "Fallen trees or branches on the ground, sometimes tangled together across a trail.",
+    "explanation": "One trunk may hide branches underneath it. If the trail is blocked, turn back and report the location to the people who manage the trail. A nearby junction or mile marker helps the trail crew find it.",
+    "synonyms": [
+      "dead fall",
+      "fallen timber"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "We turned back at the deadfall just past the second creek."
+    ],
+    "relatedTerms": [
+      "footing",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Trail reports may use “blowdown” when wind brought the trees down.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Trails, Trail Terms, Deadfall",
+          "url": "https://www.americantrails.org/resources/trail-terms"
+        },
+        {
+          "title": "USDA Forest Service, Shasta-Trinity National Forest, Trail Condition Report",
+          "url": "https://www.fs.usda.gov/media/134366#page=2"
+        },
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        }
+      ],
+      "reviewNotes": "Manual lookup for the trail meaning. Avoid directing riders to jump, cut, or make a new path around fallen timber."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "scree",
+    "slug": "scree",
+    "term": "Scree",
+    "definition": "Loose pieces of broken rock that collect on a slope.",
+    "explanation": "The stones can roll or slide under a hoof. A trail across scree can look smooth from a distance, yet offer very little grip. Look for a different route if the footing is doubtful.",
+    "synonyms": [
+      "scree slope",
+      "scree slopes"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "examples": [
+      "There’s a stretch of loose scree above the lake, so we picked the lower loop."
+    ],
+    "relatedTerms": [
+      "footing",
+      "hoof-sole",
+      "hoof-wall"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders may use the word for the loose rock itself or for a whole slope covered in it.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Park Service, Denali, Discovery Hikes, terrain glossary",
+          "url": "https://www.nps.gov/dena/planyourvisit/discovery-hikes.htm"
+        },
+        {
+          "title": "University of Missouri Extension, Intermediate Trail Riding",
+          "url": "https://extension.missouri.edu/publications/g2883"
+        }
+      ],
+      "reviewNotes": "Terrain vocabulary only. The Denali source describes the footing and does not establish horse access."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "highline-horse",
+    "slug": "highline-horse",
+    "term": "Highline (Horse Camping)",
+    "definition": "An overhead line between two supports where horses or mules can be tied in camp.",
+    "explanation": "The lead rope hangs from a point above the horse. A horse needs practice with this setup before an overnight trip. Get hands-on help from an experienced packer and check the campsite rules first.",
+    "synonyms": [
+      "highline",
+      "highlines",
+      "high line",
+      "high lines",
+      "horse highline",
+      "horse highlines"
+    ],
+    "categories": [
+      "Handling",
+      "Safety"
+    ],
+    "examples": [
+      "Do the horses have a corral at that camp, or do they need to be comfortable on a highline?"
+    ],
+    "relatedTerms": [
+      "halter",
+      "lead-rope",
+      "cross-tying"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling",
+      "horse.in_hand.standing_quietly"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Some riders use “picket line” for a highline. Ask how the horses will be secured because people use that phrase for several setups.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA Forest Service, Equestrian Design Guidebook, chapter 10, highline ties",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07232816/pdf07232816dpi72pt10.pdf#page=24"
+        },
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        },
+        {
+          "title": "USDA Forest Service, San Bernardino National Forest, Horse Sense, packing and camp",
+          "url": "https://www.fs.usda.gov/media/132294#page=1"
+        }
+      ],
+      "reviewNotes": "Manual lookup. Names vary for overhead and other lines. No instructions on rigging, restraint duration, or tying to trees."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pack-horse",
+    "slug": "pack-horse",
+    "term": "Pack Horse",
+    "definition": "A horse that carries supplies or equipment on its back.",
+    "explanation": "A pack horse may carry food, tools, or camping gear. A load can shift or stick out to the sides, especially on narrow trails. The horse needs practice with how the gear feels, moves, and sounds.",
+    "synonyms": [
+      "pack horses",
+      "packhorse",
+      "packhorses"
+    ],
+    "categories": [
+      "Handling",
+      "Horse Care"
+    ],
+    "examples": [
+      "Our pack horse carried the tents and sleeping bags up to camp."
+    ],
+    "relatedTerms": [
+      "tack",
+      "lead-rope",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.leading",
+      "rider.in_hand.obstacles_outings",
+      "horse.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Pack stock is a broader term that can include horses, mules, and other animals used to carry loads.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Montana State University Extension, Ravalli County 4-H Horse Project Guidelines, horse packing",
+          "url": "https://www.montana.edu/extension/ravalli/documents/4hhorseguide1718.pdf#page=33"
+        },
+        {
+          "title": "Back Country Horsemen of America, Light on the Land, trip planning and trail etiquette",
+          "url": "https://www.bcha.org/wp-content/uploads/2025/12/LOl-Curriculum-Final-02-22-24.pdf#page=3"
+        },
+        {
+          "title": "USDA Forest Service, San Bernardino National Forest, Horse Sense, packing and camp",
+          "url": "https://www.fs.usda.gov/media/132294#page=1"
+        }
+      ],
+      "reviewNotes": "One horse role. Avoid treating a mule or a string of animals as a synonym. Existing links cover leading and exposure only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pack-saddle",
+    "slug": "pack-saddle",
+    "term": "Pack Saddle",
+    "definition": "A saddle made to carry a load on a horse or mule.",
+    "explanation": "The frame supports bags, boxes, or other gear on both sides. A packer checks how the saddle fits the animal and how evenly the load sits. Gear that shifts can rub or press on one spot.",
+    "synonyms": [
+      "pack saddles",
+      "packsaddle",
+      "packsaddles"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "The packer showed me where the bags hang on the pack saddle."
+    ],
+    "relatedTerms": [
+      "tack",
+      "saddle-tree",
+      "saddle-pad",
+      "girth-cinch"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Decker and sawbuck are two common styles of pack saddle in the western United States.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Montana State University Extension, Ravalli County 4-H Horse Project Guidelines, horse packing",
+          "url": "https://www.montana.edu/extension/ravalli/documents/4hhorseguide1718.pdf#page=33"
+        },
+        {
+          "title": "Back Country Horsemen of Washington, Tahoma Chapter, equipment and packing terms",
+          "url": "https://www.tahomabchw.org/education"
+        }
+      ],
+      "reviewNotes": "Styles are examples of pack saddles. Keep them out of the exact alias list and leave fitting to skilled guidance."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pannier-horse",
+    "slug": "pannier-horse",
+    "term": "Pannier (Packing)",
+    "definition": "A bag or box carried on one side of a pack animal, usually with a matching one on the other side.",
+    "explanation": "Panniers can be soft bags or rigid boxes. A packer checks the load on each side. Two bags can look equally full even when one weighs much more than the other.",
+    "synonyms": [
+      "pannier",
+      "panniers",
+      "horse pannier",
+      "horse panniers",
+      "pack pannier",
+      "pack panniers"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "I moved a few cans from one pannier to the other to even up the load."
+    ],
+    "relatedTerms": [
+      "tack",
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Packers often call the rigid kind pack boxes. A rider may carry smaller personal items in saddlebags.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Montana State University Extension, Ravalli County 4-H Horse Project Guidelines, horse packing",
+          "url": "https://www.montana.edu/extension/ravalli/documents/4hhorseguide1718.pdf#page=33"
+        },
+        {
+          "title": "Back Country Horsemen of Washington, Tahoma Chapter, equipment and packing terms",
+          "url": "https://www.tahomabchw.org/education"
+        },
+        {
+          "title": "USDA Forest Service, San Bernardino National Forest, Horse Sense, packing and camp",
+          "url": "https://www.fs.usda.gov/media/132294#page=1"
+        }
+      ],
+      "reviewNotes": "Keep the animal packing sense separate from bicycle luggage. No fixed weight or loading formula. Manual lookup."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "saddlebags",
+    "slug": "saddlebags",
+    "term": "Saddlebags",
+    "definition": "Bags that attach to a riding saddle so you can carry things on horseback.",
+    "explanation": "Some hang behind the seat, and others sit up front near the pommel. Pack the two sides evenly. Check that the bags stay in place and clear the horse’s legs.",
+    "synonyms": [
+      "saddlebag",
+      "saddle bag",
+      "saddle bags"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Riding"
+    ],
+    "examples": [
+      "I tucked our lunches in the saddlebags and kept my phone in my jacket."
+    ],
+    "relatedTerms": [
+      "tack",
+      "cantle",
+      "saddle-horn",
+      "saddle-d-ring"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "When someone asks for pommel bags, they mean the kind that fit at the front of the saddle.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Kentucky, 4-H Horse Program, trail training and guidelines, trail gear",
+          "url": "https://afs.ca.uky.edu/files/4-h_leader_trail_training_and_guidelines_march_29_2021.pdf#page=6"
+        },
+        {
+          "title": "University of Missouri Extension, Intermediate Trail Riding",
+          "url": "https://extension.missouri.edu/publications/g2883"
+        },
+        {
+          "title": "Back Country Horsemen of Washington, Tahoma Chapter, equipment and packing terms",
+          "url": "https://www.tahomabchw.org/education"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids unrelated motorcycle and bicycle contexts. Distinguish general riding bags from panniers on a pack animal."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "crupper",
+    "slug": "crupper",
+    "term": "Crupper",
+    "definition": "A strap with a loop that sits under the base of the tail and helps keep a saddle from sliding forward.",
+    "explanation": "You may see a crupper on a horse or mule that works on steep hills. The loop rests against a sensitive area. Ask an experienced fitter to check the saddle and the crupper before you use one.",
+    "synonyms": [
+      "cruppers"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "examples": [
+      "My mule wears a crupper on the long downhill ride back to camp."
+    ],
+    "relatedTerms": [
+      "tack",
+      "breastplate",
+      "croup"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A breast collar helps keep a saddle from slipping back. A crupper helps keep it from slipping forward.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDA Forest Service, Defensive Horse Safety, crupper and breast collar",
+          "url": "https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf07672W02/pdf07672W02.pdf#page=34"
+        },
+        {
+          "title": "University of Kentucky, 4-H Horse Program, trail training and guidelines, trail gear",
+          "url": "https://afs.ca.uky.edu/files/4-h_leader_trail_training_and_guidelines_march_29_2021.pdf#page=6"
+        }
+      ],
+      "reviewNotes": "This entry covers the saddle use. Harness breeching has a separate function in driving. No universal tack requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-class",
+    "slug": "trail-class",
+    "term": "Trail Class",
+    "definition": "A horse show class in which a judge scores how a horse and rider handle a course of obstacles.",
+    "explanation": "You might open a gate, ride over poles, and back through a marked space. The judge can watch how the horse places its feet and how smoothly the pair moves from one task to the next.",
+    "synonyms": [
+      "trail classes",
+      "show trail class",
+      "arena trail class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "The gate was the first obstacle in our trail class, and the poles came right after it."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "rein-back",
+      "sidepass",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Many trail classes take place in an arena. Read the pattern and the rules for that show to see which tasks and gaits it calls for.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses, Judging Horse Events, Trail",
+          "url": "https://horses.extension.org/judging-horse-events-trail/"
+        },
+        {
+          "title": "Cornell Cooperative Extension, New York State 4-H Horse Show, Section 7 Trail Class",
+          "url": "https://cals.cornell.edu/nys-4-h-animal-science-programs/state-events/state-fair/4-h-horse-show/section-7-trail-class"
+        }
+      ],
+      "reviewNotes": "Avoid fixed obstacle counts, dimensions, and penalty rules. Keep separate from a judged distance ride."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-trials",
+    "slug": "trail-trials",
+    "term": "Trail Trials",
+    "definition": "A judged event in which riders meet a series of obstacles like those they might find on a trail.",
+    "explanation": "At a California State Horsemen’s Association trail trial, a judge watches each obstacle. The ride between obstacles gives you time to get to the next task. Arriving there first earns no extra credit.",
+    "synonyms": [
+      "trail trial",
+      "horse trail trials"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "At our first trail trial, the judge asked us to ride down a bank and cross a creek."
+    ],
+    "relatedTerms": [
+      "footing",
+      "walk",
+      "rein-back"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This is the California event format. Other organizations may use different names, judging rules, or time limits.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "California State Horsemen’s Association, Trail Trials",
+          "url": "https://californiastatehorsemen.org/programs/trail-trials/"
+        }
+      ],
+      "reviewNotes": "State-specific format. Avoid importing NATRC time windows."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trail-challenge",
+    "slug": "trail-challenge",
+    "term": "Trail Challenge",
+    "definition": "A trail ride with obstacles where a judge watches how the horse and rider work together.",
+    "explanation": "In an Equine Trail Sports Trail Challenge, riders can choose a level for each obstacle. A pair might try a harder gate task and choose an easier route at the next obstacle.",
+    "synonyms": [
+      "trail challenges",
+      "judged trail challenge"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "At the trail challenge, we picked the easiest option at the bridge and tried the harder gate."
+    ],
+    "relatedTerms": [
+      "footing",
+      "line-of-travel",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Event names vary. Check whether the event takes place on a trail or in a course area and how the organizer scores each task.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Equine Trail Sports, Trail Challenge and Obstacle Course",
+          "url": "https://www.equinetrailsports.com/"
+        },
+        {
+          "title": "California State Horsemen’s Association, Trail Trials",
+          "url": "https://californiastatehorsemen.org/programs/trail-trials/"
+        }
+      ],
+      "reviewNotes": "Use manual lookup for a phrase that can also mean an everyday difficulty. Identify the organizer before describing level choice."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "back-through",
+    "slug": "back-through",
+    "term": "Back-Through",
+    "definition": "An obstacle where the horse backs along a marked path, often between poles or cones.",
+    "explanation": "A straight lane asks the horse to stay lined up. In an L-shaped lane, the rider also needs to guide the shoulders and hips around the corner. The pattern tells you where to enter and finish.",
+    "synonyms": [
+      "back through obstacle",
+      "backing obstacle",
+      "back-through obstacle",
+      "back through poles"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We made it halfway around the L in the back-through before I heard a hoof tap the pole."
+    ],
+    "relatedTerms": [
+      "rein-back",
+      "ground-pole",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.rein_back",
+      "horse.mounted.rein_back",
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The back-through is the obstacle. Rein Back is the movement the horse uses to get through it.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses, Judging Horse Events, Trail",
+          "url": "https://horses.extension.org/judging-horse-events-trail/"
+        },
+        {
+          "title": "Cornell Cooperative Extension, New York State 4-H Horse Show, Section 7 Trail Class",
+          "url": "https://cals.cornell.edu/nys-4-h-animal-science-programs/state-events/state-fair/4-h-horse-show/section-7-trail-class"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids matching “back through the gate” in ordinary prose. Keep this in existing Rein Back skills."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "competitive-trail-riding",
+    "slug": "competitive-trail-riding",
+    "term": "Competitive Trail Riding",
+    "definition": "A judged distance event in which a horse and rider follow a marked trail and aim to finish within a set time window.",
+    "explanation": "At a North American Trail Ride Conference event, judges look at how the horse moves, recovers, and handles the trail. They also watch how the rider cares for the horse and handles situations along the way.",
+    "synonyms": [
+      "competitive trail ride",
+      "competitive trail rides",
+      "CTR"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "At our first competitive trail ride, we got back to camp right in the middle of our time window."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "footing",
+      "vital-signs-tpr",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.mounted.terrain_obstacles",
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In this kind of competition, finishing too early can cost points. Other events with “trail” in the name may focus on riding a course of obstacles.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NATRC, Introduction to Competitive Trail Riding",
+          "url": "https://natrc.org/introduction/"
+        },
+        {
+          "title": "North American Trail Ride Conference (NATRC), 2026 Rule Book, sections 4–6",
+          "url": "https://natrc.org/wp-content/uploads/2025/08/rule_book_2025.pdf"
+        },
+        {
+          "title": "NATRC, Timing Your Ride",
+          "url": "https://natrc.org/timing-your-ride/"
+        }
+      ],
+      "reviewNotes": "NATRC distance format only. Section 5 J describes timing. Keep judged arena trail, timed obstacle classes, and ride formats used by other groups distinct. CTR is ambiguous outside this sport."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "endurance-riding",
+    "slug": "endurance-riding",
+    "term": "Endurance Riding",
+    "definition": "A long-distance riding sport in which horses and riders follow a marked course against the clock. Veterinarians check the horses along the way and at the finish.",
+    "explanation": "Riders choose how fast to go on each stretch of trail. They take the hills, weather, footing, and their horse’s fitness into account. A horse must pass the final veterinary check for the ride to count.",
+    "synonyms": [
+      "endurance ride",
+      "endurance rides",
+      "endurance racing"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We spent months getting ready for our first endurance ride together."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "training-periodization",
+      "footing",
+      "cool-down"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.mounted.terrain_obstacles",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The American Endurance Ride Conference usually sanctions endurance rides of at least 50 miles per day. It has a separate Limited Distance program for shorter rides.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        },
+        {
+          "title": "AERC, Limited Distance",
+          "url": "https://aerc.org/compete/limited-distance/"
+        }
+      ],
+      "reviewNotes": "AERC rules 1, 2, 5–7 and L1. Allow for special sanctions. This is a description of the sport, with a US example. The distance is not a conditioning goal."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "limited-distance",
+    "slug": "limited-distance",
+    "term": "Limited Distance",
+    "definition": "A shorter distance riding event. The American Endurance Ride Conference offers Limited Distance rides of 25 to 35 miles.",
+    "explanation": "At these rides, the clock keeps running after a horse crosses the finish line. Officials use the time the rider requests the pulse check that the horse passes. The horse must also pass the final veterinary exam.",
+    "synonyms": [
+      "limited distance ride",
+      "limited distance rides",
+      "LD ride",
+      "LD rides",
+      "LD"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "I entered my mare in the 25-mile Limited Distance ride on Saturday."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "vital-signs-tpr",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders often call it an LD. The shorter course still takes preparation and a horse fit for the day’s work.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, Limited Distance",
+          "url": "https://aerc.org/compete/limited-distance/"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        }
+      ],
+      "reviewNotes": "AERC rules L1, L3.3–L3.4 and L4. Use the successful request time, not a rider’s own pulse reading. Keep pulse cutoffs and exam deadlines out of this entry."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pace-speed",
+    "slug": "pace-speed",
+    "term": "Pace (Speed)",
+    "definition": "How fast a horse travels over the ground.",
+    "explanation": "Two horses can walk at the same tempo and cover different amounts of ground. The one taking longer strides travels at a faster pace. To pace a ride, you decide when to slow down, move on, or rest so your horse has enough energy for the whole trip.",
+    "synonyms": [
+      "pace of travel",
+      "riding pace",
+      "ride pace",
+      "pace of a ride",
+      "pacing a ride",
+      "ride pacing",
+      "pacing your horse",
+      "pacing a trail ride",
+      "pacing a distance ride"
+    ],
+    "categories": [
+      "Riding",
+      "Training",
+      "Competition"
+    ],
+    "examples": [
+      "Let’s keep an easy pace. We’ve still got that long climb back to the trailer."
+    ],
+    "relatedTerms": [
+      "pace-gait",
+      "stride",
+      "tempo",
+      "physical-conditioning",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.mounted.terrain_obstacles",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders and drivers talk about setting the pace for a group. On a timed ride, the pace you plan for a climb may be slower than the pace you plan for a flat stretch.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NATRC, Timing Your Ride",
+          "url": "https://natrc.org/timing-your-ride/"
+        },
+        {
+          "title": "AERC, What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        }
+      ],
+      "reviewNotes": "Second stable meaning for the single Pace card. The speed sense comes first for a general lookup. Route exact gait links to the same card with the gait in focus. Preserve existing pace-gait aliases. Bare pace and pacing belong to the grouped lookup. Keep automatic linking off for both. See the accompanying review before publication."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ride-time-window",
+    "slug": "ride-time-window",
+    "term": "Time Window (Trail Riding)",
+    "definition": "The span between the earliest and latest times a rider can finish without a time penalty.",
+    "explanation": "Suppose your ride starts at 8 a.m. and your time window is four to four and a half hours. Finishing between noon and 12:30 p.m. puts you inside that window.",
+    "synonyms": [
+      "time window",
+      "ride time window",
+      "finish window",
+      "window of time"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We crossed the line with five minutes left in our time window."
+    ],
+    "relatedTerms": [
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Competitive trail riders check the day’s timing instructions for their division. An endurance ride with only a maximum time has a different goal.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "North American Trail Ride Conference (NATRC), 2026 Rule Book, sections 4–6",
+          "url": "https://natrc.org/wp-content/uploads/2025/08/rule_book_2025.pdf"
+        },
+        {
+          "title": "NATRC, Timing Your Ride",
+          "url": "https://natrc.org/timing-your-ride/"
+        },
+        {
+          "title": "NATRC, Introduction to Competitive Trail Riding",
+          "url": "https://natrc.org/introduction/"
+        },
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        }
+      ],
+      "reviewNotes": "NATRC sections 4 and 5 J. The half-hour example is hypothetical. AERC 5.1 rules out a minimum completion time in its own endurance format."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "vet-check",
+    "slug": "vet-check",
+    "term": "Vet Check",
+    "definition": "A stop or exam where a veterinarian checks how a horse is doing. At a distance ride, the vet helps decide whether the horse can start, continue, or earn a completion.",
+    "explanation": "The vet may watch the horse trot, listen to its heart, and check its gums. The vet considers these findings together with the horse’s attitude and how it has changed since the last check.",
+    "synonyms": [
+      "vet checks",
+      "veterinary check",
+      "veterinary checks"
+    ],
+    "categories": [
+      "Competition",
+      "Health & Welfare"
+    ],
+    "examples": [
+      "At the second vet check, the vet asked me to trot my gelding out again."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "equine-soundness",
+      "mucous-membranes",
+      "capillary-refill-time"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.in_hand.leading",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In the barn, a vet check can also mean a routine exam or a prepurchase exam. At a ride, ask where the vet check is and when to bring your horse in.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        },
+        {
+          "title": "NATRC, What Judges Look For",
+          "url": "https://natrc.org/what-judges-look-for/"
+        }
+      ],
+      "reviewNotes": "Keep a ride assessment distinct from an exam for diagnosis or treatment. AERC 2.1.2–2.1.5 and 6.2. No remote diagnosis or self-clearance."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rider-card",
+    "slug": "rider-card",
+    "term": "Rider Card",
+    "definition": "A card ride officials use to record a horse’s vet checks and the rider’s times.",
+    "explanation": "At a check, a timer may enter when you arrived. A volunteer writes down the vet’s findings. Before you leave, look for your out time, the earliest time you can head back onto the trail once the vet clears your horse.",
+    "synonyms": [
+      "rider cards",
+      "ride card",
+      "ride cards",
+      "vet card",
+      "vet cards"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "I slipped my rider card into a zip-top bag when it started to rain."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Endurance riders may call it a ride card or vet card. Ask the ride staff who carries it between checks.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        }
+      ],
+      "reviewNotes": "AERC 2.1.4 and rider instructions. The card records official findings. An out time alone does not clear a horse to leave."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pulse-and-respiration-check",
+    "slug": "pulse-and-respiration-check",
+    "term": "Pulse and Respiration Check",
+    "definition": "A check of how fast a horse’s heart is beating and how often the horse breathes.",
+    "explanation": "At a competitive trail ride, a team counts heartbeats and breaths after a set rest. The readings help the judges see how the horse is recovering. This check covers two of the three usual vital signs. Temperature is the third.",
+    "synonyms": [
+      "P&R",
+      "P&R check",
+      "P and R check",
+      "pulse and respiration checks",
+      "P&R stop"
+    ],
+    "categories": [
+      "Competition",
+      "Health & Welfare"
+    ],
+    "examples": [
+      "We came around the bend and saw the volunteers setting up for the next P&R check."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "physical-conditioning",
+      "cool-down"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders often say “P and R.” Check the ride instructions for when the count starts and how long it lasts. A short count and a rate per minute use different units.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "North American Trail Ride Conference (NATRC), 2026 Rule Book, sections 4–6",
+          "url": "https://natrc.org/wp-content/uploads/2025/08/rule_book_2025.pdf"
+        },
+        {
+          "title": "NATRC, Pulse and Respiration Check",
+          "url": "https://natrc.org/the-p-and-r/"
+        }
+      ],
+      "reviewNotes": "NATRC section 6 distinguishes the Leisure Division from other formats. No universal number of checks, recovery interval, cutoffs, or conversion instructions. Keep automatic linking off for the abbreviation."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pulse-recovery",
+    "slug": "pulse-recovery",
+    "term": "Pulse Recovery",
+    "definition": "How quickly a horse’s heart rate comes down after exercise.",
+    "explanation": "At a distance ride, an official may check how long it takes a horse’s pulse to come down to the level set for that ride. The veterinarian also looks at how the horse moves and how it feels overall.",
+    "synonyms": [
+      "heart rate recovery",
+      "pulse recovery time"
+    ],
+    "categories": [
+      "Health & Welfare",
+      "Competition"
+    ],
+    "examples": [
+      "I asked the ride vet how my mare’s pulse recovery compared with her last check."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "physical-conditioning",
+      "cool-down",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.theory.progressive_conditioning",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "When riders say a horse has “pulsed down,” they usually mean its heart rate has reached the ride’s target. The veterinarian still decides whether the horse can go on.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        },
+        {
+          "title": "NATRC, Pulse and Respiration Check",
+          "url": "https://natrc.org/the-p-and-r/"
+        }
+      ],
+      "reviewNotes": "AERC 2.1.6–2.1.7, 6.2, L3 and L4. NATRC uses its own sampling procedure. Avoid a universal pulse limit and keep the official check separate from the veterinary assessment."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trot-out",
+    "slug": "trot-out",
+    "term": "Trot-Out",
+    "definition": "Leading a horse at the trot so someone can watch how it moves.",
+    "explanation": "At a vet check, a handler may lead the horse straight away from the vet and back again. This gives the vet a chance to compare the horse’s steps from both directions. Some gaited horses show an equivalent gait when the rules allow it.",
+    "synonyms": [
+      "trot out",
+      "trot-outs",
+      "trot up",
+      "trot-ups"
+    ],
+    "categories": [
+      "Handling",
+      "Health & Welfare",
+      "Competition"
+    ],
+    "examples": [
+      "The vet asked for a second trot-out on a flatter stretch of ground."
+    ],
+    "relatedTerms": [
+      "trot",
+      "equine-soundness",
+      "lameness",
+      "asymmetry"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.leading",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "You may also hear “trot up.” Follow the vet’s directions for the line and gait.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "NATRC, What Judges Look For",
+          "url": "https://natrc.org/what-judges-look-for/"
+        }
+      ],
+      "reviewNotes": "AERC 6.2.1.4 covers straight out and back at the trot or equivalent gait. Keep the decision with the examiner. Both Intermediate Leading records already cover this exercise."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "fit-to-continue",
+    "slug": "fit-to-continue",
+    "term": "Fit to Continue",
+    "definition": "A ride vet’s judgment that the horse is well enough to continue at the time of the check.",
+    "explanation": "At a checkpoint, the vet looks at the horse’s movement, recovery, and overall condition. Even with clearance, the rider may decide to stop. If anything changes, let the vet know.",
+    "synonyms": [
+      "fit-to-continue check",
+      "fit to continue exam"
+    ],
+    "categories": [
+      "Competition",
+      "Health & Welfare"
+    ],
+    "examples": [
+      "The vet said she was fit to continue, but I decided to call it a day."
+    ],
+    "relatedTerms": [
+      "equine-soundness",
+      "vital-signs-tpr",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.pain_discomfort_fatigue",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "During a ride, the horse may also need to finish a required rest before leaving. The final exam has its own rules for completion.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        },
+        {
+          "title": "AERC, What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        }
+      ],
+      "reviewNotes": "AERC 2.1.5, 2.1.7, and 6.2. Mid-ride clearance has a different purpose from a completion decision. A pulse check alone does not grant clearance."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hold-time",
+    "slug": "hold-time",
+    "term": "Hold Time",
+    "definition": "The time a horse and rider must spend at a checkpoint before they may head out again.",
+    "explanation": "At a common type of endurance checkpoint, the hold starts when the horse passes the official pulse check. The minutes spent waiting for that check still count toward ride time. The vet must also clear the horse before you leave.",
+    "synonyms": [
+      "hold times",
+      "mandatory hold",
+      "vet hold",
+      "veterinary hold"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Our hold time started a few minutes after we got in, so I checked our out time again."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "cool-down"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Endurance riders call this setup a “gate into a hold.” Other checkpoints may start the clock differently. Ask how the timing works at the ride briefing.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        },
+        {
+          "title": "AERC Rider Handbook, chapter 11, Crewing",
+          "url": "https://aerc.org/crewing/"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        }
+      ],
+      "reviewNotes": "AERC 2.1.7, 5.3 and L3.3. Gate into a hold is one checkpoint format. The hold is distinct from time before the successful pulse check."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ride-time",
+    "slug": "ride-time",
+    "term": "Ride Time",
+    "definition": "The time officials use for a rider’s result. The ride rules say which stops count.",
+    "explanation": "At American Endurance Ride Conference events, officials subtract required holds from the total time. A rider who takes five hours from start to finish, including a 40-minute hold, has a ride time of four hours and 20 minutes. The overall time limit still includes the hold.",
+    "synonyms": [
+      "riding time",
+      "ride times",
+      "official ride time"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "“Was that five hours of ride time, or did you count our hold too?”"
+    ],
+    "relatedTerms": [
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "At a Limited Distance finish, officials use the time you ask for the pulse check your horse passes. In competitive trail riding, check how the organizer handles rest stops and the finish window.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "North American Trail Ride Conference (NATRC), 2026 Rule Book, sections 4–6",
+          "url": "https://natrc.org/wp-content/uploads/2025/08/rule_book_2025.pdf"
+        },
+        {
+          "title": "NATRC, Timing Your Ride",
+          "url": "https://natrc.org/timing-your-ride/"
+        }
+      ],
+      "reviewNotes": "AERC 5–5.4 and L3.3–L3.4. The five-hour arithmetic illustrates ordinary endurance timing. NATRC sections 4 and 5 J distinguish the pace calculation from the total day’s ride."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ride-completion",
+    "slug": "ride-completion",
+    "term": "Ride Completion",
+    "definition": "Official credit for finishing a ride and meeting the event’s requirements.",
+    "explanation": "In endurance riding, the rider follows the course and must finish within the time allowed. After the finish line, the horse still has to pass the final vet check. A rider can earn a completion without placing near the front.",
+    "synonyms": [
+      "completion",
+      "ride completions"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We got our first completion together on the 50-mile ride."
+    ],
+    "relatedTerms": [
+      "equine-soundness",
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "At a distance event, “we finished” can mean you reached the end of the trail. When the results show a completion, the officials have accepted the ride.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        }
+      ],
+      "reviewNotes": "AERC 6–7 and L4. Allow for official exceptions and completion without placing. No guarantee of mileage, placing, or points based on crossing the line."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "best-condition",
+    "slug": "best-condition",
+    "term": "Best Condition",
+    "definition": "An award that recognizes how well a horse came through a distance ride.",
+    "explanation": "Under the American Endurance Ride Conference scoring system, horses in the top ten are eligible. The score combines the vet’s findings, the time on course, and the weight the horse carried. A horse that finished behind the winner can earn Best Condition.",
+    "synonyms": [
+      "Best Condition award",
+      "BC award",
+      "BC"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "We finished sixth, and my mare won Best Condition."
+    ],
+    "relatedTerms": [
+      "body-condition-score",
+      "equine-soundness",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders often shorten the name to BC. A body condition score, or BCS, estimates body fat. The two terms describe different things.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Trail riding, competitive trail, and endurance • private editorial draft for owner review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Endurance Ride Conference (AERC), 2026 Rules & Regulations",
+          "url": "https://aerc.org/wp-content/uploads/2025/12/2026Rules4Web_12012025.pdf"
+        },
+        {
+          "title": "AERC, What to Expect at Your First Ride",
+          "url": "https://aerc.org/what-to-expect-at-your-first-ride/"
+        },
+        {
+          "title": "AERC, Vet Check and Completion Exams",
+          "url": "https://aerc.org/vet-check-and-completion-exams/"
+        }
+      ],
+      "reviewNotes": "AERC 9, 9.2–9.3 and L7. Use of the AERC scoring system is optional, and officials may withhold the award. BC is ambiguous. Preserve Body Condition Score as a separate existing meaning."
+    },
+    "schemaVersion": 1
+  }
+]

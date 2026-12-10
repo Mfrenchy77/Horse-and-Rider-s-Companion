@@ -106,7 +106,7 @@ void main() {
       expect(drafts, hasLength(14));
       expect(drafts.map((e) => e.id).toSet(), _ids);
       expect(drafts.map((e) => e.slug).toSet(), _ids);
-      expect(published, hasLength(328));
+      expect(published, hasLength(400));
       expect(published.map((e) => e.id).toSet().intersection(_ids), _ids);
       final owners = <String, Set<String>>{};
       for (final entry in previous) {
@@ -210,7 +210,7 @@ void main() {
   );
 
   test('published seed uses only public projections without repeated IDs', () {
-    expect(published, hasLength(328));
+    expect(published, hasLength(400));
     expect(published.map((e) => e.id).toSet(), hasLength(published.length));
     final wordingUpdates = {
       for (final raw

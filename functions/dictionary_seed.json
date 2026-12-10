@@ -116,7 +116,7 @@
     "id": "ground-tie",
     "slug": "ground-tie",
     "term": "Ground Tie",
-    "definition": "To teach a horse to remain in place when its lead or reins are placed on the ground.",
+    "definition": "To stand and wait on a cue with the lead rope or reins resting on the ground.",
     "explanation": "This is a trained response, not physical restraint. Teach it progressively in a safe enclosed setting. A horse can move away, and loose equipment can catch on objects. It does not replace supervision or a safe tying arrangement.",
     "synonyms": [
       "ground tying",
@@ -128,7 +128,7 @@
       "Handling"
     ],
     "examples": [
-      "A trained horse waits while its handler adjusts equipment nearby."
+      "My gelding knows how to ground tie while I straighten the saddle pad beside him."
     ],
     "relatedTerms": [
       "groundwork",
@@ -140,7 +140,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "A horse that ground ties can still walk away. At a trailhead or campsite, make a separate plan for keeping the horse secure.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -992,8 +992,7 @@
       "Husbandry"
     ],
     "examples": [
-      "Recording a horse's resting temperature, heart rate, and breathing while healthy gives you a clear comparison if it later goes off feed or acts dull.",
-      "After noticing a horse standing quietly away from hay, taking TPR reveals an elevated heart rate that prompts an immediate call to the veterinarian."
+      "I wrote down her vital signs on a quiet morning at home so I’d know what’s usual for her."
     ],
     "relatedTerms": [],
     "skillIds": [
@@ -1003,7 +1002,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Helpful baseline health check across routine stable management and trail conditioning. Educational information only—not a substitute for veterinary diagnosis or treatment.",
+    "usage": "TPR stands for temperature, pulse, and respiration. At a trail event, a P&R check covers pulse and breathing. The two checks serve different purposes. Ask a veterinarian about unexpected readings or signs of illness.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -4352,8 +4351,8 @@
     "id": "cross-pole",
     "slug": "cross-pole",
     "term": "Cross-Pole",
-    "definition": "A schooling jump made from two poles crossing in an X, with the middle lower than the outer ends.",
-    "explanation": "It is a type of fence used in jumping lessons, not a separate movement or a guarantee of safety. An instructor should choose a suitable setup.",
+    "definition": "A schooling jump made of two rails crossed in an X so the middle dips lower than the outside ends.",
+    "explanation": "Also called a cross-rail, it is often used as a low schooling jump. The lower center is a helpful visual guide toward the middle of the fence, though it still asks for straightness, good footing, and an instructor-checked setup—never assuming safety from the shape alone.",
     "synonyms": [
       "cross pole",
       "cross poles",
@@ -4369,7 +4368,8 @@
       "Jumping"
     ],
     "examples": [
-      "The instructor selected a suitable cross-pole for the lesson."
+      "We warmed up by trotting a small cross-pole in the middle of the ring.",
+      "Looking straight between the standards helped my horse stay centered over the cross-rail."
     ],
     "relatedTerms": [
       "two-point-position"
@@ -4380,7 +4380,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Cross-poles are a common schooling tool, not a separate skill or a guarantee that a jump is safe on poor footing.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -7127,8 +7127,8 @@
     "id": "pace-gait",
     "slug": "pace-gait",
     "term": "Pace (Gait)",
-    "definition": "A two-beat gait in which the front and hind legs on the same side move together, alternating with the pair on the other side.",
-    "explanation": "Some horses naturally pace, and some breeds are selected for this gait. It uses same-side leg pairs, unlike trot’s diagonal pairs or four-beat ambling gaits. Uneven or tense steps alone do not show that a horse is pacing correctly.",
+    "definition": "A two-beat gait. The front and hind legs on one side move together, then the pair on the other side.",
+    "explanation": "At the pace, the left pair and the right pair take turns. At the trot, diagonal pairs move together. Both gaits have two beats. A four-beat ambling gait has four separate footfalls. Some horses pace naturally.",
     "synonyms": [
       "pace",
       "pacing",
@@ -7139,7 +7139,7 @@
       "Gaits"
     ],
     "examples": [
-      "At the pace, the horse’s left legs moved together, followed by its right legs."
+      "Watch him go into a pace. See how both left feet move together?"
     ],
     "relatedTerms": [
       "trot",
@@ -7153,7 +7153,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "When someone asks you to slow the pace, they usually mean speed. When they ask whether a horse can pace, they usually mean the gait.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -7165,8 +7165,8 @@
     "id": "related-distance-jumping",
     "slug": "related-distance-jumping",
     "term": "Related Distance (Jumping)",
-    "definition": "A planned distance between fences where the approach, landing, and strides from one jumping effort affect preparation for the next.",
-    "explanation": "The line may be straight or curved. The horse, fence shapes, footing, and setup affect how it rides, so a related distance is not a universal spacing or a fixed stride-count target. A suitable specialist sets and reviews the exercise.",
+    "definition": "Two or more jumps set far enough apart for several canter strides, yet close enough that how you jump the first fence affects how you meet the next.",
+    "explanation": "A related line can be straight or set on a gentle curve (a bending line). Riders often walk a related distance on foot to plan the line, then decide whether to keep a normal stride count or smoothly add or leave out a stride. Because stride length varies by horse, footing, and fence shape, there is no single universal measurement for every pair.",
     "synonyms": [
       "related distance",
       "related distances",
@@ -7176,7 +7176,8 @@
       "Jumping"
     ],
     "examples": [
-      "The rider discussed how the first landing would influence the next fence."
+      "We walked the related distance on the outside line and checked the bending line back toward the gate.",
+      "Landing straight over fence two made the related distance to fence three feel effortless."
     ],
     "relatedTerms": [
       "jumping-combination",
@@ -7188,7 +7189,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Closely spaced one- or two-stride efforts are usually called combinations rather than related distances. Automatic matching is off because related distance can appear in other contexts.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -7200,21 +7201,26 @@
     "id": "jumping-combination",
     "slug": "jumping-combination",
     "term": "Combination (Jumping)",
-    "definition": "A closely linked set of jumping efforts arranged to be negotiated in succession as one connected question.",
-    "explanation": "In arena jumping, doubles and triples commonly contain two or three elements with a short distance between them. Details depend on the discipline and setup. A combination needs specific preparation; being comfortable over one fence does not establish readiness for every combination.",
+    "definition": "Two or three jumps set closely together—commonly one or two canter strides apart in arena jumping—so the horse jumps them as one connected question.",
+    "explanation": "A two-fence combination is called a double (often called an in-and-out in schooling), and a three-fence combination is a triple. Other jumping contexts can also include no-stride bounces. Because the elements sit close together, a straight, balanced entry into element A sets up the jump over B and C. Being comfortable over single fences does not automatically mean a horse or rider is ready for a combination.",
     "synonyms": [
       "jumping combination",
       "jumping combinations",
       "combination",
       "combinations",
       "double combination",
-      "triple combination"
+      "triple combination",
+      "in-and-out",
+      "in-and-outs",
+      "one-stride combination",
+      "two-stride combination"
     ],
     "categories": [
       "Jumping"
     ],
     "examples": [
-      "The trainer assessed readiness for each element and the short link between them."
+      "On the course map, the double combination was marked 5A and 5B with one stride between them.",
+      "My coach kept our first in-and-out small so my horse could learn the rhythm of a combination calmly."
     ],
     "relatedTerms": [
       "related-distance-jumping",
@@ -7227,7 +7233,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "In many show-jumping rulebooks (including USEF and FEI classes), a refusal at element B or C of a combination normally requires retaking the entire combination from element A; check current event rules. Automatic matching is off because combination is also a common everyday word.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -8052,7 +8058,7 @@
       "Safety"
     ],
     "examples": [
-      "The rider noticed the horse spooking at a moving object and sought a safer, calmer situation."
+      "My mare spooked when a quail flew out of the brush beside us."
     ],
     "relatedTerms": [
       "arousal-threshold",
@@ -8064,7 +8070,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Spook and spooky also have everyday meanings, so this entry is available through manual lookup.",
+    "usage": "A rider might describe a horse as “spooky” on a particular day. Say what the horse did and what happened just before it.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -8088,7 +8094,7 @@
       "Safety"
     ],
     "examples": [
-      "The handler changed the turnout plan after the horse repeatedly rushed away at release."
+      "He took one look at the loose dogs and bolted across the pasture."
     ],
     "relatedTerms": [
       "spooking",
@@ -9558,10 +9564,10 @@
       "Training",
       "Welfare"
     ],
-    "usage": "Conditioning can refer to physical fitness or to learning. This meaning concerns physical fitness.",
+    "usage": "On a trail, the climb, the footing, and the weather all affect how hard a horse works. Two rides of the same length can feel very different. In training theory, “conditioning” can also refer to how a horse learns.",
     "regionalUsage": "",
     "examples": [
-      "The conditioning plan increased the horse's workload gradually and allowed recovery."
+      "We added a few short hills to her conditioning rides and kept the rest of the loop easy."
     ],
     "relatedTerms": [
       "warm-up",
@@ -9634,10 +9640,10 @@
       "Training",
       "Welfare"
     ],
-    "usage": "Cool-down has exercise, temperature, and other everyday meanings, so automatic matching is disabled.",
+    "usage": "A cool-down is part of a workout. At a distance event, the ride vet also checks whether the horse is fit to continue.",
     "regionalUsage": "",
     "examples": [
-      "The handler watched the horse's breathing and comfort during the cool-down."
+      "We used the flat stretch back to camp for our cool-down and watched how his breathing settled."
     ],
     "relatedTerms": [
       "physical-conditioning",
@@ -10413,8 +10419,8 @@
     "slug": "balking",
     "schemaVersion": 1,
     "term": "Balking",
-    "definition": "Stopping or hesitating instead of moving forward when asked.",
-    "explanation": "The word describes what happened, not why. Consider understanding, comfort, surroundings, and the clarity of the request rather than assuming the horse is stubborn.",
+    "definition": "A horse stops or hesitates when asked to go forward.",
+    "explanation": "A horse might balk at a bridge, a trailer ramp, or the gate on the way out. Notice what changed. Check the footing, the horse’s comfort, and whether the request was clear. A pause to look at unfamiliar ground may help the horse find a safe place to step.",
     "synonyms": [
       "balk",
       "balks",
@@ -10431,7 +10437,7 @@
     "usage": "Balk also means to hesitate in everyday speech.",
     "regionalUsage": "",
     "examples": [
-      "The horse balked at the trailer ramp and stood still when asked to walk forward."
+      "She balked at the edge of the creek where the bank dropped away."
     ],
     "relatedTerms": [
       "spooking",
@@ -10453,8 +10459,8 @@
     "slug": "jigging",
     "schemaVersion": 1,
     "term": "Jigging",
-    "definition": "Short, hurried, unsettled steps, often mixing walking with a small jog or trot when walking or standing was intended.",
-    "explanation": "This describes the movement in context. An ordinary requested jog is a form of trot; jigging does not name a separate gait or establish the cause of the unsettled steps.",
+    "definition": "Short, hurried steps when you expected a walk or a quiet halt. A horse may slip in and out of a jog or trot.",
+    "explanation": "A rider can ask for a jog and get a relaxed, steady gait. Jigging describes those unsettled little steps that creep in when the horse has trouble staying at a walk or standing still. The steps alone can’t tell you why.",
     "synonyms": [
       "jig",
       "jigs",
@@ -10467,7 +10473,7 @@
     "usage": "Jig and jigging also refer to dancing, tools, and fishing, so automatic matching is disabled.",
     "regionalUsage": "",
     "examples": [
-      "The rider described the jigging during a trail pause without calling every jog a problem."
+      "He walked all the way out, then started jigging as soon as we turned for home."
     ],
     "relatedTerms": [
       "trot",
@@ -10972,7 +10978,7 @@
       "Riding",
       "Driving"
     ],
-    "usage": "Applies to surfaces in arenas, on tracks, and out on trails.",
+    "usage": "Footing can change in just a few steps. A dry trail may have a muddy patch at the gate or a slick bank at a creek. In an arena, the term also describes the prepared riding surface.",
     "regionalUsage": "",
     "examples": [
       "The drivers took the wider route after noticing slick footing at the gate."
@@ -12613,6 +12619,2801 @@
     "skillIds": [],
     "resourceIds": [],
     "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "vertical-jump",
+    "slug": "vertical-jump",
+    "schemaVersion": 1,
+    "term": "Vertical (Jump)",
+    "definition": "An upright jump made of rails, planks, or panels stacked straight up and down without an intentional spread.",
+    "explanation": "Because a vertical has no back rail, the horse jumps up and over a single upright line. Many schooling verticals include a ground line at the base to help the horse read where takeoff begins. In hunter, equitation, and jumper courses, verticals test straightness, balance, and a timely takeoff.",
+    "synonyms": [
+      "vertical fence",
+      "vertical fences",
+      "upright fence",
+      "upright jump"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "usage": "Vertical here means an upright fence, not the angle of a horse’s face (Behind the Vertical). Automatic matching is off because vertical is also a common everyday word.",
+    "regionalUsage": "",
+    "examples": [
+      "We started over a small vertical on the outside line before adding the oxer.",
+      "She kept her horse straight to the middle of the vertical."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "related-distance-jumping",
+      "jumping-combination",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "oxer",
+    "slug": "oxer",
+    "schemaVersion": 1,
+    "term": "Oxer",
+    "definition": "A wide jump made of two sets of rails placed front to back so the horse jumps both height and spread.",
+    "explanation": "In an ascending (or ramped) oxer, the front rail is lower than the back rail. In a square (or parallel) oxer, both top rails sit at the same height, asking for a rounder reach. In a Swedish oxer, the front and back top rails slope in opposite directions so they appear to cross when viewed head-on.",
+    "synonyms": [
+      "oxers",
+      "spread fence",
+      "ascending oxer",
+      "ramped oxer",
+      "square oxer",
+      "parallel oxer",
+      "Swedish oxer"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "usage": "On an ascending oxer, never jump backward from the high side toward the low side; it is built to be jumped from the lower front rail over the higher back rail.",
+    "regionalUsage": "",
+    "examples": [
+      "My trainer started my young gelding over a small ramped oxer before setting a square oxer.",
+      "He gave a little more canter on the turn so his horse could cover the spread of the oxer comfortably."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "related-distance-jumping",
+      "jumping-combination",
+      "impulsion",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cavaletti",
+    "slug": "cavaletti",
+    "schemaVersion": 1,
+    "term": "Cavaletti",
+    "definition": "Low raised poles supported on X-shaped ends or sturdy blocks for flatwork and jumping exercises.",
+    "explanation": "Unlike a flat ground pole, cavaletti lift the pole slightly off the ground, and some designs can be turned to adjust the low height. Trainers use them at the walk, trot, or canter to encourage regular rhythm, careful footwork, and supple movement over the back without asking for big jump height. Spacing matters: poles set too close or too wide for a horse’s natural stride can cause rushing or knocking poles.",
+    "synonyms": [
+      "cavalletti",
+      "cavaletti pole",
+      "cavaletti poles"
+    ],
+    "categories": [
+      "Jumping",
+      "Training",
+      "Equipment"
+    ],
+    "usage": "Both cavaletti and cavalletti are common spellings. Cavaletti work is used across dressage, jumping, eventing, and conditioning—not just for jump horses.",
+    "regionalUsage": "",
+    "examples": [
+      "We trotted four low cavaletti on a gentle curve to help her lift her back and stay in rhythm.",
+      "I checked the cavaletti spacing with my instructor before bringing my pony over them."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "rhythm",
+      "suppleness",
+      "proprioception",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping",
+      "horse.mounted.trot"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ground-line",
+    "slug": "ground-line",
+    "schemaVersion": 1,
+    "term": "Ground Line",
+    "definition": "A pole, flower box, or rail placed along the ground at the base of a jump on the takeoff side as a visual reference.",
+    "explanation": "A ground line draws the horse’s eye to the base of the fence and can help the horse read height and takeoff position, though readiness and footing still matter. Pulling the ground line out slightly creates a gentler visual angle for schooling. A fence without a ground line—sometimes called a naked vertical—gives fewer visual cues.",
+    "synonyms": [
+      "ground lines",
+      "ground rail",
+      "takeoff ground line"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "usage": "In hunter and schooling classes, a generous ground line is standard; in upper-level jumper and equitation tests, a flat or absent ground line asks for extra focus. Automatic matching is off to avoid confusion with ground-driving lines.",
+    "regionalUsage": "",
+    "examples": [
+      "My coach rolled the ground line out a few inches so my young mare could read the vertical better.",
+      "When we walked the course, I noticed fence four had a very tight ground line."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "cross-pole",
+      "related-distance-jumping",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "jump-standard",
+    "slug": "jump-standard",
+    "schemaVersion": 1,
+    "term": "Jump Standard",
+    "definition": "One of the two upright posts or decorative wings that stand on either side of a jump and hold the jump cups and rails.",
+    "explanation": "Standards have evenly spaced holes so rails can be raised or lowered. Simple schooling standards are straight posts on weighted feet, while show wings are wider frames that help frame the jump visually and guide the horse toward the center.",
+    "synonyms": [
+      "jump standards",
+      "jump wing",
+      "jump wings",
+      "wing standard",
+      "wing standards"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "usage": "Always check that standards sit flat on level footing and that no sharp hardware sticks out where a horse or rider could brush against it.",
+    "regionalUsage": "",
+    "examples": [
+      "We checked that the jump standards were stable and the rail sat level.",
+      "The wide jump wings helped frame the middle of the fence for my green horse."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "jump-cup",
+    "slug": "jump-cup",
+    "schemaVersion": 1,
+    "term": "Jump Cup",
+    "definition": "The curved bracket that attaches to a jump standard and holds a rail in place.",
+    "explanation": "Jump cups vary in depth and design. Breakaway safety cups are designed to release downward under heavy pressure, such as when a horse lands on the back rail of an oxer.",
+    "synonyms": [
+      "jump cups",
+      "safety cup",
+      "safety cups",
+      "breakaway cup",
+      "breakaway cups",
+      "pinless jump cup"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment",
+      "Safety"
+    ],
+    "usage": "Many competition rulebooks require approved breakaway safety cups on the back rails of spread fences; check your organization’s current rules. Using safety cups on oxers at home is also good safety practice.",
+    "regionalUsage": "",
+    "examples": [
+      "Before we jumped the oxer, my trainer made sure safety cups were on the back rail.",
+      "Always pull loose jump cups off unused holes so nobody catches a leg or stirrup on them."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "jump-filler",
+    "slug": "jump-filler",
+    "schemaVersion": 1,
+    "term": "Jump Filler",
+    "definition": "Panels, boxes, gates, or brush placed underneath or beside a jump rail to make the obstacle look more solid.",
+    "explanation": "Fillers include flower boxes, brush boxes, walls, picket gates, and water trays (liverpools). They help frame the jump visually, though new colors or shapes can surprise an inexperienced horse. Introducing fillers gradually at low heights builds confidence without overwhelming the horse.",
+    "synonyms": [
+      "jump fillers",
+      "filler panel",
+      "filler panels",
+      "brush box",
+      "flower box"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "usage": "If a horse hesitates at a bright filler, lower the rails or set the filler to the side first rather than forcing repeated stops.",
+    "regionalUsage": "",
+    "examples": [
+      "We tucked a small flower box under the cross-pole so my mare could look at a jump filler while it was still tiny.",
+      "Some horses jump more carefully once a solid brush box fills the space under the rail."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "spooking",
+      "desensitization",
+      "ground-pole"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "jump-rail",
+    "slug": "jump-rail",
+    "schemaVersion": 1,
+    "term": "Jump Rail",
+    "definition": "A horizontal pole resting in jump cups to form the bar a horse clears over a fence.",
+    "explanation": "Jump rails are designed to fall when hit rather than staying fixed, though no jump design guarantees protection from injury. In a competition round, knocking down the top rail—or lowering the height of the obstacle—usually counts as a fault.",
+    "synonyms": [
+      "jump rails",
+      "jump pole",
+      "jump poles",
+      "knocked rail",
+      "rail down"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "usage": "Jump rail refers to the bar of a fence—not the arena fence or wall around the outside of the ring (the track).",
+    "regionalUsage": "",
+    "examples": [
+      "We had one rail down at the oxer, but the rest of the course felt smooth.",
+      "Check wooden jump rails for splinters or cracks before setting up a line."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "jumping-combination",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "bounce-jump",
+    "slug": "bounce-jump",
+    "schemaVersion": 1,
+    "term": "Bounce (Jumping)",
+    "definition": "Two jumps placed close enough together that the horse lands from the first fence and immediately takes off over the second without a canter stride in between.",
+    "explanation": "Bounces are commonly kept low in schooling to encourage quick footwork, balance, and tidy adjustment without asking for big jump height. Because a bounce demands quick coordination and strength, have a qualified trainer measure the distance for your horse’s stride and stop after just a few good tries.",
+    "synonyms": [
+      "bounce fence",
+      "bounce fences",
+      "no-stride",
+      "no-stride fence"
+    ],
+    "categories": [
+      "Jumping",
+      "Training"
+    ],
+    "usage": "Automatic matching is disabled because bounce is also an ordinary word used for gait feel and movement.",
+    "regionalUsage": "",
+    "examples": [
+      "My coach set a low cross-pole bounce at the start of the grid to help my horse wait and rock back.",
+      "We did the bounce three times, felt her lighten her shoulders, and quit on a good note."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "cross-pole",
+      "balance",
+      "proprioception"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "gridwork",
+    "slug": "gridwork",
+    "schemaVersion": 1,
+    "term": "Gridwork",
+    "definition": "A planned row of ground poles, cavaletti, or jumps spaced by a trainer to help a horse and rider build rhythm, balance, and jumping form.",
+    "explanation": "In schooling, a gymnastic grid is commonly set straight and low so the horse can focus on footwork and shape over each fence while the rider practices staying centered and releasing smoothly. Grids are real strength work, so keep sessions brief and stop before the horse tires.",
+    "synonyms": [
+      "gymnastic grid",
+      "jumping grid",
+      "jumping grids",
+      "jumping gymnastics"
+    ],
+    "categories": [
+      "Jumping",
+      "Training"
+    ],
+    "usage": "Always have a qualified instructor check the footing and adjust grid spacing to fit the individual horse’s stride rather than using one chart for every horse.",
+    "regionalUsage": "",
+    "examples": [
+      "Gridwork on Tuesdays helps my mare stay straight without me micromanaging her takeoff spot.",
+      "My trainer adjusted the final distance in the jumping grid so my big-strided gelding wouldn’t feel cramped."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "cross-pole",
+      "jumping-combination",
+      "rhythm",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "course-walk",
+    "slug": "course-walk",
+    "schemaVersion": 1,
+    "term": "Course Walk",
+    "definition": "Walking a jumping course on foot before the class to learn the jump order, inspect the footing and fences, and plan turns and stride counts.",
+    "explanation": "Walk the route to check footing, turns, and the space between fences. With your instructor, consider how the horse’s stride, the approach, and the fence shapes affect the line. Plan an easier option if conditions change.",
+    "synonyms": [
+      "walking the course",
+      "walk the course",
+      "walking a line",
+      "pacing a line"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Course walk here refers to inspecting a jumping arena course on foot before riding—separate from trail route planning outdoors. As a rough illustration only, some riders pace related lines in 3-foot steps to estimate a typical 12-foot horse canter stride plus landing and takeoff room, but stride length varies widely across horses, ponies, and setups.",
+    "regionalUsage": "",
+    "examples": [
+      "On our course walk, we checked the turn after fence three and spotted a damp patch in the footing.",
+      "Walking the course with my instructor helped me plan a wider, smoother track to the bending line."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "jumping-combination",
+      "footing",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "rollback-turn",
+    "slug": "rollback-turn",
+    "schemaVersion": 1,
+    "term": "Rollback Turn (Jumping)",
+    "definition": "A tight, balanced turn back toward a fence in the opposite direction after jumping the previous obstacle.",
+    "explanation": "Rollback turns appear in handy hunter courses, equitation tests, and timed jump-offs to test turning accuracy and rideability. Rather than pulling the horse’s head around with the inside rein, the rider looks early toward the next fence, rebalances, and guides the shoulders around the turn so the horse arrives straight.",
+    "synonyms": [
+      "rollback turn",
+      "rollback turns",
+      "tight rollback"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding",
+      "Competition"
+    ],
+    "usage": "A jumping rollback turn is a continuous canter turn back to another fence—different from the Western Rollback, which stops, turns 180 degrees over the hindquarters, and lopes back down the same line.",
+    "regionalUsage": "",
+    "examples": [
+      "In the handy hunter round, we rode a smooth rollback turn around the cedar tree to the trot fence.",
+      "Looking early for the next jump kept our rollback turn balanced instead of drifting wide."
+    ],
+    "relatedTerms": [
+      "balance",
+      "line-of-travel",
+      "canter-lead",
+      "bend",
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "bascule",
+    "slug": "bascule",
+    "schemaVersion": 1,
+    "term": "Bascule",
+    "definition": "The smooth, rounded arc a horse’s head, neck, and back make over a jump from takeoff through landing.",
+    "explanation": "When a horse bascules smoothly, its neck stretches forward and down and its back rounds upward through the arc over the fence. The exact shape varies with the horse and setup. A rider’s balanced seat and following hands give the neck room—pulling back in midair flattens the arc and makes jumping harder.",
+    "synonyms": [
+      "bascule over a fence",
+      "jumping arc"
+    ],
+    "categories": [
+      "Jumping",
+      "Biomechanics",
+      "Movement"
+    ],
+    "usage": "Good bascule comes from comfort, balance, and rider freedom—never from forcing the head down or rushing a horse at a fence.",
+    "regionalUsage": "",
+    "examples": [
+      "Once I stopped catching her mouth at takeoff, she stretched her neck and showed a much rounder bascule.",
+      "Low gymnastic grids can help a young horse learn to use its back and develop a natural bascule."
+    ],
+    "relatedTerms": [
+      "topline",
+      "suppleness",
+      "two-point-position",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "horse.mounted.jumping",
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "crest-release",
+    "slug": "crest-release",
+    "schemaVersion": 1,
+    "term": "Crest Release",
+    "definition": "A jumping release in which the rider’s hands slide forward along the horse’s neck and rest lightly on the crest so the horse can stretch freely over the fence.",
+    "explanation": "In a long crest release, the hands reach partway up the neck; in a short crest release, they rest closer to the base of the neck near the withers. Resting the hands lightly on the crest gives a developing rider extra stability so they do not accidentally pull back on the reins if the horse jumps bigger than expected.",
+    "synonyms": [
+      "long crest release",
+      "short crest release"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "usage": "Rest your hands lightly on the neck rather than leaning your body weight onto them. Your leg and balanced two-point position—not your hands—should support your upper body.",
+    "regionalUsage": "",
+    "examples": [
+      "My instructor had me use a clear crest release over the cross-poles so I wouldn’t catch my pony’s mouth.",
+      "A short crest release is common and well accepted in hunter rings."
+    ],
+    "relatedTerms": [
+      "two-point-position",
+      "independent-seat",
+      "rein-contact",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "automatic-release",
+    "slug": "automatic-release",
+    "schemaVersion": 1,
+    "term": "Automatic Release",
+    "definition": "An advanced jumping release in which the rider’s hands follow the horse’s mouth smoothly through the air while keeping a soft, unbroken straight line from elbow to bit.",
+    "explanation": "Unlike a crest release, the rider’s hands do not rest on the neck. Instead, the rider relies on a completely independent leg and seat, opening the elbows and following the horse’s neck stretch with soft, elastic contact. Because the rider stays lightly connected to the mouth, they can guide turns and stride adjustments smoothly right after landing.",
+    "synonyms": [
+      "following release",
+      "following hand over a jump",
+      "jumping out of hand"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "usage": "Hands that stop following can put pressure on the mouth. Practice with an instructor who can check your balance and rein contact; an automatic release is an optional technique, not a requirement for every rider.",
+    "regionalUsage": "",
+    "examples": [
+      "Once my two-point felt rock-solid, my coach started teaching me an automatic release over small verticals.",
+      "My instructor watched my elbows to make sure my hands kept following over the fence."
+    ],
+    "relatedTerms": [
+      "two-point-position",
+      "independent-seat",
+      "rein-contact",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "takeoff-spot",
+    "slug": "takeoff-spot",
+    "schemaVersion": 1,
+    "term": "Takeoff Spot",
+    "definition": "The place in front of a jump where the horse’s hind legs push off the ground to launch over the fence.",
+    "explanation": "Riders talk about “finding a distance” or “seeing a spot” when they organize the approach so the horse arrives comfortably at a good takeoff spot—distinct from the measured distance between two fences. Arriving close (a deep spot) asks for a steeper upward effort; arriving farther back (a long spot) asks for a longer reach.",
+    "synonyms": [
+      "takeoff point",
+      "finding a distance",
+      "seeing a distance",
+      "takeoff distance"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "usage": "Prepare the rhythm and line early. Avoid a sudden last-stride change; simplify the exercise with your instructor if the approach is unsuitable.",
+    "regionalUsage": "",
+    "examples": [
+      "When I focus on keeping a steady canter around the turn, a comfortable takeoff spot shows up much more easily.",
+      "Instead of chasing a long spot on the last stride, I stayed quiet and let my horse add a small balancing step."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "rhythm",
+      "straightness",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "adding-or-leaving-out-a-stride",
+    "slug": "adding-or-leaving-out-a-stride",
+    "schemaVersion": 1,
+    "term": "Adding or Leaving Out a Stride",
+    "definition": "Choosing to fit one extra shorter canter stride between two related fences (adding) or one fewer longer stride (leaving out) so the horse meets the second jump comfortably.",
+    "explanation": "For example, on a related line set for five typical strides, a rider might ride smoothly forward to leave out a stride (four) or rebalance gently right after landing to add a stride (six). The best choice depends on the horse’s stride, the setup, and the footing, and the decision happens early in the line—never by rushing or grabbing the reins at the last stride.",
+    "synonyms": [
+      "adding a stride",
+      "leaving out a stride",
+      "add a stride",
+      "leave out a stride",
+      "stride adjustment between fences"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "usage": "In hunter classes, judges usually prefer the standard set stride count ridden in an even rhythm; in jumper and equitation classes, adding or leaving out a stride cleanly can be a deliberate strategic test.",
+    "regionalUsage": "",
+    "examples": [
+      "Because the bending line walked a bit tight for my big gelding, I planned to stay out on the wider track or add a stride smoothly.",
+      "In the jump-off, she landed straight and left out a stride down the outside line."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "stride-lengthening",
+      "collection",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "refusal",
+    "slug": "refusal",
+    "schemaVersion": 1,
+    "term": "Refusal",
+    "definition": "When a horse stops in front of a jump it is asked to clear, whether it halts completely or steps backward instead of taking off.",
+    "explanation": "A stop may reflect confusion, fear, fatigue, discomfort, or a difficult approach. The stop alone does not tell you why. At home, pause and check the setup, footing, your approach, and the horse’s comfort before simplifying the fence. In show jumping competitions, a refusal is scored as a disobedience penalty, and repeated refusals can lead to elimination.",
+    "synonyms": [
+      "refusals",
+      "stopping at a fence",
+      "stopping at a jump",
+      "disobedience at a jump"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Welfare"
+    ],
+    "usage": "Exact fault and elimination limits vary by organization and class—check current rules for your division. Under the 2026 FEI Jumping Rules (Article 246.2), a stop followed immediately by a standing jump can be handled under a specific scoring exception rather than standard refusal penalties. Automatic matching is off because refusal is also used outside jumping.",
+    "regionalUsage": "",
+    "examples": [
+      "After a refusal at the bright flower box, we lowered the rail and let her walk past it calmly.",
+      "Under FEI and most USEF jumper rules, a first refusal adds four faults and a second refusal results in elimination."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "spooking",
+      "arousal-threshold",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "runout",
+    "slug": "runout",
+    "schemaVersion": 1,
+    "term": "Runout",
+    "definition": "When a horse passes to one side of the intended jump instead of going over it.",
+    "explanation": "A runout often happens when a horse drifts through an outside shoulder on a turn, loses straightness on the approach, or feels worried by the fence or filler. Supporting the outside shoulder with clear, steady aids—and matching fences to the horse’s confidence—helps keep the approach straight.",
+    "synonyms": [
+      "run-out",
+      "runouts",
+      "run-outs",
+      "running out at a fence"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "usage": "In competition scoring under USEF and FEI jumping rules, a runout counts as a disobedience penalty even though the horse never stopped moving forward.",
+    "regionalUsage": "",
+    "examples": [
+      "When I dropped my outside rein coming off the corner, my horse drifted into a runout past the left wing.",
+      "We added guide poles on the ground to help keep our approach straight after a runout."
+    ],
+    "relatedTerms": [
+      "straightness",
+      "falling-out",
+      "line-of-travel",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "jumping-faults",
+    "slug": "jumping-faults",
+    "schemaVersion": 1,
+    "term": "Jumping Faults",
+    "definition": "Penalty points given in a jumper round for errors such as knocking down a rail, refusing or running out at a fence, or finishing slower than the time allowed.",
+    "explanation": "Knowing how faults are scored helps a rider choose a smart track and pace—for instance, deciding whether a balanced wider turn is safer than risking a knockdown on a tight cut. Unlike hunter and equitation classes judged on style and form, jumper classes score objective faults and time.",
+    "synonyms": [
+      "rail fault",
+      "time fault",
+      "time faults",
+      "penalty faults",
+      "four faults"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "usage": "Exact penalties depend on the class table. Under common FEI Table A and USEF Table II formats, knocking down an obstacle or a first disobedience costs 4 faults and exceeding the time allowed adds 1 time fault per commenced second, with lower fault totals placing ahead of higher totals. Speed classes such as FEI Table C convert faults into added seconds instead. Check the posted class table.",
+    "regionalUsage": "",
+    "examples": [
+      "We jumped every fence clean, but finished two seconds over the time allowed for two time faults.",
+      "A horse and rider with zero jumping faults place ahead of a faster round with four faults."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "related-distance-jumping",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "clear-round",
+    "slug": "clear-round",
+    "schemaVersion": 1,
+    "term": "Clear Round",
+    "definition": "A jumping round completed without obstacle faults—and, in timed classes, within the time allowed.",
+    "explanation": "Going clean means jumping every fence in order without knocking down rails, stopping, or running out. In timed jumper classes, a clear round also requires zero time penalties. Depending on the class format, a clear first round may qualify a pair for a tie-breaking jump-off.",
+    "synonyms": [
+      "clear rounds",
+      "clean round",
+      "clean rounds",
+      "fault-free round"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "usage": "Some schooling shows offer non-timed “clear round” warm-up classes where any fault-free jumping effort earns a ribbon. Check the class rules for whether time penalties apply.",
+    "regionalUsage": "",
+    "examples": [
+      "Our goal for our first jumper show was just a calm, clear round with no rushing.",
+      "Only four pairs jumped a clear round in the first phase, so all four moved on to the jump-off."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "related-distance-jumping",
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "jump-off",
+    "slug": "jump-off",
+    "schemaVersion": 1,
+    "term": "Jump-Off",
+    "definition": "A shortened tie-breaker round against the clock for horse-and-rider pairs that tied for first place—usually with clear first rounds—in a jumper class.",
+    "explanation": "A jump-off uses a shorter course of selected fences from the first round, asking the rider to choose where to take a tighter turn or keep a steadier track while staying clean. Depending on the class format, riders either stay in the ring for an immediate jump-off or return after all first-round entries finish.",
+    "synonyms": [
+      "jump off",
+      "jump-offs",
+      "timed jump-off"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "usage": "In standard jump-off tables, fewer jumping faults place ahead of a faster time with faults, though speed and optimum-time classes decide placings in a single round without a jump-off. Check the class specification before walking the course.",
+    "regionalUsage": "",
+    "examples": [
+      "We stayed in the ring for the immediate jump-off and took the inside turn to fence seven.",
+      "Even in a jump-off, a slower clean round beats a faster round with a rail down."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "related-distance-jumping",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "optimum-time",
+    "slug": "optimum-time",
+    "schemaVersion": 1,
+    "term": "Optimum Time",
+    "definition": "A target time for completing a jumping course at a steady, safe pace, where ties on equal faults are broken by whoever finishes closest to the target time.",
+    "explanation": "Optimum time classes reward accurate rhythm and smart track choices instead of racing, making them popular for young horses and developing jumper riders. Unlike Trail’s competitive finish window, optimum time compares how close your finish is to a single target time.",
+    "synonyms": [
+      "ideal time",
+      "Table IV optimum time"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "usage": "Under current USEF Chapter JP Table IV rules, the optimum time is set four seconds less than the time allowed; check whether your specific Table IV section assesses time penalties for exceeding the time allowed.",
+    "regionalUsage": "",
+    "examples": [
+      "Our first low jumper class used optimum time, so I focused on an even canter instead of cutting corners.",
+      "She finished half a second off the optimum time with zero faults and won the class."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "line-of-travel",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "hunter-over-fences",
+    "slug": "hunter-over-fences",
+    "schemaVersion": 1,
+    "term": "Hunter Over Fences",
+    "definition": "A judged jumping class evaluated on the horse’s smooth rhythm, manners, soundness, and tidy, athletic jumping form rather than speed.",
+    "explanation": "A hunter judge evaluates the horse first—looking at steady hunting pace, quiet lead changes, calm manners, soundness, and tidy, athletic jumping form over natural-looking fences. Unlike a jumper class, a hunter round is not timed, and rushing, awkward form, or uneven manners lower the score even if every rail stays up.",
+    "synonyms": [
+      "hunter round",
+      "hunter class",
+      "working hunter",
+      "hunter division"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Under USEF Chapter HU rules, hunters are judged on performance, way of moving, manners, and soundness—including a soundness check for horses pinned for awards. Check the current rulebook edition for section details.",
+    "regionalUsage": "",
+    "examples": [
+      "In hunter over fences, our mare earned a strong score for her steady pace, quiet manners, and smooth form over every fence.",
+      "A horse that rushes a line can still clear the jumps in a jumper class, but it will lose points in a hunter class."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "flying-lead-change",
+      "self-carriage",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "horse.mounted.jumping",
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "hunter-under-saddle",
+    "slug": "hunter-under-saddle",
+    "schemaVersion": 1,
+    "term": "Hunter Under Saddle",
+    "definition": "A flat class in a hunter division where horses work together in the ring at the walk, trot, and canter and are judged on smooth movement, manners, and soundness—with no jumping.",
+    "explanation": "Often called the hack class, hunter under saddle shows how comfortable and pleasant the horse is to ride on the flat. Judges look for relaxed, ground-covering strides, steady rhythm, soft transitions, and polite behavior in company with other horses. Horses are judged both directions of the ring and are not normally asked to jump in this class.",
+    "synonyms": [
+      "hunter flat class",
+      "under saddle class"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "usage": "In some hunter-show settings, riders call this the hack class. Check the schedule: a formal Hunter Hack class can include jumping. Traditional hunter divisions usually combine over-fences classes and one hunter under saddle class toward division awards.",
+    "regionalUsage": "",
+    "examples": [
+      "After two jumping trips, we took off his boots and went back in for the hunter under saddle.",
+      "Keep plenty of room around other horses in the under saddle class so the judge can see your horse’s stride clearly."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "self-carriage",
+      "transitions",
+      "flatwork"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "horse.mounted.trot",
+      "horse.mounted.canter"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "handy-hunter",
+    "slug": "handy-hunter",
+    "schemaVersion": 1,
+    "term": "Handy Hunter",
+    "definition": "A specialty hunter over-fences class that tests promptness, tighter turns, and practical hunt-field skills while still keeping smooth hunter style and rhythm.",
+    "explanation": "Handy hunter courses—featured in traditional divisions and specialty hunter derbies—may include tighter rollback turns, a trot jump, a hand gallop, opening a gate, or a halt and back. Judges reward promptness, smart inside tracks, and smoothness without sacrificing hunter form.",
+    "synonyms": [
+      "handy round",
+      "handy course",
+      "handy hunter class"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Scoring details—including whether handy bonus points or optional higher fences earn extra credit—depend on the specific show or program (such as USHJA Hunter Derby specifications). A tidy outside track beats a rushed mistake.",
+    "regionalUsage": "",
+    "examples": [
+      "In the handy hunter class, we showed a crisp trot jump and took the inside turn to the last oxer.",
+      "My coach reminded me that handy means prompt and smooth—never rushed."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "balance",
+      "transitions",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "hunt-seat-equitation",
+    "slug": "hunt-seat-equitation",
+    "schemaVersion": 1,
+    "term": "Hunt Seat Equitation",
+    "definition": "A class judged on the rider’s position, balance, subtle aids, and course or ring management—held either on the flat, over fences, or both.",
+    "explanation": "While a hunter judge evaluates the horse and a jumper clock measures faults and time, an equitation judge evaluates the rider. Flat classes test position, transitions, and ring craft; over-fences classes add rhythm, turns, lines, and stride choices. In upper-level classes, judges may call riders back for a work-off using specific official tests such as riding without stirrups, counter-cantering, or jumping a shortened course.",
+    "synonyms": [
+      "hunter seat equitation",
+      "jumping seat equitation",
+      "equitation over fences",
+      "equitation flat",
+      "equitation work-off"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Under USEF Chapter EQ rules, judges choose individual work-off tests from an official list of approved tests for the division; check the current rulebook for eligible tests and class requirements.",
+    "regionalUsage": "",
+    "examples": [
+      "In hunt seat equitation, the judge loved how quietly she added a stride in the bending line.",
+      "Four riders were called back for an equitation work-off that included a halt and a counter-canter fence."
+    ],
+    "relatedTerms": [
+      "two-point-position",
+      "independent-seat",
+      "aids",
+      "counter-canter",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "buddy-sour",
+    "slug": "buddy-sour",
+    "schemaVersion": 1,
+    "term": "Buddy Sour",
+    "definition": "A barn term for a horse that has a hard time leaving another horse or being left behind.",
+    "explanation": "One horse might call across the fence when a favorite companion leaves. Another might hurry to catch up on a ride. Notice which horse left, what changed, and how long it took the horse to settle. A single call can be a normal part of staying in touch.",
+    "synonyms": [
+      "herd bound",
+      "herd-bound",
+      "herdbound",
+      "buddy sour horse"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "usage": "Some people say “herd bound” when a horse wants to stay with the whole group. “Buddy sour” often refers to one particular friend. Both phrases describe a pattern someone has noticed.",
+    "regionalUsage": "",
+    "examples": [
+      "She’s a little buddy sour. She’ll walk right past the gate with Gus, but she stops there when he stays behind."
+    ],
+    "relatedTerms": [
+      "affiliative-grooming",
+      "arousal-threshold",
+      "balking",
+      "jigging"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "barn-sour",
+    "slug": "barn-sour",
+    "schemaVersion": 1,
+    "term": "Barn Sour",
+    "definition": "A barn term for a horse that often hesitates to leave home or hurries on the way back.",
+    "explanation": "You might notice the walk getting slower near the driveway on the way out. At the same spot on the way home, the horse may break into a jog. The pattern gives you a place to start asking what changed. A new or sudden change deserves a check for pain or discomfort.",
+    "synonyms": [
+      "barnsour",
+      "barn sour horse",
+      "barn sour horses"
+    ],
+    "categories": [
+      "Behavior",
+      "Riding"
+    ],
+    "usage": "Ask whether the pattern follows a place, a particular companion, or both. Riders often use “buddy sour” when the main difficulty is leaving another horse.",
+    "regionalUsage": "",
+    "examples": [
+      "He’s been barn sour lately. He’ll take ten minutes to walk down that driveway and two to come back."
+    ],
+    "relatedTerms": [
+      "jigging",
+      "balking",
+      "spooking",
+      "equine-pain-ethogram"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "separation-anxiety",
+    "slug": "separation-anxiety",
+    "schemaVersion": 1,
+    "term": "Separation Anxiety",
+    "definition": "Distress a horse feels when it expects to lose contact with a companion, while they part, or after they separate.",
+    "explanation": "A horse may pace the fence, call repeatedly, sweat, or stop eating as a friend leaves. A horse may miss a specific companion even with other horses nearby. One whinny alone tells you very little. If the horse is distressed, stop the exercise and get help from a vet or qualified behavior professional.",
+    "synonyms": [
+      "separation distress",
+      "separation-related distress",
+      "equine separation anxiety"
+    ],
+    "categories": [
+      "Behavior",
+      "Welfare"
+    ],
+    "usage": "You may hear “buddy sour” or “herd bound” at the barn. Those everyday labels cover a range of reactions. Separation anxiety refers specifically to distress.",
+    "regionalUsage": "",
+    "examples": [
+      "We talked to our vet about separation anxiety after our gelding stopped eating whenever his buddy left the barn."
+    ],
+    "relatedTerms": [
+      "affiliative-grooming",
+      "arousal-threshold",
+      "trigger-stacking",
+      "flooding"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.husbandry.horse_introductions"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "napping-riding",
+    "slug": "napping-riding",
+    "schemaVersion": 1,
+    "term": "Napping (Riding)",
+    "definition": "A riding term for a horse stopping, backing up, or turning away when the rider asks it to go on.",
+    "explanation": "Some horses turn back toward the gate. Others stop at the same spot each time they leave the barn. Was anything different about the footing, the route, the tack, or the company? Check for discomfort and give the horse room to settle before deciding what to do next.",
+    "synonyms": [
+      "napping",
+      "nappy horse",
+      "napping under saddle"
+    ],
+    "categories": [
+      "Behavior",
+      "Riding"
+    ],
+    "usage": "Balking describes a stop or hesitation. Napping can include turning back. The word gives you a starting point for describing the behavior.",
+    "regionalUsage": "In Britain you may hear a rider describe a horse as “nappy.” In the US, a rider might say the horse balked or turned back.",
+    "examples": [
+      "My mare started napping at the turn away from the other horses."
+    ],
+    "relatedTerms": [
+      "balking",
+      "spooking",
+      "footing",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-riding",
+    "slug": "trail-riding",
+    "schemaVersion": 1,
+    "term": "Trail Riding",
+    "definition": "Riding a horse on paths or routes through open country, woods, parks, or other outdoor areas.",
+    "explanation": "A trail ride might be a quiet loop behind the barn or a trip into the mountains. Distance tells only part of the story. A short, steep climb on loose ground can take more effort than several miles on a level path.",
+    "synonyms": [
+      "trail ride",
+      "trail rides",
+      "riding on trails",
+      "hacking out",
+      "hack out"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "usage": "Riders use the term for outings close to home as well as trips into the backcountry. At a horse show, a trail class may take place entirely in an arena.",
+    "regionalUsage": "In Britain, you may hear “hacking out” for riding outside the arena. A hack can also include roads and bridleways.",
+    "examples": [
+      "We went trail riding after work and got back just before dark."
+    ],
+    "relatedTerms": [
+      "footing",
+      "walk",
+      "physical-conditioning",
+      "tack"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.riding_with_others",
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trailhead",
+    "slug": "trailhead",
+    "schemaVersion": 1,
+    "term": "Trailhead",
+    "definition": "A place where you can get onto a trail.",
+    "explanation": "Some trailheads have a map, a place to unload, and room to turn a trailer around. Others are little more than a sign beside a path. Before hauling in, check horse access, parking, and any closures.",
+    "synonyms": [
+      "trailheads",
+      "trail head",
+      "trail heads",
+      "equestrian trailhead"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "A trailhead marked on a map may serve hikers only. Look for a listing that mentions horses and trailer parking.",
+    "regionalUsage": "",
+    "examples": [
+      "Let’s meet at the lower trailhead. There’s room for both rigs down there."
+    ],
+    "relatedTerms": [
+      "halter",
+      "lead-rope",
+      "biosecurity"
+    ],
+    "skillIds": [
+      "rider.in_hand.travel_preparation_care",
+      "rider.in_hand.trailer_loading",
+      "horse.in_hand.trailer_loading"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-etiquette",
+    "slug": "trail-etiquette",
+    "schemaVersion": 1,
+    "term": "Trail Etiquette",
+    "definition": "The courtesies that help people share a trail and take care of it.",
+    "explanation": "Slow down before meeting another group. Say hello and agree on a good place to pass. Give other horses room and stay on the marked route. A shortcut across a bend can wear a new path into the hillside.",
+    "synonyms": [
+      "horse trail etiquette",
+      "equestrian trail etiquette"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "Signs and local rules tell you which activities are allowed. Trail etiquette also covers the little things people do to help each other.",
+    "regionalUsage": "",
+    "examples": [
+      "My first lesson in trail etiquette was to call out before coming up behind another horse."
+    ],
+    "relatedTerms": [
+      "walk",
+      "blind-spot",
+      "spooking",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.mounted.terrain_obstacles",
+      "rider.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-boss",
+    "slug": "trail-boss",
+    "schemaVersion": 1,
+    "term": "Trail Boss",
+    "definition": "The person who organizes or leads a group on a trail ride.",
+    "explanation": "The trail boss makes sure riders know the route, the plan for stops, and what to do if someone needs help. On a small ride, that person may also ride in front. A larger ride may have several people helping.",
+    "synonyms": [
+      "trail bosses",
+      "trail ride leader",
+      "trail ride leaders"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "This term also has a long history in cattle work. On a group ride, ask who is leading and who will bring up the rear.",
+    "regionalUsage": "",
+    "examples": [
+      "Our trail boss showed us the shorter loop in case the afternoon got too hot."
+    ],
+    "relatedTerms": [
+      "footing",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "sweep-rider",
+    "slug": "sweep-rider",
+    "schemaVersion": 1,
+    "term": "Sweep Rider",
+    "definition": "The rider assigned to stay at the back of a group and look out for anyone who falls behind.",
+    "explanation": "The sweep rider keeps an eye on the last few horses. If someone needs to stop, the sweep rider passes the word forward so the group can wait in a suitable spot.",
+    "synonyms": [
+      "sweep riders",
+      "drag rider",
+      "drag riders",
+      "riding drag",
+      "rear rider"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "You may hear “drag rider” on an organized trail ride. Riding last by chance doesn’t necessarily mean you have the job.",
+    "regionalUsage": "",
+    "examples": [
+      "The sweep rider let us know that one more horse was still coming through the gate."
+    ],
+    "relatedTerms": [
+      "footing",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ponying",
+    "slug": "ponying",
+    "schemaVersion": 1,
+    "term": "Ponying",
+    "definition": "Leading one horse while riding another.",
+    "explanation": "The rider guides the horse under saddle and manages the second horse’s lead rope. Both horses need room to move and turn. Practice with an experienced instructor in an enclosed area. Keep loose coils clear of your body. Never wrap it around your hand or saddle horn.",
+    "synonyms": [
+      "ponying a horse",
+      "ponied",
+      "ride and lead",
+      "riding and leading"
+    ],
+    "categories": [
+      "Riding",
+      "Handling",
+      "Safety"
+    ],
+    "usage": "The horse being led can be any size. A pony is a small equine, while ponying describes what the rider is doing.",
+    "regionalUsage": "“Ride and lead” is a common British expression. Some programs also use it when the second horse carries a rider.",
+    "examples": [
+      "We saw our trainer ponying the young gelding around the arena."
+    ],
+    "relatedTerms": [
+      "lead-rope",
+      "halter",
+      "reins",
+      "groundwork"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.leading",
+      "rider.mounted.seat_balance",
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "right-of-way-trail",
+    "slug": "right-of-way-trail",
+    "schemaVersion": 1,
+    "term": "Right of Way (Trail)",
+    "definition": "Who has priority when people meet on a trail and there’s only room for one group to go ahead.",
+    "explanation": "On many shared trails, hikers and cyclists yield to horses. Check the posted rules. If someone needs more space, stop where there’s room and talk through the pass. Never assume the other person has seen you.",
+    "synonyms": [
+      "right of way",
+      "trail right of way",
+      "right of way on the trail"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "To yield means to let someone else go first. On a map or property record, right of way can also refer to access across land.",
+    "regionalUsage": "",
+    "examples": [
+      "The horses had the right of way, but we waited in the wide spot so the hikers could get by."
+    ],
+    "relatedTerms": [
+      "walk",
+      "halt",
+      "blind-spot"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "shared-use-trail",
+    "slug": "shared-use-trail",
+    "schemaVersion": 1,
+    "term": "Shared-Use Trail",
+    "definition": "A trail open to more than one kind of use, such as riding, hiking, or cycling.",
+    "explanation": "Check the signs for the activities allowed on that particular trail. On one loop you might meet hikers and bikes. The next loop could be open only to hikers and horses.",
+    "synonyms": [
+      "shared use trails",
+      "multiuse trail",
+      "multiuse trails",
+      "multi-use trail",
+      "multi-use trails"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "A shared-use trail can still be narrow enough that people have to travel single file.",
+    "regionalUsage": "",
+    "examples": [
+      "It’s a shared-use trail, so we usually see a few bikes on the way to the lake."
+    ],
+    "relatedTerms": [
+      "spooking",
+      "blind-spot",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "rider.theory.rider_readiness_responsibility",
+      "rider.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "singletrack",
+    "slug": "singletrack",
+    "schemaVersion": 1,
+    "term": "Singletrack",
+    "definition": "A narrow trail with room for riders to travel one behind the other.",
+    "explanation": "There may be stretches where two horses can’t pass side by side. Look ahead for a wider spot where you can stop and make room for someone coming the other way.",
+    "synonyms": [
+      "single track",
+      "singletrack trail",
+      "single-track trail",
+      "singletrack trails"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "usage": "The word describes the width of the path. A singletrack trail may carry traffic in both directions.",
+    "regionalUsage": "",
+    "examples": [
+      "We rode side by side on the dirt road, then fell into single file on the singletrack."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "footing",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "switchback",
+    "slug": "switchback",
+    "schemaVersion": 1,
+    "term": "Switchback",
+    "definition": "A sharp turn where a trail doubles back as it climbs or descends a slope.",
+    "explanation": "A series of switchbacks spreads a steep climb over a longer distance. Follow the full bend. Cutting straight between turns can loosen the soil and give running water a path downhill.",
+    "synonyms": [
+      "switchbacks",
+      "switchback turn",
+      "switchback turns"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "usage": "The shape of the trail gives the turn its name. How much room the horse has to turn varies from one bend to the next.",
+    "regionalUsage": "",
+    "examples": [
+      "From the last switchback, we could see the horses on the trail below us."
+    ],
+    "relatedTerms": [
+      "bend",
+      "line-of-travel",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-junction",
+    "slug": "trail-junction",
+    "schemaVersion": 1,
+    "term": "Trail Junction",
+    "definition": "A place where two or more trails meet, cross, or split.",
+    "explanation": "A sign may give a trail name, a number, or the distance to a landmark. Match it to the map before choosing a branch. A trail can look different when you come back from the other direction.",
+    "synonyms": [
+      "trail junctions",
+      "trail intersection",
+      "trail intersections"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "usage": "Riders often use junctions as landmarks when giving directions or describing where they turned around.",
+    "regionalUsage": "",
+    "examples": [
+      "At the first trail junction, we took the left fork toward the creek."
+    ],
+    "relatedTerms": [
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-marker",
+    "slug": "trail-marker",
+    "schemaVersion": 1,
+    "term": "Trail Marker",
+    "definition": "A sign, symbol, or mark that helps you follow a particular trail.",
+    "explanation": "A painted mark on a tree or post is often called a blaze. A numbered sign may identify the trail at a fork. Check the local map to see what the colors and numbers mean.",
+    "synonyms": [
+      "trail markers",
+      "trail blaze",
+      "trail blazes",
+      "route marker",
+      "route markers"
+    ],
+    "categories": [
+      "Riding"
+    ],
+    "usage": "Riders may call a painted trail marker a blaze. The same word can also describe a white marking on a horse’s face.",
+    "regionalUsage": "",
+    "examples": [
+      "We spotted the next trail marker on a post just past the creek."
+    ],
+    "relatedTerms": [],
+    "skillIds": [
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "water-crossing",
+    "slug": "water-crossing",
+    "schemaVersion": 1,
+    "term": "Water Crossing",
+    "definition": "A place where the route takes the horse through water, or the act of going through it.",
+    "explanation": "A shallow place used to cross a stream is called a ford. Rain upstream can change the depth, current, and footing at a familiar ford. Turn back if you’re unsure about the water, the bottom, or the way out.",
+    "synonyms": [
+      "water crossings",
+      "stream crossing",
+      "stream crossings",
+      "creek crossing",
+      "creek crossings"
+    ],
+    "categories": [
+      "Riding",
+      "Handling",
+      "Safety"
+    ],
+    "usage": "In a lesson, a water crossing may be a shallow pool built for practice. On the trail, conditions can change from one visit to the next.",
+    "regionalUsage": "",
+    "examples": [
+      "We took the ridge trail home because the water crossing was too deep after the rain."
+    ],
+    "relatedTerms": [
+      "footing",
+      "visual-adaptation",
+      "depth-perception",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.in_hand.obstacles_outings",
+      "horse.in_hand.obstacles_outings",
+      "rider.driving.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "wash-trail",
+    "slug": "wash-trail",
+    "schemaVersion": 1,
+    "term": "Wash (Terrain)",
+    "definition": "A channel in dry country that carries water after rain and may be dry much of the year.",
+    "explanation": "Rain miles upstream can send a flash flood down a wash even when the sky above you is clear. If storms are possible upstream, choose a route that stays out of washes.",
+    "synonyms": [
+      "wash",
+      "washes",
+      "dry wash",
+      "dry washes",
+      "arroyo",
+      "arroyos"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "On a trail map, a wash may have its own name just like a creek.",
+    "regionalUsage": "In the Southwest, riders may also call a dry stream channel an arroyo.",
+    "examples": [
+      "The wash was dry yesterday, but there’s rain in the mountains today. Let’s take the ridge."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.theory.rider_readiness_responsibility",
+      "rider.husbandry.emergency_preparedness"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "deadfall",
+    "slug": "deadfall",
+    "schemaVersion": 1,
+    "term": "Deadfall",
+    "definition": "Fallen trees or branches on the ground, sometimes tangled together across a trail.",
+    "explanation": "One trunk may hide branches underneath it. If the trail is blocked, turn back and report the location to the people who manage the trail. A nearby junction or mile marker helps the trail crew find it.",
+    "synonyms": [
+      "dead fall",
+      "fallen timber"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "Trail reports may use “blowdown” when wind brought the trees down.",
+    "regionalUsage": "",
+    "examples": [
+      "We turned back at the deadfall just past the second creek."
+    ],
+    "relatedTerms": [
+      "footing",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "scree",
+    "slug": "scree",
+    "schemaVersion": 1,
+    "term": "Scree",
+    "definition": "Loose pieces of broken rock that collect on a slope.",
+    "explanation": "The stones can roll or slide under a hoof. A trail across scree can look smooth from a distance, yet offer very little grip. Look for a different route if the footing is doubtful.",
+    "synonyms": [
+      "scree slope",
+      "scree slopes"
+    ],
+    "categories": [
+      "Riding",
+      "Safety"
+    ],
+    "usage": "Riders may use the word for the loose rock itself or for a whole slope covered in it.",
+    "regionalUsage": "",
+    "examples": [
+      "There’s a stretch of loose scree above the lake, so we picked the lower loop."
+    ],
+    "relatedTerms": [
+      "footing",
+      "hoof-sole",
+      "hoof-wall"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "highline-horse",
+    "slug": "highline-horse",
+    "schemaVersion": 1,
+    "term": "Highline (Horse Camping)",
+    "definition": "An overhead line between two supports where horses or mules can be tied in camp.",
+    "explanation": "The lead rope hangs from a point above the horse. A horse needs practice with this setup before an overnight trip. Get hands-on help from an experienced packer and check the campsite rules first.",
+    "synonyms": [
+      "highline",
+      "highlines",
+      "high line",
+      "high lines",
+      "horse highline",
+      "horse highlines"
+    ],
+    "categories": [
+      "Handling",
+      "Safety"
+    ],
+    "usage": "Some riders use “picket line” for a highline. Ask how the horses will be secured because people use that phrase for several setups.",
+    "regionalUsage": "",
+    "examples": [
+      "Do the horses have a corral at that camp, or do they need to be comfortable on a highline?"
+    ],
+    "relatedTerms": [
+      "halter",
+      "lead-rope",
+      "cross-tying"
+    ],
+    "skillIds": [
+      "rider.husbandry.safe_handling",
+      "horse.in_hand.standing_quietly"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pack-horse",
+    "slug": "pack-horse",
+    "schemaVersion": 1,
+    "term": "Pack Horse",
+    "definition": "A horse that carries supplies or equipment on its back.",
+    "explanation": "A pack horse may carry food, tools, or camping gear. A load can shift or stick out to the sides, especially on narrow trails. The horse needs practice with how the gear feels, moves, and sounds.",
+    "synonyms": [
+      "pack horses",
+      "packhorse",
+      "packhorses"
+    ],
+    "categories": [
+      "Handling",
+      "Horse Care"
+    ],
+    "usage": "Pack stock is a broader term that can include horses, mules, and other animals used to carry loads.",
+    "regionalUsage": "",
+    "examples": [
+      "Our pack horse carried the tents and sleeping bags up to camp."
+    ],
+    "relatedTerms": [
+      "tack",
+      "lead-rope",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.leading",
+      "rider.in_hand.obstacles_outings",
+      "horse.in_hand.obstacles_outings"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pack-saddle",
+    "slug": "pack-saddle",
+    "schemaVersion": 1,
+    "term": "Pack Saddle",
+    "definition": "A saddle made to carry a load on a horse or mule.",
+    "explanation": "The frame supports bags, boxes, or other gear on both sides. A packer checks how the saddle fits the animal and how evenly the load sits. Gear that shifts can rub or press on one spot.",
+    "synonyms": [
+      "pack saddles",
+      "packsaddle",
+      "packsaddles"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "usage": "Decker and sawbuck are two common styles of pack saddle in the western United States.",
+    "regionalUsage": "",
+    "examples": [
+      "The packer showed me where the bags hang on the pack saddle."
+    ],
+    "relatedTerms": [
+      "tack",
+      "saddle-tree",
+      "saddle-pad",
+      "girth-cinch"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pannier-horse",
+    "slug": "pannier-horse",
+    "schemaVersion": 1,
+    "term": "Pannier (Packing)",
+    "definition": "A bag or box carried on one side of a pack animal, usually with a matching one on the other side.",
+    "explanation": "Panniers can be soft bags or rigid boxes. A packer checks the load on each side. Two bags can look equally full even when one weighs much more than the other.",
+    "synonyms": [
+      "pannier",
+      "panniers",
+      "horse pannier",
+      "horse panniers",
+      "pack pannier",
+      "pack panniers"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "usage": "Packers often call the rigid kind pack boxes. A rider may carry smaller personal items in saddlebags.",
+    "regionalUsage": "",
+    "examples": [
+      "I moved a few cans from one pannier to the other to even up the load."
+    ],
+    "relatedTerms": [
+      "tack",
+      "saddle-tree"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "saddlebags",
+    "slug": "saddlebags",
+    "schemaVersion": 1,
+    "term": "Saddlebags",
+    "definition": "Bags that attach to a riding saddle so you can carry things on horseback.",
+    "explanation": "Some hang behind the seat, and others sit up front near the pommel. Pack the two sides evenly. Check that the bags stay in place and clear the horse’s legs.",
+    "synonyms": [
+      "saddlebag",
+      "saddle bag",
+      "saddle bags"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Riding"
+    ],
+    "usage": "When someone asks for pommel bags, they mean the kind that fit at the front of the saddle.",
+    "regionalUsage": "",
+    "examples": [
+      "I tucked our lunches in the saddlebags and kept my phone in my jacket."
+    ],
+    "relatedTerms": [
+      "tack",
+      "cantle",
+      "saddle-horn",
+      "saddle-d-ring"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "crupper",
+    "slug": "crupper",
+    "schemaVersion": 1,
+    "term": "Crupper",
+    "definition": "A strap with a loop that sits under the base of the tail and helps keep a saddle from sliding forward.",
+    "explanation": "You may see a crupper on a horse or mule that works on steep hills. The loop rests against a sensitive area. Ask an experienced fitter to check the saddle and the crupper before you use one.",
+    "synonyms": [
+      "cruppers"
+    ],
+    "categories": [
+      "Tack & Equipment"
+    ],
+    "usage": "A breast collar helps keep a saddle from slipping back. A crupper helps keep it from slipping forward.",
+    "regionalUsage": "",
+    "examples": [
+      "My mule wears a crupper on the long downhill ride back to camp."
+    ],
+    "relatedTerms": [
+      "tack",
+      "breastplate",
+      "croup"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-class",
+    "slug": "trail-class",
+    "schemaVersion": 1,
+    "term": "Trail Class",
+    "definition": "A horse show class in which a judge scores how a horse and rider handle a course of obstacles.",
+    "explanation": "You might open a gate, ride over poles, and back through a marked space. The judge can watch how the horse places its feet and how smoothly the pair moves from one task to the next.",
+    "synonyms": [
+      "trail classes",
+      "show trail class",
+      "arena trail class"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Many trail classes take place in an arena. Read the pattern and the rules for that show to see which tasks and gaits it calls for.",
+    "regionalUsage": "",
+    "examples": [
+      "The gate was the first obstacle in our trail class, and the poles came right after it."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "rein-back",
+      "sidepass",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-trials",
+    "slug": "trail-trials",
+    "schemaVersion": 1,
+    "term": "Trail Trials",
+    "definition": "A judged event in which riders meet a series of obstacles like those they might find on a trail.",
+    "explanation": "At a California State Horsemen’s Association trail trial, a judge watches each obstacle. The ride between obstacles gives you time to get to the next task. Arriving there first earns no extra credit.",
+    "synonyms": [
+      "trail trial",
+      "horse trail trials"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "This is the California event format. Other organizations may use different names, judging rules, or time limits.",
+    "regionalUsage": "",
+    "examples": [
+      "At our first trail trial, the judge asked us to ride down a bank and cross a creek."
+    ],
+    "relatedTerms": [
+      "footing",
+      "walk",
+      "rein-back"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trail-challenge",
+    "slug": "trail-challenge",
+    "schemaVersion": 1,
+    "term": "Trail Challenge",
+    "definition": "A trail ride with obstacles where a judge watches how the horse and rider work together.",
+    "explanation": "In an Equine Trail Sports Trail Challenge, riders can choose a level for each obstacle. A pair might try a harder gate task and choose an easier route at the next obstacle.",
+    "synonyms": [
+      "trail challenges",
+      "judged trail challenge"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Event names vary. Check whether the event takes place on a trail or in a course area and how the organizer scores each task.",
+    "regionalUsage": "",
+    "examples": [
+      "At the trail challenge, we picked the easiest option at the bridge and tried the harder gate."
+    ],
+    "relatedTerms": [
+      "footing",
+      "line-of-travel",
+      "walk"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles",
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "back-through",
+    "slug": "back-through",
+    "schemaVersion": 1,
+    "term": "Back-Through",
+    "definition": "An obstacle where the horse backs along a marked path, often between poles or cones.",
+    "explanation": "A straight lane asks the horse to stay lined up. In an L-shaped lane, the rider also needs to guide the shoulders and hips around the corner. The pattern tells you where to enter and finish.",
+    "synonyms": [
+      "back through obstacle",
+      "backing obstacle",
+      "back-through obstacle",
+      "back through poles"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding",
+      "Competition"
+    ],
+    "usage": "The back-through is the obstacle. Rein Back is the movement the horse uses to get through it.",
+    "regionalUsage": "",
+    "examples": [
+      "We made it halfway around the L in the back-through before I heard a hoof tap the pole."
+    ],
+    "relatedTerms": [
+      "rein-back",
+      "ground-pole",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.rein_back",
+      "horse.mounted.rein_back",
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "competitive-trail-riding",
+    "slug": "competitive-trail-riding",
+    "schemaVersion": 1,
+    "term": "Competitive Trail Riding",
+    "definition": "A judged distance event in which a horse and rider follow a marked trail and aim to finish within a set time window.",
+    "explanation": "At a North American Trail Ride Conference event, judges look at how the horse moves, recovers, and handles the trail. They also watch how the rider cares for the horse and handles situations along the way.",
+    "synonyms": [
+      "competitive trail ride",
+      "competitive trail rides",
+      "CTR"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "In this kind of competition, finishing too early can cost points. Other events with “trail” in the name may focus on riding a course of obstacles.",
+    "regionalUsage": "",
+    "examples": [
+      "At our first competitive trail ride, we got back to camp right in the middle of our time window."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "footing",
+      "vital-signs-tpr",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.mounted.terrain_obstacles",
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "endurance-riding",
+    "slug": "endurance-riding",
+    "schemaVersion": 1,
+    "term": "Endurance Riding",
+    "definition": "A long-distance riding sport in which horses and riders follow a marked course against the clock. Veterinarians check the horses along the way and at the finish.",
+    "explanation": "Riders choose how fast to go on each stretch of trail. They take the hills, weather, footing, and their horse’s fitness into account. A horse must pass the final veterinary check for the ride to count.",
+    "synonyms": [
+      "endurance ride",
+      "endurance rides",
+      "endurance racing"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "The American Endurance Ride Conference usually sanctions endurance rides of at least 50 miles per day. It has a separate Limited Distance program for shorter rides.",
+    "regionalUsage": "",
+    "examples": [
+      "We spent months getting ready for our first endurance ride together."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "training-periodization",
+      "footing",
+      "cool-down"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.mounted.terrain_obstacles",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "limited-distance",
+    "slug": "limited-distance",
+    "schemaVersion": 1,
+    "term": "Limited Distance",
+    "definition": "A shorter distance riding event. The American Endurance Ride Conference offers Limited Distance rides of 25 to 35 miles.",
+    "explanation": "At these rides, the clock keeps running after a horse crosses the finish line. Officials use the time the rider requests the pulse check that the horse passes. The horse must also pass the final veterinary exam.",
+    "synonyms": [
+      "limited distance ride",
+      "limited distance rides",
+      "LD ride",
+      "LD rides",
+      "LD"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Riders often call it an LD. The shorter course still takes preparation and a horse fit for the day’s work.",
+    "regionalUsage": "",
+    "examples": [
+      "I entered my mare in the 25-mile Limited Distance ride on Saturday."
+    ],
+    "relatedTerms": [
+      "physical-conditioning",
+      "vital-signs-tpr",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pace-speed",
+    "slug": "pace-speed",
+    "schemaVersion": 1,
+    "term": "Pace (Speed)",
+    "definition": "How fast a horse travels over the ground.",
+    "explanation": "Two horses can walk at the same tempo and cover different amounts of ground. The one taking longer strides travels at a faster pace. To pace a ride, you decide when to slow down, move on, or rest so your horse has enough energy for the whole trip.",
+    "synonyms": [
+      "pace of travel",
+      "riding pace",
+      "ride pace",
+      "pace of a ride",
+      "pacing a ride",
+      "ride pacing",
+      "pacing your horse",
+      "pacing a trail ride",
+      "pacing a distance ride"
+    ],
+    "categories": [
+      "Riding",
+      "Training",
+      "Competition"
+    ],
+    "usage": "Riders and drivers talk about setting the pace for a group. On a timed ride, the pace you plan for a climb may be slower than the pace you plan for a flat stretch.",
+    "regionalUsage": "",
+    "examples": [
+      "Let’s keep an easy pace. We’ve still got that long climb back to the trailer."
+    ],
+    "relatedTerms": [
+      "pace-gait",
+      "stride",
+      "tempo",
+      "physical-conditioning",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.mounted.terrain_obstacles",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ride-time-window",
+    "slug": "ride-time-window",
+    "schemaVersion": 1,
+    "term": "Time Window (Trail Riding)",
+    "definition": "The span between the earliest and latest times a rider can finish without a time penalty.",
+    "explanation": "Suppose your ride starts at 8 a.m. and your time window is four to four and a half hours. Finishing between noon and 12:30 p.m. puts you inside that window.",
+    "synonyms": [
+      "time window",
+      "ride time window",
+      "finish window",
+      "window of time"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Competitive trail riders check the day’s timing instructions for their division. An endurance ride with only a maximum time has a different goal.",
+    "regionalUsage": "",
+    "examples": [
+      "We crossed the line with five minutes left in our time window."
+    ],
+    "relatedTerms": [
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "vet-check",
+    "slug": "vet-check",
+    "schemaVersion": 1,
+    "term": "Vet Check",
+    "definition": "A stop or exam where a veterinarian checks how a horse is doing. At a distance ride, the vet helps decide whether the horse can start, continue, or earn a completion.",
+    "explanation": "The vet may watch the horse trot, listen to its heart, and check its gums. The vet considers these findings together with the horse’s attitude and how it has changed since the last check.",
+    "synonyms": [
+      "vet checks",
+      "veterinary check",
+      "veterinary checks"
+    ],
+    "categories": [
+      "Competition",
+      "Health & Welfare"
+    ],
+    "usage": "In the barn, a vet check can also mean a routine exam or a prepurchase exam. At a ride, ask where the vet check is and when to bring your horse in.",
+    "regionalUsage": "",
+    "examples": [
+      "At the second vet check, the vet asked me to trot my gelding out again."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "equine-soundness",
+      "mucous-membranes",
+      "capillary-refill-time"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.in_hand.leading",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "rider-card",
+    "slug": "rider-card",
+    "schemaVersion": 1,
+    "term": "Rider Card",
+    "definition": "A card ride officials use to record a horse’s vet checks and the rider’s times.",
+    "explanation": "At a check, a timer may enter when you arrived. A volunteer writes down the vet’s findings. Before you leave, look for your out time, the earliest time you can head back onto the trail once the vet clears your horse.",
+    "synonyms": [
+      "rider cards",
+      "ride card",
+      "ride cards",
+      "vet card",
+      "vet cards"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Endurance riders may call it a ride card or vet card. Ask the ride staff who carries it between checks.",
+    "regionalUsage": "",
+    "examples": [
+      "I slipped my rider card into a zip-top bag when it started to rain."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pulse-and-respiration-check",
+    "slug": "pulse-and-respiration-check",
+    "schemaVersion": 1,
+    "term": "Pulse and Respiration Check",
+    "definition": "A check of how fast a horse’s heart is beating and how often the horse breathes.",
+    "explanation": "At a competitive trail ride, a team counts heartbeats and breaths after a set rest. The readings help the judges see how the horse is recovering. This check covers two of the three usual vital signs. Temperature is the third.",
+    "synonyms": [
+      "P&R",
+      "P&R check",
+      "P and R check",
+      "pulse and respiration checks",
+      "P&R stop"
+    ],
+    "categories": [
+      "Competition",
+      "Health & Welfare"
+    ],
+    "usage": "Riders often say “P and R.” Check the ride instructions for when the count starts and how long it lasts. A short count and a rate per minute use different units.",
+    "regionalUsage": "",
+    "examples": [
+      "We came around the bend and saw the volunteers setting up for the next P&R check."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "physical-conditioning",
+      "cool-down"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pulse-recovery",
+    "slug": "pulse-recovery",
+    "schemaVersion": 1,
+    "term": "Pulse Recovery",
+    "definition": "How quickly a horse’s heart rate comes down after exercise.",
+    "explanation": "At a distance ride, an official may check how long it takes a horse’s pulse to come down to the level set for that ride. The veterinarian also looks at how the horse moves and how it feels overall.",
+    "synonyms": [
+      "heart rate recovery",
+      "pulse recovery time"
+    ],
+    "categories": [
+      "Health & Welfare",
+      "Competition"
+    ],
+    "usage": "When riders say a horse has “pulsed down,” they usually mean its heart rate has reached the ride’s target. The veterinarian still decides whether the horse can go on.",
+    "regionalUsage": "",
+    "examples": [
+      "I asked the ride vet how my mare’s pulse recovery compared with her last check."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "physical-conditioning",
+      "cool-down",
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.husbandry.health_monitoring",
+      "rider.theory.progressive_conditioning",
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trot-out",
+    "slug": "trot-out",
+    "schemaVersion": 1,
+    "term": "Trot-Out",
+    "definition": "Leading a horse at the trot so someone can watch how it moves.",
+    "explanation": "At a vet check, a handler may lead the horse straight away from the vet and back again. This gives the vet a chance to compare the horse’s steps from both directions. Some gaited horses show an equivalent gait when the rules allow it.",
+    "synonyms": [
+      "trot out",
+      "trot-outs",
+      "trot up",
+      "trot-ups"
+    ],
+    "categories": [
+      "Handling",
+      "Health & Welfare",
+      "Competition"
+    ],
+    "usage": "You may also hear “trot up.” Follow the vet’s directions for the line and gait.",
+    "regionalUsage": "",
+    "examples": [
+      "The vet asked for a second trot-out on a flatter stretch of ground."
+    ],
+    "relatedTerms": [
+      "trot",
+      "equine-soundness",
+      "lameness",
+      "asymmetry"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.leading",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "fit-to-continue",
+    "slug": "fit-to-continue",
+    "schemaVersion": 1,
+    "term": "Fit to Continue",
+    "definition": "A ride vet’s judgment that the horse is well enough to continue at the time of the check.",
+    "explanation": "At a checkpoint, the vet looks at the horse’s movement, recovery, and overall condition. Even with clearance, the rider may decide to stop. If anything changes, let the vet know.",
+    "synonyms": [
+      "fit-to-continue check",
+      "fit to continue exam"
+    ],
+    "categories": [
+      "Competition",
+      "Health & Welfare"
+    ],
+    "usage": "During a ride, the horse may also need to finish a required rest before leaving. The final exam has its own rules for completion.",
+    "regionalUsage": "",
+    "examples": [
+      "The vet said she was fit to continue, but I decided to call it a day."
+    ],
+    "relatedTerms": [
+      "equine-soundness",
+      "vital-signs-tpr",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.pain_discomfort_fatigue",
+      "rider.husbandry.health_monitoring"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "hold-time",
+    "slug": "hold-time",
+    "schemaVersion": 1,
+    "term": "Hold Time",
+    "definition": "The time a horse and rider must spend at a checkpoint before they may head out again.",
+    "explanation": "At a common type of endurance checkpoint, the hold starts when the horse passes the official pulse check. The minutes spent waiting for that check still count toward ride time. The vet must also clear the horse before you leave.",
+    "synonyms": [
+      "hold times",
+      "mandatory hold",
+      "vet hold",
+      "veterinary hold"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Endurance riders call this setup a “gate into a hold.” Other checkpoints may start the clock differently. Ask how the timing works at the ride briefing.",
+    "regionalUsage": "",
+    "examples": [
+      "Our hold time started a few minutes after we got in, so I checked our out time again."
+    ],
+    "relatedTerms": [
+      "vital-signs-tpr",
+      "cool-down"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ride-time",
+    "slug": "ride-time",
+    "schemaVersion": 1,
+    "term": "Ride Time",
+    "definition": "The time officials use for a rider’s result. The ride rules say which stops count.",
+    "explanation": "At American Endurance Ride Conference events, officials subtract required holds from the total time. A rider who takes five hours from start to finish, including a 40-minute hold, has a ride time of four hours and 20 minutes. The overall time limit still includes the hold.",
+    "synonyms": [
+      "riding time",
+      "ride times",
+      "official ride time"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "At a Limited Distance finish, officials use the time you ask for the pulse check your horse passes. In competitive trail riding, check how the organizer handles rest stops and the finish window.",
+    "regionalUsage": "",
+    "examples": [
+      "“Was that five hours of ride time, or did you count our hold too?”"
+    ],
+    "relatedTerms": [
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning",
+      "rider.theory.session_planning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ride-completion",
+    "slug": "ride-completion",
+    "schemaVersion": 1,
+    "term": "Ride Completion",
+    "definition": "Official credit for finishing a ride and meeting the event’s requirements.",
+    "explanation": "In endurance riding, the rider follows the course and must finish within the time allowed. After the finish line, the horse still has to pass the final vet check. A rider can earn a completion without placing near the front.",
+    "synonyms": [
+      "completion",
+      "ride completions"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "At a distance event, “we finished” can mean you reached the end of the trail. When the results show a completion, the officials have accepted the ride.",
+    "regionalUsage": "",
+    "examples": [
+      "We got our first completion together on the 50-mile ride."
+    ],
+    "relatedTerms": [
+      "equine-soundness",
+      "vital-signs-tpr"
+    ],
+    "skillIds": [
+      "rider.theory.pain_discomfort_fatigue"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "best-condition",
+    "slug": "best-condition",
+    "schemaVersion": 1,
+    "term": "Best Condition",
+    "definition": "An award that recognizes how well a horse came through a distance ride.",
+    "explanation": "Under the American Endurance Ride Conference scoring system, horses in the top ten are eligible. The score combines the vet’s findings, the time on course, and the weight the horse carried. A horse that finished behind the winner can earn Best Condition.",
+    "synonyms": [
+      "Best Condition award",
+      "BC award",
+      "BC"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "usage": "Riders often shorten the name to BC. A body condition score, or BCS, estimates body fat. The two terms describe different things.",
+    "regionalUsage": "",
+    "examples": [
+      "We finished sixth, and my mare won Best Condition."
+    ],
+    "relatedTerms": [
+      "body-condition-score",
+      "equine-soundness",
+      "physical-conditioning"
+    ],
+    "skillIds": [
+      "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
     "media": [],
     "status": "published",
     "revision": 1,

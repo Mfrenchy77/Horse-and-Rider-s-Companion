@@ -1,0 +1,180 @@
+// ignore_for_file: lines_longer_than_80_chars
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:database_repository/database_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_matcher.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'Integrated Trail and Hunter/Jumper curriculum has 144 skills, 295 standards, '
+    'both approved new Trail skills, and all revised optional components',
+    () async {
+      final skills = await const AssetCurriculumV2Loader().loadSkills();
+      expect(skills, hasLength(144));
+      final totalStandards = skills.fold<int>(
+        0,
+        (sum, s) => sum + s.availableLevels.length,
+      );
+      expect(totalStandards, 295);
+
+      CurriculumSkill byId(String id) => skills.firstWhere((s) => s.id == id);
+
+      // Both newly approved Trail skills are active with 2 levels each.
+      final horseGroup = byId('horse.mounted.riding_with_others');
+      expect(horseGroup.name, 'Riding with Others');
+      expect(horseGroup.availableLevels, [
+        DifficultyState.Introductory,
+        DifficultyState.Intermediate,
+      ]);
+      expect(
+        horseGroup.relatedSkills.any(
+          (r) =>
+              r.skillId == 'rider.mounted.riding_with_others' &&
+              r.relation == SkillRelationType.counterpart,
+        ),
+        isTrue,
+      );
+      final riderGroup = byId('rider.mounted.riding_with_others');
+      expect(
+        riderGroup.relatedSkills.any(
+          (r) =>
+              r.skillId == 'horse.mounted.riding_with_others' &&
+              r.relation == SkillRelationType.counterpart,
+        ),
+        isTrue,
+      );
+
+      final trailNav = byId('rider.theory.trail_planning_navigation');
+      expect(trailNav.name, 'Trail Planning & Navigation');
+      expect(trailNav.familyId, 'rider.theory.rider_equipment');
+      expect(trailNav.availableLevels, [
+        DifficultyState.Introductory,
+        DifficultyState.Intermediate,
+      ]);
+
+      // Revised Hunter/Jumper optional components preserve observable framing.
+      final rJump = byId('rider.mounted.jumping');
+      expect(
+        rJump.levels[DifficultyState.Introductory]!.components.last.title,
+        'Crest Release and Following the Neck (optional)',
+      );
+      expect(
+        rJump.levels[DifficultyState.Intermediate]!.components.last.title,
+        'Course Walk, Track, and Rhythm Between Fences (optional)',
+      );
+      expect(
+        rJump.levels[DifficultyState.Advanced]!.components.map((c) => c.title),
+        containsAll([
+          'Automatic Release and Stride Adjustments (optional)',
+          'Understanding Hunter, Equitation, and Jumper Rounds (optional)',
+        ]),
+      );
+
+      final hJump = byId('horse.mounted.jumping');
+      expect(
+        hJump.levels[DifficultyState.Introductory]!.components.last.title,
+        'Bascule and Balance Over a Small Fence (optional)',
+      );
+      expect(
+        hJump.levels[DifficultyState.Intermediate]!.components.last.title,
+        'Adjusting to Fence Types and Turns on Course (optional)',
+      );
+      expect(
+        hJump.levels[DifficultyState.Advanced]!.components.last.title,
+        'Balance in Gridwork and Rollback Turns (optional)',
+      );
+    },
+  );
+
+  test(
+    '400-entry Dictionary seed integrates Trail (45) and Hunter/Jumper (27), '
+    'fixes Pace vs space search, and avoids false "in and out" auto-highlights',
+    () {
+      final rawSeed =
+          (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      expect(rawSeed, hasLength(400));
+
+      final entries = [for (final item in rawSeed) DictionaryEntry(item)];
+
+      // Real 400-entry seed: searching "pace" returns ONLY Pace senses (and
+      // entries whose definition genuinely uses the word "pace"), NEVER "space".
+      final paceSearch = DictionaryRepository.search(entries, query: 'pace');
+      expect(paceSearch.take(2).map((e) => e.id).toList(), [
+        'pace-gait',
+        'pace-speed',
+      ]);
+      for (final falseSpaceId in [
+        'saddle-gullet',
+        'trailer-divider',
+        'wither-clearance',
+        'interdental-space',
+        'trailer-butt-bar',
+        'trailer-chest-bar',
+      ]) {
+        expect(
+          paceSearch.any((e) => e.id == falseSpaceId),
+          isFalse,
+          reason: '"pace" must not match "space" in $falseSpaceId',
+        );
+      }
+
+      // Grouped Pace resolution works cleanly against real seed.
+      final paceGroup = dictionaryWordGroupForSlug('pace')!;
+      final paceSenses = resolvePublishedGroupSenses(paceGroup, entries);
+      expect(paceSenses.map((s) => s.spec.entryId).toList(), [
+        'pace-speed',
+        'pace-gait',
+      ]);
+
+      // In-and-Out folded into jumping-combination without bare "in and out"
+      // falsely auto-highlighting ordinary prose.
+      final combo = DictionaryRepository.resolve(entries, 'in-and-out');
+      expect(combo?.id, 'jumping-combination');
+      final proseMatches = matchDictionaryTerms(
+        'The horse stepped in and out calmly along the rail.',
+        entries,
+      );
+      expect(
+        proseMatches.any((m) => m.entry.id == 'jumping-combination'),
+        isFalse,
+      );
+
+      // Private draft archives stay private and match all 72 new published IDs.
+      final hjDrafts =
+          (jsonDecode(
+                    File(
+                      'curriculum/dictionary/hj_new_dictionary_entries.json',
+                    ).readAsStringSync(),
+                  )
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      final trailDrafts =
+          (jsonDecode(
+                    File(
+                      'curriculum/dictionary/trail_new_dictionary_entries.json',
+                    ).readAsStringSync(),
+                  )
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      expect(hjDrafts, hasLength(27));
+      expect(trailDrafts, hasLength(45));
+
+      final byId = {for (final item in rawSeed) item['id'] as String: item};
+      for (final d in [...hjDrafts, ...trailDrafts]) {
+        final id = d['id'] as String;
+        expect(d['status'], 'draft', reason: id);
+        expect(byId[id]?['status'], 'published', reason: id);
+        expect(byId[id]?.containsKey('editorial'), isFalse, reason: id);
+      }
+    },
+  );
+}

@@ -230,6 +230,10 @@
           {
             "title": "Cross-training and variety",
             "description": "Combining groundwork, arena work, hills, trails, and turnout to build balanced strength and mental freshness."
+          },
+          {
+            "title": "Pacing a Hilly Trail Ride (optional)",
+            "description": "Two loops cover the same distance, but one has a long climb. Plan extra time for that loop and mark where you could slow down or turn back. When you add hills to the week, keep the first outing short and easy."
           }
         ],
         "learning": "Plans varied weeks but occasionally stacks high-impact sessions too closely or overlooks footing changes.",
@@ -246,6 +250,10 @@
           {
             "title": "Early overload detection",
             "description": "Recognizing subtle heat, filling, stiffness, or behavioral reluctance before injury occurs."
+          },
+          {
+            "title": "Tracking Recovery on Distance Rides (optional)",
+            "description": "Compare notes from several rides on the same loop. Include the weather, footing, pace, and how long your horse’s pulse took to settle. If recovery starts taking longer, ease the workload and discuss the change with your vet. A pulse reading alone can’t tell you whether your horse is ready to continue."
           }
         ],
         "learning": "Adjusts plans reactively after soreness appears rather than proactively tapering and monitoring.",
@@ -2343,6 +2351,10 @@
           {
             "title": "Speak up and adjust responsibly",
             "description": "State what you can do comfortably, what is unfamiliar, and what help you need. Agree how to pause or ask for a change. Choosing support or declining a task can show good judgment; proficiency does not require riding without assistance."
+          },
+          {
+            "title": "Choosing a Trail Ride That Fits (optional)",
+            "description": "Your friends plan a long, hilly ride. You and your horse have only done short rides on level ground. What would make the outing a good fit today? You might choose a shorter loop with a friend or wait for another day."
           }
         ],
         "learning": "Identifies personal equipment and readiness questions with prompts, while building confidence explaining limits, asking for suitable support, or changing an unsuitable plan.",
@@ -2641,6 +2653,128 @@
       "relatedSkillIds": [
         "rider.husbandry.stable_care",
         "rider.theory.pain_discomfort_fatigue"
+      ]
+    }
+  },
+  {
+    "id": "rider.theory.trail_planning_navigation",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Other",
+    "familyId": "rider.theory.rider_equipment",
+    "name": "Trail Planning & Navigation",
+    "aliases": [
+      "Trail navigation",
+      "Trail map reading",
+      "Trail route planning",
+      "Planning a trail ride",
+      "Wayfinding",
+      "Reading trail markers"
+    ],
+    "summary": "Use a map, local trail information, and what you know about the group to plan a ride and find the way back.",
+    "purpose": "Knowing where a route goes and where to turn back helps you protect the horses and riders when conditions change.",
+    "safety": [
+      "Check current horse access, closures, weather, and local conditions with the land manager. Skip routes you can’t confirm.",
+      "Plan with a suitable companion. Share the route, return time, and an overdue plan with someone who can arrange help. Carry a usable map and a backup that works without cell service.",
+      "Practice decisions with a map or photos. Never enter a closed trail, unsafe crossing, or unfamiliar shortcut to demonstrate this skill."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Use a local map and a current trail notice to plan a short outing for a familiar horse and rider.",
+        "components": [
+          {
+            "title": "Reading a trail map",
+            "description": "Use the map key to find a trailhead with horse access. Trace the route out and back. Point to the turns and landmarks you expect to see."
+          },
+          {
+            "title": "Planning the return",
+            "description": "Allow time for hills and stops. Pick a turnaround point and explain who will know your plans."
+          }
+        ],
+        "learning": "With help reading the map key, the rider can trace a route and is starting to notice where horse access changes.",
+        "proficient": "Given a map, current access information, and a description of the group, the rider independently identifies a permitted start and route. The rider points out the key turns and a return option, explains why the distance and footing suit the group, and gives a reasonable return time and check-in plan. A map discussion is enough. No actual ride is required.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Use landmarks and current information to reconsider a plan when the route or the group’s needs change.",
+        "components": [
+          {
+            "title": "Checking a decision at a junction",
+            "description": "Compare the map with a sign and a nearby landmark. A trail marker alone may give you a route name without telling you direction or horse access."
+          },
+          {
+            "title": "Changing the plan",
+            "description": "Work through a closure, a slower pace, or a missing sign. Explain when to stop, how to confirm your location, and whether there is a known safe return route."
+          }
+        ],
+        "learning": "The rider can spot a problem on the planned route and is learning to compare the time, terrain, and available options.",
+        "proficient": "In a map exercise, the rider independently checks a junction against signs and landmarks, identifies an access or time problem, and explains a suitable change of plan. The rider accounts for the group, the horses, daylight, and how to update the contact at home. If the location or route is uncertain, the rider explains how to stop safely and seek help. No solo ride or live emergency is required.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.theory.rider_readiness_responsibility",
+        "relation": "foundation"
+      },
+      {
+        "skillId": "rider.theory.progressive_conditioning",
+        "relation": "foundation"
+      },
+      {
+        "skillId": "rider.mounted.riding_with_others",
+        "relation": "next"
+      },
+      {
+        "skillId": "rider.mounted.terrain_obstacles",
+        "relation": "next"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 40,
+    "learningGuide": {
+      "exercises": [
+        {
+          "title": "Trace a Short Ride",
+          "badge": "Observation Exercise",
+          "focusLevel": "introductory",
+          "summary": "Pick a local trail map and read the current notices. Trace a route for a friend whose horse has only done short, level rides. Point out the first turn, a landmark, and a sensible place to turn back.",
+          "whatToNotice": "Can your friend follow the plan and tell which trails allow horses?"
+        },
+        {
+          "title": "A Sign at the Fork",
+          "badge": "Scenario Check",
+          "focusLevel": "intermediate",
+          "summary": "Imagine you reach a junction later than expected. A sign closes the loop ahead. Use the map to check your location and compare your known return route with the time left. Explain what you would do if the sign and map disagree.",
+          "whatToNotice": "What can you confirm? What would make you stop and get help?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "The shortest path crosses a closed area",
+          "guidance": "Check horse access on every section, including the way back. Work with an open route you can verify."
+        },
+        {
+          "issue": "The plan depends on a phone signal",
+          "guidance": "Check what works offline and keep a second usable way to follow the route."
+        }
+      ],
+      "trainerInsight": "Try tracing the route backward. A fork that seems obvious on the way out can look different on the way home.",
+      "welfareNote": "Plan for the horse that needs the easiest day. Changing or canceling the outing is a valid choice.",
+      "relatedDictionaryTerms": [
+        "footing",
+        "physical-conditioning",
+        "walk"
+      ],
+      "relatedSkillIds": [
+        "rider.theory.rider_readiness_responsibility",
+        "rider.mounted.terrain_obstacles",
+        "rider.mounted.riding_with_others"
       ]
     }
   }

@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(328));
+        expect(seedEntries, hasLength(400));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -69,20 +69,8 @@ void main() {
           expect(entry.explanation.trim(), isNotEmpty);
           expect(entry.strings('categories'), isNotEmpty);
           expect(entry.strings('examples'), isNotEmpty);
-          // Score-sheet reading terms legitimately have no dedicated curriculum
-          // skill yet; every other published meaning connects to a V2 skill.
-          const standaloneScoringIds = {
-            'collective-marks',
-            'coefficient',
-            'directive-idea',
-          };
-          if (!standaloneScoringIds.contains(entry.id)) {
-            expect(
-              entry.strings('skillIds'),
-              isNotEmpty,
-              reason: '${entry.id} should connect to at least one V2 skill',
-            );
-          }
+          // Standalone competition/scoring entries without a direct skill
+          // target are asserted as an exact reviewed allowlist below.
           for (final skillId in entry.strings('skillIds')) {
             expect(
               curriculumSkillIds.contains(skillId),
@@ -108,6 +96,18 @@ void main() {
           reason: 'Terms and synonyms must not collide across meanings',
         );
 
+        final emptySkillIds = seedEntries
+            .where((e) => e.strings('skillIds').isEmpty)
+            .map((e) => e.id)
+            .toSet();
+        expect(
+          emptySkillIds,
+          {'collective-marks', 'coefficient', 'directive-idea', 'clear-round'},
+          reason:
+              'Empty skillIds must match the exact reviewed standalone '
+              'competition/scoring allowlist',
+        );
+
         final nonContextualIds = seedEntries
             .where((e) => !e.contextual)
             .map((e) => e.id)
@@ -125,6 +125,33 @@ void main() {
           'submission',
           'balance',
           'coefficient',
+          'vertical-jump',
+          'ground-line',
+          'bounce-jump',
+          'refusal',
+          'separation-anxiety',
+          'napping-riding',
+          'right-of-way-trail',
+          'singletrack',
+          'trail-marker',
+          'wash-trail',
+          'deadfall',
+          'highline-horse',
+          'pannier-horse',
+          'saddlebags',
+          'trail-challenge',
+          'back-through',
+          'competitive-trail-riding',
+          'limited-distance',
+          'pace-speed',
+          'ride-time-window',
+          'rider-card',
+          'pulse-and-respiration-check',
+          'fit-to-continue',
+          'hold-time',
+          'ride-time',
+          'ride-completion',
+          'best-condition',
           'green',
           'collection',
           'poll',

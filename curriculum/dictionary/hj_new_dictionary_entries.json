@@ -1,0 +1,1436 @@
+[
+  {
+    "id": "vertical-jump",
+    "slug": "vertical-jump",
+    "term": "Vertical (Jump)",
+    "definition": "An upright jump made of rails, planks, or panels stacked straight up and down without an intentional spread.",
+    "explanation": "Because a vertical has no back rail, the horse jumps up and over a single upright line. Many schooling verticals include a ground line at the base to help the horse read where takeoff begins. In hunter, equitation, and jumper courses, verticals test straightness, balance, and a timely takeoff.",
+    "synonyms": [
+      "vertical fence",
+      "vertical fences",
+      "upright fence",
+      "upright jump"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "We started over a small vertical on the outside line before adding the oxer.",
+      "She kept her horse straight to the middle of the vertical."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "related-distance-jumping",
+      "jumping-combination",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Vertical here means an upright fence, not the angle of a horse’s face (Behind the Vertical). Automatic matching is off because vertical is also a common everyday word.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division) and Chapter HU (Hunter Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026, Chapter V (Obstacles)",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Keep manual lookup and no bare 'vertical' alias so this jump type stays strictly separate from Behind the Vertical and everyday uses."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "oxer",
+    "slug": "oxer",
+    "term": "Oxer",
+    "definition": "A wide jump made of two sets of rails placed front to back so the horse jumps both height and spread.",
+    "explanation": "In an ascending (or ramped) oxer, the front rail is lower than the back rail. In a square (or parallel) oxer, both top rails sit at the same height, asking for a rounder reach. In a Swedish oxer, the front and back top rails slope in opposite directions so they appear to cross when viewed head-on.",
+    "synonyms": [
+      "oxers",
+      "spread fence",
+      "ascending oxer",
+      "ramped oxer",
+      "square oxer",
+      "parallel oxer",
+      "Swedish oxer"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "My trainer started my young gelding over a small ramped oxer before setting a square oxer.",
+      "He gave a little more canter on the turn so his horse could cover the spread of the oxer comfortably."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "related-distance-jumping",
+      "jumping-combination",
+      "impulsion",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "On an ascending oxer, never jump backward from the high side toward the low side; it is built to be jumped from the lower front rail over the higher back rail.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division) and Chapter HU (Hunter Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026, Chapter V (Obstacles)",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Covers ascending/ramped, square/parallel, and Swedish oxers plainly and includes the one-way safety note on ascending oxers."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cavaletti",
+    "slug": "cavaletti",
+    "term": "Cavaletti",
+    "definition": "Low raised poles supported on X-shaped ends or sturdy blocks for flatwork and jumping exercises.",
+    "explanation": "Unlike a flat ground pole, cavaletti lift the pole slightly off the ground, and some designs can be turned to adjust the low height. Trainers use them at the walk, trot, or canter to encourage regular rhythm, careful footwork, and supple movement over the back without asking for big jump height. Spacing matters: poles set too close or too wide for a horse’s natural stride can cause rushing or knocking poles.",
+    "synonyms": [
+      "cavalletti",
+      "cavaletti pole",
+      "cavaletti poles"
+    ],
+    "categories": [
+      "Jumping",
+      "Training",
+      "Equipment"
+    ],
+    "examples": [
+      "We trotted four low cavaletti on a gentle curve to help her lift her back and stay in rhythm.",
+      "I checked the cavaletti spacing with my instructor before bringing my pony over them."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "rhythm",
+      "suppleness",
+      "proprioception",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping",
+      "horse.mounted.trot"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Both cavaletti and cavalletti are common spellings. Cavaletti work is used across dressage, jumping, eventing, and conditioning—not just for jump horses.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        }
+      ],
+      "reviewNotes": "Includes both 'cavaletti' and 'cavalletti' spellings; avoids prescribing universal spacing measurements since stride length varies by horse and gait."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ground-line",
+    "slug": "ground-line",
+    "term": "Ground Line",
+    "definition": "A pole, flower box, or rail placed along the ground at the base of a jump on the takeoff side as a visual reference.",
+    "explanation": "A ground line draws the horse’s eye to the base of the fence and can help the horse read height and takeoff position, though readiness and footing still matter. Pulling the ground line out slightly creates a gentler visual angle for schooling. A fence without a ground line—sometimes called a naked vertical—gives fewer visual cues.",
+    "synonyms": [
+      "ground lines",
+      "ground rail",
+      "takeoff ground line"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "examples": [
+      "My coach rolled the ground line out a few inches so my young mare could read the vertical better.",
+      "When we walked the course, I noticed fence four had a very tight ground line."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "cross-pole",
+      "related-distance-jumping",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In hunter and schooling classes, a generous ground line is standard; in upper-level jumper and equitation tests, a flat or absent ground line asks for extra focus. Automatic matching is off to avoid confusion with ground-driving lines.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter HU (Hunter Division, HU109) and Chapter EQ (Equitation Division, EQ109)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids confusion with longe lines or ground-driving lines."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jump-standard",
+    "slug": "jump-standard",
+    "term": "Jump Standard",
+    "definition": "One of the two upright posts or decorative wings that stand on either side of a jump and hold the jump cups and rails.",
+    "explanation": "Standards have evenly spaced holes so rails can be raised or lowered. Simple schooling standards are straight posts on weighted feet, while show wings are wider frames that help frame the jump visually and guide the horse toward the center.",
+    "synonyms": [
+      "jump standards",
+      "jump wing",
+      "jump wings",
+      "wing standard",
+      "wing standards"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "examples": [
+      "We checked that the jump standards were stable and the rail sat level.",
+      "The wide jump wings helped frame the middle of the fence for my green horse."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Always check that standards sit flat on level footing and that no sharp hardware sticks out where a horse or rider could brush against it.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division) and Chapter HU (Hunter Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Uses qualified 'jump standard' and 'jump wing' terms only — no bare 'standard' alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jump-cup",
+    "slug": "jump-cup",
+    "term": "Jump Cup",
+    "definition": "The curved bracket that attaches to a jump standard and holds a rail in place.",
+    "explanation": "Jump cups vary in depth and design. Breakaway safety cups are designed to release downward under heavy pressure, such as when a horse lands on the back rail of an oxer.",
+    "synonyms": [
+      "jump cups",
+      "safety cup",
+      "safety cups",
+      "breakaway cup",
+      "breakaway cups",
+      "pinless jump cup"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment",
+      "Safety"
+    ],
+    "examples": [
+      "Before we jumped the oxer, my trainer made sure safety cups were on the back rail.",
+      "Always pull loose jump cups off unused holes so nobody catches a leg or stirrup on them."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Many competition rulebooks require approved breakaway safety cups on the back rails of spread fences; check your organization’s current rules. Using safety cups on oxers at home is also good safety practice.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026, Chapter V (Obstacles)",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Highlights breakaway safety cups on back rails of oxers as a core horse-and-rider safety practice."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jump-filler",
+    "slug": "jump-filler",
+    "term": "Jump Filler",
+    "definition": "Panels, boxes, gates, or brush placed underneath or beside a jump rail to make the obstacle look more solid.",
+    "explanation": "Fillers include flower boxes, brush boxes, walls, picket gates, and water trays (liverpools). They help frame the jump visually, though new colors or shapes can surprise an inexperienced horse. Introducing fillers gradually at low heights builds confidence without overwhelming the horse.",
+    "synonyms": [
+      "jump fillers",
+      "filler panel",
+      "filler panels",
+      "brush box",
+      "flower box"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "examples": [
+      "We tucked a small flower box under the cross-pole so my mare could look at a jump filler while it was still tiny.",
+      "Some horses jump more carefully once a solid brush box fills the space under the rail."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "spooking",
+      "desensitization",
+      "ground-pole"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "If a horse hesitates at a bright filler, lower the rails or set the filler to the side first rather than forcing repeated stops.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter HU (Hunter Division) and Chapter JP (Jumper Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Qualified 'jump filler' avoids colliding with non-equestrian 'filler'. Notes humane gradual introduction."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jump-rail",
+    "slug": "jump-rail",
+    "term": "Jump Rail",
+    "definition": "A horizontal pole resting in jump cups to form the bar a horse clears over a fence.",
+    "explanation": "Jump rails are designed to fall when hit rather than staying fixed, though no jump design guarantees protection from injury. In a competition round, knocking down the top rail—or lowering the height of the obstacle—usually counts as a fault.",
+    "synonyms": [
+      "jump rails",
+      "jump pole",
+      "jump poles",
+      "knocked rail",
+      "rail down"
+    ],
+    "categories": [
+      "Jumping",
+      "Equipment"
+    ],
+    "examples": [
+      "We had one rail down at the oxer, but the rest of the course felt smooth.",
+      "Check wooden jump rails for splinters or cracks before setting up a line."
+    ],
+    "relatedTerms": [
+      "cross-pole",
+      "ground-pole",
+      "jumping-combination",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Jump rail refers to the bar of a fence—not the arena fence or wall around the outside of the ring (the track).",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP145)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026, Chapter V (Obstacles)",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Qualified 'jump rail' and 'rail down' avoid bare 'rail' collision with arena perimeter fence."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "bounce-jump",
+    "slug": "bounce-jump",
+    "term": "Bounce (Jumping)",
+    "definition": "Two jumps placed close enough together that the horse lands from the first fence and immediately takes off over the second without a canter stride in between.",
+    "explanation": "Bounces are commonly kept low in schooling to encourage quick footwork, balance, and tidy adjustment without asking for big jump height. Because a bounce demands quick coordination and strength, have a qualified trainer measure the distance for your horse’s stride and stop after just a few good tries.",
+    "synonyms": [
+      "bounce fence",
+      "bounce fences",
+      "no-stride",
+      "no-stride fence"
+    ],
+    "categories": [
+      "Jumping",
+      "Training"
+    ],
+    "examples": [
+      "My coach set a low cross-pole bounce at the start of the grid to help my horse wait and rock back.",
+      "We did the bounce three times, felt her lighten her shoulders, and quit on a good note."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "cross-pole",
+      "balance",
+      "proprioception"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Automatic matching is disabled because bounce is also an ordinary word used for gait feel and movement.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids auto-highlighting everyday 'bounce'. Keeps safety emphasis on low heights and limited repetitions."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "gridwork",
+    "slug": "gridwork",
+    "term": "Gridwork",
+    "definition": "A planned row of ground poles, cavaletti, or jumps spaced by a trainer to help a horse and rider build rhythm, balance, and jumping form.",
+    "explanation": "In schooling, a gymnastic grid is commonly set straight and low so the horse can focus on footwork and shape over each fence while the rider practices staying centered and releasing smoothly. Grids are real strength work, so keep sessions brief and stop before the horse tires.",
+    "synonyms": [
+      "gymnastic grid",
+      "jumping grid",
+      "jumping grids",
+      "jumping gymnastics"
+    ],
+    "categories": [
+      "Jumping",
+      "Training"
+    ],
+    "examples": [
+      "Gridwork on Tuesdays helps my mare stay straight without me micromanaging her takeoff spot.",
+      "My trainer adjusted the final distance in the jumping grid so my big-strided gelding wouldn’t feel cramped."
+    ],
+    "relatedTerms": [
+      "ground-pole",
+      "cross-pole",
+      "jumping-combination",
+      "rhythm",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Always have a qualified instructor check the footing and adjust grid spacing to fit the individual horse’s stride rather than using one chart for every horse.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        }
+      ],
+      "reviewNotes": "Avoids bare 'gymnastics' alias; emphasizes individualized spacing and fatigue awareness."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "course-walk",
+    "slug": "course-walk",
+    "term": "Course Walk",
+    "definition": "Walking a jumping course on foot before the class to learn the jump order, inspect the footing and fences, and plan turns and stride counts.",
+    "explanation": "Walk the route to check footing, turns, and the space between fences. With your instructor, consider how the horse’s stride, the approach, and the fence shapes affect the line. Plan an easier option if conditions change.",
+    "synonyms": [
+      "walking the course",
+      "walk the course",
+      "walking a line",
+      "pacing a line"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "On our course walk, we checked the turn after fence three and spotted a damp patch in the footing.",
+      "Walking the course with my instructor helped me plan a wider, smoother track to the bending line."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "jumping-combination",
+      "footing",
+      "line-of-travel"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Course walk here refers to inspecting a jumping arena course on foot before riding—separate from trail route planning outdoors. As a rough illustration only, some riders pace related lines in 3-foot steps to estimate a typical 12-foot horse canter stride plus landing and takeoff room, but stride length varies widely across horses, ponies, and setups.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division) and Chapter EQ (Equitation Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        }
+      ],
+      "reviewNotes": "Explicitly separated from outdoor trail route planning; notes that 12-foot stride math is a starting estimate that varies by horse/pony stride."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rollback-turn",
+    "slug": "rollback-turn",
+    "term": "Rollback Turn (Jumping)",
+    "definition": "A tight, balanced turn back toward a fence in the opposite direction after jumping the previous obstacle.",
+    "explanation": "Rollback turns appear in handy hunter courses, equitation tests, and timed jump-offs to test turning accuracy and rideability. Rather than pulling the horse’s head around with the inside rein, the rider looks early toward the next fence, rebalances, and guides the shoulders around the turn so the horse arrives straight.",
+    "synonyms": [
+      "rollback turn",
+      "rollback turns",
+      "tight rollback"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "In the handy hunter round, we rode a smooth rollback turn around the cedar tree to the trot fence.",
+      "Looking early for the next jump kept our rollback turn balanced instead of drifting wide."
+    ],
+    "relatedTerms": [
+      "balance",
+      "line-of-travel",
+      "canter-lead",
+      "bend",
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A jumping rollback turn is a continuous canter turn back to another fence—different from the Western Rollback, which stops, turns 180 degrees over the hindquarters, and lopes back down the same line.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA National and International Hunter Derby Specifications",
+          "url": "https://www.ushja.org"
+        },
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter HU (Hunter Division) and Chapter JP (Jumper Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Explicitly distinguishes a continuous jumping rollback turn from the existing Western Rollback entry (id: rollback); no bare 'rollback' alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "bascule",
+    "slug": "bascule",
+    "term": "Bascule",
+    "definition": "The smooth, rounded arc a horse’s head, neck, and back make over a jump from takeoff through landing.",
+    "explanation": "When a horse bascules smoothly, its neck stretches forward and down and its back rounds upward through the arc over the fence. The exact shape varies with the horse and setup. A rider’s balanced seat and following hands give the neck room—pulling back in midair flattens the arc and makes jumping harder.",
+    "synonyms": [
+      "bascule over a fence",
+      "jumping arc"
+    ],
+    "categories": [
+      "Jumping",
+      "Biomechanics",
+      "Movement"
+    ],
+    "examples": [
+      "Once I stopped catching her mouth at takeoff, she stretched her neck and showed a much rounder bascule.",
+      "Low gymnastic grids can help a young horse learn to use its back and develop a natural bascule."
+    ],
+    "relatedTerms": [
+      "topline",
+      "suppleness",
+      "two-point-position",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "horse.mounted.jumping",
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Good bascule comes from comfort, balance, and rider freedom—never from forcing the head down or rushing a horse at a fence.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA Educational Resources and Horsemanship Quiz Challenge Study Guide",
+          "url": "https://www.ushja.org"
+        },
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        }
+      ],
+      "reviewNotes": "Connects jumping biomechanics directly to horse comfort and rider hand freedom."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "crest-release",
+    "slug": "crest-release",
+    "term": "Crest Release",
+    "definition": "A jumping release in which the rider’s hands slide forward along the horse’s neck and rest lightly on the crest so the horse can stretch freely over the fence.",
+    "explanation": "In a long crest release, the hands reach partway up the neck; in a short crest release, they rest closer to the base of the neck near the withers. Resting the hands lightly on the crest gives a developing rider extra stability so they do not accidentally pull back on the reins if the horse jumps bigger than expected.",
+    "synonyms": [
+      "long crest release",
+      "short crest release"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "My instructor had me use a clear crest release over the cross-poles so I wouldn’t catch my pony’s mouth.",
+      "A short crest release is common and well accepted in hunter rings."
+    ],
+    "relatedTerms": [
+      "two-point-position",
+      "independent-seat",
+      "rein-contact",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Rest your hands lightly on the neck rather than leaning your body weight onto them. Your leg and balanced two-point position—not your hands—should support your upper body.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA Educational Resources and Horsemanship Quiz Challenge Study Guide",
+          "url": "https://www.ushja.org"
+        },
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        }
+      ],
+      "reviewNotes": "Covers long and short crest release clearly without using bare 'release' as an alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "automatic-release",
+    "slug": "automatic-release",
+    "term": "Automatic Release",
+    "definition": "An advanced jumping release in which the rider’s hands follow the horse’s mouth smoothly through the air while keeping a soft, unbroken straight line from elbow to bit.",
+    "explanation": "Unlike a crest release, the rider’s hands do not rest on the neck. Instead, the rider relies on a completely independent leg and seat, opening the elbows and following the horse’s neck stretch with soft, elastic contact. Because the rider stays lightly connected to the mouth, they can guide turns and stride adjustments smoothly right after landing.",
+    "synonyms": [
+      "following release",
+      "following hand over a jump",
+      "jumping out of hand"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "Once my two-point felt rock-solid, my coach started teaching me an automatic release over small verticals.",
+      "My instructor watched my elbows to make sure my hands kept following over the fence."
+    ],
+    "relatedTerms": [
+      "two-point-position",
+      "independent-seat",
+      "rein-contact",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Hands that stop following can put pressure on the mouth. Practice with an instructor who can check your balance and rein contact; an automatic release is an optional technique, not a requirement for every rider.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA Educational Resources and Horsemanship Quiz Challenge Study Guide",
+          "url": "https://www.ushja.org"
+        }
+      ],
+      "reviewNotes": "Explains the unbroken elbow-to-bit line and warns against attempting it before independent leg/seat balance is established."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "takeoff-spot",
+    "slug": "takeoff-spot",
+    "term": "Takeoff Spot",
+    "definition": "The place in front of a jump where the horse’s hind legs push off the ground to launch over the fence.",
+    "explanation": "Riders talk about “finding a distance” or “seeing a spot” when they organize the approach so the horse arrives comfortably at a good takeoff spot—distinct from the measured distance between two fences. Arriving close (a deep spot) asks for a steeper upward effort; arriving farther back (a long spot) asks for a longer reach.",
+    "synonyms": [
+      "takeoff point",
+      "finding a distance",
+      "seeing a distance",
+      "takeoff distance"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "When I focus on keeping a steady canter around the turn, a comfortable takeoff spot shows up much more easily.",
+      "Instead of chasing a long spot on the last stride, I stayed quiet and let my horse add a small balancing step."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "rhythm",
+      "straightness",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Prepare the rhythm and line early. Avoid a sudden last-stride change; simplify the exercise with your instructor if the approach is unsuitable.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "United States Pony Clubs, Standards of Proficiency and Certification Curriculum",
+          "url": "https://www.ponyclub.org"
+        },
+        {
+          "title": "USHJA Educational Resources and Horsemanship Quiz Challenge Study Guide",
+          "url": "https://www.ushja.org"
+        }
+      ],
+      "reviewNotes": "Covers 'finding a distance' / 'seeing a distance' cleanly without adding bare 'distance' or 'spot' aliases."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "adding-or-leaving-out-a-stride",
+    "slug": "adding-or-leaving-out-a-stride",
+    "term": "Adding or Leaving Out a Stride",
+    "definition": "Choosing to fit one extra shorter canter stride between two related fences (adding) or one fewer longer stride (leaving out) so the horse meets the second jump comfortably.",
+    "explanation": "For example, on a related line set for five typical strides, a rider might ride smoothly forward to leave out a stride (four) or rebalance gently right after landing to add a stride (six). The best choice depends on the horse’s stride, the setup, and the footing, and the decision happens early in the line—never by rushing or grabbing the reins at the last stride.",
+    "synonyms": [
+      "adding a stride",
+      "leaving out a stride",
+      "add a stride",
+      "leave out a stride",
+      "stride adjustment between fences"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "Because the bending line walked a bit tight for my big gelding, I planned to stay out on the wider track or add a stride smoothly.",
+      "In the jump-off, she landed straight and left out a stride down the outside line."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping",
+      "stride-lengthening",
+      "collection",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In hunter classes, judges usually prefer the standard set stride count ridden in an even rhythm; in jumper and equitation classes, adding or leaving out a stride cleanly can be a deliberate strategic test.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division), Chapter HU (Hunter Division), and Chapter EQ (Equitation Division)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Explains both halves of related-line stride adjustment and contrasts hunter vs. jumper/equitation expectations."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "refusal",
+    "slug": "refusal",
+    "term": "Refusal",
+    "definition": "When a horse stops in front of a jump it is asked to clear, whether it halts completely or steps backward instead of taking off.",
+    "explanation": "A stop may reflect confusion, fear, fatigue, discomfort, or a difficult approach. The stop alone does not tell you why. At home, pause and check the setup, footing, your approach, and the horse’s comfort before simplifying the fence. In show jumping competitions, a refusal is scored as a disobedience penalty, and repeated refusals can lead to elimination.",
+    "synonyms": [
+      "refusals",
+      "stopping at a fence",
+      "stopping at a jump",
+      "disobedience at a jump"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Welfare"
+    ],
+    "examples": [
+      "After a refusal at the bright flower box, we lowered the rail and let her walk past it calmly.",
+      "Under FEI and most USEF jumper rules, a first refusal adds four faults and a second refusal results in elimination."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "spooking",
+      "arousal-threshold",
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Exact fault and elimination limits vary by organization and class—check current rules for your division. Under the 2026 FEI Jumping Rules (Article 246.2), a stop followed immediately by a standing jump can be handled under a specific scoring exception rather than standard refusal penalties. Automatic matching is off because refusal is also used outside jumping.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP139 and JP145)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Manual lookup avoids auto-highlighting non-jumping uses of 'refusal'. Keeps welfare-first framing alongside accurate competition scoring."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "runout",
+    "slug": "runout",
+    "term": "Runout",
+    "definition": "When a horse passes to one side of the intended jump instead of going over it.",
+    "explanation": "A runout often happens when a horse drifts through an outside shoulder on a turn, loses straightness on the approach, or feels worried by the fence or filler. Supporting the outside shoulder with clear, steady aids—and matching fences to the horse’s confidence—helps keep the approach straight.",
+    "synonyms": [
+      "run-out",
+      "runouts",
+      "run-outs",
+      "running out at a fence"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "When I dropped my outside rein coming off the corner, my horse drifted into a runout past the left wing.",
+      "We added guide poles on the ground to help keep our approach straight after a runout."
+    ],
+    "relatedTerms": [
+      "straightness",
+      "falling-out",
+      "line-of-travel",
+      "aids"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In competition scoring under USEF and FEI jumping rules, a runout counts as a disobedience penalty even though the horse never stopped moving forward.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP139)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Omits spaced 'run out' alias to avoid matching ordinary English phrasing ('run out of time')."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jumping-faults",
+    "slug": "jumping-faults",
+    "term": "Jumping Faults",
+    "definition": "Penalty points given in a jumper round for errors such as knocking down a rail, refusing or running out at a fence, or finishing slower than the time allowed.",
+    "explanation": "Knowing how faults are scored helps a rider choose a smart track and pace—for instance, deciding whether a balanced wider turn is safer than risking a knockdown on a tight cut. Unlike hunter and equitation classes judged on style and form, jumper classes score objective faults and time.",
+    "synonyms": [
+      "rail fault",
+      "time fault",
+      "time faults",
+      "penalty faults",
+      "four faults"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "We jumped every fence clean, but finished two seconds over the time allowed for two time faults.",
+      "A horse and rider with zero jumping faults place ahead of a faster round with four faults."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "related-distance-jumping",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Exact penalties depend on the class table. Under common FEI Table A and USEF Table II formats, knocking down an obstacle or a first disobedience costs 4 faults and exceeding the time allowed adds 1 time fault per commenced second, with lower fault totals placing ahead of higher totals. Speed classes such as FEI Table C convert faults into added seconds instead. Check the posted class table.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP145)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026, Chapter IV",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "No bare 'faults' alias; clearly contrasts objective penalty faults in jumpers with subjective judge scores in hunters/equitation."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "clear-round",
+    "slug": "clear-round",
+    "term": "Clear Round",
+    "definition": "A jumping round completed without obstacle faults—and, in timed classes, within the time allowed.",
+    "explanation": "Going clean means jumping every fence in order without knocking down rails, stopping, or running out. In timed jumper classes, a clear round also requires zero time penalties. Depending on the class format, a clear first round may qualify a pair for a tie-breaking jump-off.",
+    "synonyms": [
+      "clear rounds",
+      "clean round",
+      "clean rounds",
+      "fault-free round"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "Our goal for our first jumper show was just a calm, clear round with no rushing.",
+      "Only four pairs jumped a clear round in the first phase, so all four moved on to the jump-off."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "related-distance-jumping",
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Some schooling shows offer non-timed “clear round” warm-up classes where any fault-free jumping effort earns a ribbon. Check the class rules for whether time penalties apply.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP136 and JP145)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Uses qualified 'clear round' / 'clean round' — no bare 'clear' alias."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "jump-off",
+    "slug": "jump-off",
+    "term": "Jump-Off",
+    "definition": "A shortened tie-breaker round against the clock for horse-and-rider pairs that tied for first place—usually with clear first rounds—in a jumper class.",
+    "explanation": "A jump-off uses a shorter course of selected fences from the first round, asking the rider to choose where to take a tighter turn or keep a steadier track while staying clean. Depending on the class format, riders either stay in the ring for an immediate jump-off or return after all first-round entries finish.",
+    "synonyms": [
+      "jump off",
+      "jump-offs",
+      "timed jump-off"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "We stayed in the ring for the immediate jump-off and took the inside turn to fence seven.",
+      "Even in a jump-off, a slower clean round beats a faster round with a rail down."
+    ],
+    "relatedTerms": [
+      "jumping-combination",
+      "related-distance-jumping",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In standard jump-off tables, fewer jumping faults place ahead of a faster time with faults, though speed and optimum-time classes decide placings in a single round without a jump-off. Check the class specification before walking the course.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP135)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        },
+        {
+          "title": "FEI Jumping Rules, 28th Edition, effective January 1, 2026, Chapter IV",
+          "url": "https://inside.fei.org/fei/regulations/jumping"
+        }
+      ],
+      "reviewNotes": "Covers both immediate (e.g., USEF Table II, 2(b)) and return (2(a)) jump-offs plainly without overloading beginners with table codes."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "optimum-time",
+    "slug": "optimum-time",
+    "term": "Optimum Time",
+    "definition": "A target time for completing a jumping course at a steady, safe pace, where ties on equal faults are broken by whoever finishes closest to the target time.",
+    "explanation": "Optimum time classes reward accurate rhythm and smart track choices instead of racing, making them popular for young horses and developing jumper riders. Unlike Trail’s competitive finish window, optimum time compares how close your finish is to a single target time.",
+    "synonyms": [
+      "ideal time",
+      "Table IV optimum time"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "Our first low jumper class used optimum time, so I focused on an even canter instead of cutting corners.",
+      "She finished half a second off the optimum time with zero faults and won the class."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "line-of-travel",
+      "balance"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Under current USEF Chapter JP Table IV rules, the optimum time is set four seconds less than the time allowed; check whether your specific Table IV section assesses time penalties for exceeding the time allowed.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter JP (Jumper Division, JP132 and JP149 Table IV)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Accurately states USEF Table IV optimum time (4 seconds less than time allowed) and notes riders should check class specs."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hunter-over-fences",
+    "slug": "hunter-over-fences",
+    "term": "Hunter Over Fences",
+    "definition": "A judged jumping class evaluated on the horse’s smooth rhythm, manners, soundness, and tidy, athletic jumping form rather than speed.",
+    "explanation": "A hunter judge evaluates the horse first—looking at steady hunting pace, quiet lead changes, calm manners, soundness, and tidy, athletic jumping form over natural-looking fences. Unlike a jumper class, a hunter round is not timed, and rushing, awkward form, or uneven manners lower the score even if every rail stays up.",
+    "synonyms": [
+      "hunter round",
+      "hunter class",
+      "working hunter",
+      "hunter division"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In hunter over fences, our mare earned a strong score for her steady pace, quiet manners, and smooth form over every fence.",
+      "A horse that rushes a line can still clear the jumps in a jumper class, but it will lose points in a hunter class."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "flying-lead-change",
+      "self-carriage",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "horse.mounted.jumping",
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Under USEF Chapter HU rules, hunters are judged on performance, way of moving, manners, and soundness—including a soundness check for horses pinned for awards. Check the current rulebook edition for section details.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter HU (Hunter Division, HU118, HU120, and HU121)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Directly clarifies how a hunter round is judged compared with equitation and timed jumpers."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hunter-under-saddle",
+    "slug": "hunter-under-saddle",
+    "term": "Hunter Under Saddle",
+    "definition": "A flat class in a hunter division where horses work together in the ring at the walk, trot, and canter and are judged on smooth movement, manners, and soundness—with no jumping.",
+    "explanation": "Often called the hack class, hunter under saddle shows how comfortable and pleasant the horse is to ride on the flat. Judges look for relaxed, ground-covering strides, steady rhythm, soft transitions, and polite behavior in company with other horses. Horses are judged both directions of the ring and are not normally asked to jump in this class.",
+    "synonyms": [
+      "hunter flat class",
+      "under saddle class"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "After two jumping trips, we took off his boots and went back in for the hunter under saddle.",
+      "Keep plenty of room around other horses in the under saddle class so the judge can see your horse’s stride clearly."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "self-carriage",
+      "transitions",
+      "flatwork"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "horse.mounted.trot",
+      "horse.mounted.canter"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In some hunter-show settings, riders call this the hack class. Check the schedule: a formal Hunter Hack class can include jumping. Traditional hunter divisions usually combine over-fences classes and one hunter under saddle class toward division awards.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter HU (Hunter Division, HU118 and HU120)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Covers 'hack class' alias and clearly separates flat hunter judging from over-fences rounds."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "handy-hunter",
+    "slug": "handy-hunter",
+    "term": "Handy Hunter",
+    "definition": "A specialty hunter over-fences class that tests promptness, tighter turns, and practical hunt-field skills while still keeping smooth hunter style and rhythm.",
+    "explanation": "Handy hunter courses—featured in traditional divisions and specialty hunter derbies—may include tighter rollback turns, a trot jump, a hand gallop, opening a gate, or a halt and back. Judges reward promptness, smart inside tracks, and smoothness without sacrificing hunter form.",
+    "synonyms": [
+      "handy round",
+      "handy course",
+      "handy hunter class"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In the handy hunter class, we showed a crisp trot jump and took the inside turn to the last oxer.",
+      "My coach reminded me that handy means prompt and smooth—never rushed."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "balance",
+      "transitions",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Scoring details—including whether handy bonus points or optional higher fences earn extra credit—depend on the specific show or program (such as USHJA Hunter Derby specifications). A tidy outside track beats a rushed mistake.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA National and International Hunter Derby Specifications",
+          "url": "https://www.ushja.org"
+        },
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter HU (Hunter Division, HU118)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Highlights promptness and smoothness over reckless speed; notes USHJA derby high options accurately."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hunt-seat-equitation",
+    "slug": "hunt-seat-equitation",
+    "term": "Hunt Seat Equitation",
+    "definition": "A class judged on the rider’s position, balance, subtle aids, and course or ring management—held either on the flat, over fences, or both.",
+    "explanation": "While a hunter judge evaluates the horse and a jumper clock measures faults and time, an equitation judge evaluates the rider. Flat classes test position, transitions, and ring craft; over-fences classes add rhythm, turns, lines, and stride choices. In upper-level classes, judges may call riders back for a work-off using specific official tests such as riding without stirrups, counter-cantering, or jumping a shortened course.",
+    "synonyms": [
+      "hunter seat equitation",
+      "jumping seat equitation",
+      "equitation over fences",
+      "equitation flat",
+      "equitation work-off"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "In hunt seat equitation, the judge loved how quietly she added a stride in the bending line.",
+      "Four riders were called back for an equitation work-off that included a halt and a counter-canter fence."
+    ],
+    "relatedTerms": [
+      "two-point-position",
+      "independent-seat",
+      "aids",
+      "counter-canter",
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Under USEF Chapter EQ rules, judges choose individual work-off tests from an official list of approved tests for the division; check the current rulebook for eligible tests and class requirements.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Hunter, Jumper & Hunt Seat Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Rule Book, effective December 1, 2026, Chapter EQ (Hunter/Jumping Seat Equitation, EQ108, EQ109, and EQ113)",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook"
+        }
+      ],
+      "reviewNotes": "Explicitly contrasts equitation (judging the rider) with hunters (judging the horse) and jumpers (faults and clock); accurately cites USEF EQ113 work-off tests."
+    },
+    "schemaVersion": 1
+  }
+]

@@ -185,7 +185,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(328));
+      expect(entries, hasLength(400));
       const starterTerms = [
         'Green',
         'Green Broke',
@@ -274,6 +274,8 @@ void main() {
           'windpuffs',
           'walk-pirouette',
           'warm-up',
+          'wash-trail',
+          'water-crossing',
           'waterer',
           'working-canter',
           'working-trot',
@@ -695,8 +697,8 @@ void main() {
       // 2. Verified administrator moderation & publication workflow
       final db = FakeFirebaseFirestore();
       await db.collection('DictionarySuggestions').doc('sug-1').set({
-        'term': 'Cavaletti',
-        'proposal': 'Low raised poles used to build rhythm and balance.',
+        'term': 'Hoof Boot',
+        'proposal': 'Removable protective boot fitted over a bare hoof.',
         'kind': 'missing_term',
         'status': 'approved',
         'recognitionConsent': true,
@@ -748,7 +750,7 @@ void main() {
         wrap(DictionaryAdminPage(firestore: db, repository: repo)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Cavaletti'), findsOneWidget);
+      expect(find.text('Hoof Boot'), findsOneWidget);
       expect(
         find.textContaining('Public credit preference: Yes — "Taylor Trail"'),
         findsOneWidget,
@@ -779,7 +781,7 @@ void main() {
 
       await tester.enterText(
         find.byKey(const Key('dictionaryField_term')),
-        'Cavaletti',
+        'Hoof Boot',
       );
       await tester.pumpAndSettle();
       expect(
@@ -789,7 +791,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('dictionaryPreviewButton')));
       await tester.pumpAndSettle();
-      expect(find.text('Preview · Cavaletti'), findsOneWidget);
+      expect(find.text('Preview · Hoof Boot'), findsOneWidget);
       await tester.tap(find.text('Close preview'));
       await tester.pumpAndSettle();
 
@@ -799,7 +801,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.calls.last.$1, 'editDictionary');
       expect(repo.calls.last.$2['action'], 'publish');
-      expect(repo.calls.last.$2['id'], 'cavaletti');
+      expect(repo.calls.last.$2['id'], 'hoof-boot');
       expect(repo.calls.last.$2['suggestionId'], 'sug-1');
     },
   );

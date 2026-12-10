@@ -37,8 +37,8 @@ test('buildExportFiles produces deterministic JSON matching curriculum/v2 file s
   });
 
   assert.equal(exportA.familyCount, 39);
-  assert.equal(exportA.skillCount, 142);
-  assert.equal(exportA.totalLevels, 291);
+  assert.equal(exportA.skillCount, 144);
+  assert.equal(exportA.totalLevels, 295);
   assert.equal(exportA.checksum, exportB.checksum);
   assert.equal(exportA.files.size, 9);
 
@@ -101,8 +101,8 @@ test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without 
 
   assert.equal(bundled.payload.schemaVersion, 2);
   assert.equal(bundled.familyCount, 39);
-  assert.equal(bundled.skillCount, 142);
-  assert.equal(bundled.totalLevels, 291);
+  assert.equal(bundled.skillCount, 144);
+  assert.equal(bundled.totalLevels, 295);
   assert.ok(bundled.json.endsWith('\n'));
   assert.ok(
       DEFAULT_IMPORT_OUT_FILE.endsWith(
@@ -123,7 +123,7 @@ test('bundleLocalCurriculumForImport builds validated canonical v2 JSON without 
     const parsed = JSON.parse(fs.readFileSync(outFile, 'utf8'));
     assert.equal(parsed.schemaVersion, 2);
     assert.equal(parsed.families.length, 39);
-    assert.equal(parsed.skills.length, 142);
+    assert.equal(parsed.skills.length, 144);
     for (const skill of parsed.skills) {
       assert.ok(skill.learningGuide, `${skill.id} missing learningGuide`);
       assert.ok(skill.learningGuide.exercises.length >= 1, `${skill.id} missing exercises`);

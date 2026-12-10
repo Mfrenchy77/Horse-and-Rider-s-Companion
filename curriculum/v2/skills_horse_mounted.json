@@ -2407,6 +2407,10 @@
           {
             "title": "Natural footing, slopes, and trot-line composure",
             "description": "Taking balanced uphill/downhill strides and navigating natural water or trot ground poles without rushing or panicking."
+          },
+          {
+            "title": "Walking Through a Creek (optional)",
+            "description": "At a familiar, shallow crossing with firm footing and an easy way out, the horse can lower its head to look. On a light cue, the horse walks in, adjusts its steps to the bottom, and walks up the far bank without rushing to catch up."
           }
         ],
         "learning": "Negotiates natural water, slopes, or trot lines with intermittent rushing, grabbing down hills, or tension.",
@@ -2529,6 +2533,10 @@
           {
             "title": "Landing and recovery",
             "description": "Landing in balance, continuing on the rider's chosen line, and responding to a familiar pace request. Quiet movement is read alongside breathing and body language, not assumed from stillness alone."
+          },
+          {
+            "title": "Bascule and Balance Over a Small Fence (optional)",
+            "description": "Over low cross-poles, cavaletti, or small verticals with a clear ground line, the horse stretches its neck and lands in balance over a suitable small fence. The shape of the jump varies with the horse and setup. Keep sessions brief and positive."
           }
         ],
         "learning": "With a capable rider, learns suitable individual fences with occasional hesitation, hurried approaches, or loss of balance after landing; benefits from a simpler setup and trainer guidance.",
@@ -2545,6 +2553,10 @@
           {
             "title": "Adaptability within a suitable task",
             "description": "Negotiating modest changes in line or familiar schooling-fence appearance while keeping movement organized. Greater height, speed, or a specialist fence type is not required."
+          },
+          {
+            "title": "Adjusting to Fence Types and Turns on Course (optional)",
+            "description": "With a prepared rider, the horse stays straight and rhythmic over modest schooling verticals, ramped oxers, and simple jump fillers. As an optional example, the horse lands balanced on the intended canter lead or answers a quiet lead change between fences without rushing into the next turn."
           }
         ],
         "learning": "Negotiates linked simple fences with intermittent rushing, loss of rhythm on turns, or hesitation as the line or fence appearance changes.",
@@ -2561,6 +2573,10 @@
           {
             "title": "Linked jumping coordination",
             "description": "With a capable rider and specialist-set combination, organize consecutive takeoffs and landings without persistent rushing, bracing, or loss of balance. Height, speed, fixed fences, and a prescribed stride count are not requirements."
+          },
+          {
+            "title": "Balance in Gridwork and Rollback Turns (optional)",
+            "description": "With a prepared rider, the horse keeps relaxed, coordinated footwork through trainer-set bounces or gridwork. Separately, on a course line, it answers a familiar cue for a smoother rollback turn or stride adjustment without rushing or bracing. Stop early if fatigue or tension shows."
           }
         ],
         "learning": "With a capable rider, develops stride adjustment and consecutive jumping coordination but sometimes rushes, braces, or loses balance when the efforts are closely related.",
@@ -2680,6 +2696,10 @@
           {
             "title": "Gate patience and trot composure",
             "description": "Stepping calmly beside latches, waiting relaxed while the gate swings across the shoulder or hip, and carrying/exchanging appropriate objects steadily at trot."
+          },
+          {
+            "title": "Waiting at a Trail Gate (optional)",
+            "description": "At a familiar gate, the horse waits while the rider lifts the latch. On a light cue, the horse takes a few steps to make room for the gate, walks through, and settles beside the latch again. The horse waits for the rider’s cue to leave."
           }
         ],
         "learning": "Handles gates or trot objects with intermittent restlessness at latches or sidestepping away from flapping items.",
@@ -3383,6 +3403,128 @@
       "relatedSkillIds": [
         "rider.mounted.sliding_stop",
         "horse.mounted.canter"
+      ]
+    }
+  },
+  {
+    "id": "horse.mounted.riding_with_others",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.steering_bend_direction",
+    "name": "Riding with Others",
+    "aliases": [
+      "Riding in company",
+      "Group riding",
+      "Leaving and rejoining the group",
+      "Changing places with other horses",
+      "Walking away from a companion"
+    ],
+    "summary": "The horse follows the rider’s cues while other horses move nearby, even when they take a different path.",
+    "purpose": "A horse that can keep walking on its own line gives everyone room to move. This matters in a lesson, in a warm-up ring, or out on a trail.",
+    "safety": [
+      "Use capable riders, a calm companion, and an enclosed area with plenty of room and good footing. Agree on a stop signal first.",
+      "Keep the companion in sight. Reduce the distance or stop if either horse starts to worry. Never force a horse away to test its reaction.",
+      "If the horse shows distress, return to a situation both horses can handle and get qualified help."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "At a walk in a familiar enclosure, the horse follows its rider while a quiet companion walks nearby.",
+        "components": [
+          {
+            "title": "Walking in company",
+            "description": "The horse can notice another horse and keep a comfortable space on a broad path."
+          },
+          {
+            "title": "A separate line",
+            "description": "When a companion continues straight, the horse follows its rider on a gentle curve. Both stay close and in view."
+          }
+        ],
+        "learning": "The horse can walk near a familiar companion and is starting to follow a slightly different line. It may need a smaller curve or a quieter moment to settle.",
+        "proficient": "With a capable rider in a familiar enclosure, the horse consistently walks beside or behind a calm companion with room between them. On light cues, it follows gentle curves both ways while the companion stays nearby. It keeps a steady walk without crowding or rushing to catch up. Passing and riding out alone are outside this level.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "At a walk, the horse changes places with a companion and follows a short separate route before rejoining.",
+        "components": [
+          {
+            "title": "Moving ahead and falling in behind",
+            "description": "In a wide space, the riders arrange a change of order. The horse responds to its own rider as the companion moves from ahead to behind or comes forward again."
+          },
+          {
+            "title": "Leaving and rejoining",
+            "description": "The horse takes a short loop away from a visible companion. It keeps a regular walk on the way back and leaves space as the two paths meet."
+          }
+        ],
+        "learning": "The horse is getting comfortable with a change of order. A shorter loop or a little more room at the meeting point can help it keep an even walk.",
+        "proficient": "With capable riders and room to pass in a familiar enclosure, the horse calmly takes turns in front and behind. On light cues it leaves a visible companion on a short separate line and rejoins at a steady walk. It does this reliably on either rein, without crowding, rushing, or needing a strong hold. The companion stays in sight throughout.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.riding_with_others",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.walk",
+        "relation": "foundation"
+      },
+      {
+        "skillId": "horse.mounted.steering_navigation",
+        "relation": "foundation"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 20,
+    "learningGuide": {
+      "exercises": [
+        {
+          "title": "Two Paths Past a Cone",
+          "badge": "Foundation Exercise",
+          "focusLevel": "introductory",
+          "summary": "With two capable riders, walk two familiar horses in the same direction on separate tracks. Have one pair make a shallow curve around a cone while the other continues straight nearby. Keep the horses within an easy distance of each other.",
+          "whatToNotice": "Does the horse keep the same walk around the cone? A glance toward the other horse is fine."
+        },
+        {
+          "title": "Meet Again at the Far End",
+          "badge": "Application Exercise",
+          "focusLevel": "intermediate",
+          "summary": "In an enclosure with ample room, let one pair take a short arc while the other follows a straighter line. Leave space where the paths come together. Keep the arc small enough for both horses to stay comfortable.",
+          "whatToNotice": "Watch the last few strides before the paths meet. Does the horse wait for the rider’s cue or start closing the gap on its own?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Hurrying back to the companion",
+          "guidance": "Make the next loop shorter and easier. If the horse stays tense, stop and ask for help."
+        },
+        {
+          "issue": "Crowding when the paths come together",
+          "guidance": "Give the pair more room to finish on separate parallel tracks. Pause the exercise if either horse needs space."
+        }
+      ],
+      "trainerInsight": "Watch the feet when the other horse changes direction. A horse can look over and still follow its own rider.",
+      "welfareNote": "The goal is a comfortable response with company nearby. Never create distress or take the companion out of sight for a score.",
+      "relatedDictionaryTerms": [
+        "walk",
+        "rhythm",
+        "jigging",
+        "arousal-threshold"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.standing",
+        "rider.mounted.riding_with_others",
+        "rider.theory.stress_fear_confidence"
       ]
     }
   }
