@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(424));
+        expect(seedEntries, hasLength(437));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -110,6 +110,12 @@ void main() {
             'eventing',
             'combined-test',
             'minimum-eligibility-requirement',
+            'reining',
+            'maneuver-score-reining',
+            'penalty-reining',
+            'zero-score-reining',
+            'no-score-reining',
+            'freestyle-reining',
           },
           reason:
               'Empty skillIds must match the exact reviewed standalone '
@@ -152,6 +158,17 @@ void main() {
           'minimum-eligibility-requirement',
           'coop-jump',
           'rolltop-jump',
+          'reining-pattern',
+          'rundown-reining',
+          'pattern-entry-reining',
+          'hesitation-reining',
+          'maneuver-score-reining',
+          'penalty-reining',
+          'zero-score-reining',
+          'no-score-reining',
+          'overspin-reining',
+          'underspin-reining',
+          'degree-of-difficulty-reining',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',

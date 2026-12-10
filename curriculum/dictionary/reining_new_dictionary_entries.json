@@ -1,0 +1,617 @@
+[
+  {
+    "id": "reining",
+    "slug": "reining",
+    "term": "Reining",
+    "definition": "A Western riding sport in which a horse and rider perform a pattern of circles, stops, turns, and lead changes.",
+    "explanation": "Judges evaluate the movements and apply the class rules. Reining is distinct from a cattle-working class.",
+    "synonyms": [
+      "reining sport"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "We watched the reining class before walking over to the cow-horse arena."
+    ],
+    "relatedTerms": [
+      "spin",
+      "sliding-stop",
+      "rollback"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Different associations and introductory classes have different conditions. Use the current rules for the entered class.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Reining Australia, About Reining in Australia; sport and entry terminology only; accessed December 10, 2026",
+          "url": "https://www.reiningaustralia.com.au/about-reining-in-australia"
+        }
+      ],
+      "reviewNotes": "Standalone sport overview; no skill link simply because the rider enters this discipline.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "reining-pattern",
+    "slug": "reining-pattern",
+    "term": "Pattern (Reining)",
+    "definition": "The written sequence of movements and arena locations required for a reining run.",
+    "explanation": "Read the instructions as well as the diagram. Similar-looking patterns may differ in direction or order.",
+    "synonyms": [
+      "reining pattern",
+      "reining patterns"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "I checked the reining pattern again to see which way the first spin went."
+    ],
+    "relatedTerms": [
+      "circle",
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Follow the assigned pattern and class conditions; do not assume all patterns use the same entry or number of turns.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA official pattern sheets linked from current handbook page; January 2026 PDF; read written instructions, not just diagrams",
+          "url": "https://nrha.com/wp-content/uploads/2026/01/patterns.pdf"
+        }
+      ],
+      "reviewNotes": "Preserve meaning identity and scope. No assessment or competition requirement is added.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rundown-reining",
+    "slug": "rundown-reining",
+    "term": "Rundown (Reining)",
+    "definition": "The approach along an arena line toward a reining stop or rollback.",
+    "explanation": "The pace builds progressively while the line stays controlled.",
+    "synonyms": [
+      "reining rundown",
+      "reining run down",
+      "run-down in reining",
+      "reining run-around",
+      "run-around (reining)"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "Our coach asked for a quieter rundown today."
+    ],
+    "relatedTerms": [
+      "sliding-stop",
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.sliding_stop"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A run-around carries the approach around the arena end.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA linked 2026 Handbook; Rules for Judging and Judges Guide, accessed December 10, 2026",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "reviewNotes": "Keep separate from the everyday description of an unwell or exhausted horse. Run-around is a related route variation explained in usage, not a new skill.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "pattern-entry-reining",
+    "slug": "pattern-entry-reining",
+    "term": "Pattern Entry (Reining)",
+    "definition": "The way a horse and rider enter the arena and begin the assigned reining pattern.",
+    "explanation": "A walk-in, jog-in, or run-in describes a different starting arrangement. Read the actual instructions.",
+    "synonyms": [
+      "reining pattern entry",
+      "walk-in pattern",
+      "jog-in pattern",
+      "run-in pattern"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "This pattern entry is a jog-in, so I checked where we should begin the first movement."
+    ],
+    "relatedTerms": [
+      "walk",
+      "trot",
+      "canter"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Entry wording is class-specific. A run-in is not permission to rush; choose preparation suited to the horse and arena.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Reining Australia, About Reining in Australia; sport and entry terminology only; accessed December 10, 2026",
+          "url": "https://www.reiningaustralia.com.au/about-reining-in-australia"
+        },
+        {
+          "title": "NRHA official pattern sheets linked from current handbook page; January 2026 PDF; read written instructions, not just diagrams",
+          "url": "https://nrha.com/wp-content/uploads/2026/01/patterns.pdf"
+        }
+      ],
+      "reviewNotes": "Preserve meaning identity and scope. No assessment or competition requirement is added.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "hesitation-reining",
+    "slug": "hesitation-reining",
+    "term": "Hesitation (Reining)",
+    "definition": "A planned quiet pause at a specified point in a reining pattern.",
+    "explanation": "It differs from an unplanned interruption.",
+    "synonyms": [
+      "reining hesitation",
+      "hesitate in reining"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "We finished the last spin and showed the hesitation."
+    ],
+    "relatedTerms": [
+      "halt"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions",
+      "horse.mounted.standing"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Read where the pattern calls for a pause.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA linked 2026 Handbook; Rules for Judging and Judges Guide, accessed December 10, 2026",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "reviewNotes": "Preserve meaning identity and scope. No assessment or competition requirement is added.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "maneuver-score-reining",
+    "slug": "maneuver-score-reining",
+    "term": "Maneuver Score (Reining)",
+    "definition": "The judge’s quality mark for a scored part of a reining pattern.",
+    "explanation": "It is recorded separately from penalty deductions.",
+    "synonyms": [
+      "reining maneuver score",
+      "reining maneuver scores"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "The maneuver score improved even though that section also had a penalty."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "In the linked NRHA handbook, individual quality marks range from minus 1½ to plus 1½ in half-point steps; a zero quality mark is distinct from a zero for the run.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA Learn to Speak Reiner; vocabulary only, not current pattern count authority; accessed December 10, 2026",
+          "url": "https://nrha.com/education/learn-to-speak-reiner/"
+        },
+        {
+          "title": "Extension Horses, Judging Horse Events – Reining; educational scoring comparison; accessed December 10, 2026",
+          "url": "https://horses.extension.org/judging-horse-events-reining/"
+        }
+      ],
+      "reviewNotes": "Standalone judging vocabulary. Do not attach a Horse skill merely because its movement is judged.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "penalty-reining",
+    "slug": "penalty-reining",
+    "term": "Penalty (Reining)",
+    "definition": "A rule-based deduction or prescribed scoring consequence for an error in a reining run.",
+    "explanation": "A penalty and a movement’s quality mark describe different parts of judging.",
+    "synonyms": [
+      "reining penalty",
+      "reining penalties"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "The judge recorded a penalty beside the maneuver mark."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the current class rules for the particular error. Do not borrow jumping fault values.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA Learn to Speak Reiner; vocabulary only, not current pattern count authority; accessed December 10, 2026",
+          "url": "https://nrha.com/education/learn-to-speak-reiner/"
+        },
+        {
+          "title": "Extension Horses, Judging Horse Events – Reining; educational scoring comparison; accessed December 10, 2026",
+          "url": "https://horses.extension.org/judging-horse-events-reining/"
+        }
+      ],
+      "reviewNotes": "Standalone scoring vocabulary; no artificial curriculum association.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "zero-score-reining",
+    "slug": "zero-score-reining",
+    "term": "Zero Score (Reining)",
+    "definition": "A whole-run score of zero assigned for a specified rule violation.",
+    "explanation": "This is not a zero quality mark for one movement.",
+    "synonyms": [
+      "reining zero score",
+      "penalty score zero"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "The extra movement gave our run a zero score."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Exact triggers depend on class rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA linked 2026 Handbook; Rules for Judging and Judges Guide, accessed December 10, 2026",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "reviewNotes": "Standalone scoring result; keep distinct from No Score.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "no-score-reining",
+    "slug": "no-score-reining",
+    "term": "No Score (Reining)",
+    "definition": "A disqualification result under reining rules, distinct from a scored zero.",
+    "explanation": "It is not simply an unposted result.",
+    "synonyms": [
+      "reining no score",
+      "reining no-score"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "The official explained why the result read no score."
+    ],
+    "relatedTerms": [
+      "equine-soundness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Grounds include specified welfare, equipment, and conduct violations.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA linked 2026 Handbook; Rules for Judging and Judges Guide, accessed December 10, 2026",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "reviewNotes": "Standalone result label. Do not infer misconduct from a missing score display.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "overspin-reining",
+    "slug": "overspin-reining",
+    "term": "Overspin (Reining)",
+    "definition": "Turning past the required finishing alignment in a reining spin.",
+    "explanation": "It describes the finish, not the turning speed.",
+    "synonyms": [
+      "over-spin in reining",
+      "reining overspin",
+      "overspinning in reining"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "We overspun to the left."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.spin"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Use current rules for penalties.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA linked 2026 Handbook; Rules for Judging and Judges Guide, accessed December 10, 2026",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "reviewNotes": "Preserve meaning identity and scope. No assessment or competition requirement is added.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "underspin-reining",
+    "slug": "underspin-reining",
+    "term": "Underspin (Reining)",
+    "definition": "Finishing a reining spin short of the required alignment.",
+    "explanation": "It differs from turning too far.",
+    "synonyms": [
+      "under-spin in reining",
+      "reining underspin",
+      "underspinning in reining"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "We underspun to the right."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.spin"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Use current rules for penalties.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA linked 2026 Handbook; Rules for Judging and Judges Guide, accessed December 10, 2026",
+          "url": "https://nrha.com/wp-content/uploads/2026/05/2026-NRHA-Handbook.pdf"
+        }
+      ],
+      "reviewNotes": "Preserve meaning identity and scope. No assessment or competition requirement is added.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "freestyle-reining",
+    "slug": "freestyle-reining",
+    "term": "Freestyle Reining",
+    "definition": "A reining class in which the rider arranges a routine to music while including required movements.",
+    "explanation": "Creative presentation does not remove welfare and equipment rules.",
+    "synonyms": [
+      "reining freestyle"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "We chose music for our freestyle reining routine before planning the transitions."
+    ],
+    "relatedTerms": [
+      "spin",
+      "flying-lead-change"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the current required movements, timing, and equipment conditions. Costumes or riding without a bridle are not necessary to understand the format.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "NRHA Navigating NRHA Categories; Category 9 freestyle; accessed December 10, 2026",
+          "url": "https://nrha.com/education/navigating-categories/"
+        },
+        {
+          "title": "NRHA Learn to Speak Reiner; vocabulary only, not current pattern count authority; accessed December 10, 2026",
+          "url": "https://nrha.com/education/learn-to-speak-reiner/"
+        }
+      ],
+      "reviewNotes": "Standalone format. Do not introduce unsafe stunt guidance or duplicate movement skills.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "degree-of-difficulty-reining",
+    "slug": "degree-of-difficulty-reining",
+    "term": "Degree of Difficulty (Reining)",
+    "definition": "The challenge shown in how a reining movement is performed, considered alongside its quality.",
+    "explanation": "More speed does not repair a crooked or unbalanced movement.",
+    "synonyms": [
+      "reining degree of difficulty"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "examples": [
+      "We kept the circle balanced instead of adding difficulty before we were ready."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.canter"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This is judging language, not a new app difficulty level. Class scores do not change Skill Tree standards.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Reining research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses, Judging Horse Events – Reining; educational scoring comparison; accessed December 10, 2026",
+          "url": "https://horses.extension.org/judging-horse-events-reining/"
+        }
+      ],
+      "reviewNotes": "Preserve meaning identity and scope. No assessment or competition requirement is added.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

@@ -16219,5 +16219,435 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "reining",
+    "slug": "reining",
+    "schemaVersion": 1,
+    "term": "Reining",
+    "definition": "A Western riding sport in which a horse and rider perform a pattern of circles, stops, turns, and lead changes.",
+    "explanation": "Judges evaluate the movements and apply the class rules. Reining is distinct from a cattle-working class.",
+    "synonyms": [
+      "reining sport"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Different associations and introductory classes have different conditions. Use the current rules for the entered class.",
+    "regionalUsage": "",
+    "examples": [
+      "We watched the reining class before walking over to the cow-horse arena."
+    ],
+    "relatedTerms": [
+      "spin",
+      "sliding-stop",
+      "rollback"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "reining-pattern",
+    "slug": "reining-pattern",
+    "schemaVersion": 1,
+    "term": "Pattern (Reining)",
+    "definition": "The written sequence of movements and arena locations required for a reining run.",
+    "explanation": "Read the instructions as well as the diagram. Similar-looking patterns may differ in direction or order.",
+    "synonyms": [
+      "reining pattern",
+      "reining patterns"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Follow the assigned pattern and class conditions; do not assume all patterns use the same entry or number of turns.",
+    "regionalUsage": "",
+    "examples": [
+      "I checked the reining pattern again to see which way the first spin went."
+    ],
+    "relatedTerms": [
+      "circle",
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "rundown-reining",
+    "slug": "rundown-reining",
+    "schemaVersion": 1,
+    "term": "Rundown (Reining)",
+    "definition": "The approach along an arena line toward a reining stop or rollback.",
+    "explanation": "The pace builds progressively while the line stays controlled.",
+    "synonyms": [
+      "reining rundown",
+      "reining run down",
+      "run-down in reining",
+      "reining run-around",
+      "run-around (reining)"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "A run-around carries the approach around the arena end.",
+    "regionalUsage": "",
+    "examples": [
+      "Our coach asked for a quieter rundown today."
+    ],
+    "relatedTerms": [
+      "sliding-stop",
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.sliding_stop"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "pattern-entry-reining",
+    "slug": "pattern-entry-reining",
+    "schemaVersion": 1,
+    "term": "Pattern Entry (Reining)",
+    "definition": "The way a horse and rider enter the arena and begin the assigned reining pattern.",
+    "explanation": "A walk-in, jog-in, or run-in describes a different starting arrangement. Read the actual instructions.",
+    "synonyms": [
+      "reining pattern entry",
+      "walk-in pattern",
+      "jog-in pattern",
+      "run-in pattern"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Entry wording is class-specific. A run-in is not permission to rush; choose preparation suited to the horse and arena.",
+    "regionalUsage": "",
+    "examples": [
+      "This pattern entry is a jog-in, so I checked where we should begin the first movement."
+    ],
+    "relatedTerms": [
+      "walk",
+      "trot",
+      "canter"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "hesitation-reining",
+    "slug": "hesitation-reining",
+    "schemaVersion": 1,
+    "term": "Hesitation (Reining)",
+    "definition": "A planned quiet pause at a specified point in a reining pattern.",
+    "explanation": "It differs from an unplanned interruption.",
+    "synonyms": [
+      "reining hesitation",
+      "hesitate in reining"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Read where the pattern calls for a pause.",
+    "regionalUsage": "",
+    "examples": [
+      "We finished the last spin and showed the hesitation."
+    ],
+    "relatedTerms": [
+      "halt"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions",
+      "horse.mounted.standing"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "maneuver-score-reining",
+    "slug": "maneuver-score-reining",
+    "schemaVersion": 1,
+    "term": "Maneuver Score (Reining)",
+    "definition": "The judge’s quality mark for a scored part of a reining pattern.",
+    "explanation": "It is recorded separately from penalty deductions.",
+    "synonyms": [
+      "reining maneuver score",
+      "reining maneuver scores"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "In the linked NRHA handbook, individual quality marks range from minus 1½ to plus 1½ in half-point steps; a zero quality mark is distinct from a zero for the run.",
+    "regionalUsage": "",
+    "examples": [
+      "The maneuver score improved even though that section also had a penalty."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "penalty-reining",
+    "slug": "penalty-reining",
+    "schemaVersion": 1,
+    "term": "Penalty (Reining)",
+    "definition": "A rule-based deduction or prescribed scoring consequence for an error in a reining run.",
+    "explanation": "A penalty and a movement’s quality mark describe different parts of judging.",
+    "synonyms": [
+      "reining penalty",
+      "reining penalties"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Check the current class rules for the particular error. Do not borrow jumping fault values.",
+    "regionalUsage": "",
+    "examples": [
+      "The judge recorded a penalty beside the maneuver mark."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "zero-score-reining",
+    "slug": "zero-score-reining",
+    "schemaVersion": 1,
+    "term": "Zero Score (Reining)",
+    "definition": "A whole-run score of zero assigned for a specified rule violation.",
+    "explanation": "This is not a zero quality mark for one movement.",
+    "synonyms": [
+      "reining zero score",
+      "penalty score zero"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Exact triggers depend on class rules.",
+    "regionalUsage": "",
+    "examples": [
+      "The extra movement gave our run a zero score."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "no-score-reining",
+    "slug": "no-score-reining",
+    "schemaVersion": 1,
+    "term": "No Score (Reining)",
+    "definition": "A disqualification result under reining rules, distinct from a scored zero.",
+    "explanation": "It is not simply an unposted result.",
+    "synonyms": [
+      "reining no score",
+      "reining no-score"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Grounds include specified welfare, equipment, and conduct violations.",
+    "regionalUsage": "",
+    "examples": [
+      "The official explained why the result read no score."
+    ],
+    "relatedTerms": [
+      "equine-soundness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "overspin-reining",
+    "slug": "overspin-reining",
+    "schemaVersion": 1,
+    "term": "Overspin (Reining)",
+    "definition": "Turning past the required finishing alignment in a reining spin.",
+    "explanation": "It describes the finish, not the turning speed.",
+    "synonyms": [
+      "over-spin in reining",
+      "reining overspin",
+      "overspinning in reining"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Use current rules for penalties.",
+    "regionalUsage": "",
+    "examples": [
+      "We overspun to the left."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.spin"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "underspin-reining",
+    "slug": "underspin-reining",
+    "schemaVersion": 1,
+    "term": "Underspin (Reining)",
+    "definition": "Finishing a reining spin short of the required alignment.",
+    "explanation": "It differs from turning too far.",
+    "synonyms": [
+      "under-spin in reining",
+      "reining underspin",
+      "underspinning in reining"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Use current rules for penalties.",
+    "regionalUsage": "",
+    "examples": [
+      "We underspun to the right."
+    ],
+    "relatedTerms": [
+      "spin"
+    ],
+    "skillIds": [
+      "rider.mounted.spin"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "freestyle-reining",
+    "slug": "freestyle-reining",
+    "schemaVersion": 1,
+    "term": "Freestyle Reining",
+    "definition": "A reining class in which the rider arranges a routine to music while including required movements.",
+    "explanation": "Creative presentation does not remove welfare and equipment rules.",
+    "synonyms": [
+      "reining freestyle"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "Check the current required movements, timing, and equipment conditions. Costumes or riding without a bridle are not necessary to understand the format.",
+    "regionalUsage": "",
+    "examples": [
+      "We chose music for our freestyle reining routine before planning the transitions."
+    ],
+    "relatedTerms": [
+      "spin",
+      "flying-lead-change"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "degree-of-difficulty-reining",
+    "slug": "degree-of-difficulty-reining",
+    "schemaVersion": 1,
+    "term": "Degree of Difficulty (Reining)",
+    "definition": "The challenge shown in how a reining movement is performed, considered alongside its quality.",
+    "explanation": "More speed does not repair a crooked or unbalanced movement.",
+    "synonyms": [
+      "reining degree of difficulty"
+    ],
+    "categories": [
+      "Reining",
+      "Riding"
+    ],
+    "usage": "This is judging language, not a new app difficulty level. Class scores do not change Skill Tree standards.",
+    "regionalUsage": "",
+    "examples": [
+      "We kept the circle balanced instead of adding difficulty before we were ready."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.canter"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]
