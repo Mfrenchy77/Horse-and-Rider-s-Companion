@@ -15,6 +15,8 @@ const {
   DELIVERIES_COLLECTION,
   PREFERENCES_COLLECTION,
   WEEKLY_QUEUE_COLLECTION,
+  formatInstantEmail,
+  formatWeeklyRoundupEmail,
   onResourceWrittenHandler,
   profileIdForEmail,
   runWeeklyResourceRoundup,
@@ -755,4 +757,71 @@ test('prunes stale FCM tokens after unregistered push responses without skipping
 
   assert.equal(db.store.has(`RiderProfiles/${email}/tokens/tok-dead`), false);
   assert.equal(db.store.has(`RiderProfiles/${email}/tokens/tok-live`), true);
+});
+
+test('formats App Dark instant and weekly emails with safe thumbnails and anti-autolink source labels', () => {
+  const instant = formatInstantEmail({
+    resourceId: 'res-shoulder-in',
+    resourceData: {
+      name: 'Shoulder-In Course',
+      sourceName: 'elizasydnordressage.com',
+      description: 'Clear aids and timing for shoulder-in.',
+      thumbnail: 'https://elizasydnordressage.com/thumb.jpg',
+    },
+    matchedSkills: [{id: 'rider.mounted.shoulder_in', name: 'Shoulder-In'}],
+    matchedHorses: [],
+    unsubscribeUrl: 'https://horse-and-riders-compani-d2bd4.web.app/notifications/unsubscribe?token=abc',
+  });
+
+  assert.match(instant.html, /#14272D/);
+  assert.match(instant.html, /#F29A81/);
+  assert.match(instant.html, /https:\/\/elizasydnordressage\.com\/thumb\.jpg/);
+  assert.match(instant.html, /elizasydnordressage&#8203;\.com/);
+  assert.match(instant.html, /\/Profile\/Settings/);
+  assert.match(instant.html, /Unsubscribe from New Resource updates/);
+
+  const unsafeThumb = formatInstantEmail({
+    resourceId: 'res-unsafe',
+    resourceData: {
+      name: 'Bad <img src=x>',
+      url: 'https://example.com/guide',
+      thumbnail: 'javascript:alert(1)',
+    },
+    matchedSkills: [{id: 'rider.mounted.shoulder_in', name: 'Shoulder-In'}],
+    matchedHorses: [{id: 'horse-1', name: 'Atlas'}],
+    unsubscribeUrl: 'https://horse-and-riders-compani-d2bd4.web.app/notifications/unsubscribe?token=abc',
+  });
+  assert.doesNotMatch(unsafeThumb.html, /javascript:alert/);
+  assert.match(unsafeThumb.html, /Bad &lt;img src=x&gt;/);
+  assert.match(unsafeThumb.html, /For Atlas/);
+
+  const weekly = formatWeeklyRoundupEmail({
+    items: [
+      {
+        resourceId: 'res-1',
+        resourceData: {
+          name: 'Shoulder-In Course',
+          sourceName: 'elizasydnordressage.com',
+          thumbnail: 'https://elizasydnordressage.com/thumb.jpg',
+        },
+        matchedSkills: [{id: 'rider.mounted.shoulder_in', name: 'Shoulder-In'}],
+        matchedHorses: [],
+      },
+      {
+        resourceId: 'res-2',
+        resourceData: {
+          name: 'Turn on the Forehand Basics',
+          url: 'https://example.com/forehand',
+        },
+        matchedSkills: [{id: 'rider.in_hand.turn_on_forehand', name: 'Turn on the Forehand'}],
+        matchedHorses: [{id: 'horse-bella', name: 'Bella'}],
+      },
+    ],
+    unsubscribeUrl: 'https://horse-and-riders-compani-d2bd4.web.app/notifications/unsubscribe?token=abc',
+  });
+
+  assert.match(weekly.html, /WEEKLY ROUNDUP/);
+  assert.match(weekly.html, /Shoulder-In/);
+  assert.match(weekly.html, /Turn on the Forehand/);
+  assert.match(weekly.html, /for Bella/);
 });

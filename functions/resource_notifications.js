@@ -54,6 +54,95 @@ function escapeHtml(value) {
       .replace(/'/g, '&#39;');
 }
 
+function safeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function truncateText(raw, maxLen) {
+  const collapsed = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!collapsed || collapsed.length <= maxLen) return collapsed;
+  return `${collapsed.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
+}
+
+// Inserts a zero-width break before dots so email clients do not turn plain
+// source names such as `elizasydnordressage.com` into blue auto-links.
+function escapeDomainDisplay(text) {
+  return escapeHtml(text).replace(/\./g, '&#8203;.');
+}
+
+function renderAppDarkEmailShell({
+  preheader = '',
+  eyebrow,
+  heading,
+  introHtml = '',
+  contentHtml,
+  footerReason,
+  unsubscribeUrl,
+  appOrigin,
+}) {
+  const origin = String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
+  const logoUrl = `${origin}/icons/Icon-192.png`;
+  const settingsUrl = `${origin}/Profile/Settings`;
+
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1.0">',
+    '<meta name="color-scheme" content="dark">',
+    '</head>',
+    '<body style="margin:0;padding:0;background-color:#0F1F24;color:#F0F2EE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;">',
+    ...(preheader ?
+      [
+        `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}</div>`,
+      ] :
+      []),
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#0F1F24;padding:24px 12px;">',
+    '<tr><td align="center">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:100%;max-width:600px;background-color:#14272D;border:1px solid #355057;border-radius:14px;overflow:hidden;">',
+    // Header bar
+    '<tr><td style="background-color:#1B3239;padding:18px 24px;border-bottom:2px solid #E4B66E;">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>',
+    `<td width="44" valign="middle"><img src="${escapeHtml(logoUrl)}" width="36" height="36" alt="Horse &amp; Rider's Companion" style="display:block;border-radius:8px;border:1px solid #355057;"></td>`,
+    '<td valign="middle" style="padding-left:10px;font-family:Georgia,\'Times New Roman\',serif;font-size:16px;letter-spacing:0.8px;color:#F0F2EE;">',
+    '<strong>HORSE</strong> <span style="font-style:italic;color:#E4B66E;font-size:14px;">and</span> <strong>RIDER&#39;S COMPANION</strong>',
+    '</td>',
+    '</tr></table>',
+    '</td></tr>',
+    // Main content
+    '<tr><td style="padding:24px 24px 20px;">',
+    `<div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#E4B66E;margin:0 0 8px;">${escapeHtml(eyebrow)}</div>`,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:#F0F2EE;">${escapeHtml(heading)}</h1>`,
+    ...(introHtml ? [`<div style="margin:0 0 18px;font-size:14px;line-height:1.5;color:#B7C1C3;">${introHtml}</div>`] : []),
+    contentHtml,
+    '</td></tr>',
+    // Footer
+    '<tr><td style="background-color:#102126;padding:18px 24px;border-top:1px solid #2A434A;font-size:12px;line-height:1.6;color:#8FA1A6;">',
+    `<p style="margin:0 0 8px;">${escapeHtml(footerReason)} Connection requests and account emails are managed separately.</p>`,
+    '<p style="margin:0;">',
+    `<a href="${escapeHtml(settingsUrl)}" style="color:#F29A81;text-decoration:underline;">Manage notification settings</a>`,
+    ' &nbsp;&middot;&nbsp; ',
+    `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#F29A81;text-decoration:underline;">Unsubscribe from New Resource updates</a>`,
+    '</p>',
+    '</td></tr>',
+    '</table>',
+    '</td></tr>',
+    '</table>',
+    '</body>',
+    '</html>',
+  ].join('');
+}
+
 function toMillis(value) {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -389,11 +478,14 @@ function formatInstantEmail({
     (typeof resourceData.sourceName === 'string' && resourceData.sourceName.trim()) ||
     hostFromUrl(resourceData.url);
   const resourceLink = resourceDeepLink(appOrigin, resourceId);
+  const thumbnailUrl = safeHttpUrl(resourceData.thumbnail || resourceData.coverImageUrl);
+  const descriptionSnippet = truncateText(resourceData.description, 200);
 
   const subject = `New Resource for ${primarySkill.name}`;
   const sourceSuffix = sourceLabel ? ` (${sourceLabel})` : '';
-  const horseLine = matchedHorses.length > 0 ?
-    `Selected horse${matchedHorses.length > 1 ? 's' : ''}: ${matchedHorses.map((h) => h.name).join(', ')}` :
+  const horseNames = matchedHorses.map((h) => h.name);
+  const horseLine = horseNames.length > 0 ?
+    `Selected horse${horseNames.length > 1 ? 's' : ''}: ${horseNames.join(', ')}` :
     '';
 
   const textLines = [
@@ -409,21 +501,56 @@ function formatInstantEmail({
     `Unsubscribe from New Resource alerts: ${unsubscribeUrl}`,
   ];
 
-  const html = [
-    '<div style="font-family:system-ui,-apple-system,sans-serif;color:#1b262c;line-height:1.5;max-width:600px;">',
-    `<h2 style="margin:0 0 12px;font-size:20px;">${escapeHtml(subject)}</h2>`,
-    `<p style="margin:0 0 12px;">Matched skill${skillNames.length > 1 ? 's' : ''}: <strong>${escapeHtml(skillNames.join(', '))}</strong></p>`,
-    ...(horseLine ? [`<p style="margin:0 0 12px;color:#4a5a63;">${escapeHtml(horseLine)}</p>`] : []),
-    `<p style="margin:0 0 16px;"><strong>${escapeHtml(resourceTitle)}</strong>${sourceLabel ? ` &middot; ${escapeHtml(sourceLabel)}` : ''}</p>`,
-    `<p style="margin:0 0 24px;"><a href="${escapeHtml(resourceLink)}" style="display:inline-block;padding:10px 16px;background:#b86b52;color:#ffffff;text-decoration:none;border-radius:6px;">Open Resource</a></p>`,
-    '<hr style="border:none;border-top:1px solid #d8e1e6;margin:20px 0;">',
-    '<p style="font-size:12px;color:#5a6972;margin:0;">',
-    'You received this because "New Resources for skills I\'m learning" is turned on. ',
-    'Connection requests and account emails are managed separately.<br>',
-    `<a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe from New Resource updates</a>`,
-    '</p>',
-    '</div>',
+  const skillChipsHtml = skillNames
+      .map(
+          (name) =>
+            '<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;' +
+            'background-color:#2C4B53;border:1px solid #4E6D75;border-radius:999px;' +
+            `font-size:12px;font-weight:600;color:#F29A81;">${escapeHtml(name)}</span>`,
+      )
+      .join('');
+
+  const horseBadgeHtml = horseNames.length > 0 ?
+    '<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;' +
+    'background-color:#263D44;border:1px solid #594E36;border-radius:999px;' +
+    `font-size:12px;font-weight:600;color:#E4B66E;">For ${escapeHtml(horseNames.join(', '))}</span>` :
+    '';
+
+  const cardHtml = [
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#203B42;border:1px solid #425A60;border-radius:12px;overflow:hidden;">',
+    ...(thumbnailUrl ?
+      [
+        `<tr><td style="padding:0;"><a href="${escapeHtml(resourceLink)}" style="text-decoration:none;"><img src="${escapeHtml(thumbnailUrl)}" width="552" alt="${escapeHtml(resourceTitle)}" style="display:block;width:100%;max-height:240px;object-fit:cover;border-bottom:1px solid #355057;"></a></td></tr>`,
+      ] :
+      []),
+    '<tr><td style="padding:20px;">',
+    `<div style="margin:0 0 10px;">${skillChipsHtml}${horseBadgeHtml}</div>`,
+    `<div style="margin:0 0 6px;font-size:19px;line-height:1.35;font-weight:700;color:#F0F2EE;">${escapeHtml(resourceTitle)}</div>`,
+    ...(sourceLabel ?
+      [
+        `<div style="margin:0 0 12px;font-size:13px;color:#B7C1C3;">${escapeDomainDisplay(sourceLabel)}</div>`,
+      ] :
+      []),
+    ...(descriptionSnippet ?
+      [
+        `<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#D3DCDE;">${escapeHtml(descriptionSnippet)}</p>`,
+      ] :
+      ['<div style="height:10px;"></div>']),
+    `<a href="${escapeHtml(resourceLink)}" style="display:inline-block;padding:12px 22px;background-color:#F29A81;color:#14272D;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;">Open Resource &rarr;</a>`,
+    '</td></tr>',
+    '</table>',
   ].join('');
+
+  const html = renderAppDarkEmailShell({
+    preheader: `${resourceTitle}${sourceLabel ? ` · ${sourceLabel}` : ''}`,
+    eyebrow: 'NEW RESOURCE FOR YOUR SKILLS',
+    heading: subject,
+    introHtml: `Shared for ${skillNames.map((n) => `<strong style="color:#F0F2EE;">${escapeHtml(n)}</strong>`).join(', ')}.`,
+    contentHtml: cardHtml,
+    footerReason: 'You received this because "New Resources for skills I\'m learning" is turned on.',
+    unsubscribeUrl,
+    appOrigin,
+  });
 
   return {
     subject,
@@ -453,7 +580,7 @@ function formatWeeklyRoundupEmail({items, unsubscribeUrl, appOrigin}) {
 
   for (const [skillName, groupItems] of groups.entries()) {
     textLines.push(`${skillName}`);
-    const listHtml = [];
+    const cardsHtml = [];
     for (const item of groupItems) {
       const resourceTitle =
         typeof item.resourceData.name === 'string' && item.resourceData.name.trim() ?
@@ -463,6 +590,10 @@ function formatWeeklyRoundupEmail({items, unsubscribeUrl, appOrigin}) {
         (typeof item.resourceData.sourceName === 'string' && item.resourceData.sourceName.trim()) ||
         hostFromUrl(item.resourceData.url);
       const link = resourceDeepLink(appOrigin, item.resourceId);
+      const thumbnailUrl = safeHttpUrl(
+          item.resourceData.thumbnail || item.resourceData.coverImageUrl,
+      );
+      const descriptionSnippet = truncateText(item.resourceData.description, 140);
       const extraSkills = item.matchedSkills.slice(1).map((s) => s.name);
       const horseNames = item.matchedHorses.map((h) => h.name);
       const notes = [
@@ -474,15 +605,45 @@ function formatWeeklyRoundupEmail({items, unsubscribeUrl, appOrigin}) {
         notes.length > 0 ? ` (${notes.join('; ')})` : '',
       ].join('');
       textLines.push(`  - ${resourceTitle}${suffix}: ${link}`);
-      listHtml.push(
-          `<li style="margin:0 0 8px;"><a href="${escapeHtml(link)}"><strong>${escapeHtml(resourceTitle)}</strong></a>${escapeHtml(suffix)}</li>`,
-      );
+
+      cardsHtml.push([
+        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#203B42;border:1px solid #425A60;border-radius:10px;margin:0 0 10px;">',
+        '<tr>',
+        ...(thumbnailUrl ?
+          [
+            `<td width="100" valign="top" style="padding:12px 0 12px 12px;"><a href="${escapeHtml(link)}" style="text-decoration:none;"><img src="${escapeHtml(thumbnailUrl)}" width="88" height="66" alt="${escapeHtml(resourceTitle)}" style="display:block;width:88px;height:66px;object-fit:cover;border-radius:6px;border:1px solid #355057;"></a></td>`,
+          ] :
+          []),
+        '<td valign="top" style="padding:12px 14px;">',
+        `<a href="${escapeHtml(link)}" style="font-size:15px;line-height:1.35;font-weight:700;color:#F0F2EE;text-decoration:none;">${escapeHtml(resourceTitle)}</a>`,
+        ...(sourceLabel ?
+          [
+            `<div style="margin:3px 0 0;font-size:12px;color:#B7C1C3;">${escapeDomainDisplay(sourceLabel)}</div>`,
+          ] :
+          []),
+        ...(descriptionSnippet ?
+          [
+            `<p style="margin:6px 0 0;font-size:13px;line-height:1.45;color:#D3DCDE;">${escapeHtml(descriptionSnippet)}</p>`,
+          ] :
+          []),
+        ...(notes.length > 0 ?
+          [
+            `<div style="margin:6px 0 0;font-size:12px;font-weight:600;color:#E4B66E;">${escapeHtml(notes.join(' · '))}</div>`,
+          ] :
+          []),
+        `<div style="margin:8px 0 0;"><a href="${escapeHtml(link)}" style="font-size:13px;font-weight:700;color:#F29A81;text-decoration:none;">Open &rarr;</a></div>`,
+        '</td>',
+        '</tr>',
+        '</table>',
+      ].join(''));
     }
     textLines.push('');
-    htmlGroups.push(
-        `<h3 style="margin:18px 0 8px;font-size:16px;">${escapeHtml(skillName)}</h3>` +
-        `<ul style="margin:0 0 12px;padding-left:20px;">${listHtml.join('')}</ul>`,
-    );
+    htmlGroups.push([
+      '<div style="margin:0 0 18px;">',
+      `<div style="margin:0 0 10px;padding:0 0 6px;border-bottom:1px solid #355057;font-size:14px;font-weight:700;color:#F29A81;">${escapeHtml(skillName)}</div>`,
+      cardsHtml.join(''),
+      '</div>',
+    ].join(''));
   }
 
   textLines.push(
@@ -492,19 +653,16 @@ function formatWeeklyRoundupEmail({items, unsubscribeUrl, appOrigin}) {
       `Unsubscribe from New Resource alerts: ${unsubscribeUrl}`,
   );
 
-  const html = [
-    '<div style="font-family:system-ui,-apple-system,sans-serif;color:#1b262c;line-height:1.5;max-width:600px;">',
-    '<h2 style="margin:0 0 12px;font-size:20px;">Weekly Resource Roundup</h2>',
-    `<p style="margin:0 0 12px;">${escapeHtml(`New Resources matching skills you're learning:`)}</p>`,
-    htmlGroups.join(''),
-    '<hr style="border:none;border-top:1px solid #d8e1e6;margin:20px 0;">',
-    '<p style="font-size:12px;color:#5a6972;margin:0;">',
-    'You received this weekly roundup for "New Resources for skills I\'m learning". ',
-    'Connection requests and account emails are managed separately.<br>',
-    `<a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe from New Resource updates</a>`,
-    '</p>',
-    '</div>',
-  ].join('');
+  const html = renderAppDarkEmailShell({
+    preheader: `${totalCount} new Resource${totalCount === 1 ? '' : 's'} matching skills you're learning`,
+    eyebrow: 'WEEKLY ROUNDUP',
+    heading: 'Weekly Resource Roundup',
+    introHtml: `Here ${totalCount === 1 ? 'is a new Resource' : `are ${totalCount} new Resources`} matching skills you&#39;re learning:`,
+    contentHtml: htmlGroups.join(''),
+    footerReason: 'You received this weekly roundup for "New Resources for skills I\'m learning".',
+    unsubscribeUrl,
+    appOrigin,
+  });
 
   return {
     subject,
@@ -1043,10 +1201,11 @@ function unsubscribeResourceNotificationsHandler(db, {
     });
     if (!verified.valid) {
       res.status(400).send(
-          '<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;padding:24px;">' +
-          '<h2>Invalid or expired unsubscribe link</h2>' +
-          '<p>Open <strong>Settings &rarr; Notifications</strong> in Horse &amp; Rider\'s Companion to update your alert preferences.</p>' +
-          '</body></html>',
+          '<!DOCTYPE html><html><body style="margin:0;padding:32px 16px;background:#0F1F24;color:#F0F2EE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;">' +
+          '<div style="max-width:540px;margin:0 auto;background:#14272D;border:1px solid #355057;border-radius:14px;padding:24px;">' +
+          '<h2 style="margin:0 0 10px;color:#F0F2EE;">Invalid or expired unsubscribe link</h2>' +
+          '<p style="margin:0;color:#B7C1C3;line-height:1.5;">Open <strong style="color:#F0F2EE;">Settings &rarr; Notifications</strong> in Horse &amp; Rider\'s Companion to update your alert preferences.</p>' +
+          '</div></body></html>',
       );
       return;
     }
@@ -1079,11 +1238,13 @@ function unsubscribeResourceNotificationsHandler(db, {
 
     const settingsUrl = `${String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '')}/Profile/Settings`;
     res.status(200).send(
-        '<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;padding:24px;max-width:540px;">' +
-        '<h2>Unsubscribed from New Resource updates</h2>' +
-        '<p>You will no longer receive emails or push alerts for "New Resources for skills I\'m learning". Connection requests and account emails are unaffected.</p>' +
-        `<p><a href="${escapeHtml(settingsUrl)}">Manage Notification Settings</a></p>` +
-        '</body></html>',
+        '<!DOCTYPE html><html><body style="margin:0;padding:32px 16px;background:#0F1F24;color:#F0F2EE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;">' +
+        '<div style="max-width:540px;margin:0 auto;background:#14272D;border:1px solid #355057;border-radius:14px;padding:24px;">' +
+        '<div style="font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#E4B66E;margin:0 0 8px;">Horse &amp; Rider&#39;s Companion</div>' +
+        '<h2 style="margin:0 0 10px;color:#F0F2EE;">Unsubscribed from New Resource updates</h2>' +
+        '<p style="margin:0 0 16px;color:#B7C1C3;line-height:1.5;">You will no longer receive emails or push alerts for "New Resources for skills I\'m learning". Connection requests and account emails are unaffected.</p>' +
+        `<p style="margin:0;"><a href="${escapeHtml(settingsUrl)}" style="color:#F29A81;font-weight:600;">Manage Notification Settings</a></p>` +
+        '</div></body></html>',
     );
   };
 }
