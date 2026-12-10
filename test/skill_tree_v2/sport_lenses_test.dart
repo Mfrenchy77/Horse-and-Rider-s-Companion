@@ -38,6 +38,46 @@ SkillProgressRecord _progressRecord(
   );
 }
 
+class _RawDeserializedStore extends InMemorySkillTreeV2Store {
+  _RawDeserializedStore({
+    required super.families,
+    required super.skills,
+    required this.rawDocsByProfile,
+    this.saveCompleter,
+  });
+
+  final Map<String, Map<String, Map<String, dynamic>>> rawDocsByProfile;
+  final Completer<void>? saveCompleter;
+
+  @override
+  Future<Map<String, SkillProgressRecord>> fetchProgress({
+    required SkillSubject subject,
+    required String profileDocId,
+  }) async {
+    final key = '${subject.name}:$profileDocId';
+    final rawBySkill = rawDocsByProfile[key] ?? const {};
+    return {
+      for (final entry in rawBySkill.entries)
+        entry.key: SkillProgressRecord.fromMap(entry.value),
+    };
+  }
+
+  @override
+  Future<void> setLevelProgress({
+    required SkillSubject subject,
+    required String profileDocId,
+    required String skillId,
+    required DifficultyState level,
+    required LevelState? state,
+    required String actorUid,
+    String? actorName,
+  }) async {
+    if (saveCompleter != null) {
+      await saveCompleter!.future;
+    }
+  }
+}
+
 class _SlowSwitchStore extends InMemorySkillTreeV2Store {
   _SlowSwitchStore({
     required this.profileACompleter,
@@ -93,12 +133,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SportLensRegistry registry;
+  late List<SkillFamily> families;
   late List<CurriculumSkill> skills;
   late List<DictionaryEntry> seedEntries;
 
   setUpAll(() async {
     SportLensRepository.resetCacheForTest();
     registry = await const SportLensRepository().load();
+    families = await const AssetCurriculumV2Loader().loadFamilies();
     skills = await const AssetCurriculumV2Loader().loadSkills();
     final rawSeed =
         (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
@@ -641,6 +683,179 @@ void main() {
         expect(cubit.state.selectedActivityId, isNull);
         expect(cubit.state.selectedSkillId, drivingSkill.id);
         expect(cubit.state.selectedLevel, DifficultyState.Introductory);
+      },
+    );
+
+    testWidgets(
+      'raw persisted BOGUS/missing states fail closed through SkillProgressRecord.fromMap -> cubit -> cache re-entry -> RidingMixCard',
+      (tester) async {
+        final store = _RawDeserializedStore(
+          families: families,
+          skills: skills,
+          rawDocsByProfile: {
+            'rider:corrupt-rider': {
+              'rider.mounted.sliding_stop': {
+                'skillId': 'rider.mounted.sliding_stop',
+                'subject': 'rider',
+                'levels': {
+                  'advanced': {'state': 'BOGUS'},
+                },
+              },
+              'rider.mounted.jumping': {
+                'skillId': 'rider.mounted.jumping',
+                'subject': 'rider',
+                'levels': {
+                  'intermediate': <String, dynamic>{},
+                },
+              },
+            },
+            'rider:valid-rider': {
+              'rider.mounted.sliding_stop': {
+                'skillId': 'rider.mounted.sliding_stop',
+                'subject': 'rider',
+                'levels': {
+                  'advanced': {'state': 'PROFICIENT'},
+                },
+              },
+            },
+          },
+        );
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(store: store),
+        );
+        addTearDown(cubit.close);
+
+        await cubit.initialize(
+          initialSubject: SkillSubject.rider,
+          profileDocId: 'corrupt-rider',
+        );
+
+        // Initial load: BOGUS and missing states must produce zero mix evidence.
+        final initialMix = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'corrupt-rider',
+          loadedProfileKey: cubit.state.loadedProfileKey,
+          loadStatus: cubit.state.profileLoadStatus,
+          authorized: true,
+          skills: cubit.state.skills,
+          progressBySkillId: cubit.state.progressBySkillId,
+        );
+        expect(initialMix.state, RidingMixState.newProfile);
+        expect(initialMix.shares, isEmpty);
+
+        // Render RidingMixCard to confirm UI shows newProfile prompt, never mix.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: mainThemeDark,
+            home: Scaffold(
+              body: RidingMixCard(
+                subject: SkillSubject.rider,
+                profileLabel: 'Corrupt',
+                result: initialMix,
+                activities: registry.discoveryActivities,
+                onExploreActivity: (_) {},
+                onOpenDictionaryForActivity: (_) {},
+                onSelectSkill: (_, __) {},
+              ),
+            ),
+          ),
+        );
+        expect(find.byKey(const Key('ridingMixNewProfile')), findsOneWidget);
+        expect(find.byKey(const Key('ridingMixActive')), findsNothing);
+
+        // Switch to valid-rider (earns credit), then re-enter corrupt-rider via cache.
+        await cubit.syncProfile(
+          subject: SkillSubject.rider,
+          profileDocId: 'valid-rider',
+        );
+        final validMix = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'valid-rider',
+          loadedProfileKey: cubit.state.loadedProfileKey,
+          loadStatus: cubit.state.profileLoadStatus,
+          authorized: true,
+          skills: cubit.state.skills,
+          progressBySkillId: cubit.state.progressBySkillId,
+        );
+        expect(validMix.state, RidingMixState.mix);
+        expect(validMix.shares.first.activity.id, 'reining');
+
+        await cubit.syncProfile(
+          subject: SkillSubject.rider,
+          profileDocId: 'corrupt-rider',
+        );
+        final cachedCorruptMix = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'corrupt-rider',
+          loadedProfileKey: cubit.state.loadedProfileKey,
+          loadStatus: cubit.state.profileLoadStatus,
+          authorized: true,
+          skills: cubit.state.skills,
+          progressBySkillId: cubit.state.progressBySkillId,
+        );
+        expect(cachedCorruptMix.state, RidingMixState.newProfile);
+        expect(cachedCorruptMix.shares, isEmpty);
+      },
+    );
+
+    test(
+      'save-in-flight during profile switch updates only the originating profile cache without bleeding into switched profile',
+      () async {
+        final saveGate = Completer<void>();
+        final store = _RawDeserializedStore(
+          families: families,
+          skills: skills,
+          saveCompleter: saveGate,
+          rawDocsByProfile: const {
+            'rider:rider-a': {},
+            'horse:horse-b': {},
+          },
+        );
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(store: store),
+        );
+        addTearDown(cubit.close);
+
+        await cubit.initialize(
+          initialSubject: SkillSubject.rider,
+          profileDocId: 'rider-a',
+        );
+
+        final inFlightSave = cubit.setSelfAssessment(
+          skillId: 'rider.mounted.sliding_stop',
+          level: DifficultyState.Advanced,
+          levelState: LevelState.PROFICIENT,
+          profileDocId: 'rider-a',
+          actorUid: 'u1',
+        );
+
+        // Switch to Horse profile before save finishes.
+        await cubit.switchProfileContext(
+          subject: SkillSubject.horse,
+          profileDocId: 'horse-b',
+        );
+        saveGate.complete();
+        await inFlightSave;
+
+        // Horse profile must stay completely clean (no Rider Sliding Stop bleed).
+        expect(cubit.state.subject, SkillSubject.horse);
+        expect(cubit.state.loadedProfileKey, 'horse:horse-b');
+        expect(cubit.state.progressBySkillId, isEmpty);
+
+        // Switching back to rider-a sees the saved Sliding Stop in its cache.
+        await cubit.switchProfileContext(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider-a',
+        );
+        expect(
+          cubit.state.progressBySkillId['rider.mounted.sliding_stop']
+              ?.levels[DifficultyState.Advanced]
+              ?.state,
+          LevelState.PROFICIENT,
+        );
       },
     );
   });

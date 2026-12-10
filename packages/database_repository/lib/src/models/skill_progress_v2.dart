@@ -16,14 +16,17 @@ const List<DifficultyState> kOrderedDifficultyLevels = [
 class LevelProgress {
   const LevelProgress({
     required this.state,
+    this.hasExplicitValidState = true,
     this.updatedAt,
     this.updatedByUid,
     this.updatedByName,
   });
 
   factory LevelProgress.fromMap(Map<String, dynamic> data) {
+    final rawState = data['state'];
     return LevelProgress(
-      state: _parseSelfState(data['state'] as String?),
+      state: _parseSelfState(rawState is String ? rawState : null),
+      hasExplicitValidState: _isExplicitValidSelfState(rawState),
       updatedAt: parseFlexibleDateTime(data['updatedAt']),
       updatedByUid: data['updatedByUid'] as String?,
       updatedByName: data['updatedByName'] as String?,
@@ -31,6 +34,10 @@ class LevelProgress {
   }
 
   final LevelState state;
+
+  /// Whether [state] came from an explicit valid `'LEARNING'` or `'PROFICIENT'`
+  /// value rather than the lossy fallback for missing/malformed persisted data.
+  final bool hasExplicitValidState;
   final DateTime? updatedAt;
   final String? updatedByUid;
   final String? updatedByName;
@@ -45,6 +52,12 @@ class LevelProgress {
       if (updatedByUid != null) 'updatedByUid': updatedByUid,
       if (updatedByName != null) 'updatedByName': updatedByName,
     };
+  }
+
+  static bool _isExplicitValidSelfState(Object? value) {
+    if (value is! String) return false;
+    final upper = value.trim().toUpperCase();
+    return upper == 'LEARNING' || upper == 'PROFICIENT';
   }
 
   static LevelState _parseSelfState(String? value) {

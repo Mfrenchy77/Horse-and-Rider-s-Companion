@@ -110,14 +110,19 @@ RidingMixResult computeRidingMix({
     }
 
     final validLevels = <RidingMixLevelEvidence>[];
-    final strictLevels = strictRawLevelsOverride?[skillId];
     for (final level in kOrderedDifficultyLevels) {
       if (!skill.levels.containsKey(level)) continue;
       final LevelState? explicitState;
-      if (strictLevels != null) {
-        explicitState = strictLevels[level];
+      if (strictRawLevelsOverride != null) {
+        // When an override map is supplied, missing entries fail closed rather
+        // than falling back to lossily parsed records.
+        explicitState = strictRawLevelsOverride[skillId]?[level];
       } else {
-        explicitState = parseStrictMixLevelState(record.levels[level]?.state);
+        final levelProgress = record.levels[level];
+        explicitState =
+            (levelProgress != null && levelProgress.hasExplicitValidState)
+            ? parseStrictMixLevelState(levelProgress.state)
+            : null;
       }
       if (explicitState != null) {
         validLevels.add(

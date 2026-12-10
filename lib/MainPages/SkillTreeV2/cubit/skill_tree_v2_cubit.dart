@@ -590,11 +590,20 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     required String actorUid,
     String? actorName,
   }) async {
+    final targetSubject = state.subject;
+    final trimmedProfile = profileDocId.trim();
+    final targetKey = '${targetSubject.name}:$trimmedProfile';
+    final baseProgress = Map<String, SkillProgressRecord>.from(
+      _profileCache[targetKey]?.progressBySkillId ??
+          (state.loadedProfileKey == targetKey
+              ? state.progressBySkillId
+              : const {}),
+    );
     emit(state.copyWith(isSubmitting: true, clearActionMessage: true));
     try {
       await repository.setLevelProgress(
-        subject: state.subject,
-        profileDocId: profileDocId,
+        subject: targetSubject,
+        profileDocId: trimmedProfile,
         skillId: skillId,
         level: level,
         state: levelState,
@@ -602,7 +611,7 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         actorName: actorName,
       );
       final updatedProgress = Map<String, SkillProgressRecord>.from(
-        state.progressBySkillId,
+        baseProgress,
       );
       final existing = updatedProgress[skillId];
       final nextLevels = Map<DifficultyState, LevelProgress>.from(
@@ -623,16 +632,23 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
       }
       updatedProgress[skillId] = SkillProgressRecord(
         skillId: skillId,
-        subject: state.subject,
+        subject: targetSubject,
         levels: nextLevels,
         updatedAt: now,
       );
-      final trimmedProfile = profileDocId.trim();
-      final cacheKey = '${state.subject.name}:$trimmedProfile';
-      _profileCache[cacheKey] = _ProfileSkillCache(
+      final cachedTarget = _profileCache[targetKey];
+      _profileCache[targetKey] = _ProfileSkillCache(
         progressBySkillId: updatedProgress,
-        verificationsBySkillId: state.verificationsBySkillId,
-        verificationEvents: state.verificationEvents,
+        verificationsBySkillId:
+            cachedTarget?.verificationsBySkillId ??
+            (state.loadedProfileKey == targetKey
+                ? state.verificationsBySkillId
+                : const {}),
+        verificationEvents:
+            cachedTarget?.verificationEvents ??
+            (state.loadedProfileKey == targetKey
+                ? state.verificationEvents
+                : const []),
       );
       final label = switch (levelState) {
         LevelState.LEARNING => 'Marked as Learning.',
@@ -640,16 +656,25 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         _ => 'Self-assessment cleared.',
       };
       if (isClosed) return true;
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          progressBySkillId: updatedProgress,
-          loadedProfileKey: cacheKey,
-          actionMessage: label,
-        ),
-      );
+      final stillOnTarget =
+          state.subject == targetSubject &&
+          (_activeProfileRequestKey == null ||
+              _activeProfileRequestKey == targetKey);
+      if (stillOnTarget) {
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            progressBySkillId: updatedProgress,
+            loadedProfileKey: targetKey,
+            profileLoadStatus: SkillProfileLoadStatus.loaded,
+            actionMessage: label,
+          ),
+        );
+      } else {
+        emit(state.copyWith(isSubmitting: false));
+      }
       SkillTreeV2Sync.notifyProgressChanged(
-        subject: state.subject,
+        subject: targetSubject,
         profileDocId: trimmedProfile,
       );
       return true;
@@ -657,7 +682,7 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
       AppLogger.warning(
         LogCategory.skillTree,
         'SkillTreeV2 setSelfAssessment failed '
-        '[subject=${state.subject.toWireString()}, skillId=$skillId, '
+        '[subject=${targetSubject.toWireString()}, skillId=$skillId, '
         'level=${difficultyToKey(level)}]',
         error: e,
         stackTrace: stackTrace,
