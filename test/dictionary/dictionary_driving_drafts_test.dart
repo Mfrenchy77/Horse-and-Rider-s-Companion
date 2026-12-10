@@ -65,7 +65,7 @@ void main() {
     'Driving drafts have unique identities and precise curriculum evidence',
     () {
       expect(drafts, hasLength(9));
-      expect(published, hasLength(400));
+      expect(published, hasLength(424));
       expect(draftIds, hasLength(drafts.length));
       expect(
         drafts.map((entry) => entry.slug).toSet(),
@@ -157,7 +157,7 @@ void main() {
   });
 
   test('Driving published seed uses only public-whitelist projections', () {
-    expect(published, hasLength(400));
+    expect(published, hasLength(424));
     final wordingUpdates = {
       for (final raw
           in (jsonDecode(
@@ -190,7 +190,7 @@ void main() {
       expect(draft.data['editorial'], isNotEmpty);
     }
     expect(drafts.every((entry) => !entry.published), isTrue);
-    expect(published, hasLength(400));
+    expect(published, hasLength(424));
   });
 
   test('Driving published seed keeps ambiguous vocabulary manual-only', () {

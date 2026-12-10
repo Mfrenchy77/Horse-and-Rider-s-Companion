@@ -11,7 +11,11 @@ const DEFAULT_DESCRIPTION =
 const DEFAULT_IMAGE_PATH = '/icons/Icon-512.png';
 const DICTIONARY_IMAGE_PATH = '/images/dictionary-share-default.png';
 const DICTIONARY_WORD_GROUPS = {
-  pace: {headword: 'Pace', senseIds: ['pace-speed', 'pace-gait']},
+  'pace': {headword: 'Pace', senseIds: ['pace-speed', 'pace-gait']},
+  'optimum-time': {
+    headword: 'Optimum Time',
+    senseIds: ['optimum-time', 'optimum-time-eventing'],
+  },
 };
 const PROD_ORIGIN = 'https://horse-and-riders-compani-d2bd4.web.app';
 const ALLOWED_HOSTS = new Set([

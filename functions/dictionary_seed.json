@@ -7233,7 +7233,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "In many show-jumping rulebooks (including USEF and FEI classes), a refusal at element B or C of a combination normally requires retaking the entire combination from element A; check current event rules. Automatic matching is off because combination is also a common everyday word.",
+    "usage": "In many arena show-jumping rulebooks (including USEF and FEI classes), a refusal at element B or C normally requires retaking the whole combination from element A; cross-country combination retake rules can differ (including black-flag alternatives). Check current event rules. Automatic matching is off because combination is also a common everyday word.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -12971,7 +12971,7 @@
       "Jumping",
       "Training"
     ],
-    "usage": "Automatic matching is disabled because bounce is also an ordinary word used for gait feel and movement.",
+    "usage": "Bounces appear in both arena gymnastic grids and prepared cross-country questions. Automatic matching is disabled because bounce is also an ordinary word used for gait feel and movement.",
     "regionalUsage": "",
     "examples": [
       "My coach set a low cross-pole bounce at the start of the grid to help my horse wait and rock back.",
@@ -13040,8 +13040,8 @@
     "slug": "course-walk",
     "schemaVersion": 1,
     "term": "Course Walk",
-    "definition": "Walking a jumping course on foot before the class to learn the jump order, inspect the footing and fences, and plan turns and stride counts.",
-    "explanation": "Walk the route to check footing, turns, and the space between fences. With your instructor, consider how the horse’s stride, the approach, and the fence shapes affect the line. Plan an easier option if conditions change.",
+    "definition": "Walking a competition course on foot to learn the route, inspect the questions, and plan approaches before riding.",
+    "explanation": "Walk the route to check footing, turns, and the space between fences—whether in a jumping arena or on a prepared cross-country course. With your instructor, consider how the horse’s stride, the approach, and the fence shapes affect the line, and plan an easier option if conditions change.",
     "synonyms": [
       "walking the course",
       "walk the course",
@@ -13053,7 +13053,7 @@
       "Competition",
       "Riding"
     ],
-    "usage": "Course walk here refers to inspecting a jumping arena course on foot before riding—separate from trail route planning outdoors. As a rough illustration only, some riders pace related lines in 3-foot steps to estimate a typical 12-foot horse canter stride plus landing and takeoff room, but stride length varies widely across horses, ponies, and setups.",
+    "usage": "Course walk here refers to inspecting a set arena or prepared cross-country course on foot—separate from outdoor trail route planning. As a rough arena illustration only, some riders pace related lines in 3-foot steps to estimate a typical 12-foot horse canter stride plus landing and takeoff room, though stride length varies widely across horses, ponies, and terrain.",
     "regionalUsage": "",
     "examples": [
       "On our course walk, we checked the turn after fence three and spotted a damp patch in the footing.",
@@ -13329,7 +13329,7 @@
       "Competition",
       "Welfare"
     ],
-    "usage": "Exact fault and elimination limits vary by organization and class—check current rules for your division. Under the 2026 FEI Jumping Rules (Article 246.2), a stop followed immediately by a standing jump can be handled under a specific scoring exception rather than standard refusal penalties. Automatic matching is off because refusal is also used outside jumping.",
+    "usage": "Exact fault and elimination limits vary by organization and discipline—show jumping, hunter, and eventing cross-country rules each define their own refusal penalties. Under the 2026 FEI Jumping Rules (Article 246.2), a stop followed immediately by a standing jump can be handled under a specific scoring exception. Automatic matching is off because refusal is also used outside jumping.",
     "regionalUsage": "",
     "examples": [
       "After a refusal at the bright flower box, we lowered the rail and let her walk past it calmly.",
@@ -13370,7 +13370,7 @@
       "Competition",
       "Riding"
     ],
-    "usage": "In competition scoring under USEF and FEI jumping rules, a runout counts as a disobedience penalty even though the horse never stopped moving forward.",
+    "usage": "In competition scoring under USEF, USEA, and FEI jumping and eventing rules, passing to one side of the flagged obstacle counts as a disobedience penalty even though the horse never stopped moving forward. Check your discipline’s current rulebook for exact penalties.",
     "regionalUsage": "",
     "examples": [
       "When I dropped my outside rein coming off the corner, my horse drifted into a runout past the left wing.",
@@ -13520,7 +13520,7 @@
       "Jumping",
       "Competition"
     ],
-    "usage": "Under current USEF Chapter JP Table IV rules, the optimum time is set four seconds less than the time allowed; check whether your specific Table IV section assesses time penalties for exceeding the time allowed.",
+    "usage": "Under current USEF Chapter JP Table IV jumper rules, the optimum time is set four seconds less than the time allowed; check whether your Table IV section assesses time penalties for exceeding the time allowed. In eventing, Optimum Time refers to the cross-country speed target instead. Automatic matching is off because Optimum Time has separate jumping and eventing meanings.",
     "regionalUsage": "",
     "examples": [
       "Our first low jumper class used optimum time, so I focused on an even canter instead of cutting corners.",
@@ -13535,7 +13535,7 @@
       "rider.mounted.jumping"
     ],
     "resourceIds": [],
-    "contextual": true,
+    "contextual": false,
     "media": [],
     "status": "published",
     "revision": 1,
@@ -15411,6 +15411,807 @@
     ],
     "skillIds": [
       "rider.theory.progressive_conditioning"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "eventing",
+    "slug": "eventing",
+    "schemaVersion": 1,
+    "term": "Eventing",
+    "definition": "A sport in which the same horse and rider compete in dressage, cross-country, and show jumping.",
+    "explanation": "The result brings the phases together. A strong dressage test does not replace preparation for jumping or terrain.",
+    "synonyms": [
+      "combined training"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "Horse trials is a common event name. The schedule determines how many days the competition takes and the order after dressage.",
+    "regionalUsage": "",
+    "examples": [
+      "We entered our first eventing competition after practicing each phase with our coach."
+    ],
+    "relatedTerms": [
+      "flatwork",
+      "jumping-combination"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cross-country-eventing",
+    "slug": "cross-country-eventing",
+    "schemaVersion": 1,
+    "term": "Cross-Country (Eventing)",
+    "definition": "The outdoor jumping phase of eventing, ridden over a marked course through varied terrain.",
+    "explanation": "It combines changes of ground with jumping questions. It is different from a recreational trail ride or an endurance race.",
+    "synonyms": [
+      "eventing cross-country",
+      "cross-country phase",
+      "cross country phase"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "XC is a common abbreviation. Do not read an eventing level as proof that an unfamiliar course suits a particular pair.",
+    "regionalUsage": "",
+    "examples": [
+      "On cross-country, I chose the wider approach our coach and I had planned."
+    ],
+    "relatedTerms": [
+      "footing",
+      "gallop"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "combined-test",
+    "slug": "combined-test",
+    "schemaVersion": 1,
+    "term": "Combined Test",
+    "definition": "A competition combining two eventing tests, commonly dressage and show jumping.",
+    "explanation": "Check which phases the organizer offers. A combined test is not a full three-phase horse trial.",
+    "synonyms": [
+      "combined tests",
+      "two-phase eventing test"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "The USEA leaderboard introduced December 1, 2026 uses dressage and show jumping. Other combined-test arrangements require their own published conditions.",
+    "regionalUsage": "",
+    "examples": [
+      "Our combined test has dressage in the morning and show jumping afterward."
+    ],
+    "relatedTerms": [
+      "flatwork"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "start-box",
+    "slug": "start-box",
+    "schemaVersion": 1,
+    "term": "Start Box",
+    "definition": "The marked enclosure from which a horse and rider begin cross-country.",
+    "explanation": "Follow the starter and leave when instructed. A start box is not a cue to rush.",
+    "synonyms": [
+      "cross-country start box",
+      "starting box"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "We walked quietly into the start box and listened to the countdown."
+    ],
+    "relatedTerms": [
+      "halt",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cross-country-flags",
+    "slug": "cross-country-flags",
+    "schemaVersion": 1,
+    "term": "Cross-Country Flags",
+    "definition": "Markers showing the sides and direction of a cross-country obstacle or required passage.",
+    "explanation": "On the intended approach, red is on the right and white on the left. Check the number and letter as well.",
+    "synonyms": [
+      "cross country flags",
+      "cross-country markers"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "A fence judge may also use a separate signal flag. Always follow officials; obstacle-marker colors do not override a stop instruction.",
+    "regionalUsage": "",
+    "examples": [
+      "The cross-country flags showed which side of the log belonged to our route."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "black-flag-alternative",
+    "slug": "black-flag-alternative",
+    "schemaVersion": 1,
+    "term": "Black-Flag Alternative",
+    "definition": "A separately flagged option for completing a cross-country obstacle or element.",
+    "explanation": "The flags have black markings. Confirm the permitted route during the course walk.",
+    "synonyms": [
+      "black flagged alternative",
+      "black-flagged alternative"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "FEI 2026 article 547.5.3 identifies alternatives by the same number or letter. Switching and circling rules need the applicable rulebook; an option is not a penalty-free shortcut in every circumstance.",
+    "regionalUsage": "",
+    "examples": [
+      "I chose the black-flag alternative before turning toward the direct line."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "fixed-fence",
+    "slug": "fixed-fence",
+    "schemaVersion": 1,
+    "term": "Fixed Fence",
+    "definition": "A jumping obstacle that does not normally fall apart when struck like a show-jump rail.",
+    "explanation": "Portable cross-country fences must also be secured. Fixed does not mean safe to improvise or school without suitable help.",
+    "synonyms": [
+      "fixed fences",
+      "solid cross-country fence"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "Some fences include engineered release devices. Those devices do not remove the need for a suitable approach, setup, and trained pair.",
+    "regionalUsage": "",
+    "examples": [
+      "We inspected the fixed fence with our instructor before deciding to leave it for another day."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "frangible-device",
+    "slug": "frangible-device",
+    "schemaVersion": 1,
+    "term": "Frangible Device",
+    "definition": "An engineered part that lets a fence component release or move under a specified load.",
+    "explanation": "It aims to reduce some consequences of an impact, not prevent every fall. Only authorized people should reset it.",
+    "synonyms": [
+      "frangible devices",
+      "frangible pin",
+      "frangible pins",
+      "frangible fence device"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "Activation, inspection, and penalties depend on the device and current rules. Never reattempt a damaged obstacle because it appears small.",
+    "regionalUsage": "",
+    "examples": [
+      "The official closed the fence while the frangible device was checked."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "bank-jump",
+    "slug": "bank-jump",
+    "schemaVersion": 1,
+    "term": "Bank (Jumping)",
+    "definition": "A step in the ground that a horse negotiates onto or off a higher level.",
+    "explanation": "It may be a single step or part of a larger question. Terrain changes the approach.",
+    "synonyms": [
+      "bank jump",
+      "bank up",
+      "bank down"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "A bank is a terrain feature, not automatically a fence suited to the pair. This meaning does not describe a financial bank.",
+    "regionalUsage": "",
+    "examples": [
+      "Our coach showed us the bank before choosing a simpler exercise."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "drop-jump",
+    "slug": "drop-jump",
+    "schemaVersion": 1,
+    "term": "Drop (Jumping)",
+    "definition": "A downward step or jump with the landing below the takeoff level.",
+    "explanation": "A drop need not land in water. Inspect the landing before deciding whether the exercise fits.",
+    "synonyms": [
+      "drop fence",
+      "drop jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "The word describes the change of level; it does not prescribe a gait or rider position for every setup.",
+    "regionalUsage": "",
+    "examples": [
+      "We walked past the drop to look at the landing with our instructor."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "ditch-jump",
+    "slug": "ditch-jump",
+    "schemaVersion": 1,
+    "term": "Ditch (Jumping)",
+    "definition": "An open channel in the ground presented as a cross-country jumping obstacle.",
+    "explanation": "It may stand alone or be part of a combination. A drainage ditch found on a trail is not a prepared jump.",
+    "synonyms": [
+      "cross-country ditch",
+      "ditch obstacle"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "We looked at the ditch from the ground and agreed to practice an easier question first."
+    ],
+    "relatedTerms": [
+      "footing",
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "water-complex",
+    "slug": "water-complex",
+    "schemaVersion": 1,
+    "term": "Water Complex",
+    "definition": "A prepared cross-country area combining water with a route into, through, or out of it.",
+    "explanation": "It may include ramps, steps, or fences. Check footing and suitable exits with the instructor; do not assume clear-looking water has a sound bottom.",
+    "synonyms": [
+      "water complexes",
+      "cross-country water complex"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "Not every water complex requires jumping. A prepared schooling feature is distinct from a natural trail crossing.",
+    "regionalUsage": "",
+    "examples": [
+      "Our coach chose the walk-in entrance at the water complex."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "skinny-jump",
+    "slug": "skinny-jump",
+    "schemaVersion": 1,
+    "term": "Skinny (Jumping)",
+    "definition": "A fence with a narrow front for the horse to jump between its markers.",
+    "explanation": "The question emphasizes the approach line. Height alone does not describe its difficulty.",
+    "synonyms": [
+      "skinny fence",
+      "skinny fences",
+      "narrow cross-country fence"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "A narrow fence can have different shapes. Exact missed-marker decisions belong to current competition rules, not this definition.",
+    "regionalUsage": "",
+    "examples": [
+      "We used a wide practice fence before considering the skinny."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "corner-jump",
+    "slug": "corner-jump",
+    "schemaVersion": 1,
+    "term": "Corner (Jumping)",
+    "definition": "A triangular spread fence that narrows toward a point.",
+    "explanation": "The chosen line affects the width to clear.",
+    "synonyms": [
+      "corner fence",
+      "corner jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "We studied the corner on the course walk before choosing our route."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "table-jump",
+    "slug": "table-jump",
+    "schemaVersion": 1,
+    "term": "Table (Jumping)",
+    "definition": "A broad spread fence with a table-like top.",
+    "explanation": "Its front-to-back width matters as well as its height.",
+    "synonyms": [
+      "table fence",
+      "table jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The table looked much wider when we walked around to the side."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "brush-fence",
+    "slug": "brush-fence",
+    "schemaVersion": 1,
+    "term": "Brush Fence",
+    "definition": "A fence with flexible brush above its solid part.",
+    "explanation": "The brush is different from the fixed structure beneath it. Do not assume a hedge is a prepared brush fence.",
+    "synonyms": [
+      "brush fences",
+      "cross-country brush fence"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "Our instructor pointed out the solid rail below the brush fence."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "trakehner-jump",
+    "slug": "trakehner-jump",
+    "schemaVersion": 1,
+    "term": "Trakehner (Jumping)",
+    "definition": "A rail or log above a ditch, forming one cross-country jumping question.",
+    "explanation": "The space below the rail changes its appearance.",
+    "synonyms": [
+      "Trakehner fence",
+      "Trakehner jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "Trakehner also names a horse breed. Keep this meaning qualified and automatic matching off.",
+    "regionalUsage": "",
+    "examples": [
+      "We looked beneath the rail to see the ditch in the Trakehner."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "coffin-jump",
+    "slug": "coffin-jump",
+    "schemaVersion": 1,
+    "term": "Coffin (Jumping)",
+    "definition": "A cross-country combination with a fence, a ditch, and another fence.",
+    "explanation": "A half coffin has the ditch and a fence on one side.",
+    "synonyms": [
+      "coffin combination",
+      "half coffin"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "No universal stride count or distance is implied. Half coffin is included here as a named variation, not a separate assessment.",
+    "regionalUsage": "",
+    "examples": [
+      "The course map showed the coffin as three lettered elements."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "horse-inspection",
+    "slug": "horse-inspection",
+    "schemaVersion": 1,
+    "term": "Horse Inspection",
+    "definition": "A formal presentation at which officials assess whether a horse is fit to take part or continue.",
+    "explanation": "The horse is observed standing and moving. Acceptance is not a promise that nothing can change later.",
+    "synonyms": [
+      "formal horse inspection",
+      "eventing horse inspection"
+    ],
+    "categories": [
+      "Eventing",
+      "Handling"
+    ],
+    "usage": "Inspection schedules depend on the format. A holding area allows further examination; it is not the same as an endurance hold time.",
+    "regionalUsage": "",
+    "examples": [
+      "We practiced leading straight before the horse inspection."
+    ],
+    "relatedTerms": [
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.vet_handling"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "optimum-time-eventing",
+    "slug": "optimum-time-eventing",
+    "schemaVersion": 1,
+    "term": "Optimum Time (Eventing)",
+    "definition": "The cross-country time set from the measured distance and the specified speed.",
+    "explanation": "It guides timing; finishing faster is not automatically better.",
+    "synonyms": [
+      "cross-country optimum time",
+      "eventing optimum time"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "FEI 2026 article 545.2.1 does not reward finishing under optimum time. National speed-fault provisions may also apply. This differs from a jumper optimum-time tie-break.",
+    "regionalUsage": "",
+    "examples": [
+      "We planned a steady ride inside the optimum time without rushing the turns."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "gallop"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "speed-faults-eventing",
+    "slug": "speed-faults-eventing",
+    "schemaVersion": 1,
+    "term": "Speed Faults (Eventing)",
+    "definition": "Penalties for completing cross-country faster than the permitted speed threshold in classes that use one.",
+    "explanation": "Speed-fault time and optimum time are separate figures. Check the posted information.",
+    "synonyms": [
+      "cross-country speed faults",
+      "eventing speed faults"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "The divisions, thresholds, and penalty rates come from the current national rules. There is no universal rate in this definition.",
+    "regionalUsage": "",
+    "examples": [
+      "I checked the speed-fault time before planning our pace."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "minimum-eligibility-requirement",
+    "slug": "minimum-eligibility-requirement",
+    "schemaVersion": 1,
+    "term": "Minimum Eligibility Requirement",
+    "definition": "A specified competition result used toward eligibility for another eventing competition.",
+    "explanation": "A qualifying result is not a guarantee that the next course suits the pair.",
+    "synonyms": [
+      "minimum eligibility requirements",
+      "eventing MER",
+      "eventing MERs"
+    ],
+    "categories": [
+      "Eventing",
+      "Handling"
+    ],
+    "usage": "Requirements vary by organization, level, format, and date. Confirm current official requirements before entering.",
+    "regionalUsage": "",
+    "examples": [
+      "We checked the minimum eligibility requirement before entering the next event."
+    ],
+    "relatedTerms": [
+      "physical-conditioning"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "coop-jump",
+    "slug": "coop-jump",
+    "schemaVersion": 1,
+    "term": "Coop (Jumping)",
+    "definition": "A solid fence with a sloping, roof-like profile.",
+    "explanation": "It can resemble the roof of a small house.",
+    "synonyms": [
+      "coop fence",
+      "coop jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "The coop had a clear ground line on our approach."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "rolltop-jump",
+    "slug": "rolltop-jump",
+    "schemaVersion": 1,
+    "term": "Rolltop (Jumping)",
+    "definition": "A fence with a rounded top and a broad base.",
+    "explanation": "The curved shape differs from a flat table top.",
+    "synonyms": [
+      "rolltop fence",
+      "roll-top fence",
+      "roll top jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "usage": "",
+    "regionalUsage": "",
+    "examples": [
+      "We walked around the rolltop to check its shape and landing."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
     ],
     "resourceIds": [],
     "contextual": false,

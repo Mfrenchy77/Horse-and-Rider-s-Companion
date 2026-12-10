@@ -185,7 +185,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(400));
+      expect(entries, hasLength(424));
       const starterTerms = [
         'Green',
         'Green Broke',
@@ -275,6 +275,7 @@ void main() {
           'walk-pirouette',
           'warm-up',
           'wash-trail',
+          'water-complex',
           'water-crossing',
           'waterer',
           'working-canter',

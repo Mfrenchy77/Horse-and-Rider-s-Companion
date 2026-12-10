@@ -1,0 +1,1127 @@
+[
+  {
+    "id": "eventing",
+    "slug": "eventing",
+    "term": "Eventing",
+    "definition": "A sport in which the same horse and rider compete in dressage, cross-country, and show jumping.",
+    "explanation": "The result brings the phases together. A strong dressage test does not replace preparation for jumping or terrain.",
+    "synonyms": [
+      "combined training"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We entered our first eventing competition after practicing each phase with our coach."
+    ],
+    "relatedTerms": [
+      "flatwork",
+      "jumping-combination"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Horse trials is a common event name. The schedule determines how many days the competition takes and the order after dressage.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA: So You Want to Start Eventing; educational overview, January 9, 2022; phase descriptions only",
+          "url": "https://useventing.com/news-media/news/rule-refresher-so-you-want-to-start-eventing"
+        }
+      ],
+      "reviewNotes": "Standalone sport overview; no skill link merely because someone competes. Horse trials remains a discovery phrase, not an assertion that every event format is identical.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cross-country-eventing",
+    "slug": "cross-country-eventing",
+    "term": "Cross-Country (Eventing)",
+    "definition": "The outdoor jumping phase of eventing, ridden over a marked course through varied terrain.",
+    "explanation": "It combines changes of ground with jumping questions. It is different from a recreational trail ride or an endurance race.",
+    "synonyms": [
+      "eventing cross-country",
+      "cross-country phase",
+      "cross country phase"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "On cross-country, I chose the wider approach our coach and I had planned."
+    ],
+    "relatedTerms": [
+      "footing",
+      "gallop"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "XC is a common abbreviation. Do not read an eventing level as proof that an unfamiliar course suits a particular pair.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Equestrian: Eventing; sport overview, accessed December 10, 2026",
+          "url": "https://www.usef.org/compete/disciplines/eventing"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "combined-test",
+    "slug": "combined-test",
+    "term": "Combined Test",
+    "definition": "A competition combining two eventing tests, commonly dressage and show jumping.",
+    "explanation": "Check which phases the organizer offers. A combined test is not a full three-phase horse trial.",
+    "synonyms": [
+      "combined tests",
+      "two-phase eventing test"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "Our combined test has dressage in the morning and show jumping afterward."
+    ],
+    "relatedTerms": [
+      "flatwork"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The USEA leaderboard introduced December 1, 2026 uses dressage and show jumping. Other combined-test arrangements require their own published conditions.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Policies and Guidelines 2025, Combined Test Policy, page 9; not authority for current membership fees",
+          "url": "https://useventing.com/resources/documents/USEA-PoliciesGuidelines_2025.pdf"
+        },
+        {
+          "title": "USEA Combined Test Leaderboard; program effective December 1, 2026, accessed December 10, 2026",
+          "url": "https://beta.useventing.com/events-competitions/leaderboard/combined-test-leaderboard"
+        }
+      ],
+      "reviewNotes": "Standalone format; no artificial skill association. Do not copy outdated membership or fee provisions from the 2025 policy.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "start-box",
+    "slug": "start-box",
+    "term": "Start Box",
+    "definition": "The marked enclosure from which a horse and rider begin cross-country.",
+    "explanation": "Follow the starter and leave when instructed. A start box is not a cue to rush.",
+    "synonyms": [
+      "cross-country start box",
+      "starting box"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We walked quietly into the start box and listened to the countdown."
+    ],
+    "relatedTerms": [
+      "halt",
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Rules updates effective January 1, 2027; article 545.1.2, same starting-box concept checked in 2026 article 545.1.2",
+          "url": "https://inside.fei.org/sites/default/files/2027_FEI%20Eventing%20Rules_Clean.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cross-country-flags",
+    "slug": "cross-country-flags",
+    "term": "Cross-Country Flags",
+    "definition": "Markers showing the sides and direction of a cross-country obstacle or required passage.",
+    "explanation": "On the intended approach, red is on the right and white on the left. Check the number and letter as well.",
+    "synonyms": [
+      "cross country flags",
+      "cross-country markers"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "The cross-country flags showed which side of the log belonged to our route."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A fence judge may also use a separate signal flag. Always follow officials; obstacle-marker colors do not override a stop instruction.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Guidelines for Cross-Country Jump Judges 2024; pages 1 and 3; terminology only, not current penalty tables",
+          "url": "https://useventing.com/resources/documents/Guidelines-for-XC-Jump-Judges_2024_final.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "black-flag-alternative",
+    "slug": "black-flag-alternative",
+    "term": "Black-Flag Alternative",
+    "definition": "A separately flagged option for completing a cross-country obstacle or element.",
+    "explanation": "The flags have black markings. Confirm the permitted route during the course walk.",
+    "synonyms": [
+      "black flagged alternative",
+      "black-flagged alternative"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "I chose the black-flag alternative before turning toward the direct line."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "FEI 2026 article 547.5.3 identifies alternatives by the same number or letter. Switching and circling rules need the applicable rulebook; an option is not a penalty-free shortcut in every circumstance.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Rules 2026, 27th edition, effective January 1, 2026; articles 545 and 547",
+          "url": "https://inside.fei.org/sites/default/files/2026%20FEI%20Eventing%20Rules_Clean%20-%20no%20Tack.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "fixed-fence",
+    "slug": "fixed-fence",
+    "term": "Fixed Fence",
+    "definition": "A jumping obstacle that does not normally fall apart when struck like a show-jump rail.",
+    "explanation": "Portable cross-country fences must also be secured. Fixed does not mean safe to improvise or school without suitable help.",
+    "synonyms": [
+      "fixed fences",
+      "solid cross-country fence"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We inspected the fixed fence with our instructor before deciding to leave it for another day."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Some fences include engineered release devices. Those devices do not remove the need for a suitable approach, setup, and trained pair.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Cross Country Guide for Officials, December 15, 2025; ditches, brush, narrow fences, anchoring",
+          "url": "https://inside.fei.org/sites/default/files/Cross%20country%20Guide%20for%20Officials%2015%20December%202025%20Clean.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "frangible-device",
+    "slug": "frangible-device",
+    "term": "Frangible Device",
+    "definition": "An engineered part that lets a fence component release or move under a specified load.",
+    "explanation": "It aims to reduce some consequences of an impact, not prevent every fall. Only authorized people should reset it.",
+    "synonyms": [
+      "frangible devices",
+      "frangible pin",
+      "frangible pins",
+      "frangible fence device"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "The official closed the fence while the frangible device was checked."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.theory.rider_readiness_responsibility"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Activation, inspection, and penalties depend on the device and current rules. Never reattempt a damaged obstacle because it appears small.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Guidelines for Cross-Country Jump Judges 2024; pages 1 and 3; terminology only, not current penalty tables",
+          "url": "https://useventing.com/resources/documents/Guidelines-for-XC-Jump-Judges_2024_final.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "bank-jump",
+    "slug": "bank-jump",
+    "term": "Bank (Jumping)",
+    "definition": "A step in the ground that a horse negotiates onto or off a higher level.",
+    "explanation": "It may be a single step or part of a larger question. Terrain changes the approach.",
+    "synonyms": [
+      "bank jump",
+      "bank up",
+      "bank down"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "Our coach showed us the bank before choosing a simpler exercise."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A bank is a terrain feature, not automatically a fence suited to the pair. This meaning does not describe a financial bank.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Cross-Country Course Design Guidelines, March 2023; banks, coffin, Trakehner; terminology only",
+          "url": "https://useventing.com/resources/documents/USEA-XC-Course-Design-Guidelines-3.23_proof-1.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "drop-jump",
+    "slug": "drop-jump",
+    "term": "Drop (Jumping)",
+    "definition": "A downward step or jump with the landing below the takeoff level.",
+    "explanation": "A drop need not land in water. Inspect the landing before deciding whether the exercise fits.",
+    "synonyms": [
+      "drop fence",
+      "drop jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We walked past the drop to look at the landing with our instructor."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The word describes the change of level; it does not prescribe a gait or rider position for every setup.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Jumps Explained, 2022; shape terminology only, not schooling or current-rule authority",
+          "url": "https://www.fei.org/stories/sport/eventing/eventing-jumps-explained"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ditch-jump",
+    "slug": "ditch-jump",
+    "term": "Ditch (Jumping)",
+    "definition": "An open channel in the ground presented as a cross-country jumping obstacle.",
+    "explanation": "It may stand alone or be part of a combination. A drainage ditch found on a trail is not a prepared jump.",
+    "synonyms": [
+      "cross-country ditch",
+      "ditch obstacle"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We looked at the ditch from the ground and agreed to practice an easier question first."
+    ],
+    "relatedTerms": [
+      "footing",
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Cross Country Guide for Officials, December 15, 2025; ditches, brush, narrow fences, anchoring",
+          "url": "https://inside.fei.org/sites/default/files/Cross%20country%20Guide%20for%20Officials%2015%20December%202025%20Clean.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "water-complex",
+    "slug": "water-complex",
+    "term": "Water Complex",
+    "definition": "A prepared cross-country area combining water with a route into, through, or out of it.",
+    "explanation": "It may include ramps, steps, or fences. Check footing and suitable exits with the instructor; do not assume clear-looking water has a sound bottom.",
+    "synonyms": [
+      "water complexes",
+      "cross-country water complex"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "Our coach chose the walk-in entrance at the water complex."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Not every water complex requires jumping. A prepared schooling feature is distinct from a natural trail crossing.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Create a Safe Cross-Country Schooling Course; schooling policy and footing sections, accessed December 10, 2026",
+          "url": "https://useventing.com/resources/documents/Cross-Country-Schooling-Course.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "skinny-jump",
+    "slug": "skinny-jump",
+    "term": "Skinny (Jumping)",
+    "definition": "A fence with a narrow front for the horse to jump between its markers.",
+    "explanation": "The question emphasizes the approach line. Height alone does not describe its difficulty.",
+    "synonyms": [
+      "skinny fence",
+      "skinny fences",
+      "narrow cross-country fence"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We used a wide practice fence before considering the skinny."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A narrow fence can have different shapes. Exact missed-marker decisions belong to current competition rules, not this definition.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI FAQ Judging Narrow Fences 2026, PDF dated March 16, 2026; geometry only; extracted penalty markup is ambiguous",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Rules/Judging%20Narrow%20Fences%202026_0.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "corner-jump",
+    "slug": "corner-jump",
+    "term": "Corner (Jumping)",
+    "definition": "A triangular spread fence that narrows toward a point.",
+    "explanation": "The chosen line affects the width to clear.",
+    "synonyms": [
+      "corner fence",
+      "corner jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We studied the corner on the course walk before choosing our route."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Jumps Explained, 2022; shape terminology only, not schooling or current-rule authority",
+          "url": "https://www.fei.org/stories/sport/eventing/eventing-jumps-explained"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "table-jump",
+    "slug": "table-jump",
+    "term": "Table (Jumping)",
+    "definition": "A broad spread fence with a table-like top.",
+    "explanation": "Its front-to-back width matters as well as its height.",
+    "synonyms": [
+      "table fence",
+      "table jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "The table looked much wider when we walked around to the side."
+    ],
+    "relatedTerms": [
+      "related-distance-jumping"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Jumps Explained, 2022; shape terminology only, not schooling or current-rule authority",
+          "url": "https://www.fei.org/stories/sport/eventing/eventing-jumps-explained"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "brush-fence",
+    "slug": "brush-fence",
+    "term": "Brush Fence",
+    "definition": "A fence with flexible brush above its solid part.",
+    "explanation": "The brush is different from the fixed structure beneath it. Do not assume a hedge is a prepared brush fence.",
+    "synonyms": [
+      "brush fences",
+      "cross-country brush fence"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "Our instructor pointed out the solid rail below the brush fence."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Cross Country Guide for Officials, December 15, 2025; ditches, brush, narrow fences, anchoring",
+          "url": "https://inside.fei.org/sites/default/files/Cross%20country%20Guide%20for%20Officials%2015%20December%202025%20Clean.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "trakehner-jump",
+    "slug": "trakehner-jump",
+    "term": "Trakehner (Jumping)",
+    "definition": "A rail or log above a ditch, forming one cross-country jumping question.",
+    "explanation": "The space below the rail changes its appearance.",
+    "synonyms": [
+      "Trakehner fence",
+      "Trakehner jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We looked beneath the rail to see the ditch in the Trakehner."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Trakehner also names a horse breed. Keep this meaning qualified and automatic matching off.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Cross-Country Course Design Guidelines, March 2023; banks, coffin, Trakehner; terminology only",
+          "url": "https://useventing.com/resources/documents/USEA-XC-Course-Design-Guidelines-3.23_proof-1.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "coffin-jump",
+    "slug": "coffin-jump",
+    "term": "Coffin (Jumping)",
+    "definition": "A cross-country combination with a fence, a ditch, and another fence.",
+    "explanation": "A half coffin has the ditch and a fence on one side.",
+    "synonyms": [
+      "coffin combination",
+      "half coffin"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "The course map showed the coffin as three lettered elements."
+    ],
+    "relatedTerms": [
+      "jumping-combination"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "No universal stride count or distance is implied. Half coffin is included here as a named variation, not a separate assessment.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Cross-Country Course Design Guidelines, March 2023; banks, coffin, Trakehner; terminology only",
+          "url": "https://useventing.com/resources/documents/USEA-XC-Course-Design-Guidelines-3.23_proof-1.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "horse-inspection",
+    "slug": "horse-inspection",
+    "term": "Horse Inspection",
+    "definition": "A formal presentation at which officials assess whether a horse is fit to take part or continue.",
+    "explanation": "The horse is observed standing and moving. Acceptance is not a promise that nothing can change later.",
+    "synonyms": [
+      "formal horse inspection",
+      "eventing horse inspection"
+    ],
+    "categories": [
+      "Eventing",
+      "Handling"
+    ],
+    "examples": [
+      "We practiced leading straight before the horse inspection."
+    ],
+    "relatedTerms": [
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.in_hand.leading",
+      "horse.in_hand.vet_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Inspection schedules depend on the format. A holding area allows further examination; it is not the same as an endurance hold time.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Classic Series Guidelines, effective October 21, 2025; Horse Inspections and Examinations",
+          "url": "https://useventing.com/events-competitions/usea-classic-series/classic-series-guidelines"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "optimum-time-eventing",
+    "slug": "optimum-time-eventing",
+    "term": "Optimum Time (Eventing)",
+    "definition": "The cross-country time set from the measured distance and the specified speed.",
+    "explanation": "It guides timing; finishing faster is not automatically better.",
+    "synonyms": [
+      "cross-country optimum time",
+      "eventing optimum time"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We planned a steady ride inside the optimum time without rushing the turns."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "gallop"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "FEI 2026 article 545.2.1 does not reward finishing under optimum time. National speed-fault provisions may also apply. This differs from a jumper optimum-time tie-break.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Rules 2026, 27th edition, effective January 1, 2026; articles 545 and 547",
+          "url": "https://inside.fei.org/sites/default/files/2026%20FEI%20Eventing%20Rules_Clean%20-%20no%20Tack.pdf"
+        },
+        {
+          "title": "FEI Eventing Rules updates effective January 1, 2027; articles 545.2.1 and 547.5.3; future-effective on review date",
+          "url": "https://inside.fei.org/sites/default/files/2027_FEI%20Eventing%20Rules_Clean.pdf"
+        }
+      ],
+      "reviewNotes": "Propose grouping with pending H/J optimum-time, not sharing its ID or bare aliases. Select sense through the qualified phrase; do not expose this draft through grouping.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "speed-faults-eventing",
+    "slug": "speed-faults-eventing",
+    "term": "Speed Faults (Eventing)",
+    "definition": "Penalties for completing cross-country faster than the permitted speed threshold in classes that use one.",
+    "explanation": "Speed-fault time and optimum time are separate figures. Check the posted information.",
+    "synonyms": [
+      "cross-country speed faults",
+      "eventing speed faults"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "I checked the speed-fault time before planning our pace."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The divisions, thresholds, and penalty rates come from the current national rules. There is no universal rate in this definition.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEA Cross-Country Course Information Sheet; distinct optimum, speed-fault, and time-limit fields; no current numeric dimensions adopted",
+          "url": "https://useventing.com/resources/documents/Cross-Country_Course_Information_Sheet.pdf"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "minimum-eligibility-requirement",
+    "slug": "minimum-eligibility-requirement",
+    "term": "Minimum Eligibility Requirement",
+    "definition": "A specified competition result used toward eligibility for another eventing competition.",
+    "explanation": "A qualifying result is not a guarantee that the next course suits the pair.",
+    "synonyms": [
+      "minimum eligibility requirements",
+      "eventing MER",
+      "eventing MERs"
+    ],
+    "categories": [
+      "Eventing",
+      "Handling"
+    ],
+    "examples": [
+      "We checked the minimum eligibility requirement before entering the next event."
+    ],
+    "relatedTerms": [
+      "physical-conditioning"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Requirements vary by organization, level, format, and date. Confirm current official requirements before entering.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Rules 2026, articles 516–517, printed page 35; general meaning only",
+          "url": "https://inside.fei.org/sites/default/files/2026%20FEI%20Eventing%20Rules_Clean%20-%20no%20Tack.pdf"
+        },
+        {
+          "title": "US Equestrian Eventing Qualifications; MER overview, search-index evidence accessed December 10, 2026; direct retrieval unavailable",
+          "url": "https://www.usef.org/compete/disciplines/eventing/content/qualifications"
+        }
+      ],
+      "reviewNotes": "Standalone eligibility term with no dedicated curriculum skill. FEI articles 516–517 independently support the core meaning. USEF qualification-page direct retrieval failed; national numeric requirements are excluded and require current-source verification before any later addition.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "coop-jump",
+    "slug": "coop-jump",
+    "term": "Coop (Jumping)",
+    "definition": "A solid fence with a sloping, roof-like profile.",
+    "explanation": "It can resemble the roof of a small house.",
+    "synonyms": [
+      "coop fence",
+      "coop jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "The coop had a clear ground line on our approach."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Jumps Explained, 2022; shape terminology only, not schooling or current-rule authority",
+          "url": "https://www.fei.org/stories/sport/eventing/eventing-jumps-explained"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rolltop-jump",
+    "slug": "rolltop-jump",
+    "term": "Rolltop (Jumping)",
+    "definition": "A fence with a rounded top and a broad base.",
+    "explanation": "The curved shape differs from a flat table top.",
+    "synonyms": [
+      "rolltop fence",
+      "roll-top fence",
+      "roll top jump"
+    ],
+    "categories": [
+      "Eventing",
+      "Jumping"
+    ],
+    "examples": [
+      "We walked around the rolltop to check its shape and landing."
+    ],
+    "relatedTerms": [
+      "footing"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Eventing research — original private drafts for Antigravity review; unpublished",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Eventing Jumps Explained, 2022; shape terminology only, not schooling or current-rule authority",
+          "url": "https://www.fei.org/stories/sport/eventing/eventing-jumps-explained"
+        }
+      ],
+      "reviewNotes": "Review meaning, aliases, and practice relevance before publication. No new assessment is proposed.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

@@ -58,6 +58,19 @@ const List<DictionaryWordGroup> kDictionaryWordGroups = [
       DictionarySenseSpec(entryId: 'pace-gait', label: 'Gait', order: 2),
     ],
   ),
+  DictionaryWordGroup(
+    slug: 'optimum-time',
+    headword: 'Optimum Time',
+    lookupKeys: ['optimum time', 'optimum-time'],
+    senses: [
+      DictionarySenseSpec(entryId: 'optimum-time', label: 'Jumping', order: 1),
+      DictionarySenseSpec(
+        entryId: 'optimum-time-eventing',
+        label: 'Eventing',
+        order: 2,
+      ),
+    ],
+  ),
 ];
 
 /// Returns the curated [DictionaryWordGroup] containing [entryId], if any.

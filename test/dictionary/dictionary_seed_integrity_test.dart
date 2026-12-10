@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(400));
+        expect(seedEntries, hasLength(424));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -102,7 +102,15 @@ void main() {
             .toSet();
         expect(
           emptySkillIds,
-          {'collective-marks', 'coefficient', 'directive-idea', 'clear-round'},
+          {
+            'collective-marks',
+            'coefficient',
+            'directive-idea',
+            'clear-round',
+            'eventing',
+            'combined-test',
+            'minimum-eligibility-requirement',
+          },
           reason:
               'Empty skillIds must match the exact reviewed standalone '
               'competition/scoring allowlist',
@@ -129,6 +137,21 @@ void main() {
           'ground-line',
           'bounce-jump',
           'refusal',
+          'optimum-time',
+          'cross-country-eventing',
+          'bank-jump',
+          'drop-jump',
+          'ditch-jump',
+          'skinny-jump',
+          'corner-jump',
+          'table-jump',
+          'trakehner-jump',
+          'coffin-jump',
+          'optimum-time-eventing',
+          'speed-faults-eventing',
+          'minimum-eligibility-requirement',
+          'coop-jump',
+          'rolltop-jump',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',
