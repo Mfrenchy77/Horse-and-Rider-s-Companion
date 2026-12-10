@@ -775,6 +775,9 @@ test('formats App Dark instant and weekly emails with safe thumbnails and anti-a
 
   assert.match(instant.html, /#14272D/);
   assert.match(instant.html, /#F29A81/);
+  assert.match(instant.html, /https:\/\/horse-and-riders-compani-d2bd4\.web\.app\/assets\/assets\/horse_logo\.png/);
+  assert.match(instant.html, /https:\/\/horse-and-riders-compani-d2bd4\.web\.app\/assets\/assets\/horse_text\.png/);
+  assert.match(instant.html, /href="https:\/\/horse-and-riders-compani-d2bd4\.web\.app\/"/);
   assert.match(instant.html, /https:\/\/elizasydnordressage\.com\/thumb\.jpg/);
   assert.match(instant.html, /elizasydnordressage&#8203;\.com/);
   assert.match(instant.html, /\/Profile\/Settings/);
@@ -821,6 +824,9 @@ test('formats App Dark instant and weekly emails with safe thumbnails and anti-a
   });
 
   assert.match(weekly.html, /WEEKLY ROUNDUP/);
+  assert.match(weekly.html, /https:\/\/horse-and-riders-compani-d2bd4\.web\.app\/assets\/assets\/horse_logo\.png/);
+  assert.match(weekly.html, /https:\/\/horse-and-riders-compani-d2bd4\.web\.app\/assets\/assets\/horse_text\.png/);
+  assert.match(weekly.html, /href="https:\/\/horse-and-riders-compani-d2bd4\.web\.app\/"/);
   assert.match(weekly.html, /Shoulder-In/);
   assert.match(weekly.html, /Turn on the Forehand/);
   assert.match(weekly.html, /for Bella/);

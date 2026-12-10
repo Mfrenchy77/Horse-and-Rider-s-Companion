@@ -79,6 +79,21 @@ function escapeDomainDisplay(text) {
   return escapeHtml(text).replace(/\./g, '&#8203;.');
 }
 
+function renderBrandHeaderHtml(appOrigin) {
+  const origin = String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
+  const homeUrl = `${origin}/`;
+  const logoUrl = `${origin}/assets/assets/horse_logo.png`;
+  const wordmarkUrl = `${origin}/assets/assets/horse_text.png`;
+  return [
+    `<a href="${escapeHtml(homeUrl)}" style="text-decoration:none;display:block;color:#F0F2EE;">`,
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>',
+    `<td width="40" valign="middle"><img src="${escapeHtml(logoUrl)}" width="40" height="40" alt="Horse &amp; Rider's Companion" style="display:block;width:40px;height:40px;border:0;"></td>`,
+    `<td valign="middle" style="padding-left:12px;"><img src="${escapeHtml(wordmarkUrl)}" height="24" alt="Horse and Riders Companion" style="display:block;height:24px;width:auto;max-width:100%;border:0;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:700;color:#F0F2EE;"></td>`,
+    '</tr></table>',
+    '</a>',
+  ].join('');
+}
+
 function renderAppDarkEmailShell({
   preheader = '',
   eyebrow,
@@ -90,7 +105,6 @@ function renderAppDarkEmailShell({
   appOrigin,
 }) {
   const origin = String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
-  const logoUrl = `${origin}/icons/Icon-192.png`;
   const settingsUrl = `${origin}/Profile/Settings`;
 
   return [
@@ -111,14 +125,7 @@ function renderAppDarkEmailShell({
     '<tr><td align="center">',
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:100%;max-width:600px;background-color:#14272D;border:1px solid #355057;border-radius:14px;overflow:hidden;">',
     // Header bar
-    '<tr><td style="background-color:#1B3239;padding:18px 24px;border-bottom:2px solid #E4B66E;">',
-    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>',
-    `<td width="44" valign="middle"><img src="${escapeHtml(logoUrl)}" width="36" height="36" alt="Horse &amp; Rider's Companion" style="display:block;border-radius:8px;border:1px solid #355057;"></td>`,
-    '<td valign="middle" style="padding-left:10px;font-family:Georgia,\'Times New Roman\',serif;font-size:16px;letter-spacing:0.8px;color:#F0F2EE;">',
-    '<strong>HORSE</strong> <span style="font-style:italic;color:#E4B66E;font-size:14px;">and</span> <strong>RIDER&#39;S COMPANION</strong>',
-    '</td>',
-    '</tr></table>',
-    '</td></tr>',
+    `<tr><td style="background-color:#1B3239;padding:16px 24px;border-bottom:2px solid #E4B66E;">${renderBrandHeaderHtml(origin)}</td></tr>`,
     // Main content
     '<tr><td style="padding:24px 24px 20px;">',
     `<div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#E4B66E;margin:0 0 8px;">${escapeHtml(eyebrow)}</div>`,
@@ -1199,13 +1206,18 @@ function unsubscribeResourceNotificationsHandler(db, {
       secret: unsubscribeSecret,
       nowFn,
     });
+    const origin = String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
+    const brandBar =
+      `<div style="padding:16px 24px;background-color:#1B3239;border-bottom:2px solid #E4B66E;">${renderBrandHeaderHtml(origin)}</div>`;
     if (!verified.valid) {
       res.status(400).send(
           '<!DOCTYPE html><html><body style="margin:0;padding:32px 16px;background:#0F1F24;color:#F0F2EE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;">' +
-          '<div style="max-width:540px;margin:0 auto;background:#14272D;border:1px solid #355057;border-radius:14px;padding:24px;">' +
+          '<div style="max-width:540px;margin:0 auto;background:#14272D;border:1px solid #355057;border-radius:14px;overflow:hidden;">' +
+          brandBar +
+          '<div style="padding:24px;">' +
           '<h2 style="margin:0 0 10px;color:#F0F2EE;">Invalid or expired unsubscribe link</h2>' +
           '<p style="margin:0;color:#B7C1C3;line-height:1.5;">Open <strong style="color:#F0F2EE;">Settings &rarr; Notifications</strong> in Horse &amp; Rider\'s Companion to update your alert preferences.</p>' +
-          '</div></body></html>',
+          '</div></div></body></html>',
       );
       return;
     }
@@ -1236,15 +1248,16 @@ function unsubscribeResourceNotificationsHandler(db, {
       return;
     }
 
-    const settingsUrl = `${String(appOrigin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '')}/Profile/Settings`;
+    const settingsUrl = `${origin}/Profile/Settings`;
     res.status(200).send(
         '<!DOCTYPE html><html><body style="margin:0;padding:32px 16px;background:#0F1F24;color:#F0F2EE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;">' +
-        '<div style="max-width:540px;margin:0 auto;background:#14272D;border:1px solid #355057;border-radius:14px;padding:24px;">' +
-        '<div style="font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#E4B66E;margin:0 0 8px;">Horse &amp; Rider&#39;s Companion</div>' +
+        '<div style="max-width:540px;margin:0 auto;background:#14272D;border:1px solid #355057;border-radius:14px;overflow:hidden;">' +
+        brandBar +
+        '<div style="padding:24px;">' +
         '<h2 style="margin:0 0 10px;color:#F0F2EE;">Unsubscribed from New Resource updates</h2>' +
         '<p style="margin:0 0 16px;color:#B7C1C3;line-height:1.5;">You will no longer receive emails or push alerts for "New Resources for skills I\'m learning". Connection requests and account emails are unaffected.</p>' +
         `<p style="margin:0;"><a href="${escapeHtml(settingsUrl)}" style="color:#F29A81;font-weight:600;">Manage Notification Settings</a></p>` +
-        '</div></body></html>',
+        '</div></div></body></html>',
     );
   };
 }
