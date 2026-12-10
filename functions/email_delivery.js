@@ -6,7 +6,7 @@
 const crypto = require('node:crypto');
 const logger = require('firebase-functions/logger');
 
-const DEFAULT_APP_ORIGIN = 'https://horse-and-riders-compani-d2bd4.web.app';
+const DEFAULT_APP_ORIGIN = 'https://horseandriderscompanion.com';
 const DEFAULT_FROM_EMAIL = 'Horse & Rider\'s Companion <notifications@horseandriderscompanion.com>';
 const DEFAULT_UNSUBSCRIBE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 
