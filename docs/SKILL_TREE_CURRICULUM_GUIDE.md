@@ -108,7 +108,7 @@ Skill Families exist to give riders and trainers a predictable mental map when b
    - Every Skill Family must have a one-sentence `description` that makes it obvious which skills belong inside it and which belong in neighboring families.
    - **Example — Mounted Body Control vs. Lateral Movements:**
      - **Pivots & Body Control** (`*.mounted.pivots_body_control`) covers *turning around the forequarters or hindquarters, backing, and specialized turning coordination* (`Turn on the Forehand`, `Turn on the Haunches`, `Rein Back`, `Spin`, and `Canter Pirouette`). Walk Pirouette is the collected-walk Advanced extension within `Turn on the Haunches`, published in Batch 07, rather than a separate skill. `Canter Pirouette` remains separate because its gait and coordination are distinct.
-     - **Lateral Movements** (`*.mounted.lateral_movements`) covers *sideways or forward-and-sideways travel with appropriate alignment and bend* (`Sidepass`, `Leg Yield`, `Shoulder-In`, `Haunches-In`, and `Half-Pass`). A separate `Haunches-Out` record (searchable AKA: Renvers) remains deferred until its capability boundary is justified.
+     - **Lateral Movements** (`*.mounted.lateral_movements`) covers *sideways or forward-and-sideways travel with appropriate alignment and bend* (`Sidepass`, `Leg Yield`, `Shoulder-In`, `Haunches-In`, `Haunches-Out`, and `Half-Pass`). Haunches-Out is represented by the existing Mounted Rider and Horse records, with Renvers as a searchable AKA.
    - **Example — Mounted Steering vs. Terrain/Obstacles vs. Object Handling:**
      - **Steering, Bend & Direction Changes** covers *controlling the path of travel, geometry, bend, and route planning* (straight lines, circles, serpentines, cone/marker patterns, slaloms, pole bending).
      - **Terrain & Obstacles** covers *negotiating physical surfaces, footing changes, and crossing/jumping obstacles* (poles, cavaletti, bridges, tarps, water crossings, banks, slopes).
@@ -317,7 +317,7 @@ Do not append `(Rider)`, `(Horse)`, `(Under Saddle)`, `(In-Hand)`, difficulty de
 
 Alternative terminology, discipline-specific expressions, regional names, removed clarifiers (`Rebalancing`), and previous canonical titles belong in the existing searchable `aliases[]` field. The owner-selected terms are **Haunches-In** and **Haunches-Out**, with **Travers** and **Renvers** as their respective AKAs.
 
-For this teaching, **in** means toward the arena interior or the centre of the specified circle; **out** means away from that reference. State the reference and line of travel. Keep arena/circle inside and outside distinct from the inside and outside defined by the horse's bend. Naming and guide clarification do not authorize a new Haunches-Out skill or a merger with Half-Pass; classification review remains separately scoped/deferred.
+For this teaching, **in** means toward the arena interior or the centre of the specified circle; **out** means away from that reference. State the reference and line of travel. Keep arena/circle inside and outside distinct from the inside and outside defined by the horse's bend. Haunches-Out already has distinct Mounted Rider and Horse records (`rider.mounted.haunches_out`, `horse.mounted.haunches_out`, alongside `rider.mounted.rollback` and `horse.mounted.rollback`). Naming and reference clarification preserves those identities and does not merge them with Half-Pass; earlier release notes describing Haunches-Out or Rollback as deferred record historical batch status only.
 
 Examples:
 

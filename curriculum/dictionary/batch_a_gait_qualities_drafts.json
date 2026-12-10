@@ -1,0 +1,524 @@
+[
+  {
+    "id": "walk",
+    "slug": "walk",
+    "term": "Walk",
+    "definition": "A four-beat gait in which the horse places each foot down separately in a regular sequence, with no moment when all four feet are off the ground.",
+    "explanation": "Each foot makes a distinct beat: for example, left hind, left fore, right hind, then right fore. The head and neck normally move with the steps. Walk can have different amounts of ground cover and collection while keeping this four-beat pattern. A quicker tempo means the steps repeat sooner; a longer stride means each cycle carries the horse farther.",
+    "synonyms": [
+      "walking"
+    ],
+    "categories": [
+      "Gaits",
+      "Handling",
+      "Riding",
+      "Driving"
+    ],
+    "examples": [
+      "The handler listened for four separate hoofbeats as the horse walked beside them.",
+      "The driver kept an unhurried walk while the horse drew the carriage along a clear, level track."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "tempo",
+      "free-walk",
+      "collected-walk",
+      "extended-walk",
+      "stride-lengthening"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk",
+      "rider.driving.walk",
+      "horse.driving.walk",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This meaning describes the horse’s gait, whether loose, led, ridden, or driven. Walk and walking are everyday words with other meanings, so automatic contextual matching is disabled.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Walk and its variations, printed page 5",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.2–4, Walk, Free Walk and Extended Walk, printed page 39",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "Base gait meaning only. Keep the existing Free Walk, Collected Walk and Extended Walk identities unchanged. Do not treat working walk as an exact synonym for the separate Medium Walk draft. Walk/walking remain manual-only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "medium-walk",
+    "slug": "medium-walk",
+    "term": "Medium Walk",
+    "definition": "A form of walk with active, moderately ground-covering steps and a light, following rein connection, while keeping four clear beats.",
+    "explanation": "The horse walks forward calmly, with room for the head and neck to move naturally. Compared with collected walk, the steps cover more ground; extended walk asks for greater reach. Medium describes the kind of walk rather than a fixed speed. A particular hoofprint distance or head position alone does not establish its quality.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Training"
+    ],
+    "examples": [
+      "The rider kept a soft feel on the reins while the horse walked actively across the arena without hurrying."
+    ],
+    "relatedTerms": [
+      "free-walk",
+      "collected-walk",
+      "extended-walk",
+      "rein-contact",
+      "rhythm",
+      "tempo"
+    ],
+    "skillIds": [
+      "rider.mounted.walk",
+      "horse.mounted.walk",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A named gait in dressage and Working Equitation. Other riding and driving traditions may describe a useful forward walk without using this exact label. Working walk is not automatically an exact synonym.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Walk and its variations, printed page 5",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "Retain the formal gait distinction while avoiding universal frame angles or overtrack measurements. FEI Driving Article 954 calls its baseline gait Walk rather than Medium Walk. Mounted Walk links are related foundations, not a claim that every existing level assesses formal Medium Walk."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "working-trot",
+    "slug": "working-trot",
+    "term": "Working Trot",
+    "definition": "A balanced, active form of trot used for ordinary schooling, with regular two-beat steps and energy from the hindquarters without asking for deliberate collection or pronounced lengthening.",
+    "explanation": "The horse travels forward with a relaxed back and steady steps, remaining responsive to a rider’s or driver’s cues. Working describes a useful baseline rather than merely a slower trot. A trained horse may return to working trot between harder exercises. Lowering and lengthening the neck into contact is a separate exercise, described under Stretching Trot.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "examples": [
+      "The driver established a steady working trot before asking for a small change in stride length.",
+      "The rider returned to working trot after a short section of more demanding work."
+    ],
+    "relatedTerms": [
+      "trot",
+      "rhythm",
+      "tempo",
+      "impulsion",
+      "rein-contact",
+      "stretching-trot"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.driving.trot",
+      "horse.driving.trot",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders and drivers use the term for a purposeful schooling trot, including in mounted and driven dressage. Exact judging expectations depend on the discipline and test.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Trot and its variations, printed pages 6–7",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.5–8, Working, Collected, Extended and Medium Trot, printed pages 39–40",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "The current Driving Trot skills explicitly use working trot. Do not alias Working Trot to every jog, Stretching Trot, Medium Trot, or a bare everyday word such as working. Collection is not required merely because the hindquarters are active."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "collected-trot",
+    "slug": "collected-trot",
+    "term": "Collected Trot",
+    "definition": "A form of trot with shorter strides and more weight carried by the hindquarters, while the horse keeps active energy and its two-beat rhythm.",
+    "explanation": "Collection changes balance as well as stride length. The horse becomes more able to carry itself and adjust, rather than becoming slow, cramped, or held in place by the reins. A neck pulled into an arch does not establish collected trot. The amount of collection should suit the horse’s strength and preparation.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Biomechanics"
+    ],
+    "examples": [
+      "The instructor asked for a few collected trot strides, then an easier trot before the horse lost its spring."
+    ],
+    "relatedTerms": [
+      "trot",
+      "collection",
+      "engagement",
+      "self-carriage",
+      "rhythm",
+      "tempo"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A named gait in mounted and driven dressage. Other traditions develop related qualities, although presentation and the required degree of collection differ.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Trot and its variations, printed pages 6–7",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.5–8, Working, Collected, Extended and Medium Trot, printed pages 39–40",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "Explain carrying balance without requiring a fixed neck shape, speed, hoofprint distance, or increased forward reach of the hind hoof. Current Driving Trot standards cover working trot and modest stride adjustment, not formal collected-trot proficiency, so they are not linked here."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "medium-trot",
+    "slug": "medium-trot",
+    "term": "Medium Trot",
+    "definition": "A trot with clearly longer, ground-covering strides than working trot, while the horse remains balanced and keeps an even two-beat pattern without rushing.",
+    "explanation": "The neck reaches forward and the horse’s overall outline lengthens to match the stride. Medium trot asks for less ground cover than extended trot. The horse may travel faster because each stride reaches farther; that differs from quickening the beat. A modest stride lengthening may not yet show the full quality of medium trot. Stretching Trot emphasizes reaching the neck forward and down into contact rather than producing these longer strides.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "examples": [
+      "The rider showed a short section of medium trot, then returned to working trot without a hurried finish."
+    ],
+    "relatedTerms": [
+      "trot",
+      "stride-lengthening",
+      "stretching-trot",
+      "impulsion",
+      "rhythm",
+      "tempo",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The term appears in mounted and driven dressage and Working Equitation. The expected expression is set by the test; ground speed alone does not identify medium trot.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Trot and its variations, printed pages 6–7",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.5–8, Working, Collected, Extended and Medium Trot, printed pages 39–40",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "FEI Driving 2026 Article 954.8 expressly defines Medium Trot. The app’s current Driving Trot criteria deliberately ask only for modest stride changes, so no formal Medium Trot assessment is implied by this entry. No aliases to lengthened trot, jog, or stretchy trot; no unresolved link to the new Working Trot draft or an unpublished Extended Trot meaning."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "working-canter",
+    "slug": "working-canter",
+    "term": "Working Canter",
+    "definition": "An active, balanced canter used as a schooling baseline, with regular three-beat strides and forward energy without deliberate collection or marked stride lengthening.",
+    "explanation": "The horse maintains the intended lead and line while staying responsive to a change of pace or direction. Working canter is a quality of the gait rather than a fixed speed. It provides a useful starting point for developing shorter or longer strides without losing the horse’s balance.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "examples": [
+      "The rider settled into working canter on a generous curve before making a calm transition to trot."
+    ],
+    "relatedTerms": [
+      "canter",
+      "canter-lead",
+      "rhythm",
+      "tempo",
+      "transitions",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Used in riding and in driving tests that include canter. Lope names the same basic gait in many Western traditions, while a particular class may expect a different tempo or presentation.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Canter and its variations, printed page 8",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.9–11, Working, Collected and Extended Canter, printed page 40",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "There is no Driving Canter skill in this snapshot; do not invent a skill ID or link to Driving Trot. Do not require the horse to be untrained in collection to use working canter. Keep generic lope attached to the published Canter meaning rather than adding it as an exact synonym here."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "collected-canter",
+    "slug": "collected-canter",
+    "term": "Collected Canter",
+    "definition": "A canter with shorter, active strides and more carrying effort from the hindquarters, preserving the three-beat pattern as the horse’s balance becomes more uphill.",
+    "explanation": "Uphill describes more support from behind and greater freedom in front, not simply a raised head. The horse keeps energy while bringing the strides together and carrying itself without being held up by the reins. Slowing until the steps lose activity does not produce the same balance. The degree of collection depends on the horse’s preparation and the task.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Biomechanics"
+    ],
+    "examples": [
+      "The rider checked that a few collected canter strides stayed active and could flow smoothly back into a longer stride."
+    ],
+    "relatedTerms": [
+      "canter",
+      "collection",
+      "engagement",
+      "self-carriage",
+      "rhythm",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A named gait in mounted and driven dressage and a foundation for some advanced riding movements. Collection is developed progressively; a prescribed head angle or slower ground speed does not establish it.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Canter and its variations, printed page 8",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.9–11, Working, Collected and Extended Canter, printed page 40",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "Shorter strides plus active carrying balance are the distinction. Do not introduce a fixed rein pressure, stride count, or neck position. No Driving Canter record exists to link. The links are to the current Canter foundations and balance theory, without creating a separate assessed skill."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "medium-canter",
+    "slug": "medium-canter",
+    "term": "Medium Canter",
+    "definition": "A canter with clearly longer strides than working canter and more ground covered per stride, while retaining a balanced, regular three-beat pattern.",
+    "explanation": "The horse has room to reach farther through the neck and body as the stride grows. The requested ground cover is less than in extended canter. Taking hurried, short strides does not meet the same aim. The rider should still be able to return smoothly to a shorter stride without losing the canter pattern.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Training"
+    ],
+    "examples": [
+      "Across a clear long line, the rider showed medium canter and rebalanced smoothly before the next turn."
+    ],
+    "relatedTerms": [
+      "canter",
+      "stride-lengthening",
+      "rhythm",
+      "tempo",
+      "transitions",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A formal name used in mounted dressage and Working Equitation. Other traditions may describe lengthening the canter or lope without using the same set of gait names.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Canter and its variations, printed page 8",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "Medium Canter is separately named in the mounted dressage source; FEI Driving Article 954 lists Working, Collected and Extended Canter without a separate Medium Canter definition. Do not make a fixed unchanged tempo or maximum speed the definition. Related links target published meanings only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "extended-canter",
+    "slug": "extended-canter",
+    "term": "Extended Canter",
+    "definition": "A canter in which the horse takes its greatest balanced, ground-covering strides, lengthening its outline while preserving a regular three-beat pattern and a clear response to the rider or driver.",
+    "explanation": "Extension asks for a fuller expression of ground cover than medium canter. The longer strides come with forward energy and room through the neck, rather than a hurried tempo or lost balance. It remains canter; galloping is not a substitute. The effort should suit the horse’s training, strength, footing, and task.",
+    "synonyms": [],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Driving",
+      "Training"
+    ],
+    "examples": [
+      "The prepared horse covered more ground in extended canter, then responded smoothly when the rider asked for shorter strides."
+    ],
+    "relatedTerms": [
+      "canter",
+      "stride-lengthening",
+      "impulsion",
+      "self-carriage",
+      "rhythm",
+      "tempo",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.canter",
+      "horse.mounted.canter",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Used in some mounted and driven dressage tests. The required expression comes from the test and the horse’s preparation; extended canter does not mean racing at maximum speed.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Batch A gait terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective 1 January 2025 — Canter and its variations, printed page 8",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "FEI Driving Rules 2026 — Article 954.9–11, Working, Collected and Extended Canter, printed page 40",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "USDF educational material — Pyramid of Training: Rhythm, Energy and Tempo",
+          "url": "https://www.usdf.org/EduDocs/Training/POT_Rhythm1.pdf"
+        }
+      ],
+      "reviewNotes": "The reference to greatest ground cover is bounded by balance and preparation, not a request to chase speed or override fatigue. No maximum-speed figure, fixed head angle, guaranteed stride length, or Driving Canter skill is introduced."
+    },
+    "schemaVersion": 1
+  }
+]
