@@ -13,16 +13,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'Integrated Trail and Hunter/Jumper curriculum has 144 skills, 295 standards, '
+    'Integrated Trail and Hunter/Jumper curriculum has 146 skills, 301 standards, '
     'both approved new Trail skills, and all revised optional components',
     () async {
       final skills = await const AssetCurriculumV2Loader().loadSkills();
-      expect(skills, hasLength(144));
+      expect(skills, hasLength(146));
       final totalStandards = skills.fold<int>(
         0,
         (sum, s) => sum + s.availableLevels.length,
       );
-      expect(totalStandards, 295);
+      expect(totalStandards, 301);
 
       CurriculumSkill byId(String id) => skills.firstWhere((s) => s.id == id);
 
@@ -94,18 +94,18 @@ void main() {
   );
 
   test(
-    '437-entry Dictionary seed integrates Trail (45) and Hunter/Jumper (27), '
+    '449-entry Dictionary seed integrates Trail (45) and Hunter/Jumper (27), '
     'fixes Pace vs space search, and avoids false "in and out" auto-highlights',
     () {
       final rawSeed =
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(rawSeed, hasLength(437));
+      expect(rawSeed, hasLength(449));
 
       final entries = [for (final item in rawSeed) DictionaryEntry(item)];
 
-      // Real 437-entry seed: searching "pace" returns ONLY Pace senses (and
+      // Real 449-entry seed: searching "pace" returns ONLY Pace senses (and
       // entries whose definition genuinely uses the word "pace"), NEVER "space".
       final paceSearch = DictionaryRepository.search(entries, query: 'pace');
       expect(paceSearch.take(2).map((e) => e.id).toList(), [

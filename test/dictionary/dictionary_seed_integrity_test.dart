@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(437));
+        expect(seedEntries, hasLength(449));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -116,6 +116,7 @@ void main() {
             'zero-score-reining',
             'no-score-reining',
             'freestyle-reining',
+            'working-cow-horse',
           },
           reason:
               'Empty skillIds must match the exact reviewed standalone '
@@ -169,6 +170,13 @@ void main() {
           'overspin-reining',
           'underspin-reining',
           'degree-of-difficulty-reining',
+          'reined-work',
+          'boxing-cattle',
+          'fence-work-cattle',
+          'fence-turn-cattle',
+          'circling-a-cow',
+          'cow-sense',
+          'point-of-balance-livestock',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',

@@ -103,7 +103,7 @@
     "subject": "rider",
     "realm": "Mounted",
     "name": "Steering, Bend & Direction Changes",
-    "description": "Guiding lines, figures, turns, and bend while sharing space and coordinating movement with other riders.",
+    "description": "Guiding lines, figures, turns, and bend while sharing space with other riders or reading and influencing live cattle.",
     "sortOrder": 30,
     "schemaVersion": 2
   },
@@ -256,7 +256,7 @@
     "subject": "horse",
     "realm": "Mounted",
     "name": "Steering, Bend & Direction Changes",
-    "description": "Following lines, turns, figures, and patterns with balance and appropriate bend.",
+    "description": "Following lines, turns, figures, and patterns with balance and bend, including riding around other horses or working calmly with cattle.",
     "sortOrder": 30,
     "schemaVersion": 2
   },

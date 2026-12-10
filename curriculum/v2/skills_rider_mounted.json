@@ -4243,5 +4243,152 @@
         "rider.theory.rider_readiness_responsibility"
       ]
     }
+  },
+  {
+    "id": "rider.mounted.cattle_work",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "rider",
+    "realm": "Mounted",
+    "familyId": "rider.mounted.steering_bend_direction",
+    "name": "Cattle Work",
+    "aliases": [
+      "Working cattle",
+      "Cow work",
+      "Boxing a cow",
+      "Stock work",
+      "Working cow horse basics"
+    ],
+    "summary": "Reading a cow’s movement, positioning a prepared horse with clear timing, and protecting the welfare of both animals.",
+    "purpose": "Develops the rider’s observation, spacing, cue timing, and safety judgment when working around live cattle under saddle.",
+    "safety": [
+      "Work with a qualified cattle-work instructor, a prepared horse, suitable quiet cattle, good footing, and a clear exit plan. Never pair an inexperienced rider with an inexperienced horse or fractious cattle.",
+      "Protect both the horse and the cow. Pause or disengage immediately if either animal shows distress, exhaustion, poor footing, or loss of control.",
+      "Competitive speed, hard fence turns, cutting, sorting, and roping require additional specialist preparation and are not assessment requirements here."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate",
+      "advanced"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Observing a quiet cow’s flight zone and point of balance while tracking calmly at a walk or trot with safe space and a clean disengagement.",
+        "components": [
+          {
+            "title": "Reading flight zone and point of balance",
+            "description": "Notice how changes in your horse’s distance and angle relative to the cow affect whether the cow steps forward, slows, or turns—remembering every animal’s flight zone varies."
+          },
+          {
+            "title": "Quiet tracking and disengaging",
+            "description": "Guide a prepared horse along a calm parallel or trailing path at a walk or trot with generous space, then step away and halt or walk off quietly on request without crowding the cow."
+          }
+        ],
+        "learning": "With coaching on a prepared horse around quiet cattle, begins matching the cow’s direction at a walk or trot while developing awareness of safe distance and when to step off.",
+        "proficient": "With a qualified instructor, a prepared horse, and quiet cattle, independently maintains safe working space at a walk or trot, adjusts position calmly to match a slow cow’s movement, and disengages smoothly on request without crowding or rushing. Explains when to pause for either animal’s comfort.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Holding or guiding a quiet cow calmly across one end of an arena or in both directions at a trot or lope while maintaining balanced timing and space.",
+        "components": [
+          {
+            "title": "Holding position and changing sides",
+            "description": "Use subtle weight, leg, and rein cues to hold a quiet cow at one end of the arena (boxing) or shift smoothly from side to side as the cow changes direction, without pulling the horse off balance."
+          },
+          {
+            "title": "Welfare timing and stepping off",
+            "description": "Recognize rising fatigue or tension in either the horse or the cow early, give the cow room to breathe, and disengage cleanly before frustration builds."
+          }
+        ],
+        "learning": "Holds or guides a quiet cow across one end of the arena at a trot or lope with occasional late timing, drifting too close, or reminders to keep cues light and balanced.",
+        "proficient": "On a prepared horse with quiet cattle in an enclosed arena, independently holds position at one end of the arena or guides a cow smoothly in both directions at a trot or lope, matches direction changes with timely, light cues, and disengages calmly before either animal shows distress or fatigue.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "Guiding and turning a cow smoothly in open arena space or along a fence with adjustable lope control, crisp timing, and immediate welfare judgment.",
+        "components": [
+          {
+            "title": "Controlling pace and angle in open space",
+            "description": "Regulate lope speed and angle to guide a cow on a calm circle or controlled turn along the arena boundary without chasing, crowding, or losing balanced stops and turns."
+          },
+          {
+            "title": "Adapting or ending the run thoughtfully",
+            "description": "Adjust the plan when the cow’s energy, footing, or the horse’s balance changes—stepping off or choosing an easier line rather than forcing a turn. Competitive speed and hard fence turns are not required."
+          }
+        ],
+        "learning": "With specialist guidance on a trained horse, refines lope speed control, turn timing, and open-space positioning around cattle while building judgment about when to adjust or end the work.",
+        "proficient": "On a trained horse in a suitable controlled setting, independently guides and turns a cow smoothly in open space or along the arena fence with adjustable pace, balanced stops and turns, and light cues, while promptly disengaging or simplifying whenever footing or either animal’s comfort calls for it.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "horse.mounted.cattle_work",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "rider.mounted.steering_navigation",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.mounted.transitions",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "rider.theory.equine_body_language",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 30,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Track a Quiet Cow With Room to Spare",
+          "focusLevel": "introductory",
+          "summary": "With a cattle-work instructor and a prepared horse, observe quiet cattle from a comfortable distance first. At a walk or slow trot, follow one cow’s general line while keeping generous space, then turn away calmly and walk to a quiet halt.",
+          "whatToNotice": "How far away can your horse stay and still influence the cow’s path? Notice how quickly both horse and cow relax when you step off."
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Quiet Boxing at One End of the Arena",
+          "focusLevel": "intermediate",
+          "summary": "In an enclosed arena with quiet cattle and an instructor, hold one cow softly at the short end of the arena at a trot or easy lope. Focus on keeping your horse balanced and straight as the cow shifts left or right, then disengage after a brief, calm set.",
+          "whatToNotice": "Are you waiting for your horse to stay balanced on the turn, or are you leaning ahead and pulling with your hands?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Controlled Open-Space Guide and Step-Off",
+          "focusLevel": "advanced",
+          "summary": "With specialist supervision and a trained horse, guide a cow smoothly out of the end onto a broad arc or along the arena fence at a controlled lope, make one calm turn when the cow is balanced, and step away to a walk.",
+          "whatToNotice": "Did you adjust your horse’s pace early enough to stay off the cow’s shoulder, and did both animals finish settled?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Crowding the cow or chasing too fast",
+          "guidance": "Slow down and add distance. Most timing problems improve when you give yourself an extra horse-length of room to read the cow’s shoulder."
+        },
+        {
+          "issue": "Forgetting to ride the horse while staring at the cow",
+          "guidance": "Keep your eyes soft so you feel your horse’s balance and rhythm underneath you, and step off to rebalance on the flat whenever your horse braces."
+        }
+      ],
+      "trainerInsight": "Good cattle work looks quiet—you earn more control from where you place your horse than from how fast you go.",
+      "welfareNote": "Both the horse and the cow deserve calm handling and timely rest; stop immediately if either animal shows distress, overheating, or fatigue.",
+      "relatedDictionaryTerms": [
+        "flight-zone",
+        "point-of-balance-livestock",
+        "boxing-cattle",
+        "rollback"
+      ],
+      "relatedSkillIds": [
+        "horse.mounted.cattle_work",
+        "rider.mounted.steering_navigation"
+      ]
+    }
   }
 ]

@@ -15,7 +15,7 @@ void main() {
     'without altering published standards or adding new skills',
     () async {
       final skills = await const AssetCurriculumV2Loader().loadSkills();
-      expect(skills, hasLength(144));
+      expect(skills, hasLength(146));
       CurriculumSkill byId(String id) => skills.firstWhere((s) => s.id == id);
 
       final expectedOptionalTitles = <String, String>{
@@ -71,12 +71,12 @@ void main() {
   );
 
   test('Working Equitation 13 existing Dictionary clarifications preserve '
-      '437-entry public seed and key horsemanship distinctions', () {
+      '449-entry public seed and key horsemanship distinctions', () {
     final seedList =
         (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                 as List<dynamic>)
             .cast<Map<String, dynamic>>();
-    expect(seedList, hasLength(437));
+    expect(seedList, hasLength(449));
     final byId = {for (final item in seedList) item['id'] as String: item};
 
     expect(
@@ -118,7 +118,7 @@ void main() {
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(seedList, hasLength(437));
+      expect(seedList, hasLength(449));
       final seedById = {
         for (final item in seedList) item['id'] as String: item,
       };

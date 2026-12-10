@@ -16649,5 +16649,415 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "working-cow-horse",
+    "slug": "working-cow-horse",
+    "schemaVersion": 1,
+    "term": "Working Cow Horse",
+    "definition": "A Western competition testing a horse and rider in reined work and work with cattle.",
+    "explanation": "The class determines which cattle phases are included. It is distinct from a reining-only class.",
+    "synonyms": [
+      "reined cow horse",
+      "working cowhorse",
+      "reined cowhorse"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Reined cow horse is widely used by NRCHA. Check the actual format rather than assuming every class has the same phases.",
+    "regionalUsage": "",
+    "examples": [
+      "We checked whether the working cow horse class included herd work."
+    ],
+    "relatedTerms": [
+      "rollback",
+      "spin"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "reined-work",
+    "slug": "reined-work",
+    "schemaVersion": 1,
+    "term": "Reined Work",
+    "definition": "The pattern phase of a cow-horse competition, performed without a cow.",
+    "explanation": "It uses movements such as circles, stops, and lead changes.",
+    "synonyms": [
+      "rein work",
+      "cow-horse reined work"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Use the assigned cow-horse pattern and class rules, not a pattern assumed from another association.",
+    "regionalUsage": "",
+    "examples": [
+      "Our reined work was finished before the cow entered."
+    ],
+    "relatedTerms": [
+      "circle",
+      "sliding-stop",
+      "flying-lead-change"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "herd-work",
+    "slug": "herd-work",
+    "schemaVersion": 1,
+    "term": "Herd Work",
+    "definition": "A competition phase in which a horse and rider separate a cow and keep it from returning to the herd.",
+    "explanation": "Quiet separation matters as well as following the chosen cow.",
+    "synonyms": [
+      "cow-horse herd work"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Closely related to cutting, but event rules and scoring must be checked rather than assumed identical.",
+    "regionalUsage": "",
+    "examples": [
+      "We watched the herd work before the next class began."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cow-work",
+    "slug": "cow-work",
+    "schemaVersion": 1,
+    "term": "Cow Work",
+    "definition": "The part of a cow-horse competition in which horse and rider work with a live cow.",
+    "explanation": "It can involve boxing, fence work, or another class-specific sequence.",
+    "synonyms": [
+      "cow horse cow work",
+      "cow-horse cow work"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Cow work is not a synonym for the full reined-work pattern. Learn with a qualified cattle-work instructor; both animals need suitable preparation.",
+    "regionalUsage": "",
+    "examples": [
+      "Our coach explained which parts of cow work this division required."
+    ],
+    "relatedTerms": [
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "boxing-cattle",
+    "slug": "boxing-cattle",
+    "schemaVersion": 1,
+    "term": "Boxing (Cattle)",
+    "definition": "Holding a cow within the designated end of an arena through the horse and rider’s position and movement.",
+    "explanation": "It is not striking or cornering the cow.",
+    "synonyms": [
+      "boxing a cow",
+      "boxing the cow",
+      "cow boxing"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "A boxing-only division does not require the same work as a full fence class.",
+    "regionalUsage": "",
+    "examples": [
+      "We watched a boxing class from outside the arena."
+    ],
+    "relatedTerms": [
+      "rhythm"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "fence-work-cattle",
+    "slug": "fence-work-cattle",
+    "schemaVersion": 1,
+    "term": "Fence Work (Cattle)",
+    "definition": "Working a cow along the arena fence and directing changes of travel.",
+    "explanation": "It requires preparation beyond a horse’s arena turns.",
+    "synonyms": [
+      "cow-horse fence work",
+      "cow horse fence work",
+      "going down the fence"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "The name describes cattle work; it is not jumping a fence.",
+    "regionalUsage": "",
+    "examples": [
+      "That pair has started fence work with an experienced coach."
+    ],
+    "relatedTerms": [
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "fence-turn-cattle",
+    "slug": "fence-turn-cattle",
+    "schemaVersion": 1,
+    "term": "Fence Turn (Cattle)",
+    "definition": "A change of the cow’s direction near the arena fence caused by the horse and rider.",
+    "explanation": "It is more than a horse turning alone.",
+    "synonyms": [
+      "cow-horse fence turn",
+      "cow horse fence turn"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Exact judging requirements are class-specific.",
+    "regionalUsage": "",
+    "examples": [
+      "The rider set up for the fence turn."
+    ],
+    "relatedTerms": [
+      "rollback"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "circling-a-cow",
+    "slug": "circling-a-cow",
+    "schemaVersion": 1,
+    "term": "Circling a Cow",
+    "definition": "Guiding a cow around a circle in open arena space through the horse and rider’s movement.",
+    "explanation": "The cow’s path is part of the question.",
+    "synonyms": [
+      "circling the cow",
+      "cow circling"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Do not keep working an exhausted animal; follow the instructor or official’s stop signal.",
+    "regionalUsage": "",
+    "examples": [
+      "We watched the pair circling a cow."
+    ],
+    "relatedTerms": [
+      "circle"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "box-drive",
+    "slug": "box-drive",
+    "schemaVersion": 1,
+    "term": "Box Drive",
+    "definition": "A cow-horse class combining reined work with a box, drive, box, drive cattle sequence.",
+    "explanation": "It introduces travel along the fence without requiring a fence turn.",
+    "synonyms": [
+      "box-drive class",
+      "box drive class"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Confirm current scheduling and eligibility; do not infer them from the class name.",
+    "regionalUsage": "",
+    "examples": [
+      "She entered Box Drive rather than the full fence class."
+    ],
+    "relatedTerms": [
+      "circle"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "cow-sense",
+    "slug": "cow-sense",
+    "schemaVersion": 1,
+    "term": "Cow Sense",
+    "definition": "A horse’s aptitude for noticing and responding to a cow’s movement.",
+    "explanation": "It does not replace preparation, rider guidance, or appropriate conditions.",
+    "synonyms": [
+      "cowy",
+      "cowy horse"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "A barn description, not a standardized certificate or guarantee of safety.",
+    "regionalUsage": "",
+    "examples": [
+      "She notices each change of direction quickly; our trainer calls that cow sense."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "arousal-threshold"
+    ],
+    "skillIds": [
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "flight-zone",
+    "slug": "flight-zone",
+    "schemaVersion": 1,
+    "term": "Flight Zone",
+    "definition": "The space around an animal where an approach may cause it to move away.",
+    "explanation": "It varies with the individual, its experience, and the situation. Leave more room when tension rises.",
+    "synonyms": [
+      "livestock flight zone",
+      "animal flight zone"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "This describes a response to approach, not a fixed circle to test by crowding an animal. It applies to horses as well as cattle.",
+    "regionalUsage": "",
+    "examples": [
+      "We gave the horse more space after noticing how large his flight zone was."
+    ],
+    "relatedTerms": [
+      "arousal-threshold",
+      "flooding"
+    ],
+    "skillIds": [
+      "rider.theory.stress_fear_confidence",
+      "rider.theory.equine_body_language"
+    ],
+    "resourceIds": [],
+    "contextual": true,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
+  },
+  {
+    "id": "point-of-balance-livestock",
+    "slug": "point-of-balance-livestock",
+    "schemaVersion": 1,
+    "term": "Point of Balance (Livestock)",
+    "definition": "A reference point used to describe how a handler’s position affects an animal’s direction of movement.",
+    "explanation": "Often near a cow’s shoulder, it can vary with the animal and situation. It is not a guaranteed steering switch.",
+    "synonyms": [
+      "livestock point of balance",
+      "cattle point of balance",
+      "cow point of balance"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Riding"
+    ],
+    "usage": "Different from a rider’s balance or a horse’s center of mass. Learn positioning with qualified help before working live cattle.",
+    "regionalUsage": "",
+    "examples": [
+      "Our instructor used the diagram to explain the cow’s point of balance."
+    ],
+    "relatedTerms": [
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "contextual": false,
+    "media": [],
+    "status": "published",
+    "revision": 1,
+    "attributions": []
   }
 ]

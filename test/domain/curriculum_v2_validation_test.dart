@@ -60,12 +60,12 @@ void main() {
 
     test('contains expected families, skills, and level standards', () {
       expect(families.length, 39);
-      expect(skills.length, 144);
+      expect(skills.length, 146);
       final totalLevels = skills.fold<int>(
         0,
         (sum, s) => sum + s.availableLevels.length,
       );
-      expect(totalLevels, 295);
+      expect(totalLevels, 301);
 
       // Wave 1, Wave 2, Wave 3 & Batch 1/2 3-level progression checks
       for (final id in [
@@ -621,7 +621,7 @@ void main() {
           }
         }
 
-        expect(skills.length, 144);
+        expect(skills.length, 146);
         for (final skill in skills) {
           final id = skill.id;
           final guide = skill.learningGuide;

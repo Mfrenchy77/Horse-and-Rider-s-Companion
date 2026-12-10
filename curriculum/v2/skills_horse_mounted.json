@@ -3535,5 +3535,152 @@
         "rider.theory.stress_fear_confidence"
       ]
     }
+  },
+  {
+    "id": "horse.mounted.cattle_work",
+    "schemaVersion": 2,
+    "status": "active",
+    "subject": "horse",
+    "realm": "Mounted",
+    "familyId": "horse.mounted.steering_bend_direction",
+    "name": "Cattle Work",
+    "aliases": [
+      "Working cattle",
+      "Cow work",
+      "Boxing a cow",
+      "Stock work",
+      "Working cow horse basics"
+    ],
+    "summary": "The horse’s ability to stay settled, balanced, and responsive to rider cues while tracking, holding, or turning around live cattle.",
+    "purpose": "Records the horse’s developing composure, footwork, and responsiveness around cattle, separately from the rider’s strategy or the cow’s compliance.",
+    "safety": [
+      "Introduce cattle with a qualified trainer, a capable rider, suitable quiet cattle, good footing, and ample room. Flatwork foundations—stops, turns, and calm transitions—come first.",
+      "Treat rushing, pinning ears, bracing, or persistent anxiety as reasons to add distance, simplify, or end the session. Never force a worried horse into a corner with cattle.",
+      "Competitive fence work, cutting, sorting, and roping require additional specialist conditioning and preparation and are not assessment requirements here."
+    ],
+    "availableLevels": [
+      "introductory",
+      "intermediate",
+      "advanced"
+    ],
+    "levels": {
+      "introductory": {
+        "overview": "Staying settled and attentive to light rider cues while walking or trotting near quiet cattle and disengaging calmly on request.",
+        "components": [
+          {
+            "title": "Composure around moving cattle",
+            "description": "Observing quiet cattle without persistent spooking, bolting, or rushing, while keeping organized walk or trot steps on the rider’s chosen line."
+          },
+          {
+            "title": "Willingly stepping away",
+            "description": "Responding smoothly to a light cue to halt, turn away from the cow, and walk off relaxed rather than staying fixed on the cow."
+          }
+        ],
+        "learning": "With a capable rider around quiet cattle, begins tracking calmly at a walk or trot with occasional hesitation, distraction, or eagerness to hurry after the cow.",
+        "proficient": "With a capable rider in a controlled setting with quiet cattle, stays settled and responsive to light cues while following or matching a calm cow at a walk or trot with safe space, and willingly disengages to halt or walk away without persistent rushing or bracing.",
+        "standardVersion": 1
+      },
+      "intermediate": {
+        "overview": "Holding position at one end of an arena or changing direction cleanly at a trot or lope in response to light cues while staying balanced around cattle.",
+        "components": [
+          {
+            "title": "Balanced stops and direction changes",
+            "description": "Stopping straight, shifting weight onto the hindquarters, and turning cleanly left or right as the rider cues to stay with a moving cow at a trot or easy lope."
+          },
+          {
+            "title": "Waiting for the rider",
+            "description": "Remaining attentive to the rider’s pace and turn requests without diving at the cow, crowding, or leaning into the reins—and settling promptly when asked to stop working."
+          }
+        ],
+        "learning": "Tracks and shifts sides around quiet cattle at a trot or lope, sometimes anticipating turns, leaning on the forehand, or needing extra help to settle after stopping.",
+        "proficient": "With a capable rider around quiet cattle in an enclosed arena, holds position cleanly at one end of the arena or changes direction smoothly at a trot or lope on light cues, maintains balanced stops and turns, and disengages calmly on request without crowding or chasing.",
+        "standardVersion": 1
+      },
+      "advanced": {
+        "overview": "Coordinating adjustable lope strides, balanced stops, and smooth turns while tracking or guiding a cow in open space or along a fence.",
+        "components": [
+          {
+            "title": "Adjustable lope and rating",
+            "description": "Answering light cues to lengthen or shorten the lope to match a cow’s pace in open space or along the arena fence without losing rhythm, straightness, or balance."
+          },
+          {
+            "title": "Crisp turns and calm recovery",
+            "description": "Organizing balanced stops and turns when asked to change a cow’s direction, then stepping off smoothly to a quiet walk with soft breathing and relaxed posture. Competitive speed and hard fence turns are not required."
+          }
+        ],
+        "learning": "With a capable rider, develops adjustable lope pacing and balanced turns around cattle in open space but occasionally rushes, braces, or loses balance as the pace changes.",
+        "proficient": "With a capable rider in a suitable controlled setting, coordinates adjustable lope strides, balanced stops, and smooth turns while tracking or turning a cow in open space or along the arena fence, answers light rider cues without persistent rushing or bracing, and disengages calmly on request.",
+        "standardVersion": 1
+      }
+    },
+    "relatedSkills": [
+      {
+        "skillId": "rider.mounted.cattle_work",
+        "relation": "counterpart"
+      },
+      {
+        "skillId": "horse.mounted.steering_navigation",
+        "relation": "foundation",
+        "level": "intermediate"
+      },
+      {
+        "skillId": "horse.mounted.rollback",
+        "relation": "foundation",
+        "level": "advanced"
+      },
+      {
+        "skillId": "rider.theory.stress_fear_confidence",
+        "relation": "theory"
+      }
+    ],
+    "legacyIds": [],
+    "sortOrder": 30,
+    "learningGuide": {
+      "exercises": [
+        {
+          "badge": "Foundation Exercise",
+          "title": "Calm Walk-and-Stop Exposure Around Quiet Cattle",
+          "focusLevel": "introductory",
+          "summary": "With a qualified trainer and capable rider, let the horse notice quiet cattle from plenty of space, walk calmly parallel to a slow cow for a few strides, and then turn away to a relaxed halt and rest.",
+          "whatToNotice": "Watch the horse’s ears, neck, and stride length—does it stay loose and responsive to the rider when stepping away from the cow?"
+        },
+        {
+          "badge": "Progression Exercise",
+          "title": "Balanced Turns Across the Short End",
+          "focusLevel": "intermediate",
+          "summary": "With a capable rider and quiet cattle, practice holding position across one end of the arena in short sets at a trot or easy lope, pausing to walk on a loose rein as soon as the horse completes two or three balanced direction changes.",
+          "whatToNotice": "Does the horse wait for the rider’s cue and stay balanced through the stop, or start rushing ahead of the aids?"
+        },
+        {
+          "badge": "Refinement Exercise",
+          "title": "Controlled Open-Space Tracking and Calm Recovery",
+          "focusLevel": "advanced",
+          "summary": "With a specialist trainer and capable rider, match a cow’s pace smoothly down a straight line or broad circle at a lope, answer one balanced stop-and-turn cue, and immediately step off to a relaxed walk.",
+          "whatToNotice": "Does the horse stay light in front during pace adjustments and settle smoothly when the work ends?"
+        }
+      ],
+      "commonDifficulties": [
+        {
+          "issue": "Anticipating or diving toward the cow",
+          "guidance": "Shorten the set, add space from the cow, and return to quiet flatwork stops and turns so the horse remembers to wait for the rider."
+        },
+        {
+          "issue": "Growing tense or worried near cattle",
+          "guidance": "Increase distance immediately and return to calm, predictable work where the horse stays relaxed; never rush exposure."
+        }
+      ],
+      "trainerInsight": "A horse that can step away from a cow quietly is far better prepared than one that only wants to chase.",
+      "welfareNote": "Keep cattle sessions brief, watch footing and temperature, and protect the comfort of both the horse and the cattle at every step.",
+      "relatedDictionaryTerms": [
+        "flight-zone",
+        "cow-sense",
+        "arousal-threshold",
+        "rollback"
+      ],
+      "relatedSkillIds": [
+        "rider.mounted.cattle_work",
+        "horse.mounted.steering_navigation"
+      ]
+    }
   }
 ]
