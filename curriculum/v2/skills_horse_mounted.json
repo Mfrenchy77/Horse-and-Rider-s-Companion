@@ -323,11 +323,15 @@
           {
             "title": "Self-carriage and stride adjustability",
             "description": "With a capable rider, lengthen and shorten the trot stride from active hindquarters without hurrying the footfalls, leaning on the reins, or losing two-beat rhythm across the chosen lines and movements. Collected Trot describes shorter steps with greater carrying balance and continued energy; Medium Trot describes longer, ground-covering strides and a longer outline than Working Trot, with no hurried tempo. Modest stride adjustments do not establish either formal quality. A forward-and-down neck stretch concerns Stretching Trot and connection, not an automatic increase in stride length."
+          },
+          {
+            "title": "Answer a Ranch Trot Adjustment (optional)",
+            "description": "With a capable rider in familiar schooling, the horse answers a light request to cover more ground while keeping clear diagonal beats and balanced steps. It returns to its usual working stride without persistent rushing or tension. Keep the effort suited to the horse; this example does not change the existing standard."
           }
         ],
         "learning": "Practices within-gait trot lengthenings, shortenings, or demanding figures with intermittent loss of cadence, straightness, or relaxation.",
-        "proficient": "Maintains uphill self-carriage, elastic back movement, and pure two-beat rhythm through clear trot lengthenings, shortenings, and demanding figures in both directions without tension.",
-        "standardVersion": 1
+        "proficient": "Maintains balanced self-carriage with a light forehand, elastic back movement, and pure two-beat rhythm through clear trot lengthenings, shortenings, and demanding figures in both directions without tension.",
+        "standardVersion": 2
       }
     },
     "relatedSkills": [

@@ -94,18 +94,18 @@ void main() {
   );
 
   test(
-    '449-entry Dictionary seed integrates Trail (45) and Hunter/Jumper (27), '
-    'fixes Pace vs space search, and avoids false "in and out" auto-highlights',
+    '457-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
+    'and Ranch Riding (8), fixes Pace vs space search, and avoids false "in and out" auto-highlights',
     () {
       final rawSeed =
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(rawSeed, hasLength(449));
+      expect(rawSeed, hasLength(457));
 
       final entries = [for (final item in rawSeed) DictionaryEntry(item)];
 
-      // Real 449-entry seed: searching "pace" returns ONLY Pace senses (and
+      // Real 457-entry seed: searching "pace" returns ONLY Pace senses (and
       // entries whose definition genuinely uses the word "pace"), NEVER "space".
       final paceSearch = DictionaryRepository.search(entries, query: 'pace');
       expect(paceSearch.take(2).map((e) => e.id).toList(), [
@@ -181,6 +181,72 @@ void main() {
         expect(byId[id]?['status'], 'published', reason: id);
         expect(byId[id]?.containsKey('editorial'), isFalse, reason: id);
       }
+
+      // Ranch Riding (8 entries), draped-rein nuance (contextual kept true),
+      // extended-canter ranch usage note, and private draft archive parity.
+      final ranchDrafts =
+          (jsonDecode(
+                    File(
+                      'curriculum/dictionary/ranch_new_dictionary_entries.json',
+                    ).readAsStringSync(),
+                  )
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      expect(ranchDrafts, hasLength(8));
+      for (final d in ranchDrafts) {
+        final id = d['id'] as String;
+        expect(d['status'], 'draft', reason: id);
+        expect(byId[id]?['status'], 'published', reason: id);
+        expect(byId[id]?.containsKey('editorial'), isFalse, reason: id);
+      }
+      expect(byId['extended-trot']?['categories'], contains('Gaits'));
+      expect(byId['draped-rein']?['contextual'], isTrue);
+      expect(
+        byId['draped-rein']?['definition'] as String,
+        contains('distinct from a longer rein that still keeps light contact'),
+      );
+      expect(
+        byId['extended-canter']?['usage'] as String,
+        contains('extended lope'),
+      );
+    },
+  );
+
+  test(
+    'Ranch Riding optional notes and Horse Trot Advanced all-discipline standardVersion 2',
+    () async {
+      final skills = await const AssetCurriculumV2Loader().loadSkills();
+      final byId = {for (final s in skills) s.id: s};
+
+      final riderTrot = byId['rider.mounted.trot']!;
+      expect(
+        riderTrot.levels[DifficultyState.Advanced]!.components.any(
+          (c) => c.title == 'Compare Ranch Trot Strides (optional)',
+        ),
+        isTrue,
+      );
+
+      final riderTrans = byId['rider.mounted.transitions']!;
+      expect(
+        riderTrans.levels[DifficultyState.Intermediate]!.components.any(
+          (c) => c.title == 'Read the Ranch Pattern Before Changing Gait (optional)',
+        ),
+        isTrue,
+      );
+
+      final horseTrot = byId['horse.mounted.trot']!;
+      final horseTrotAdv = horseTrot.levels[DifficultyState.Advanced]!;
+      expect(
+        horseTrotAdv.components.any(
+          (c) => c.title == 'Answer a Ranch Trot Adjustment (optional)',
+        ),
+        isTrue,
+      );
+      expect(horseTrotAdv.standardVersion, 2);
+      expect(
+        horseTrotAdv.proficient,
+        contains('balanced self-carriage with a light forehand'),
+      );
     },
   );
 }

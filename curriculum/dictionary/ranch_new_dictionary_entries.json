@@ -1,0 +1,399 @@
+[
+  {
+    "id": "ranch-riding",
+    "slug": "ranch-riding",
+    "term": "Ranch Riding",
+    "definition": "A show class evaluating the movement and responses expected of a horse ridden for ranch tasks.",
+    "explanation": "The format depends on the association. AQHA uses an individual pattern; ARHA uses a group rail class.",
+    "synonyms": [
+      "ranch riding class"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "I checked the association rules to see whether Ranch Riding meant a pattern or rail work."
+    ],
+    "relatedTerms": [
+      "transitions",
+      "stride-lengthening"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A class name is not a certificate of practical ranch or cattle-working ability. Ranch Pleasure is also used differently by different organizations.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Ranch Horse Association 2026/2027 Rule Book; sections M Ranch Riding and N Ranchmanship; official hosted copy",
+          "url": "https://americanranchhorse.net/uploads/forms/ARHA%20Rule%20Book%2026-27_WEB_v4.pdf"
+        },
+        {
+          "title": "2026 AQHA Handbook, AQHA-authored copy hosted by German ranch-horse association; SHW416–419 and SHW108.6; direct AQHA retrieval unavailable",
+          "url": "https://ranchhorse.de/wp-content/uploads/2026/02/2026-AQHA-Rulebook.pdf"
+        },
+        {
+          "title": "International Ranch Horse Association Classes; individual pattern, group rail, obstacle and conformation descriptions; accessed December 10, 2026",
+          "url": "https://internationalrha.com/classes/"
+        }
+      ],
+      "reviewNotes": "Standalone class overview. Do not add Ranch Pleasure as an exact alias to one format without resolving its other uses.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "working-western-rail",
+    "slug": "working-western-rail",
+    "term": "Working Western Rail",
+    "definition": "A group class evaluating ranch-type gaits, transitions, and responsiveness while horses work around an arena.",
+    "explanation": "Riders share the ring instead of taking turns on an individual pattern.",
+    "synonyms": [
+      "working western rail class",
+      "ranch rail",
+      "ranch rail pleasure"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "In working western rail, I left more space before passing the horse ahead."
+    ],
+    "relatedTerms": [
+      "canter",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Working Western Rail is AQHA terminology; other associations use Ranch Rail or Ranch Rail Pleasure with their own conditions.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "International Ranch Horse Association Classes; individual pattern, group rail, obstacle and conformation descriptions; accessed December 10, 2026",
+          "url": "https://internationalrha.com/classes/"
+        },
+        {
+          "title": "2026 AQHA Handbook, AQHA-authored copy hosted by German ranch-horse association; SHW416–419 and SHW108.6; direct AQHA retrieval unavailable",
+          "url": "https://ranchhorse.de/wp-content/uploads/2026/02/2026-AQHA-Rulebook.pdf"
+        }
+      ],
+      "reviewNotes": "Rider association is for actual group spacing/passing decisions. Do not infer show readiness from that skill.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranch-trail",
+    "slug": "ranch-trail",
+    "term": "Ranch Trail",
+    "definition": "A judged obstacle class based on tasks a ranch horse may encounter.",
+    "explanation": "It can include gates, logs, and backing questions. It is different from a recreational trail ride.",
+    "synonyms": [
+      "ranch trail class",
+      "ranch trail course"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced the gate at home before entering Ranch Trail."
+    ],
+    "relatedTerms": [
+      "trail-class",
+      "ground-pole",
+      "rein-back"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling",
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Read the actual course and rules. Do not assume every obstacle or gait is required in every division.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "International Ranch Horse Association Classes; individual pattern, group rail, obstacle and conformation descriptions; accessed December 10, 2026",
+          "url": "https://internationalrha.com/classes/"
+        }
+      ],
+      "reviewNotes": "Review sport context and preserve shared movement identities; no new assessed skill.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "versatility-ranch-horse",
+    "slug": "versatility-ranch-horse",
+    "term": "Versatility Ranch Horse",
+    "definition": "A competition format combining several classes to show different aspects of a ranch horse’s work.",
+    "explanation": "The participating classes and award requirements depend on the organization.",
+    "synonyms": [
+      "VRH",
+      "versatility ranch horse competition"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "Our versatility ranch horse schedule includes riding, trail, and cattle classes."
+    ],
+    "relatedTerms": [
+      "trail-class",
+      "rollback"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "AQHA lists ranch riding, ranch trail, ranch reining, ranch cutting, ranch cow work, and ranch conformation. Other associations set their own combinations.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "National Ranch and Stock Horse Alliance; explicitly notes member-organization rules/classes vary",
+          "url": "https://ranchhorse.net/"
+        },
+        {
+          "title": "2026 AQHA Handbook, AQHA-authored copy hosted by German ranch-horse association; SHW416–419 and SHW108.6; direct AQHA retrieval unavailable",
+          "url": "https://ranchhorse.de/wp-content/uploads/2026/02/2026-AQHA-Rulebook.pdf"
+        }
+      ],
+      "reviewNotes": "Standalone multi-class format. Do not turn an all-around award into a Skill Tree family-completion target or link to unpublished cattle-work skills.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranchmanship",
+    "slug": "ranchmanship",
+    "term": "Ranchmanship",
+    "definition": "An ARHA pattern class combining ranch-trail obstacles and ranch-reining maneuvers.",
+    "explanation": "The horse’s movement and the rider’s decisions both matter.",
+    "synonyms": [
+      "ranchmanship class"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "We read the Ranchmanship pattern before setting up a simple practice line."
+    ],
+    "relatedTerms": [
+      "sidepass",
+      "rein-back"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This is an association-specific class name, not a universal synonym for Ranch Riding.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Ranch Horse Association 2026/2027 Rule Book; sections M Ranch Riding and N Ranchmanship; official hosted copy",
+          "url": "https://americanranchhorse.net/uploads/forms/ARHA%20Rule%20Book%2026-27_WEB_v4.pdf"
+        }
+      ],
+      "reviewNotes": "Review sport context and preserve shared movement identities; no new assessed skill.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranch-conformation",
+    "slug": "ranch-conformation",
+    "term": "Ranch Conformation",
+    "definition": "A class evaluating a horse’s build and movement in relation to ranch work.",
+    "explanation": "Its judging purpose differs from completing a ridden pattern.",
+    "synonyms": [
+      "ranch horse conformation"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "We watched Ranch Conformation after the riding classes."
+    ],
+    "relatedTerms": [
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A placing does not establish soundness or replace a veterinary assessment.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "International Ranch Horse Association Classes; individual pattern, group rail, obstacle and conformation descriptions; accessed December 10, 2026",
+          "url": "https://internationalrha.com/classes/"
+        }
+      ],
+      "reviewNotes": "Knowledge link supports explaining build/function. Do not attach a Horse skill for body shape or a placing.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "extended-trot",
+    "slug": "extended-trot",
+    "term": "Extended Trot",
+    "definition": "A named trot variation with clearly lengthened strides and increased ground coverage.",
+    "explanation": "The expected amount of extension depends on the activity. Keep a regular two-beat rhythm and balance; quicker steps alone are not enough.",
+    "synonyms": [
+      "extended jog",
+      "extended trotting"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "Our coach asked for an extended trot, then a smooth return to our usual working stride."
+    ],
+    "relatedTerms": [
+      "trot",
+      "stride-lengthening",
+      "medium-trot"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Ranch classes emphasize an obvious increase in stride and ground coverage. Dressage uses extended trot for a more specific degree of extension relative to working and medium trot; do not assume identical judging requirements.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "American Ranch Horse Association 2026/2027 Rule Book; sections M Ranch Riding and N Ranchmanship; official hosted copy",
+          "url": "https://americanranchhorse.net/uploads/forms/ARHA%20Rule%20Book%2026-27_WEB_v4.pdf"
+        },
+        {
+          "title": "International Ranch Horse Association Classes; individual pattern, group rail, obstacle and conformation descriptions; accessed December 10, 2026",
+          "url": "https://internationalrha.com/classes/"
+        }
+      ],
+      "reviewNotes": "New shared heading rather than a separate Ranch Trot skill. Dressage-specific detailed standards are outside this package; no claim that every lengthening meets an extended-trot test requirement.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "off-pattern",
+    "slug": "off-pattern",
+    "term": "Off Pattern",
+    "definition": "Departing from the required sequence or content of a competition pattern.",
+    "explanation": "That description does not tell you the scoring consequence by itself.",
+    "synonyms": [
+      "off-pattern",
+      "going off pattern"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "I added a turn and went off pattern."
+    ],
+    "relatedTerms": [
+      "transitions"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "AQHA Ranch Riding has an OP result category distinct from zero. Other classes and associations may treat pattern errors differently; check the current rules.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Ranch Riding research — original private drafts for Antigravity review",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "2026 AQHA Handbook, AQHA-authored copy hosted by German ranch-horse association; SHW416–419 and SHW108.6; direct AQHA retrieval unavailable",
+          "url": "https://ranchhorse.de/wp-content/uploads/2026/02/2026-AQHA-Rulebook.pdf"
+        },
+        {
+          "title": "American Ranch Horse Association 2026/2027 Rule Book; sections M Ranch Riding and N Ranchmanship; official hosted copy",
+          "url": "https://americanranchhorse.net/uploads/forms/ARHA%20Rule%20Book%2026-27_WEB_v4.pdf"
+        }
+      ],
+      "reviewNotes": "Standalone scoring vocabulary. Preserve distinctions from pending Reining Zero Score/No Score; do not duplicate them or apply their consequences universally.",
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    },
+    "schemaVersion": 1
+  }
+]

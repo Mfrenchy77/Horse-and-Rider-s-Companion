@@ -5294,7 +5294,7 @@
     "id": "draped-rein",
     "slug": "draped-rein",
     "term": "Draped Rein",
-    "definition": "A rein hanging in a visible curve or loop, with slack rather than continuous tension between the rider’s hand and the horse’s headgear.",
+    "definition": "A rein hanging in a visible curve or loop with slack rather than steady contact, distinct from a longer rein that still keeps light contact.",
     "explanation": "This differs from a longer rein that still maintains light, following contact. A horse can remain attentive to brief rein cues and other aids with slack reins. A visible loop alone does not prove good balance or communication; suitability depends on the horse, task, and setting.",
     "synonyms": [
       "draped reins",
@@ -5324,7 +5324,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Different disciplines and tasks use different amounts of rein slack. Choose a safe length that allows timely communication without loose reins catching on equipment.",
+    "usage": "Different disciplines and tasks use different amounts of rein slack. Choose a safe length that allows timely communication without loose reins catching on equipment. Ranch classes often call for a relatively loose rein rather than a full drape, so check what your activity or class expects.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -11745,7 +11745,7 @@
       "Driving",
       "Training"
     ],
-    "usage": "Used in some mounted and driven dressage tests. The test and the horse’s training determine what is expected. Extended canter does not mean racing at top speed.",
+    "usage": "Used in some mounted and driven dressage tests. The test and the horse’s training determine what is expected. Extended canter does not mean racing at top speed. Ranch classes also use the phrase extended lope for a clear increase in stride and ground coverage. Do not treat this entry’s full-extension description as a universal ranch-class requirement; use the actual class instructions.",
     "regionalUsage": "",
     "examples": [
       "The horse lengthened its strides in extended canter, then shortened them smoothly when the rider asked."
@@ -17059,5 +17059,280 @@
     "status": "published",
     "revision": 1,
     "attributions": []
+  },
+  {
+    "id": "ranch-riding",
+    "slug": "ranch-riding",
+    "term": "Ranch Riding",
+    "definition": "A show class evaluating the movement and responses expected of a horse ridden for ranch tasks.",
+    "explanation": "The format depends on the association. AQHA uses an individual pattern; ARHA uses a group rail class.",
+    "synonyms": [
+      "ranch riding class"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "I checked the association rules to see whether Ranch Riding meant a pattern or rail work."
+    ],
+    "relatedTerms": [
+      "transitions",
+      "stride-lengthening"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A class name is not a certificate of practical ranch or cattle-working ability. Ranch Pleasure is also used differently by different organizations.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "working-western-rail",
+    "slug": "working-western-rail",
+    "term": "Working Western Rail",
+    "definition": "A group class evaluating ranch-type gaits, transitions, and responsiveness while horses work around an arena.",
+    "explanation": "Riders share the ring instead of taking turns on an individual pattern.",
+    "synonyms": [
+      "working western rail class",
+      "ranch rail",
+      "ranch rail pleasure"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "In working western rail, I left more space before passing the horse ahead."
+    ],
+    "relatedTerms": [
+      "canter",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.riding_with_others",
+      "horse.mounted.riding_with_others"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Working Western Rail is AQHA terminology; other associations use Ranch Rail or Ranch Rail Pleasure with their own conditions.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranch-trail",
+    "slug": "ranch-trail",
+    "term": "Ranch Trail",
+    "definition": "A judged obstacle class based on tasks a ranch horse may encounter.",
+    "explanation": "It can include gates, logs, and backing questions. It is different from a recreational trail ride.",
+    "synonyms": [
+      "ranch trail class",
+      "ranch trail course"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "We practiced the gate at home before entering Ranch Trail."
+    ],
+    "relatedTerms": [
+      "trail-class",
+      "ground-pole",
+      "rein-back"
+    ],
+    "skillIds": [
+      "rider.mounted.object_handling",
+      "horse.mounted.object_handling",
+      "rider.mounted.terrain_obstacles",
+      "horse.mounted.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Read the actual course and rules. Do not assume every obstacle or gait is required in every division.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "versatility-ranch-horse",
+    "slug": "versatility-ranch-horse",
+    "term": "Versatility Ranch Horse",
+    "definition": "A competition format combining several classes to show different aspects of a ranch horse’s work.",
+    "explanation": "The participating classes and award requirements depend on the organization.",
+    "synonyms": [
+      "VRH",
+      "versatility ranch horse competition"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "Our versatility ranch horse schedule includes riding, trail, and cattle classes."
+    ],
+    "relatedTerms": [
+      "trail-class",
+      "rollback",
+      "reining",
+      "working-cow-horse"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "AQHA lists ranch riding, ranch trail, ranch reining, ranch cutting, ranch cow work, and ranch conformation. Other associations set their own combinations.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranchmanship",
+    "slug": "ranchmanship",
+    "term": "Ranchmanship",
+    "definition": "An ARHA pattern class combining ranch-trail obstacles and ranch-reining maneuvers.",
+    "explanation": "The horse’s movement and the rider’s decisions both matter.",
+    "synonyms": [
+      "ranchmanship class"
+    ],
+    "categories": [
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "We read the Ranchmanship pattern before setting up a simple practice line."
+    ],
+    "relatedTerms": [
+      "sidepass",
+      "rein-back"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "This is an association-specific class name, not a universal synonym for Ranch Riding.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "ranch-conformation",
+    "slug": "ranch-conformation",
+    "term": "Ranch Conformation",
+    "definition": "A class evaluating a horse’s build and movement in relation to ranch work.",
+    "explanation": "Its judging purpose differs from completing a ridden pattern.",
+    "synonyms": [
+      "ranch horse conformation"
+    ],
+    "categories": [
+      "Ranch",
+      "Anatomy"
+    ],
+    "examples": [
+      "We watched Ranch Conformation after the riding classes."
+    ],
+    "relatedTerms": [
+      "equine-soundness"
+    ],
+    "skillIds": [
+      "rider.theory.anatomy_conformation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A placing does not establish soundness or replace a veterinary assessment.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "extended-trot",
+    "slug": "extended-trot",
+    "term": "Extended Trot",
+    "definition": "A named trot variation with clearly lengthened strides and increased ground coverage.",
+    "explanation": "The expected amount of extension depends on the activity. Keep a regular two-beat rhythm and balance; quicker steps alone are not enough.",
+    "synonyms": [
+      "extended jog",
+      "extended trotting"
+    ],
+    "categories": [
+      "Gaits",
+      "Riding",
+      "Training",
+      "Ranch"
+    ],
+    "examples": [
+      "Our coach asked for an extended trot, then a smooth return to our usual working stride."
+    ],
+    "relatedTerms": [
+      "trot",
+      "stride-lengthening",
+      "medium-trot"
+    ],
+    "skillIds": [
+      "rider.mounted.trot",
+      "horse.mounted.trot",
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Ranch classes emphasize an obvious increase in stride and ground coverage. Dressage uses extended trot for a more specific degree of extension relative to working and medium trot; do not assume identical judging requirements.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "off-pattern",
+    "slug": "off-pattern",
+    "term": "Off Pattern",
+    "definition": "Departing from the required sequence or content of a competition pattern.",
+    "explanation": "That description does not tell you the scoring consequence by itself.",
+    "synonyms": [
+      "off-pattern",
+      "going off pattern"
+    ],
+    "categories": [
+      "Competition",
+      "Ranch",
+      "Riding"
+    ],
+    "examples": [
+      "I added a turn and went off pattern."
+    ],
+    "relatedTerms": [
+      "transitions"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "AQHA Ranch Riding has an OP result category distinct from zero. Other classes and associations may treat pattern errors differently; check the current rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]
