@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/explore_by_activity_bar.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/featured_category_navigation.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
@@ -19,6 +20,7 @@ class SkillTreeV2Header extends StatefulWidget {
     required this.onSearchChanged,
     this.showCategoryNavigation = true,
     this.onClearRealm,
+    this.onSelectActivity,
     this.isBrowsingHorseSkills = false,
     this.onReturnToRiderSkills,
   });
@@ -28,6 +30,7 @@ class SkillTreeV2Header extends StatefulWidget {
   final String? profileLabel;
   final ValueChanged<SkillCategory> onSelectRealm;
   final VoidCallback? onClearRealm;
+  final ValueChanged<String?>? onSelectActivity;
   final ValueChanged<SkillTreeV2ViewMode> onSelectViewMode;
   final ValueChanged<String> onSearchChanged;
   final bool showCategoryNavigation;
@@ -115,7 +118,14 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
             ),
             IconButton(
               tooltip: 'Equestrian Dictionary',
-              onPressed: () => context.push('/Dictionary'),
+              onPressed: () {
+                final activityId = state.selectedActivityId;
+                context.push(
+                  activityId == null
+                      ? '/Dictionary'
+                      : '/Dictionary?activity=$activityId',
+                );
+              },
               icon: const Icon(Icons.menu_book_outlined),
             ),
             FittedBox(
@@ -245,6 +255,20 @@ class _SkillTreeV2HeaderState extends State<SkillTreeV2Header> {
               ),
             ),
           ),
+          if (widget.onSelectActivity != null &&
+              state.sportLensRegistry != null)
+            ExploreByActivityBar(
+              keyPrefix: 'skillTreeActivity',
+              activities: state.sportLensRegistry!.discoveryActivities,
+              selectedActivityId: state.selectedActivityId,
+              onSelectActivity: widget.onSelectActivity!,
+              crossLinkLabel: 'View terms in Dictionary',
+              onCrossLinkTap: state.selectedActivityId == null
+                  ? null
+                  : () => context.push(
+                      '/Dictionary?activity=${state.selectedActivityId}',
+                    ),
+            ),
           if (state.realm != null && widget.onClearRealm != null)
             Align(
               alignment: AlignmentDirectional.centerStart,

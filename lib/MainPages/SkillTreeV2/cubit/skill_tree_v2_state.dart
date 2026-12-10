@@ -1,6 +1,8 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
 
 enum SkillTreeV2ViewMode { browse, summary, matrix }
 
@@ -14,6 +16,9 @@ class SkillTreeV2State extends Equatable {
     this.actionMessage,
     this.subject = SkillSubject.rider,
     this.realm,
+    this.selectedActivityId,
+    this.sportLensRegistry,
+    this.profileLoadStatus = SkillProfileLoadStatus.idle,
     this.viewMode = SkillTreeV2ViewMode.browse,
     this.matrixFilter = AbilityMatrixFilter.needsReview,
     this.resourceSort = SkillTreeV2ResourceSort.helpfulness,
@@ -35,6 +40,9 @@ class SkillTreeV2State extends Equatable {
   final String? actionMessage;
   final SkillSubject subject;
   final SkillCategory? realm;
+  final String? selectedActivityId;
+  final SportLensRegistry? sportLensRegistry;
+  final SkillProfileLoadStatus profileLoadStatus;
   final SkillTreeV2ViewMode viewMode;
   final AbilityMatrixFilter matrixFilter;
   final SkillTreeV2ResourceSort resourceSort;
@@ -48,6 +56,19 @@ class SkillTreeV2State extends Equatable {
   final Map<String, SkillVerificationRecord> verificationsBySkillId;
   final List<VerificationEvent> verificationEvents;
   final String? loadedProfileKey;
+
+  SportLensActivity? get selectedActivity =>
+      sportLensRegistry?.activityById(selectedActivityId);
+
+  List<DifficultyState>? creditedLevelsForSelectedActivity(String skillId) {
+    final activity = selectedActivity;
+    if (activity == null) return null;
+    return creditedLevelsForActivitySkill(
+      activity: activity,
+      subject: subject,
+      skillId: skillId,
+    );
+  }
 
   List<SkillCategory> get availableRealms => realmsForSubject(subject);
 
@@ -63,13 +84,28 @@ class SkillTreeV2State extends Equatable {
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
   List<CurriculumSkill> get visibleSkills {
+    final activity = selectedActivity;
+    final pool = activity == null
+        ? activeSubjectSkills
+        : filterSkillsForActivity(
+            skills: activeSubjectSkills,
+            activity: activity,
+            subject: subject,
+          );
     final trimmed = searchQuery.trim();
     if (trimmed.isNotEmpty) {
-      return activeSubjectSkills.where((s) => s.matchesQuery(trimmed)).toList()
+      return pool.where((s) => s.matchesQuery(trimmed)).toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     }
-    return activeSubjectSkills.where((s) => s.realm == realm).toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    if (realm != null) {
+      return pool.where((s) => s.realm == realm).toList()
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    }
+    if (activity != null) {
+      return List<CurriculumSkill>.from(pool)
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    }
+    return const [];
   }
 
   CurriculumSkill? get selectedSkill {
@@ -83,11 +119,20 @@ class SkillTreeV2State extends Equatable {
   DifficultyState? get effectiveSelectedLevel {
     final skill = selectedSkill;
     if (skill == null || skill.availableLevels.isEmpty) return null;
-    if (selectedLevel != null &&
-        skill.availableLevels.contains(selectedLevel)) {
+    final credited = creditedLevelsForSelectedActivity(skill.id);
+    final allowedLevels = (credited != null && credited.isNotEmpty)
+        ? [
+            for (final level in skill.availableLevels)
+              if (credited.contains(level)) level,
+          ]
+        : skill.availableLevels;
+    final effectiveLevels = allowedLevels.isNotEmpty
+        ? allowedLevels
+        : skill.availableLevels;
+    if (selectedLevel != null && effectiveLevels.contains(selectedLevel)) {
       return selectedLevel;
     }
-    return skill.availableLevels.first;
+    return effectiveLevels.first;
   }
 
   SkillTreeV2State copyWith({
@@ -100,6 +145,10 @@ class SkillTreeV2State extends Equatable {
     SkillSubject? subject,
     SkillCategory? realm,
     bool clearRealm = false,
+    String? selectedActivityId,
+    bool clearSelectedActivity = false,
+    SportLensRegistry? sportLensRegistry,
+    SkillProfileLoadStatus? profileLoadStatus,
     SkillTreeV2ViewMode? viewMode,
     AbilityMatrixFilter? matrixFilter,
     SkillTreeV2ResourceSort? resourceSort,
@@ -126,6 +175,11 @@ class SkillTreeV2State extends Equatable {
           : (actionMessage ?? this.actionMessage),
       subject: subject ?? this.subject,
       realm: clearRealm ? null : (realm ?? this.realm),
+      selectedActivityId: clearSelectedActivity
+          ? null
+          : (selectedActivityId ?? this.selectedActivityId),
+      sportLensRegistry: sportLensRegistry ?? this.sportLensRegistry,
+      profileLoadStatus: profileLoadStatus ?? this.profileLoadStatus,
       viewMode: viewMode ?? this.viewMode,
       matrixFilter: matrixFilter ?? this.matrixFilter,
       resourceSort: resourceSort ?? this.resourceSort,
@@ -157,6 +211,9 @@ class SkillTreeV2State extends Equatable {
     actionMessage,
     subject,
     realm,
+    selectedActivityId,
+    sportLensRegistry,
+    profileLoadStatus,
     viewMode,
     matrixFilter,
     resourceSort,

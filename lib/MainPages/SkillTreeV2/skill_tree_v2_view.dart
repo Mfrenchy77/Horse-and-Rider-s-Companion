@@ -45,6 +45,7 @@ class SkillTreeV2View extends StatefulWidget {
     this.initialSkillId,
     this.initialLevel,
     this.initialStartDiscover = false,
+    this.initialActivityId,
     this.onPickCurriculumImportFile,
   });
 
@@ -54,6 +55,7 @@ class SkillTreeV2View extends StatefulWidget {
   final String? initialSkillId;
   final DifficultyState? initialLevel;
   final bool initialStartDiscover;
+  final String? initialActivityId;
   final CurriculumImportFilePicker? onPickCurriculumImportFile;
 
   static InMemorySkillTreeV2Store _previewProgressStore =
@@ -764,6 +766,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         )..initialize(
           initialSubject: initialSubject,
           profileDocId: _profileDocIdFor(appState, initialSubject),
+          initialActivityId: widget.initialActivityId,
         );
     _loadPublicationStatus();
     _loadContributorNames();
@@ -813,6 +816,12 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         if (!mounted || widget.initialSkillId != null) return;
         _returnFromHorseBrowse();
         _showAllCategories(preserveDiscoverQuery: true);
+      });
+    } else if (widget.initialActivityId != oldWidget.initialActivityId &&
+        widget.initialActivityId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _cubit.selectActivity(widget.initialActivityId);
       });
     }
   }
@@ -1548,6 +1557,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             final showOverview =
                 effectiveState.viewMode == SkillTreeV2ViewMode.browse &&
                 effectiveState.realm == null &&
+                effectiveState.selectedActivityId == null &&
                 effectiveState.searchQuery.trim().isEmpty;
             final landingProfileId = appState.isGuest
                 ? null
@@ -1714,6 +1724,16 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                   },
                   onSelectViewMode: _selectViewMode,
                   onClearRealm: isAdminEditActive ? null : _showAllCategories,
+                  onSelectActivity: isAdminEditActive
+                      ? null
+                      : (activityId) {
+                          setState(() {
+                            _mobileShowingDetail = false;
+                            _detailOpenedFromMySkills = false;
+                          });
+                          _cubit.selectActivity(activityId);
+                          _syncLocalHistoryEntry();
+                        },
                   onSearchChanged: (query) {
                     setState(() {
                       _mobileShowingDetail = false;
@@ -2063,7 +2083,25 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                               AbilitySummaryV2View(
                                 state: effectiveState,
                                 profileLabel: profileLabel,
+                                profileDocId: appState.isGuest
+                                    ? null
+                                    : profileDocId,
+                                isBrowsingHorseWithoutProfile:
+                                    isHorseBrowse ||
+                                    (!isRiderSubject && horse == null),
                                 canVerify: canVerify,
+                                onExploreActivity: (activityId) {
+                                  setState(() {
+                                    _mobileShowingDetail = false;
+                                    _detailOpenedFromMySkills = false;
+                                  });
+                                  _cubit.selectActivity(activityId);
+                                  _syncLocalHistoryEntry();
+                                },
+                                onOpenDictionaryForActivity: (activityId) =>
+                                    context.push(
+                                      '/Dictionary?activity=$activityId',
+                                    ),
                                 onBrowseRealm: (realm) {
                                   setState(() => _mobileShowingDetail = false);
                                   _cubit.selectRealm(realm);
@@ -2564,16 +2602,21 @@ class _CategoryFamiliesHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isSearching = state.searchQuery.trim().isNotEmpty;
+    final activity = state.selectedActivity;
     final realm = state.realm;
-    if (realm == null && !isSearching) return const SizedBox.shrink();
+    if (realm == null && !isSearching && activity == null) {
+      return const SizedBox.shrink();
+    }
     final visible = state.visibleSkills;
     final familyCount = state.realmFamilies
         .where((f) => visible.any((s) => s.familyId == f.id))
         .length;
-    final headingTitle = isSearching || realm == null
+    final headingTitle = isSearching
         ? 'Search Results'
+        : realm == null
+        ? '${activity!.label} Skills'
         : '${realmDisplayLabel(realm)} Skill Families';
-    final countLabel = isSearching
+    final countLabel = isSearching || realm == null
         ? '${visible.length} ${visible.length == 1 ? 'skill' : 'skills'}'
         : '$familyCount ${familyCount == 1 ? 'family' : 'families'}';
 

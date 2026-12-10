@@ -4,6 +4,9 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_sync.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_repository.dart';
 
 class _ProfileSkillCache {
   const _ProfileSkillCache({
@@ -21,11 +24,16 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   SkillTreeV2Cubit({
     required this.repository,
     SkillSubject initialSubject = SkillSubject.rider,
-  }) : super(SkillTreeV2State(subject: initialSubject));
+    SportLensRepository? sportLensRepository,
+  }) : _sportLensRepository =
+           sportLensRepository ?? const SportLensRepository(),
+       super(SkillTreeV2State(subject: initialSubject));
 
   final SkillTreeV2Repository repository;
+  final SportLensRepository _sportLensRepository;
   final Map<String, _ProfileSkillCache> _profileCache = {};
   final Map<String, Future<void>> _inFlightProfileLoads = {};
+  String? _activeProfileRequestKey;
   final Map<(SkillSubject, SkillCategory), (String skillId, DifficultyState?)>
   _lastSelectionByRealm = {};
   ({SkillCategory? realm, String? skillId, DifficultyState? level})?
@@ -48,6 +56,7 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   Future<void> initialize({
     SkillSubject? initialSubject,
     String? profileDocId,
+    String? initialActivityId,
   }) async {
     final subject = initialSubject ?? state.subject;
     _selectionBeforeSearch = null;
@@ -57,6 +66,8 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         clearError: true,
         subject: subject,
         clearRealm: true,
+        selectedActivityId: initialActivityId,
+        clearSelectedActivity: initialActivityId == null,
         searchQuery: '',
         expandedFamilyIds: const {},
         clearSelectedSkill: true,
@@ -76,9 +87,24 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
       if (isClosed) return;
       final families = curriculum[0] as List<SkillFamily>;
       final skills = curriculum[1] as List<CurriculumSkill>;
+      final cachedRegistry = SportLensRepository.cachedRegistry;
+      final validActivityId = cachedRegistry == null
+          ? state.selectedActivityId
+          : cachedRegistry.activityById(state.selectedActivityId)?.id;
       emit(
-        state.copyWith(isLoading: false, families: families, skills: skills),
+        state.copyWith(
+          isLoading: false,
+          families: families,
+          skills: skills,
+          sportLensRegistry: cachedRegistry,
+          selectedActivityId: validActivityId,
+          clearSelectedActivity:
+              cachedRegistry != null && validActivityId == null,
+        ),
       );
+      if (cachedRegistry == null) {
+        _loadSportLensesInBackground();
+      }
       await profileFuture;
     } catch (e) {
       if (isClosed) return;
@@ -91,6 +117,25 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     }
   }
 
+  void _loadSportLensesInBackground() {
+    _sportLensRepository.load().then(
+      (registry) {
+        if (isClosed) return;
+        final validActivityId = registry
+            .activityById(state.selectedActivityId)
+            ?.id;
+        emit(
+          state.copyWith(
+            sportLensRegistry: registry,
+            selectedActivityId: validActivityId,
+            clearSelectedActivity: validActivityId == null,
+          ),
+        );
+      },
+      onError: (_) {},
+    );
+  }
+
   Future<void> syncProfile({
     required SkillSubject subject,
     required String? profileDocId,
@@ -99,7 +144,12 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     final key = (trimmed == null || trimmed.isEmpty)
         ? '${subject.name}:none'
         : '${subject.name}:$trimmed';
-    if (key == state.loadedProfileKey) return;
+    _activeProfileRequestKey = key;
+    if (key == state.loadedProfileKey &&
+        (state.profileLoadStatus == SkillProfileLoadStatus.loaded ||
+            (trimmed == null || trimmed.isEmpty))) {
+      return;
+    }
     final cached = _profileCache[key];
     if (cached != null) {
       emit(
@@ -108,9 +158,23 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
           verificationsBySkillId: cached.verificationsBySkillId,
           verificationEvents: cached.verificationEvents,
           loadedProfileKey: key,
+          profileLoadStatus: SkillProfileLoadStatus.loaded,
         ),
       );
       return;
+    }
+    if (trimmed != null && trimmed.isNotEmpty) {
+      // Immediately clear previous profile progress to avoid stale
+      // bleed-through during async profile switching.
+      emit(
+        state.copyWith(
+          progressBySkillId: const {},
+          verificationsBySkillId: const {},
+          verificationEvents: const [],
+          clearLoadedProfileKey: true,
+          profileLoadStatus: SkillProfileLoadStatus.loading,
+        ),
+      );
     }
     final existing = _inFlightProfileLoads[key];
     if (existing != null) return existing;
@@ -125,7 +189,14 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   Future<void> refreshProfileData({
     required SkillSubject subject,
     required String? profileDocId,
-  }) => _loadProfileData(subject: subject, profileDocId: profileDocId);
+  }) {
+    final trimmed = profileDocId?.trim();
+    final key = (trimmed == null || trimmed.isEmpty)
+        ? '${subject.name}:none'
+        : '${subject.name}:$trimmed';
+    _activeProfileRequestKey = key;
+    return _loadProfileData(subject: subject, profileDocId: trimmed);
+  }
 
   Future<void> _loadProfileData({
     required SkillSubject subject,
@@ -133,12 +204,19 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   }) async {
     final trimmed = profileDocId?.trim();
     if (trimmed == null || trimmed.isEmpty) {
+      final noneKey = '${subject.name}:none';
+      if (isClosed ||
+          (_activeProfileRequestKey != null &&
+              _activeProfileRequestKey != noneKey)) {
+        return;
+      }
       emit(
         state.copyWith(
           progressBySkillId: const {},
           verificationsBySkillId: const {},
           verificationEvents: const [],
-          loadedProfileKey: '${subject.name}:none',
+          loadedProfileKey: noneKey,
+          profileLoadStatus: SkillProfileLoadStatus.idle,
         ),
       );
       return;
@@ -162,13 +240,18 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         verificationsBySkillId: verifications,
         verificationEvents: events,
       );
-      if (isClosed) return;
+      if (isClosed ||
+          (_activeProfileRequestKey != null &&
+              _activeProfileRequestKey != key)) {
+        return;
+      }
       emit(
         state.copyWith(
           progressBySkillId: progress,
           verificationsBySkillId: verifications,
           verificationEvents: events,
           loadedProfileKey: key,
+          profileLoadStatus: SkillProfileLoadStatus.loaded,
         ),
       );
     } catch (e, stackTrace) {
@@ -179,13 +262,18 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         error: e,
         stackTrace: stackTrace,
       );
-      if (isClosed) return;
+      if (isClosed ||
+          (_activeProfileRequestKey != null &&
+              _activeProfileRequestKey != key)) {
+        return;
+      }
       emit(
         state.copyWith(
           progressBySkillId: const {},
           verificationsBySkillId: const {},
           verificationEvents: const [],
-          loadedProfileKey: key,
+          clearLoadedProfileKey: true,
+          profileLoadStatus: SkillProfileLoadStatus.error,
         ),
       );
     }
@@ -324,12 +412,71 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     );
   }
 
+  /// Public "Explore by Activity" filter. Performs zero profile reads and
+  /// preserves Subject, profile identity, and recorded progress.
+  void selectActivity(String? activityId) {
+    final activity = state.sportLensRegistry?.activityById(activityId);
+    if (activity == null) {
+      if (state.selectedActivityId == null) return;
+      emit(
+        state.copyWith(
+          clearSelectedActivity: true,
+          clearActionMessage: true,
+        ),
+      );
+      return;
+    }
+
+    final mapped = filterSkillsForActivity(
+      skills: state.activeSubjectSkills,
+      activity: activity,
+      subject: state.subject,
+    );
+    final currentRealmHasMapped =
+        state.realm != null && mapped.any((s) => s.realm == state.realm);
+    final nextRealm = currentRealmHasMapped ? state.realm : null;
+    final visible = nextRealm == null
+        ? mapped
+        : mapped.where((s) => s.realm == nextRealm).toList();
+    final keepSelected = visible.any((s) => s.id == state.selectedSkillId);
+    final nextSkill = keepSelected ? state.selectedSkill : visible.firstOrNull;
+    final credited = nextSkill == null
+        ? null
+        : creditedLevelsForActivitySkill(
+            activity: activity,
+            subject: state.subject,
+            skillId: nextSkill.id,
+          );
+    final nextLevel = keepSelected
+        ? state.selectedLevel
+        : (credited?.firstOrNull ?? nextSkill?.availableLevels.firstOrNull);
+
+    emit(
+      state.copyWith(
+        selectedActivityId: activity.id,
+        viewMode: SkillTreeV2ViewMode.browse,
+        realm: nextRealm,
+        clearRealm: nextRealm == null,
+        selectedSkillId: nextSkill?.id,
+        selectedLevel: nextLevel,
+        clearSelectedSkill: nextSkill == null,
+        clearSelectedLevel: nextLevel == null,
+        clearActionMessage: true,
+      ),
+    );
+  }
+
   void openSkillInExplore(CurriculumSkill skill, {DifficultyState? level}) {
     _selectionBeforeSearch = null;
+    final activity = state.selectedActivity;
+    final clearActivity =
+        activity != null &&
+        activity.itemForSkill(skill.subject, skill.id) == null;
     emit(
       state.copyWith(
         subject: skill.subject,
         realm: skill.realm,
+        clearSelectedActivity: clearActivity,
         viewMode: SkillTreeV2ViewMode.browse,
         searchQuery: '',
         expandedFamilyIds: {skill.familyId},
@@ -409,6 +556,10 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     }
     final skill = state.skills.where((s) => s.id == skillId).firstOrNull;
     if (skill == null) return;
+    final activity = state.selectedActivity;
+    final clearActivity =
+        activity != null &&
+        activity.itemForSkill(skill.subject, skill.id) == null;
     final nextLevel = (level != null && skill.availableLevels.contains(level))
         ? level
         : skill.availableLevels.firstOrNull;
@@ -416,6 +567,7 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
       state.copyWith(
         subject: skill.subject,
         realm: skill.realm,
+        clearSelectedActivity: clearActivity,
         viewMode: SkillTreeV2ViewMode.browse,
         selectedSkillId: skill.id,
         selectedLevel: nextLevel,

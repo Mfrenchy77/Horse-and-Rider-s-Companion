@@ -41,6 +41,8 @@ class SkillFamilyListV2 extends StatelessWidget {
   Widget build(BuildContext context) {
     final visible = state.visibleSkills;
     final isSearching = state.searchQuery.trim().isNotEmpty;
+    final isCrossRealmBrowse =
+        isSearching || (state.selectedActivity != null && state.realm == null);
 
     // Group visible skills by familyId in a single pass.
     final skillsByFamilyId = <String, List<CurriculumSkill>>{};
@@ -51,7 +53,7 @@ class SkillFamilyListV2 extends StatelessWidget {
       list.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     }
 
-    final candidateFamilies = isSearching
+    final candidateFamilies = isCrossRealmBrowse
         ? (state.families
               .where(
                 (f) =>
@@ -65,11 +67,12 @@ class SkillFamilyListV2 extends StatelessWidget {
     final visibleFamilies = [
       for (final family in candidateFamilies)
         if ((skillsByFamilyId[family.id]?.isNotEmpty ?? false) ||
-            (isAdminEditMode && !isSearching))
+            (isAdminEditMode && !isCrossRealmBrowse))
           family,
     ];
 
     if (visibleFamilies.isEmpty) {
+      final activityLabel = state.selectedActivity?.label;
       return AppSurfaceCard(
         child: Column(
           children: [
@@ -82,6 +85,8 @@ class SkillFamilyListV2 extends StatelessWidget {
             Text(
               isSearching
                   ? 'No matching skills'
+                  : activityLabel != null
+                  ? 'No $activityLabel skills in this category'
                   : 'No skills in this category yet.',
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -90,6 +95,8 @@ class SkillFamilyListV2 extends StatelessWidget {
               isSearching
                   ? 'Try another equestrian term or switch between Rider and '
                         'Horse.'
+                  : activityLabel != null
+                  ? 'Try another category or switch to All Activities.'
                   : 'Skills for this area will appear here once added.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -165,7 +172,9 @@ class SkillFamilyListV2 extends StatelessWidget {
             skillCount: entry.skills.length,
             expanded: entry.expanded,
             hasSelectedSkill: hasSelectedSkill,
-            isSearching: state.searchQuery.trim().isNotEmpty,
+            isSearching:
+                state.searchQuery.trim().isNotEmpty ||
+                (state.selectedActivity != null && state.realm == null),
             isAdminEditMode: isAdminEditMode,
             onToggle: () => onToggleFamily(entry.family.id),
             onEditFamily: onEditFamily == null

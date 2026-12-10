@@ -143,12 +143,15 @@ class Routes {
           path: DictionaryPage.path,
           builder: (context, state) => DictionaryPage(
             initialQuery: state.uri.queryParameters['q'] ?? '',
+            initialActivityId: state.uri.queryParameters['activity'],
           ),
           routes: [
             GoRoute(
               path: ':termSlug',
-              builder: (context, state) =>
-                  DictionaryPage(slug: state.pathParameters['termSlug']),
+              builder: (context, state) => DictionaryPage(
+                slug: state.pathParameters['termSlug'],
+                initialActivityId: state.uri.queryParameters['activity'],
+              ),
             ),
           ],
         ),
@@ -326,10 +329,14 @@ class Routes {
                         state.uri.queryParameters[SkillTreePage
                             .startQueryParam] ==
                         SkillTreePage.startDiscoverValue;
+                    final activityId =
+                        state.uri.queryParameters[SkillTreePage
+                            .activityQueryParam];
                     return SkillTreePage(
                       initialSkillId: skillId,
                       initialLevel: level,
                       initialStartDiscover: startDiscover,
+                      initialActivityId: activityId,
                     );
                   },
                   routes: [

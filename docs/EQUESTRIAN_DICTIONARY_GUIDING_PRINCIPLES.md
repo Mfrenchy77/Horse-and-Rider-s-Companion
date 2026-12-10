@@ -22,6 +22,8 @@ When a familiar word has several reviewed equestrian meanings, present one visib
 
 Keep a separate stable ID and slug for every meaning. Preserve meaning-specific links, media, attribution, revision history, and saved preferences. Group meanings through an explicit reviewed configuration, never by removing parentheses or merging similar names automatically. Only published meanings may appear; filters must not reveal drafts or silently discard the meaning opened by a direct link. Existing meaning URLs continue to open their historical meaning. Ambiguous bare words must not become automatic contextual links.
 
+A word with several equestrian meanings should have one discoverable headword with clearly numbered meanings. Preserve each meaning's stable identity, associations, and published status. Activity filters select published meanings before grouping; shared spelling must not admit unrelated meanings into an activity's results. Other published senses may remain available on the word's card with their context clearly labeled.
+
 ### Context labels and parenthetical titles
 
 Use the familiar term as the visible Dictionary headword and show a short context label when needed. Do not invent a longer phrase solely to avoid a parenthetical qualifier. Until the interface supports separate context labels, a concise parenthetical qualifier is acceptable for a standalone meaning. Preserve published IDs, slugs, and useful prior titles as search routes when display wording changes. A display change never combines distinct meanings.

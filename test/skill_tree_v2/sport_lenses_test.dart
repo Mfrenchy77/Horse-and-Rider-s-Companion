@@ -1,0 +1,781 @@
+// ignore_for_file: lines_longer_than_80_chars
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:database_repository/database_repository.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_repository.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/riding_mix_card.dart';
+import 'package:horseandriderscompanion/Theme/theme.dart';
+
+import '../support/app_test_harness.dart';
+
+SkillProgressRecord _progressRecord(
+  String skillId,
+  SkillSubject subject,
+  Map<DifficultyState, LevelState> levels,
+) {
+  return SkillProgressRecord(
+    skillId: skillId,
+    subject: subject,
+    levels: {
+      for (final entry in levels.entries)
+        entry.key: LevelProgress(state: entry.value),
+    },
+  );
+}
+
+class _SlowSwitchStore extends InMemorySkillTreeV2Store {
+  _SlowSwitchStore({
+    required this.profileACompleter,
+    required this.profileAProgress,
+    required this.profileBProgress,
+    required this.failProfileId,
+  });
+
+  final Completer<void> profileACompleter;
+  final Map<String, SkillProgressRecord> profileAProgress;
+  final Map<String, SkillProgressRecord> profileBProgress;
+  final String failProfileId;
+
+  @override
+  Future<Map<String, SkillProgressRecord>> fetchProgress({
+    required SkillSubject subject,
+    required String profileDocId,
+  }) async {
+    if (profileDocId == failProfileId) {
+      throw StateError('permission-denied');
+    }
+    if (profileDocId == 'rider-a') {
+      await profileACompleter.future;
+      return profileAProgress;
+    }
+    if (profileDocId == 'rider-b') {
+      return profileBProgress;
+    }
+    return const {};
+  }
+}
+
+class _StubDictionaryRepo extends DictionaryRepository {
+  _StubDictionaryRepo(this._entries, {super.firestore});
+
+  final List<DictionaryEntry> _entries;
+
+  @override
+  Future<Map<String, String>> skillLabels() async => const {};
+
+  @override
+  Future<List<DictionaryEntry>> load() async => _entries;
+}
+
+class _EmptyTermOfTheWeekRepo extends TermOfTheWeekRepository {
+  const _EmptyTermOfTheWeekRepo();
+
+  @override
+  Future<TermOfTheWeekEdition?> fetchCurrent() async => null;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SportLensRegistry registry;
+  late List<CurriculumSkill> skills;
+  late List<DictionaryEntry> seedEntries;
+
+  setUpAll(() async {
+    SportLensRepository.resetCacheForTest();
+    registry = await const SportLensRepository().load();
+    skills = await const AssetCurriculumV2Loader().loadSkills();
+    final rawSeed =
+        (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
+                as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+    seedEntries = [for (final item in rawSeed) DictionaryEntry(item)];
+  });
+
+  group('Sport Lenses registry & Riding Mix pure calculations', () {
+    test(
+      'bundled assets/sport_lenses.json resolves cleanly against live curriculum and 463-entry seed',
+      () {
+        expect(registry.schemaVersion, 1);
+        expect(registry.registryVersion, '1.0.0');
+        expect(registry.activities.map((a) => a.id).toList(), [
+          'trail_riding',
+          'working_equitation',
+          'hunter_jumper',
+          'eventing',
+          'reining',
+          'working_cow_horse',
+          'dressage',
+          'driving',
+        ]);
+
+        final skillById = {for (final s in skills) s.id: s};
+        final entryById = {for (final e in seedEntries) e.id: e};
+        final categories = seedEntries
+            .expand((e) => e.strings('categories'))
+            .toSet();
+
+        var totalItems = 0;
+        for (final activity in registry.activities) {
+          for (final subject in [SkillSubject.rider, SkillSubject.horse]) {
+            for (final item in activity.itemsForSubject(subject)) {
+              final skill = skillById[item.skillId];
+              expect(skill, isNotNull, reason: '${activity.id}/${item.skillId}');
+              expect(skill!.subject, subject);
+              for (final level in item.creditedLevels) {
+                expect(
+                  skill.availableLevels,
+                  contains(level),
+                  reason: '${activity.id}/${item.skillId}/$level',
+                );
+              }
+              totalItems += 1;
+            }
+          }
+          for (final cat in [
+            ...activity.dictionary.categories,
+            ...activity.dictionary.excludeCategories,
+          ]) {
+            expect(categories, contains(cat), reason: '${activity.id}/$cat');
+          }
+          for (final termId in [
+            ...activity.dictionary.termIds,
+            ...activity.dictionary.excludeTermIds,
+          ]) {
+            expect(
+              entryById[termId]?.published,
+              isTrue,
+              reason: '${activity.id}/$termId',
+            );
+          }
+        }
+        expect(totalItems, 587);
+      },
+    );
+
+    test(
+      'matches all seven synthetic Riding Mix profiles from verify_sport_lenses.cjs',
+      () {
+        RidingMixResult runRider(
+          Map<String, SkillProgressRecord> progress, {
+          String profileId = 'demo-rider',
+        }) => computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: profileId,
+          loadedProfileKey: 'rider:$profileId',
+          loadStatus: SkillProfileLoadStatus.loaded,
+          authorized: true,
+          skills: skills,
+          progressBySkillId: progress,
+        );
+
+        // 1. Brand-new beginner
+        final beginner = runRider(const {});
+        expect(beginner.state, RidingMixState.newProfile);
+        expect(beginner.shares, isEmpty);
+
+        // 2. Foundations only -> Everyday Horsemanship
+        final foundations = runRider({
+          'rider.mounted.walk': _progressRecord(
+            'rider.mounted.walk',
+            SkillSubject.rider,
+            {DifficultyState.Introductory: LevelState.PROFICIENT},
+          ),
+          'rider.husbandry.grooming': _progressRecord(
+            'rider.husbandry.grooming',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.in_hand.leading': _progressRecord(
+            'rider.in_hand.leading',
+            SkillSubject.rider,
+            {DifficultyState.Introductory: LevelState.LEARNING},
+          ),
+        });
+        expect(foundations.state, RidingMixState.everydayHorsemanship);
+        expect(foundations.shares, isEmpty);
+        expect(foundations.foundationSkills, hasLength(3));
+
+        // 3. Sliding Stop only -> 54.1 / 40.5 / 5.4 (early mix)
+        final slidingStop = runRider({
+          'rider.mounted.sliding_stop': _progressRecord(
+            'rider.mounted.sliding_stop',
+            SkillSubject.rider,
+            {DifficultyState.Advanced: LevelState.PROFICIENT},
+          ),
+        });
+        expect(slidingStop.state, RidingMixState.mix);
+        expect(slidingStop.earlyMix, isTrue);
+        expect(
+          slidingStop.shares.map((s) => (s.activity.id, s.displayPercent)),
+          [
+            ('reining', '54.1%'),
+            ('working_cow_horse', '40.5%'),
+            ('working_equitation', '5.4%'),
+          ],
+        );
+
+        // 4. Trail rider -> 77.7 / 14.2 / 8.1
+        final trail = runRider({
+          'rider.mounted.walk': _progressRecord(
+            'rider.mounted.walk',
+            SkillSubject.rider,
+            {DifficultyState.Advanced: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.terrain_obstacles': _progressRecord(
+            'rider.mounted.terrain_obstacles',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.riding_with_others': _progressRecord(
+            'rider.mounted.riding_with_others',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.LEARNING},
+          ),
+          'rider.theory.trail_planning_navigation': _progressRecord(
+            'rider.theory.trail_planning_navigation',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+        });
+        expect(trail.state, RidingMixState.mix);
+        expect(trail.earlyMix, isFalse);
+        expect(
+          trail.shares.map((s) => (s.activity.id, s.displayPercent)),
+          [
+            ('trail_riding', '77.7%'),
+            ('eventing', '14.2%'),
+            ('working_equitation', '8.1%'),
+          ],
+        );
+
+        // 5. Jumper -> 37.0 / 29.6 / 13.8 / 11.5 / 8.0 (early mix)
+        final jumper = runRider({
+          'rider.mounted.jumping': _progressRecord(
+            'rider.mounted.jumping',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.canter': _progressRecord(
+            'rider.mounted.canter',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.flying_lead_changes': _progressRecord(
+            'rider.mounted.flying_lead_changes',
+            SkillSubject.rider,
+            {DifficultyState.Advanced: LevelState.LEARNING},
+          ),
+        });
+        expect(jumper.state, RidingMixState.mix);
+        expect(jumper.earlyMix, isTrue);
+        expect(
+          jumper.shares.map((s) => (s.activity.id, s.displayPercent)),
+          [
+            ('hunter_jumper', '37.0%'),
+            ('eventing', '29.6%'),
+            ('dressage', '13.8%'),
+            ('reining', '11.5%'),
+            ('working_cow_horse', '8.0%'),
+          ],
+        );
+
+        // 6. All-arounder -> all 8 activities represented
+        final allAround = runRider({
+          'rider.mounted.jumping': _progressRecord(
+            'rider.mounted.jumping',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.sliding_stop': _progressRecord(
+            'rider.mounted.sliding_stop',
+            SkillSubject.rider,
+            {DifficultyState.Advanced: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.cattle_work': _progressRecord(
+            'rider.mounted.cattle_work',
+            SkillSubject.rider,
+            {DifficultyState.Introductory: LevelState.LEARNING},
+          ),
+          'rider.mounted.shoulder_in': _progressRecord(
+            'rider.mounted.shoulder_in',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.mounted.object_handling': _progressRecord(
+            'rider.mounted.object_handling',
+            SkillSubject.rider,
+            {DifficultyState.Intermediate: LevelState.PROFICIENT},
+          ),
+          'rider.driving.harnessing_hitching': _progressRecord(
+            'rider.driving.harnessing_hitching',
+            SkillSubject.rider,
+            {DifficultyState.Introductory: LevelState.PROFICIENT},
+          ),
+          'rider.theory.trail_planning_navigation': _progressRecord(
+            'rider.theory.trail_planning_navigation',
+            SkillSubject.rider,
+            {DifficultyState.Introductory: LevelState.PROFICIENT},
+          ),
+        });
+        expect(allAround.state, RidingMixState.mix);
+        expect(allAround.shares, hasLength(8));
+
+        // 7. Explicit Horse profile -> 83.3 / 16.7 (early mix, Horse only)
+        final horse = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.horse,
+          profileDocId: 'horse-demo',
+          loadedProfileKey: 'horse:horse-demo',
+          loadStatus: SkillProfileLoadStatus.loaded,
+          authorized: true,
+          skills: skills,
+          progressBySkillId: {
+            'horse.mounted.cattle_work': _progressRecord(
+              'horse.mounted.cattle_work',
+              SkillSubject.horse,
+              {DifficultyState.Intermediate: LevelState.PROFICIENT},
+            ),
+            'horse.mounted.rollback': _progressRecord(
+              'horse.mounted.rollback',
+              SkillSubject.horse,
+              {DifficultyState.Advanced: LevelState.LEARNING},
+            ),
+            'horse.mounted.walk': _progressRecord(
+              'horse.mounted.walk',
+              SkillSubject.horse,
+              {DifficultyState.Introductory: LevelState.PROFICIENT},
+            ),
+            // Rider skill must be ignored for Horse profile.
+            'rider.mounted.jumping': _progressRecord(
+              'rider.mounted.jumping',
+              SkillSubject.rider,
+              {DifficultyState.Advanced: LevelState.PROFICIENT},
+            ),
+          },
+        );
+        expect(horse.state, RidingMixState.mix);
+        expect(horse.earlyMix, isTrue);
+        expect(
+          horse.shares.map((s) => (s.activity.id, s.displayPercent)),
+          [
+            ('working_cow_horse', '83.3%'),
+            ('reining', '16.7%'),
+          ],
+        );
+      },
+    );
+
+    test(
+      'enforces strict isolation, unavailable states, malformed raw-state rejection, and single-skill mass',
+      () {
+        final sampleProgress = {
+          'rider.mounted.sliding_stop': _progressRecord(
+            'rider.mounted.sliding_stop',
+            SkillSubject.rider,
+            {DifficultyState.Advanced: LevelState.PROFICIENT},
+          ),
+        };
+
+        // Loading / error / mismatched key / unauthorized / null horse -> unavailable
+        expect(
+          computeRidingMix(
+            registry: registry,
+            subject: SkillSubject.rider,
+            profileDocId: 'p1',
+            loadedProfileKey: 'rider:p1',
+            loadStatus: SkillProfileLoadStatus.loading,
+            authorized: true,
+            skills: skills,
+            progressBySkillId: sampleProgress,
+          ).state,
+          RidingMixState.unavailable,
+        );
+        expect(
+          computeRidingMix(
+            registry: registry,
+            subject: SkillSubject.rider,
+            profileDocId: 'p1',
+            loadedProfileKey: 'rider:p1',
+            loadStatus: SkillProfileLoadStatus.error,
+            authorized: true,
+            skills: skills,
+            progressBySkillId: sampleProgress,
+          ).state,
+          RidingMixState.unavailable,
+        );
+        expect(
+          computeRidingMix(
+            registry: registry,
+            subject: SkillSubject.rider,
+            profileDocId: 'p2',
+            loadedProfileKey: 'rider:p1',
+            loadStatus: SkillProfileLoadStatus.loaded,
+            authorized: true,
+            skills: skills,
+            progressBySkillId: sampleProgress,
+          ).state,
+          RidingMixState.unavailable,
+        );
+        expect(
+          computeRidingMix(
+            registry: registry,
+            subject: SkillSubject.horse,
+            profileDocId: null,
+            loadedProfileKey: 'horse:none',
+            loadStatus: SkillProfileLoadStatus.idle,
+            authorized: false,
+            skills: skills,
+            progressBySkillId: sampleProgress,
+          ).state,
+          RidingMixState.unavailable,
+        );
+
+        // Malformed raw state does NOT manufacture LEARNING evidence.
+        final strictParsed = extractStrictRawLevels({
+          'levels': {
+            'advanced': {'state': 'CORRUPTED_UNKNOWN_STATE'},
+            'intermediate': {'state': 'NO_PROGRESS'},
+          },
+        });
+        expect(strictParsed, isEmpty);
+        final corruptedResult = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'p1',
+          loadedProfileKey: 'rider:p1',
+          loadStatus: SkillProfileLoadStatus.loaded,
+          authorized: true,
+          skills: skills,
+          progressBySkillId: sampleProgress,
+          strictRawLevelsOverride: {'rider.mounted.sliding_stop': strictParsed},
+        );
+        expect(corruptedResult.state, RidingMixState.newProfile);
+
+        // Single skill recorded at BOTH Intermediate Proficient (0.7) and
+        // Advanced Learning (0.35) counts ONCE using greatest credit product (0.7).
+        final multiLevel = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'p1',
+          loadedProfileKey: 'rider:p1',
+          loadStatus: SkillProfileLoadStatus.loaded,
+          authorized: true,
+          skills: skills,
+          progressBySkillId: {
+            'rider.mounted.jumping': _progressRecord(
+              'rider.mounted.jumping',
+              SkillSubject.rider,
+              {
+                DifficultyState.Introductory: LevelState.PROFICIENT,
+                DifficultyState.Intermediate: LevelState.PROFICIENT,
+                DifficultyState.Advanced: LevelState.LEARNING,
+              },
+            ),
+          },
+        );
+        expect(multiLevel.distinctiveSkillCount, 1);
+        expect(multiLevel.totalEvidence, closeTo(0.7, 1e-9));
+      },
+    );
+
+    test(
+      'Dictionary published-first filtering separates About vs Shared and preserves grouped headwords',
+      () {
+        final hj = registry.activityById('hunter_jumper')!;
+        final eventing = registry.activityById('eventing')!;
+        final trail = registry.activityById('trail_riding')!;
+
+        // Include a synthetic unpublished draft to verify drafts never leak.
+        final withDraft = [
+          ...seedEntries,
+          DictionaryEntry({
+            'id': 'draft-jump-secret',
+            'slug': 'draft-jump-secret',
+            'term': 'Draft Jump Secret',
+            'definition': 'Private draft',
+            'explanation': 'Private',
+            'categories': ['Jumping'],
+            'status': 'draft',
+            'contextual': false,
+          }),
+        ];
+
+        final hjFiltered = filterDictionaryForActivity(
+          entries: withDraft,
+          activity: hj,
+        );
+        expect(hjFiltered.eligibleIds, contains('optimum-time'));
+        expect(hjFiltered.eligibleIds, isNot(contains('optimum-time-eventing')));
+        expect(hjFiltered.eligibleIds, isNot(contains('coffin-jump')));
+        expect(hjFiltered.eligibleIds, isNot(contains('draft-jump-secret')));
+
+        final evFiltered = filterDictionaryForActivity(
+          entries: seedEntries,
+          activity: eventing,
+        );
+        expect(
+          evFiltered.aboutActivity.any((e) => e.id == 'optimum-time-eventing'),
+          isTrue,
+        );
+        expect(
+          evFiltered.sharedSkills.any((e) => e.id == 'optimum-time'),
+          isTrue,
+        );
+
+        final trailFiltered = filterDictionaryForActivity(
+          entries: seedEntries,
+          activity: trail,
+        );
+        expect(
+          trailFiltered.aboutActivity.any((e) => e.id == 'pace-speed'),
+          isTrue,
+        );
+        expect(trailFiltered.eligibleIds, isNot(contains('pace-gait')));
+      },
+    );
+  });
+
+  group('SkillTreeV2Cubit profile-switch race safety & activity navigation', () {
+    test(
+      'drops stale async profile completion on rapid switch and marks errors unavailable',
+      () async {
+        final slowA = Completer<void>();
+        final store = _SlowSwitchStore(
+          profileACompleter: slowA,
+          profileAProgress: {
+            'rider.mounted.sliding_stop': _progressRecord(
+              'rider.mounted.sliding_stop',
+              SkillSubject.rider,
+              {DifficultyState.Advanced: LevelState.PROFICIENT},
+            ),
+          },
+          profileBProgress: {
+            'rider.mounted.jumping': _progressRecord(
+              'rider.mounted.jumping',
+              SkillSubject.rider,
+              {DifficultyState.Intermediate: LevelState.PROFICIENT},
+            ),
+          },
+          failProfileId: 'rider-denied',
+        );
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(store: store),
+        );
+        addTearDown(cubit.close);
+
+        await cubit.initialize(
+          initialSubject: SkillSubject.rider,
+        );
+
+        // Start slow load for rider-a, immediately switch to rider-b.
+        final loadA = cubit.syncProfile(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider-a',
+        );
+        await cubit.syncProfile(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider-b',
+        );
+        expect(cubit.state.loadedProfileKey, 'rider:rider-b');
+        expect(cubit.state.profileLoadStatus, SkillProfileLoadStatus.loaded);
+        expect(cubit.state.progressBySkillId.keys, ['rider.mounted.jumping']);
+
+        // Late completion of rider-a MUST NOT overwrite rider-b.
+        slowA.complete();
+        await loadA;
+        expect(cubit.state.loadedProfileKey, 'rider:rider-b');
+        expect(cubit.state.progressBySkillId.keys, ['rider.mounted.jumping']);
+
+        // Failed / denied load sets profileLoadStatus.error & clears key.
+        await cubit.syncProfile(
+          subject: SkillSubject.rider,
+          profileDocId: 'rider-denied',
+        );
+        expect(cubit.state.profileLoadStatus, SkillProfileLoadStatus.error);
+        expect(cubit.state.loadedProfileKey, isNull);
+        expect(cubit.state.progressBySkillId, isEmpty);
+      },
+    );
+
+    test(
+      'clears activity filter when opening an explicit skill outside the activity',
+      () async {
+        final store = await const AssetCurriculumV2Loader().loadInMemoryStore();
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(store: store),
+        );
+        addTearDown(cubit.close);
+
+        await cubit.initialize(
+          initialSubject: SkillSubject.rider,
+          initialActivityId: 'reining',
+        );
+        expect(cubit.state.selectedActivityId, 'reining');
+
+        // Opening a Driving skill (outside Reining) clears the Reining filter
+        // while preserving Subject and level.
+        final drivingSkill = cubit.state.skills.firstWhere(
+          (s) => s.id == 'rider.driving.harnessing_hitching',
+        );
+        cubit.openSkillInExplore(
+          drivingSkill,
+          level: DifficultyState.Introductory,
+        );
+        expect(cubit.state.selectedActivityId, isNull);
+        expect(cubit.state.selectedSkillId, drivingSkill.id);
+        expect(cubit.state.selectedLevel, DifficultyState.Introductory);
+      },
+    );
+  });
+
+  group('RidingMixCard & Dictionary Explore by Activity widgets', () {
+    testWidgets(
+      'RidingMixCard renders active mix, early notice, contributing skills, and Show all toggle',
+      (tester) async {
+        final mix = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'demo',
+          loadedProfileKey: 'rider:demo',
+          loadStatus: SkillProfileLoadStatus.loaded,
+          authorized: true,
+          skills: skills,
+          progressBySkillId: {
+            'rider.mounted.jumping': _progressRecord(
+              'rider.mounted.jumping',
+              SkillSubject.rider,
+              {DifficultyState.Intermediate: LevelState.PROFICIENT},
+            ),
+            'rider.mounted.flying_lead_changes': _progressRecord(
+              'rider.mounted.flying_lead_changes',
+              SkillSubject.rider,
+              {DifficultyState.Advanced: LevelState.LEARNING},
+            ),
+          },
+        );
+
+        String? exploredId;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: mainThemeDark,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: RidingMixCard(
+                  subject: SkillSubject.rider,
+                  profileLabel: 'Matt',
+                  result: mix,
+                  activities: registry.discoveryActivities,
+                  onExploreActivity: (id) => exploredId = id,
+                  onOpenDictionaryForActivity: (_) {},
+                  onSelectSkill: (_, __) {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('Your Riding Mix'), findsOneWidget);
+        expect(find.byKey(const Key('ridingMixEarlyNotice')), findsOneWidget);
+        expect(
+          find.byKey(const Key('ridingMixShare_hunter_jumper')),
+          findsOneWidget,
+        );
+        expect(find.text('37.0%'), findsOneWidget);
+        // Only top 3 visible initially; 4th & 5th behind toggle.
+        expect(find.byKey(const Key('ridingMixShare_reining')), findsNothing);
+        await tester.tap(find.byKey(const Key('ridingMixToggleAllButton')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('ridingMixShare_reining')), findsOneWidget);
+        expect(find.text('Jumping'), findsOneWidget);
+        expect(find.text('Flying Lead Changes'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const Key('ridingMixExplore_hunter_jumper')),
+        );
+        expect(exploredId, 'hunter_jumper');
+      },
+    );
+
+    testWidgets(
+      'DictionaryPage Explore by Activity splits About vs Shared and labels Other meanings on grouped Optimum Time',
+      (tester) async {
+        final harness = await AppTestHarness.create();
+        addTearDown(harness.close);
+        final repo = _StubDictionaryRepo(
+          seedEntries,
+          firestore: FakeFirebaseFirestore(),
+        );
+
+        await tester.pumpWidget(
+          BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp(
+              theme: mainThemeDark,
+              home: DictionaryPage(
+                repository: repo,
+                termOfTheWeekRepository: const _EmptyTermOfTheWeekRepo(),
+                initialActivityId: 'hunter_jumper',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('dictionaryAboutActivityHeading')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('About Hunter / Jumper'), findsOneWidget);
+        expect(
+          find.byKey(const Key('dictionarySharedSkillsExpansion')),
+          findsOneWidget,
+        );
+        // Coffin Jump (Eventing) must be excluded under Hunter / Jumper.
+        expect(find.text('Coffin Jump'), findsNothing);
+
+        // Opening Optimum Time with Hunter / Jumper active distinguishes
+        // Jumping sense from Eventing sense under "Other meanings".
+        await tester.pumpWidget(
+          BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp(
+              theme: mainThemeDark,
+              home: DictionaryPage(
+                slug: 'optimum-time',
+                initialActivityId: 'hunter_jumper',
+                repository: repo,
+                termOfTheWeekRepository: const _EmptyTermOfTheWeekRepo(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('dictionaryGroupedSenses')), findsOneWidget);
+        expect(
+          find.byKey(const Key('dictionaryOtherMeaningsHeading')),
+          findsOneWidget,
+        );
+        expect(find.text('1. Jumping'), findsOneWidget);
+        expect(find.text('2. Eventing'), findsOneWidget);
+      },
+    );
+  });
+}

@@ -20,6 +20,10 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_ca
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_repository.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/explore_by_activity_bar.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/share_helper.dart';
 
@@ -28,16 +32,20 @@ class DictionaryPage extends StatefulWidget {
     super.key,
     this.slug,
     this.initialQuery = '',
+    this.initialActivityId,
     this.repository,
     this.knownTermsRepository,
     this.termOfTheWeekRepository,
+    this.sportLensRepository,
   });
   static const path = '/Dictionary';
   final String? slug;
   final String initialQuery;
+  final String? initialActivityId;
   final DictionaryRepository? repository;
   final KnownTermsRepository? knownTermsRepository;
   final TermOfTheWeekRepository? termOfTheWeekRepository;
+  final SportLensRepository? sportLensRepository;
 
   @override
   State<DictionaryPage> createState() => _DictionaryPageState();
@@ -47,10 +55,27 @@ class _DictionaryPageState extends State<DictionaryPage> {
   late final repository = widget.repository ?? DictionaryRepository();
   late final _termOfTheWeekRepository =
       widget.termOfTheWeekRepository ?? const TermOfTheWeekRepository();
+  late final _sportLensRepository =
+      widget.sportLensRepository ?? const SportLensRepository();
   late Future<List<DictionaryEntry>> _entries = _load();
   late final Future<TermOfTheWeekEdition?> _termOfTheWeek =
       _termOfTheWeekRepository.fetchCurrent();
+  SportLensRegistry? _sportLensRegistry = SportLensRepository.cachedRegistry;
   Map<String, String> _skillLabels = {};
+
+  @override
+  void initState() {
+    super.initState();
+    if (_sportLensRegistry == null) {
+      _sportLensRepository.load().then(
+        (registry) {
+          if (!mounted) return;
+          setState(() => _sportLensRegistry = registry);
+        },
+        onError: (_) {},
+      );
+    }
+  }
 
   Future<List<DictionaryEntry>> _load() async {
     try {
@@ -67,6 +92,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
   late final _search = TextEditingController(text: widget.initialQuery);
   String? _category;
   String? _letter;
+  late String? _activityId = widget.initialActivityId;
   bool _showBrowseFilters = false;
   bool _detailsExpanded = false;
   String? _selectedSenseId;
@@ -77,6 +103,9 @@ class _DictionaryPageState extends State<DictionaryPage> {
     if (oldWidget.slug != widget.slug) {
       _detailsExpanded = false;
       _selectedSenseId = null;
+    }
+    if (oldWidget.initialActivityId != widget.initialActivityId) {
+      _activityId = widget.initialActivityId;
     }
   }
 
@@ -317,15 +346,46 @@ class _DictionaryPageState extends State<DictionaryPage> {
   Widget _browse(List<DictionaryEntry> entries) {
     final identity = DictionaryContributorIdentity.fromContext(context);
     final categories = _categoriesFor(entries);
-    final matches = DictionaryRepository.search(
-      entries,
-      query: _search.text,
-      category: _category,
-      letter: _letter,
-    );
-    final browseItems = _buildBrowseItems(matches);
+    final selectedActivity = _sportLensRegistry?.activityById(_activityId);
+
+    final activityFilter = selectedActivity == null
+        ? null
+        : filterDictionaryForActivity(
+            entries: entries,
+            activity: selectedActivity,
+          );
+
+    final aboutMatches = activityFilter == null
+        ? DictionaryRepository.search(
+            entries,
+            query: _search.text,
+            category: _category,
+            letter: _letter,
+          )
+        : DictionaryRepository.search(
+            activityFilter.aboutActivity,
+            query: _search.text,
+            category: _category,
+            letter: _letter,
+          );
+    final sharedMatches = activityFilter == null
+        ? const <DictionaryEntry>[]
+        : DictionaryRepository.search(
+            activityFilter.sharedSkills,
+            query: _search.text,
+            category: _category,
+            letter: _letter,
+          );
+
+    final aboutItems = _buildBrowseItems(aboutMatches);
+    final sharedItems = _buildBrowseItems(sharedMatches);
+    final totalMeaningMatches = aboutMatches.length + sharedMatches.length;
+    final totalCardCount = aboutItems.length + sharedItems.length;
     final hasFilters =
-        _search.text.trim().isNotEmpty || _category != null || _letter != null;
+        _search.text.trim().isNotEmpty ||
+        _category != null ||
+        _letter != null ||
+        selectedActivity != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -389,6 +449,23 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         ),
                 ),
               ),
+              const SizedBox(height: 10),
+              if (_sportLensRegistry != null)
+                ExploreByActivityBar(
+                  keyPrefix: 'dictionaryActivity',
+                  activities: _sportLensRegistry!.discoveryActivities,
+                  selectedActivityId: selectedActivity?.id,
+                  onSelectActivity: (activityId) => setState(() {
+                    _activityId = activityId;
+                  }),
+                  crossLinkLabel: 'Explore skills in Skill Tree',
+                  onCrossLinkTap: selectedActivity == null
+                      ? null
+                      : () => SkillTreePage.openActivity(
+                          GoRouter.of(context),
+                          selectedActivity.id,
+                        ),
+                ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -494,11 +571,18 @@ class _DictionaryPageState extends State<DictionaryPage> {
                       _search.clear();
                       _category = null;
                       _letter = null;
+                      _activityId = null;
                     }),
                     icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
                     label: Text(
-                      'Clear filters (${browseItems.length} '
-                      '${browseItems.length == 1 ? 'term' : 'terms'})',
+                      selectedActivity != null &&
+                              totalMeaningMatches != totalCardCount
+                          ? 'Clear filters ($totalMeaningMatches '
+                                '${totalMeaningMatches == 1 ? 'meaning' : 'meanings'}' // ignore: lines_longer_than_80_chars
+                                ' · $totalCardCount '
+                                '${totalCardCount == 1 ? 'card' : 'cards'})'
+                          : 'Clear filters ($totalCardCount '
+                                '${totalCardCount == 1 ? 'term' : 'terms'})',
                     ),
                   ),
                 ),
@@ -507,7 +591,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
           ),
         ),
         const SizedBox(height: 16),
-        if (browseItems.isEmpty)
+        if (totalCardCount == 0)
           AppSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,9 +608,56 @@ class _DictionaryPageState extends State<DictionaryPage> {
               ],
             ),
           )
-        else
+        else if (selectedActivity != null) ...[
+          if (aboutItems.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                'About ${selectedActivity.label} (${aboutMatches.length})',
+                key: const Key('dictionaryAboutActivityHeading'),
+                style: AppTokens.sectionTitleStyle(context),
+              ),
+            ),
+            _wordIndex(
+              aboutItems,
+              showLetterHeaders: false,
+            ),
+          ],
+          if (sharedItems.isNotEmpty)
+            AppSurfaceCard(
+              key: const Key('dictionarySharedSkillsExpansion'),
+              padding: EdgeInsets.zero,
+              child: Theme(
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  title: Text(
+                    'Shared skills and terms (${sharedMatches.length})',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Broader horsemanship definitions connected through '
+                    'shared skills.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppTokens.secondaryTextColor(context),
+                    ),
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  children: [
+                    _wordIndex(
+                      sharedItems,
+                      showLetterHeaders: false,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ] else
           _wordIndex(
-            browseItems,
+            aboutItems,
             showLetterHeaders: _search.text.trim().isEmpty && _letter == null,
           ),
       ],
@@ -634,7 +765,14 @@ class _DictionaryPageState extends State<DictionaryPage> {
       padding: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-        onTap: () => context.push('/Dictionary/${item.slug}'),
+        onTap: () {
+          final activity = _sportLensRegistry?.activityById(_activityId);
+          context.push(
+            activity == null
+                ? '/Dictionary/${item.slug}'
+                : '/Dictionary/${item.slug}?activity=${activity.id}',
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppTokens.spaceMd,
@@ -801,20 +939,78 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     const SizedBox(height: 12),
                   ],
                   if (groupSenses.length > 1)
-                    Column(
-                      key: const Key('dictionaryGroupedSenses'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
-                      children: [
-                        for (final sense in groupSenses)
-                          _senseCard(
-                            sense,
-                            selected: sense.entry.id == entry.id,
-                            onSelect: () => setState(() {
-                              _selectedSenseId = sense.spec.entryId;
-                            }),
-                          ),
-                      ],
+                    Builder(
+                      builder: (context) {
+                        final selectedActivity = _sportLensRegistry
+                            ?.activityById(_activityId);
+                        final eligibleIds = selectedActivity == null
+                            ? null
+                            : filterDictionaryForActivity(
+                                entries: entries,
+                                activity: selectedActivity,
+                              ).eligibleIds;
+                        final matchingSenses = eligibleIds == null
+                            ? groupSenses
+                            : groupSenses
+                                  .where(
+                                    (s) => eligibleIds.contains(s.entry.id),
+                                  )
+                                  .toList();
+                        final otherSenses = eligibleIds == null
+                            ? const <ResolvedDictionarySense>[]
+                            : groupSenses
+                                  .where(
+                                    (s) => !eligibleIds.contains(s.entry.id),
+                                  )
+                                  .toList();
+                        final primarySenses = matchingSenses.isNotEmpty
+                            ? matchingSenses
+                            : groupSenses;
+                        final secondarySenses = matchingSenses.isNotEmpty
+                            ? otherSenses
+                            : const <ResolvedDictionarySense>[];
+
+                        return Column(
+                          key: const Key('dictionaryGroupedSenses'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 10,
+                          children: [
+                            for (final sense in primarySenses)
+                              _senseCard(
+                                sense,
+                                selected: sense.entry.id == entry.id,
+                                onSelect: () => setState(() {
+                                  _selectedSenseId = sense.spec.entryId;
+                                }),
+                              ),
+                            if (secondarySenses.isNotEmpty) ...[
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  'Other meanings',
+                                  key: const Key(
+                                    'dictionaryOtherMeaningsHeading',
+                                  ),
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: AppTokens.secondaryTextColor(
+                                      context,
+                                    ),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              for (final sense in secondarySenses)
+                                _senseCard(
+                                  sense,
+                                  selected: sense.entry.id == entry.id,
+                                  onSelect: () => setState(() {
+                                    _selectedSenseId = sense.spec.entryId;
+                                  }),
+                                ),
+                            ],
+                          ],
+                        );
+                      },
                     )
                   else
                     DecoratedBox(

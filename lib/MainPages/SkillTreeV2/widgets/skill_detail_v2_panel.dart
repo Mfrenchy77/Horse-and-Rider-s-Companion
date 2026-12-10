@@ -330,21 +330,37 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                     ),
                     child: child,
                   ),
-              child: Wrap(
-                spacing: AppTokens.spaceXs,
-                runSpacing: AppTokens.spaceXs,
-                children: [
-                  for (final level in skill.availableLevels)
-                    _buildLevelChoiceChip(
-                      context: context,
-                      skill: skill,
-                      level: level,
-                      selected: selectedLevel == level,
-                      selfState: progress?.levels[level]?.state,
-                      isVerified:
-                          verification?.levels.containsKey(level) ?? false,
-                    ),
-                ],
+              child: Builder(
+                builder: (context) {
+                  final credited = widget.state
+                      .creditedLevelsForSelectedActivity(skill.id);
+                  final displayedLevels =
+                      (credited != null && credited.isNotEmpty)
+                      ? [
+                          for (final level in skill.availableLevels)
+                            if (credited.contains(level)) level,
+                        ]
+                      : skill.availableLevels;
+                  final levelsToShow = displayedLevels.isNotEmpty
+                      ? displayedLevels
+                      : skill.availableLevels;
+                  return Wrap(
+                    spacing: AppTokens.spaceXs,
+                    runSpacing: AppTokens.spaceXs,
+                    children: [
+                      for (final level in levelsToShow)
+                        _buildLevelChoiceChip(
+                          context: context,
+                          skill: skill,
+                          level: level,
+                          selected: selectedLevel == level,
+                          selfState: progress?.levels[level]?.state,
+                          isVerified:
+                              verification?.levels.containsKey(level) ?? false,
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
           Wrap(

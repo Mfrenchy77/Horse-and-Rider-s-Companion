@@ -116,6 +116,9 @@ Skill Families exist to give riders and trainers a predictable mental map when b
 3. **Stable Ordering via `sortOrder`:**
    - Families within a Category and skills within a Family use integer `sortOrder` increments of `10` (`10, 20, 30...`) from foundational/everyday to specialized, allowing new skills or families to be inserted cleanly (e.g., at `15` or `25`) without renumbering the entire curriculum.
 
+### 2.4 Explore by Activity & Riding Mix
+Activities offer different ways to explore shared horsemanship skills. Activity filters reuse existing skill identities, Subjects, difficulty levels, and standards; they do not create duplicate assessments or require proficiency in a discipline. An optional Riding Mix describes the relative connections among an explicitly selected profile's own marked skills. It is not a completion percentage, readiness measure, qualification, or requirement. Foundations support every activity without producing artificial equal shares. Rider and Horse records remain independent, and instructor verification remains separate. Unrecorded curriculum additions never reduce recorded achievement.
+
 ---
 
 ## 3. Classifying New Suggestions

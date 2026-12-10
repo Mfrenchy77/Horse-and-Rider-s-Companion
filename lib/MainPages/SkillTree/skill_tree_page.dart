@@ -10,15 +10,18 @@ class SkillTreePage extends StatelessWidget {
     this.initialSkillId,
     this.initialLevel,
     this.initialStartDiscover = false,
+    this.initialActivityId,
   });
 
   final String? initialSkillId;
   final DifficultyState? initialLevel;
   final bool initialStartDiscover;
+  final String? initialActivityId;
 
   static const path = '/SkillTree';
   static const name = 'SkillTree';
   static const skillPathParam = 'skillId';
+  static const activityQueryParam = 'activity';
   static const startQueryParam = 'start';
   static const startDiscoverValue = 'discover';
   static const legacySkillsListPath = 'Skills';
@@ -37,6 +40,14 @@ class SkillTreePage extends StatelessWidget {
         skillPathParam: id,
         if (level != null && level != DifficultyState.All) 'level': level.name,
       },
+    );
+  }
+
+  /// Opens the Skill Tree filtered to a curated Explore by Activity lens.
+  static void openActivity(GoRouter router, String activityId) {
+    router.goNamed(
+      name,
+      queryParameters: {activityQueryParam: activityId},
     );
   }
 
@@ -63,6 +74,7 @@ class SkillTreePage extends StatelessWidget {
       initialSkillId: initialSkillId,
       initialLevel: initialLevel,
       initialStartDiscover: initialStartDiscover,
+      initialActivityId: initialActivityId,
     );
   }
 }

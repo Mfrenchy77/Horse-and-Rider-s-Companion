@@ -2,6 +2,8 @@ import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/riding_mix_card.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -13,12 +15,20 @@ class AbilitySummaryV2View extends StatelessWidget {
     required this.onBrowseRealm,
     required this.onExploreSkills,
     required this.onSelectSkill,
+    this.profileDocId,
+    this.isBrowsingHorseWithoutProfile = false,
+    this.onExploreActivity,
+    this.onOpenDictionaryForActivity,
     this.canVerify = false,
     this.onOpenReviewVerifications,
   });
 
   final SkillTreeV2State state;
   final String? profileLabel;
+  final String? profileDocId;
+  final bool isBrowsingHorseWithoutProfile;
+  final ValueChanged<String>? onExploreActivity;
+  final ValueChanged<String>? onOpenDictionaryForActivity;
   final bool canVerify;
   final ValueChanged<SkillCategory> onBrowseRealm;
   final VoidCallback onExploreSkills;
@@ -109,6 +119,31 @@ class AbilitySummaryV2View extends StatelessWidget {
             ],
           ),
         ),
+        if (state.sportLensRegistry != null &&
+            onExploreActivity != null &&
+            onOpenDictionaryForActivity != null)
+          RidingMixCard(
+            subject: state.subject,
+            profileLabel: profileLabel,
+            isBrowsingHorseWithoutProfile: isBrowsingHorseWithoutProfile,
+            activities: state.sportLensRegistry!.discoveryActivities,
+            result: computeRidingMix(
+              registry: state.sportLensRegistry!,
+              subject: state.subject,
+              profileDocId: isBrowsingHorseWithoutProfile ? null : profileDocId,
+              loadedProfileKey: state.loadedProfileKey,
+              loadStatus: state.profileLoadStatus,
+              authorized:
+                  !isBrowsingHorseWithoutProfile &&
+                  profileDocId != null &&
+                  profileDocId!.trim().isNotEmpty,
+              skills: state.skills,
+              progressBySkillId: state.progressBySkillId,
+            ),
+            onExploreActivity: onExploreActivity!,
+            onOpenDictionaryForActivity: onOpenDictionaryForActivity!,
+            onSelectSkill: onSelectSkill,
+          ),
         if (totalStartedSkills == 0)
           AppSurfaceCard(
             key: const Key('mySkillsEmptyState'),
