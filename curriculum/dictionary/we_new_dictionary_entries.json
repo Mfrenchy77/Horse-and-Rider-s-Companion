@@ -1,0 +1,1197 @@
+[
+  {
+    "id": "circle",
+    "slug": "circle",
+    "term": "Circle",
+    "definition": "A round path that brings the horse back to the starting point. The path stays the same distance from the center all the way around.",
+    "explanation": "A circle’s size is usually given as its diameter, the distance straight across the middle. On a 20-meter circle, the path stays 10 meters from the center. In practice, choose a size that lets the horse keep its rhythm and balance.",
+    "synonyms": [
+      "circles",
+      "arena circle",
+      "arena circles"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding",
+      "Driving"
+    ],
+    "examples": [
+      "She rode a large circle at the trot and came back to the same cone.",
+      "The driver left room for the carriage wheels on the circle."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "rhythm",
+      "inside-outside-riding",
+      "falling-in",
+      "falling-out"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.driving.steering_navigation",
+      "horse.driving.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders, handlers, and drivers use circles in schooling. A test may specify the size, direction, and starting point.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "FEI Dressage Judging Manual, effective January 1, 2025, figures section",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "reviewNotes": "Arena figure. Keep manual lookup for this common word. The example dimensions explain diameter and do not set a schooling requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "half-circle",
+    "slug": "half-circle",
+    "term": "Half-Circle",
+    "definition": "A curved path that follows half of a circle. The horse finishes facing the opposite direction.",
+    "explanation": "The start and finish lie across the circle from each other. A 10-meter half-circle ends 10 meters from where it started, measured straight across. The next line might take you down the centerline or back to the rail.",
+    "synonyms": [
+      "half circle",
+      "half circles",
+      "semicircle",
+      "semicircles"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "We rode a half-circle from the rail to the centerline, then went straight."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "serpentine",
+      "straightness"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "When a test gives a size, it usually means the diameter of the full circle.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "FEI Dressage Judging Manual, effective January 1, 2025, figures section",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "reviewNotes": "Keep the arc distinct from a half turn around the hindquarters. Generic geometry is available through search."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "figure-eight",
+    "slug": "figure-eight",
+    "term": "Figure Eight",
+    "definition": "Two loops that meet in the middle. The horse turns one way on the first loop and the other way on the second.",
+    "explanation": "In dressage, the two loops are usually equal circles. Between them, the horse straightens briefly before taking the new bend. At the canter, the test may tell you where and how to change leads.",
+    "synonyms": [
+      "figure of eight",
+      "figure 8",
+      "figure of 8",
+      "figure eights"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "We walked a figure eight around two cones and changed bend in the middle."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "straightness",
+      "canter-lead",
+      "flying-lead-change"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The shape also appears in cone patterns and other schooling exercises. Check the pattern for the size of each loop and the gait to use.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "WAWE Young Rider dressage test hosted by USA Working Equitation, movement 3",
+          "url": "https://usawe.org/wp-content/uploads/2026/01/2026-WAWE-Young-Riders-dressage-test.pdf"
+        },
+        {
+          "title": "FEI Dressage Judging Manual, effective January 1, 2025, figures section",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "reviewNotes": "Manual lookup keeps this figure separate from figure-eight nosebands and other uses of the same words. The figure can be ridden at walk and does not by itself prescribe a lead change."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "volte",
+    "slug": "volte",
+    "term": "Volte",
+    "definition": "A small circle ridden in the arena, often 8 or 10 meters across in a dressage test.",
+    "explanation": "The horse follows a round path with a steady rhythm and enough bend to follow the curve. Smaller circles ask more of the horse’s strength and balance. In schooling, use a larger circle if the horse struggles to stay balanced.",
+    "synonyms": [
+      "voltes"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "She rode an 8-meter volte at the walk, then continued along the rail."
+    ],
+    "relatedTerms": [
+      "bend",
+      "rhythm",
+      "line-of-travel",
+      "inside-outside-riding"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.theory.bend_flexion_straightness"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the test for the required diameter. Some tests join two voltes to make a figure eight.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 1, 2025, figures section",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "WAWE Young Rider dressage test hosted by USA Working Equitation, movement 3",
+          "url": "https://usawe.org/wp-content/uploads/2026/01/2026-WAWE-Young-Riders-dressage-test.pdf"
+        }
+      ],
+      "reviewNotes": "The size examples follow the cited dressage manual and Young Rider sheet. Avoid a universal diameter rule or a fixed minimum for all traditions."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "centerline",
+    "slug": "centerline",
+    "term": "Centerline",
+    "definition": "The imaginary line that runs down the middle of a rectangular arena, halfway between its long sides.",
+    "explanation": "In a lettered dressage arena, the centerline runs from A to C. X marks the middle of that line. You can use the far end of the arena as a guide when riding straight toward it.",
+    "synonyms": [
+      "center line",
+      "centerlines",
+      "centreline",
+      "centre line",
+      "centrelines"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "She turned down the centerline at A and halted at X."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "straightness",
+      "halt",
+      "square-halt"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A test can ask you to follow the centerline for part of its length or to cross it at a particular point.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Florida IFAS Extension, Florida 4-H horse show rules, 2026, dressage arena diagrams",
+          "url": "https://sfyl.ifas.ufl.edu/media/sfylifasufledu/lake/docs/4-h/Florida-4-H-Area--State-Horse-Shows-Rule-Book---2026.pdf#page=89"
+        },
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        }
+      ],
+      "reviewNotes": "Keep alternate regional spellings searchable. The arena meaning is separate from a centerline through a person, horse, or equipment."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "quarter-line",
+    "slug": "quarter-line",
+    "term": "Quarter Line",
+    "definition": "An imaginary line running lengthwise through the arena, halfway between the centerline and one long side.",
+    "explanation": "There are two quarter lines. In a 20-meter-wide arena, each one lies 5 meters from the nearest long side. A pattern may take you from the quarter line to the three-quarter line. That means crossing the centerline to reach the other quarter line.",
+    "synonyms": [
+      "quarter lines",
+      "quarterline",
+      "quarterlines",
+      "1/4 line"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "We started our leg yield on the quarter line and finished at the rail."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "straightness",
+      "leg-yield",
+      "half-pass"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation",
+      "rider.mounted.leg_yield"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riding the quarter line lets you check whether you can keep a straight path without the rail to guide you.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Florida IFAS Extension, Florida 4-H horse show rules, 2026, dressage arena diagrams",
+          "url": "https://sfyl.ifas.ufl.edu/media/sfylifasufledu/lake/docs/4-h/Florida-4-H-Area--State-Horse-Shows-Rule-Book---2026.pdf#page=89"
+        },
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "WAWE Young Rider dressage test hosted by USA Working Equitation, movement 3",
+          "url": "https://usawe.org/wp-content/uploads/2026/01/2026-WAWE-Young-Riders-dressage-test.pdf"
+        }
+      ],
+      "reviewNotes": "The three-quarter line is explained in context. It is the opposite line in a two-line instruction, so it is not treated as an unconditional alias for a particular side."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "arena-diagonal",
+    "slug": "arena-diagonal",
+    "term": "Arena Diagonal",
+    "definition": "A straight line that takes you across the arena at an angle.",
+    "explanation": "A long diagonal runs from near one corner toward the opposite corner. A shorter diagonal reaches the far side sooner. In a lettered arena, the letters tell you where to leave the rail and where to meet it again.",
+    "synonyms": [
+      "arena diagonals",
+      "across the diagonal",
+      "long diagonal",
+      "short diagonal",
+      "diagonal line across the arena"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "We took the long diagonal from K through X to M."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "straightness",
+      "trot-diagonal",
+      "diagonal-pairs"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A rider may change direction across the diagonal. In a posting lesson, “change your diagonal” can refer to when you rise and sit at the trot.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "University of Florida IFAS Extension, Florida 4-H horse show rules, 2026, dressage arena diagrams",
+          "url": "https://sfyl.ifas.ufl.edu/media/sfylifasufledu/lake/docs/4-h/Florida-4-H-Area--State-Horse-Shows-Rule-Book---2026.pdf#page=89"
+        }
+      ],
+      "reviewNotes": "Manual lookup. No bare Diagonal alias. Keep the route distinct from Trot Diagonal and Diagonal Pairs. The Level 1 test gives both a shorter line and a long line through X."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "track",
+    "slug": "track",
+    "term": "Track",
+    "definition": "The path a horse follows. In an arena, “the track” often means the path just inside the rail or wall.",
+    "explanation": "A rider who leaves the track moves away from the usual path along the edge of the arena. In lateral work, tracks can also refer to the separate lines the horse’s feet follow.",
+    "synonyms": [
+      "arena track",
+      "arena tracks"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "I moved off the track to let the other horse go by."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "three-track-alignment",
+      "shoulder-in",
+      "travers"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "If your instructor asks for the inside track, leave room for another horse to pass along the rail.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Dressage Judging Manual, effective January 1, 2025, figures section",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        },
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        }
+      ],
+      "reviewNotes": "Manual lookup because track has several ordinary and equestrian meanings. Keep the path separate from the existing Three-Track Alignment meaning and from racing facilities."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "change-of-rein",
+    "slug": "change-of-rein",
+    "term": "Change of Rein",
+    "definition": "A change of direction around the arena. If you’ve been riding to the left, a change of rein takes you to the right.",
+    "explanation": "You can change rein by riding across a diagonal or by riding a half-circle and returning to the rail. The side of the horse facing the middle of the arena changes. The phrase describes your route, regardless of which hand holds the reins.",
+    "synonyms": [
+      "change rein",
+      "changes of rein",
+      "changing rein",
+      "change the rein",
+      "changed rein"
+    ],
+    "categories": [
+      "School Figures",
+      "Riding"
+    ],
+    "examples": [
+      "“Change rein across the diagonal and stay in trot,” my instructor called."
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "inside-outside-riding",
+      "bend",
+      "counter-canter",
+      "reins"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The direction of travel and the canter lead are separate choices. A pattern may ask you to keep the same lead into counter-canter.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "FEI Dressage Judging Manual, effective January 1, 2025, figures section",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20Dressage%20Judging%20Manual%20-%20Effective%201%20January%202025.pdf"
+        }
+      ],
+      "reviewNotes": "The riding direction changes. The phrase does not itself require swapping rein hands, changing a canter lead, or changing a posting diagonal."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "salute",
+    "slug": "salute",
+    "term": "Salute",
+    "definition": "A gesture a rider makes to greet or thank the judge, often while the horse stands still.",
+    "explanation": "Under USA Working Equitation’s national rules, the horse stands still facing the judge. The rider nods and lowers or sweeps one hand. The rider can use either hand for the salute.",
+    "synonyms": [
+      "salutes",
+      "saluting",
+      "rider’s salute"
+    ],
+    "categories": [
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "I waited for my mare to stand still before I gave the judge a salute.",
+      "She rode down the centerline for her final halt and salute."
+    ],
+    "relatedTerms": [
+      "halt",
+      "square-halt",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the test for where to salute and the show rules for how to do it.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, United States Rules for Working Equitation, revision 9.1, 2026, tack, use of hands and salute",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-Rules-v9.1-February-26.pdf"
+        },
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "WAWE, Masters dressage test, 2026, final halt and collective marks",
+          "url": "https://usawe.org/wp-content/uploads/2026/01/2026-WAWE-Masters-dressage-test.pdf"
+        }
+      ],
+      "reviewNotes": "USAWE section 1.12 allows either hand. Keep the gesture distinct from the halt and the requirement for stillness. Use manual lookup for this common word."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "frame",
+    "slug": "frame",
+    "term": "Frame",
+    "definition": "The outline a horse makes as it carries its head, neck, and body during work.",
+    "explanation": "Watch the whole horse from the side. As the horse takes longer strides, the neck can reach farther forward and the frame can lengthen. A horse can also stretch its neck without taking longer strides. In collection, the frame usually shortens as the hind legs carry more weight.",
+    "synonyms": [
+      "horse’s frame",
+      "horse frame"
+    ],
+    "categories": [
+      "Movement",
+      "Biomechanics",
+      "Riding",
+      "Driving"
+    ],
+    "examples": [
+      "Can you see how her frame lengthens as she trots across the diagonal?",
+      "My instructor asked for a longer frame, and I could feel the mare reach forward."
+    ],
+    "relatedTerms": [
+      "topline",
+      "collection",
+      "self-carriage",
+      "stretching-trot",
+      "stride-lengthening"
+    ],
+    "skillIds": [
+      "rider.theory.training_pyramid",
+      "rider.theory.balance_weight"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A coach may talk about a change in frame during a ride. When discussing a horse’s build, people also use frame to describe body size and shape.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Driving Rules 2026, article 954, movements and transitions",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        }
+      ],
+      "reviewNotes": "Movement sense only. Keep a change in posture separate from a change in stride length or a request to stretch. Keep frame out of automatic links."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "submission",
+    "slug": "submission",
+    "term": "Submission",
+    "definition": "A term on some score sheets for how willingly and confidently the horse responds to the rider’s cues.",
+    "explanation": "Judges look for a horse that pays attention, accepts the contact, and moves easily between tasks. A horse can stand quietly and still feel tense. If the horse braces or hesitates, consider discomfort, confusion, or worry before asking again.",
+    "synonyms": [
+      "submission mark",
+      "submission score"
+    ],
+    "categories": [
+      "Competition",
+      "Training",
+      "Welfare"
+    ],
+    "examples": [
+      "The judge gave us a good score for submission and liked how softly my mare came back to walk."
+    ],
+    "relatedTerms": [
+      "aids",
+      "rein-contact",
+      "suppleness",
+      "straightness",
+      "self-carriage"
+    ],
+    "skillIds": [
+      "rider.theory.ethical_training",
+      "rider.theory.equine_body_language",
+      "rider.theory.understanding_rider_aids"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Check the wording on your test. A submission mark describes what the judge saw during that ride. It tells you little about the horse’s character.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "WAWE, Masters dressage test, 2026, final halt and collective marks",
+          "url": "https://usawe.org/wp-content/uploads/2026/01/2026-WAWE-Masters-dressage-test.pdf"
+        }
+      ],
+      "reviewNotes": "Specific judging sense. Humane cooperation includes attention and confidence. Forced stillness or a lack of visible protest cannot establish willingness. Manual lookup only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "balance",
+    "slug": "balance",
+    "term": "Balance",
+    "definition": "The ability to stay steady as weight shifts. Horses and riders both adjust their balance when they move, turn, or stop.",
+    "explanation": "A horse in balance can round a turn without rushing or falling inward. A rider in balance can follow the horse’s motion without hanging on the reins. Both keep making small adjustments, even at a walk.",
+    "synonyms": [
+      "dynamic balance",
+      "rider balance",
+      "horse balance"
+    ],
+    "categories": [
+      "Biomechanics",
+      "Movement",
+      "Riding",
+      "Driving"
+    ],
+    "examples": [
+      "He kept his balance through the turn and trotted away in the same rhythm.",
+      "I lost my balance for a stride when my pony stepped over the pole."
+    ],
+    "relatedTerms": [
+      "independent-seat",
+      "self-carriage",
+      "rhythm",
+      "falling-in",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.theory.balance_weight",
+      "rider.mounted.seat_balance",
+      "horse.mounted.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "You may hear about a horse’s balance or a rider’s balance. A horse can stay balanced on a straight line and struggle on a tight turn.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Driving Rules 2026, article 954, movements and transitions",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        }
+      ],
+      "reviewNotes": "Cover horse and rider balance in motion. Avoid a fixed weight split or a promise that any one posture proves balance. Manual lookup only."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "one-handed-riding",
+    "slug": "one-handed-riding",
+    "term": "One-Handed Riding",
+    "definition": "Riding with the reins in one hand while steering and setting the pace.",
+    "explanation": "The rein hand holds the reins. The other hand, often called the free or working hand, can open a gate or carry a pole. On the flat, you can use your seat, legs, and reins to guide the horse through turns and changes of pace.",
+    "synonyms": [
+      "riding one-handed",
+      "riding with one hand",
+      "riding with the reins in one hand"
+    ],
+    "categories": [
+      "Riding",
+      "Competition",
+      "Communication"
+    ],
+    "examples": [
+      "We practiced one-handed riding on big circles before we tried the gate.",
+      "Can you change direction while riding one-handed and keep the reins in the same hand?"
+    ],
+    "relatedTerms": [
+      "reins",
+      "aids",
+      "neck-reining",
+      "flatwork",
+      "independent-seat"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "rider.theory.understanding_rider_aids",
+      "rider.mounted.seat_balance"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Neck reining is one way to cue a turn. One-handed riding describes how you hold the reins. Show rules may specify which hand to use and when the free hand can help adjust a rein.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, United States Rules for Working Equitation, revision 9.1, 2026, tack, use of hands and salute",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-Rules-v9.1-February-26.pdf"
+        },
+        {
+          "title": "USA Working Equitation, Appendix H, WAWE International Working Equitation Regulations and USAWE Exceptions, February 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/02/Appendix-H-WAWE-2025Regulations-USAWE-Exceptions-Version-9-01-February-12-2026.pdf"
+        }
+      ],
+      "reviewNotes": "USAWE section 1.11 allows one or two hands through Level 5, with a spade bit exception. Level 6 and spade bit riders use one hand, with only a brief adjustment behind the rein hand. WAWE divisions have separate rules. Do not turn any one convention into a general requirement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "curb-rein",
+    "slug": "curb-rein",
+    "term": "Curb Rein",
+    "definition": "A rein that attaches to the lower end of a curb bit’s shank, the arm that extends below the mouthpiece.",
+    "explanation": "When the rider takes up the curb rein, the shank turns and acts as a lever. The horse can feel pressure in the mouth, under the jaw, and at the poll. The bit’s design, its fit and the rider’s touch all affect how much pressure the horse feels.",
+    "synonyms": [
+      "curb reins"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Communication"
+    ],
+    "examples": [
+      "“Which one is the curb rein?” I asked. My trainer pointed to the rein at the bottom of the shank."
+    ],
+    "relatedTerms": [
+      "reins",
+      "curb-bit",
+      "bit",
+      "poll",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "On a double bridle, trace each rein back to its bit to tell the curb rein from the snaffle rein. The way you carry the two pairs depends on your discipline.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses, Bit Selection for Riding and Training Horses",
+          "url": "https://horses.extension.org/bit-selection-for-riding-and-training-horses/"
+        },
+        {
+          "title": "Animals, 2025, volume 15, article 1058, comparison of snaffle and double bridles and their separate rein forces",
+          "url": "https://www.mdpi.com/2076-2615/15/7/1058"
+        }
+      ],
+      "reviewNotes": "Identify the attachment and leverage. Do not prescribe a rein length, tension ratio or show-specific hold."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "snaffle-rein",
+    "slug": "snaffle-rein",
+    "term": "Snaffle Rein",
+    "definition": "A rein that attaches to the ring of a snaffle bit and acts directly on the horse’s mouth.",
+    "explanation": "On a double bridle, the snaffle bit is called the bridoon. It has its own pair of reins. The other pair attaches to the shanks of the curb bit. A snaffle works without the leverage of a curb, but the horse still feels the pull of the reins.",
+    "synonyms": [
+      "snaffle reins",
+      "bridoon rein",
+      "bridoon reins"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Communication"
+    ],
+    "examples": [
+      "I followed the snaffle rein back to the little ring on the bridoon."
+    ],
+    "relatedTerms": [
+      "reins",
+      "snaffle-bit",
+      "curb-bit",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Under the 2026 international Working Equitation rules, the snaffle reins on a double bridle lie loose on the horse’s neck. National shows may follow different tack rules. Check the rules for your class.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses, Bit Selection for Riding and Training Horses",
+          "url": "https://horses.extension.org/bit-selection-for-riding-and-training-horses/"
+        },
+        {
+          "title": "Animals, 2025, volume 15, article 1058, comparison of snaffle and double bridles and their separate rein forces",
+          "url": "https://www.mdpi.com/2076-2615/15/7/1058"
+        },
+        {
+          "title": "USA Working Equitation, Appendix H, WAWE International Working Equitation Regulations and USAWE Exceptions, February 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/02/Appendix-H-WAWE-2025Regulations-USAWE-Exceptions-Version-9-01-February-12-2026.pdf"
+        }
+      ],
+      "reviewNotes": "Bridoon rein is the double-bridle use of this term. WAWE specifies a loose snaffle rein on a double bridle. Appendix H lists domestic tack exceptions. Avoid applying the WAWE provision to every double bridle."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "double-bridle",
+    "slug": "double-bridle",
+    "term": "Double Bridle",
+    "definition": "A bridle with two bits. One is a small snaffle called a bridoon. The other is a curb. Each bit has its own pair of reins.",
+    "explanation": "The bridoon acts directly on the mouth. The curb uses leverage. With separate reins, a skilled rider can adjust the feel on each bit. Both bits need room in the horse’s mouth, so fit and comfort matter.",
+    "synonyms": [
+      "double bridles",
+      "full bridle",
+      "full bridles"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Riding"
+    ],
+    "examples": [
+      "My trainer laid the double bridle on the tack trunk and showed me how the two bits sit together.",
+      "I counted four reins on that double bridle."
+    ],
+    "relatedTerms": [
+      "bridle",
+      "snaffle-bit",
+      "curb-bit",
+      "reins",
+      "rein-contact"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Two pairs of reins can also attach to a single bit, such as a Pelham. Look for two separate bits to identify a double bridle. An experienced fitter can help you check the fit.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Animals, 2025, volume 15, article 1058, comparison of snaffle and double bridles and their separate rein forces",
+          "url": "https://www.mdpi.com/2076-2615/15/7/1058"
+        },
+        {
+          "title": "University of Maryland Extension, Maryland State 4-H Bridle and Bit Guide, Hunter Division",
+          "url": "https://extension.umd.edu/sites/extension.umd.edu/files/2023-04/2023_MD_4-H_Bit_and_Bridle_Guide.pdf"
+        },
+        {
+          "title": "USA Working Equitation, Appendix H, WAWE International Working Equitation Regulations and USAWE Exceptions, February 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/02/Appendix-H-WAWE-2025Regulations-USAWE-Exceptions-Version-9-01-February-12-2026.pdf"
+        }
+      ],
+      "reviewNotes": "Two bits distinguish the double bridle from a single Pelham with two pairs of reins. No prescribed rein use, required progression or assurance of fit."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "curb-strap",
+    "slug": "curb-strap",
+    "term": "Curb Strap",
+    "definition": "A strap that connects the two sides of a curb bit and sits in the groove under the horse’s lower jaw.",
+    "explanation": "As the bit’s shanks turn, the strap tightens against the chin groove and limits how far the bit can turn. A curb chain serves the same purpose. A twist or a poor fit can put too much pressure on a small area.",
+    "synonyms": [
+      "curb straps",
+      "curb chain",
+      "curb chains"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Horse Care"
+    ],
+    "examples": [
+      "I found a twist in the curb strap while I was checking the bridle.",
+      "That bridle has a leather curb strap, and this one has a curb chain."
+    ],
+    "relatedTerms": [
+      "curb-bit",
+      "bridle",
+      "bit",
+      "poll"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Riders often say curb strap for leather and curb chain for metal links. Check the fit with someone who knows that bit.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Extension Horses, Bit Selection for Riding and Training Horses",
+          "url": "https://horses.extension.org/bit-selection-for-riding-and-training-horses/"
+        },
+        {
+          "title": "USA Working Equitation, United States Rules for Working Equitation, revision 9.1, 2026, tack, use of hands and salute",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-Rules-v9.1-February-26.pdf"
+        }
+      ],
+      "reviewNotes": "Include the chain form for search and distinguish materials in the text. The leverage function is specific to curb equipment. No universal adjustment or measurement."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "spade-bit",
+    "slug": "spade-bit",
+    "term": "Spade Bit",
+    "definition": "A traditional California vaquero curb bit with a tall, spoon-shaped piece rising from the middle of the mouthpiece.",
+    "explanation": "The spoon gives the bit its name. Small metal braces usually run up to it from the sides of the mouthpiece. As the bit turns, the spoon can put pressure on the roof of the horse’s mouth. The horse and rider need careful preparation with an experienced trainer.",
+    "synonyms": [
+      "spade bits",
+      "California spade bit",
+      "California spade bits"
+    ],
+    "categories": [
+      "Tack & Equipment",
+      "Western"
+    ],
+    "examples": [
+      "The bit maker showed us the spoon and braces on an old California spade bit."
+    ],
+    "relatedTerms": [
+      "curb-bit",
+      "bit",
+      "bridle",
+      "reins"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "A high port alone doesn’t make a bit a spade bit. Under the 2026 USA Working Equitation rules, a rider using a spade bit holds the reins in one hand at every level.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "The Metropolitan Museum of Art, Curb Bit, California spade and braces, object 24276",
+          "url": "https://www.metmuseum.org/art/collection/search/24276"
+        },
+        {
+          "title": "California State Parks, Vaquero, traditional California equipment",
+          "url": "https://parks.ca.gov/pages/485/files/14.%20Vaquero.pdf"
+        },
+        {
+          "title": "USA Working Equitation, United States Rules for Working Equitation, revision 9.1, 2026, tack, use of hands and salute",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-Rules-v9.1-February-26.pdf"
+        }
+      ],
+      "reviewNotes": "Identify the traditional design and the potential for pressure on the palate. USAWE requires one-handed riding with a spade bit at all national levels. No fitting recipe or suggestion to use it for more control."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "collective-marks",
+    "slug": "collective-marks",
+    "term": "Collective Marks",
+    "definition": "Scores a judge gives for qualities shown throughout a test, such as the horse’s gaits or the rider’s use of the aids.",
+    "explanation": "A movement score covers one part of the test. A collective mark reflects what the judge saw across the performance. A horse might lose rhythm on one circle yet keep a steady rhythm through most of the test.",
+    "synonyms": [
+      "collective mark",
+      "collective scores",
+      "collective score"
+    ],
+    "categories": [
+      "Competition",
+      "Dressage"
+    ],
+    "examples": [
+      "I turned the page to check my collective marks. Impulsion was my best score."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "impulsion",
+      "aids",
+      "straightness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The scored qualities and the weight of each mark depend on the test. Look for the section labeled Collective Marks on the sheet.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "USA Working Equitation, National Rulebook version 9.1, 2026, introduction to the trials",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-Rules-v9.1-February-26.pdf"
+        }
+      ],
+      "reviewNotes": "A score-sheet concept. No skill assessment directly covers reading marks. Categories vary by test. Keep a collective mark distinct from an arithmetic average of movement scores."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "coefficient",
+    "slug": "coefficient",
+    "term": "Coefficient",
+    "definition": "A number that tells you how much a score counts toward the total. Multiply the mark by that number.",
+    "explanation": "A mark of 7 with a coefficient of 2 adds 14 points to the total. A mark of 7 with a coefficient of 1 adds 7 points. The judge’s original mark is 7 in both cases.",
+    "synonyms": [
+      "coefficients",
+      "score coefficient",
+      "scoring coefficient",
+      "coeff"
+    ],
+    "categories": [
+      "Competition",
+      "Dressage"
+    ],
+    "examples": [
+      "“That 7 counts twice because the coefficient is 2,” her coach explained."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "On a dressage test, the column may be labeled COEFF. Check the number printed for the movement or collective mark.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        },
+        {
+          "title": "USA Working Equitation, Basics on Scoring, dressage scoring example",
+          "url": "https://usawe.org/wp-content/uploads/2023/02/Basics-on-Scoring.pdf#page=1"
+        },
+        {
+          "title": "USA Working Equitation, Dressage Trial, Understanding Your Dressage Test",
+          "url": "https://usawe.org/getting-started/dressage-trial/"
+        }
+      ],
+      "reviewNotes": "This is a scoring multiplier. The example uses a coefficient of two without implying every mark is doubled. No existing skill or Dictionary meaning directly teaches score weighting."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "directive-idea",
+    "slug": "directive-idea",
+    "term": "Directive Idea",
+    "definition": "A note on a test sheet that tells you which parts of a movement the judge will pay close attention to.",
+    "explanation": "The movement tells you what to ride and where to ride it. The directive idea describes what the judge looks for. For a circle, that might include its shape, the horse’s bend, and the regularity of the steps.",
+    "synonyms": [
+      "directive ideas"
+    ],
+    "categories": [
+      "Competition",
+      "Dressage"
+    ],
+    "examples": [
+      "“Look at the directive ideas for that circle. How did the bend feel to the left?”"
+    ],
+    "relatedTerms": [
+      "line-of-travel",
+      "bend",
+      "rhythm",
+      "straightness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "The test writer supplies the directive idea. The judge can add comments about your own ride in the remarks column.",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Working Equitation terminology — independently written private drafts, pending owner editorial review before publication",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USA Working Equitation, Level 1 Introductory dressage test, revision 9.1, 2026",
+          "url": "https://usawe.org/wp-content/uploads/2026/03/2026-L1-Dressage-v9.1-March-26.pdf.pdf"
+        }
+      ],
+      "reviewNotes": "Test-sheet interpretation only. The printed judging guidance, movement instructions, and comments on a particular performance have distinct roles."
+    },
+    "schemaVersion": 1
+  }
+]

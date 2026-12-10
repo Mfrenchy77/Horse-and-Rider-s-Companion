@@ -1336,6 +1336,10 @@
           {
             "title": "Observing quality and adapting cleanly",
             "description": "Recognizing early anticipation, rushed changes, or late behind immediately and returning quietly to straight counter-canter, simple changes, or comfort checks as needed."
+          },
+          {
+            "title": "Linked Flying Changes in Figures (optional)",
+            "description": "Once single changes come easily both ways, ride a wide three-loop serpentine. Straighten as you cross the centerline and ask for the new lead before the next curve. Let the canter settle through the loop. Skip the second change if the horse rushes or loses balance."
           }
         ],
         "learning": "Prepares and asks for flying changes with occasional rushed approaches, body twisting, unintended early swaps, late hind changes, or rider tension.",
@@ -1757,6 +1761,10 @@
           {
             "title": "Canter path planning and lead awareness",
             "description": "Organizing balanced canter speed ahead of turns and selecting purposeful simple transitions, flying changes, or deliberate counter-canter suited to the horse's training."
+          },
+          {
+            "title": "One-Handed Riding and Rein Handling (optional)",
+            "description": "For one-handed flatwork, start at a walk with a horse used to the cues and tack. Gather both reins in one hand and adjust the length to keep the usual feel. Guide a wide turn with familiar seat, leg, and rein cues. You can change direction without switching hands. Neck reining is a separate skill. The horse learns to turn away from a rein laid lightly against the neck."
           }
         ],
         "learning": "Navigates canter patterns with intermittent wide turns, rushed arcs, or late lead management.",
@@ -2152,7 +2160,11 @@
         "components": [
           {
             "title": "Adjustable alignment and composed walk/trot departures",
-            "description": "Directing subtle shoulder and hip adjustments mid-rein-back along curves, slopes, or practical trail obstacles and riding smooth calm departures into walk or trot without rushing or hollowing (without needing harsh direct canter leaps from rein-back)."
+            "description": "While backing on a curve, on a gentle slope, or near a trail obstacle, make small adjustments to the shoulders and hips. Ask for a quiet walk or trot without rushing or hollowing. A direct canter departure is optional. Never force a leap forward."
+          },
+          {
+            "title": "Rein Back to Canter (optional)",
+            "description": "Choose level footing and leave room in both directions. With a horse comfortable picking up canter from a halt, ask for a few straight steps back. Release the backing cue and give a light cue to go straight into canter on your chosen lead. If the horse braces, settle and walk forward."
           }
         ],
         "learning": "Manages curved backing lines, technical obstacles, or walk/trot departures with occasional crookedness or brief rush out of halt.",
@@ -2761,6 +2773,10 @@
           {
             "title": "Seat positioning and true inward bend",
             "description": "Mirroring the movement softly in your pelvis while guarding the outside shoulder on the track and asking the hindquarters slightly inward (a shallow ~30° track angle)—catching common mistakes like dropping onto the inside seat bone or pulling inside rein sharply."
+          },
+          {
+            "title": "Canter Haunches-In (optional)",
+            "description": "On a broad half-circle, guide the shoulders along the curve. For a few canter strides, use your outside leg to ask the haunches to come a little closer to the center. Keep a soft inward bend. If the canter gets labored, let the haunches follow the shoulders again."
           }
         ],
         "learning": "Practices travers at walk or trot with intermittent forehand drift off the track, twisted rider hips, or over-bent neck.",
@@ -2880,6 +2896,10 @@
           {
             "title": "Straight preparation and recovery",
             "description": "Use brief walk preparation before balanced trot. Straighten when balance or rhythm fades; accuracy of communication matters more than steep angles, long diagonals, or show-ring marks."
+          },
+          {
+            "title": "Canter Half-Pass (optional)",
+            "description": "Start in a balanced canter on a straight line. Ask for a few strides forward and sideways on a shallow diagonal. Stay centered and keep a slight bend toward the direction of travel. Let the shoulders lead a little. Straighten if the rhythm changes."
           }
         ],
         "learning": "Practices half-pass on a prepared horse while refining personal alignment, bend and sideways timing, or a smooth return to straight movement without losing rhythm.",

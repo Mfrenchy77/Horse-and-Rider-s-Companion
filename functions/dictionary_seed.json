@@ -250,15 +250,15 @@
     "id": "collection",
     "slug": "collection",
     "term": "Collection",
-    "definition": "A way of moving with greater balance and carrying effort behind, allowing shorter strides while maintaining energy.",
-    "explanation": "Collection develops through progressive strength, coordination, and education. It is not defined by a tucked head or slow speed alone. Disciplines describe and assess its degree differently, and physical ability varies between horses.",
+    "definition": "The horse takes shorter, more elevated steps or strides while keeping the gait active. The hind legs carry more of the load and the shoulders move more freely.",
+    "explanation": "A horse in collection can cover less ground with each stride and still feel ready to go forward. Riders often call that lighter feeling in front “uphill balance.” It describes the way the horse moves. A horse can raise its head or slow down and still be heavy on the front end.",
     "synonyms": [],
     "categories": [
       "Riding",
       "Biomechanics"
     ],
     "examples": [
-      "A horse shortens its stride while remaining active and balanced."
+      "I could feel the collection in her canter. Her strides got shorter, but she still felt ready to go."
     ],
     "relatedTerms": [
       "half-halt",
@@ -272,7 +272,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Collection takes strength and coordination. How much a horse can comfortably collect depends on its build, training, and fitness. Different disciplines ask for different degrees of collection.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -708,8 +708,8 @@
     "id": "rein-contact",
     "slug": "rein-contact",
     "term": "Rein Contact",
-    "definition": "A soft, steady, elastic feel between the rider's hands and the horse's mouth or nose through the reins, maintained without pulling or slack jerking.",
-    "explanation": "Healthy contact follows the natural motion of the horse's head and neck so the horse stays comfortable and confident seeking the bit or noseband. Contact is never created by pulling the head into a set shape or balancing off the reins. Disciplines vary widely in how much contact they carry: many English traditions maintain light, continuous elastic contact, whereas Western, ranch, and trail traditions often ride on a draped or loose rein with brief, soft feel when communicating.",
+    "definition": "The feel a rider or driver has through the reins to the horse’s mouth or nose. Soft contact follows the horse’s movement.",
+    "explanation": "At the walk, the horse’s head and neck move with each stride. Hands that follow that motion keep the feel steady. Many riders keep a light, elastic feel throughout the ride. Others ride on a draped rein and pick up a feel for a cue, then soften again. Pulling the head into place or using the reins for balance can make the horse uncomfortable.",
     "synonyms": [
       "elastic contact",
       "soft contact"
@@ -719,8 +719,8 @@
       "Training"
     ],
     "examples": [
-      "Keep elastic rein contact that follows the horse's four-beat nod in the walk.",
-      "Whether riding on steady contact or a draped Western rein, avoid sudden jerks or leaning on the reins for balance."
+      "I let my elbows move with his walk so the rein contact stayed soft.",
+      "I picked up a little rein contact before the turn, then let the reins drape again."
     ],
     "relatedTerms": [
       "aids",
@@ -735,7 +735,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Encompasses both continuous elastic contact (common in English and dressage traditions) and light feel on a draped rein (common in Western, ranch, and trail riding), without pulling or balancing off the horse's mouth.",
+    "usage": "In a test, “on the bridle” means the horse accepts the contact, moves forward freely, and responds to the aids. Look for an even rhythm and a soft response when the rider asks for a change. Head position alone tells you very little.",
     "regionalUsage": "English and dressage traditions emphasize steady elastic contact; Western, ranch, and trail horsemanship often describe light feel or a draped rein with intermittent contact.",
     "status": "published",
     "revision": 1,
@@ -1109,7 +1109,7 @@
     "slug": "self-carriage",
     "term": "Self-Carriage",
     "definition": "The horse's ability to maintain its own balance, rhythm, and posture without leaning on the rider's hands or being held into position by the reins.",
-    "explanation": "A horse in true self-carriage keeps steady tempo and poise if the rider momentarily softens or gives the reins—whether in an English elastic-contact check (überstreichen) or on a draped Western, trail, or ranch rein. It grows progressively from strength, straightness, and clear aids rather than tight side reins or holding the head down mechanically.",
+    "explanation": "When the rider softens the reins for a stride or two, the horse keeps the same rhythm and balance. The neck can move freely. A horse can show self-carriage with light, steady contact or on a draped rein. Strength, straightness, and clear cues help it develop over time.",
     "synonyms": [
       "self carriage"
     ],
@@ -1118,8 +1118,7 @@
       "Riding"
     ],
     "examples": [
-      "Briefly soften your hands for two strides to check whether the horse keeps its rhythm in self-carriage.",
-      "True self-carriage allows light, effortless communication without pulling."
+      "I softened the reins on the circle, and he kept the same easy canter. That’s the self-carriage we’ve been working on."
     ],
     "relatedTerms": [
       "rein-contact",
@@ -1142,7 +1141,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Core benchmark of balanced riding shared across English contact traditions and Western loose-rein traditions alike.",
+    "usage": "Self-carriage describes how the horse maintains its own balance. You can see it in a working gait as well as in collection. In dressage, a brief release of the reins to check self-carriage is sometimes called überstreichen.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -1802,8 +1801,8 @@
     "id": "engagement",
     "slug": "engagement",
     "term": "Engagement",
-    "definition": "Active flexion of the horse's hind-limb joints (hips, stifles, hocks) stepping forward under the body to carry more weight and lift the forehand.",
-    "explanation": "True engagement comes from increased hindquarter reach and supple hip, stifle, and hock flexion carrying more weight rather than faster tempo or pulling the head backward with the reins. Transitions, gentle hill work, and lateral exercises build engagement across disciplines—whether powering collected dressage movement or supporting balanced Western stops, ranch turns, and steep trail climbs. Because sustained engagement is physically demanding, build gradually in brief sets for unconditioned horses.",
+    "definition": "The horse bends the joints of the hind legs to carry more weight under the body. This helps lighten the front end so the shoulders can move freely.",
+    "explanation": "As a hind foot takes weight, the hip, stifle, and hock bend to support the horse. In a balanced downward transition, you may feel the shoulders stay light as the strides shorten. A long reach forward with a hind foot tells you where it landed. How that leg carries weight matters too.",
     "synonyms": [
       "hindquarter engagement",
       "hind-leg engagement",
@@ -1815,7 +1814,7 @@
       "Training"
     ],
     "examples": [
-      "Smooth walk-to-trot and downward transitions on slight terrain grades encourage hindquarter engagement so the horse lifts through the shoulders rather than leaning into the reins."
+      "I felt more engagement in that last transition. He stayed light in front as he came back to walk."
     ],
     "relatedTerms": [
       "hindquarters",
@@ -1831,7 +1830,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Valued across classical, dressage, Western reining/working cow, ranch, and trail riding—expressed through athletic balance rather than a single posture.",
+    "usage": "Engagement helps a horse collect, make a balanced ranch turn, or slow down on a trail. Transitions, gentle hills, and lateral work can build strength. Start with short efforts and give the horse time to rest.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -2277,8 +2276,8 @@
     "id": "simple-lead-change",
     "slug": "simple-lead-change",
     "term": "Simple Lead Change",
-    "definition": "A deliberate change of canter lead accomplished calmly through an intermediate downward transition to walk or trot, rebalancing briefly, and departing onto the new lead.",
-    "explanation": "A smooth simple lead change gives intermediate riders and developing horses a clear, low-stress way to switch leads across serpentines, figure-eights, or trail turns without rushing into crooked flying swaps. Use clean downward transitions to rebalance rather than popping the horse awkwardly off the forehand into the opposite lead.",
+    "definition": "The horse changes canter leads by coming down to walk or trot for a few steps, then picking up the other lead.",
+    "explanation": "On a figure eight, the rider can use the steps between loops to straighten the horse and get ready for the new lead. Look for a quiet change of gait each way and an even rhythm on the new circle.",
     "synonyms": [
       "simple lead changes"
     ],
@@ -2287,7 +2286,7 @@
       "Riding"
     ],
     "examples": [
-      "Plan a balanced simple lead change through calm trot before riding the second loop of a figure-eight."
+      "We rode a simple lead change through walk between the two circles."
     ],
     "relatedTerms": [
       "canter-lead",
@@ -2302,7 +2301,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "In general riding and trail patterns, transitions pass through walk or trot; specific competition rules may define exact walk step limits.",
+    "usage": "In everyday riding, you may hear “simple change” for either version. In USA Working Equitation, a change through trot and a simple change through walk are separate requests. Check the test for the gait and number of steps.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -2860,7 +2859,7 @@
     "slug": "travers",
     "term": "Haunches-In",
     "definition": "A lateral movement with the forehand on its reference track and the hindquarters positioned inward. The horse bends gently toward that inward side.",
-    "explanation": "Also called Travers. Here, inward means toward the arena interior or the center of the circle. This reference is separate from the inside of the horse’s bend. The forehand follows its track, with the haunches on a separate track farther inward. On an open straight line, name the reference first. Half-Pass is a related movement on a diagonal line.",
+    "explanation": "Along the wall, the forehand follows the track and the haunches move toward the middle of the arena. On a circle, the shoulders follow the larger curve and the haunches follow a smaller one. The hind feet keep stepping forward around the curve. On an open line, decide which track the shoulders will follow and which side counts as inward.",
     "synonyms": [
       "Travers",
       "haunches-in",
@@ -2871,7 +2870,7 @@
       "Biomechanics"
     ],
     "examples": [
-      "She rode Haunches-In along the long side, keeping the forehand near the wall and the haunches farther into the arena."
+      "We rode a few strides of haunches-in on the long side, then straightened before the corner."
     ],
     "relatedTerms": [
       "shoulder-in",
@@ -2885,7 +2884,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Known as Travers in classical and dressage terminology; the same movement can be discussed and schooled across disciplines.",
+    "usage": "Travers is another name for Haunches-In. The 2026 WAWE Junior test includes a half-circle in travers. At home, a wide curve at the walk gives a horse room to find its balance. The same idea carries over to canter. Half-pass takes a similar bend across a diagonal.",
     "regionalUsage": "",
     "status": "published",
     "revision": 2,
@@ -4428,7 +4427,7 @@
     "slug": "half-pass",
     "term": "Half-Pass",
     "definition": "A lateral movement in which the horse travels forward and sideways on a diagonal line while bent in the direction it is moving.",
-    "explanation": "The shoulders lead the hindquarters slightly. Unlike leg yield, half-pass includes bend toward the direction of travel; it is not simply a sideways drift or a turn.",
+    "explanation": "The shoulders stay a little ahead of the haunches. In a left half-pass, the horse bends left and travels forward and left. In a leg yield to the left, the horse stays nearly straight with a slight flexion to the right. You can school half-pass at the walk, trot, or canter.",
     "synonyms": [
       "half pass",
       "half passes",
@@ -4440,7 +4439,7 @@
       "Lateral Movements"
     ],
     "examples": [
-      "In left half-pass, the horse moves forward-left with a gentle left bend."
+      "We rode a half-pass to the right, straightened for a stride, then rode one to the left."
     ],
     "relatedTerms": [
       "travers",
@@ -4454,7 +4453,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "Often described in dressage; the movement’s meaning is separate from any particular competition score or required distance.",
+    "usage": "A counterchange of hand in half-pass links two diagonals. The horse changes the direction of the sideways steps and takes the new bend. The rider can keep the reins in the same hand. Several changes make a zigzag. The test sets the gait and where to change direction.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -5419,7 +5418,7 @@
     "slug": "canter-pirouette",
     "term": "Canter Pirouette",
     "definition": "An advanced turn in collected canter. The forehand moves around the hindquarters, which keep stepping within a much smaller area. The horse keeps active canter steps on the same lead.",
-    "explanation": "The horse bends toward the turn while the inside hind leg lifts and steps within a compact area rather than staying fixed to the ground. This keeps the hindquarters more centered than in an ordinary canter circle. A full pirouette turns all the way around; a half-pirouette turns halfway. It needs substantial preparation, strength, and qualified guidance, and is not required for every riding goal.",
+    "explanation": "The horse bends into the turn. The inside hind foot lifts and steps down in a small area with each stride. The shoulders travel around it. A full pirouette turns 360 degrees and a half-pirouette turns 180 degrees. This work takes strength and careful preparation with a skilled trainer. Many horses never need it.",
     "synonyms": [
       "canter pirouettes",
       "pirouette in canter",
@@ -5433,7 +5432,7 @@
       "Training"
     ],
     "examples": [
-      "The rider returned to easier collected canter when the horse lost the rhythm during pirouette preparation."
+      "We tried a half-pirouette in canter, then went back to a larger circle to find our rhythm again."
     ],
     "relatedTerms": [
       "canter",
@@ -5449,7 +5448,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "On a test sheet, “half turn” tells you the horse should finish facing the other way. Check the test for the size and shape of the turn. The 2026 USA Working Equitation Level 6 test scores the half turn and the flying change that follows it separately.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -6264,8 +6263,8 @@
     "id": "sliding-stop",
     "slug": "sliding-stop",
     "term": "Sliding Stop",
-    "definition": "A specialised stop from a lope or run in which the hind feet slide along the ground while the front legs continue stepping as the horse slows to a halt.",
-    "explanation": "This trained movement is associated with reining and is different from a horse accidentally slipping. It needs appropriate footing, hoof care, preparation, and qualified guidance. A long slide or greater speed is not a sensible goal when comfort, balance, or readiness is missing.",
+    "definition": "A trained stop from a lope or run. The horse’s hind feet slide along the ground while the front feet keep stepping until the horse stops.",
+    "explanation": "In reining, the horse brings the hind feet well under the body and stays balanced through a planned slide. A horse that slips by accident has lost its footing. Sliding stops take suitable footing, hoof care, gradual training, and qualified help. The horse’s comfort and balance come first.",
     "synonyms": [
       "sliding stops",
       "sliding-stop",
@@ -6277,7 +6276,7 @@
       "Training"
     ],
     "examples": [
-      "The trainer checked the surface and the horse’s preparation before planning any sliding-stop work."
+      "You could hear his front feet pattering through the sliding stop."
     ],
     "relatedTerms": [
       "canter",
@@ -6291,7 +6290,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "The 2026 WAWE Young Riders test asks for a slide in the final halt. The opening halt asks the horse to stop on the hindquarters. That wording alone doesn’t call for a slide. The test sets the requirements for each stop.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -7788,8 +7787,8 @@
     "id": "square-halt",
     "slug": "square-halt",
     "term": "Square Halt",
-    "definition": "A halt in which the horse stands straight with its weight supported evenly and each left-right pair of feet placed alongside one another.",
-    "explanation": "Square describes the horse’s stance. It does not mean pulling the feet into position or requiring the horse to stand rigidly. A comfortable, balanced halt remains the priority.",
+    "definition": "A balanced halt with the front feet side by side and the hind feet side by side. The horse stands straight with weight shared evenly across all four feet.",
+    "explanation": "Square describes where the feet are. Immobility describes how still the horse stands. A horse can stand perfectly still with one hind foot behind the other. Give the horse time to settle in balance. Pulling on the reins to line up the feet can make the horse brace.",
     "synonyms": [
       "square halts",
       "halting squarely",
@@ -7800,7 +7799,7 @@
       "Riding"
     ],
     "examples": [
-      "Before the backward steps, the rider allowed the horse to settle into a balanced square halt."
+      "We got a square halt at X. This time she brought that left hind foot all the way up."
     ],
     "relatedTerms": [
       "transitions",
@@ -8334,7 +8333,7 @@
     "slug": "overtrack",
     "term": "Overtrack",
     "definition": "The distance by which a hind hoof lands beyond the earlier print of the fore hoof on the same side.",
-    "explanation": "It is a hoofprint description, commonly discussed in walk. The amount varies with conformation, stride, and the task; it is not a score for welfare or collection. It is different from overreaching, when a hind foot contacts a forefoot or forelimb.",
+    "explanation": "Look at two prints on the same side of a straight path. If the left hind foot lands three inches beyond the left front print, the horse shows three inches of overtrack. The amount varies with the horse’s build, gait, and stride. Overreaching is different. A hind foot actually strikes a front foot or leg.",
     "synonyms": [
       "overtracking",
       "over-track",
@@ -8345,7 +8344,7 @@
       "Riding"
     ],
     "examples": [
-      "The observer noted the overtrack without treating a longer hoofprint distance as proof of better movement."
+      "I could see more overtrack in her extended walk than in her medium walk."
     ],
     "relatedTerms": [
       "overreaching",
@@ -8359,7 +8358,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "When a judge talks about hoofprints, “overstride” can mean overtrack. The distance alone tells you little about the horse’s comfort, balance, or degree of collection.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -9473,7 +9472,7 @@
     "schemaVersion": 1,
     "term": "Halt",
     "definition": "A stop in which the horse comes to stand still.",
-    "explanation": "A practical halt should be calm and balanced. Square halt describes a particular arrangement of the feet; an ordinary halt does not require that exact stance or a fixed head position.",
+    "explanation": "The horse finishes the last step, settles in balance, and waits for the next cue. A square halt also describes how the feet line up. At the gate or on the trail, the horse can stand quietly with one foot a little ahead of the other.",
     "synonyms": [
       "halts",
       "halting"
@@ -9483,7 +9482,7 @@
       "Handling",
       "Riding"
     ],
-    "usage": "Halt also has ordinary meanings outside horse movement, so automatic matching is disabled.",
+    "usage": "On a test sheet, immobility means the horse stays still at the halt. If the test gives a time, count from the moment the horse stands still. The horse can stand quietly with a relaxed head and neck.",
     "regionalUsage": "",
     "examples": [
       "The handler asked for a halt before opening the gate."
@@ -10999,7 +10998,7 @@
     "schemaVersion": 1,
     "term": "Reins",
     "definition": "The straps or lines held by a rider or driver to give cues through the horse’s bridle.",
-    "explanation": "Reins can attach to the mouthpiece, called a bit, or to a bitless bridle. The horse can feel changes in the reins, which work alongside other familiar cues. Driving reins reach the driver in the vehicle.",
+    "explanation": "Reins can attach to a bit or a bitless bridle. Driving reins reach back to the driver in the vehicle. On a double bridle, one pair of reins attaches to the snaffle and the other to the curb. The rider can adjust the feel on each pair.",
     "synonyms": [
       "rein",
       "driving reins"
@@ -11009,10 +11008,11 @@
       "Riding",
       "Driving"
     ],
-    "usage": "Rein refers to one strap or line. Reins is the usual plural.",
+    "usage": "A rein is one line. When riding one-handed, the rein hand holds the reins and the other hand is free. In an arena, “on the left rein” means traveling around to the left. To change rein, you change direction. You can keep the reins in the same hand.",
     "regionalUsage": "",
     "examples": [
-      "The rider softened the reins after the horse understood the request."
+      "I shortened my reins before we turned down the trail.",
+      "The driver let the reins slide a little as the mare stretched her neck."
     ],
     "relatedTerms": [
       "bridle",
