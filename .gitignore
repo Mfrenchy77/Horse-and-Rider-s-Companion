@@ -50,3 +50,6 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+
+# Local agent-to-agent collaboration handoffs & scratch reviews (never commit)
+/collab/
