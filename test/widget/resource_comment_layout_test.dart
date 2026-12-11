@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +12,7 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_ite
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/scroll_button.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../support/app_test_harness.dart';
 
@@ -43,7 +46,11 @@ void main() {
     comments: comments,
   );
 
-  Future<void> pumpPage(WidgetTester tester, Resource value) async {
+  Future<void> pumpPage(
+    WidgetTester tester,
+    Resource value, {
+    bool focusComments = false,
+  }) async {
     tester.view.physicalSize = const Size(1000, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -61,7 +68,12 @@ void main() {
         value: harness.resources,
         child: BlocProvider.value(
           value: harness.cubit,
-          child: const MaterialApp(home: ResourceCommentPage(id: 'resource')),
+          child: MaterialApp(
+            home: ResourceCommentPage(
+              id: 'resource',
+              focusComments: focusComments,
+            ),
+          ),
         ),
       ),
     );
@@ -71,6 +83,37 @@ void main() {
   Finder row(String id) => find.byWidgetPredicate(
     (widget) => widget is CommentItem && widget.comment.id == id,
   );
+
+  for (final focus in [false, true]) {
+    testWidgets('article top versus discussion focus: $focus', (tester) async {
+      final value = Resource(
+        id: 'resource',
+        name: 'A lesson',
+        type: ResourceType.article,
+        contentFormat: 'quill_delta_v1',
+        content: jsonEncode([
+          {'insert': 'Teaching paragraph.\n' * 90},
+        ]),
+        comments: [comment('c1')],
+      );
+      await pumpPage(tester, value, focusComments: focus);
+      final list = tester.widget<ScrollablePositionedList>(
+        find.byType(ScrollablePositionedList),
+      );
+      final visible = list.itemPositionsNotifier!.itemPositions.value.where(
+        (p) => p.itemTrailingEdge > 0 && p.itemLeadingEdge < 1,
+      );
+      if (focus) {
+        expect(visible.any((p) => p.index == 1), isTrue);
+      } else {
+        expect(
+          visible.any((p) => p.index == 0 && p.itemLeadingEdge >= -0.01),
+          isTrue,
+        );
+      }
+      expect(find.text('Resource Comment Page'), findsNothing);
+    });
+  }
 
   testWidgets('comment count opens comments once and Back returns to list', (
     tester,

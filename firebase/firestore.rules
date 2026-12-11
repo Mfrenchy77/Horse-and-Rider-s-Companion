@@ -258,9 +258,57 @@ service cloud.firestore {
         );
     }
 
+    // Text-only private drafts. Publication/result fields are server-owned.
+    function validResourceDraft(data) {
+      return data.keys().hasOnly(['draftOwnerUid', 'title', 'summary', 'content',
+        'contentFormat', 'contentSchemaVersion', 'draftRevision', 'skillTreeIds',
+        'linkedResourceId', 'baseArticleRevision', 'baseSkillTreeIds',
+        'skillTreeIdsDirty', 'status', 'createdAt', 'updatedAt'])
+        && data.draftOwnerUid == request.auth.uid
+        && data.title is string && data.title.size() <= 200
+        && data.summary is string && data.summary.size() <= 1000
+        && data.content is string && data.content.size() <= 102400
+        && data.contentFormat == 'quill_delta_v1' && data.contentSchemaVersion == 1
+        && data.draftRevision is int && data.draftRevision > 0
+        && data.skillTreeIds is list && data.skillTreeIds.size() <= 50
+        && data.linkedResourceId == null && data.baseArticleRevision == 0
+        && data.baseSkillTreeIds == [] && data.skillTreeIdsDirty is bool
+        && data.status == 'editing'
+        && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+    match /ResourceDrafts/{draftId} {
+      allow read: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid;
+      allow create: if verifiedAuth() && validResourceDraft(request.resource.data)
+        && request.resource.data.draftRevision == 1 && request.resource.data.createdAt == request.time;
+      allow update: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid
+        && resource.data.status == 'editing' && validResourceDraft(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.draftRevision == resource.data.draftRevision + 1;
+      allow delete: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid
+        && resource.data.status == 'editing';
+    }
+    function noArticleCreate(data) {
+      return data.get('type', '') in [null, '', 'link', 'video', 'pdf', 'other', 'externalArticle']
+        && !data.keys().hasAny(['content', 'contentFormat', 'contentSchemaVersion',
+          'articleRevision', 'lastPublishOperationId', 'publishedAt', 'lastEditByUid']);
+    }
+    function safeArticleUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return before.get('type', '') == 'article'
+        ? after.get('type', '') == 'article' && changed.hasOnly([
+            'comments', 'rating', 'numberOfRates', 'usersWhoRated', 'skillTreeIds'])
+          && (!changed.hasAny(['skillTreeIds'])
+            || isAdmin() || isVerifiedEditor() || ownsResourceData(before))
+        : after.get('type', '') in [null, '', 'link', 'video', 'pdf', 'other', 'externalArticle']
+          && !changed.hasAny(['content', 'contentFormat', 'contentSchemaVersion',
+            'articleRevision', 'lastPublishOperationId', 'publishedAt', 'lastEditByUid']);
+    }
     match /Resources/{resourceId} {
       allow read: if true;
       allow create: if verifiedAuth()
+        && noArticleCreate(request.resource.data)
         && validResourceComments(request.resource.data)
         && (
           isAdmin()
@@ -280,6 +328,7 @@ service cloud.firestore {
           )
         );
       allow update: if verifiedAuth()
+        && safeArticleUpdate()
         && validResourceComments(request.resource.data)
         && (
           isAdmin()

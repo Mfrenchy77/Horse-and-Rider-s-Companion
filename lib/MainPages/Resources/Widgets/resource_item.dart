@@ -43,7 +43,7 @@ class ResourcesItem extends StatelessWidget {
         resource.type != ResourceType.article &&
         youtubeWatchUri(resource.url) != null;
 
-    void openComments() {
+    void openComments({bool focusComments = false}) {
       final id = resource.id ?? '';
       if (id.isEmpty) {
         cubit.createError('Missing resource id');
@@ -54,12 +54,14 @@ class ResourcesItem extends StatelessWidget {
         context.goNamed(
           ResourceCommentPage.name,
           pathParameters: {ResourceCommentPage.pathParams: id},
+          queryParameters: focusComments ? {'focus': 'comments'} : {},
         );
         return;
       }
       context.pushNamed(
         ResourceCommentPage.name,
         pathParameters: {ResourceCommentPage.pathParams: id},
+        queryParameters: focusComments ? {'focus': 'comments'} : {},
       );
     }
 
@@ -106,7 +108,7 @@ class ResourcesItem extends StatelessWidget {
                 if (isVideo && !isResourceList && resource.id != null)
                   Center(
                     child: TextButton(
-                      onPressed: openComments,
+                      onPressed: () => openComments(focusComments: true),
                       child: const Text('Comments'),
                     ),
                   ),

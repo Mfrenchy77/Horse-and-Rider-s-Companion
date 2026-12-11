@@ -2,6 +2,7 @@ import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/CommonWidgets/gap.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_body.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/reource_comment_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_info_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_rating_buttons.dart';
@@ -37,6 +38,14 @@ class CommentPageHeader extends StatelessWidget {
             canOpenComments: false,
           ),
         ),
+        if (resource.type == ResourceType.article)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: ArticleBody(
+              content: resource.content ?? '',
+              contentFormat: resource.contentFormat,
+            ),
+          ),
         smallGap(),
         Divider(color: Theme.of(context).primaryColor, endIndent: 5, indent: 5),
         ValueListenableBuilder<bool>(

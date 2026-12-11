@@ -17,13 +17,20 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ResourceCommentPage extends StatefulWidget {
-  const ResourceCommentPage({super.key, required this.id});
+  const ResourceCommentPage({
+    super.key,
+    required this.id,
+    this.focusCommentId,
+    this.focusComments = false,
+  });
 
   static const pathParams = 'resourceId';
   static const name = 'ResourceCommentPage';
   static const path = 'Comments/:$pathParams';
 
   final String id;
+  final String? focusCommentId;
+  final bool focusComments;
 
   @override
   State<ResourceCommentPage> createState() => _ResourceCommentPageState();
@@ -150,7 +157,7 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
     }
   }
 
-  void _buildListItems(List<Comment> baseComments) {
+  void _buildListItems(List<Comment> baseComments, {bool isArticle = false}) {
     _listItems = [];
     _parentCommentIndexes = [];
 
@@ -170,18 +177,34 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
 
     _listItems.add(_ListItem(type: _ListItemType.padding));
 
-    if (!_isInitialized &&
+    if ((!isArticle || widget.focusComments || widget.focusCommentId != null) &&
+        !_isInitialized &&
         _parentCommentIndexes.isNotEmpty &&
         _currentParentIndex == -1) {
       _isInitialized = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _parentCommentIndexes.isEmpty) return;
         setState(() {
-          _currentParentIndex = 0;
+          var requestedId = widget.focusCommentId;
+          final all = context.read<AppCubit>().state.resourceComments;
+          final visited = <String>{};
+          while (requestedId != null && visited.add(requestedId)) {
+            Comment? reply;
+            for (final candidate in all) {
+              if (candidate.id == requestedId) {
+                reply = candidate;
+                break;
+              }
+            }
+            if (reply?.parentId == null) break;
+            requestedId = reply!.parentId;
+          }
+          final requested = baseComments.indexWhere((c) => c.id == requestedId);
+          _currentParentIndex = requested < 0 ? 0 : requested;
         });
         if (_itemScrollController.isAttached) {
           _itemScrollController.scrollTo(
-            index: _parentCommentIndexes[0],
+            index: _parentCommentIndexes[_currentParentIndex],
             duration: const Duration(milliseconds: 500),
             curve: Curves.easeInOut,
           );
@@ -249,7 +272,10 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
           cubit.getBaseComments(resource),
           state.commentSortState,
         );
-        _buildListItems(baseComments);
+        _buildListItems(
+          baseComments,
+          isArticle: resource.type == ResourceType.article,
+        );
 
         final isAtFirstParent = _currentParentIndex <= 0;
         final isAtLastParent =
@@ -267,7 +293,11 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
             children: [
               Scaffold(
                 appBar: ThemedAppBar(
-                  title: const Text('Resource Comment Page'),
+                  title: Text(
+                    resource.type == ResourceType.article
+                        ? 'Article'
+                        : 'Resource Comment Page',
+                  ),
                   leading: IconButton(
                     icon: const Icon(Icons.arrow_back),
                     onPressed: _goBackToResources,

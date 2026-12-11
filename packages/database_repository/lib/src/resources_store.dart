@@ -18,7 +18,8 @@ abstract interface class ResourcesStore {
   /// Creates or updates [resource] with backend-managed timestamps.
   Future<void> createResourceWithServerTimestamps({required Resource resource});
 
-  /// Creates an article resource with backend-managed timestamps.
+  /// Retired direct article writer. Implementations reject this operation.
+  /// Use server publication instead.
   Future<void> createArticle({required Resource resource});
 
   /// Streams all resources.
@@ -58,7 +59,7 @@ abstract interface class ResourcesStore {
   /// Fetches a single article by [id].
   Future<Resource?> getArticleById(String id);
 
-  /// Updates mutable fields on an article.
+  /// Retired direct article updater. Use a private article edit draft.
   Future<void> updateArticleContent({
     required String id,
     String? title,
@@ -68,7 +69,7 @@ abstract interface class ResourcesStore {
     String? coverImageUrl,
   });
 
-  /// Sets the publication [status] of an article.
+  /// Retired direct status writer. Publication state is server-managed.
   Future<void> setArticleStatus({
     required String id,
     required ResourceStatus status,

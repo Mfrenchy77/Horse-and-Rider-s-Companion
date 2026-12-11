@@ -431,3 +431,11 @@ exports.unsubscribeTermOfTheWeek = onRequest(
       unsubscribeSecret: safeSecretValue(notificationUnsubscribeSecret),
     })(req, res),
 );
+
+const {publishResourceArticleHandler} = require('./resource_articles');
+exports.publishResourceArticle = onCall(
+    {region: 'us-central1'},
+    (request) => publishResourceArticleHandler(admin.firestore(), {
+      serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    })(request),
+);

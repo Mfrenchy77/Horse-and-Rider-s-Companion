@@ -34,6 +34,34 @@ void main() {
     expect(repository.newId(), isNot(repository.newId()));
   });
 
+  test('article social writes preserve newer public fields', () async {
+    await db.collection('Resources').doc('live').set({
+      'type': 'article',
+      'authorUid': 'author',
+      'content': 'new body',
+      'articleRevision': 3,
+      'skillTreeIds': ['new-link'],
+      'unknown': 'keep',
+    });
+    await repository.createOrUpdateResource(
+      resource: Resource(
+        id: 'live',
+        type: ResourceType.article,
+        content: 'stale body',
+        articleRevision: 1,
+        skillTreeIds: ['stale-link'],
+        rating: 5,
+      ),
+    );
+    final data = (await db.collection('Resources').doc('live').get()).data()!;
+    expect(data['content'], 'new body');
+    expect(data['articleRevision'], 3);
+    expect(data['skillTreeIds'], ['new-link']);
+    expect(data['unknown'], 'keep');
+    expect(data['rating'], 5);
+    expect(data.containsKey('blocksEmbedding'), isFalse);
+  });
+
   test('missing resource returns null', () async {
     expect(await repository.getResourceById('missing'), isNull);
   });
@@ -63,8 +91,14 @@ void main() {
       tags: const ['care'],
     ).copyWith(skillTreeIds: ['s1', 's3']);
     final unrelated = article('unrelated').copyWith(skillTreeIds: ['s2']);
-    await repository.createOrUpdateResource(resource: linked);
-    await repository.createOrUpdateResource(resource: unrelated);
+    await db
+        .collection('Resources')
+        .doc(linked.id)
+        .set(ResourceFirestoreMapper.toFirestore(linked));
+    await db
+        .collection('Resources')
+        .doc(unrelated.id)
+        .set(ResourceFirestoreMapper.toFirestore(unrelated));
 
     final results = await repository.getResourcesForSkill(skillId: 's1').first;
 
@@ -107,7 +141,7 @@ void main() {
   test(
     'clears the last skill and tag when updating an existing resource',
     () async {
-      final value = article('r1');
+      final value = article('r1').copyWith(type: ResourceType.link);
       await repository.createOrUpdateResource(resource: value);
       await repository.createOrUpdateResource(
         resource: value.copyWith(skillTreeIds: [], tags: []),
@@ -120,7 +154,7 @@ void main() {
 
   test('server timestamps are set and creation date is preserved', () async {
     await repository.createResourceWithServerTimestamps(
-      resource: article('r1'),
+      resource: article('r1').copyWith(type: ResourceType.link),
     );
     final data = (await db.collection('Resources').doc('r1').get()).data()!;
     expect(data['createdAt'], Timestamp.fromDate(date));
@@ -131,16 +165,20 @@ void main() {
     expect((await repository.getResourceById('r2'))?.createdAt, isNotNull);
   });
 
-  test('createArticle enforces article type', () async {
-    await repository.createArticle(
-      resource: Resource(id: 'r1', type: ResourceType.link),
+  test('legacy article mutations cannot bypass server publication', () async {
+    await expectLater(
+      repository.createArticle(resource: Resource(id: 'r1')),
+      throwsUnsupportedError,
     );
-    expect((await repository.getArticleById('r1'))?.isArticle, isTrue);
-    await repository.createOrUpdateResource(
-      resource: Resource(id: 'r2', type: ResourceType.pdf),
+    await expectLater(
+      repository.updateArticleContent(id: 'r1', title: 'forged'),
+      throwsUnsupportedError,
     );
-    expect(await repository.getArticleById('r2'), isNull);
-    expect(await repository.getArticleById('missing'), isNull);
+    await expectLater(
+      repository.setArticleStatus(id: 'r1', status: ResourceStatus.published),
+      throwsUnsupportedError,
+    );
+    expect(await repository.getResourceById('r1'), isNull);
   });
 
   test(
@@ -157,7 +195,10 @@ void main() {
           status: ResourceStatus.published,
         ),
       ]) {
-        await repository.createOrUpdateResource(resource: value);
+        await db
+            .collection('Resources')
+            .doc(value.id)
+            .set(ResourceFirestoreMapper.toFirestore(value));
       }
       final results = await repository
           .getPublishedArticles(tagsFilter: ['training'])
@@ -168,9 +209,11 @@ void main() {
 
   test('article pagination advances without duplicate results', () async {
     for (var i = 0; i < 5; i++) {
-      await repository.createOrUpdateResource(
-        resource: article('r$i', createdAt: date.add(Duration(days: i))),
-      );
+      final value = article('r$i', createdAt: date.add(Duration(days: i)));
+      await db
+          .collection('Resources')
+          .doc(value.id)
+          .set(ResourceFirestoreMapper.toFirestore(value));
     }
     final first = await repository.fetchPublishedArticlesPage(limit: 2);
     final second = await repository.fetchPublishedArticlesPage(
@@ -196,34 +239,16 @@ void main() {
     expect(end.lastDoc, isNull);
   });
 
-  test('content edits preserve unrelated resource fields', () async {
-    await repository.createOrUpdateResource(resource: article('r1'));
-    await repository.updateArticleContent(
-      id: 'r1',
-      title: 'Edited',
-      content: 'New content',
-      tags: [],
-      description: 'New summary',
-      coverImageUrl: 'https://example.com/cover.png',
-    );
-    final saved = await repository.getResourceById('r1');
-    expect(saved?.name, 'Edited');
-    expect(saved?.content, 'New content');
-    expect(saved?.tags, isEmpty);
-    expect(saved?.skillTreeIds, ['s1']);
-    expect(saved?.createdAt?.isAtSameMomentAs(date), isTrue);
-  });
-
-  test('status changes and ratings persist separately', () async {
+  test('ratings persist independently from publication status', () async {
     final value = article('r1');
-    await repository.createOrUpdateResource(resource: value);
-    await repository.setArticleStatus(
-      id: 'r1',
-      status: ResourceStatus.rejected,
-    );
+    await db
+        .collection('Resources')
+        .doc(value.id)
+        .set(ResourceFirestoreMapper.toFirestore(value));
+
     expect(
       (await repository.getResourceById('r1'))?.status,
-      ResourceStatus.rejected,
+      ResourceStatus.published,
     );
     await repository.editResourceRating(
       resource: value,
@@ -239,7 +264,10 @@ void main() {
   });
 
   test('repository instances use their injected database', () async {
-    await repository.createOrUpdateResource(resource: article('r1'));
+    await db
+        .collection('Resources')
+        .doc('r1')
+        .set(ResourceFirestoreMapper.toFirestore(article('r1')));
     final other = ResourcesRepository(firestore: FakeFirebaseFirestore());
     expect(await other.getResources().first, isEmpty);
   });
@@ -290,49 +318,46 @@ void main() {
       copy.skillTreeIds.add('s3');
       expect(value.skillTreeIds, ['s1']);
     });
-    test(
-      'Comment.toFirestore serializes user as JSON map and round-trips '
-      'through Firestore',
-      () async {
-        final comment = Comment(
-          id: 'c1',
-          user: BaseListItem(
-            id: 'rider@example.com',
-            name: 'Rider One',
-            imageUrl: 'https://example.com/pic.png',
-          ),
-          date: date,
-          editedDate: date.add(const Duration(hours: 1)),
-          rating: 4,
-          comment: 'Great resource',
-          parentId: null,
-          resourceId: 'r1',
-          usersWhoRated: [
-            BaseListItem(id: 'other@example.com', isSelected: true),
-          ],
-        );
+    test('Comment.toFirestore serializes user as JSON map and round-trips '
+        'through Firestore', () async {
+      final comment = Comment(
+        id: 'c1',
+        user: BaseListItem(
+          id: 'rider@example.com',
+          name: 'Rider One',
+          imageUrl: 'https://example.com/pic.png',
+        ),
+        date: date,
+        editedDate: date.add(const Duration(hours: 1)),
+        rating: 4,
+        comment: 'Great resource',
+        parentId: null,
+        resourceId: 'r1',
+        usersWhoRated: [
+          BaseListItem(id: 'other@example.com', isSelected: true),
+        ],
+      );
 
-        final firestoreMap = CommentFirestoreMapper.toFirestore(comment);
-        expect(firestoreMap['user'], isA<Map<String, dynamic>>());
-        expect(
-          (firestoreMap['user']! as Map<String, dynamic>)['id'],
-          'rider@example.com',
-        );
+      final firestoreMap = CommentFirestoreMapper.toFirestore(comment);
+      expect(firestoreMap['user'], isA<Map<String, dynamic>>());
+      expect(
+        (firestoreMap['user']! as Map<String, dynamic>)['id'],
+        'rider@example.com',
+      );
 
-        final commentsRef = db
-            .collection('Comments')
-            .withConverter<Comment>(
-              fromFirestore: CommentFirestoreMapper.fromFirestore,
-              toFirestore: CommentFirestoreMapper.toFirestore,
-            );
-        await commentsRef.doc('c1').set(comment);
-        final loaded = (await commentsRef.doc('c1').get()).data();
-        expect(loaded, isNotNull);
-        expect(loaded?.id, 'c1');
-        expect(loaded?.user?.id, 'rider@example.com');
-        expect(loaded?.user?.name, 'Rider One');
-        expect(loaded?.rating, 4);
-      },
-    );
+      final commentsRef = db
+          .collection('Comments')
+          .withConverter<Comment>(
+            fromFirestore: CommentFirestoreMapper.fromFirestore,
+            toFirestore: CommentFirestoreMapper.toFirestore,
+          );
+      await commentsRef.doc('c1').set(comment);
+      final loaded = (await commentsRef.doc('c1').get()).data();
+      expect(loaded, isNotNull);
+      expect(loaded?.id, 'c1');
+      expect(loaded?.user?.id, 'rider@example.com');
+      expect(loaded?.user?.name, 'Rider One');
+      expect(loaded?.rating, 4);
+    });
   });
 }

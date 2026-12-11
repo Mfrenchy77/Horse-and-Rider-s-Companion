@@ -37,6 +37,25 @@ class ResourcesRepository implements ResourcesStore {
     if (resource.id == null) {
       throw ArgumentError('Resource.id must not be null');
     }
+    if (resource.type == ResourceType.article) {
+      // Existing comment/rating callers carry a full Resource snapshot. Never
+      // Do not write protected content, timestamps or unrelated links.
+      final data = ResourceFirestoreMapper.toFirestore(resource);
+      final social = <String, Object?>{
+        for (final key in [
+          'comments',
+          'rating',
+          'numberOfRates',
+          'usersWhoRated',
+        ])
+          if (data.containsKey(key)) key: data[key],
+      };
+      if (social.isEmpty) {
+        throw UnsupportedError('Use server publication for article content.');
+      }
+      await guardFirebase(() => _raw.doc(resource.id).update(social));
+      return;
+    }
     await guardFirebase(
       () => _ref.doc(resource.id).set(resource, SetOptions(merge: true)),
     );
@@ -83,17 +102,10 @@ class ResourcesRepository implements ResourcesStore {
     );
   }
 
-  /// Convenience for articles.
+  /// Retired: articles are promoted from private drafts by the callable.
   @override
   Future<void> createArticle({required Resource resource}) async {
-    if (resource.type != ResourceType.article) {
-      // Safety: ensure we don't accidentally store wrong type.
-      await createResourceWithServerTimestamps(
-        resource: resource.copyWith(type: ResourceType.article),
-      );
-    } else {
-      await createResourceWithServerTimestamps(resource: resource);
-    }
+    throw UnsupportedError('Use publishResourceArticle with a private draft.');
   }
 
   /// Stream all resources mapped to domain models.
@@ -262,27 +274,16 @@ class ResourcesRepository implements ResourcesStore {
     List<String>? tags,
     String? coverImageUrl,
   }) async {
-    final data = <String, dynamic>{
-      if (title != null) 'name': title,
-      if (description != null) 'description': description,
-      if (content != null) 'content': content,
-      if (tags != null) 'tags': tags,
-      if (coverImageUrl != null) 'coverImageUrl': coverImageUrl,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    await _raw.doc(id).set(data, SetOptions(merge: true));
+    throw UnsupportedError('Use a private article edit draft.');
   }
 
-  /// Admin-only: set article status (also bumps updatedAt).
+  /// Retired for all client roles: status is server-managed.
   @override
   Future<void> setArticleStatus({
     required String id,
     required ResourceStatus status,
   }) async {
-    await _raw.doc(id).set({
-      'status': status.name,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    throw UnsupportedError('Use a private article edit draft.');
   }
 
   // ---------------------------------------------------------------------------

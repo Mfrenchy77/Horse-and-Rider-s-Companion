@@ -13,6 +13,10 @@ class ResourceFirestoreMapper {
   /// [Resource].
   static Resource fromMap(Map<String, dynamic> data, {String? idFromDoc}) {
     final normalized = Map<String, dynamic>.from(data);
+    if (normalized['publishedAt'] is Timestamp) {
+      normalized['publishedAt'] = (normalized['publishedAt'] as Timestamp)
+          .toDate();
+    }
     final rawCreatedAt = normalized['createdAt'];
     if (rawCreatedAt is Timestamp) {
       normalized['createdAt'] = rawCreatedAt.toDate();
@@ -88,6 +92,18 @@ class ResourceFirestoreMapper {
       if (resource.rating != null) 'rating': resource.rating,
       if (resource.type != null) 'type': resource.type!.name,
       if (resource.content != null) 'content': resource.content,
+      if (resource.lastEditByUid != null)
+        'lastEditByUid': resource.lastEditByUid,
+      if (resource.publishedAt != null)
+        'publishedAt': toTimestamp(resource.publishedAt),
+      if (resource.lastPublishOperationId != null)
+        'lastPublishOperationId': resource.lastPublishOperationId,
+      if (resource.articleRevision != null)
+        'articleRevision': resource.articleRevision,
+      if (resource.contentSchemaVersion != null)
+        'contentSchemaVersion': resource.contentSchemaVersion,
+      if (resource.contentFormat != null)
+        'contentFormat': resource.contentFormat,
       if (resource.status != null) 'status': resource.status!.name,
       if (resource.authorId != null) 'authorId': resource.authorId,
       if (resource.authorUid != null && resource.authorUid!.isNotEmpty)

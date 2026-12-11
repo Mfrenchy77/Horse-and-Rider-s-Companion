@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/resource_authoring_actions.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/quick_share_resource_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/resources_sort_dialog.dart';
 
@@ -34,19 +35,29 @@ class ResourcesOverflowMenu extends StatelessWidget {
                     child: Text('Sort'),
                   ),
                 ],
-                onSelected: (value) {
+                onSelected: (value) async {
                   switch (value) {
                     case 'Dictionary':
-                      context.push('/Dictionary');
+                      await context.push('/Dictionary');
                       break;
                     case 'Add':
+                      final action = await chooseResourceAction(context);
+                      if (!context.mounted || action == null) return;
+                      if (action == 'write') {
+                        await context.push('/Resources/Write');
+                        return;
+                      }
+                      if (action == 'drafts') {
+                        await context.push('/Resources/Drafts');
+                        return;
+                      }
                       SkillTreeV2Repository? v2Repo;
                       try {
                         v2Repo = context.read<SkillTreeV2Repository?>();
                       } on ProviderNotFoundException {
                         v2Repo = null;
                       }
-                      QuickShareResourcePage.open(
+                      await QuickShareResourcePage.open(
                         context,
                         skills: state.allSkills,
                         profile: profile,
@@ -57,7 +68,7 @@ class ResourcesOverflowMenu extends StatelessWidget {
                       cubit.toggleIsEditState();
                       break;
                     case 'Sort':
-                      showAppGlassDialog<void>(
+                      await showAppGlassDialog<void>(
                         context: context,
                         builder: (context) => const ResourcesSortDialog(
                           key: Key('resources_sort_dialog'),

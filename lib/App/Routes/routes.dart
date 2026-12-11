@@ -19,6 +19,9 @@ import 'package:horseandriderscompanion/MainPages/Privacy%20Policy/privacy_polic
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/viewing_profile_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_drafts_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_editor_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/quick_share_resource_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
@@ -110,7 +113,8 @@ class Routes {
 
     final routeObserverResources = RouteObserverWithCallback(
       onPop: (route, previousRoute) {
-        if (route.settings.name == ResourceCommentPage.name &&
+        if ((route.settings.name == ResourceCommentPage.name ||
+                route.settings.name == ArticleReaderPage.name) &&
             previousRoute?.settings.name == ResourcesPage.name) {
           appCubit.resetFromResource();
         }
@@ -123,7 +127,8 @@ class Routes {
         if (route.settings.name == ResourcesPage.name) {
           appCubit.setResourcesList();
         }
-        if (route.settings.name == ResourceCommentPage.name ||
+        if ((route.settings.name == ResourceCommentPage.name ||
+                route.settings.name == ArticleReaderPage.name) ||
             route.settings.name == ResourceWebPage.name) {
           appCubit.setResource();
         }
@@ -329,9 +334,9 @@ class Routes {
                         state.uri.queryParameters[SkillTreePage
                             .startQueryParam] ==
                         SkillTreePage.startDiscoverValue;
-                    final activityId =
-                        state.uri.queryParameters[SkillTreePage
-                            .activityQueryParam];
+                    final activityId = state
+                        .uri
+                        .queryParameters[SkillTreePage.activityQueryParam];
                     return SkillTreePage(
                       initialSkillId: skillId,
                       initialLevel: level,
@@ -390,6 +395,31 @@ class Routes {
                   name: ResourcesPage.name,
                   builder: (context, state) => const ResourcesPage(),
                   routes: <RouteBase>[
+                    GoRoute(
+                      path: 'Write',
+                      builder: (context, state) => const ArticleEditorPage(),
+                    ),
+                    GoRoute(
+                      path: 'Write/:draftId',
+                      builder: (context, state) => ArticleEditorPage(
+                        draftId: state.pathParameters['draftId'],
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'Drafts',
+                      builder: (context, state) => const ArticleDraftsPage(),
+                    ),
+                    GoRoute(
+                      path: 'Article/:resourceId',
+                      name: ArticleReaderPage.name,
+                      pageBuilder: (context, state) => _resourceCommentPage(
+                        key: state.pageKey,
+                        name: state.name,
+                        child: ArticleReaderPage(
+                          id: state.pathParameters['resourceId']!,
+                        ),
+                      ),
+                    ),
                     // Resource → Comment (slide)
                     GoRoute(
                       name: ResourceCommentPage.name,
@@ -400,7 +430,15 @@ class Routes {
                         return _resourceCommentPage(
                           key: state.pageKey,
                           name: state.name,
-                          child: ResourceCommentPage(key: ValueKey(id), id: id),
+                          child: ResourceCommentPage(
+                            key: ValueKey(id),
+                            id: id,
+                            focusCommentId:
+                                state.uri.queryParameters['commentId'],
+                            focusComments:
+                                state.uri.queryParameters['focus'] ==
+                                'comments',
+                          ),
                         );
                       },
                     ),

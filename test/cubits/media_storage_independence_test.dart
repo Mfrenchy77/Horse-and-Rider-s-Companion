@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:database_repository/database_repository.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Article/cubit/create_article_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
@@ -126,31 +125,6 @@ void main() {
     tearDown(() {
       FilePickerPlatform.instance = originalPicker;
     });
-
-    test(
-      'CreateArticleCubit uploads cover bytes via MediaStorageRepository',
-      () async {
-        final bytes = Uint8List.fromList([1, 2, 3, 4]);
-        picker.file = _FakePlatformFile('cover.png', bytes);
-        final cubit = CreateArticleCubit(
-          resourcesRepository: resourcesRepo,
-          mediaStorage: mediaStorage,
-          user: RiderProfile(id: 'r1', name: 'Alex', email: 'alex@example.com'),
-        );
-        addTearDown(cubit.close);
-
-        await cubit.pickAndUploadCover();
-
-        const expectedPath = 'covers/alex@example.com/res-1/cover.png';
-        expect(
-          cubit.state.coverImageUrl,
-          'https://in-memory.test/$expectedPath',
-        );
-        expect(cubit.state.status, ArticleCreateStatus.idle);
-        expect(mediaStorage.uploadedBytes[expectedPath], bytes);
-        expect(mediaStorage.contentTypes[expectedPath], 'image/png');
-      },
-    );
 
     test('CreateResourceDialogCubit uploads PDFs and handles errors', () async {
       final pdfBytes = Uint8List.fromList([5, 6, 7]);

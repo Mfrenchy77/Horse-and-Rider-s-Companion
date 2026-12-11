@@ -1846,10 +1846,10 @@ class AppCubit extends Cubit<AppState> {
   }
 
   /// Adds a Resource to the selected Skill
-  void addResourceToSkill({
+  Future<void> addResourceToSkill({
     required Resource? resource,
     required Skill? skill,
-  }) {
+  }) async {
     if (resource != null) {
       if (skill != null) {
         final skillTreeIds = List<String>.of(resource.skillTreeIds);
@@ -1861,11 +1861,11 @@ class AppCubit extends Cubit<AppState> {
           skillTreeIds.add(skill.id);
         }
 
-        final updatedResource = resource.copyWith(skillTreeIds: skillTreeIds);
-
         try {
-          _resourcesRepository.createOrUpdateResource(
-            resource: updatedResource,
+          await _resourcesRepository.updateSkillLinks(
+            id: resource.id!,
+            added: skillTreeIds.contains(skill.id) ? {skill.id} : {},
+            removed: skillTreeIds.contains(skill.id) ? {} : {skill.id},
           );
         } catch (e, stackTrace) {
           AppLogger.error(
@@ -2288,6 +2288,12 @@ class AppCubit extends Cubit<AppState> {
         a.thumbnail != b.thumbnail ||
         a.description != b.description ||
         a.content != b.content ||
+        a.contentFormat != b.contentFormat ||
+        a.contentSchemaVersion != b.contentSchemaVersion ||
+        a.articleRevision != b.articleRevision ||
+        a.lastPublishOperationId != b.lastPublishOperationId ||
+        a.publishedAt != b.publishedAt ||
+        a.lastEditByUid != b.lastEditByUid ||
         a.lastEditBy != b.lastEditBy ||
         a.lastEditDate != b.lastEditDate ||
         a.authorId != b.authorId ||

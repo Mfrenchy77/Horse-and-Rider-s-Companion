@@ -53,3 +53,5 @@ export 'src/logging/app_logger.dart';
 export 'src/curriculum_import_validator.dart';
 export 'src/invitation_store.dart';
 export 'src/cloud_invitation_store.dart';
+export 'src/models/resource_draft.dart';
+export 'src/resource_drafts_repository.dart';

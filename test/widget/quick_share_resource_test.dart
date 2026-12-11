@@ -80,6 +80,8 @@ void main() {
         await tester.tap(find.text('Add'));
       }
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Share a link or upload a PDF'));
+      await tester.pumpAndSettle();
       final preview = find.byKey(const Key('communityResourcePreview'));
       final form = find.byKey(const Key('quickShareForm'));
       final url = find.byKey(const Key('resourceUrl'));

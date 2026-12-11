@@ -21,6 +21,12 @@ class Resource {
     this.rating,
     this.status,
     this.content,
+    this.lastEditByUid,
+    this.publishedAt,
+    this.lastPublishOperationId,
+    this.articleRevision,
+    this.contentSchemaVersion,
+    this.contentFormat,
     List<Comment>? comments,
     this.authorId,
     this.authorUid,
@@ -94,6 +100,12 @@ class Resource {
 
   /// Article body (markdown/plain). Only for `type == article`.
   final String? content;
+  final String? lastEditByUid;
+  final DateTime? publishedAt;
+  final String? lastPublishOperationId;
+  final int? articleRevision;
+  final int? contentSchemaVersion;
+  final String? contentFormat;
 
   /// Optional cover image for articles/resources
   final String? coverImageUrl;
@@ -162,6 +174,14 @@ class Resource {
       if (rating != null) 'rating': rating,
       if (type != null) 'type': type!.name,
       if (content != null) 'content': content,
+      if (lastEditByUid != null) 'lastEditByUid': lastEditByUid,
+      if (publishedAt != null) 'publishedAt': publishedAt!.toIso8601String(),
+      if (lastPublishOperationId != null)
+        'lastPublishOperationId': lastPublishOperationId,
+      if (articleRevision != null) 'articleRevision': articleRevision,
+      if (contentSchemaVersion != null)
+        'contentSchemaVersion': contentSchemaVersion,
+      if (contentFormat != null) 'contentFormat': contentFormat,
       if (status != null) 'status': status!.name,
       if (authorId != null) 'authorId': authorId,
       if (authorUid != null && authorUid!.isNotEmpty) 'authorUid': authorUid,
@@ -256,6 +276,12 @@ class Resource {
       tags: _asStringList(data['tags']),
       status: _statusFrom(data['status']),
       content: data['content'] as String?,
+      lastEditByUid: data['lastEditByUid'] as String?,
+      publishedAt: _asDate(data['publishedAt']),
+      lastPublishOperationId: data['lastPublishOperationId'] as String?,
+      articleRevision: _asInt(data['articleRevision']),
+      contentSchemaVersion: _asInt(data['contentSchemaVersion']),
+      contentFormat: data['contentFormat'] as String?,
       authorId: data['authorId'] as String?,
       authorUid: (data['authorUid'] as String?)?.trim().isNotEmpty ?? false
           ? (data['authorUid'] as String).trim()
@@ -296,6 +322,12 @@ class Resource {
     int? rating,
     String? name,
     String? content,
+    String? lastEditByUid,
+    DateTime? publishedAt,
+    String? lastPublishOperationId,
+    int? articleRevision,
+    int? contentSchemaVersion,
+    String? contentFormat,
     String? authorId,
     String? authorUid,
     String? thumbnail,
@@ -327,6 +359,13 @@ class Resource {
       rating: rating ?? this.rating,
       status: status ?? this.status,
       content: content ?? this.content,
+      lastEditByUid: lastEditByUid ?? this.lastEditByUid,
+      publishedAt: publishedAt ?? this.publishedAt,
+      lastPublishOperationId:
+          lastPublishOperationId ?? this.lastPublishOperationId,
+      articleRevision: articleRevision ?? this.articleRevision,
+      contentSchemaVersion: contentSchemaVersion ?? this.contentSchemaVersion,
+      contentFormat: contentFormat ?? this.contentFormat,
       comments: comments ?? this.comments,
       authorId: authorId ?? this.authorId,
       authorUid: authorUid ?? this.authorUid,

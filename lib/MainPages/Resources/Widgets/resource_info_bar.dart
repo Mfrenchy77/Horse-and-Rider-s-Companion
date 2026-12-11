@@ -9,6 +9,8 @@ import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
@@ -99,6 +101,13 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
 
   /// Plain-text snippet for articles (from stored Quill Delta).
   String _articleSnippet() {
+    if (widget.resource.contentFormat == 'quill_delta_v1') {
+      try {
+        return ArticleDelta.parse(widget.resource.content ?? '').text.trim();
+      } on Object {
+        return 'Article';
+      }
+    }
     final jsonStr = widget.resource.content;
     if (jsonStr == null || jsonStr.trim().isEmpty) return 'Article';
     final cacheKey =
@@ -140,7 +149,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
         return;
       }
       context.pushNamed(
-        ResourceCommentPage.name,
+        ArticleReaderPage.name,
         pathParameters: {ResourceCommentPage.pathParams: id},
       );
       return;
@@ -224,7 +233,9 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                 !_isArticle && youtubeWatchUri(resource.url) != null;
 
             final description = _isArticle
-                ? _articleSnippet()
+                ? (widget.isDetailHeader
+                      ? ''
+                      : (resource.description ?? _articleSnippet()))
                 : resource.description?.trim() ?? '';
             final source = _isArticle
                 ? (Resource.sanitizePublicContributorName(
@@ -422,12 +433,13 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                       Visibility(
                         visible: isEditMode && canEdit,
                         child: PopupMenuButton<String>(
-                          itemBuilder: (BuildContext menuContext) => const [
-                            PopupMenuItem<String>(
-                              value: 'Edit',
-                              child: Text('Edit'),
-                            ),
-                            PopupMenuItem<String>(
+                          itemBuilder: (BuildContext menuContext) => [
+                            if (resource.type != ResourceType.article)
+                              const PopupMenuItem<String>(
+                                value: 'Edit',
+                                child: Text('Edit'),
+                              ),
+                            const PopupMenuItem<String>(
                               value: 'Delete',
                               child: Text('Delete'),
                             ),
@@ -436,6 +448,13 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                             final appState = cubit.state;
                             switch (value) {
                               case 'Edit':
+                                if (resource.type == ResourceType.article) {
+                                  cubit.createError(
+                                    'Published article editing is coming '
+                                    'in the next update.',
+                                  );
+                                  break;
+                                }
                                 if (appState.usersProfile != null) {
                                   showAppGlassDialog<void>(
                                     context: context,
