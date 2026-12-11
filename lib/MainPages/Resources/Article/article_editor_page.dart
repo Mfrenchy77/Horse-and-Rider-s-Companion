@@ -13,6 +13,7 @@ import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_body.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_draft_session.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_media_editor.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
@@ -92,6 +93,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   bool _preview = false;
   bool _published = false;
   String? _error;
+  String? _mediaValidationError;
   String? _operation;
   String _saved = 'Private draft · Not saved';
   List<String> _skillIds = [];
@@ -299,6 +301,8 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
         draftOwnerUid: widget.uid,
         title:
             '${record.draft.title.length > 170 ? record.draft.title.substring(0, 170) : record.draft.title} (recovery copy)',
+        videoId: record.draft.videoId,
+        videoStartSeconds: record.draft.videoStartSeconds,
         summary: record.draft.summary,
         content: record.draft.content,
         skillTreeIds: record.draft.skillTreeIds,
@@ -312,6 +316,12 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       return;
     }
     _loading = true;
+    _meta = _meta?.copyWith(
+      coverImage: record.draft.coverImage,
+      articleImages: record.draft.articleImages,
+      videoId: record.draft.videoId,
+      videoStartSeconds: record.draft.videoStartSeconds,
+    );
     _title.text = record.draft.title;
     _summary.text = record.draft.summary;
     _controller.document = quill.Document.fromJson(
@@ -353,6 +363,10 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   }
 
   Future<bool> _save() async {
+    if (_mediaValidationError != null) {
+      setState(() => _error = _mediaValidationError);
+      return false;
+    }
     if (_busy) return false;
     _controller.readOnly = true;
     setState(() {
@@ -389,6 +403,10 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   }
 
   Future<void> _publish() async {
+    if (_mediaValidationError != null) {
+      setState(() => _error = _mediaValidationError);
+      return;
+    }
     try {
       ArticleDelta.parse(_content);
       if (_title.text.trim().isEmpty) {
@@ -581,7 +599,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                             _revision == 0
                                 ? 'Device-only draft found. Continue editing this copy, or discard it.'
                                 : _recoverable!.baseDraftRevision != _revision
-                                ? 'Cloud has a newer draft. Restore this device copy as a separate article draft, or keep the cloud version.'
+                                ? 'Cloud has a newer draft. Restore text, video and skill links as a separate article draft, or keep the cloud version. Photos need reselecting in the separate copy.'
                                 : 'Unsaved changes were found on this device. Restore them, or keep the cloud version.',
                           ),
                           TextButton(
@@ -736,6 +754,19 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                           ),
                         ),
                       ),
+                      ArticleMediaEditor(
+                        draft: _snapshot(),
+                        prepareDraft: _save,
+                        onValidation: (error) =>
+                            setState(() => _mediaValidationError = error),
+                        onBusy: (busy) {
+                          if (mounted) setState(() => _busy = busy);
+                        },
+                        onChanged: (draft) {
+                          _meta = draft;
+                          _changed();
+                        },
+                      ),
                       if (_skills != null)
                         BlocBuilder<
                           CreateResourceDialogCubit,
@@ -776,19 +807,31 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                           child: Text('Add some article text to preview it.'),
                         )
                       else
-                        ArticleBody(content: _content),
+                        ArticleBody(
+                          content: _content,
+                          coverImage: _meta?.coverImage,
+                          articleImages: _meta?.articleImages ?? const [],
+                          videoId: _meta?.videoId,
+                          videoStartSeconds: _meta?.videoStartSeconds,
+                        ),
                     ],
                     Wrap(
                       spacing: 8,
                       children: [
                         OutlinedButton(
-                          onPressed: _busy || _recoverable != null
+                          onPressed:
+                              _busy ||
+                                  _recoverable != null ||
+                                  _mediaValidationError != null
                               ? null
                               : _save,
                           child: const Text('Save draft'),
                         ),
                         TextButton(
-                          onPressed: _busy || _recoverable != null
+                          onPressed:
+                              _busy ||
+                                  _recoverable != null ||
+                                  _mediaValidationError != null
                               ? null
                               : () async {
                                   if (_preview) {
@@ -805,7 +848,10 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                           child: Text(_preview ? 'Keep writing' : 'Preview'),
                         ),
                         FilledButton(
-                          onPressed: _busy || _recoverable != null
+                          onPressed:
+                              _busy ||
+                                  _recoverable != null ||
+                                  _mediaValidationError != null
                               ? null
                               : _publish,
                           child: Text(

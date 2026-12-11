@@ -140,20 +140,35 @@ service firebase.storage {
         && (isAdmin() || ownsHorseProfile(horseId));
     }
 
-    match /covers/{userEmail}/{allPaths=**} {
+    // Existing covers remain readable; all legacy client writes are retired.
+    match /covers/{allPaths=**} {
       allow read: if true;
-      allow create, update: if verifiedUser()
-        && request.auth.token.email is string
-        && request.auth.token.email.lower() == userEmail.lower()
-        && isValidImageUpload();
-      allow delete: if verifiedUser()
-        && (
-          isAdmin()
-          || (
-            request.auth.token.email is string
-            && request.auth.token.email.lower() == userEmail.lower()
-          )
-        );
+      allow write: if false;
+    }
+
+    function ownsArticleDraft(uid, draftId) {
+      let path = /databases/(default)/documents/ResourceDrafts/$(draftId);
+      return firestore.exists(path)
+        && firestore.get(path).data.draftOwnerUid == uid
+        && firestore.get(path).data.status == 'editing';
+    }
+    match /resource_drafts/{uid}/{draftId}/{objectName} {
+      // The Firebase read endpoint can mint download tokens. Private bytes are
+      // served by the owner-authenticated callable, never this token endpoint.
+      allow get: if false;
+      // Deletion must not depend on upload validation.
+      allow delete: if verifiedUser() && request.auth.uid == uid;
+      allow list, update: if false;
+      allow create: if verifiedUser() && request.auth.uid == uid
+        && draftId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && objectName.matches('^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\\.(png|jpg|webp|gif)$')
+        && ownsArticleDraft(uid, draftId) && isValidImageUpload()
+        && request.resource.metadata.keys().hasOnly(['firebaseStorageDownloadTokens'])
+        && request.resource.metadata.get('firebaseStorageDownloadTokens', '') == '';
+    }
+    match /resources/articles/{resourceId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // New UID-scoped resource thumbnails

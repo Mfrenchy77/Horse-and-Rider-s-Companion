@@ -55,3 +55,5 @@ export 'src/invitation_store.dart';
 export 'src/cloud_invitation_store.dart';
 export 'src/models/resource_draft.dart';
 export 'src/resource_drafts_repository.dart';
+
+export 'src/models/article_image.dart';

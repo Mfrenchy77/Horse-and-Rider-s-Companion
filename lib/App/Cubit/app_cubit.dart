@@ -2306,6 +2306,11 @@ class AppCubit extends Cubit<AppState> {
         a.status != b.status ||
         a.blocksEmbedding != b.blocksEmbedding ||
         a.coverImageUrl != b.coverImageUrl ||
+        a.coverImage?.toMap().toString() != b.coverImage?.toMap().toString() ||
+        a.articleImages.map((i) => i.toMap()).toString() !=
+            b.articleImages.map((i) => i.toMap()).toString() ||
+        a.videoId != b.videoId ||
+        a.videoStartSeconds != b.videoStartSeconds ||
         a.thumbnail != b.thumbnail ||
         a.description != b.description ||
         a.content != b.content ||

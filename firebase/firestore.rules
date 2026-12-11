@@ -258,12 +258,35 @@ service cloud.firestore {
         );
     }
 
+    function validArticlePhoto(photo) {
+      return photo is map && photo.keys().hasOnly(['storagePath', 'generation', 'url', 'caption', 'altText', 'anchor'])
+        && photo.storagePath is string && photo.storagePath.size() <= 512
+        && photo.generation is string && photo.generation.matches('^[0-9]+$')
+        && (photo.get('url', null) == null || photo.url is string)
+        && photo.get('caption', '') is string && photo.get('caption', '').size() <= 500
+        && photo.get('altText', '') is string && photo.get('altText', '').size() <= 300
+        && photo.get('anchor', 'end') is string
+        && photo.get('anchor', 'end').matches('^(end|[a-f0-9]{64}:[0-9]{1,4})$');
+    }
+    function validDraftMedia(data) {
+      let photos = data.get('articleImages', []);
+      let video = data.get('videoId', null);
+      let start = data.get('videoStartSeconds', null);
+      return (data.get('coverImage', null) == null || validArticlePhoto(data.coverImage))
+        && photos is list && photos.size() <= 2
+        && (photos.size() < 1 || validArticlePhoto(photos[0]))
+        && (photos.size() < 2 || validArticlePhoto(photos[1]))
+        && ((video == null && (start == null || start == 0))
+          || (video is string && video.matches('^[A-Za-z0-9_-]{11}$')
+            && (start == null || (start is int && start >= 0 && start <= 86400))));
+    }
     // Text-only private drafts. Publication/result fields are server-owned.
     function validResourceDraft(data) {
       return data.keys().hasOnly(['draftOwnerUid', 'title', 'summary', 'content',
         'contentFormat', 'contentSchemaVersion', 'draftRevision', 'skillTreeIds',
         'linkedResourceId', 'baseArticleRevision', 'baseSkillTreeIds',
-        'skillTreeIdsDirty', 'status', 'createdAt', 'updatedAt'])
+        'skillTreeIdsDirty', 'status', 'createdAt', 'updatedAt', 'coverImage', 'articleImages', 'videoId', 'videoStartSeconds'])
+        && validDraftMedia(data)
         && data.draftOwnerUid == request.auth.uid
         && data.title is string && data.title.size() <= 200
         && data.summary is string && data.summary.size() <= 1000

@@ -1,8 +1,13 @@
+import 'package:database_repository/database_repository.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_anchors.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_media_store.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_photo.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_video.dart';
 
 /// One renderer for private previews and published articles. Matching happens
 /// before styling, so a term can cross bold/italic runs and links only once.
@@ -12,7 +17,19 @@ class ArticleBody extends StatefulWidget {
     required this.content,
     this.contentFormat = 'quill_delta_v1',
     this.entriesOverride,
+    this.coverImage,
+    this.articleImages = const [],
+    this.videoId,
+    this.videoStartSeconds,
+    this.privateMediaStore,
+    this.published = false,
   });
+  final ArticleImage? coverImage;
+  final List<ArticleImage> articleImages;
+  final String? videoId;
+  final int? videoStartSeconds;
+  final ArticleMediaStore? privateMediaStore;
+  final bool published;
   final String content;
   final String? contentFormat;
   final List<DictionaryEntry>? entriesOverride;
@@ -65,6 +82,23 @@ class _ArticleBodyState extends State<ArticleBody> {
       recognizers[m] = r;
     }
     final lines = <Widget>[];
+    final anchors = articleAnchors(widget.content).keys.toList();
+    var paragraph = 0;
+    final placed = <ArticleImage>{};
+    Widget photo(ArticleImage image) => ArticlePhoto(
+      image: image,
+      privateStore: widget.privateMediaStore,
+      zoom: widget.published,
+    );
+    if (widget.coverImage != null) lines.add(photo(widget.coverImage!));
+    if (widget.videoId != null &&
+        RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(widget.videoId!)) {
+      lines.add(
+        ArticleVideoBlock(
+          video: ArticleVideo(widget.videoId!, widget.videoStartSeconds ?? 0),
+        ),
+      );
+    }
     final spans = <InlineSpan>[];
     var offset = 0;
     var ordered = 0;
@@ -109,6 +143,13 @@ class _ArticleBodyState extends State<ArticleBody> {
           ),
         ),
       );
+      for (final image in widget.articleImages.where(
+        (i) => i.anchor == anchors[paragraph],
+      )) {
+        lines.add(photo(image));
+        placed.add(image);
+      }
+      paragraph++;
       spans.clear();
     }
 
@@ -157,6 +198,11 @@ class _ArticleBodyState extends State<ArticleBody> {
         offset = stop;
         local = end;
       }
+    }
+    for (final image in widget.articleImages.where(
+      (i) => !placed.contains(i),
+    )) {
+      lines.add(photo(image));
     }
     return SelectionArea(
       child: Column(

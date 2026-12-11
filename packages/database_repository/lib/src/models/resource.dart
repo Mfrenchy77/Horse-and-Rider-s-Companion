@@ -1,3 +1,4 @@
+import 'package:database_repository/src/models/article_image.dart';
 // ignore: lines_longer_than_80_chars
 // ignore_for_file: public_member_api_docs, sort_constructors_first, no_leading_underscores_for_local_identifiers
 
@@ -21,6 +22,10 @@ class Resource {
     this.rating,
     this.status,
     this.content,
+    this.coverImage,
+    this.articleImages = const [],
+    this.videoId,
+    this.videoStartSeconds,
     this.lastEditByUid,
     this.publishedAt,
     this.lastPublishOperationId,
@@ -100,6 +105,10 @@ class Resource {
 
   /// Article body (markdown/plain). Only for `type == article`.
   final String? content;
+  final ArticleImage? coverImage;
+  final List<ArticleImage> articleImages;
+  final String? videoId;
+  final int? videoStartSeconds;
   final String? lastEditByUid;
   final DateTime? publishedAt;
   final String? lastPublishOperationId;
@@ -194,6 +203,11 @@ class Resource {
       if (description != null) 'description': description,
       if (numberOfRates != null) 'numberOfRates': numberOfRates,
       if (coverImageUrl != null) 'coverImageUrl': coverImageUrl,
+      if (coverImage != null) 'coverImage': coverImage!.toMap(),
+      if (articleImages.isNotEmpty)
+        'articleImages': articleImages.map((i) => i.toMap()).toList(),
+      if (videoId != null) 'videoId': videoId,
+      if (videoStartSeconds != null) 'videoStartSeconds': videoStartSeconds,
       if (sourceName != null && sourceName!.isNotEmpty)
         'sourceName': sourceName,
       'skillTreeIds': List<String>.from(skillTreeIds),
@@ -276,6 +290,14 @@ class Resource {
       tags: _asStringList(data['tags']),
       status: _statusFrom(data['status']),
       content: data['content'] as String?,
+      coverImage: data['coverImage'] is Map
+          ? ArticleImage.fromMap(
+              Map<String, dynamic>.from(data['coverImage'] as Map),
+            )
+          : null,
+      articleImages: ArticleImage.parseList(data['articleImages']),
+      videoId: data['videoId'] as String?,
+      videoStartSeconds: (data['videoStartSeconds'] as num?)?.toInt(),
       lastEditByUid: data['lastEditByUid'] as String?,
       publishedAt: _asDate(data['publishedAt']),
       lastPublishOperationId: data['lastPublishOperationId'] as String?,
@@ -322,6 +344,10 @@ class Resource {
     int? rating,
     String? name,
     String? content,
+    Object? coverImage = _unsetArticleMedia,
+    List<ArticleImage>? articleImages,
+    Object? videoId = _unsetArticleMedia,
+    Object? videoStartSeconds = _unsetArticleMedia,
     String? lastEditByUid,
     DateTime? publishedAt,
     String? lastPublishOperationId,
@@ -359,6 +385,16 @@ class Resource {
       rating: rating ?? this.rating,
       status: status ?? this.status,
       content: content ?? this.content,
+      coverImage: identical(coverImage, _unsetArticleMedia)
+          ? this.coverImage
+          : coverImage as ArticleImage?,
+      articleImages: articleImages ?? this.articleImages,
+      videoId: identical(videoId, _unsetArticleMedia)
+          ? this.videoId
+          : videoId as String?,
+      videoStartSeconds: identical(videoStartSeconds, _unsetArticleMedia)
+          ? this.videoStartSeconds
+          : videoStartSeconds as int?,
       lastEditByUid: lastEditByUid ?? this.lastEditByUid,
       publishedAt: publishedAt ?? this.publishedAt,
       lastPublishOperationId:
@@ -418,3 +454,5 @@ List<Comment> _convertComments(List<dynamic>? itemMap) {
   }
   return out;
 }
+
+const _unsetArticleMedia = Object();

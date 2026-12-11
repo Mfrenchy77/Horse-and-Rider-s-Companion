@@ -118,6 +118,13 @@ class ResourceFirestoreMapper {
       if (resource.description != null) 'description': resource.description,
       if (resource.numberOfRates != null)
         'numberOfRates': resource.numberOfRates,
+      if (resource.coverImage != null)
+        'coverImage': resource.coverImage!.toMap(),
+      if (resource.articleImages.isNotEmpty)
+        'articleImages': resource.articleImages.map((i) => i.toMap()).toList(),
+      if (resource.videoId != null) 'videoId': resource.videoId,
+      if (resource.videoStartSeconds != null)
+        'videoStartSeconds': resource.videoStartSeconds,
       if (resource.coverImageUrl != null)
         'coverImageUrl': resource.coverImageUrl,
       if (resource.sourceName != null && resource.sourceName!.isNotEmpty)

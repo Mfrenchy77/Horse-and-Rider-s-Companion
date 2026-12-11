@@ -87,6 +87,11 @@ class ArticleDraftSession extends ChangeNotifier {
   }
 
   bool _same(ResourceDraft a, ResourceDraft b) =>
+      a.coverImage?.toMap().toString() == b.coverImage?.toMap().toString() &&
+      a.articleImages.map((i) => i.toMap()).toString() ==
+          b.articleImages.map((i) => i.toMap()).toString() &&
+      a.videoId == b.videoId &&
+      a.videoStartSeconds == b.videoStartSeconds &&
       a.title == b.title &&
       a.summary == b.summary &&
       a.content == b.content &&

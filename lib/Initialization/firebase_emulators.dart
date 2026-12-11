@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:horseandriderscompanion/firebase_options.dart';
 
@@ -23,10 +24,12 @@ class FirebaseEmulators {
             appId: '1:1234567890:web:1234567890abcdef',
             messagingSenderId: '1234567890',
             projectId: projectId,
+            storageBucket: '$projectId.appspot.com',
           );
     await Firebase.initializeApp(options: options);
     await FirebaseAuth.instance.useAuthEmulator(_host, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(_host, 8080);
+    await FirebaseStorage.instance.useStorageEmulator(_host, 9199);
   }
 
   static Uri coachingEndpoint() =>

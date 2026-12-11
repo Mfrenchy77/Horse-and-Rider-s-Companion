@@ -42,6 +42,11 @@ class CommentPageHeader extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: ArticleBody(
+              coverImage: resource.coverImage,
+              articleImages: resource.articleImages,
+              videoId: resource.videoId,
+              videoStartSeconds: resource.videoStartSeconds,
+              published: true,
               content: resource.content ?? '',
               contentFormat: resource.contentFormat,
             ),

@@ -92,7 +92,7 @@ class FirebaseArticleStore implements ArticleStore {
             },
           }),
         )
-        .timeout(const Duration(seconds: 30));
+        .timeout(const Duration(seconds: 120));
     Object? decoded;
     try {
       decoded = jsonDecode(response.body);
@@ -136,6 +136,10 @@ Future<ResourceDraft> createArticleEditDraft(
     baseArticleRevision: resource.articleRevision!,
     baseSkillTreeIds: List.of(resource.skillTreeIds),
     skillTreeIds: List.of(resource.skillTreeIds),
+    coverImage: resource.coverImage,
+    articleImages: resource.articleImages,
+    videoId: resource.videoId,
+    videoStartSeconds: resource.videoStartSeconds,
     title: resource.name ?? '',
     summary: resource.description ?? '',
     content: resource.content ?? '',

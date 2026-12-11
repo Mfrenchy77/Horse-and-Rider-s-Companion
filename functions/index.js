@@ -435,8 +435,18 @@ exports.unsubscribeTermOfTheWeek = onRequest(
 const {FieldValue} = require('firebase-admin/firestore');
 const {publishResourceArticleHandler} = require('./resource_articles');
 exports.publishResourceArticle = onCall(
-    {region: 'us-central1'},
+    {region: 'us-central1', memory: '512MiB', timeoutSeconds: 120},
     (request) => publishResourceArticleHandler(admin.firestore(), {
+      bucket: admin.storage().bucket(),
       serverTimestamp: () => FieldValue.serverTimestamp(),
     })(request),
+);
+
+const {privateArticlePhotoHandler} = require('./article_private_media');
+exports.privateResourceArticlePhoto = onCall(
+    {region: 'us-central1', memory: '512MiB', timeoutSeconds: 60},
+    (request) => {
+      request.rawRequest?.res?.setHeader('Cache-Control', 'private, no-store');
+      return privateArticlePhotoHandler(admin.firestore(), admin.storage().bucket())(request);
+    },
 );

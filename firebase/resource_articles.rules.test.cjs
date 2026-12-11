@@ -23,6 +23,7 @@ function encode(v) {
   if (v instanceof Date) return {timestampValue: v.toISOString()};
   if (v === null) return {nullValue: null};
   if (Array.isArray(v)) return {arrayValue: {values: v.map(encode)}};
+  if (typeof v === 'object') return {mapValue: {fields: Object.fromEntries(Object.entries(v).map(([k, value]) => [k, encode(value)]))}};
   if (typeof v === 'string') return {stringValue: v};
   if (typeof v === 'boolean') return {booleanValue: v};
   return {integerValue: `${v}`};
@@ -135,4 +136,18 @@ test('author, verified editor and admin can create private edit snapshots but no
   const liveBefore = (await getDoc(doc(context('owner'), 'Resources/live'))).data();
   await assertSucceeds(deleteDoc(doc(context('editor', {editor: true}), 'ResourceDrafts/edit-editor')));
   assert.deepEqual((await getDoc(doc(context('owner'), 'Resources/live'))).data(), liveBefore);
+});
+
+test('valid structured draft photos/video pass; excessive/unsafe snapshots and direct public media changes fail for all roles', async () => {
+  const image = {storagePath: 'resource_drafts/owner/media/photo.png', generation: '1', caption: '', altText: '', anchor: 'end'};
+  await createDraft(context('owner'), 'media-draft', {coverImage: image, articleImages: [image, image], videoId: 'dQw4w9WgXcQ', videoStartSeconds: 42});
+  for (const [i, bad] of [{articleImages: [image, image, image]}, {videoId: 'invalid'}, {videoId: 'dQw4w9WgXcQ', videoStartSeconds: 86401},
+    {articleImages: [{...image, anchor: 'arbitrary offset'}]}].entries()) {
+    await assert.rejects(createDraft(context('owner'), `badmedia${i}`, bad));
+  }
+  for (const db of [context('owner'), context('editor', {editor: true}), context('admin', {admin: true})]) {
+    for (const update of [{coverImageUrl: 'https://evil.example/image.png'}, {coverImage: image}, {articleImages: [image]}, {videoId: 'dQw4w9WgXcQ'}, {videoStartSeconds: 42}]) {
+      await assertFails(updateDoc(doc(db, 'Resources/live'), update));
+    }
+  }
 });

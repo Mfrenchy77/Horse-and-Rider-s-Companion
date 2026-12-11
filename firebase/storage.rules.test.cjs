@@ -292,7 +292,7 @@ test('Riders_Photo, Horses_Photo, covers, and resources/pdfs enforce ownership, 
   // Covers allow owner email only and enforce image MIME.
   assert.equal(
       (await uploadObject('covers/member@example.com/c1/cover.jpg', Buffer.from('jpg'), 'image/jpeg', memberToken)).status,
-      200,
+      403,
   );
   assert.equal(
       (await uploadObject('covers/member@example.com/c1/bad.txt', Buffer.from('txt'), 'text/plain', memberToken)).status,

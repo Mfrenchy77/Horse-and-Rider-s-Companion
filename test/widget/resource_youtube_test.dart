@@ -1,3 +1,4 @@
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -220,6 +221,11 @@ void main() {
             builder: (_, __) => Scaffold(
               body: ResourcesItem(resource: resource, isResourceList: false),
             ),
+          ),
+          GoRoute(
+            path: '/article/:resourceId',
+            name: ArticleReaderPage.name,
+            builder: (_, __) => const Scaffold(body: Text('Article details')),
           ),
           GoRoute(
             path: '/comments/:resourceId',
