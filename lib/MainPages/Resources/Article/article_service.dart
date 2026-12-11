@@ -63,8 +63,17 @@ class FirebaseArticleStore implements ArticleStore {
           }),
         )
         .timeout(const Duration(seconds: 30));
-    final decoded = jsonDecode(response.body);
-    if (decoded is Map && decoded['result'] is Map) {
+    Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      decoded = null;
+    }
+    if (response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        decoded is Map &&
+        decoded['result'] is Map &&
+        (decoded['result'] as Map)['resourceId'] is String) {
       return (decoded['result'] as Map)['resourceId'] as String;
     }
     throw StateError(

@@ -392,4 +392,32 @@ void main() {
       ]);
     },
   );
+
+  testWidgets(
+    'article overflow menu omits URL-based Edit Resource for author in Slice 1',
+    (tester) async {
+      final article = Resource(
+        id: 'resource',
+        name: 'Balanced Halt',
+        type: ResourceType.article,
+        status: ResourceStatus.published,
+        authorId: rider.email,
+        lastEditBy: rider.email,
+        content: r'[{"insert":"Prepare two strides early.\n"}]',
+        contentFormat: 'quill_delta_v1',
+        contentSchemaVersion: 1,
+        articleRevision: 1,
+      );
+      harness.cubit.emit(harness.cubit.state.copyWith(isGuest: false));
+      await pumpPage(tester, article);
+      expect(harness.cubit.canEditResource(article), isTrue);
+      expect(find.text('null'), findsNothing);
+      final menuFinder = find.byKey(const Key('resourceOverflowMenu_resource'));
+      expect(menuFinder, findsOneWidget);
+      await tester.tap(menuFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Resource'), findsNothing);
+      expect(find.text('Report'), findsOneWidget);
+    },
+  );
 }

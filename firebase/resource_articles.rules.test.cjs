@@ -42,6 +42,11 @@ async function createDraft(db, id, changes = {}, update = false) {
 }
 test('private owner draft create/list/get, all other users and privileged users denied', async () => {
   const owner = context('owner');
+  // Transactional first-save calls get() before create() on a not-yet-existing draftId.
+  const missing = await assertSucceeds(getDoc(doc(owner, 'ResourceDrafts/draft')));
+  assert.equal(missing.exists(), false);
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'ResourceDrafts/draft')));
+  await assertFails(getDoc(doc(context('owner', {email_verified: false}), 'ResourceDrafts/draft')));
   await assertSucceeds(createDraft(owner, 'draft'));
   await assertSucceeds(getDoc(doc(owner, 'ResourceDrafts/draft')));
   await assertSucceeds(getDocs(query(collection(owner, 'ResourceDrafts'), where('draftOwnerUid', '==', 'owner'))));
@@ -93,7 +98,11 @@ test('legacy public reads and existing Link/PDF edits, comments, ratings and Man
     await assertSucceeds(updateDoc(doc(db, `Resources/${type}-new`), {name: 'Updated'}));
   }
   await assertSucceeds(updateDoc(doc(context('other'), 'Resources/live'), {comments: []}));
-  await assertSucceeds(updateDoc(doc(context('other'), 'Resources/live'), {rating: 1}));
+  await assertSucceeds(updateDoc(doc(context('other'), 'Resources/live'), {
+    rating: 1,
+    numberOfRates: 1,
+    usersWhoRated: [{id: 'other@example.com', isSelected: true, isCollapsed: false}],
+  }));
   await assertSucceeds(updateDoc(doc(db, 'Resources/live'), {skillTreeIds: ['rider.mounted.walk']}));
   await assertFails(updateDoc(doc(context('other'), 'Resources/live'), {skillTreeIds: []}));
   assert.equal((await getDoc(doc(guest, 'Resources/live'))).data().articleRevision, 1);

@@ -68,6 +68,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   int _revision = 0;
   bool _busy = false;
   bool _loading = false;
+  bool _loadFailed = false;
   bool _dirty = false;
   bool _preview = false;
   bool _published = false;
@@ -157,9 +158,14 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
         }
       }
       _dirty = false;
+      _loadFailed = false;
+      _error = null;
       _saved = 'Private draft · Saved to cloud';
     } on Object catch (e) {
-      if (mounted) _error = '$e';
+      if (mounted) {
+        _loadFailed = true;
+        _error = '$e';
+      }
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -215,6 +221,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       if (!mounted) return false;
       _revision++;
       _dirty = false;
+      _operation = null;
       _saved = 'Private draft · Saved to cloud';
       return true;
     } on Object catch (e) {
@@ -329,6 +336,45 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _loadFailed
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _error ?? 'Could not open this draft.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _loading = true;
+                              _loadFailed = false;
+                              _error = null;
+                            });
+                            _load();
+                          },
+                          child: const Text('Retry'),
+                        ),
+                        FilledButton(
+                          onPressed: () => context.go('/Resources/Drafts'),
+                          child: const Text('Back to My Drafts'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            )
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 740),
@@ -336,11 +382,15 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(_saved),
+                    const SizedBox(height: 8),
                     if (_error != null)
-                      Text(
-                        _error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 10),
+                        child: Text(
+                          _error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
                     if (_published) const Text('Article published.'),
@@ -419,6 +469,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                                     keyboard.isMetaPressed;
                                 final unsupported =
                                     const [
+                                      LogicalKeyboardKey.keyG,
                                       LogicalKeyboardKey.keyU,
                                       LogicalKeyboardKey.keyK,
                                       LogicalKeyboardKey.keyM,
@@ -473,10 +524,18 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                     ] else ...[
                       const Text('Preview — only you can see this draft.'),
                       Text(
-                        _title.text,
+                        _title.text.trim().isEmpty
+                            ? 'Untitled article'
+                            : _title.text,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      ArticleBody(content: _content),
+                      if (_controller.document.toPlainText().trim().isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Text('Add some article text to preview it.'),
+                        )
+                      else
+                        ArticleBody(content: _content),
                     ],
                     Wrap(
                       spacing: 8,
@@ -493,8 +552,11 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                                     setState(() => _preview = false);
                                     return;
                                   }
-                                  if (await _save() && mounted) {
-                                    setState(() => _preview = true);
+                                  if ((!_dirty && _revision > 0) ||
+                                      await _save()) {
+                                    if (mounted) {
+                                      setState(() => _preview = true);
+                                    }
                                   }
                                 },
                           child: Text(_preview ? 'Keep writing' : 'Preview'),

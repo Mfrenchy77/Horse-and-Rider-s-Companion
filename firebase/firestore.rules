@@ -277,7 +277,11 @@ service cloud.firestore {
         && data.createdAt is timestamp && data.updatedAt == request.time;
     }
     match /ResourceDrafts/{draftId} {
-      allow read: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid;
+      // Allow verified get on a not-yet-created draftId so transactional create
+      // (`tx.get` before `tx.set`) succeeds; existing drafts remain owner-only.
+      allow get: if verifiedAuth()
+        && (resource == null || resource.data.draftOwnerUid == request.auth.uid);
+      allow list: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid;
       allow create: if verifiedAuth() && validResourceDraft(request.resource.data)
         && request.resource.data.draftRevision == 1 && request.resource.data.createdAt == request.time;
       allow update: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid
@@ -371,7 +375,7 @@ service cloud.firestore {
           )
           || (
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'comments', 'rating', 'numberOfRatings', 'usersWhoRated'
+              'comments', 'rating', 'numberOfRates', 'numberOfRatings', 'usersWhoRated'
             ])
             && (!('comments' in request.resource.data.diff(resource.data).affectedKeys())
               || request.resource.data.comments is list)

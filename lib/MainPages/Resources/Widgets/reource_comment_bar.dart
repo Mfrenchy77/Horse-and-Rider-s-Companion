@@ -25,7 +25,7 @@ class ResourceCommentBar extends StatelessWidget {
               children: [
                 IconButton.outlined(
                   onPressed: () {},
-                  icon: Text('${resource.rating}'),
+                  icon: Text('${resource.rating ?? 0}'),
                 ),
                 const Text('Rating'),
               ],

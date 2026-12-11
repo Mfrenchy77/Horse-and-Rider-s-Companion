@@ -93,6 +93,7 @@ class ResourceRatingButtons extends StatelessWidget {
                       pathParameters: {
                         ResourceCommentPage.pathParams: resource.id ?? '',
                       },
+                      queryParameters: const {'focus': 'comments'},
                     );
                   }
                 : null,
@@ -156,6 +157,12 @@ class ResourceRatingButtons extends StatelessWidget {
               final appState = cubit.state;
               switch (value) {
                 case 'EditResource':
+                  if (resource.type == ResourceType.article) {
+                    cubit.createError(
+                      'Published article editing is coming in the next update.',
+                    );
+                    break;
+                  }
                   final profile = appState.usersProfile;
                   if (profile == null) return;
                   showAppGlassDialog<void>(
@@ -182,7 +189,7 @@ class ResourceRatingButtons extends StatelessWidget {
                   appState.usersProfile != null &&
                   cubit.canEditResource(resource);
               return <PopupMenuEntry<String>>[
-                if (canEdit)
+                if (canEdit && resource.type != ResourceType.article)
                   const PopupMenuItem<String>(
                     value: 'EditResource',
                     child: Text('Edit Resource'),

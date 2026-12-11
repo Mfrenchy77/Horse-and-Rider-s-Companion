@@ -432,10 +432,11 @@ exports.unsubscribeTermOfTheWeek = onRequest(
     })(req, res),
 );
 
+const {FieldValue} = require('firebase-admin/firestore');
 const {publishResourceArticleHandler} = require('./resource_articles');
 exports.publishResourceArticle = onCall(
     {region: 'us-central1'},
     (request) => publishResourceArticleHandler(admin.firestore(), {
-      serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+      serverTimestamp: () => FieldValue.serverTimestamp(),
     })(request),
 );

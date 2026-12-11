@@ -350,4 +350,76 @@ void main() {
       },
     );
   }
+
+  test('createResourceWithServerTimestamps rejects direct article writes', () async {
+    final repo = ResourcesRepository(firestore: FakeFirebaseFirestore());
+    await expectLater(
+      repo.createResourceWithServerTimestamps(
+        resource: Resource(id: 'art', type: ResourceType.article, name: 'Test'),
+      ),
+      throwsUnsupportedError,
+    );
+  });
+
+  testWidgets(
+    'previewing an empty or unchanged saved draft behaves cleanly without redundant saves',
+    (tester) async {
+      final store = MemoryArticles();
+      await tester.pumpWidget(
+        app(
+          ArticleEditorView(uid: 'owner', store: store, skillSelector: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Preview'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+      expect(store.saves, 1);
+      expect(
+        find.text('Add some article text to preview it.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('This article format cannot be displayed.'),
+        findsNothing,
+      );
+      await tester.tap(find.text('Keep writing'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Preview'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+      // Unchanged already-saved draft should not trigger a second cloud write.
+      expect(store.saves, 1);
+    },
+  );
+
+  testWidgets(
+    'failed draft load shows recovery state instead of an editable empty form',
+    (tester) async {
+      final store = MemoryArticles();
+      await tester.pumpWidget(
+        app(
+          ArticleEditorView(
+            uid: 'owner',
+            store: store,
+            draftId: 'missing-draft',
+            skillSelector: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Back to My Drafts'), findsOneWidget);
+      expect(find.text('Save draft'), findsNothing);
+      expect(find.text('Publish'), findsNothing);
+    },
+  );
 }

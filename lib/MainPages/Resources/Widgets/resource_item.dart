@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/ratings_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_info_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_rating_buttons.dart';
@@ -49,19 +50,24 @@ class ResourcesItem extends StatelessWidget {
         cubit.createError('Missing resource id');
         return;
       }
+      final routeName =
+          resource.type == ResourceType.article && !focusComments
+          ? ArticleReaderPage.name
+          : ResourceCommentPage.name;
+      final query = focusComments ? const {'focus': 'comments'} : const <String, String>{};
       if (fromSkillTree) {
         cubit.selectResource(resource);
         context.goNamed(
-          ResourceCommentPage.name,
+          routeName,
           pathParameters: {ResourceCommentPage.pathParams: id},
-          queryParameters: focusComments ? {'focus': 'comments'} : {},
+          queryParameters: query,
         );
         return;
       }
       context.pushNamed(
-        ResourceCommentPage.name,
+        routeName,
         pathParameters: {ResourceCommentPage.pathParams: id},
-        queryParameters: focusComments ? {'focus': 'comments'} : {},
+        queryParameters: query,
       );
     }
 

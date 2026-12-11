@@ -91,6 +91,11 @@ class ResourcesRepository implements ResourcesStore {
     if (resource.id == null) {
       throw ArgumentError('Resource.id must not be null');
     }
+    if (resource.type == ResourceType.article) {
+      throw UnsupportedError(
+        'Use publishResourceArticle with a private draft.',
+      );
+    }
     final data = ResourceFirestoreMapper.toFirestore(resource);
     await guardFirebase(
       () => _raw.doc(resource.id).set({
