@@ -887,6 +887,7 @@ void main() {
         );
 
         String? exploredId;
+        String? dictionaryActivityId;
         await tester.pumpWidget(
           MaterialApp(
             theme: mainThemeDark,
@@ -898,7 +899,8 @@ void main() {
                   result: mix,
                   activities: registry.discoveryActivities,
                   onExploreActivity: (id) => exploredId = id,
-                  onOpenDictionaryForActivity: (_) {},
+                  onOpenDictionaryForActivity: (id) =>
+                      dictionaryActivityId = id,
                   onSelectSkill: (_, __) {},
                 ),
               ),
@@ -913,21 +915,286 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('37.0%'), findsOneWidget);
+        // Contributing skills are directly visible below the mix without expanding.
+        expect(
+          find.byKey(const Key('ridingMixEvidence_rider.mounted.jumping')),
+          findsOneWidget,
+        );
+        expect(find.text('Jumping'), findsOneWidget);
+        expect(find.text('Flying Lead Changes'), findsOneWidget);
         // Only top 3 visible initially; 4th & 5th behind toggle.
         expect(find.byKey(const Key('ridingMixShare_reining')), findsNothing);
+        await tester.ensureVisible(
+          find.byKey(const Key('ridingMixToggleAllButton')),
+        );
         await tester.tap(find.byKey(const Key('ridingMixToggleAllButton')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('ridingMixShare_reining')), findsOneWidget);
-        // Contributing skills live inside the collapsed disclosure until tapped.
-        await tester.tap(find.byKey(const Key('ridingMixEvidenceExpansion')));
-        await tester.pumpAndSettle();
-        expect(find.text('Jumping'), findsOneWidget);
-        expect(find.text('Flying Lead Changes'), findsOneWidget);
-
-        await tester.tap(
-          find.byKey(const Key('ridingMixExplore_hunter_jumper')),
+        final evidenceExpansion = find.byKey(
+          const Key('ridingMixEvidenceExpansion'),
         );
+        await tester.ensureVisible(evidenceExpansion);
+        await tester.tap(evidenceExpansion);
+        await tester.pumpAndSettle();
+
+        final exploreButton = find.byKey(
+          const Key('ridingMixExplore_hunter_jumper'),
+        );
+        await tester.ensureVisible(exploreButton);
+        await tester.tap(exploreButton);
         expect(exploredId, 'hunter_jumper');
+
+        final dictionaryButton = find.byKey(
+          const Key('ridingMixDictionary_hunter_jumper'),
+        );
+        await tester.ensureVisible(dictionaryButton);
+        await tester.tap(dictionaryButton);
+        expect(dictionaryActivityId, 'hunter_jumper');
+      },
+    );
+
+    test(
+      'F1 regression: activity search selects only from activity-filtered pool and preserves explicit deep-link clearing',
+      () async {
+        final store = await const AssetCurriculumV2Loader().loadInMemoryStore();
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(store: store),
+        );
+        addTearDown(cubit.close);
+        await cubit.initialize(initialActivityId: 'trail_riding');
+        cubit
+          ..selectActivity('trail_riding')
+          ..selectSkill('rider.mounted.walk');
+        expect(cubit.state.selectedActivityId, 'trail_riding');
+
+        // Searching an out-of-activity skill clears selection without dropping filter.
+        cubit.setSearchQuery('Piaffe');
+        expect(cubit.state.selectedActivityId, 'trail_riding');
+        expect(cubit.state.visibleSkills, isEmpty);
+        expect(cubit.state.selectedSkill, isNull);
+
+        // Switching to Dressage while the query is active selects Piaffe cleanly.
+        cubit.selectActivity('dressage');
+        expect(cubit.state.selectedActivityId, 'dressage');
+        expect(cubit.state.selectedSkill?.id, 'rider.mounted.piaffe');
+
+        // Clearing search keeps a valid Dressage selection.
+        cubit.setSearchQuery('');
+        expect(cubit.state.selectedActivityId, 'dressage');
+        expect(cubit.state.selectedSkill, isNotNull);
+
+        // Explicit out-of-activity skill selection still clears the activity filter.
+        cubit
+          ..selectActivity('trail_riding')
+          ..selectSkill('rider.mounted.piaffe');
+        expect(cubit.state.selectedActivityId, isNull);
+        expect(cubit.state.selectedSkill?.id, 'rider.mounted.piaffe');
+      },
+    );
+
+    testWidgets(
+      'F2 regression: grouped headwords stay one card across About and Shared (Optimum Time, Barrel, Right of Way, missing sense)',
+      (tester) async {
+        final harness = await AppTestHarness.create();
+        addTearDown(harness.close);
+        final repo = _StubDictionaryRepo(
+          seedEntries,
+          firestore: FakeFirebaseFirestore(),
+        );
+
+        await tester.pumpWidget(
+          BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp(
+              theme: mainThemeDark,
+              home: DictionaryPage(
+                repository: repo,
+                termOfTheWeekRepository: const _EmptyTermOfTheWeekRepo(),
+                initialActivityId: 'eventing',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField).first, 'Optimum Time');
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('Clear filters (2 meanings · 1 card)'),
+          findsOneWidget,
+        );
+        expect(find.text('Includes shared'), findsOneWidget);
+
+        final expansion = find.byKey(
+          const Key('dictionarySharedSkillsExpansion'),
+        );
+        await tester.ensureVisible(expansion);
+        await tester.tap(
+          find
+              .descendant(of: expansion, matching: find.byType(ExpansionTile))
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Text &&
+                (w.data == 'Optimum Time' ||
+                    w.data == 'Optimum Time (Eventing)'),
+          ),
+          findsOneWidget,
+        );
+
+        // Trail Riding: Right of Way has only 1 eligible sense (Trail); Polo
+        // sense must not join filtered membership.
+        final trailRepo = _StubDictionaryRepo(
+          seedEntries
+              .where((e) => e.id != 'vaulting-barrel')
+              .toList(growable: false),
+          firestore: FakeFirebaseFirestore(),
+        );
+        await tester.pumpWidget(
+          BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp(
+              theme: mainThemeDark,
+              home: DictionaryPage(
+                key: const ValueKey('trailRightOfWay'),
+                repository: trailRepo,
+                termOfTheWeekRepository: const _EmptyTermOfTheWeekRepo(),
+                initialActivityId: 'trail_riding',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Right of Way');
+        await tester.pumpAndSettle();
+        expect(find.text('Right of Way (Trail)'), findsOneWidget);
+        expect(find.text('Right of Way (Polo)'), findsNothing);
+
+        // Missing/unpublished sense in Barrel group: only published senses count.
+        await tester.pumpWidget(
+          BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp(
+              theme: mainThemeDark,
+              home: DictionaryPage(
+                key: const ValueKey('barrelMissingSense'),
+                repository: trailRepo,
+                termOfTheWeekRepository: const _EmptyTermOfTheWeekRepo(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Barrel');
+        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate((w) => w is Text && w.data == 'Barrel'),
+          findsOneWidget,
+        );
+        expect(find.text('2 meanings'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'F3/F4 regression: multi-level and 1-level RidingMixCard evidence wraps cleanly at 390px, 320px, and 1.35x text scale without overflow',
+      (tester) async {
+        final mix = computeRidingMix(
+          registry: registry,
+          subject: SkillSubject.rider,
+          profileDocId: 'mobile_audit',
+          loadedProfileKey: 'rider:mobile_audit',
+          loadStatus: SkillProfileLoadStatus.loaded,
+          authorized: true,
+          skills: skills,
+          progressBySkillId: const {
+            'rider.mounted.jumping': SkillProgressRecord(
+              skillId: 'rider.mounted.jumping',
+              subject: SkillSubject.rider,
+              levels: {
+                DifficultyState.Introductory: LevelProgress(
+                  state: LevelState.PROFICIENT,
+                ),
+                DifficultyState.Intermediate: LevelProgress(
+                  state: LevelState.PROFICIENT,
+                ),
+                DifficultyState.Advanced: LevelProgress(
+                  state: LevelState.LEARNING,
+                ),
+              },
+            ),
+            'rider.mounted.flying_lead_changes': SkillProgressRecord(
+              skillId: 'rider.mounted.flying_lead_changes',
+              subject: SkillSubject.rider,
+              levels: {
+                DifficultyState.Advanced: LevelProgress(
+                  state: LevelState.PROFICIENT,
+                ),
+              },
+            ),
+          },
+        );
+
+        for (final viewport in [
+          (width: 390.0, scale: 1.0),
+          (width: 320.0, scale: 1.35),
+        ]) {
+          await tester.binding.setSurfaceSize(Size(viewport.width, 844));
+          String? tappedSkillId;
+          String? dictionaryId;
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: mainThemeDark,
+              home: MediaQuery(
+                data: MediaQueryData(
+                  size: Size(viewport.width, 844),
+                  textScaler: TextScaler.linear(viewport.scale),
+                ),
+                child: Scaffold(
+                  body: SingleChildScrollView(
+                    child: RidingMixCard(
+                      subject: SkillSubject.rider,
+                      profileLabel: 'Audit',
+                      result: mix,
+                      activities: registry.discoveryActivities,
+                      onExploreActivity: (_) {},
+                      onOpenDictionaryForActivity: (id) => dictionaryId = id,
+                      onSelectSkill: (skill, _) => tappedSkillId = skill.id,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Evidence directly visible without expanding.
+          final jumpingTile = find.byKey(
+            const Key('ridingMixEvidence_rider.mounted.jumping'),
+          );
+          expect(jumpingTile, findsOneWidget);
+          await tester.ensureVisible(jumpingTile);
+          await tester.tap(jumpingTile);
+          expect(tappedSkillId, 'rider.mounted.jumping');
+
+          final expansion = find.byKey(const Key('ridingMixEvidenceExpansion'));
+          await tester.ensureVisible(expansion);
+          await tester.tap(expansion);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final dictButton = find.byKey(
+            const Key('ridingMixDictionary_hunter_jumper'),
+          );
+          await tester.ensureVisible(dictButton);
+          await tester.tap(dictButton);
+          expect(dictionaryId, 'hunter_jumper');
+        }
+        await tester.binding.setSurfaceSize(null);
       },
     );
 

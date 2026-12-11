@@ -308,29 +308,49 @@ class _DictionaryPageState extends State<DictionaryPage> {
     );
   }
 
-  List<_DictionaryBrowseItem> _buildBrowseItems(List<DictionaryEntry> matches) {
+  List<_DictionaryBrowseItem> _buildBrowseItems(
+    List<DictionaryEntry> matches, {
+    Map<String, DictionaryEntry>? eligibleById,
+    Set<String>? sharedIds,
+    Set<String>? consumedGroupSlugs,
+    Set<String>? consumedEntryIds,
+  }) {
     final items = <_DictionaryBrowseItem>[];
-    final seenGroups = <String>{};
+    final seenGroups = consumedGroupSlugs ?? <String>{};
+    final poolById =
+        eligibleById ?? {for (final entry in matches) entry.id: entry};
     for (final entry in matches) {
+      if (consumedEntryIds != null && consumedEntryIds.contains(entry.id)) {
+        continue;
+      }
       final group = dictionaryWordGroupForEntryId(entry.id);
       if (group != null) {
         if (seenGroups.contains(group.slug)) continue;
-        final matchingSenses = matches
-            .where((m) => group.senses.any((s) => s.entryId == m.id))
-            .toList();
+        final matchingSenses = <DictionaryEntry>[
+          for (final sense in group.senses)
+            if (poolById[sense.entryId] case final matched?) matched,
+        ];
         if (matchingSenses.length > 1) {
           seenGroups.add(group.slug);
+          for (final matched in matchingSenses) {
+            consumedEntryIds?.add(matched.id);
+          }
+          final includesShared =
+              sharedIds != null &&
+              matchingSenses.any((m) => sharedIds.contains(m.id));
           items.add(
             _DictionaryBrowseItem(
               title: group.headword,
               slug: group.slug,
               entry: matchingSenses.first,
               senseCount: matchingSenses.length,
+              includesSharedSense: includesShared,
             ),
           );
           continue;
         }
       }
+      consumedEntryIds?.add(entry.id);
       items.add(
         _DictionaryBrowseItem(
           title: entry.term,
@@ -341,6 +361,46 @@ class _DictionaryPageState extends State<DictionaryPage> {
       );
     }
     return items;
+  }
+
+  ({
+    List<_DictionaryBrowseItem> aboutItems,
+    List<_DictionaryBrowseItem> sharedItems,
+    int foldedSharedMeaningCount,
+  })
+  _buildActivityBrowseSections(
+    List<DictionaryEntry> aboutMatches,
+    List<DictionaryEntry> sharedMatches,
+  ) {
+    final eligibleById = <String, DictionaryEntry>{
+      for (final entry in aboutMatches) entry.id: entry,
+      for (final entry in sharedMatches) entry.id: entry,
+    };
+    final sharedIds = {for (final entry in sharedMatches) entry.id};
+    final seenGroups = <String>{};
+    final consumedEntryIds = <String>{};
+
+    final aboutItems = _buildBrowseItems(
+      aboutMatches,
+      eligibleById: eligibleById,
+      sharedIds: sharedIds,
+      consumedGroupSlugs: seenGroups,
+      consumedEntryIds: consumedEntryIds,
+    );
+    final foldedSharedMeaningCount = sharedIds
+        .where(consumedEntryIds.contains)
+        .length;
+    final sharedItems = _buildBrowseItems(
+      sharedMatches,
+      eligibleById: eligibleById,
+      consumedGroupSlugs: seenGroups,
+      consumedEntryIds: consumedEntryIds,
+    );
+    return (
+      aboutItems: aboutItems,
+      sharedItems: sharedItems,
+      foldedSharedMeaningCount: foldedSharedMeaningCount,
+    );
   }
 
   Widget _browse(List<DictionaryEntry> entries) {
@@ -377,8 +437,17 @@ class _DictionaryPageState extends State<DictionaryPage> {
             letter: _letter,
           );
 
-    final aboutItems = _buildBrowseItems(aboutMatches);
-    final sharedItems = _buildBrowseItems(sharedMatches);
+    final activitySections = activityFilter == null
+        ? null
+        : _buildActivityBrowseSections(aboutMatches, sharedMatches);
+    final aboutItems = activitySections == null
+        ? _buildBrowseItems(aboutMatches)
+        : activitySections.aboutItems;
+    final sharedItems = activitySections == null
+        ? const <_DictionaryBrowseItem>[]
+        : activitySections.sharedItems;
+    final foldedSharedMeaningCount =
+        activitySections?.foldedSharedMeaningCount ?? 0;
     final totalMeaningMatches = aboutMatches.length + sharedMatches.length;
     final totalCardCount = aboutItems.length + sharedItems.length;
     final hasFilters =
@@ -623,7 +692,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
               showLetterHeaders: false,
             ),
           ],
-          if (sharedItems.isNotEmpty)
+          if (sharedMatches.isNotEmpty)
             AppSurfaceCard(
               key: const Key('dictionarySharedSkillsExpansion'),
               padding: EdgeInsets.zero,
@@ -633,24 +702,48 @@ class _DictionaryPageState extends State<DictionaryPage> {
                 ).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   title: Text(
-                    'Shared skills and terms (${sharedMatches.length})',
+                    sharedItems.isEmpty
+                        ? 'Shared skills and terms (${sharedMatches.length} grouped above)' // ignore: lines_longer_than_80_chars
+                        : 'Shared skills and terms (${sharedMatches.length})',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   subtitle: Text(
-                    'Broader horsemanship definitions connected through '
-                    'shared skills.',
+                    sharedItems.isEmpty
+                        ? 'Matching shared meanings are grouped into About '
+                              '${selectedActivity.label} cards above.'
+                        : foldedSharedMeaningCount > 0
+                        ? 'Broader horsemanship definitions connected through '
+                              'shared skills ($foldedSharedMeaningCount '
+                              '${foldedSharedMeaningCount == 1 ? 'meaning is' : 'meanings are'} ' // ignore: lines_longer_than_80_chars
+                              'grouped into About cards above).'
+                        : 'Broader horsemanship definitions connected through '
+                              'shared skills.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppTokens.secondaryTextColor(context),
                     ),
                   ),
                   childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   children: [
-                    _wordIndex(
-                      sharedItems,
-                      showLetterHeaders: false,
-                    ),
+                    if (sharedItems.isNotEmpty)
+                      _wordIndex(
+                        sharedItems,
+                        showLetterHeaders: false,
+                      )
+                    else
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Every matching shared meaning for this filter is '
+                          'already included inside its grouped card in '
+                          'About ${selectedActivity.label} above.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: AppTokens.secondaryTextColor(context),
+                              ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -793,7 +886,18 @@ class _DictionaryPageState extends State<DictionaryPage> {
                       ),
                     ),
                     if (item.senseCount > 1)
-                      AppStatusBadge(label: '${item.senseCount} meanings')
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          AppStatusBadge(label: '${item.senseCount} meanings'),
+                          if (item.includesSharedSense)
+                            const AppStatusBadge(
+                              label: 'Includes shared',
+                              tone: AppStatusTone.coral,
+                            ),
+                        ],
+                      )
                     else if (matchedSyn != null)
                       AppStatusBadge(
                         label: 'Also called: $matchedSyn',
@@ -1398,12 +1502,14 @@ class _DictionaryBrowseItem {
     required this.slug,
     required this.entry,
     required this.senseCount,
+    this.includesSharedSense = false,
   });
 
   final String title;
   final String slug;
   final DictionaryEntry entry;
   final int senseCount;
+  final bool includesSharedSense;
 }
 
 class _DictionaryDetailsDisclosure extends StatelessWidget {

@@ -266,26 +266,46 @@ class _RidingMixCardState extends State<RidingMixCard> {
             color: AppTokens.secondaryTextColor(context),
           ),
         ),
-        Theme(
-          data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            key: const Key('ridingMixEvidenceExpansion'),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: 4),
-            dense: true,
-            title: Text(
-              'See which skills count (${result.distinctiveSkillCount})',
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppTokens.secondaryTextColor(context),
-              ),
+        if (result.evidence.isNotEmpty) ...[
+          const Divider(height: 12),
+          Text(
+            'Skills in this mix',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppTokens.secondaryTextColor(context),
             ),
-            children: [
-              for (final item in result.evidence)
-                _buildEvidenceTile(context, item),
-            ],
           ),
-        ),
+          for (final item in result.evidence.take(3))
+            _buildEvidenceTile(context, item),
+          Theme(
+            data: theme.copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              key: const Key('ridingMixEvidenceExpansion'),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 4),
+              dense: true,
+              title: Text(
+                result.evidence.length > 3
+                    ? 'Show more skills in this mix '
+                          '(+${result.evidence.length - 3})'
+                    : 'How these skills count '
+                          '(${result.distinctiveSkillCount})',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppTokens.secondaryTextColor(context),
+                ),
+              ),
+              children: [
+                if (result.evidence.length > 3)
+                  for (final item in result.evidence.skip(3))
+                    _buildEvidenceTile(context, item)
+                else
+                  for (final item in result.evidence)
+                    _buildEvidenceSummaryNote(context, item),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -309,39 +329,64 @@ class _RidingMixCardState extends State<RidingMixCard> {
           '${share.activity.label}: ${share.displayPercent} '
           '(from $evidenceCount marked '
           '${evidenceCount == 1 ? 'skill' : 'skills'})',
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              share.activity.label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  share.activity.label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                share.displayPercent,
+                key: Key('ridingMixShare_${share.activity.id}'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppTokens.accentColor(context),
+                ),
+              ),
+            ],
           ),
-          Text(
-            share.displayPercent,
-            key: Key('ridingMixShare_${share.activity.id}'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppTokens.accentColor(context),
-            ),
-          ),
-          const SizedBox(width: 4),
-          TextButton(
-            key: Key('ridingMixExplore_${share.activity.id}'),
-            onPressed: () => widget.onExploreActivity(share.activity.id),
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            child: const Text('Explore'),
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton(
+                key: Key('ridingMixExplore_${share.activity.id}'),
+                onPressed: () => widget.onExploreActivity(share.activity.id),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Explore'),
+              ),
+              TextButton.icon(
+                key: Key('ridingMixDictionary_${share.activity.id}'),
+                onPressed: () =>
+                    widget.onOpenDictionaryForActivity(share.activity.id),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.menu_book_outlined, size: 15),
+                label: const Text('Dictionary'),
+              ),
+            ],
           ),
         ],
       ),
@@ -350,6 +395,9 @@ class _RidingMixCardState extends State<RidingMixCard> {
 
   Widget _buildEvidenceTile(BuildContext context, RidingMixSkillEvidence item) {
     final theme = Theme.of(context);
+    final levelBorderColor = theme.colorScheme.outlineVariant.withValues(
+      alpha: 0.55,
+    );
     return InkWell(
       key: Key('ridingMixEvidence_${item.skill.id}'),
       borderRadius: BorderRadius.circular(AppTokens.radiusSm),
@@ -359,30 +407,65 @@ class _RidingMixCardState extends State<RidingMixCard> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
           children: [
-            Expanded(
-              child: Text(
-                item.skill.name,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            Text(
+              item.skill.name,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(width: 8),
-            Text(
-              item.levels
-                  .map(
-                    (l) =>
+            if (item.levels.isNotEmpty)
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final l in item.levels)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                        border: Border.all(color: levelBorderColor),
+                      ),
+                      child: Text(
                         '${difficultyDisplayLabel(l.level)} · '
                         '${l.state == LevelState.PROFICIENT ? 'Proficient' : 'Learning'}', // ignore: lines_longer_than_80_chars
-                  )
-                  .join(', '),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: AppTokens.secondaryTextColor(context),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppTokens.secondaryTextColor(context),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEvidenceSummaryNote(
+    BuildContext context,
+    RidingMixSkillEvidence item,
+  ) {
+    final theme = Theme.of(context);
+    final levelLabels = item.levels
+        .map(
+          (l) =>
+              '${difficultyDisplayLabel(l.level)} '
+              '(${l.state == LevelState.PROFICIENT ? 'Proficient' : 'Learning'})', // ignore: lines_longer_than_80_chars
+        )
+        .join(', ');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Text(
+        '${item.skill.name}: $levelLabels',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: AppTokens.secondaryTextColor(context),
         ),
       ),
     );
