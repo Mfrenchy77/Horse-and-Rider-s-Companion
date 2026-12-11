@@ -36,8 +36,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "AQHA Western Pleasure Rules",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Western Pleasure — Class Conduct & Judging Standards",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Group rail class evaluating functional walk, jog, lope, and manners",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone show class overview.",
@@ -86,8 +90,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "AQHA Western Horsemanship Rules",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Western Horsemanship — Pattern & Optional Rail Judging",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Rider position, balance, and pattern accuracy; rein rules depend on tack and division",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider Seat & Balance and Steering & Navigation.",
@@ -135,8 +143,20 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "AQHA / Extension Showmanship at Halter Guide",
-          "url": "https://horses.extension.org/"
+          "title": "Extension Horses — Judging Horse Events: Showmanship at Halter",
+          "section": "Showmanship Judging Criteria & Handler Presentation",
+          "edition": "Current online guide",
+          "url": "https://horses.extension.org/judging-horse-events-showmanship-at-halter/",
+          "scope": "Handler-judged in-hand presentation distinct from horse conformation halter classes",
+          "reviewedOn": "2026-12-10"
+        },
+        {
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Showmanship at Halter — Class Rules",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Pattern, setup, and inspection standards",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider In-Hand Leading.",
@@ -149,8 +169,8 @@
     "id": "quarter-system-showmanship",
     "slug": "quarter-system-showmanship",
     "term": "Quarter System (Showmanship)",
-    "definition": "An imaginary four-part grid around the horse that helps a showmanship handler stay opposite the judge during inspection.",
-    "explanation": "Dividing the horse front-to-back and side-to-side lets the handler shift sides cleanly as the judge walks around, keeping the judge’s view unobstructed and the handler in a safe spot.",
+    "definition": "A showmanship positioning method that tells a handler when to change sides as the judge moves around the horse.",
+    "explanation": "In the quarter method, the handler stands opposite the judge when the judge is near the front of the horse, and on the same side when the judge is near the rear. Keep the horse and judge in view.",
     "synonyms": [
       "quarter system",
       "quarter method"
@@ -161,7 +181,7 @@
       "Handling"
     ],
     "examples": [
-      "As the judge stepped past the horse’s tail, the handler crossed smoothly in front using the quarter system."
+      "As the judge moved from the front quarter toward the rear quarter, I changed sides using the quarter system."
     ],
     "relatedTerms": [
       "halter"
@@ -182,8 +202,20 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "Extension / AQHA Showmanship Quarter System",
-          "url": "https://horses.extension.org/"
+          "title": "Nebraska 4-H Horse Show Judging Guide — Hand Classes Level 1: Showmanship",
+          "section": "The Quarter Method — Front vs. Rear Quarter Positioning",
+          "edition": "Current online guide",
+          "url": "https://4h.unl.edu/nebraska-4-h-horse-show-judging-guide/hand-classes-level-1/showmanship/",
+          "scope": "Handler stands opposite the judge for front-quarter inspection and on the same side as the judge for rear-quarter inspection",
+          "reviewedOn": "2026-12-10"
+        },
+        {
+          "title": "Extension Horses — Judging Horse Events: Showmanship at Halter",
+          "section": "Quarter System — One-Quadrant Separation",
+          "edition": "Current online guide",
+          "url": "https://horses.extension.org/judging-horse-events-showmanship-at-halter/",
+          "scope": "Corroborates one-quadrant separation and crossing calmly in front of the horse",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only because quarter appears in everyday fractions and quarters.",
@@ -229,8 +261,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "General Show Class Formats — Rail vs. Pattern",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Performance Classes — Rail Work Procedures",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "General group rail-work format used across Western, English, and driving shows",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Riding with Others.",
@@ -275,8 +311,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "General Show Class Formats — Pattern Classes",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Performance Classes — Individual Pattern Classes",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "General individual-pattern class format across Ranch Riding, Horsemanship, Trail, and Reining",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider Steering & Navigation.",
@@ -324,8 +364,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF / AQHA Equitation Overview",
-          "url": "https://www.usef.org/"
+          "title": "USEF Rule Book Portal — Equitation Division",
+          "section": "Subchapter EQ (Hunt Seat, Saddle Seat & Western Equitation)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook",
+          "scope": "Rider-focused judging across Hunt Seat, Saddle Seat, and Western divisions",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider Seat & Balance; preserves distinct published hunt-seat-equitation record.",

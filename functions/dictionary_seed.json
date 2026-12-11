@@ -18639,7 +18639,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "NCHA rules award credit for clean deep cuts and penalize skimming cattle off the edge of the herd.",
+    "usage": "NCHA’s 2026 Judging Rule 1 requires at least one qualifying deep cut per run. Failing that requirement draws a 3-point penalty; every later edge cut is not automatically a violation.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -18651,8 +18651,8 @@
     "id": "hot-quit-cutting",
     "slug": "hot-quit-cutting",
     "term": "Hot Quit (Cutting)",
-    "definition": "Stopping work on a cow before it has stopped, turned away, or moved past the turnback riders.",
-    "explanation": "In cutting competitions, riders must wait until the cow is clearly finished or turned away before letting it go and picking another animal.",
+    "definition": "Ending work on a cow when the competition rules do not permit a legal quit.",
+    "explanation": "Whether a quit is legal depends on the cow’s position and actions under the applicable rules.",
     "synonyms": [
       "hot quit",
       "quitting a cow early"
@@ -18671,7 +18671,7 @@
     "skillIds": [],
     "resourceIds": [],
     "media": [],
-    "usage": "Under NCHA Judging Rule 13, a hot quit carries a 3-point penalty; check your association’s current rulebook.",
+    "usage": "NCHA’s 2026 Judging Rule 13 permits quitting a cow that is clearly stopped, turned away, backing up, down after a fall, or behind turnback horses that are themselves behind the timeline. Other quits draw a 3-point penalty. Check the current rules.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -19200,8 +19200,8 @@
     "id": "quarter-system-showmanship",
     "slug": "quarter-system-showmanship",
     "term": "Quarter System (Showmanship)",
-    "definition": "An imaginary four-part grid around the horse that helps a showmanship handler stay opposite the judge during inspection.",
-    "explanation": "Dividing the horse front-to-back and side-to-side lets the handler shift sides cleanly as the judge walks around, keeping the judge’s view unobstructed and the handler in a safe spot.",
+    "definition": "A showmanship positioning method that tells a handler when to change sides as the judge moves around the horse.",
+    "explanation": "In the quarter method, the handler stands opposite the judge when the judge is near the front of the horse, and on the same side when the judge is near the rear. Keep the horse and judge in view.",
     "synonyms": [
       "quarter system",
       "quarter method"
@@ -19212,7 +19212,7 @@
       "Handling"
     ],
     "examples": [
-      "As the judge stepped past the horse’s tail, the handler crossed smoothly in front using the quarter system."
+      "As the judge moved from the front quarter toward the rear quarter, I changed sides using the quarter system."
     ],
     "relatedTerms": [
       "halter"

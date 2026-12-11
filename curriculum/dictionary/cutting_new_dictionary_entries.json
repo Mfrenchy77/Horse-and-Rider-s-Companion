@@ -36,8 +36,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA Judging Rules and Rules of Competition",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Judging Rules Overview & Rules of Competition",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "General cutting format and association-specific scoring reference",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone sport overview; bare word cutting stays manual-only to avoid everyday English false matches.",
@@ -83,8 +87,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA Judging Rules — Herd Holders",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Standing Rules & Judging Rules — Herd Holders / Helpers",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "Role of two herd holders keeping unworked cattle grouped quietly",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider Cattle Work for calm livestock positioning.",
@@ -134,8 +142,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA Judging Rules — Turnback Riders",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Standing Rule 20 & Judging Rule 13 — Turnback Riders and Time Line",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "Role and timeline positioning of turnback riders in NCHA cutting",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider and Horse Cattle Work.",
@@ -171,7 +183,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "NCHA rules award credit for clean deep cuts and penalize skimming cattle off the edge of the herd.",
+    "usage": "NCHA’s 2026 Judging Rule 1 requires at least one qualifying deep cut per run. Failing that requirement draws a 3-point penalty; every later edge cut is not automatically a violation.",
     "regionalUsage": "",
     "status": "draft",
     "revision": 1,
@@ -182,8 +194,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA Judging Rules — Degree of Difficulty / Deep Cut",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Judging Rule 1 (printed p. 142) — Deep Cut Requirement & 3-Point Penalty",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "One qualifying deep cut required per run; missing it draws a 3-point penalty; later edge cuts are not automatically penalized",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only to avoid generic deep cut phrasing.",
@@ -196,8 +212,8 @@
     "id": "hot-quit-cutting",
     "slug": "hot-quit-cutting",
     "term": "Hot Quit (Cutting)",
-    "definition": "Stopping work on a cow before it has stopped, turned away, or moved past the turnback riders.",
-    "explanation": "In cutting competitions, riders must wait until the cow is clearly finished or turned away before letting it go and picking another animal.",
+    "definition": "Ending work on a cow when the competition rules do not permit a legal quit.",
+    "explanation": "Whether a quit is legal depends on the cow’s position and actions under the applicable rules.",
     "synonyms": [
       "hot quit",
       "quitting a cow early"
@@ -216,7 +232,7 @@
     "skillIds": [],
     "resourceIds": [],
     "media": [],
-    "usage": "Under NCHA Judging Rule 13, a hot quit carries a 3-point penalty; check your association’s current rulebook.",
+    "usage": "NCHA’s 2026 Judging Rule 13 permits quitting a cow that is clearly stopped, turned away, backing up, down after a fall, or behind turnback horses that are themselves behind the timeline. Other quits draw a 3-point penalty. Check the current rules.",
     "regionalUsage": "",
     "status": "draft",
     "revision": 1,
@@ -227,8 +243,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA Judging Rule 13 — Hot Quit",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Judging Rule 13 (printed p. 151) — Hot Quit & Legal Quit Conditions",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "Permitted quits (stopped, turned away, backing up, down after a fall, or behind turnback horses behind timeline) vs. 3-point hot-quit penalty",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone scoring rule.",
@@ -276,8 +296,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA / Ranch Stockmanship Terminology",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Judging Rules — Driving / Separating Cattle from the Herd",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "General cutting and low-stress cattle separation terminology",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Practical cattle work ability linked to Rider and Horse Cattle Work.",
@@ -321,8 +345,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "NCHA Arena & Timing Rules",
-          "url": "https://www.nchacutting.com/"
+          "title": "NCHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Standing Rule 20 — Time Line & Run Clock Start",
+          "edition": "2026",
+          "url": "https://nchacutting.com/docs/default-source/miscellaneous-forms/rule_book.pdf",
+          "scope": "Arena timeline marking run start and turnback boundary",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone arena/timing marker.",

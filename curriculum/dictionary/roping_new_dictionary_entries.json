@@ -35,8 +35,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "AQHA / PRCA Roping Overview",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Timed Events — Roping Classes Overview (SHW460–SHW490)",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "General Western timed roping and ranch roping overview; exact rules vary by association",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone activity overview; manual-only to avoid generic word overlap.",
@@ -80,8 +84,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PRCA / AQHA Team Roping Rules",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Heading and Heeling (Team Roping) Rules",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Two-rider format; exact legal catches and penalties depend on PRCA, USTRC, or AQHA rules",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone competition format.",
@@ -126,8 +134,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "WPRA / PRCA / AQHA Breakaway Roping Overview",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Breakaway Roping — Bell-Collar Legal Catch & String Release",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Breakaway horn-string release format; legal catches and string specs depend on association",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone competition format; omits bare breakaway alias to avoid halter ambiguity.",
@@ -176,8 +188,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "Ranch Roping & Stockmanship Practices",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Versatility Ranch Horse — Ranch Working Cow Horse / Roping Stockmanship",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Low-stress ranch stockmanship roping concepts; rules vary by clinic or association",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to mounted object handling and cattle work.",
@@ -225,8 +241,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PRCA / AQHA Team Roping — Header Role",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Team Roping (Heading) — Legal Head Catches (Both Horns, Half-Head, Neck)",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Standard three legal head catches in AQHA/PRCA/USTRC team roping",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only because header is common non-horse vocabulary.",
@@ -274,8 +294,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PRCA / AQHA Team Roping — Heeler Role",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Team Roping (Heeling) — Legal Heel Catches & 5-Second Single-Leg Penalty",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Two hind legs clean; single hind leg commonly draws a 5-second penalty depending on association",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only to avoid dog-breed or everyday ambiguity.",
@@ -323,8 +347,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "Western Roping Safety & Dally Technique",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Team Roping — Dally Requirements & Equipment Standards",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Dally requirement in team roping; thumb-up clearance, rubber horn wrap, and gloves are widely taught Western roping safety practices rather than a single rule clause",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only; keeps hand/thumb safety warning right in explanation.",
@@ -369,8 +397,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "AQHA / PRCA Timed Event Arena Setup",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Timed Event Arena Setup — Roping Box & Scoring Lines",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Starting box layout; dimensions vary by arena and association",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone arena structure.",
@@ -414,8 +446,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PRCA / AQHA Barrier Rules",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Timed Events — Barrier Setup & 10-Second Broken-Barrier Penalty",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Barrier release rope and common 10-second broken-barrier penalty across AQHA/PRCA timed events",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only because bare word barrier is everyday English.",
@@ -461,8 +497,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "Western Lariat Anatomy & Equipment",
-          "url": "https://www.aqha.com/"
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Timed Events — Roping Equipment & Lariat Hardware",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "General lariat anatomy and safety honda types (rawhide, metal, burner, quick-release)",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only because bare Honda is a brand name.",

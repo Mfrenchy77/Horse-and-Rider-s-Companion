@@ -34,8 +34,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PATH Intl. Optimal Terminology for Equine-Assisted Services",
-          "url": "https://pathintl.org/"
+          "title": "PATH Intl. — Optimal Terminology for Services in the United States That Incorporate Horses to Benefit People",
+          "section": "Umbrella Term: Equine-Assisted Services (EAS)",
+          "edition": "Consensus statement (2021 / current)",
+          "url": "https://pathintl.org/optimal-terminology/",
+          "scope": "Industry-wide umbrella term separating therapy, learning, and adaptive horsemanship",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone umbrella term; manual-only because of EAS acronym.",
@@ -80,8 +84,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PATH Intl. Adaptive / Therapeutic Riding Standards",
-          "url": "https://pathintl.org/"
+          "title": "PATH Intl. — Optimal Terminology for Equine-Assisted Services",
+          "section": "Horsemanship Pillar — Adaptive / Therapeutic Riding",
+          "edition": "Consensus statement (2021 / current)",
+          "url": "https://pathintl.org/optimal-terminology/",
+          "scope": "Non-medical adaptive riding instruction distinct from licensed clinical therapy",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone program overview.",
@@ -124,8 +132,20 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PATH Intl. / AHA Terminology Distinction — Hippotherapy",
-          "url": "https://pathintl.org/"
+          "title": "American Hippotherapy Association — What is Hippotherapy?",
+          "section": "Clinical Definition & Licensed PT/OT/SLP Scope",
+          "edition": "Current online guidance",
+          "url": "https://www.americanhippotherapyassociation.org/what-is-hippotherapy",
+          "scope": "Medical treatment strategy delivered by licensed physical, occupational, or speech-language therapists",
+          "reviewedOn": "2026-12-10"
+        },
+        {
+          "title": "PATH Intl. — Optimal Terminology for Equine-Assisted Services",
+          "section": "Therapy Pillar — Therapy-First Language",
+          "edition": "Consensus statement (2021 / current)",
+          "url": "https://pathintl.org/optimal-terminology/",
+          "scope": "Corroborates clinical therapy distinction from adaptive riding instruction",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone clinical distinction; clearly separates medical treatment from riding instruction.",
@@ -170,8 +190,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "FEI Para Dressage Rules & Classification",
-          "url": "https://inside.fei.org/fei/disc/para-dressage/rules"
+          "title": "FEI Para Dressage Rules (4th Edition, effective 1 January 2026)",
+          "section": "Chapter I & Classification Grades (Grades I–V)",
+          "edition": "4th Edition (2026)",
+          "url": "https://inside.fei.org/fei/your-role/athletes/para-dressage/rules",
+          "scope": "Competitive Para Dressage grades and classification governance",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Standalone competitive sport overview.",
@@ -218,8 +242,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PATH Intl. Volunteer & Sidewalker Roles",
-          "url": "https://pathintl.org/"
+          "title": "PATH Intl. — Optimal Terminology & Standards Overview",
+          "section": "Adaptive Riding Support Team — Sidewalker Safety Role",
+          "edition": "Current guidance",
+          "url": "https://pathintl.org/optimal-terminology/",
+          "scope": "Trained volunteer providing physical/balance support under instructor direction",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Safe Handling around horses.",
@@ -266,8 +294,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PATH Intl. Horse Leader Responsibilities",
-          "url": "https://pathintl.org/"
+          "title": "PATH Intl. — Optimal Terminology & Standards Overview",
+          "section": "Adaptive Riding Support Team — Horse Leader Safety Role",
+          "edition": "Current guidance",
+          "url": "https://pathintl.org/optimal-terminology/",
+          "scope": "Trained handler responsible for the horse’s control, comfort, and safety in adaptive lessons",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Manual-only because bare horse leader could match general herd-behavior prose.",
@@ -316,8 +348,20 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "FEI Para Dressage Compensating Aids Guidelines",
-          "url": "https://inside.fei.org/fei/disc/para-dressage/rules"
+          "title": "FEI Para Dressage Rules (4th Edition, effective 1 January 2026)",
+          "section": "Article 8432 & Annex IV — Compensating Aids / Adaptive Equipment (Standard, Profile-Specific, Non-Standard)",
+          "edition": "4th Edition (2026)",
+          "url": "https://inside.fei.org/fei/your-role/athletes/para-dressage/rules",
+          "scope": "Three categories of compensating aids and approval/Masterlist rules in FEI Para Dressage",
+          "reviewedOn": "2026-12-10"
+        },
+        {
+          "title": "FEI Classification Documentation Portal",
+          "section": "Compensating Aids Guidelines & Masterlist Rules",
+          "edition": "2026",
+          "url": "https://inside.fei.org/fei/cleansport/ad-hominem/classification-docs",
+          "scope": "Supporting official equipment guidance and approval documentation",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider Tack & Equipment.",
@@ -364,8 +408,12 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "PATH Intl. Adaptive Mounting & Safety Standards",
-          "url": "https://pathintl.org/"
+          "title": "PATH Intl. — Optimal Terminology & Adaptive Horsemanship Practice",
+          "section": "Adaptive Mounting Equipment & Horse Welfare Considerations",
+          "edition": "Current guidance",
+          "url": "https://pathintl.org/optimal-terminology/",
+          "scope": "Practical adaptive mounting ramp usage and gradual horse preparation",
+          "reviewedOn": "2026-12-10"
         }
       ],
       "reviewNotes": "Links to Rider Mounting and Horse Standing quietly.",
