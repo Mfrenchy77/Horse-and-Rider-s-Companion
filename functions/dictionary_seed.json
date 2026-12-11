@@ -20577,5 +20577,293 @@
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "mounted-games",
+    "slug": "mounted-games",
+    "term": "Mounted Games",
+    "definition": "An equestrian sport with short races that combine riding, accuracy, and equipment-handling tasks.",
+    "explanation": "Competitions can be for teams, pairs, or individuals. The games and their rules depend on the organization.",
+    "synonyms": [
+      "mounted games sport"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "Our Mounted Games club practiced slowly before entering a competition."
+    ],
+    "relatedTerms": [
+      "gymkhana"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "relay-mounted-games",
+    "slug": "relay-mounted-games",
+    "term": "Relay (Mounted Games)",
+    "definition": "A race in which riders complete parts of the course in sequence for their team or pair.",
+    "explanation": "A game may require an equipment exchange before the next rider starts. Check that game’s instructions.",
+    "synonyms": [
+      "mounted games relay",
+      "mounted relay race"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We waited for the correct handover before our next rider began the relay."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "handover-mounted-games",
+    "slug": "handover-mounted-games",
+    "term": "Handover (Mounted Games)",
+    "definition": "Passing the required item from one rider to the next during a game.",
+    "explanation": "The item and permitted exchange depend on the race. The rules also explain how to correct a dropped item.",
+    "synonyms": [
+      "mounted games handover",
+      "mounted games hand-off"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We practiced the handover with both ponies standing quietly."
+    ],
+    "relatedTerms": [],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "changeover-area-mounted-games",
+    "slug": "changeover-area-mounted-games",
+    "term": "Changeover Area (Mounted Games)",
+    "definition": "The designated space where riders wait, exchange equipment, or start the next part of a relay.",
+    "explanation": "Its position and permitted actions depend on the game layout and rules.",
+    "synonyms": [
+      "mounted games changeover",
+      "mounted games changeover area"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "The coach pointed out the changeover area before we walked the course."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "combined-driving",
+    "slug": "combined-driving",
+    "term": "Combined Driving",
+    "definition": "A carriage-driving competition combining driven dressage, marathon, and cones.",
+    "explanation": "The phases test different aspects of preparation and performance. Formats and turnout classes depend on the organizer and governing rules.",
+    "synonyms": [
+      "combined driving event",
+      "horse driving trials"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We watched all three phases of the combined driving event."
+    ],
+    "relatedTerms": [
+      "driving-turnout",
+      "driving-groom"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "driven-dressage",
+    "slug": "driven-dressage",
+    "term": "Driven Dressage",
+    "definition": "A judged carriage-driving test of prescribed movements in an arena.",
+    "explanation": "The test shows the horses’ rhythm and responses, along with the driver’s accuracy and communication.",
+    "synonyms": [
+      "carriage dressage",
+      "driving dressage"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We practiced our driven dressage transitions before learning the whole test."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.driving.transitions",
+      "horse.driving.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-marathon",
+    "slug": "driving-marathon",
+    "term": "Marathon (Driving)",
+    "definition": "The phase of a driving competition that follows a course across terrain and through designated obstacles.",
+    "explanation": "It tests preparation, stamina, and the driver’s course decisions. The schedule sets the route and timing requirements.",
+    "synonyms": [
+      "carriage driving marathon",
+      "combined driving marathon"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We walked the marathon obstacles before driving the course."
+    ],
+    "relatedTerms": [
+      "driving-groom",
+      "footing"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "cones-driving",
+    "slug": "cones-driving",
+    "term": "Cones (Driving)",
+    "definition": "A driving test in which a turnout follows a marked course through narrow pairs of cones.",
+    "explanation": "Balls on the cones show when a cone has been disturbed. Course order and timing matter under the event’s rules.",
+    "synonyms": [
+      "driving cones",
+      "cone driving",
+      "cones course driving"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We checked the number on each pair before driving the cones course."
+    ],
+    "relatedTerms": [
+      "driving-turnout"
+    ],
+    "skillIds": [
+      "rider.driving.steering_navigation",
+      "horse.driving.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "marathon-obstacle-driving",
+    "slug": "marathon-obstacle-driving",
+    "term": "Marathon Obstacle (Driving)",
+    "definition": "A marked group of passages that a driving turnout negotiates during the marathon phase.",
+    "explanation": "The driver follows the required sequence and direction. Preparation includes studying the route and the room needed by the whole turnout.",
+    "synonyms": [
+      "driving marathon obstacle",
+      "carriage marathon obstacle"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We traced the required gates of the marathon obstacle on the course plan."
+    ],
+    "relatedTerms": [
+      "driving-turnout",
+      "driving-groom"
+    ],
+    "skillIds": [
+      "rider.driving.terrain_obstacles",
+      "horse.driving.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]

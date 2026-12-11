@@ -1,0 +1,200 @@
+[
+  {
+    "id": "mounted-games",
+    "slug": "mounted-games",
+    "term": "Mounted Games",
+    "definition": "An equestrian sport with short races that combine riding, accuracy, and equipment-handling tasks.",
+    "explanation": "Competitions can be for teams, pairs, or individuals. The games and their rules depend on the organization.",
+    "synonyms": [
+      "mounted games sport"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "Our Mounted Games club practiced slowly before entering a competition."
+    ],
+    "relatedTerms": [
+      "gymkhana"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IMGA: What is Mounted Games?",
+          "url": "https://mounted-games.org/about/what-is-mounted-games/"
+        },
+        {
+          "title": "US Pony Clubs: Mounted Games",
+          "url": "https://www.ponyclub.org/learn/disciplines/mounted-games"
+        }
+      ],
+      "sourceScope": [
+        "Current official introduction: sport, teams/pairs/individuals and changeovers. No age, pony-height or tack rule is generalized.",
+        "National sport overview; do not equate the sport with the broad Gymkhana label."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Standalone sport overview. Gymkhana is a broader label, not an exact alias. No competition-speed requirement added to existing skills."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "relay-mounted-games",
+    "slug": "relay-mounted-games",
+    "term": "Relay (Mounted Games)",
+    "definition": "A race in which riders complete parts of the course in sequence for their team or pair.",
+    "explanation": "A game may require an equipment exchange before the next rider starts. Check that game’s instructions.",
+    "synonyms": [
+      "mounted games relay",
+      "mounted relay race"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We waited for the correct handover before our next rider began the relay."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IMGA: What is Mounted Games?",
+          "url": "https://mounted-games.org/about/what-is-mounted-games/"
+        }
+      ],
+      "sourceScope": [
+        "Current official introduction: sport, teams/pairs/individuals and changeovers. No age, pony-height or tack rule is generalized."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Event format, not a separate assessment or proof of group-riding competence."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "handover-mounted-games",
+    "slug": "handover-mounted-games",
+    "term": "Handover (Mounted Games)",
+    "definition": "Passing the required item from one rider to the next during a game.",
+    "explanation": "The item and permitted exchange depend on the race. The rules also explain how to correct a dropped item.",
+    "synonyms": [
+      "mounted games handover",
+      "mounted games hand-off"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "We practiced the handover with both ponies standing quietly."
+    ],
+    "relatedTerms": [],
+    "skillIds": [
+      "rider.mounted.object_handling"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IMGA Rule Book 2026",
+          "url": "https://mounted-games.org/wp-content/uploads/2026/02/IMGA-Rule-Book-2026.pdf"
+        },
+        {
+          "title": "Irish Pony Club Mounted Games Rule Book, revised January2026",
+          "url": "https://irishponyclub.ie/images/pdf/rulebooks/Mounted%20Games%20Rule%20Book%202026.pdf"
+        }
+      ],
+      "sourceScope": [
+        "General Rules: changeovers/handovers and race-specific requirements. Use exact game layout; no universal penalty/line distance stated.",
+        "National example of changeover line and object exchange instructions; local rules, not universal IMGA requirements."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "A concept within object handling, not a mandatory exchange at speed. Do not add bare handover or prescribe a correction for every game."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "changeover-area-mounted-games",
+    "slug": "changeover-area-mounted-games",
+    "term": "Changeover Area (Mounted Games)",
+    "definition": "The designated space where riders wait, exchange equipment, or start the next part of a relay.",
+    "explanation": "Its position and permitted actions depend on the game layout and rules.",
+    "synonyms": [
+      "mounted games changeover",
+      "mounted games changeover area"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "The coach pointed out the changeover area before we walked the course."
+    ],
+    "relatedTerms": [],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "IMGA: What is Mounted Games?",
+          "url": "https://mounted-games.org/about/what-is-mounted-games/"
+        },
+        {
+          "title": "IMGA Rule Book 2026",
+          "url": "https://mounted-games.org/wp-content/uploads/2026/02/IMGA-Rule-Book-2026.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Current official introduction: sport, teams/pairs/individuals and changeovers. No age, pony-height or tack rule is generalized.",
+        "General Rules: changeovers/handovers and race-specific requirements. Use exact game layout; no universal penalty/line distance stated."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "No universal box dimensions, lane layout, or handover-point rule; consult the actual game diagram."
+    },
+    "schemaVersion": 1
+  }
+]

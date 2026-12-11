@@ -1262,5 +1262,44 @@ void main() {
         expect(find.text('2. Eventing'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Driving Dictionary activity filter surfaces Combined Driving terms without adding a ninth Riding Mix activity',
+      (tester) async {
+        expect(registry.discoveryActivities, hasLength(8));
+        final harness = await AppTestHarness.create();
+        addTearDown(harness.close);
+        final repo = _StubDictionaryRepo(
+          seedEntries,
+          firestore: FakeFirebaseFirestore(),
+        );
+        await tester.pumpWidget(
+          BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp(
+              theme: mainThemeDark,
+              home: DictionaryPage(
+                repository: repo,
+                termOfTheWeekRepository: const _EmptyTermOfTheWeekRepo(),
+                initialActivityId: 'driving',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byType(TextField).first,
+          'Combined Driving',
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is Text && w.data == 'Combined Driving',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('About Driving'), findsOneWidget);
+      },
+    );
   });
 }

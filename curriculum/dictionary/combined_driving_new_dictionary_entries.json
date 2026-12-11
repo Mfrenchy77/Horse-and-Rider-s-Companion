@@ -1,0 +1,266 @@
+[
+  {
+    "id": "combined-driving",
+    "slug": "combined-driving",
+    "term": "Combined Driving",
+    "definition": "A carriage-driving competition combining driven dressage, marathon, and cones.",
+    "explanation": "The phases test different aspects of preparation and performance. Formats and turnout classes depend on the organizer and governing rules.",
+    "synonyms": [
+      "combined driving event",
+      "horse driving trials"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We watched all three phases of the combined driving event."
+    ],
+    "relatedTerms": [
+      "driving-turnout",
+      "driving-groom"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Equestrian: Combined Driving",
+          "url": "https://www.usef.org/compete/disciplines/combined-driving"
+        },
+        {
+          "title": "US Equestrian: Combined Driving learning-center overview",
+          "url": "https://www.usef.org/learning-center/videos/combined-driving"
+        }
+      ],
+      "sourceScope": [
+        "Indexed official overview of the three phases and turnout formats; full-page retrieval unavailable on final access.",
+        "Accessible indexed description of dressage, marathon and timed obstacles; no video access or full lesson claimed."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Standalone sport format; reuses the existing Driving category and independent profiles. No new assessment level."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driven-dressage",
+    "slug": "driven-dressage",
+    "term": "Driven Dressage",
+    "definition": "A judged carriage-driving test of prescribed movements in an arena.",
+    "explanation": "The test shows the horses’ rhythm and responses, along with the driver’s accuracy and communication.",
+    "synonyms": [
+      "carriage dressage",
+      "driving dressage"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We practiced our driven dressage transitions before learning the whole test."
+    ],
+    "relatedTerms": [
+      "rhythm",
+      "transitions"
+    ],
+    "skillIds": [
+      "rider.driving.transitions",
+      "horse.driving.transitions"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Equestrian: Combined Driving",
+          "url": "https://www.usef.org/compete/disciplines/combined-driving"
+        },
+        {
+          "title": "FEI Driving and Para Driving Rules2026, clean final February16,2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Indexed official overview of the three phases and turnout formats; full-page retrieval unavailable on final access.",
+        "Chapters XI–XIII: Driven Dressage, Marathon and Cones; Article960 course and chapterXII obstacles. No speed/width/penalty formulas adopted."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Use driving skill records, not automatic mounted dressage equivalents. No fixed score formula or test content."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "driving-marathon",
+    "slug": "driving-marathon",
+    "term": "Marathon (Driving)",
+    "definition": "The phase of a driving competition that follows a course across terrain and through designated obstacles.",
+    "explanation": "It tests preparation, stamina, and the driver’s course decisions. The schedule sets the route and timing requirements.",
+    "synonyms": [
+      "carriage driving marathon",
+      "combined driving marathon"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We walked the marathon obstacles before driving the course."
+    ],
+    "relatedTerms": [
+      "driving-groom",
+      "footing"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Driving and Para Driving Rules2026, clean final February16,2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        },
+        {
+          "title": "US Equestrian: Combined Driving learning-center overview",
+          "url": "https://www.usef.org/learning-center/videos/combined-driving"
+        }
+      ],
+      "sourceScope": [
+        "Chapters XI–XIII: Driven Dressage, Marathon and Cones; Article960 course and chapterXII obstacles. No speed/width/penalty formulas adopted.",
+        "Accessible indexed description of dressage, marathon and timed obstacles; no video access or full lesson claimed."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Standalone phase; general Terrain & Obstacles abilities do not establish competitive marathon readiness."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cones-driving",
+    "slug": "cones-driving",
+    "term": "Cones (Driving)",
+    "definition": "A driving test in which a turnout follows a marked course through narrow pairs of cones.",
+    "explanation": "Balls on the cones show when a cone has been disturbed. Course order and timing matter under the event’s rules.",
+    "synonyms": [
+      "driving cones",
+      "cone driving",
+      "cones course driving"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We checked the number on each pair before driving the cones course."
+    ],
+    "relatedTerms": [
+      "driving-turnout"
+    ],
+    "skillIds": [
+      "rider.driving.steering_navigation",
+      "horse.driving.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Driving and Para Driving Rules2026, clean final February16,2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Chapters XI–XIII: Driven Dressage, Marathon and Cones; Article960 course and chapterXII obstacles. No speed/width/penalty formulas adopted."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Practical precision/line-planning association only; no fixed clearance, time penalty or mandatory competition-speed test."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "marathon-obstacle-driving",
+    "slug": "marathon-obstacle-driving",
+    "term": "Marathon Obstacle (Driving)",
+    "definition": "A marked group of passages that a driving turnout negotiates during the marathon phase.",
+    "explanation": "The driver follows the required sequence and direction. Preparation includes studying the route and the room needed by the whole turnout.",
+    "synonyms": [
+      "driving marathon obstacle",
+      "carriage marathon obstacle"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "We traced the required gates of the marathon obstacle on the course plan."
+    ],
+    "relatedTerms": [
+      "driving-turnout",
+      "driving-groom"
+    ],
+    "skillIds": [
+      "rider.driving.terrain_obstacles",
+      "horse.driving.terrain_obstacles"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private follow-on sport drafts — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "FEI Driving and Para Driving Rules2026, clean final February16,2026",
+          "url": "https://inside.fei.org/sites/default/files/FEI%20-%20Driving%20Rules%202026_Clean_FINAL_16.02.26.pdf"
+        }
+      ],
+      "sourceScope": [
+        "Chapters XI–XIII: Driven Dressage, Marathon and Cones; Article960 course and chapterXII obstacles. No speed/width/penalty formulas adopted."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01",
+      "reviewNotes": "Use existing Driving records. No tight-turn drill, groom body-position recipe, or competitive readiness claim."
+    },
+    "schemaVersion": 1
+  }
+]

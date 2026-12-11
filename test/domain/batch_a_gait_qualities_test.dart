@@ -111,7 +111,7 @@ void main() {
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(seedList, hasLength(551));
+      expect(seedList, hasLength(560));
       final seedById = {
         for (final item in seedList) item['id'] as String: item,
       };

@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(551));
+        expect(seedEntries, hasLength(560));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -167,6 +167,11 @@ void main() {
             'english-pleasure',
             'foul-line-sorting',
             'dirty-cattle',
+            'mounted-games',
+            'relay-mounted-games',
+            'changeover-area-mounted-games',
+            'combined-driving',
+            'driving-marathon',
           },
           reason:
               'Empty skillIds must match the exact reviewed standalone '
@@ -269,6 +274,12 @@ void main() {
           'foul-line-sorting',
           'sorter-cattle',
           'western-riding-class',
+          'relay-mounted-games',
+          'handover-mounted-games',
+          'changeover-area-mounted-games',
+          'driving-marathon',
+          'cones-driving',
+          'marathon-obstacle-driving',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',
