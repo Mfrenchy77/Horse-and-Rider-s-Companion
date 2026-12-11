@@ -406,4 +406,110 @@ void main() {
     expect(loggedOut, isTrue);
     expect(await PreferencesArticleRecovery.shared.hasDirty('owner'), isFalse);
   });
+
+  test('PreferencesArticleRecovery.shared returns a single serialized instance', () {
+    expect(
+      identical(
+        PreferencesArticleRecovery.shared,
+        PreferencesArticleRecovery.shared,
+      ),
+      isTrue,
+    );
+  });
+
+  testWidgets(
+    'unresolved recovery disables Save/Preview; Keep cloud version resets status',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = EditingStore();
+      store.drafts['d'] = draft(title: 'Cloud').copyWith(draftRevision: 2);
+      final local = MemoryRecovery();
+      await local.write(
+        ArticleRecoveryRecord(
+          draft: draft(title: 'Device edit'),
+          baseDraftRevision: 2,
+        ),
+      );
+      await tester.pumpWidget(
+        app(
+          ArticleEditorView(
+            uid: 'owner',
+            store: store,
+            draftId: 'd',
+            skillSelector: false,
+            recovery: local,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final saveBtn = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Save draft'),
+      );
+      final previewBtn = tester.widget<TextButton>(
+        find.widgetWithText(TextButton, 'Preview'),
+      );
+      expect(saveBtn.onPressed, isNull);
+      expect(previewBtn.onPressed, isNull);
+
+      await tester.tap(find.text('Keep cloud version'));
+      await tester.pumpAndSettle();
+      expect(find.text('Private draft · Saved to cloud'), findsOneWidget);
+      expect(await local.read('owner', 'd'), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'device-only draft offers Continue editing or Discard instead of Keep cloud version, and autoRestoreRecovery opens directly',
+    (tester) async {
+      final store = EditingStore();
+      final local = MemoryRecovery();
+      await local.write(
+        ArticleRecoveryRecord(
+          draft: draft(id: 'local-only', title: 'Offline copy'),
+          baseDraftRevision: 0,
+        ),
+      );
+      await tester.pumpWidget(
+        app(
+          ArticleEditorView(
+            uid: 'owner',
+            store: store,
+            draftId: 'local-only',
+            skillSelector: false,
+            recovery: local,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Continue editing'), findsOneWidget);
+      expect(find.text('Discard device copy'), findsOneWidget);
+      expect(find.text('Keep cloud version'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+
+      await tester.pumpWidget(
+        app(
+          ArticleEditorView(
+            uid: 'owner',
+            store: store,
+            draftId: 'local-only',
+            skillSelector: false,
+            recovery: local,
+            autoRestoreRecovery: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Continue editing'), findsNothing);
+      expect(find.text('Offline copy'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
 }

@@ -405,6 +405,8 @@ class Routes {
                       path: 'Write/:draftId',
                       builder: (context, state) => ArticleEditorPage(
                         draftId: state.pathParameters['draftId'],
+                        autoRestoreRecovery:
+                            state.uri.queryParameters['recovered'] == '1',
                       ),
                     ),
                     GoRoute(

@@ -46,14 +46,19 @@ class _DraftListState extends State<_DraftList> {
     builder: (context, snapshot) => FutureBuilder<List<ArticleRecoveryRecord>>(
       future: _local,
       builder: (context, local) {
-        final copies = {
+        final localRecords = {
           for (final r in local.data ?? <ArticleRecoveryRecord>[])
-            r.draft.draftId: r.draft,
+            r.draft.draftId: r,
         };
-        final drafts = {
+        final copies = {
+          for (final entry in localRecords.entries)
+            entry.key: entry.value.draft,
+        };
+        final cloudDrafts = {
           for (final d in snapshot.data ?? <ResourceDraft>[])
             if (d.status == 'editing') d.draftId: d,
         };
+        final drafts = {...cloudDrafts};
         for (final entry in copies.entries) {
           drafts.putIfAbsent(entry.key, () => entry.value);
         }
@@ -122,8 +127,16 @@ class _DraftListState extends State<_DraftList> {
                         ),
                       );
                       if (remove != true) return;
+                      final localRecord = localRecords[draft.draftId];
+                      final isDeviceOnly =
+                          !snapshot.hasError &&
+                          !cloudDrafts.containsKey(draft.draftId) &&
+                          localRecord != null &&
+                          localRecord.baseDraftRevision == 0;
                       try {
-                        await _store.deleteDraft(draft.draftId);
+                        if (!isDeviceOnly) {
+                          await _store.deleteDraft(draft.draftId);
+                        }
                         await PreferencesArticleRecovery.shared.remove(
                           widget.uid,
                           draft.draftId,

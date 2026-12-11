@@ -280,7 +280,10 @@ service cloud.firestore {
         && data.createdAt is timestamp && data.updatedAt == request.time;
     }
     function validEditBase(data) {
-      let target = get(/databases/$(database)/documents/Resources/$(data.linkedResourceId)).data;
+      let path = /databases/$(database)/documents/Resources/$(data.linkedResourceId);
+      return exists(path) && validEditTarget(get(path).data, data);
+    }
+    function validEditTarget(target, data) {
       return target.type == 'article' && target.status == 'published'
         && (target.authorUid == request.auth.uid || isVerifiedEditor() || isAdmin())
         && target.articleRevision == data.baseArticleRevision

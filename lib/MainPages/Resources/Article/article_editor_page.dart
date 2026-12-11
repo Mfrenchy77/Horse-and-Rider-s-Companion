@@ -19,9 +19,15 @@ import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResour
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_selector.dart';
 
 class ArticleEditorPage extends StatelessWidget {
-  const ArticleEditorPage({super.key, this.draftId, this.resourceId});
+  const ArticleEditorPage({
+    super.key,
+    this.draftId,
+    this.resourceId,
+    this.autoRestoreRecovery = false,
+  });
   final String? draftId;
   final String? resourceId;
+  final bool autoRestoreRecovery;
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
     stream: FirebaseAuth.instance.authStateChanges(),
@@ -41,6 +47,7 @@ class ArticleEditorPage extends StatelessWidget {
         uid: user.uid,
         draftId: draftId,
         resourceId: resourceId,
+        autoRestoreRecovery: autoRestoreRecovery,
         store: FirebaseArticleStore(),
       );
     },
@@ -56,6 +63,7 @@ class ArticleEditorView extends StatefulWidget {
     this.skillSelector = true,
     this.resourceId,
     this.recovery,
+    this.autoRestoreRecovery = false,
   });
   final String uid;
   final String? draftId;
@@ -63,6 +71,7 @@ class ArticleEditorView extends StatefulWidget {
   final String? resourceId;
   final ArticleRecoveryStore? recovery;
   final bool skillSelector;
+  final bool autoRestoreRecovery;
   @override
   State<ArticleEditorView> createState() => _ArticleEditorViewState();
 }
@@ -91,7 +100,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   ArticleRecoveryRecord? _recoverable;
   String? _conflict;
   late final ArticleRecoveryStore _recovery =
-      widget.recovery ?? PreferencesArticleRecovery();
+      widget.recovery ?? PreferencesArticleRecovery.shared;
 
   @override
   void initState() {
@@ -220,10 +229,18 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
         recovery: _recovery,
       )..addListener(_sessionChanged);
       _recoverable ??= await _recovery.read(widget.uid, _id);
-      if (_recoverable != null) {
-        _saved = 'Device recovery available · Review before saving';
+      if (_recoverable != null &&
+          widget.autoRestoreRecovery &&
+          _recoverable!.baseDraftRevision == _revision) {
+        _recoverable = null;
+        _controller.readOnly = false;
+        _session!.edit(draft);
+      } else {
+        if (_recoverable != null) {
+          _saved = 'Device recovery available · Review before saving';
+        }
+        _controller.readOnly = _recoverable != null;
       }
-      _controller.readOnly = _recoverable != null;
     } on Object catch (e) {
       if (mounted) {
         _loadFailed = true;
@@ -290,7 +307,8 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       await _recovery.write(
         ArticleRecoveryRecord(draft: copy, baseDraftRevision: 0),
       );
-      if (mounted) context.go('/Resources/Write/$id');
+      await _recovery.remove(widget.uid, _id);
+      if (mounted) context.go('/Resources/Write/$id?recovered=1');
       return;
     }
     _loading = true;
@@ -560,25 +578,39 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                       Column(
                         children: [
                           Text(
-                            _recoverable!.baseDraftRevision != _revision
+                            _revision == 0
+                                ? 'Device-only draft found. Continue editing this copy, or discard it.'
+                                : _recoverable!.baseDraftRevision != _revision
                                 ? 'Cloud has a newer draft. Restore this device copy as a separate article draft, or keep the cloud version.'
                                 : 'Unsaved changes were found on this device. Restore them, or keep the cloud version.',
                           ),
                           TextButton(
                             onPressed: _restore,
-                            child: const Text('Restore device copy'),
+                            child: Text(
+                              _revision == 0
+                                  ? 'Continue editing'
+                                  : 'Restore device copy',
+                            ),
                           ),
                           TextButton(
                             onPressed: () async {
                               await _recovery.remove(widget.uid, _id);
-                              if (mounted) {
-                                setState(() {
-                                  _recoverable = null;
-                                  _controller.readOnly = false;
-                                });
+                              if (!context.mounted) return;
+                              if (_revision == 0) {
+                                context.go('/Resources/Drafts');
+                                return;
                               }
+                              setState(() {
+                                _recoverable = null;
+                                _controller.readOnly = false;
+                                _saved = 'Private draft · Saved to cloud';
+                              });
                             },
-                            child: const Text('Keep cloud version'),
+                            child: Text(
+                              _revision == 0
+                                  ? 'Discard device copy'
+                                  : 'Keep cloud version',
+                            ),
                           ),
                         ],
                       ),
@@ -750,11 +782,13 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                       spacing: 8,
                       children: [
                         OutlinedButton(
-                          onPressed: _busy ? null : _save,
+                          onPressed: _busy || _recoverable != null
+                              ? null
+                              : _save,
                           child: const Text('Save draft'),
                         ),
                         TextButton(
-                          onPressed: _busy
+                          onPressed: _busy || _recoverable != null
                               ? null
                               : () async {
                                   if (_preview) {

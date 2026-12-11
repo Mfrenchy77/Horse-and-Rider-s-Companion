@@ -130,6 +130,7 @@ test('author, verified editor and admin can create private edit snapshots but no
   await assertFails(createDraft(context('stranger'), 'bad-edit', {draftOwnerUid: 'stranger', linkedResourceId: 'live', baseArticleRevision: 1}));
   await assertFails(createDraft(context('stranger', {instructor: true}), 'instructor-edit', {draftOwnerUid: 'stranger', linkedResourceId: 'live', baseArticleRevision: 1}));
   await assertFails(createDraft(context('owner'), 'stale-base', {linkedResourceId: 'live', baseArticleRevision: 2}));
+  await assertFails(createDraft(context('owner'), 'missing-target', {linkedResourceId: 'does-not-exist', baseArticleRevision: 1}));
   await assertFails(createDraft(context('owner'), 'forged-links', {linkedResourceId: 'live', baseArticleRevision: 1, baseSkillTreeIds: ['forged']}));
   const liveBefore = (await getDoc(doc(context('owner'), 'Resources/live'))).data();
   await assertSucceeds(deleteDoc(doc(context('editor', {editor: true}), 'ResourceDrafts/edit-editor')));

@@ -1472,3 +1472,114 @@ test('article first publish records skills once; body-only updates/retries do no
   assert.deepEqual(db.store.get(`${RESOURCE_STATE_COLLECTION}/article-edit`).knownSkillIds.sort(), linked.skillTreeIds.sort());
   assert.equal(sends, 0);
 });
+
+test('article notifications with real subscribed recipients: first publish notifies once, body edit/retry sends nothing, new skill notifies new skill subscribers without duplicating prior recipients', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+  const reader1Uid = 'uid-reader-1';
+  const reader1Email = 'reader1@example.com';
+  const reader1ProfileId = profileIdForEmail(reader1Email);
+  const reader2Uid = 'uid-reader-2';
+  const reader2Email = 'reader2@example.com';
+  const reader2ProfileId = profileIdForEmail(reader2Email);
+  const enabledAtMs = Date.UTC(2026, 11, 8, 10, 0, 0);
+  const publishTimeMs = Date.UTC(2026, 11, 8, 11, 0, 0);
+
+  for (const [uid, email, pid, skillId, tok] of [
+    [reader1Uid, reader1Email, reader1ProfileId, 'rider.mounted.shoulder_in', 'tok-reader-1'],
+    [reader2Uid, reader2Email, reader2ProfileId, 'rider.in_hand.turn_on_forehand', 'tok-reader-2'],
+  ]) {
+    db.store.set(`Rider_Profile/${pid}`, {id: pid, ownerUid: uid, email});
+    db.store.set(`${PREFERENCES_COLLECTION}/${uid}`, {
+      ownerUid: uid,
+      riderEmail: email,
+      riderProfileId: pid,
+      newResources: {
+        mode: 'instant',
+        channels: {email: true, push: true},
+        includeMyLearningSkills: true,
+        selectedHorseIds: [],
+        enabledAt: new Date(enabledAtMs),
+      },
+    });
+    db.store.set(`Rider_Profile/${pid}/SkillProgress/${skillId}`, {
+      skillId,
+      subject: 'rider',
+      levels: {intermediate: {state: 'LEARNING'}},
+    });
+    db.store.set(`RiderProfiles/${email}/tokens/${tok}`, {token: tok, platform: 'web'});
+  }
+
+  const pushes = [];
+  const emails = [];
+  const handler = onResourceWrittenHandler(db, {
+    auth: createFakeAuth({
+      [reader1Uid]: {uid: reader1Uid, email: reader1Email, emailVerified: true},
+      [reader2Uid]: {uid: reader2Uid, email: reader2Email, emailVerified: true},
+    }),
+    messaging: {
+      async sendEachForMulticast(payload) {
+        pushes.push(payload);
+        return {
+          successCount: payload.tokens.length,
+          failureCount: 0,
+          responses: payload.tokens.map(() => ({success: true})),
+        };
+      },
+    },
+    sendEmail: async (to, mail) => {
+      emails.push({to, mail});
+      return {sent: true, provider: 'test'};
+    },
+    unsubscribeSecret: 'test-secret',
+    nowFn: () => publishTimeMs,
+  });
+
+  const first = {
+    type: 'article',
+    status: 'published',
+    authorUid: 'uid-author',
+    articleRevision: 1,
+    name: 'Balanced Halt',
+    content: '[{"insert":"Prepare early\\n"}]',
+    skillTreeIds: ['rider.mounted.shoulder_in'],
+  };
+  await handler(makeResourceEvent('art-live', first, {beforeData: null, updateTimeMs: publishTimeMs}));
+  assert.equal(pushes.length, 1);
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].to, reader1Email);
+
+  const bodyEdit = {
+    ...first,
+    content: '[{"insert":"Edited body\\n"}]',
+    articleRevision: 2,
+    lastEditByUid: 'uid-editor',
+    lastPublishOperationId: 'op-2',
+  };
+  const rEdit = await handler(
+      makeResourceEvent('art-live', bodyEdit, {beforeData: first, updateTimeMs: publishTimeMs + 60_000}),
+  );
+  assert.equal(rEdit.reason, 'no_new_skills');
+  assert.equal(pushes.length, 1);
+  assert.equal(emails.length, 1);
+
+  const rRetry = await handler(
+      makeResourceEvent('art-live', bodyEdit, {beforeData: bodyEdit, updateTimeMs: publishTimeMs + 90_000}),
+  );
+  assert.equal(rRetry.reason, 'no_new_skills');
+  assert.equal(pushes.length, 1);
+  assert.equal(emails.length, 1);
+
+  const addedSkill = {
+    ...bodyEdit,
+    articleRevision: 3,
+    skillTreeIds: ['rider.mounted.shoulder_in', 'rider.in_hand.turn_on_forehand'],
+  };
+  await handler(
+      makeResourceEvent('art-live', addedSkill, {beforeData: bodyEdit, updateTimeMs: publishTimeMs + 120_000}),
+  );
+  assert.equal(pushes.length, 2);
+  assert.equal(emails.length, 2);
+  assert.equal(emails[1].to, reader2Email);
+  assert.match(emails[1].mail.html, /Turn on the Forehand/);
+});

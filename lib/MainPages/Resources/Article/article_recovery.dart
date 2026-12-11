@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:database_repository/database_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,15 +58,20 @@ abstract interface class ArticleRecoveryStore {
 /// Unencrypted device recovery, never a public draft URL. Explicit sign-out
 /// clears this account; ordinary navigation/crash retains it for recovery.
 class PreferencesArticleRecovery implements ArticleRecoveryStore {
-  static PreferencesArticleRecovery get shared => PreferencesArticleRecovery();
+  static final PreferencesArticleRecovery shared = PreferencesArticleRecovery();
   Future<void> _tail = Future.value();
+  Zone? _tailZone;
   static String key(String uid, String id) {
     String part(String v) => Uri.encodeComponent(v).replaceAll('_', '%5F');
     return 'article_draft_backup_${part(uid)}_${part(id)}';
   }
 
   Future<T> _serial<T>(Future<T> Function(SharedPreferences) work) {
-    final next = _tail.then(
+    final base = identical(_tailZone, Zone.current)
+        ? _tail
+        : Future<void>.value();
+    _tailZone = Zone.current;
+    final next = base.then(
       (_) async => work(await SharedPreferences.getInstance()),
     );
     _tail = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
