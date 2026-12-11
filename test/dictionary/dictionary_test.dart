@@ -185,7 +185,7 @@ void main() {
   test(
     'starter, Batch 1, and Batch 2 meanings cover all requested terms, cross-discipline unity, synonyms, categories, and ambiguous words',
     () {
-      expect(entries, hasLength(567));
+      expect(entries, hasLength(570));
       const starterTerms = [
         'Green',
         'Green Broke',

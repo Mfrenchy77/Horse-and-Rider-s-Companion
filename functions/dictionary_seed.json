@@ -21083,5 +21083,109 @@
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "stirrup-iron",
+    "slug": "stirrup-iron",
+    "term": "Stirrup Iron",
+    "definition": "The foot support suspended from a stirrup leather on an English saddle.",
+    "explanation": "Inspect the iron and leather for damage before riding. The iron is the foot support; the leather is the strap holding it.",
+    "synonyms": [
+      "stirrup irons",
+      "English stirrup",
+      "English stirrups"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "She checked both stirrup irons before mounting."
+    ],
+    "relatedTerms": [
+      "stirrup-leathers"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "rear-cinch",
+    "slug": "rear-cinch",
+    "term": "Rear Cinch",
+    "definition": "The second cinch fitted behind the front cinch on some Western saddles.",
+    "explanation": "It must be connected to the front cinch with a connector strap. Ask an experienced instructor to check its fit and fastening.",
+    "synonyms": [
+      "back cinch",
+      "flank cinch",
+      "rear cinches",
+      "back cinches"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "Before saddling, he checked the rear cinch and its connecting strap."
+    ],
+    "relatedTerms": [
+      "girth-cinch",
+      "latigo"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "cinch-connector-strap",
+    "slug": "cinch-connector-strap",
+    "term": "Cinch Connector Strap",
+    "definition": "A short strap joining the front and rear cinches on a Western saddle.",
+    "explanation": "Keep this connection in place whenever a rear cinch is used. Check the strap and its fastenings for wear before riding.",
+    "synonyms": [
+      "cinch connecting strap",
+      "back cinch connector",
+      "rear cinch connector"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "She noticed the worn cinch connector strap and replaced it before riding."
+    ],
+    "relatedTerms": [
+      "girth-cinch"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]

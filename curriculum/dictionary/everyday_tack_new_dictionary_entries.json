@@ -1,0 +1,181 @@
+[
+  {
+    "id": "stirrup-iron",
+    "slug": "stirrup-iron",
+    "term": "Stirrup Iron",
+    "definition": "The foot support suspended from a stirrup leather on an English saddle.",
+    "explanation": "Inspect the iron and leather for damage before riding. The iron is the foot support; the leather is the strap holding it.",
+    "synonyms": [
+      "stirrup irons",
+      "English stirrup",
+      "English stirrups"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "She checked both stirrup irons before mounting."
+    ],
+    "relatedTerms": [
+      "stirrup-leathers"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private everyday tack gap research — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "University of Kentucky-hosted Kentucky Horse Council diagram: Parts of An English Saddle",
+          "url": "https://afs.mgcafe.uky.edu/files/parts_english_saddle.pdf",
+          "edition": "Copyright 2009, one-page diagram",
+          "section": "Page 1, Stirrup Iron and Stirrup Leather labels",
+          "scope": "Names the separate foot support and suspension leather; does not establish fit measurements."
+        },
+        {
+          "title": "Extension Horses: Safety at Horse Shows",
+          "url": "https://horses.extension.org/safety-at-horse-shows/",
+          "edition": "July 31, 2019",
+          "section": "Safety Inspections at Home, stirrup leathers/stirrups and cinch checks",
+          "scope": "Inspection and replacement of worn tack only; no incident statistics or generalized horse-behavior claims imported."
+        }
+      ],
+      "sourceScope": [
+        "Names the separate foot support and suspension leather; does not establish fit measurements.",
+        "Inspection and replacement of worn tack only; no incident statistics or generalized horse-behavior claims imported."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-12-10",
+      "reviewNotes": "Existing tack-care and tack-function competencies. No generic stirrup entry, new skill or mandatory equipment for all saddles. Bare iron and hobble aliases deliberately excluded because they have other meanings."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "rear-cinch",
+    "slug": "rear-cinch",
+    "term": "Rear Cinch",
+    "definition": "The second cinch fitted behind the front cinch on some Western saddles.",
+    "explanation": "It must be connected to the front cinch with a connector strap. Ask an experienced instructor to check its fit and fastening.",
+    "synonyms": [
+      "back cinch",
+      "flank cinch",
+      "rear cinches",
+      "back cinches"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "Before saddling, he checked the rear cinch and its connecting strap."
+    ],
+    "relatedTerms": [
+      "girth-cinch",
+      "latigo"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private everyday tack gap research — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: 4-H Horse Project",
+          "url": "https://extension.oregonstate.edu/catalog/4-h-130-4-h-horse-project",
+          "edition": "Online manual accessed December 10, 2026; historical educational guidance, not current competition rules",
+          "section": "Tack and equipment > Western tack > Cinches; Riding and showing > Western riding > Saddling; Hunt seat tack > Saddles and pads",
+          "locator": "Back-cinch connection at text lines 2889–2891 and 3364; irons as stirrups at 2964",
+          "scope": "Back/front cinch connection and English stirrup terminology only. No source endorsement of all training, padding, mounting or medical advice in this older manual."
+        }
+      ],
+      "sourceScope": [
+        "Back/front cinch connection and English stirrup terminology only. No source endorsement of all training, padding, mounting or medical advice in this older manual."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-12-10",
+      "reviewNotes": "Existing tack-care and tack-function competencies. No generic stirrup entry, new skill or mandatory equipment for all saddles. Bare iron and hobble aliases deliberately excluded because they have other meanings."
+    },
+    "schemaVersion": 1
+  },
+  {
+    "id": "cinch-connector-strap",
+    "slug": "cinch-connector-strap",
+    "term": "Cinch Connector Strap",
+    "definition": "A short strap joining the front and rear cinches on a Western saddle.",
+    "explanation": "Keep this connection in place whenever a rear cinch is used. Check the strap and its fastenings for wear before riding.",
+    "synonyms": [
+      "cinch connecting strap",
+      "back cinch connector",
+      "rear cinch connector"
+    ],
+    "categories": [
+      "Tack"
+    ],
+    "examples": [
+      "She noticed the worn cinch connector strap and replaced it before riding."
+    ],
+    "relatedTerms": [
+      "girth-cinch"
+    ],
+    "skillIds": [
+      "rider.husbandry.tack",
+      "rider.theory.tack_fit_function"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "editorial": {
+      "source": "Original private everyday tack gap research — Codex",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "Oregon State University Extension: 4-H Horse Project",
+          "url": "https://extension.oregonstate.edu/catalog/4-h-130-4-h-horse-project",
+          "edition": "Online manual accessed December 10, 2026; historical educational guidance, not current competition rules",
+          "section": "Tack and equipment > Western tack > Cinches; Riding and showing > Western riding > Saddling; Hunt seat tack > Saddles and pads",
+          "locator": "Back-cinch connection at text lines 2889–2891 and 3364; irons as stirrups at 2964",
+          "scope": "Back/front cinch connection and English stirrup terminology only. No source endorsement of all training, padding, mounting or medical advice in this older manual."
+        },
+        {
+          "title": "Extension Horses: Safety at Horse Shows",
+          "url": "https://horses.extension.org/safety-at-horse-shows/",
+          "edition": "July 31, 2019",
+          "section": "Safety Inspections at Home, stirrup leathers/stirrups and cinch checks",
+          "scope": "Inspection and replacement of worn tack only; no incident statistics or generalized horse-behavior claims imported."
+        }
+      ],
+      "sourceScope": [
+        "Back/front cinch connection and English stirrup terminology only. No source endorsement of all training, padding, mounting or medical advice in this older manual.",
+        "Inspection and replacement of worn tack only; no incident statistics or generalized horse-behavior claims imported."
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-12-10",
+      "reviewNotes": "Existing tack-care and tack-function competencies. No generic stirrup entry, new skill or mandatory equipment for all saddles. Bare iron and hobble aliases deliberately excluded because they have other meanings."
+    },
+    "schemaVersion": 1
+  }
+]
