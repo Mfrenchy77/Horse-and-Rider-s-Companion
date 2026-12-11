@@ -8,7 +8,22 @@ class ResourceSkillCatalog {
 
   static final Expando<Future<List<CurriculumSkill>>> _inFlightByRepo =
       Expando<Future<List<CurriculumSkill>>>();
+  static final Expando<List<CurriculumSkill>> _resolvedByRepo =
+      Expando<List<CurriculumSkill>>();
   static Future<List<CurriculumSkill>>? _bundledFallbackFuture;
+  static List<CurriculumSkill>? _resolvedBundledFallback;
+
+  /// Returns already-loaded active skills synchronously for [repository] so
+  /// recycled list cards render their skill chips on the first frame without
+  /// layout jumps while scrolling.
+  static List<CurriculumSkill>? peekActiveSkills({
+    SkillTreeV2Repository? repository,
+  }) {
+    if (repository != null) {
+      return _resolvedByRepo[repository];
+    }
+    return _resolvedBundledFallback;
+  }
 
   /// Loads active skills from [repository] (which reads Firestore V2 with
   /// bundled asset fallback), deduplicating concurrent reads per repository.
@@ -33,6 +48,13 @@ class ResourceSkillCatalog {
       final active =
           loaded.where((s) => s.status == CurriculumSkillStatus.active).toList()
             ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      if (bundledLoader == null) {
+        if (repository != null) {
+          _resolvedByRepo[repository] = active;
+        } else {
+          _resolvedBundledFallback = active;
+        }
+      }
       return active;
     }
 

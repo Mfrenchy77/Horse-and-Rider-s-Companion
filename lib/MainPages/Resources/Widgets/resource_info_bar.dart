@@ -59,6 +59,24 @@ class ResourceInfoBar extends StatefulWidget {
   static final _articleSnippetCache = <String, String>{};
   static const _maxSnippetCacheEntries = 200;
 
+  /// Bounded session cache of thumbnail URLs that have already failed to load
+  /// so recycled list cards stay compact on frame 1 instead of inflating and
+  /// collapsing above the viewport while scrolling back up.
+  static final _failedImageUrls = <String>{};
+  static const _maxFailedImageEntries = 256;
+
+  static void _rememberFailedImageUrl(String url) {
+    _failedImageUrls
+      ..remove(url)
+      ..add(url);
+    if (_failedImageUrls.length > _maxFailedImageEntries) {
+      _failedImageUrls.remove(_failedImageUrls.first);
+    }
+  }
+
+  @visibleForTesting
+  static void clearFailedImageCache() => _failedImageUrls.clear();
+
   @override
   State<ResourceInfoBar> createState() => _ResourceInfoBarState();
 }
@@ -232,7 +250,10 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                     resource.coverImage != null
                 ? null
                 : _primaryImageUrl();
-            final hasImage = imageUrl != null && _failedImageUrl != imageUrl;
+            final hasImage =
+                imageUrl != null &&
+                _failedImageUrl != imageUrl &&
+                !ResourceInfoBar._failedImageUrls.contains(imageUrl);
             final title = _titleOrUntitled();
             final isVideo =
                 !_isArticle && youtubeWatchUri(resource.url) != null;
@@ -257,7 +278,10 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             } on ProviderNotFoundException {
               v2Repo = null;
             }
-            final v2Future = skillIds.isNotEmpty
+            final cachedV2Skills = skillIds.isNotEmpty
+                ? ResourceSkillCatalog.peekActiveSkills(repository: v2Repo)
+                : null;
+            final v2Future = skillIds.isNotEmpty && cachedV2Skills == null
                 ? ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
                 : null;
 
@@ -308,6 +332,9 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                                 borderRadius: BorderRadius.zero,
                                 fallbackIcon: typeIcon,
                                 onLoadFailed: () {
+                                  ResourceInfoBar._rememberFailedImageUrl(
+                                    imageUrl,
+                                  );
                                   if (mounted && _failedImageUrl != imageUrl) {
                                     setState(() => _failedImageUrl = imageUrl);
                                   }
@@ -518,74 +545,87 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                       ),
                   ],
                   if (skillIds.isNotEmpty)
-                    FutureBuilder<List<CurriculumSkill>>(
-                      future: v2Future,
-                      initialData: const <CurriculumSkill>[],
-                      builder: (context, snapshot) {
-                        final v2Skills =
-                            snapshot.data ?? const <CurriculumSkill>[];
-                        final skills =
-                            ResourceSkillCatalog.resolveSkillsForResource(
-                              skillTreeIds: resource.skillTreeIds,
-                              v2Skills: v2Skills,
-                              legacySkills: allSkills,
-                            );
-                        if (skills.isEmpty) {
-                          return const SizedBox.shrink();
+                    Builder(
+                      builder: (context) {
+                        Widget buildSkillChips(List<CurriculumSkill> v2Skills) {
+                          final skills =
+                              ResourceSkillCatalog.resolveSkillsForResource(
+                                skillTreeIds: resource.skillTreeIds,
+                                v2Skills: v2Skills,
+                                legacySkills: allSkills,
+                              );
+                          if (skills.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          final chips = Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              for (final skill in skills)
+                                ActionChip(
+                                  avatar: Icon(
+                                    Icons.link,
+                                    size: 15,
+                                    color: AppTokens.accentColor(context),
+                                  ),
+                                  tooltip:
+                                      'Open ${skill.skillName} in Skill Tree',
+                                  backgroundColor: isDark
+                                      ? AppTokens.midnightButtonFill
+                                      : null,
+                                  side: isDark
+                                      ? const BorderSide(
+                                          color: AppTokens.midnightButtonBorder,
+                                        )
+                                      : null,
+                                  onPressed: () => SkillTreePage.openSkill(
+                                    GoRouter.of(context),
+                                    skill.id,
+                                    level: skill.difficulty ==
+                                            DifficultyState.All
+                                        ? null
+                                        : skill.difficulty,
+                                  ),
+                                  label: ResourceSkillLabel(skill: skill),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                            ],
+                          );
+                          final wrappedChips = Padding(
+                            padding: const EdgeInsets.only(
+                              top: AppTokens.spaceSm,
+                            ),
+                            child: chips,
+                          );
+                          if (!canAttachTourSkillKey) return wrappedChips;
+                          return ValueListenableBuilder<bool>(
+                            valueListenable:
+                                ResourcesSpotlightTour.isTourActive,
+                            builder: (context, tourActive, child) =>
+                                KeyedSubtree(
+                                  key:
+                                      tourActive &&
+                                          resource.id ==
+                                              ResourcesSpotlightTour
+                                                  .activeDetailResourceId
+                                      ? ResourcesSpotlightTour
+                                            .associatedSkillsKey
+                                      : null,
+                                  child: child!,
+                                ),
+                            child: wrappedChips,
+                          );
                         }
-                        final chips = Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            for (final skill in skills)
-                              ActionChip(
-                                avatar: Icon(
-                                  Icons.link,
-                                  size: 15,
-                                  color: AppTokens.accentColor(context),
-                                ),
-                                tooltip:
-                                    'Open ${skill.skillName} in Skill Tree',
-                                backgroundColor: isDark
-                                    ? AppTokens.midnightButtonFill
-                                    : null,
-                                side: isDark
-                                    ? const BorderSide(
-                                        color: AppTokens.midnightButtonBorder,
-                                      )
-                                    : null,
-                                onPressed: () => SkillTreePage.openSkill(
-                                  GoRouter.of(context),
-                                  skill.id,
-                                  level: skill.difficulty == DifficultyState.All
-                                      ? null
-                                      : skill.difficulty,
-                                ),
-                                label: ResourceSkillLabel(skill: skill),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                          ],
-                        );
-                        final wrappedChips = Padding(
-                          padding: const EdgeInsets.only(
-                            top: AppTokens.spaceSm,
+
+                        if (cachedV2Skills != null) {
+                          return buildSkillChips(cachedV2Skills);
+                        }
+                        return FutureBuilder<List<CurriculumSkill>>(
+                          future: v2Future,
+                          initialData: const <CurriculumSkill>[],
+                          builder: (context, snapshot) => buildSkillChips(
+                            snapshot.data ?? const <CurriculumSkill>[],
                           ),
-                          child: chips,
-                        );
-                        if (!canAttachTourSkillKey) return wrappedChips;
-                        return ValueListenableBuilder<bool>(
-                          valueListenable: ResourcesSpotlightTour.isTourActive,
-                          builder: (context, tourActive, child) => KeyedSubtree(
-                            key:
-                                tourActive &&
-                                    resource.id ==
-                                        ResourcesSpotlightTour
-                                            .activeDetailResourceId
-                                ? ResourcesSpotlightTour.associatedSkillsKey
-                                : null,
-                            child: child!,
-                          ),
-                          child: wrappedChips,
                         );
                       },
                     ),
