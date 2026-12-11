@@ -71,8 +71,7 @@ class AbilitySummaryV2View extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    '$headingPrefix'
-                    '${profileLabel == null ? '' : ' · $profileLabel'}',
+                    headingPrefix,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

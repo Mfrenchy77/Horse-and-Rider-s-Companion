@@ -23,7 +23,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Shared terrain, group travel, and preparation; not an endurance or route qualification.",
+      "coverageNote": "Trail Riding — terrain, group riding, trail planning, and steady foundations.",
       "subjects": {
         "rider": {
           "items": [
@@ -822,7 +822,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Shared obstacle handling and movement; no complete obstacle, cattle-trial, or rulebook coverage.",
+      "coverageNote": "Working Equitation — flatwork, lateral work, obstacles, and calm precision.",
       "subjects": {
         "rider": {
           "items": [
@@ -1665,7 +1665,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Shared jumping; hunter style, course judgment, and competition experience are not inferred.",
+      "coverageNote": "Hunter / Jumper — jumping, rhythm, lead changes, and balanced flatwork.",
       "subjects": {
         "rider": {
           "items": [
@@ -2405,7 +2405,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Shared jumping and terrain; fixed fences and cross-country speed are not assessment requirements.",
+      "coverageNote": "Eventing — dressage flatwork, jumping, terrain, and open-pace balance.",
       "subjects": {
         "rider": {
           "items": [
@@ -3160,7 +3160,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Selected movements; not a scored pattern, competition readiness, or all reining maneuvers.",
+      "coverageNote": "Reining — circles, lead changes, stops, spins, and rollbacks.",
       "subjects": {
         "rider": {
           "items": [
@@ -3926,7 +3926,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Cattle Work plus shared reined movements; cattle work scope stays at its recorded level.",
+      "coverageNote": "Working Cow Horse — cattle work, reined maneuvers, and responsive stops and turns.",
       "subjects": {
         "rider": {
           "items": [
@@ -4726,7 +4726,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Selected lateral and collected movements; foundations remain available without a mix requirement.",
+      "coverageNote": "Dressage — flatwork, bend, rhythm, lateral work, and collection.",
       "subjects": {
         "rider": {
           "items": [
@@ -5627,7 +5627,7 @@
       "discoveryEnabled": true,
       "mixEnabled": true,
       "coverage": "selected_shared_skills",
-      "coverageNote": "Published driving abilities; singles, pairs, and teams remain evidence scope, not separate awards.",
+      "coverageNote": "Driving — harnessing, ground driving, rein control, and terrain.",
       "subjects": {
         "rider": {
           "items": [

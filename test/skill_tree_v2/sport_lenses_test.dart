@@ -918,6 +918,9 @@ void main() {
         await tester.tap(find.byKey(const Key('ridingMixToggleAllButton')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('ridingMixShare_reining')), findsOneWidget);
+        // Contributing skills live inside the collapsed disclosure until tapped.
+        await tester.tap(find.byKey(const Key('ridingMixEvidenceExpansion')));
+        await tester.pumpAndSettle();
         expect(find.text('Jumping'), findsOneWidget);
         expect(find.text('Flying Lead Changes'), findsOneWidget);
 

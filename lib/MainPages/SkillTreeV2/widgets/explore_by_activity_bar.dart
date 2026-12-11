@@ -103,7 +103,7 @@ class ExploreByActivityBar extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
                   child: Text(
-                    '${selected.label}: ${selected.coverageNote}',
+                    selected.coverageNote,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppTokens.secondaryTextColor(context),
                     ),
