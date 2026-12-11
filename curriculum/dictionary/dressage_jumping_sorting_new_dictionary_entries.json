@@ -39,11 +39,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
           "section": "Subchapter DR-1 — Purpose and General Principles of Dressage",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "General discipline overview and progressive flatwork purpose",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "General discipline overview and progressive flatwork purpose; no specific test choreography imported",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -90,11 +90,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "WDAA / USEF Western Dressage Rules (2026 Edition)",
-          "section": "Subchapter WD-1 — General Rules & Permitted Western Tack",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/western-dressage",
-          "scope": "Western Dressage format, gaits, and single-bit/bosal tack rules (no double bridles)",
+          "title": "USEF Rulebook — Chapter WD: Western Dressage Division",
+          "edition": "Current USEF WD chapter",
+          "section": "Subchapter WD-1 — General Principles, Gaits, and Permitted Western Tack",
+          "url": "https://www.usef.org/forms-pubs/NpmAWxkXY6M/wd-western-dressage",
+          "scope": "Western Dressage format, walk/jog/lope gaits, and Western tack rules (no English double bridles)",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -147,11 +147,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
           "section": "DR126 — Dressage Arena Dimensions (20x40m & 20x60m) and Letter Markers",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Standard small (20x40m) and large (20x60m) arena letter layouts",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Standard small (20x40m) and large (20x60m) dressage arena letter layouts",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -198,11 +198,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USDF / USEF Dressage Rules (2026 Edition)",
-          "section": "DR122 — Scoring (0-10 Scale & Collective Marks)",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Test scoring structure and percentage format",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
+          "section": "DR122 — Execution and Judging of Tests (0-10 Scale & Collective Marks)",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Movement-by-movement 0–10 scoring, collective marks, and percentage scoring overview",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -251,11 +251,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
           "section": "DR129 — Musical Freestyle (Technical & Artistic Marks)",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Freestyle choreography, required movements, and technical/artistic scoring",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Choreographed freestyle format combining required technical movements with artistic music match",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -310,11 +310,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
           "section": "DR114 — Flying Changes in Series (Tempi Changes)",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Upper-level straight-line stride-counted flying changes",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Upper-level straight-line stride-counted flying lead changes",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -365,11 +365,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Dressage Rules (2026 Edition)",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
           "section": "DR121 — Saddlery and Equipment (Double Bridle: Bradoon & Weymouth)",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Role and placement of bradoon snaffle bit in a double bridle",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Role and separate-rein function of the bradoon snaffle bit in a double bridle",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -420,11 +420,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Dressage Rules (2026 Edition)",
-          "section": "DR121 — Saddlery and Equipment (Double Bridle: Weymouth Curb Bit & Chain)",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Role of Weymouth curb bit and curb chain in upper-level double bridles",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
+          "section": "DR121 — Saddlery and Equipment (Double Bridle: Weymouth Curb Bit & Curb Chain)",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Role of the Weymouth curb bit and curb chain in upper-level dressage double bridles",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -470,11 +470,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USDF — Scribe Guidelines & Competition Officials Overview",
-          "section": "Role of the Dressage Scribe",
-          "edition": "Current online guidance",
-          "url": "https://www.usdf.org/education/officials/",
-          "scope": "Volunteer scribing scores and comments beside the judge",
+          "title": "USDF YourDressage — Scribing Articles & Scribe Role Guides",
+          "edition": "Online USDF educational archive accessed December 10, 2026",
+          "section": "Dressage Scribe Role & Judge-Scribe Workflow",
+          "url": "https://yourdressage.org/tag/scribe/",
+          "scope": "Volunteer role recording the judge’s scores and comments during dressage tests",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -487,7 +487,7 @@
     "slug": "test-caller",
     "term": "Test Caller",
     "definition": "A person who stands beside the dressage arena and reads each upcoming movement aloud in a steady, clear voice when show rules allow callers.",
-    "explanation": "A test caller reads the test text only once—without adding coaching or extra hints—so riders can stay focused on riding accurately. Championship, FEI, and freestyle tests generally must be ridden from memory without a caller.",
+    "explanation": "The caller reads each printed movement clearly without coaching. Under USEF rules, a movement may be repeated if there is doubt the rider heard it. Check the class rules for whether a caller is allowed.",
     "synonyms": [
       "dressage caller",
       "dressage reader",
@@ -510,7 +510,7 @@
     "skillIds": [],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Championship, FEI, and musical freestyle tests generally must be ridden from memory without a caller; check your competition’s current rules.",
     "regionalUsage": "",
     "status": "draft",
     "revision": 1,
@@ -522,11 +522,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Dressage Rules (2026 Edition)",
-          "section": "DR122 — Calling / Reading Tests",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/dressage",
-          "scope": "Caller reads each movement once without coaching; restrictions at championship/FEI/freestyle levels",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
+          "section": "DR122.1 (PDF p. 37) — Calling / Reading Tests & Permitted Repeat",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Caller reads printed movements without coaching; movement may be repeated if there is doubt the rider heard it; caller eligibility depends on class rules",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -578,11 +578,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Dressage & General Rules (2026 Edition)",
-          "section": "DR121 & Steward Equipment Inspection Procedures",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook",
-          "scope": "Steward post-ride bit, noseband, and spur welfare/legality inspection",
+          "title": "USEF Rulebook — Chapter DR: Dressage Division",
+          "edition": "2027 edition (effective December 1, 2026)",
+          "section": "DR121 — Equipment / Bit and Noseband Inspection Procedures",
+          "url": "https://www.usequestrian.org/forms-pubs/F3p8pgrWgAo/dr-dressage-division",
+          "scope": "Steward inspection of bit, bridle, noseband fit, and spurs for rule compliance and horse welfare",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -631,11 +631,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Jumper Division Rules (2026 Edition)",
-          "section": "Subchapter JP-1 — Scoring, Faults, Time Allowed & Jump-Offs",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/jumping",
-          "scope": "Objective fault/time scoring in show jumping vs. judged hunter style",
+          "title": "USEF Rulebook — Chapter JP: Jumper Division",
+          "edition": "Current USEF JP chapter",
+          "section": "Subchapter JP-1 — Scoring, Faults, Time Allowed, and Jump-Offs",
+          "url": "https://usequestrian.org/forms-pubs/zDZXGvqBOTk/jp-jumper-division",
+          "scope": "Objective fault-and-time scoring in show jumping vs. style-judged hunter rounds",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -682,11 +682,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USHJA Hunter Derby Program Specifications (2026 Edition)",
-          "section": "Classic Hunter Round & Handy Hunter Round Format",
-          "edition": "2026",
-          "url": "https://www.ushja.org/competition/hunter/hunter-derby",
-          "scope": "Two-round National/International Hunter Derby format with high options",
+          "title": "USHJA International Hunter Derby Specifications",
+          "edition": "2025 Specifications (posted April 23, 2025)",
+          "section": "Classic Hunter Round & Handy Hunter Round Format and High Options",
+          "url": "https://www.ushja.org/application/files/3417/4671/5767/2025_IHD_Championship_Specs_final_to_post_4.23.2025.pdf",
+          "scope": "Two-round Hunter Derby format (classic + handy round with higher options); exact prize/eligibility specs not generalized",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -736,11 +736,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Jumper & Hunter Rules (2026 Edition)",
+          "title": "USEF Rulebook — Chapter JP: Jumper Division",
+          "edition": "Current USEF JP chapter",
           "section": "Obstacles — Water Trays / Liverpools",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/jumping",
-          "scope": "Water tray obstacle placement under/in front of verticals or oxers",
+          "url": "https://usequestrian.org/forms-pubs/zDZXGvqBOTk/jp-jumper-division",
+          "scope": "Shallow water tray placed under or slightly in front of a vertical or oxer fence",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -790,11 +790,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Jumper Division Rules (2026 Edition)",
-          "section": "JP124 — Water Jump Faults & Landing Tape",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/jumping",
-          "scope": "Open water jump horizontal scope and four-fault water/landing-tape rule",
+          "title": "USEF Rulebook — Chapter JP: Jumper Division",
+          "edition": "Current USEF JP chapter",
+          "section": "Water Jump Obstacles — Landing Marker & Water Faults",
+          "url": "https://usequestrian.org/forms-pubs/zDZXGvqBOTk/jp-jumper-division",
+          "scope": "Open water horizontal spread obstacle and four-fault water/landing-tape rule",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -843,11 +843,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF Jumper Division Rules (2026 Edition)",
-          "section": "JP123 — Knockdown (4 Faults)",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/disciplines/jumping",
-          "scope": "Displacing a rail or lowering top height; standard 4-fault penalty in jumpers",
+          "title": "USEF Rulebook — Chapter JP: Jumper Division",
+          "edition": "Current USEF JP chapter",
+          "section": "Table of Jumping Faults — Knockdown (4 Faults)",
+          "url": "https://usequestrian.org/forms-pubs/zDZXGvqBOTk/jp-jumper-division",
+          "scope": "Displacing a rail or lowering top height of an obstacle; 4-fault standard in jumpers",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -859,8 +859,8 @@
     "id": "chip-jumping",
     "slug": "chip-jumping",
     "term": "Chip (Jumping)",
-    "definition": "Adding an awkward extra half-stride right in front of a jump, forcing the horse to take off too close and steep.",
-    "explanation": "Chipping usually happens when the canter loses energy or the rider slows down too much in the last two strides. Maintaining a steady, balanced rhythm to the base helps the horse find a comfortable takeoff spot on its own.",
+    "definition": "Adding an awkward extra short stride right in front of a jump, leaving the horse taking off too close.",
+    "explanation": "An awkward extra short stride near a fence can leave the horse taking off too close. Review the approach, rhythm, balance, and takeoff distance with your instructor.",
     "synonyms": [
       "chipping in",
       "adding a half-stride"
@@ -897,11 +897,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "US Hunter Jumper Association — Horsemanship & Jumping Approach Basics",
-          "section": "Takeoff Distance & Rhythm",
-          "edition": "Current training terminology",
-          "url": "https://www.ushja.org/education",
-          "scope": "Common jumping terminology for an awkward extra half-stride at the base of a fence",
+          "title": "USEF Rulebook — Chapter HU: Hunter Division",
+          "edition": "Current USEF HU chapter",
+          "section": "Judging Over Fences — Pace, Rhythm, and Takeoff Distance Terminology",
+          "url": "https://usequestrian.org/forms-pubs/kW5W4HBsXe4/hu-hunter-division",
+          "scope": "Observable barn/ring terminology for an awkward extra short stride leaving a horse too close at takeoff; no single-cause formula claimed",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -951,11 +951,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "US Hunter Jumper Association — Horsemanship & Jumping Approach Basics",
-          "section": "Takeoff Distance & Balance",
-          "edition": "Current training terminology",
-          "url": "https://www.ushja.org/education",
-          "scope": "Common jumping terminology for taking off farther back than ideal",
+          "title": "USEF Rulebook — Chapter HU: Hunter Division",
+          "edition": "Current USEF HU chapter",
+          "section": "Judging Over Fences — Takeoff Spot and Stride Balance Terminology",
+          "url": "https://usequestrian.org/forms-pubs/kW5W4HBsXe4/hu-hunter-division",
+          "scope": "Observable barn/ring terminology for taking off farther back from a fence than ideal; no universal distance measurement claimed",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1001,11 +1001,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USEF / AQHA English Pleasure Rules (2026 Edition)",
-          "section": "Flat Rail Class Judging — Gaits, Manners & Responsiveness",
-          "edition": "2026",
-          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook",
-          "scope": "Flat English rail class offered across hunt seat and saddle seat divisions",
+          "title": "USEF Rulebook — Chapter HU: Hunter Division & Breed Flat Classes",
+          "edition": "Current USEF HU chapter",
+          "section": "Under Saddle / Flat Rail Class Conduct",
+          "url": "https://usequestrian.org/forms-pubs/kW5W4HBsXe4/hu-hunter-division",
+          "scope": "Flat English rail class judged on smooth gaits, manners, and responsiveness; exact division rules vary by breed/association",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1018,7 +1018,7 @@
     "slug": "ranch-sorting",
     "term": "Ranch Sorting",
     "definition": "A timed cattle event where two riders work across two connected pens to move numbered cattle through a narrow gate in strict numerical order.",
-    "explanation": "A herd of ten numbered cattle (0 through 9, plus one or two unnumbered cattle) starts in one pen. When the announcer calls the starting number, the riders have a set clock—usually 60 seconds—to sort cattle in sequence while keeping wrong numbers and already-sorted cattle from crossing the foul line.",
+    "explanation": "In the standard RSNC format, ten numbered cattle (0 through 9) and one unnumbered cow start together. The clock starts when the first horse’s nose crosses the start/foul line, then the starting number is announced. Riders sort in sequence and keep wrong-numbered cattle from crossing.",
     "synonyms": [
       "cattle sorting"
     ],
@@ -1044,7 +1044,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Most RSNC classes use a 60-second clock; exact herd count, time limit, and scoring rules vary by organization and class.",
     "regionalUsage": "",
     "status": "draft",
     "revision": 1,
@@ -1056,11 +1056,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "RSNC Official Rule Book (2026 Edition)",
-          "section": "General Ranch Sorting Rules — Two-Pen Setup, 0-9 Sequence & 60-Second Clock",
-          "edition": "2026",
-          "url": "https://www.rsnc.us/rules/",
-          "scope": "Two-rider numbered cattle sorting format",
+          "title": "RSNC Official Rulebook",
+          "edition": "Online rulebook page last updated December 11, 2025",
+          "section": "§2.1 (Ten Numbered Cattle + One Blank) & §2.2.3 (Clock Start at Start/Foul Line Before Number Announcement)",
+          "url": "https://rsnc.us/rules/rulebook/",
+          "scope": "Standard RSNC two-rider sorting sequence, herd composition, and start-foul timing; other associations may vary",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1110,11 +1110,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "USTPA Official Rule Book (2026 Edition)",
-          "section": "Team Penning — Three-Rider Team, 30-Head Herd & Penning Goal",
-          "edition": "2026",
-          "url": "https://www.ustpa.com/",
-          "scope": "Three-rider team penning format (3 matching numbered cattle from 30 head)",
+          "title": "USTPA Official Rules and Guidelines",
+          "edition": "Online rules page accessed December 10, 2026",
+          "section": "Team Penning Rules — Three-Rider Team, 30-Head Herd & Penning Goal",
+          "url": "https://ustpa.com/membership/rules-and-guidelines/",
+          "scope": "Three-rider team penning format separating three matching numbered cattle from 30 head",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1162,11 +1162,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "RSNC Official Rule Book (2026 Edition)",
-          "section": "Start/Foul Line & Timing Rules",
-          "edition": "2026",
-          "url": "https://www.rsnc.us/rules/",
-          "scope": "Gate start-foul line starting clock and defining legal vs. foul crossings",
+          "title": "RSNC Official Rulebook",
+          "edition": "Online rulebook page last updated December 11, 2025",
+          "section": "§2.2.3 — Start/Foul Line & Legal vs. Foul Crossings",
+          "url": "https://rsnc.us/rules/rulebook/",
+          "scope": "Gate boundary line starting the clock and determining legal vs. foul crossings",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1214,11 +1214,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "RSNC Official Rule Book (2026 Edition)",
-          "section": "Out-of-Sequence / Dirty Cattle No-Time Rules",
-          "edition": "2026",
-          "url": "https://www.rsnc.us/rules/",
-          "scope": "Wrong-numbered or returning cattle crossing the foul line trigger a no-time",
+          "title": "RSNC Official Rulebook",
+          "edition": "Online rulebook page last updated December 11, 2025",
+          "section": "§2.2 — Out-of-Sequence / Wrong-Numbered Cattle No-Time Rules",
+          "url": "https://rsnc.us/rules/rulebook/",
+          "scope": "Wrong-numbered or returning cattle crossing the foul line result in a no-time",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1269,11 +1269,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "RSNC Official Rule Book (2026 Edition)",
-          "section": "Team Roles — Gate Rider / Gateman Positioning",
-          "edition": "2026",
-          "url": "https://www.rsnc.us/rules/",
-          "scope": "Partner holding the pen opening cleanly for sequential cattle",
+          "title": "RSNC Official Rulebook",
+          "edition": "Online rulebook page last updated December 11, 2025",
+          "section": "§2.1–2.2 — Two-Pen Gate Opening & Sorting Teamwork",
+          "url": "https://rsnc.us/rules/rulebook/",
+          "scope": "Role of the partner managing the gate opening cleanly during sequential sorting",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1323,11 +1323,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "RSNC Official Rule Book (2026 Edition)",
-          "section": "Team Roles — Sorter Working Inside the Herd",
-          "edition": "2026",
-          "url": "https://www.rsnc.us/rules/",
-          "scope": "Partner quietly separating the next numbered cow toward the gate",
+          "title": "RSNC Official Rulebook",
+          "edition": "Online rulebook page last updated December 11, 2025",
+          "section": "§2.1–2.2 — Separating Sequential Numbered Cattle from the Herd",
+          "url": "https://rsnc.us/rules/rulebook/",
+          "scope": "Role of the partner working inside the herd to guide the next numbered cow toward the gate",
           "reviewedOn": "2026-12-10"
         }
       ],
@@ -1377,11 +1377,11 @@
       "standardVersion": 1,
       "sources": [
         {
-          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
-          "section": "Western Riding — Pattern Conduct, Log Crossing & Flying Lead Changes",
-          "edition": "2026",
+          "title": "AQHA Official Handbook of Rules and Regulations",
+          "edition": "Current AQHA Rulebook Portal accessed December 10, 2026",
+          "section": "Western Riding Division — Pattern Conduct, Ground Log, and On-Marker Flying Lead Changes",
           "url": "https://www.aqha.com/aqha-rulebook",
-          "scope": "Scored stock-horse pattern class featuring smooth lope and on-marker flying lead changes",
+          "scope": "Breed-show pattern class showcasing smooth lope, log crossing, and marker flying lead changes; consult current printed/app rulebook for exact scoring",
           "reviewedOn": "2026-12-10"
         }
       ],

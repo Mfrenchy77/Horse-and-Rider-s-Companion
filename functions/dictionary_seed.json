@@ -19948,7 +19948,7 @@
     "slug": "test-caller",
     "term": "Test Caller",
     "definition": "A person who stands beside the dressage arena and reads each upcoming movement aloud in a steady, clear voice when show rules allow callers.",
-    "explanation": "A test caller reads the test text only once—without adding coaching or extra hints—so riders can stay focused on riding accurately. Championship, FEI, and freestyle tests generally must be ridden from memory without a caller.",
+    "explanation": "The caller reads each printed movement clearly without coaching. Under USEF rules, a movement may be repeated if there is doubt the rider heard it. Check the class rules for whether a caller is allowed.",
     "synonyms": [
       "dressage caller",
       "dressage reader",
@@ -19971,7 +19971,7 @@
     "skillIds": [],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Championship, FEI, and musical freestyle tests generally must be ridden from memory without a caller; check your competition’s current rules.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
@@ -20208,8 +20208,8 @@
     "id": "chip-jumping",
     "slug": "chip-jumping",
     "term": "Chip (Jumping)",
-    "definition": "Adding an awkward extra half-stride right in front of a jump, forcing the horse to take off too close and steep.",
-    "explanation": "Chipping usually happens when the canter loses energy or the rider slows down too much in the last two strides. Maintaining a steady, balanced rhythm to the base helps the horse find a comfortable takeoff spot on its own.",
+    "definition": "Adding an awkward extra short stride right in front of a jump, leaving the horse taking off too close.",
+    "explanation": "An awkward extra short stride near a fence can leave the horse taking off too close. Review the approach, rhythm, balance, and takeoff distance with your instructor.",
     "synonyms": [
       "chipping in",
       "adding a half-stride"
@@ -20319,7 +20319,7 @@
     "slug": "ranch-sorting",
     "term": "Ranch Sorting",
     "definition": "A timed cattle event where two riders work across two connected pens to move numbered cattle through a narrow gate in strict numerical order.",
-    "explanation": "A herd of ten numbered cattle (0 through 9, plus one or two unnumbered cattle) starts in one pen. When the announcer calls the starting number, the riders have a set clock—usually 60 seconds—to sort cattle in sequence while keeping wrong numbers and already-sorted cattle from crossing the foul line.",
+    "explanation": "In the standard RSNC format, ten numbered cattle (0 through 9) and one unnumbered cow start together. The clock starts when the first horse’s nose crosses the start/foul line, then the starting number is announced. Riders sort in sequence and keep wrong-numbered cattle from crossing.",
     "synonyms": [
       "cattle sorting"
     ],
@@ -20345,7 +20345,7 @@
     ],
     "resourceIds": [],
     "media": [],
-    "usage": "",
+    "usage": "Most RSNC classes use a 60-second clock; exact herd count, time limit, and scoring rules vary by organization and class.",
     "regionalUsage": "",
     "status": "published",
     "revision": 1,
