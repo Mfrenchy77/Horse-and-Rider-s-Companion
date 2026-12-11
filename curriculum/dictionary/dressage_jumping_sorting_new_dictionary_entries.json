@@ -1,981 +1,1392 @@
-{
-  "batch": "dressage_jumping_sorting_mainstream",
-  "preparedAt": "2026-12-10",
-  "count": 26,
-  "entries": [
-    {
-      "id": "dressage",
-      "slug": "dressage",
-      "term": "Dressage",
-      "definition": "A riding discipline and competition format focused on developing a horse’s balance, rhythm, suppleness, straightness, and clear communication through progressive flatwork.",
-      "explanation": "Dressage starts with simple, relaxed basics like steady gaits, circles, and smooth transitions, then builds over years toward collected movements, lateral work, and flying lead changes. Riders from many backgrounds use dressage flatwork to help their horses stay athletic and comfortable under saddle.",
-      "synonyms": [
-        "classical dressage",
-        "dressage riding"
-      ],
-      "categories": [
-        "Dressage",
-        "Riding",
-        "Competition"
-      ],
-      "examples": [
-        "She rode a weekly dressage lesson to help her trail horse stay balanced and straight on circles."
-      ],
-      "relatedTerms": [
-        "dressage-arena",
-        "dressage-test",
-        "western-dressage",
-        "collective-marks",
-        "musical-freestyle"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "western-dressage",
-      "slug": "western-dressage",
-      "term": "Western Dressage",
-      "definition": "A discipline that blends classical dressage principles with the relaxed style, gaits, and tack of a working Western horse.",
-      "explanation": "Horses perform scored tests in a standard dressage arena at a walk, jog, and lope, showing rhythm, lightness, and willing partnership. Unlike upper-level English dressage, Western Dressage uses approved Western snaffles, bosals, or curb bits and does not allow double bridles.",
-      "synonyms": [
-        "western dressage riding"
-      ],
-      "categories": [
-        "Dressage",
-        "Western",
-        "Competition"
-      ],
-      "examples": [
-        "They entered an Intro Western Dressage test so their young gelding could practice steady transitions in a calm show ring."
-      ],
-      "relatedTerms": [
-        "dressage",
-        "dressage-arena",
-        "dressage-test",
-        "ranch-riding",
-        "western-pleasure"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "dressage-arena",
-      "slug": "dressage-arena",
-      "term": "Dressage Arena",
-      "definition": "A flat, rectangular riding arena marked with standard letters around the rail and along the centerline so riders and judges know where each movement begins and ends.",
-      "explanation": "Lower-level tests often use a small arena (20 by 40 meters) marked clockwise from the entry at A as A-K-E-H-C-M-B-F, with D, X, and G along the centerline. Upper-level tests use a standard arena (20 by 60 meters), adding V, S, R, and P on the long sides plus L and I on the centerline.",
-      "synonyms": [
-        "dressage ring",
-        "dressage court",
-        "arena letters",
-        "dressage letters"
-      ],
-      "categories": [
-        "Dressage",
-        "Competition",
-        "School Figures"
-      ],
-      "examples": [
-        "At E, the rider turned onto a 20-meter circle and aimed straight back toward the arena letter on the rail."
-      ],
-      "relatedTerms": [
-        "dressage",
-        "dressage-test",
-        "centerline",
-        "quarter-line",
-        "arena-diagonal"
-      ],
-      "skillIds": [
-        "rider.mounted.steering_navigation",
-        "horse.mounted.steering_navigation"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "dressage-test",
-      "slug": "dressage-test",
-      "term": "Dressage Test",
-      "definition": "A preset sequence of flatwork movements ridden in a dressage arena, where a judge scores each movement from 0 to 10 along with overall collective marks.",
-      "explanation": "Every test gives written feedback on what went well and what to practice next, making it a useful training checkpoint from introductory walk-trot tests up through Grand Prix. Scores are totaled and converted into a percentage.",
-      "synonyms": [
-        "dressage tests"
-      ],
-      "categories": [
-        "Dressage",
-        "Competition"
-      ],
-      "examples": [
-        "After finishing her dressage test, she read the judge’s notes to see why her downward transitions earned sevens."
-      ],
-      "relatedTerms": [
-        "dressage",
-        "dressage-arena",
-        "collective-marks",
-        "directive-idea",
-        "test-caller",
-        "scribe"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "musical-freestyle",
-      "slug": "musical-freestyle",
-      "term": "Musical Freestyle",
-      "definition": "A choreographed dressage test ridden to music, combining required movements for the level with an original floor plan chosen by the rider.",
-      "explanation": "Judges give both technical marks for the required movements and artistic marks for rhythm, choreography, difficulty, and how well the music matches the horse’s footfalls and style. In international dressage, it is also called a Kür.",
-      "synonyms": [
-        "dressage freestyle",
-        "kur",
-        "kür",
-        "freestyle to music"
-      ],
-      "categories": [
-        "Dressage",
-        "Competition"
-      ],
-      "examples": [
-        "They picked a steady acoustic track whose tempo matched their horse’s natural trot rhythm for the musical freestyle."
-      ],
-      "relatedTerms": [
-        "dressage",
-        "dressage-test",
-        "collective-marks",
-        "tempi-changes",
-        "canter-pirouette"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "tempi-changes",
-      "slug": "tempi-changes",
-      "term": "Tempi Changes",
-      "definition": "A series of flying lead changes performed along a straight line at a set count of canter strides, such as every four, three, two, or single stride.",
-      "explanation": "Tempi changes test straightness, uphill balance, and exact timing between horse and rider in upper-level dressage. Judges look for clean, expressive, even changes without swinging the hindquarters or rushing the rhythm.",
-      "synonyms": [
-        "tempi",
-        "one-tempis",
-        "two-tempis",
-        "three-tempis",
-        "four-tempis",
-        "changes in series"
-      ],
-      "categories": [
-        "Dressage",
-        "Movement",
-        "Competition"
-      ],
-      "examples": [
-        "Coming across the diagonal, the pair rode five straight three-stride tempi changes without losing rhythm."
-      ],
-      "relatedTerms": [
-        "flying-lead-change",
-        "canter-lead",
-        "collected-canter",
-        "dressage",
-        "musical-freestyle"
-      ],
-      "skillIds": [
-        "rider.mounted.flying_lead_changes",
-        "horse.mounted.flying_lead_changes"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "bradoon",
-      "slug": "bradoon",
-      "term": "Bradoon",
-      "definition": "The thinner, smaller-ringed snaffle bit worn alongside a Weymouth curb bit in a double bridle.",
-      "explanation": "The bradoon sits slightly above the Weymouth in the horse’s mouth and has its own rein. Riders use it much like a regular snaffle to guide bend, rhythm, and softness while keeping the curb rein light and quiet.",
-      "synonyms": [
-        "bradoon bit",
-        "bridoon"
-      ],
-      "categories": [
-        "Tack",
-        "Dressage",
-        "Equipment"
-      ],
-      "examples": [
-        "Before riding in a double bridle, he checked that the bradoon sat cleanly above the Weymouth without pinching the lips."
-      ],
-      "relatedTerms": [
-        "double-bridle",
-        "weymouth-bit",
-        "snaffle-bit",
-        "snaffle-rein",
-        "bit-check"
-      ],
-      "skillIds": [
-        "rider.theory.tack_fit_function",
-        "rider.husbandry.tack"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "weymouth-bit",
-      "slug": "weymouth-bit",
-      "term": "Weymouth Bit",
-      "definition": "The curb bit with shanks and a curb chain paired with a bradoon in a double bridle.",
-      "explanation": "Because leverage makes a Weymouth stronger than a snaffle, riders use it only in upper-level training with quiet, independent hands and light contact. Competition rules set strict limits on its thickness, port shape, and curb chain fit.",
-      "synonyms": [
-        "weymouth",
-        "curb bit (double bridle)"
-      ],
-      "categories": [
-        "Tack",
-        "Dressage",
-        "Equipment"
-      ],
-      "examples": [
-        "She checked the curb chain on the Weymouth bit so it lay flat against the chin groove with room for two fingers."
-      ],
-      "relatedTerms": [
-        "double-bridle",
-        "bradoon",
-        "curb-bit",
-        "curb-rein",
-        "bit-check"
-      ],
-      "skillIds": [
-        "rider.theory.tack_fit_function",
-        "rider.husbandry.tack"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "scribe",
-      "slug": "scribe",
-      "term": "Scribe",
-      "definition": "The volunteer who sits beside a dressage judge and writes down the judge’s scores and comments on each rider’s test sheet during the ride.",
-      "explanation": "A good scribe listens closely and records the judge’s exact words quickly without interrupting, so the judge never has to take their eyes off the horse and rider in the arena.",
-      "synonyms": [
-        "dressage scribe",
-        "judge’s scribe"
-      ],
-      "categories": [
-        "Dressage",
-        "Competition"
-      ],
-      "examples": [
-        "Volunteering as a scribe for the morning helped her hear exactly what judges reward in each movement."
-      ],
-      "relatedTerms": [
-        "dressage-test",
-        "collective-marks",
-        "test-caller",
-        "dressage"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": false,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "test-caller",
-      "slug": "test-caller",
-      "term": "Test Caller",
-      "definition": "A person who stands beside the dressage arena and reads each upcoming movement aloud in a steady, clear voice when show rules allow callers.",
-      "explanation": "A test caller reads the test text only once—without adding coaching or extra hints—so riders can stay focused on riding accurately. Championship, FEI, and freestyle tests generally must be ridden from memory without a caller.",
-      "synonyms": [
-        "dressage caller",
-        "dressage reader",
-        "test reader"
-      ],
-      "categories": [
-        "Dressage",
-        "Competition"
-      ],
-      "examples": [
-        "Her test caller stood near E and read each movement a few strides early so she had time to prepare."
-      ],
-      "relatedTerms": [
-        "dressage-test",
-        "dressage-arena",
-        "scribe",
-        "dressage",
-        "western-dressage"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "bit-check",
-      "slug": "bit-check",
-      "term": "Bit Check",
-      "definition": "An equipment inspection by a show steward to confirm that a horse’s bit, bridle, noseband fit, and spurs follow competition rules and welfare standards.",
-      "explanation": "Stewards usually inspect the bit and check the horse’s mouth and sides right after a test or round, wearing clean gloves between horses. Checking fit and legality ahead of time prevents unexpected elimination and keeps the horse comfortable.",
-      "synonyms": [
-        "tack check",
-        "equipment check",
-        "bridle check"
-      ],
-      "categories": [
-        "Competition",
-        "Tack",
-        "Welfare"
-      ],
-      "examples": [
-        "As she left the arena, the steward paused for a quick bit check and confirmed the noseband had plenty of room."
-      ],
-      "relatedTerms": [
-        "double-bridle",
-        "bradoon",
-        "weymouth-bit",
-        "snaffle-bit",
-        "dressage-test"
-      ],
-      "skillIds": [
-        "rider.theory.tack_fit_function",
-        "rider.husbandry.tack"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "show-jumping",
-      "slug": "show-jumping",
-      "term": "Show Jumping",
-      "definition": "A timed jumping competition in which horse and rider jump a numbered course of fences trying to leave every rail up and finish within the time allowed.",
-      "explanation": "Unlike hunter classes, show jumping is judged strictly on objective penalties—faults for knocked rails, refusals, or going over time—rather than style. Riders who jump a clear round often return for a faster jump-off against the clock.",
-      "synonyms": [
-        "stadium jumping",
-        "jumpers"
-      ],
-      "categories": [
-        "Jumping",
-        "Competition",
-        "Riding"
-      ],
-      "examples": [
-        "They jumped a clean first round in show jumping and trimmed two seconds off their track in the jump-off."
-      ],
-      "relatedTerms": [
-        "clear-round",
-        "jumping-faults",
-        "knockdown",
-        "jump-off",
-        "course-walk",
-        "hunter-over-fences"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "hunter-derby",
-      "slug": "hunter-derby",
-      "term": "Hunter Derby",
-      "definition": "A two-round show hunter competition combining a classic hunter course with a handy round over natural-style fences, optional higher jumps, and smooth inside turns.",
-      "explanation": "Hunter derbies reward horses that show classic, rhythmic jumping form along with bold, athletic handiness—such as trotting a fence, riding an efficient rollback turn, or jumping higher bonus options cleanly.",
-      "synonyms": [
-        "national hunter derby",
-        "international hunter derby"
-      ],
-      "categories": [
-        "Jumping",
-        "Competition"
-      ],
-      "examples": [
-        "In the handy round of the hunter derby, she took the tidy inside turn to the high-option oxer without breaking rhythm."
-      ],
-      "relatedTerms": [
-        "hunter-over-fences",
-        "handy-hunter",
-        "hunter-under-saddle",
-        "liverpool-jump",
-        "course-walk"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "liverpool-jump",
-      "slug": "liverpool-jump",
-      "term": "Liverpool",
-      "definition": "A shallow tray or trough of water placed directly under or slightly in front of a vertical or oxer jump.",
-      "explanation": "The glare and reflection of a liverpool can catch a horse’s eye, testing trust and straightness. Trainers introduce liverpools calmly at home—often dry or folded narrow first—before asking a horse to jump full water trays at a show.",
-      "synonyms": [
-        "liverpool jump",
-        "water tray"
-      ],
-      "categories": [
-        "Jumping",
-        "Competition"
-      ],
-      "examples": [
-        "Keeping her eyes up and her legs steady helped her mare jump the blue liverpool on the first try."
-      ],
-      "relatedTerms": [
-        "show-jumping",
-        "open-water-jump",
-        "oxer",
-        "vertical-jump",
-        "hunter-derby"
-      ],
-      "skillIds": [
-        "rider.mounted.jumping",
-        "horse.mounted.jumping"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": false,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "open-water-jump",
-      "slug": "open-water-jump",
-      "term": "Open Water",
-      "definition": "A wide, shallow water obstacle with a low takeoff edge and no rails over the water, testing a horse’s boldness and horizontal scope.",
-      "explanation": "In show jumping, a judge watches the landing tape on the far edge of the open water; if a horse touches the water or steps on the landing strip, it counts as a four-fault penalty. Horses need an active, forward canter rather than a slow, upward jump.",
-      "synonyms": [
-        "water jump",
-        "open water jump"
-      ],
-      "categories": [
-        "Jumping",
-        "Competition"
-      ],
-      "examples": [
-        "He rode an open, forward stride to the open water so his gelding cleared the landing tape easily."
-      ],
-      "relatedTerms": [
-        "show-jumping",
-        "liverpool-jump",
-        "jumping-faults",
-        "takeoff-spot",
-        "bascule"
-      ],
-      "skillIds": [
-        "rider.mounted.jumping",
-        "horse.mounted.jumping"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "knockdown",
-      "slug": "knockdown",
-      "term": "Knockdown",
-      "definition": "Displacing a rail or lowering the top height of a fence during a jumping round.",
-      "explanation": "In show jumping, a knockdown normally adds four jumping faults to the score. In hunter and equitation classes, it counts as a major fault that sharply lowers the judge’s score.",
-      "synonyms": [
-        "dropped rail",
-        "pulled rail",
-        "knocked down rail"
-      ],
-      "categories": [
-        "Jumping",
-        "Competition"
-      ],
-      "examples": [
-        "A slight rub at the final oxer stayed in the cups, so they avoided a knockdown and kept their clear round."
-      ],
-      "relatedTerms": [
-        "jump-rail",
-        "jumping-faults",
-        "clear-round",
-        "show-jumping",
-        "refusal",
-        "runout"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "chip-jumping",
-      "slug": "chip-jumping",
-      "term": "Chip (Jumping)",
-      "definition": "Adding an awkward extra half-stride right in front of a jump, forcing the horse to take off too close and steep.",
-      "explanation": "Chipping usually happens when the canter loses energy or the rider slows down too much in the last two strides. Maintaining a steady, balanced rhythm to the base helps the horse find a comfortable takeoff spot on its own.",
-      "synonyms": [
-        "chipping in",
-        "adding a half-stride"
-      ],
-      "categories": [
-        "Jumping",
-        "Riding"
-      ],
-      "examples": [
-        "When he checked back too late before the vertical, his horse put in a short chip right at the base."
-      ],
-      "relatedTerms": [
-        "takeoff-spot",
-        "long-spot",
-        "related-distance-jumping",
-        "bascule",
-        "gridwork"
-      ],
-      "skillIds": [
-        "rider.mounted.jumping",
-        "horse.mounted.jumping"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": false,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "long-spot",
-      "slug": "long-spot",
-      "term": "Long Spot",
-      "definition": "Taking off farther back from a fence than ideal, asking the horse to stretch across the jump instead of jumping from a balanced distance.",
-      "explanation": "An occasional slightly forward distance can still feel smooth if the horse stays balanced, but repeated long spots flatten the horse’s jump and risk hitting the back rail of an oxer. Steady rhythm and good corner turns keep distances consistent.",
-      "synonyms": [
-        "long distance",
-        "leaving long"
-      ],
-      "categories": [
-        "Jumping",
-        "Riding"
-      ],
-      "examples": [
-        "She steadied her canter out of the turn so she would not meet the wide oxer off a long spot."
-      ],
-      "relatedTerms": [
-        "takeoff-spot",
-        "chip-jumping",
-        "related-distance-jumping",
-        "bascule",
-        "course-walk"
-      ],
-      "skillIds": [
-        "rider.mounted.jumping",
-        "horse.mounted.jumping"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "english-pleasure",
-      "slug": "english-pleasure",
-      "term": "English Pleasure",
-      "definition": "A flat class ridden in English tack and judged on the horse’s smooth, willing gaits, calm manners, and light responsiveness to the rider.",
-      "explanation": "Horses work together on the rail at the walk, trot, and canter in both directions and may be asked to lengthen stride, halt, or back quietly. Depending on the breed or association, English Pleasure may be ridden in hunt seat or saddle seat style.",
-      "synonyms": [
-        "english pleasure class"
-      ],
-      "categories": [
-        "Riding",
-        "Competition"
-      ],
-      "examples": [
-        "Her gelding stayed relaxed on the rail and stepped smoothly into the canter to win the English Pleasure class."
-      ],
-      "relatedTerms": [
-        "hunter-under-saddle",
-        "hunt-seat-equitation",
-        "equitation",
-        "flatwork",
-        "western-pleasure"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "ranch-sorting",
-      "slug": "ranch-sorting",
-      "term": "Ranch Sorting",
-      "definition": "A timed cattle event where two riders work across two connected pens to move numbered cattle through a narrow gate in strict numerical order.",
-      "explanation": "A herd of ten numbered cattle (0 through 9, plus one or two unnumbered cattle) starts in one pen. When the announcer calls the starting number, the riders have a set clock—usually 60 seconds—to sort cattle in sequence while keeping wrong numbers and already-sorted cattle from crossing the foul line.",
-      "synonyms": [
-        "cattle sorting"
-      ],
-      "categories": [
-        "Cattle Work",
-        "Ranch",
-        "Competition"
-      ],
-      "examples": [
-        "By working quietly instead of chasing the herd, the two ranch sorting partners moved all ten cows cleanly in 48 seconds."
-      ],
-      "relatedTerms": [
-        "team-penning",
-        "foul-line-sorting",
-        "dirty-cattle",
-        "gate-rider",
-        "sorter-cattle",
-        "herd-work"
-      ],
-      "skillIds": [
-        "rider.mounted.cattle_work",
-        "horse.mounted.cattle_work"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "team-penning",
-      "slug": "team-penning",
-      "term": "Team Penning",
-      "definition": "A timed cattle event where a team of three riders separates three cattle wearing the same assigned number from a larger herd and drives them into a small pen at the other end of the arena.",
-      "explanation": "Usually 30 cattle wear numbers 0 through 9 in groups of three. Riders must read the herd quickly, keep wrong-numbered cattle out of the pen, and coordinate who cuts from the herd and who blocks the open end of the arena.",
-      "synonyms": [
-        "cattle penning"
-      ],
-      "categories": [
-        "Cattle Work",
-        "Ranch",
-        "Competition"
-      ],
-      "examples": [
-        "All three team penning riders spotted the number-four steers right away and guided them straight down the rail into the pen."
-      ],
-      "relatedTerms": [
-        "ranch-sorting",
-        "foul-line-sorting",
-        "dirty-cattle",
-        "herd-work",
-        "cow-sense"
-      ],
-      "skillIds": [
-        "rider.mounted.cattle_work",
-        "horse.mounted.cattle_work"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "foul-line-sorting",
-      "slug": "foul-line-sorting",
-      "term": "Foul Line (Sorting)",
-      "definition": "The marked boundary line at the gate in ranch sorting—or across the arena in team penning—that starts the clock and decides whether a cow crosses legally.",
-      "explanation": "In ranch sorting, the run starts when the first horse’s nose crosses the start-foul line at the gate opening. After that, if an out-of-order cow crosses the line—or a sorted cow jumps back across it—the team gets a no-time.",
-      "synonyms": [
-        "start-foul line",
-        "sorting foul line",
-        "penning foul line"
-      ],
-      "categories": [
-        "Cattle Work",
-        "Ranch",
-        "Competition"
-      ],
-      "examples": [
-        "The gate rider stepped forward just in time to turn the wrong calf before its nose crossed the foul line."
-      ],
-      "relatedTerms": [
-        "ranch-sorting",
-        "team-penning",
-        "dirty-cattle",
-        "gate-rider"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": false,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "dirty-cattle",
-      "slug": "dirty-cattle",
-      "term": "Dirty Cattle",
-      "definition": "Cattle that wear the wrong number—or step back out of order—during ranch sorting or team penning, causing a no-time if they cross the foul line or enter the pen.",
-      "explanation": "Because one wrong cow ends the run, calm herd control matters more than raw speed. Good teams watch where dirty cattle are drifting so they can block them early without rushing the herd.",
-      "synonyms": [
-        "dirty cow",
-        "trash cattle",
-        "out-of-sequence cow"
-      ],
-      "categories": [
-        "Cattle Work",
-        "Ranch",
-        "Competition"
-      ],
-      "examples": [
-        "They paused for a beat to let the herd settle so dirty cattle would not get pushed through the gate behind number six."
-      ],
-      "relatedTerms": [
-        "ranch-sorting",
-        "team-penning",
-        "foul-line-sorting",
-        "gate-rider"
-      ],
-      "skillIds": [],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "gate-rider",
-      "slug": "gate-rider",
-      "term": "Gate Rider",
-      "definition": "The ranch sorting partner positioned at the opening between pens who opens space for the next numbered cow while blocking wrong-numbered or returning cattle.",
-      "explanation": "A sharp gate rider reads both the cattle and their partner inside the herd, stepping aside cleanly when the right number approaches and closing the gap the moment a wrong cow tries to follow.",
-      "synonyms": [
-        "gateman",
-        "gate holder",
-        "turnback gate rider"
-      ],
-      "categories": [
-        "Cattle Work",
-        "Ranch",
-        "Competition"
-      ],
-      "examples": [
-        "The gate rider backed two steps to give number eight a clear opening, then stepped across to hold number two back."
-      ],
-      "relatedTerms": [
-        "ranch-sorting",
-        "sorter-cattle",
-        "foul-line-sorting",
-        "dirty-cattle"
-      ],
-      "skillIds": [
-        "rider.mounted.cattle_work",
-        "horse.mounted.cattle_work"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": true,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "sorter-cattle",
-      "slug": "sorter-cattle",
-      "term": "Sorter (Cattle)",
-      "definition": "The ranch sorting partner who works inside the herd to locate the next numbered cow, separate it smoothly, and guide it toward the gate rider.",
-      "explanation": "By reading each cow’s point of balance and using quiet pressure, the sorter keeps the rest of the herd calm so cattle do not bunch up or stampede at the gate.",
-      "synonyms": [
-        "sorting rider"
-      ],
-      "categories": [
-        "Cattle Work",
-        "Ranch",
-        "Competition"
-      ],
-      "examples": [
-        "As the sorter, she eased her mare into the herd at a walk and peeled number three cleanly away from the rail."
-      ],
-      "relatedTerms": [
-        "ranch-sorting",
-        "gate-rider",
-        "point-of-balance-livestock",
-        "flight-zone",
-        "cow-sense"
-      ],
-      "skillIds": [
-        "rider.mounted.cattle_work",
-        "horse.mounted.cattle_work"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": false,
-      "attributions": [],
-      "schemaVersion": 1
-    },
-    {
-      "id": "western-riding-class",
-      "slug": "western-riding-class",
-      "term": "Western Riding (Class)",
-      "definition": "A scored Western pattern class that showcases a horse’s smooth, steady gaits, easy crossing of a ground log, and crisp, relaxed flying lead changes between cone markers.",
-      "explanation": "Unlike general Western riding as a broad style, the Western Riding class is a specific breed-show pattern event—popular in Quarter Horse and stock-horse shows—judged on accuracy, cadence, and effortless lead changes on straight lines and diagonals.",
-      "synonyms": [
-        "western riding pattern"
-      ],
-      "categories": [
-        "Western",
-        "Competition",
-        "Riding"
-      ],
-      "examples": [
-        "Her gelding kept an even lope down the line of cones and swapped leads right at each marker in the Western Riding class."
-      ],
-      "relatedTerms": [
-        "flying-lead-change",
-        "western-pleasure",
-        "western-horsemanship",
-        "ranch-riding",
-        "trail-class"
-      ],
-      "skillIds": [
-        "rider.mounted.flying_lead_changes",
-        "horse.mounted.flying_lead_changes"
-      ],
-      "resourceIds": [],
-      "media": [],
-      "usage": "",
-      "regionalUsage": "",
-      "status": "published",
-      "revision": 1,
-      "contextual": false,
-      "attributions": [],
-      "schemaVersion": 1
+[
+  {
+    "id": "dressage",
+    "slug": "dressage",
+    "term": "Dressage",
+    "definition": "A riding discipline and competition format focused on developing a horse’s balance, rhythm, suppleness, straightness, and clear communication through progressive flatwork.",
+    "explanation": "Dressage starts with simple, relaxed basics like steady gaits, circles, and smooth transitions, then builds over years toward collected movements, lateral work, and flying lead changes. Riders from many backgrounds use dressage flatwork to help their horses stay athletic and comfortable under saddle.",
+    "synonyms": [
+      "classical dressage",
+      "dressage riding"
+    ],
+    "categories": [
+      "Dressage",
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "She rode a weekly dressage lesson to help her trail horse stay balanced and straight on circles."
+    ],
+    "relatedTerms": [
+      "dressage-arena",
+      "dressage-test",
+      "western-dressage",
+      "collective-marks",
+      "musical-freestyle"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "section": "Subchapter DR-1 — Purpose and General Principles of Dressage",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "General discipline overview and progressive flatwork purpose",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
     }
-  ]
-}
+  },
+  {
+    "id": "western-dressage",
+    "slug": "western-dressage",
+    "term": "Western Dressage",
+    "definition": "A discipline that blends classical dressage principles with the relaxed style, gaits, and tack of a working Western horse.",
+    "explanation": "Horses perform scored tests in a standard dressage arena at a walk, jog, and lope, showing rhythm, lightness, and willing partnership. Unlike upper-level English dressage, Western Dressage uses approved Western snaffles, bosals, or curb bits and does not allow double bridles.",
+    "synonyms": [
+      "western dressage riding"
+    ],
+    "categories": [
+      "Dressage",
+      "Western",
+      "Competition"
+    ],
+    "examples": [
+      "They entered an Intro Western Dressage test so their young gelding could practice steady transitions in a calm show ring."
+    ],
+    "relatedTerms": [
+      "dressage",
+      "dressage-arena",
+      "dressage-test",
+      "ranch-riding",
+      "western-pleasure"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "WDAA / USEF Western Dressage Rules (2026 Edition)",
+          "section": "Subchapter WD-1 — General Rules & Permitted Western Tack",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/western-dressage",
+          "scope": "Western Dressage format, gaits, and single-bit/bosal tack rules (no double bridles)",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "dressage-arena",
+    "slug": "dressage-arena",
+    "term": "Dressage Arena",
+    "definition": "A flat, rectangular riding arena marked with standard letters around the rail and along the centerline so riders and judges know where each movement begins and ends.",
+    "explanation": "Lower-level tests often use a small arena (20 by 40 meters) marked clockwise from the entry at A as A-K-E-H-C-M-B-F, with D, X, and G along the centerline. Upper-level tests use a standard arena (20 by 60 meters), adding V, S, R, and P on the long sides plus L and I on the centerline.",
+    "synonyms": [
+      "dressage ring",
+      "dressage court",
+      "arena letters",
+      "dressage letters"
+    ],
+    "categories": [
+      "Dressage",
+      "Competition",
+      "School Figures"
+    ],
+    "examples": [
+      "At E, the rider turned onto a 20-meter circle and aimed straight back toward the arena letter on the rail."
+    ],
+    "relatedTerms": [
+      "dressage",
+      "dressage-test",
+      "centerline",
+      "quarter-line",
+      "arena-diagonal"
+    ],
+    "skillIds": [
+      "rider.mounted.steering_navigation",
+      "horse.mounted.steering_navigation"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "section": "DR126 — Dressage Arena Dimensions (20x40m & 20x60m) and Letter Markers",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Standard small (20x40m) and large (20x60m) arena letter layouts",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "dressage-test",
+    "slug": "dressage-test",
+    "term": "Dressage Test",
+    "definition": "A preset sequence of flatwork movements ridden in a dressage arena, where a judge scores each movement from 0 to 10 along with overall collective marks.",
+    "explanation": "Every test gives written feedback on what went well and what to practice next, making it a useful training checkpoint from introductory walk-trot tests up through Grand Prix. Scores are totaled and converted into a percentage.",
+    "synonyms": [
+      "dressage tests"
+    ],
+    "categories": [
+      "Dressage",
+      "Competition"
+    ],
+    "examples": [
+      "After finishing her dressage test, she read the judge’s notes to see why her downward transitions earned sevens."
+    ],
+    "relatedTerms": [
+      "dressage",
+      "dressage-arena",
+      "collective-marks",
+      "directive-idea",
+      "test-caller",
+      "scribe"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "section": "DR122 — Scoring (0-10 Scale & Collective Marks)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Test scoring structure and percentage format",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "musical-freestyle",
+    "slug": "musical-freestyle",
+    "term": "Musical Freestyle",
+    "definition": "A choreographed dressage test ridden to music, combining required movements for the level with an original floor plan chosen by the rider.",
+    "explanation": "Judges give both technical marks for the required movements and artistic marks for rhythm, choreography, difficulty, and how well the music matches the horse’s footfalls and style. In international dressage, it is also called a Kür.",
+    "synonyms": [
+      "dressage freestyle",
+      "kur",
+      "kür",
+      "freestyle to music"
+    ],
+    "categories": [
+      "Dressage",
+      "Competition"
+    ],
+    "examples": [
+      "They picked a steady acoustic track whose tempo matched their horse’s natural trot rhythm for the musical freestyle."
+    ],
+    "relatedTerms": [
+      "dressage",
+      "dressage-test",
+      "collective-marks",
+      "tempi-changes",
+      "canter-pirouette"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "section": "DR129 — Musical Freestyle (Technical & Artistic Marks)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Freestyle choreography, required movements, and technical/artistic scoring",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "tempi-changes",
+    "slug": "tempi-changes",
+    "term": "Tempi Changes",
+    "definition": "A series of flying lead changes performed along a straight line at a set count of canter strides, such as every four, three, two, or single stride.",
+    "explanation": "Tempi changes test straightness, uphill balance, and exact timing between horse and rider in upper-level dressage. Judges look for clean, expressive, even changes without swinging the hindquarters or rushing the rhythm.",
+    "synonyms": [
+      "tempi",
+      "one-tempis",
+      "two-tempis",
+      "three-tempis",
+      "four-tempis",
+      "changes in series"
+    ],
+    "categories": [
+      "Dressage",
+      "Movement",
+      "Competition"
+    ],
+    "examples": [
+      "Coming across the diagonal, the pair rode five straight three-stride tempi changes without losing rhythm."
+    ],
+    "relatedTerms": [
+      "flying-lead-change",
+      "canter-lead",
+      "collected-canter",
+      "dressage",
+      "musical-freestyle"
+    ],
+    "skillIds": [
+      "rider.mounted.flying_lead_changes",
+      "horse.mounted.flying_lead_changes"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF / USEF Dressage Rules (2026 Edition)",
+          "section": "DR114 — Flying Changes in Series (Tempi Changes)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Upper-level straight-line stride-counted flying changes",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "bradoon",
+    "slug": "bradoon",
+    "term": "Bradoon",
+    "definition": "The thinner, smaller-ringed snaffle bit worn alongside a Weymouth curb bit in a double bridle.",
+    "explanation": "The bradoon sits slightly above the Weymouth in the horse’s mouth and has its own rein. Riders use it much like a regular snaffle to guide bend, rhythm, and softness while keeping the curb rein light and quiet.",
+    "synonyms": [
+      "bradoon bit",
+      "bridoon"
+    ],
+    "categories": [
+      "Tack",
+      "Dressage",
+      "Equipment"
+    ],
+    "examples": [
+      "Before riding in a double bridle, he checked that the bradoon sat cleanly above the Weymouth without pinching the lips."
+    ],
+    "relatedTerms": [
+      "double-bridle",
+      "weymouth-bit",
+      "snaffle-bit",
+      "snaffle-rein",
+      "bit-check"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Dressage Rules (2026 Edition)",
+          "section": "DR121 — Saddlery and Equipment (Double Bridle: Bradoon & Weymouth)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Role and placement of bradoon snaffle bit in a double bridle",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "weymouth-bit",
+    "slug": "weymouth-bit",
+    "term": "Weymouth Bit",
+    "definition": "The curb bit with shanks and a curb chain paired with a bradoon in a double bridle.",
+    "explanation": "Because leverage makes a Weymouth stronger than a snaffle, riders use it only in upper-level training with quiet, independent hands and light contact. Competition rules set strict limits on its thickness, port shape, and curb chain fit.",
+    "synonyms": [
+      "weymouth",
+      "curb bit (double bridle)"
+    ],
+    "categories": [
+      "Tack",
+      "Dressage",
+      "Equipment"
+    ],
+    "examples": [
+      "She checked the curb chain on the Weymouth bit so it lay flat against the chin groove with room for two fingers."
+    ],
+    "relatedTerms": [
+      "double-bridle",
+      "bradoon",
+      "curb-bit",
+      "curb-rein",
+      "bit-check"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Dressage Rules (2026 Edition)",
+          "section": "DR121 — Saddlery and Equipment (Double Bridle: Weymouth Curb Bit & Chain)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Role of Weymouth curb bit and curb chain in upper-level double bridles",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "scribe",
+    "slug": "scribe",
+    "term": "Scribe",
+    "definition": "The volunteer who sits beside a dressage judge and writes down the judge’s scores and comments on each rider’s test sheet during the ride.",
+    "explanation": "A good scribe listens closely and records the judge’s exact words quickly without interrupting, so the judge never has to take their eyes off the horse and rider in the arena.",
+    "synonyms": [
+      "dressage scribe",
+      "judge’s scribe"
+    ],
+    "categories": [
+      "Dressage",
+      "Competition"
+    ],
+    "examples": [
+      "Volunteering as a scribe for the morning helped her hear exactly what judges reward in each movement."
+    ],
+    "relatedTerms": [
+      "dressage-test",
+      "collective-marks",
+      "test-caller",
+      "dressage"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USDF — Scribe Guidelines & Competition Officials Overview",
+          "section": "Role of the Dressage Scribe",
+          "edition": "Current online guidance",
+          "url": "https://www.usdf.org/education/officials/",
+          "scope": "Volunteer scribing scores and comments beside the judge",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "test-caller",
+    "slug": "test-caller",
+    "term": "Test Caller",
+    "definition": "A person who stands beside the dressage arena and reads each upcoming movement aloud in a steady, clear voice when show rules allow callers.",
+    "explanation": "A test caller reads the test text only once—without adding coaching or extra hints—so riders can stay focused on riding accurately. Championship, FEI, and freestyle tests generally must be ridden from memory without a caller.",
+    "synonyms": [
+      "dressage caller",
+      "dressage reader",
+      "test reader"
+    ],
+    "categories": [
+      "Dressage",
+      "Competition"
+    ],
+    "examples": [
+      "Her test caller stood near E and read each movement a few strides early so she had time to prepare."
+    ],
+    "relatedTerms": [
+      "dressage-test",
+      "dressage-arena",
+      "scribe",
+      "dressage",
+      "western-dressage"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Dressage Rules (2026 Edition)",
+          "section": "DR122 — Calling / Reading Tests",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/dressage",
+          "scope": "Caller reads each movement once without coaching; restrictions at championship/FEI/freestyle levels",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "bit-check",
+    "slug": "bit-check",
+    "term": "Bit Check",
+    "definition": "An equipment inspection by a show steward to confirm that a horse’s bit, bridle, noseband fit, and spurs follow competition rules and welfare standards.",
+    "explanation": "Stewards usually inspect the bit and check the horse’s mouth and sides right after a test or round, wearing clean gloves between horses. Checking fit and legality ahead of time prevents unexpected elimination and keeps the horse comfortable.",
+    "synonyms": [
+      "tack check",
+      "equipment check",
+      "bridle check"
+    ],
+    "categories": [
+      "Competition",
+      "Tack",
+      "Welfare"
+    ],
+    "examples": [
+      "As she left the arena, the steward paused for a quick bit check and confirmed the noseband had plenty of room."
+    ],
+    "relatedTerms": [
+      "double-bridle",
+      "bradoon",
+      "weymouth-bit",
+      "snaffle-bit",
+      "dressage-test"
+    ],
+    "skillIds": [
+      "rider.theory.tack_fit_function",
+      "rider.husbandry.tack"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Dressage & General Rules (2026 Edition)",
+          "section": "DR121 & Steward Equipment Inspection Procedures",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook",
+          "scope": "Steward post-ride bit, noseband, and spur welfare/legality inspection",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "show-jumping",
+    "slug": "show-jumping",
+    "term": "Show Jumping",
+    "definition": "A timed jumping competition in which horse and rider jump a numbered course of fences trying to leave every rail up and finish within the time allowed.",
+    "explanation": "Unlike hunter classes, show jumping is judged strictly on objective penalties—faults for knocked rails, refusals, or going over time—rather than style. Riders who jump a clear round often return for a faster jump-off against the clock.",
+    "synonyms": [
+      "stadium jumping",
+      "jumpers"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "They jumped a clean first round in show jumping and trimmed two seconds off their track in the jump-off."
+    ],
+    "relatedTerms": [
+      "clear-round",
+      "jumping-faults",
+      "knockdown",
+      "jump-off",
+      "course-walk",
+      "hunter-over-fences"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Jumper Division Rules (2026 Edition)",
+          "section": "Subchapter JP-1 — Scoring, Faults, Time Allowed & Jump-Offs",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/jumping",
+          "scope": "Objective fault/time scoring in show jumping vs. judged hunter style",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "hunter-derby",
+    "slug": "hunter-derby",
+    "term": "Hunter Derby",
+    "definition": "A two-round show hunter competition combining a classic hunter course with a handy round over natural-style fences, optional higher jumps, and smooth inside turns.",
+    "explanation": "Hunter derbies reward horses that show classic, rhythmic jumping form along with bold, athletic handiness—such as trotting a fence, riding an efficient rollback turn, or jumping higher bonus options cleanly.",
+    "synonyms": [
+      "national hunter derby",
+      "international hunter derby"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "In the handy round of the hunter derby, she took the tidy inside turn to the high-option oxer without breaking rhythm."
+    ],
+    "relatedTerms": [
+      "hunter-over-fences",
+      "handy-hunter",
+      "hunter-under-saddle",
+      "liverpool-jump",
+      "course-walk"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USHJA Hunter Derby Program Specifications (2026 Edition)",
+          "section": "Classic Hunter Round & Handy Hunter Round Format",
+          "edition": "2026",
+          "url": "https://www.ushja.org/competition/hunter/hunter-derby",
+          "scope": "Two-round National/International Hunter Derby format with high options",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "liverpool-jump",
+    "slug": "liverpool-jump",
+    "term": "Liverpool",
+    "definition": "A shallow tray or trough of water placed directly under or slightly in front of a vertical or oxer jump.",
+    "explanation": "The glare and reflection of a liverpool can catch a horse’s eye, testing trust and straightness. Trainers introduce liverpools calmly at home—often dry or folded narrow first—before asking a horse to jump full water trays at a show.",
+    "synonyms": [
+      "liverpool jump",
+      "water tray"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "Keeping her eyes up and her legs steady helped her mare jump the blue liverpool on the first try."
+    ],
+    "relatedTerms": [
+      "show-jumping",
+      "open-water-jump",
+      "oxer",
+      "vertical-jump",
+      "hunter-derby"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Jumper & Hunter Rules (2026 Edition)",
+          "section": "Obstacles — Water Trays / Liverpools",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/jumping",
+          "scope": "Water tray obstacle placement under/in front of verticals or oxers",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "open-water-jump",
+    "slug": "open-water-jump",
+    "term": "Open Water",
+    "definition": "A wide, shallow water obstacle with a low takeoff edge and no rails over the water, testing a horse’s boldness and horizontal scope.",
+    "explanation": "In show jumping, a judge watches the landing tape on the far edge of the open water; if a horse touches the water or steps on the landing strip, it counts as a four-fault penalty. Horses need an active, forward canter rather than a slow, upward jump.",
+    "synonyms": [
+      "water jump",
+      "open water jump"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "He rode an open, forward stride to the open water so his gelding cleared the landing tape easily."
+    ],
+    "relatedTerms": [
+      "show-jumping",
+      "liverpool-jump",
+      "jumping-faults",
+      "takeoff-spot",
+      "bascule"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Jumper Division Rules (2026 Edition)",
+          "section": "JP124 — Water Jump Faults & Landing Tape",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/jumping",
+          "scope": "Open water jump horizontal scope and four-fault water/landing-tape rule",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "knockdown",
+    "slug": "knockdown",
+    "term": "Knockdown",
+    "definition": "Displacing a rail or lowering the top height of a fence during a jumping round.",
+    "explanation": "In show jumping, a knockdown normally adds four jumping faults to the score. In hunter and equitation classes, it counts as a major fault that sharply lowers the judge’s score.",
+    "synonyms": [
+      "dropped rail",
+      "pulled rail",
+      "knocked down rail"
+    ],
+    "categories": [
+      "Jumping",
+      "Competition"
+    ],
+    "examples": [
+      "A slight rub at the final oxer stayed in the cups, so they avoided a knockdown and kept their clear round."
+    ],
+    "relatedTerms": [
+      "jump-rail",
+      "jumping-faults",
+      "clear-round",
+      "show-jumping",
+      "refusal",
+      "runout"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF Jumper Division Rules (2026 Edition)",
+          "section": "JP123 — Knockdown (4 Faults)",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/disciplines/jumping",
+          "scope": "Displacing a rail or lowering top height; standard 4-fault penalty in jumpers",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "chip-jumping",
+    "slug": "chip-jumping",
+    "term": "Chip (Jumping)",
+    "definition": "Adding an awkward extra half-stride right in front of a jump, forcing the horse to take off too close and steep.",
+    "explanation": "Chipping usually happens when the canter loses energy or the rider slows down too much in the last two strides. Maintaining a steady, balanced rhythm to the base helps the horse find a comfortable takeoff spot on its own.",
+    "synonyms": [
+      "chipping in",
+      "adding a half-stride"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "When he checked back too late before the vertical, his horse put in a short chip right at the base."
+    ],
+    "relatedTerms": [
+      "takeoff-spot",
+      "long-spot",
+      "related-distance-jumping",
+      "bascule",
+      "gridwork"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Hunter Jumper Association — Horsemanship & Jumping Approach Basics",
+          "section": "Takeoff Distance & Rhythm",
+          "edition": "Current training terminology",
+          "url": "https://www.ushja.org/education",
+          "scope": "Common jumping terminology for an awkward extra half-stride at the base of a fence",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "long-spot",
+    "slug": "long-spot",
+    "term": "Long Spot",
+    "definition": "Taking off farther back from a fence than ideal, asking the horse to stretch across the jump instead of jumping from a balanced distance.",
+    "explanation": "An occasional slightly forward distance can still feel smooth if the horse stays balanced, but repeated long spots flatten the horse’s jump and risk hitting the back rail of an oxer. Steady rhythm and good corner turns keep distances consistent.",
+    "synonyms": [
+      "long distance",
+      "leaving long"
+    ],
+    "categories": [
+      "Jumping",
+      "Riding"
+    ],
+    "examples": [
+      "She steadied her canter out of the turn so she would not meet the wide oxer off a long spot."
+    ],
+    "relatedTerms": [
+      "takeoff-spot",
+      "chip-jumping",
+      "related-distance-jumping",
+      "bascule",
+      "course-walk"
+    ],
+    "skillIds": [
+      "rider.mounted.jumping",
+      "horse.mounted.jumping"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "US Hunter Jumper Association — Horsemanship & Jumping Approach Basics",
+          "section": "Takeoff Distance & Balance",
+          "edition": "Current training terminology",
+          "url": "https://www.ushja.org/education",
+          "scope": "Common jumping terminology for taking off farther back than ideal",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "english-pleasure",
+    "slug": "english-pleasure",
+    "term": "English Pleasure",
+    "definition": "A flat class ridden in English tack and judged on the horse’s smooth, willing gaits, calm manners, and light responsiveness to the rider.",
+    "explanation": "Horses work together on the rail at the walk, trot, and canter in both directions and may be asked to lengthen stride, halt, or back quietly. Depending on the breed or association, English Pleasure may be ridden in hunt seat or saddle seat style.",
+    "synonyms": [
+      "english pleasure class"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "Her gelding stayed relaxed on the rail and stepped smoothly into the canter to win the English Pleasure class."
+    ],
+    "relatedTerms": [
+      "hunter-under-saddle",
+      "hunt-seat-equitation",
+      "equitation",
+      "flatwork",
+      "western-pleasure"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USEF / AQHA English Pleasure Rules (2026 Edition)",
+          "section": "Flat Rail Class Judging — Gaits, Manners & Responsiveness",
+          "edition": "2026",
+          "url": "https://www.usef.org/compete/resources-forms/rules-regulations/rulebook",
+          "scope": "Flat English rail class offered across hunt seat and saddle seat divisions",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "ranch-sorting",
+    "slug": "ranch-sorting",
+    "term": "Ranch Sorting",
+    "definition": "A timed cattle event where two riders work across two connected pens to move numbered cattle through a narrow gate in strict numerical order.",
+    "explanation": "A herd of ten numbered cattle (0 through 9, plus one or two unnumbered cattle) starts in one pen. When the announcer calls the starting number, the riders have a set clock—usually 60 seconds—to sort cattle in sequence while keeping wrong numbers and already-sorted cattle from crossing the foul line.",
+    "synonyms": [
+      "cattle sorting"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Ranch",
+      "Competition"
+    ],
+    "examples": [
+      "By working quietly instead of chasing the herd, the two ranch sorting partners moved all ten cows cleanly in 48 seconds."
+    ],
+    "relatedTerms": [
+      "team-penning",
+      "foul-line-sorting",
+      "dirty-cattle",
+      "gate-rider",
+      "sorter-cattle",
+      "herd-work"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "RSNC Official Rule Book (2026 Edition)",
+          "section": "General Ranch Sorting Rules — Two-Pen Setup, 0-9 Sequence & 60-Second Clock",
+          "edition": "2026",
+          "url": "https://www.rsnc.us/rules/",
+          "scope": "Two-rider numbered cattle sorting format",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "team-penning",
+    "slug": "team-penning",
+    "term": "Team Penning",
+    "definition": "A timed cattle event where a team of three riders separates three cattle wearing the same assigned number from a larger herd and drives them into a small pen at the other end of the arena.",
+    "explanation": "Usually 30 cattle wear numbers 0 through 9 in groups of three. Riders must read the herd quickly, keep wrong-numbered cattle out of the pen, and coordinate who cuts from the herd and who blocks the open end of the arena.",
+    "synonyms": [
+      "cattle penning"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Ranch",
+      "Competition"
+    ],
+    "examples": [
+      "All three team penning riders spotted the number-four steers right away and guided them straight down the rail into the pen."
+    ],
+    "relatedTerms": [
+      "ranch-sorting",
+      "foul-line-sorting",
+      "dirty-cattle",
+      "herd-work",
+      "cow-sense"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "USTPA Official Rule Book (2026 Edition)",
+          "section": "Team Penning — Three-Rider Team, 30-Head Herd & Penning Goal",
+          "edition": "2026",
+          "url": "https://www.ustpa.com/",
+          "scope": "Three-rider team penning format (3 matching numbered cattle from 30 head)",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "foul-line-sorting",
+    "slug": "foul-line-sorting",
+    "term": "Foul Line (Sorting)",
+    "definition": "The marked boundary line at the gate in ranch sorting—or across the arena in team penning—that starts the clock and decides whether a cow crosses legally.",
+    "explanation": "In ranch sorting, the run starts when the first horse’s nose crosses the start-foul line at the gate opening. After that, if an out-of-order cow crosses the line—or a sorted cow jumps back across it—the team gets a no-time.",
+    "synonyms": [
+      "start-foul line",
+      "sorting foul line",
+      "penning foul line"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Ranch",
+      "Competition"
+    ],
+    "examples": [
+      "The gate rider stepped forward just in time to turn the wrong calf before its nose crossed the foul line."
+    ],
+    "relatedTerms": [
+      "ranch-sorting",
+      "team-penning",
+      "dirty-cattle",
+      "gate-rider"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "RSNC Official Rule Book (2026 Edition)",
+          "section": "Start/Foul Line & Timing Rules",
+          "edition": "2026",
+          "url": "https://www.rsnc.us/rules/",
+          "scope": "Gate start-foul line starting clock and defining legal vs. foul crossings",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "dirty-cattle",
+    "slug": "dirty-cattle",
+    "term": "Dirty Cattle",
+    "definition": "Cattle that wear the wrong number—or step back out of order—during ranch sorting or team penning, causing a no-time if they cross the foul line or enter the pen.",
+    "explanation": "Because one wrong cow ends the run, calm herd control matters more than raw speed. Good teams watch where dirty cattle are drifting so they can block them early without rushing the herd.",
+    "synonyms": [
+      "dirty cow",
+      "trash cattle",
+      "out-of-sequence cow"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Ranch",
+      "Competition"
+    ],
+    "examples": [
+      "They paused for a beat to let the herd settle so dirty cattle would not get pushed through the gate behind number six."
+    ],
+    "relatedTerms": [
+      "ranch-sorting",
+      "team-penning",
+      "foul-line-sorting",
+      "gate-rider"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "RSNC Official Rule Book (2026 Edition)",
+          "section": "Out-of-Sequence / Dirty Cattle No-Time Rules",
+          "edition": "2026",
+          "url": "https://www.rsnc.us/rules/",
+          "scope": "Wrong-numbered or returning cattle crossing the foul line trigger a no-time",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "gate-rider",
+    "slug": "gate-rider",
+    "term": "Gate Rider",
+    "definition": "The ranch sorting partner positioned at the opening between pens who opens space for the next numbered cow while blocking wrong-numbered or returning cattle.",
+    "explanation": "A sharp gate rider reads both the cattle and their partner inside the herd, stepping aside cleanly when the right number approaches and closing the gap the moment a wrong cow tries to follow.",
+    "synonyms": [
+      "gateman",
+      "gate holder",
+      "turnback gate rider"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Ranch",
+      "Competition"
+    ],
+    "examples": [
+      "The gate rider backed two steps to give number eight a clear opening, then stepped across to hold number two back."
+    ],
+    "relatedTerms": [
+      "ranch-sorting",
+      "sorter-cattle",
+      "foul-line-sorting",
+      "dirty-cattle"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "RSNC Official Rule Book (2026 Edition)",
+          "section": "Team Roles — Gate Rider / Gateman Positioning",
+          "edition": "2026",
+          "url": "https://www.rsnc.us/rules/",
+          "scope": "Partner holding the pen opening cleanly for sequential cattle",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "sorter-cattle",
+    "slug": "sorter-cattle",
+    "term": "Sorter (Cattle)",
+    "definition": "The ranch sorting partner who works inside the herd to locate the next numbered cow, separate it smoothly, and guide it toward the gate rider.",
+    "explanation": "By reading each cow’s point of balance and using quiet pressure, the sorter keeps the rest of the herd calm so cattle do not bunch up or stampede at the gate.",
+    "synonyms": [
+      "sorting rider"
+    ],
+    "categories": [
+      "Cattle Work",
+      "Ranch",
+      "Competition"
+    ],
+    "examples": [
+      "As the sorter, she eased her mare into the herd at a walk and peeled number three cleanly away from the rail."
+    ],
+    "relatedTerms": [
+      "ranch-sorting",
+      "gate-rider",
+      "point-of-balance-livestock",
+      "flight-zone",
+      "cow-sense"
+    ],
+    "skillIds": [
+      "rider.mounted.cattle_work",
+      "horse.mounted.cattle_work"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "RSNC Official Rule Book (2026 Edition)",
+          "section": "Team Roles — Sorter Working Inside the Herd",
+          "edition": "2026",
+          "url": "https://www.rsnc.us/rules/",
+          "scope": "Partner quietly separating the next numbered cow toward the gate",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  },
+  {
+    "id": "western-riding-class",
+    "slug": "western-riding-class",
+    "term": "Western Riding (Class)",
+    "definition": "A scored Western pattern class that showcases a horse’s smooth, steady gaits, easy crossing of a ground log, and crisp, relaxed flying lead changes between cone markers.",
+    "explanation": "Unlike general Western riding as a broad style, the Western Riding class is a specific breed-show pattern event—popular in Quarter Horse and stock-horse shows—judged on accuracy, cadence, and effortless lead changes on straight lines and diagonals.",
+    "synonyms": [
+      "western riding pattern"
+    ],
+    "categories": [
+      "Western",
+      "Competition",
+      "Riding"
+    ],
+    "examples": [
+      "Her gelding kept an even lope down the line of cones and swapped leads right at each marker in the Western Riding class."
+    ],
+    "relatedTerms": [
+      "flying-lead-change",
+      "western-pleasure",
+      "western-horsemanship",
+      "ranch-riding",
+      "trail-class"
+    ],
+    "skillIds": [
+      "rider.mounted.flying_lead_changes",
+      "horse.mounted.flying_lead_changes"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "draft",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1,
+    "editorial": {
+      "source": "Mainstream Dressage, Show Jumping & Ranch Sorting/Penning research — Antigravity original private drafts",
+      "standardVersion": 1,
+      "sources": [
+        {
+          "title": "AQHA Official Handbook of Rules and Regulations (2026 Edition)",
+          "section": "Western Riding — Pattern Conduct, Log Crossing & Flying Lead Changes",
+          "edition": "2026",
+          "url": "https://www.aqha.com/aqha-rulebook",
+          "scope": "Scored stock-horse pattern class featuring smooth lope and on-marker flying lead changes",
+          "reviewedOn": "2026-12-10"
+        }
+      ],
+      "reviewedOn": "2026-12-10",
+      "nextReviewDate": "2027-01-01"
+    }
+  }
+]
