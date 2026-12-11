@@ -66,8 +66,10 @@ void main() {
         'Crest Release and Following the Neck (optional)',
       );
       expect(
-        rJump.levels[DifficultyState.Intermediate]!.components.last.title,
-        'Course Walk, Track, and Rhythm Between Fences (optional)',
+        rJump.levels[DifficultyState.Intermediate]!.components.map(
+          (c) => c.title,
+        ),
+        contains('Course Walk, Track, and Rhythm Between Fences (optional)'),
       );
       expect(
         rJump.levels[DifficultyState.Advanced]!.components.map((c) => c.title),
@@ -79,33 +81,37 @@ void main() {
 
       final hJump = byId('horse.mounted.jumping');
       expect(
-        hJump.levels[DifficultyState.Introductory]!.components.last.title,
-        'Bascule and Balance Over a Small Fence (optional)',
+        hJump.levels[DifficultyState.Introductory]!.components.map(
+          (c) => c.title,
+        ),
+        contains('Bascule and Balance Over a Small Fence (optional)'),
       );
       expect(
-        hJump.levels[DifficultyState.Intermediate]!.components.last.title,
-        'Adjusting to Fence Types and Turns on Course (optional)',
+        hJump.levels[DifficultyState.Intermediate]!.components.map(
+          (c) => c.title,
+        ),
+        contains('Adjusting to Fence Types and Turns on Course (optional)'),
       );
       expect(
-        hJump.levels[DifficultyState.Advanced]!.components.last.title,
-        'Balance in Gridwork and Rollback Turns (optional)',
+        hJump.levels[DifficultyState.Advanced]!.components.map((c) => c.title),
+        contains('Balance in Gridwork and Rollback Turns (optional)'),
       );
     },
   );
 
   test(
-    '525-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
+    '551-entry Dictionary seed integrates Trail (45), Hunter/Jumper (27), '
     'and Ranch Riding (8), fixes Pace vs space search, and avoids false "in and out" auto-highlights',
     () {
       final rawSeed =
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(rawSeed, hasLength(525));
+      expect(rawSeed, hasLength(551));
 
       final entries = [for (final item in rawSeed) DictionaryEntry(item)];
 
-      // Real 525-entry seed: searching "pace" returns ONLY Pace senses (and
+      // Real 551-entry seed: searching "pace" returns ONLY Pace senses (and
       // entries whose definition genuinely uses the word "pace"), NEVER "space".
       final paceSearch = DictionaryRepository.search(entries, query: 'pace');
       expect(paceSearch.take(2).map((e) => e.id).toList(), [

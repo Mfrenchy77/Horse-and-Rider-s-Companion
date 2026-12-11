@@ -125,7 +125,7 @@ void main() {
       for (final entry in seedEntries) entry['slug'] as String: entry,
     };
     final drafts = _records('curriculum/dictionary/batch_11_drafts.json');
-    expect(publishedTerms, hasLength(525));
+    expect(publishedTerms, hasLength(551));
     const expectedSlugs = {
       'driving-turnout',
       'footing',

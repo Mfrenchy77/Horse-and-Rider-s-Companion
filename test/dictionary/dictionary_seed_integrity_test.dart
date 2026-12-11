@@ -45,7 +45,7 @@ void main() {
     test(
       'every seed entry has unique id/slug, valid skillIds, and valid relatedTerms',
       () {
-        expect(seedEntries, hasLength(525));
+        expect(seedEntries, hasLength(551));
         expect(seedIds, hasLength(seedEntries.length));
         expect(
           seedEntries.map((e) => e.slug).toSet(),
@@ -155,6 +155,18 @@ void main() {
             'therapeutic-riding',
             'hippotherapy',
             'para-equestrian',
+            'dressage',
+            'western-dressage',
+            'dressage-test',
+            'musical-freestyle',
+            'scribe',
+            'test-caller',
+            'show-jumping',
+            'hunter-derby',
+            'knockdown',
+            'english-pleasure',
+            'foul-line-sorting',
+            'dirty-cattle',
           },
           reason:
               'Empty skillIds must match the exact reviewed standalone '
@@ -251,6 +263,12 @@ void main() {
           'quarter-system-showmanship',
           'equine-assisted-services',
           'horse-leader-therapeutic',
+          'scribe',
+          'liverpool-jump',
+          'chip-jumping',
+          'foul-line-sorting',
+          'sorter-cattle',
+          'western-riding-class',
           'separation-anxiety',
           'napping-riding',
           'right-of-way-trail',
