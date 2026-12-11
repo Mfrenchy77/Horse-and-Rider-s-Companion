@@ -2,6 +2,7 @@ import 'package:database_repository/database_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 
 class ArticleDraftsPage extends StatelessWidget {
@@ -33,39 +34,124 @@ class _DraftList extends StatefulWidget {
 }
 
 class _DraftListState extends State<_DraftList> {
-  late final _drafts = FirebaseArticleStore().watchMine(widget.uid);
+  final _store = FirebaseArticleStore();
+  late final _drafts = _store.watchMine(widget.uid);
+  late Future<List<ArticleRecoveryRecord>> _local = PreferencesArticleRecovery
+      .shared
+      .list(widget.uid);
+
   @override
   Widget build(BuildContext context) => StreamBuilder<List<ResourceDraft>>(
     stream: _drafts,
-    builder: (context, snapshot) {
-      if (snapshot.hasError) {
-        return const Center(
-          child: Text('Could not load drafts. Please reopen My Drafts.'),
+    builder: (context, snapshot) => FutureBuilder<List<ArticleRecoveryRecord>>(
+      future: _local,
+      builder: (context, local) {
+        final copies = {
+          for (final r in local.data ?? <ArticleRecoveryRecord>[])
+            r.draft.draftId: r.draft,
+        };
+        final drafts = {
+          for (final d in snapshot.data ?? <ResourceDraft>[])
+            if (d.status == 'editing') d.draftId: d,
+        };
+        for (final entry in copies.entries) {
+          drafts.putIfAbsent(entry.key, () => entry.value);
+        }
+        if (!snapshot.hasData &&
+            !snapshot.hasError &&
+            local.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return RefreshIndicator(
+          onRefresh: () async {
+            setState(
+              () => _local = PreferencesArticleRecovery.shared.list(widget.uid),
+            );
+            await _local;
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              if (snapshot.hasError)
+                const ListTile(
+                  title: Text(
+                    'Cloud drafts are unavailable. Device recovery copies are shown below.',
+                  ),
+                ),
+              if (drafts.isEmpty)
+                const ListTile(
+                  title: Text('Your saved private drafts will appear here.'),
+                ),
+              for (final draft in drafts.values)
+                ListTile(
+                  title: Text(
+                    draft.title.trim().isEmpty
+                        ? 'Untitled article'
+                        : draft.title,
+                  ),
+                  subtitle: Text(
+                    copies.containsKey(draft.draftId)
+                        ? 'Device recovery available'
+                        : draft.linkedResourceId != null
+                        ? 'Private edit of published article'
+                        : 'Private draft',
+                  ),
+                  onTap: () =>
+                      context.push('/Resources/Write/${draft.draftId}'),
+                  trailing: IconButton(
+                    tooltip: 'Delete draft',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () async {
+                      final remove = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Delete this private draft?'),
+                          content: const Text(
+                            'The published article will stay unchanged.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: const Text('Keep draft'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: const Text('Delete draft'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (remove != true) return;
+                      try {
+                        await _store.deleteDraft(draft.draftId);
+                        await PreferencesArticleRecovery.shared.remove(
+                          widget.uid,
+                          draft.draftId,
+                        );
+                        if (mounted) {
+                          setState(
+                            () => _local = PreferencesArticleRecovery.shared
+                                .list(widget.uid),
+                          );
+                        }
+                      } on Object {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Could not delete this draft. Try again when connected.',
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ),
+            ],
+          ),
         );
-      }
-      if (!snapshot.hasData) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      final drafts = snapshot.data!
-          .where((d) => d.status == 'editing')
-          .toList();
-      if (drafts.isEmpty) {
-        return const Center(
-          child: Text('Your saved private drafts will appear here.'),
-        );
-      }
-      return ListView(
-        children: [
-          for (final draft in drafts)
-            ListTile(
-              title: Text(
-                draft.title.trim().isEmpty ? 'Untitled article' : draft.title,
-              ),
-              subtitle: const Text('Private draft'),
-              onTap: () => context.push('/Resources/Write/${draft.draftId}'),
-            ),
-        ],
-      );
-    },
+      },
+    ),
   );
 }

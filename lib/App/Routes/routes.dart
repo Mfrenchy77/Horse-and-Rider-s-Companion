@@ -397,7 +397,9 @@ class Routes {
                   routes: <RouteBase>[
                     GoRoute(
                       path: 'Write',
-                      builder: (context, state) => const ArticleEditorPage(),
+                      builder: (context, state) => ArticleEditorPage(
+                        resourceId: state.uri.queryParameters['resourceId'],
+                      ),
                     ),
                     GoRoute(
                       path: 'Write/:draftId',

@@ -60,7 +60,7 @@ test('never overwrites a target resource or performs Slice 2 editing', async () 
   await assert.rejects(publishResourceArticleHandler(db)(request()));
   assert.deepEqual(db.store.get('Resources/draft'), existing);
   const editDb = fakeDb({'ResourceDrafts/draft': draft({linkedResourceId: 'existing'})});
-  await assert.rejects(publishResourceArticleHandler(editDb)(request()), /not available yet/);
+  await assert.rejects(publishResourceArticleHandler(editDb)(request()), /target_deleted/);
 });
 test('rejects malformed payload, oversized metadata and unsupported draft without side effects', async () => {
   for (const overrides of [{title: ''}, {summary: 'x'.repeat(1001)}, {content: '[]'},
@@ -70,4 +70,61 @@ test('rejects malformed payload, oversized metadata and unsupported draft withou
   }
   const run = publishResourceArticleHandler(fakeDb({}));
   await assert.rejects(run(request({data: {...request().data, authorUid: 'spoof'}})));
+});
+
+const original = () => ({id: 'live', type: 'article', status: 'published', articleRevision: 3,
+  authorUid: 'author', authorId: 'legacy-author', authorName: 'Original author', authorPhoto: 'keep-photo',
+  createdAt: 'original-date', publishedAt: 'first-date', comments: [{id: 'comment'}], rating: 4,
+  numberOfRates: 2, usersWhoRated: [{id: 'rater'}], skillTreeIds: ['a'], unknown: {keep: true}, content: 'old'});
+const editDraft = (overrides = {}) => draft({linkedResourceId: 'live', baseArticleRevision: 3,
+  baseSkillTreeIds: ['a'], skillTreeIds: ['a'], skillTreeIdsDirty: false, ...overrides});
+const editRequest = (token = {}, uid = 'owner') => request({auth: {uid, token: {email_verified: true, name: 'Editor', ...token}},
+  data: {...request().data, expectedArticleRevision: 3}});
+test('author, editor and admin publish updates without changing original identity or social data', async () => {
+  for (const [uid, token] of [['author', {}], ['owner', {editor: true}], ['owner', {admin: true}]]) {
+    const before = original();
+    const db = fakeDb({'ResourceDrafts/draft': editDraft({draftOwnerUid: uid}), 'Resources/live': before});
+    const run = publishResourceArticleHandler(db);
+    const req = editRequest(token, uid);
+    const result = await run(req);
+    assert.deepEqual(result, {resourceId: 'live', articleRevision: 4});
+    const after = db.store.get('Resources/live');
+    for (const k of ['id', 'type', 'status', 'authorUid', 'authorId', 'authorName', 'authorPhoto',
+      'createdAt', 'publishedAt', 'comments', 'rating', 'numberOfRates', 'usersWhoRated', 'unknown']) {
+      assert.deepEqual(after[k], before[k], k);
+    }
+    assert.equal(after.lastEditByUid, uid);
+    assert.equal(after.content, body);
+    assert.deepEqual(await run(req), result);
+    assert.equal(db.store.get('Resources/live').articleRevision, 4);
+  }
+});
+test('instructor alone and revoked editor cannot update someone else; admins cannot publish another owner draft', async () => {
+  for (const token of [{}, {instructor: true}]) {
+    const db = fakeDb({'ResourceDrafts/draft': editDraft(), 'Resources/live': original()});
+    await assert.rejects(publishResourceArticleHandler(db)(editRequest(token)), /cannot edit/);
+    assert.equal(db.store.get('Resources/live').articleRevision, 3);
+  }
+  const db = fakeDb({'ResourceDrafts/draft': editDraft(), 'Resources/live': original()});
+  await assert.rejects(publishResourceArticleHandler(db)(editRequest({admin: true}, 'other')), /someone else/);
+});
+test('article_changed, skills_changed and target_deleted leave both live article and draft untouched', async () => {
+  for (const [target, draftValue, code] of [
+    [{...original(), articleRevision: 4}, editDraft(), 'article_changed'],
+    [{...original(), skillTreeIds: ['new']}, editDraft({skillTreeIdsDirty: true, skillTreeIds: ['wanted']}), 'skills_changed'],
+    [null, editDraft(), 'target_deleted'],
+  ]) {
+    const initial = {'ResourceDrafts/draft': draftValue, ...(target ? {'Resources/live': target} : {})};
+    const db = fakeDb(initial);
+    await assert.rejects(publishResourceArticleHandler(db)(editRequest({editor: true})), new RegExp(code));
+    assert.deepEqual(Object.fromEntries(db.store), initial);
+  }
+});
+test('unchanged draft skill links preserve concurrent Manage Skills changes; intentional link edits succeed when base agrees', async () => {
+  const db = fakeDb({'ResourceDrafts/draft': editDraft(), 'Resources/live': {...original(), skillTreeIds: ['concurrent']}});
+  await publishResourceArticleHandler(db)(editRequest({editor: true}));
+  assert.deepEqual(db.store.get('Resources/live').skillTreeIds, ['concurrent']);
+  const linked = fakeDb({'ResourceDrafts/draft': editDraft({skillTreeIdsDirty: true, skillTreeIds: ['new']}), 'Resources/live': original()});
+  await publishResourceArticleHandler(linked)(editRequest({editor: true}));
+  assert.deepEqual(linked.store.get('Resources/live').skillTreeIds, ['new']);
 });

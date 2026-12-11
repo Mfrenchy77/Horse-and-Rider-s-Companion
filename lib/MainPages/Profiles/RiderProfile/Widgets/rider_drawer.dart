@@ -19,6 +19,7 @@ import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/support_messa
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Logbook/rider_logbook_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Widgets/profile_list.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Widgets/requests_badge_button.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_logout.dart';
 import 'package:horseandriderscompanion/Settings/settings_view.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
@@ -144,7 +145,11 @@ class UserProfileDrawer extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.close),
                     title: const Text('Sign out'),
-                    onTap: cubit.logOutRequested,
+                    onTap: () => confirmArticleLogout(
+                      context,
+                      cubit.state.user.id,
+                      cubit.logOutRequested,
+                    ),
                   ),
                   //Log Book List Tile
                   ListTile(

@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/MainPages/Onboarding/profile_spotlight_t
 import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/AddHorseDialog/add_horse_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/EditProfileDialog/edit_rider_profile_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Logbook/rider_logbook_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_logout.dart';
 import 'package:horseandriderscompanion/Settings/settings_view.dart';
 
 class RiderProfileOverFlowMenu extends StatelessWidget {
@@ -123,7 +124,11 @@ class RiderProfileOverFlowMenu extends StatelessWidget {
               MenuItemButton(
                 onPressed: () {
                   if (tourActive) return;
-                  context.read<AppCubit>().logOutRequested();
+                  confirmArticleLogout(
+                    context,
+                    context.read<AppCubit>().state.user.id,
+                    context.read<AppCubit>().logOutRequested,
+                  );
                 },
                 child: const Text('Log Out'),
               ),

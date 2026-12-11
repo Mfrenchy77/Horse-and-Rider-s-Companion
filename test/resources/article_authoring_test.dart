@@ -15,10 +15,18 @@ import 'package:horseandriderscompanion/MainPages/Resources/Article/article_body
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_editor_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MemoryArticles implements ArticleStore {
   ResourceDraft? draft;
   int saves = 0;
+  @override
+  Future<Resource?> getPublished(String id) async => null;
+  @override
+  Future<void> deleteDraft(String id) async {
+    draft = null;
+  }
+
   @override
   String newId() => 'draft';
   @override
@@ -39,8 +47,9 @@ class MemoryArticles implements ArticleStore {
   Future<String> publish(
     String draftId,
     int revision,
-    String operationId,
-  ) async => draftId;
+    String operationId, {
+    int expectedArticleRevision = 0,
+  }) async => draftId;
 }
 
 MaterialApp app(Widget child) => MaterialApp(
@@ -54,6 +63,7 @@ MaterialApp app(Widget child) => MaterialApp(
 );
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   test(
     'strict Delta rejects malformed/embedded/unsafe styles and enforces body caps',
     () {
@@ -351,15 +361,22 @@ void main() {
     );
   }
 
-  test('createResourceWithServerTimestamps rejects direct article writes', () async {
-    final repo = ResourcesRepository(firestore: FakeFirebaseFirestore());
-    await expectLater(
-      repo.createResourceWithServerTimestamps(
-        resource: Resource(id: 'art', type: ResourceType.article, name: 'Test'),
-      ),
-      throwsUnsupportedError,
-    );
-  });
+  test(
+    'createResourceWithServerTimestamps rejects direct article writes',
+    () async {
+      final repo = ResourcesRepository(firestore: FakeFirebaseFirestore());
+      await expectLater(
+        repo.createResourceWithServerTimestamps(
+          resource: Resource(
+            id: 'art',
+            type: ResourceType.article,
+            name: 'Test',
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+    },
+  );
 
   testWidgets(
     'previewing an empty or unchanged saved draft behaves cleanly without redundant saves',
@@ -379,10 +396,7 @@ void main() {
       await tester.tap(find.text('Preview'));
       await tester.pumpAndSettle();
       expect(store.saves, 1);
-      expect(
-        find.text('Add some article text to preview it.'),
-        findsOneWidget,
-      );
+      expect(find.text('Add some article text to preview it.'), findsOneWidget);
       expect(
         find.text('This article format cannot be displayed.'),
         findsNothing,

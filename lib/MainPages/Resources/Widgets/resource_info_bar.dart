@@ -434,6 +434,11 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                         visible: isEditMode && canEdit,
                         child: PopupMenuButton<String>(
                           itemBuilder: (BuildContext menuContext) => [
+                            if (resource.type == ResourceType.article)
+                              const PopupMenuItem<String>(
+                                value: 'EditArticle',
+                                child: Text('Edit article'),
+                              ),
                             if (resource.type != ResourceType.article)
                               const PopupMenuItem<String>(
                                 value: 'Edit',
@@ -447,6 +452,11 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                           onSelected: (String value) {
                             final appState = cubit.state;
                             switch (value) {
+                              case 'EditArticle':
+                                context.push(
+                                  '/Resources/Write?resourceId=${Uri.encodeQueryComponent(resource.id!)}',
+                                );
+                                break;
                               case 'Edit':
                                 if (resource.type == ResourceType.article) {
                                   cubit.createError(

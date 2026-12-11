@@ -40,6 +40,32 @@ class ResourceDraft {
   static const contentFormat = 'quill_delta_v1';
   static const contentSchemaVersion = 1;
 
+  ResourceDraft copyWith({
+    String? title,
+    String? summary,
+    String? content,
+    int? draftRevision,
+    List<String>? skillTreeIds,
+    bool? skillTreeIdsDirty,
+  }) => ResourceDraft(
+    draftId: draftId,
+    draftOwnerUid: draftOwnerUid,
+    title: title ?? this.title,
+    summary: summary ?? this.summary,
+    content: content ?? this.content,
+    draftRevision: draftRevision ?? this.draftRevision,
+    skillTreeIds: skillTreeIds ?? this.skillTreeIds,
+    linkedResourceId: linkedResourceId,
+    baseArticleRevision: baseArticleRevision,
+    baseSkillTreeIds: baseSkillTreeIds,
+    skillTreeIdsDirty: skillTreeIdsDirty ?? this.skillTreeIdsDirty,
+    status: status,
+    publishedResourceId: publishedResourceId,
+    lastPublishOperationId: lastPublishOperationId,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
+
   Map<String, Object?> toMap() => {
     'draftOwnerUid': draftOwnerUid,
     'title': title,

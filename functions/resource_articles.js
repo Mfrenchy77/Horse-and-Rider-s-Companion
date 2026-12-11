@@ -53,27 +53,50 @@ function publishResourceArticleHandler(db, {serverTimestamp = () => new Date()} 
     const validId = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/u.test(v);
     if (Object.keys(data).some((k) => !['draftId', 'operationId', 'expectedDraftRevision', 'expectedArticleRevision'].includes(k)) ||
         !validId(draftId) || !validId(operationId) || !Number.isInteger(expectedDraftRevision) ||
-        expectedDraftRevision < 1 || expectedArticleRevision !== 0) invalid('Invalid publish request.');
+        expectedDraftRevision < 1 || !Number.isInteger(expectedArticleRevision) || expectedArticleRevision < 0) invalid('Invalid publish request.');
     const draftRef = db.collection('ResourceDrafts').doc(draftId);
     // Stable destination across timeouts and retries; it is never supplied by the client.
-    const articleRef = db.collection('Resources').doc(draftId);
     return db.runTransaction(async (tx) => {
       const snap = await tx.get(draftRef);
       if (!snap.exists) throw new HttpsError('not-found', 'Draft not found.');
       const d = snap.data();
       if (d.draftOwnerUid !== uid) throw new HttpsError('permission-denied', 'This draft belongs to someone else.');
+      const targetId = d.linkedResourceId ?? draftId;
+      if (!validId(targetId)) invalid('Invalid article target.');
+      const articleRef = db.collection('Resources').doc(targetId);
+      const existing = await tx.get(articleRef);
+      const target = existing.exists ? existing.data() : null;
+      const editing = d.linkedResourceId != null;
+      if (editing) {
+        if (!target) throw new HttpsError('not-found', 'target_deleted');
+        if (target.type !== 'article' || target.status !== 'published' ||
+            !(target.authorUid === uid || request.auth.token.editor === true || request.auth.token.admin === true)) {
+          throw new HttpsError('permission-denied', 'You cannot edit this article.');
+        }
+      }
       if (d.status === 'published' && d.lastPublishOperationId === operationId &&
-          d.publishedDraftRevision === expectedDraftRevision) {
-        return {resourceId: d.publishedResourceId, articleRevision: 1};
+          d.publishedDraftRevision === expectedDraftRevision &&
+          (d.baseArticleRevision ?? 0) === expectedArticleRevision) {
+        return {resourceId: d.publishedResourceId, articleRevision: d.publishedArticleRevision ?? 1};
       }
       if (d.status !== 'editing' || d.draftRevision !== expectedDraftRevision) {
         throw new HttpsError('failed-precondition', 'draft_changed');
       }
-      if (d.linkedResourceId != null || d.baseArticleRevision !== 0) {
-        throw new HttpsError('failed-precondition', 'Published article editing is not available yet.');
+      if (editing) {
+        if (!Number.isInteger(d.baseArticleRevision) || d.baseArticleRevision < 1 ||
+            d.baseArticleRevision !== expectedArticleRevision || target.articleRevision !== expectedArticleRevision) {
+          throw new HttpsError('failed-precondition', 'article_changed');
+        }
+        if (!Array.isArray(d.baseSkillTreeIds) || typeof d.skillTreeIdsDirty !== 'boolean') invalid('Invalid edit snapshot.');
+        const sameSkills = (a, b) => Array.isArray(a) && Array.isArray(b) &&
+          a.length === b.length && [...a].sort().every((id, i) => id === [...b].sort()[i]);
+        if (d.skillTreeIdsDirty && !sameSkills(target.skillTreeIds ?? [], d.baseSkillTreeIds)) {
+          throw new HttpsError('failed-precondition', 'skills_changed');
+        }
+      } else {
+        if (expectedArticleRevision !== 0 || d.baseArticleRevision !== 0) invalid('Invalid article base.');
+        if (existing.exists) throw new HttpsError('already-exists', 'A resource already uses this ID.');
       }
-      const existing = await tx.get(articleRef);
-      if (existing.exists) throw new HttpsError('already-exists', 'A resource already uses this ID.');
       if (d.contentFormat !== 'quill_delta_v1' || d.contentSchemaVersion !== 1) invalid('Unsupported article format.');
       const {text} = validateArticleDelta(d.content);
       const title = cleanText(d.title, 'title', 200, true);
@@ -85,20 +108,24 @@ function publishResourceArticleHandler(db, {serverTimestamp = () => new Date()} 
       const name = typeof rawName === 'string' && !/\S+@\S+\.\S+/u.test(rawName) &&
           !rawName.startsWith('deleted_') ? rawName.trim().slice(0, 100) : '';
       const timestamp = serverTimestamp();
-      const article = {
-        id: draftId, type: 'article', status: 'published', name: title,
-        description: summary || text.trim().replace(/\s+/gu, ' ').slice(0, 240),
+      const nextRevision = editing ? target.articleRevision + 1 : 1;
+      const patch = {
+        name: title, description: summary || text.trim().replace(/\s+/gu, ' ').slice(0, 240),
         content: d.content, contentFormat: d.contentFormat, contentSchemaVersion: 1,
-        articleRevision: 1, lastPublishOperationId: operationId,
-        authorUid: uid, authorName: name || 'Community contributor',
-        lastEditBy: name || 'Community contributor', lastEditByUid: uid,
-        createdAt: timestamp, publishedAt: timestamp, lastEditDate: timestamp,
-        skillTreeIds: d.skillTreeIds,
+        articleRevision: nextRevision, lastPublishOperationId: operationId,
+        lastEditBy: name || 'Community contributor', lastEditByUid: uid, lastEditDate: timestamp,
+        ...(!editing || d.skillTreeIdsDirty ? {skillTreeIds: d.skillTreeIds} : {}),
       };
-      tx.create(articleRef, article);
-      tx.update(draftRef, {status: 'published', publishedResourceId: draftId,
+      if (editing) {
+        tx.update(articleRef, patch);
+      } else {
+        tx.create(articleRef, {...patch, id: targetId, type: 'article', status: 'published',
+          authorUid: uid, authorName: name || 'Community contributor',
+          createdAt: timestamp, publishedAt: timestamp});
+      }
+      tx.update(draftRef, {status: 'published', publishedResourceId: targetId, publishedArticleRevision: nextRevision,
         publishedDraftRevision: expectedDraftRevision, lastPublishOperationId: operationId, updatedAt: timestamp});
-      return {resourceId: draftId, articleRevision: 1};
+      return {resourceId: targetId, articleRevision: nextRevision};
     });
   };
 }

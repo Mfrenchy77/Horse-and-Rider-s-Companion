@@ -1448,3 +1448,27 @@ test('weekly roundup prevents duplicate sends under concurrent runs and passes R
       resendRequests[0].headers['Idempotency-Key'].startsWith('weekly-'),
   );
 });
+
+test('article first publish records skills once; body-only updates/retries do not resend; new links retain normal handling', async () => {
+  const db = createMockDb();
+  seedCoreSkills(db);
+  let sends = 0;
+  const handler = onResourceWrittenHandler(db, {
+    messaging: {async sendEachForMulticast() { sends++; throw new Error('No recipients expected'); }},
+    sendEmail: async () => { sends++; throw new Error('No recipients expected'); },
+  });
+  const first = {type: 'article', status: 'published', authorUid: 'author', articleRevision: 1,
+    name: 'Article', content: 'first', skillTreeIds: ['rider.mounted.shoulder_in']};
+  const a = await handler(makeResourceEvent('article-edit', first));
+  assert.equal(a.status, 'processed');
+  const bodyEdit = {...first, content: 'edited', articleRevision: 2, lastPublishOperationId: 'edit-op'};
+  const b = await handler(makeResourceEvent('article-edit', bodyEdit, {beforeData: first}));
+  assert.equal(b.reason, 'no_new_skills');
+  const retry = await handler(makeResourceEvent('article-edit', bodyEdit, {beforeData: first}));
+  assert.equal(retry.reason, 'no_new_skills');
+  const linked = {...bodyEdit, skillTreeIds: [...first.skillTreeIds, 'rider.in_hand.turn_on_forehand']};
+  const c = await handler(makeResourceEvent('article-edit', linked, {beforeData: bodyEdit}));
+  assert.equal(c.status, 'processed');
+  assert.deepEqual(db.store.get(`${RESOURCE_STATE_COLLECTION}/article-edit`).knownSkillIds.sort(), linked.skillTreeIds.sort());
+  assert.equal(sends, 0);
+});

@@ -12,6 +12,7 @@ import 'package:horseandriderscompanion/MainPages/Invitations/manage_invitations
 import 'package:horseandriderscompanion/MainPages/Invitations/pending_invitation_storage.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_logout.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
@@ -643,7 +644,11 @@ class _InvitePageState extends State<InvitePage> {
               ),
               TextButton(
                 key: const Key('inviteSignOutButton'),
-                onPressed: () => context.read<AppCubit>().logOutRequested(),
+                onPressed: () => confirmArticleLogout(
+                  context,
+                  context.read<AppCubit>().state.user.id,
+                  context.read<AppCubit>().logOutRequested,
+                ),
                 child: const Text('Use Another Account'),
               ),
             ],

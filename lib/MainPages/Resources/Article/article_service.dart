@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:horseandriderscompanion/Initialization/firebase_emulators.dart';
@@ -8,8 +9,15 @@ abstract interface class ArticleStore {
   String newId();
   Future<ResourceDraft?> get(String id);
   Stream<List<ResourceDraft>> watchMine(String uid);
+  Future<Resource?> getPublished(String id);
+  Future<void> deleteDraft(String id);
   Future<void> save(ResourceDraft draft, {required int expectedRevision});
-  Future<String> publish(String draftId, int revision, String operationId);
+  Future<String> publish(
+    String draftId,
+    int revision,
+    String operationId, {
+    int expectedArticleRevision = 0,
+  });
 }
 
 class FirebaseArticleStore implements ArticleStore {
@@ -23,19 +31,41 @@ class FirebaseArticleStore implements ArticleStore {
   @override
   Stream<List<ResourceDraft>> watchMine(String uid) => _drafts.watchMine(uid);
   @override
-  Future<void> save(ResourceDraft draft, {required int expectedRevision}) =>
-      _drafts.save(draft, expectedRevision: expectedRevision);
+  Future<void> save(ResourceDraft draft, {required int expectedRevision}) {
+    if (FirebaseAuth.instance.currentUser?.uid != draft.draftOwnerUid) {
+      throw StateError('The signed-in account changed. Reopen your drafts.');
+    }
+    return _drafts.save(draft, expectedRevision: expectedRevision);
+  }
+
+  @override
+  Future<Resource?> getPublished(String id) async {
+    final snap = await FirebaseFirestore.instance
+        .collection('Resources')
+        .doc(id)
+        .get(const GetOptions(source: Source.server));
+    return snap.exists
+        ? ResourceFirestoreMapper.fromMap(snap.data()!, idFromDoc: id)
+        : null;
+  }
+
+  @override
+  Future<void> deleteDraft(String id) => _drafts.delete(id);
   @override
   Future<String> publish(
     String draftId,
     int revision,
-    String operationId,
-  ) async {
+    String operationId, {
+    int expectedArticleRevision = 0,
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || !user.emailVerified) {
       throw StateError('Sign in and verify your email to publish.');
     }
     final token = await user.getIdToken();
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      throw StateError('The signed-in account changed. Reopen your drafts.');
+    }
     final project = FirebaseAuth.instance.app.options.projectId;
     final endpoint = FirebaseEmulators.enabled
         ? Uri.http(
@@ -57,7 +87,7 @@ class FirebaseArticleStore implements ArticleStore {
             'data': {
               'draftId': draftId,
               'expectedDraftRevision': revision,
-              'expectedArticleRevision': 0,
+              'expectedArticleRevision': expectedArticleRevision,
               'operationId': operationId,
             },
           }),
@@ -83,4 +113,33 @@ class FirebaseArticleStore implements ArticleStore {
           : 'Could not publish. Try again.',
     );
   }
+}
+
+/// Creates a private snapshot; rules and the publisher enforce authority.
+Future<ResourceDraft> createArticleEditDraft(
+  ArticleStore store,
+  String resourceId,
+  String uid, {
+  String? draftId,
+}) async {
+  final resource = await store.getPublished(resourceId);
+  if (resource == null) throw StateError('target_deleted');
+  if (resource.type != ResourceType.article ||
+      resource.status != ResourceStatus.published ||
+      (resource.articleRevision ?? 0) < 1) {
+    throw StateError('This article cannot be edited.');
+  }
+  final draft = ResourceDraft(
+    draftId: draftId ?? store.newId(),
+    draftOwnerUid: uid,
+    linkedResourceId: resourceId,
+    baseArticleRevision: resource.articleRevision!,
+    baseSkillTreeIds: List.of(resource.skillTreeIds),
+    skillTreeIds: List.of(resource.skillTreeIds),
+    title: resource.name ?? '',
+    summary: resource.description ?? '',
+    content: resource.content ?? '',
+  );
+  await store.save(draft, expectedRevision: 0);
+  return draft;
 }

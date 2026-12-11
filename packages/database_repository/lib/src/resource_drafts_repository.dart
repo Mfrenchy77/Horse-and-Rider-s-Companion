@@ -18,7 +18,9 @@ class ResourceDraftsRepository {
             s.docs.map((d) => ResourceDraft.fromMap(d.id, d.data())).toList(),
       );
   Future<ResourceDraft?> get(String id) async {
-    final snap = await _ref.doc(id).get();
+    final snap = await _ref
+        .doc(id)
+        .get(const GetOptions(source: Source.server));
     return snap.exists ? ResourceDraft.fromMap(id, snap.data()!) : null;
   }
 

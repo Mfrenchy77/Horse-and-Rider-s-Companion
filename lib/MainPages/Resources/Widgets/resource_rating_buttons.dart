@@ -156,11 +156,14 @@ class ResourceRatingButtons extends StatelessWidget {
             onSelected: (value) {
               final appState = cubit.state;
               switch (value) {
+                case 'EditArticle':
+                  context.push(
+                    '/Resources/Write?resourceId=${Uri.encodeQueryComponent(resource.id!)}',
+                  );
+                  break;
                 case 'EditResource':
                   if (resource.type == ResourceType.article) {
-                    cubit.createError(
-                      'Published article editing is coming in the next update.',
-                    );
+                    cubit.createError('Open this article to edit it.');
                     break;
                   }
                   final profile = appState.usersProfile;
@@ -189,6 +192,11 @@ class ResourceRatingButtons extends StatelessWidget {
                   appState.usersProfile != null &&
                   cubit.canEditResource(resource);
               return <PopupMenuEntry<String>>[
+                if (canEdit && resource.type == ResourceType.article)
+                  const PopupMenuItem<String>(
+                    value: 'EditArticle',
+                    child: Text('Edit article'),
+                  ),
                 if (canEdit && resource.type != ResourceType.article)
                   const PopupMenuItem<String>(
                     value: 'EditResource',

@@ -107,3 +107,31 @@ test('legacy public reads and existing Link/PDF edits, comments, ratings and Man
   await assertFails(updateDoc(doc(context('other'), 'Resources/live'), {skillTreeIds: []}));
   assert.equal((await getDoc(doc(guest, 'Resources/live'))).data().articleRevision, 1);
 });
+
+test('author, verified editor and admin can create private edit snapshots but not read one another drafts', async () => {
+  for (const [uid, extra] of [['owner', {}], ['editor', {editor: true}], ['admin', {admin: true}]]) {
+    const db = context(uid, extra);
+    const id = `edit-${uid}`;
+    await assertSucceeds(getDoc(doc(db, `ResourceDrafts/${id}`)));
+    await assertSucceeds(createDraft(db, id, {draftOwnerUid: uid, linkedResourceId: 'live',
+      baseArticleRevision: 1, baseSkillTreeIds: ['rider.mounted.walk']}));
+    await assertSucceeds(getDoc(doc(db, `ResourceDrafts/${id}`)));
+    const before = (await getDoc(doc(db, `ResourceDrafts/${id}`))).data();
+    await assertSucceeds(createDraft(db, id, {...before, draftRevision: 2, title: 'Private edit',
+      skillTreeIdsDirty: true, skillTreeIds: ['rider.mounted.trot']}, true));
+    await assertFails(createDraft(db, id, {...before, draftRevision: 3, baseArticleRevision: 2}, true));
+    await assertFails(createDraft(db, id, {...before, draftRevision: 3, linkedResourceId: 'other'}, true));
+    for (const other of ['owner', 'editor', 'admin']) {
+      if (other === uid) continue;
+      await assertFails(getDoc(doc(context(other, {admin: true}), `ResourceDrafts/${id}`)));
+      await assertFails(deleteDoc(doc(context(other, {admin: true}), `ResourceDrafts/${id}`)));
+    }
+  }
+  await assertFails(createDraft(context('stranger'), 'bad-edit', {draftOwnerUid: 'stranger', linkedResourceId: 'live', baseArticleRevision: 1}));
+  await assertFails(createDraft(context('stranger', {instructor: true}), 'instructor-edit', {draftOwnerUid: 'stranger', linkedResourceId: 'live', baseArticleRevision: 1}));
+  await assertFails(createDraft(context('owner'), 'stale-base', {linkedResourceId: 'live', baseArticleRevision: 2}));
+  await assertFails(createDraft(context('owner'), 'forged-links', {linkedResourceId: 'live', baseArticleRevision: 1, baseSkillTreeIds: ['forged']}));
+  const liveBefore = (await getDoc(doc(context('owner'), 'Resources/live'))).data();
+  await assertSucceeds(deleteDoc(doc(context('editor', {editor: true}), 'ResourceDrafts/edit-editor')));
+  assert.deepEqual((await getDoc(doc(context('owner'), 'Resources/live'))).data(), liveBefore);
+});

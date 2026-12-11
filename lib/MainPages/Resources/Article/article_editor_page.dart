@@ -1,5 +1,7 @@
 // ignore_for_file: experimental_member_use
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:database_repository/database_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -10,13 +12,16 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_body.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_draft_session.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/cubit/create_resource_dialog_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_selector.dart';
 
 class ArticleEditorPage extends StatelessWidget {
-  const ArticleEditorPage({super.key, this.draftId});
+  const ArticleEditorPage({super.key, this.draftId, this.resourceId});
   final String? draftId;
+  final String? resourceId;
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
     stream: FirebaseAuth.instance.authStateChanges(),
@@ -32,9 +37,10 @@ class ArticleEditorPage extends StatelessWidget {
         );
       }
       return ArticleEditorView(
-        key: ValueKey('${user.uid}:$draftId'),
+        key: ValueKey('${user.uid}:$draftId:$resourceId'),
         uid: user.uid,
         draftId: draftId,
+        resourceId: resourceId,
         store: FirebaseArticleStore(),
       );
     },
@@ -48,10 +54,14 @@ class ArticleEditorView extends StatefulWidget {
     required this.store,
     this.draftId,
     this.skillSelector = true,
+    this.resourceId,
+    this.recovery,
   });
   final String uid;
   final String? draftId;
   final ArticleStore store;
+  final String? resourceId;
+  final ArticleRecoveryStore? recovery;
   final bool skillSelector;
   @override
   State<ArticleEditorView> createState() => _ArticleEditorViewState();
@@ -76,6 +86,12 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   String? _operation;
   String _saved = 'Private draft · Not saved';
   List<String> _skillIds = [];
+  ResourceDraft? _meta;
+  ArticleDraftSession? _session;
+  ArticleRecoveryRecord? _recoverable;
+  String? _conflict;
+  late final ArticleRecoveryStore _recovery =
+      widget.recovery ?? PreferencesArticleRecovery();
 
   @override
   void initState() {
@@ -106,10 +122,8 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     _controller.addListener(_changed);
     _title.addListener(_changed);
     _summary.addListener(_changed);
-    if (widget.draftId != null) {
-      _loading = true;
-      _load();
-    }
+    _loading = true;
+    _load();
   }
 
   @override
@@ -136,14 +150,48 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
 
   Future<void> _load() async {
     try {
-      final draft = await widget.store.get(_id);
+      ResourceDraft? draft;
+      try {
+        draft = widget.resourceId != null
+            ? await createArticleEditDraft(
+                widget.store,
+                widget.resourceId!,
+                widget.uid,
+                draftId: _id,
+              )
+            : widget.draftId != null
+            ? await widget.store.get(_id)
+            : null;
+      } on Object {
+        final backup = await _recovery.read(widget.uid, _id);
+        if (backup == null) rethrow;
+        draft = backup.draft.copyWith(draftRevision: backup.baseDraftRevision);
+        _recoverable = backup;
+      }
       if (!mounted) return;
+      draft ??= widget.draftId == null
+          ? ResourceDraft(
+              draftId: _id,
+              draftOwnerUid: widget.uid,
+              draftRevision: 0,
+            )
+          : null;
+      if (draft == null) {
+        final backup = await _recovery.read(widget.uid, _id);
+        if (backup != null) {
+          draft = backup.draft.copyWith(
+            draftRevision: backup.baseDraftRevision,
+          );
+          _recoverable = backup;
+        }
+      }
       if (draft == null || draft.draftOwnerUid != widget.uid) {
         throw StateError('Draft not found.');
       }
       if (draft.status != 'editing') {
         throw StateError('This draft has already been published.');
       }
+      _meta = draft;
       ArticleDelta.parse(draft.content, allowEmpty: true);
       _controller.document = quill.Document.fromJson(
         jsonDecode(draft.content) as List,
@@ -160,7 +208,22 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       _dirty = false;
       _loadFailed = false;
       _error = null;
-      _saved = 'Private draft · Saved to cloud';
+      _saved = _revision > 0
+          ? 'Private draft · Saved to cloud'
+          : 'Private draft · Not saved';
+      _session?.removeListener(_sessionChanged);
+      _session?.dispose();
+      _session = ArticleDraftSession(
+        draft: draft,
+        revision: _revision,
+        store: widget.store,
+        recovery: _recovery,
+      )..addListener(_sessionChanged);
+      _recoverable ??= await _recovery.read(widget.uid, _id);
+      if (_recoverable != null) {
+        _saved = 'Device recovery available · Review before saving';
+      }
+      _controller.readOnly = _recoverable != null;
     } on Object catch (e) {
       if (mounted) {
         _loadFailed = true;
@@ -170,12 +233,87 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     if (mounted) setState(() => _loading = false);
   }
 
-  void _changed() {
-    if (!mounted || _loading) return;
+  void _sessionChanged() {
+    if (!mounted || _session == null || !_session!.active) return;
     setState(() {
-      _dirty = true;
-      _saved = 'Private draft · Unsaved changes';
+      _dirty = _session!.dirty;
+      if (_revision != _session!.revision) _operation = null;
+      _revision = _session!.revision;
+      _saved = _session!.status;
+      if (_conflict == null) _error = _session!.error;
     });
+  }
+
+  ResourceDraft _snapshot() {
+    final base =
+        _meta ?? ResourceDraft(draftId: _id, draftOwnerUid: widget.uid);
+    final ids = _skills?.state.resource?.skillTreeIds ?? _skillIds;
+    final sorted = List<String>.of(ids)..sort();
+    final original = List<String>.of(base.baseSkillTreeIds)..sort();
+    return base.copyWith(
+      title: _title.text,
+      summary: _summary.text,
+      content: _content,
+      skillTreeIds: List.of(ids),
+      skillTreeIdsDirty:
+          base.linkedResourceId != null &&
+          (sorted.length != original.length ||
+              !List.generate(
+                sorted.length,
+                (i) => sorted[i] == original[i],
+              ).every((v) => v)),
+    );
+  }
+
+  void _changed() {
+    if (!mounted || _loading || _session == null || _recoverable != null) {
+      return;
+    }
+    _session!.edit(_snapshot());
+  }
+
+  Future<void> _restore() async {
+    final record = _recoverable!;
+    // An older local base must become a separate draft, never overwrite newer cloud work.
+    if (record.baseDraftRevision != _revision) {
+      final id = widget.store.newId();
+      final copy = ResourceDraft(
+        draftId: id,
+        draftOwnerUid: widget.uid,
+        title:
+            '${record.draft.title.length > 170 ? record.draft.title.substring(0, 170) : record.draft.title} (recovery copy)',
+        summary: record.draft.summary,
+        content: record.draft.content,
+        skillTreeIds: record.draft.skillTreeIds,
+        draftRevision: 0,
+      );
+      await _recovery.write(
+        ArticleRecoveryRecord(draft: copy, baseDraftRevision: 0),
+      );
+      if (mounted) context.go('/Resources/Write/$id');
+      return;
+    }
+    _loading = true;
+    _title.text = record.draft.title;
+    _summary.text = record.draft.summary;
+    _controller.document = quill.Document.fromJson(
+      jsonDecode(record.draft.content) as List,
+    );
+    _skillIds = record.draft.skillTreeIds;
+    for (final id in {
+      ...?_skills?.state.resource?.skillTreeIds,
+      ..._skillIds,
+    }) {
+      if ((_skills?.state.resource?.skillTreeIds.contains(id) ?? false) !=
+          _skillIds.contains(id)) {
+        _skills?.resourceSkillsChanged(id);
+      }
+    }
+    _recoverable = null;
+    _loading = false;
+    _controller.readOnly = false;
+    _changed();
+    setState(() {});
   }
 
   String get _content {
@@ -205,25 +343,22 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     });
     try {
       ArticleDelta.parse(_content, allowEmpty: true);
-      _skillIds = _skills?.state.resource?.skillTreeIds ?? _skillIds;
-      await widget.store.save(
-        ResourceDraft(
-          draftId: _id,
-          draftOwnerUid: widget.uid,
-          title: _title.text,
-          summary: _summary.text,
-          content: _content,
-          draftRevision: _revision + 1,
-          skillTreeIds: _skillIds,
-        ),
-        expectedRevision: _revision,
-      );
+      if (_session == null || !_session!.active || _recoverable != null) {
+        return false;
+      }
+      if (_revision == 0 && !_session!.dirty) _session!.edit(_snapshot());
+      final result = await _session!.flush();
       if (!mounted) return false;
-      _revision++;
-      _dirty = false;
-      _operation = null;
-      _saved = 'Private draft · Saved to cloud';
-      return true;
+      _revision = _session!.revision;
+      _dirty = _session!.dirty;
+      _saved = _session!.status;
+      if (result) {
+        _operation = null;
+        _meta = _snapshot();
+      } else {
+        _error = _session!.error;
+      }
+      return result;
     } on Object catch (e) {
       if (mounted) _error = 'Could not save: $e';
       return false;
@@ -246,7 +381,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       return;
     }
     if ((_dirty || _revision == 0) && !await _save()) return;
-    if (!mounted) return;
+    if (!mounted || _session?.active != true) return;
     _controller.readOnly = true;
     setState(() {
       _busy = true;
@@ -255,13 +390,37 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     // Reuse on timeout; a retry must not create a second article.
     _operation ??= widget.store.newId();
     try {
-      final id = await widget.store.publish(_id, _revision, _operation!);
+      final id = await widget.store.publish(
+        _id,
+        _revision,
+        _operation!,
+        expectedArticleRevision: _meta?.baseArticleRevision ?? 0,
+      );
       if (!mounted) return;
       _dirty = false;
       _published = true;
-      context.go('/Resources/Article/$id');
+      _session?.invalidate();
+      await _recovery.remove(widget.uid, _id);
+      if (mounted) context.go('/Resources/Article/$id');
     } on Object catch (e) {
-      if (mounted) setState(() => _error = 'Could not publish: $e');
+      if (mounted) {
+        setState(() {
+          _conflict = [
+            'article_changed',
+            'skills_changed',
+            'target_deleted',
+          ].where((c) => '$e'.contains(c)).firstOrNull;
+          _error = switch (_conflict) {
+            'article_changed' =>
+              'The published article changed. Your draft is safe. Review the latest article before publishing.',
+            'skills_changed' =>
+              'The article’s skill links changed. Your draft is safe. Review the current links before publishing.',
+            'target_deleted' =>
+              'The published article was deleted. Your private draft is still saved.',
+            _ => 'Could not publish: $e',
+          };
+        });
+      }
     } finally {
       if (mounted) {
         _controller.readOnly = false;
@@ -272,13 +431,19 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
 
   Future<void> _leave() async {
     if (_busy) return;
+    if (_dirty && await _save()) {
+      if (mounted) context.go('/Resources');
+      return;
+    }
+    if (!mounted) return;
     if (_dirty) {
       final choice = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Save your draft?'),
           content: const Text(
-            'Your latest changes have not been saved to the cloud.',
+            'Your latest changes have not been saved to the cloud. '
+            'You can keep a copy on this device or keep writing.',
           ),
           actions: [
             TextButton(
@@ -287,7 +452,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, 'discard'),
-              child: const Text('Discard changes'),
+              child: const Text('Keep device copy and leave'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, 'save'),
@@ -302,7 +467,8 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
         return;
       }
     }
-    if (mounted) {
+    await _session?.persist();
+    if (mounted && ((_session?.localSaved ?? false) || !_dirty)) {
       setState(() => _dirty = false);
       context.go('/Resources');
     }
@@ -310,6 +476,12 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
 
   @override
   void dispose() {
+    final session = _session;
+    if (session != null) {
+      session.removeListener(_sessionChanged);
+      session.cancelAutosave();
+      unawaited(session.persist().whenComplete(session.dispose));
+    }
     _controller.removeListener(_changed);
     _controller.dispose();
     _title.dispose();
@@ -328,7 +500,9 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     },
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('Write an article'),
+        title: Text(
+          _meta?.linkedResourceId != null ? 'Edit article' : 'Write an article',
+        ),
         leading: IconButton(
           onPressed: _leave,
           icon: const Icon(Icons.arrow_back),
@@ -382,6 +556,41 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(_saved),
+                    if (_recoverable != null)
+                      Column(
+                        children: [
+                          Text(
+                            _recoverable!.baseDraftRevision != _revision
+                                ? 'Cloud has a newer draft. Restore this device copy as a separate article draft, or keep the cloud version.'
+                                : 'Unsaved changes were found on this device. Restore them, or keep the cloud version.',
+                          ),
+                          TextButton(
+                            onPressed: _restore,
+                            child: const Text('Restore device copy'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await _recovery.remove(widget.uid, _id);
+                              if (mounted) {
+                                setState(() {
+                                  _recoverable = null;
+                                  _controller.readOnly = false;
+                                });
+                              }
+                            },
+                            child: const Text('Keep cloud version'),
+                          ),
+                        ],
+                      ),
+                    if (_conflict != null &&
+                        _meta?.linkedResourceId != null &&
+                        _conflict != 'target_deleted')
+                      TextButton(
+                        onPressed: () => context.push(
+                          '/Resources/Article/${_meta!.linkedResourceId}',
+                        ),
+                        child: const Text('Review current article'),
+                      ),
                     const SizedBox(height: 8),
                     if (_error != null)
                       Padding(
@@ -398,13 +607,13 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                       TextField(
                         key: const Key('articleTitle'),
                         controller: _title,
-                        enabled: !_busy,
+                        enabled: !_busy && _recoverable == null,
                         maxLength: 200,
                         decoration: const InputDecoration(labelText: 'Title'),
                       ),
                       TextField(
                         controller: _summary,
-                        enabled: !_busy,
+                        enabled: !_busy && _recoverable == null,
                         maxLength: 1000,
                         decoration: const InputDecoration(
                           labelText: 'Short summary (optional)',
@@ -415,7 +624,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                         'Use the buttons to format it.',
                       ),
                       IgnorePointer(
-                        ignoring: _busy,
+                        ignoring: _busy || _recoverable != null,
                         child: Wrap(
                           children: [
                             for (final attr in <quill.Attribute<dynamic>>[
@@ -445,7 +654,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                       SizedBox(
                         height: 340,
                         child: IgnorePointer(
-                          ignoring: _busy,
+                          ignoring: _busy || _recoverable != null,
                           child: quill.QuillEditor(
                             controller: _controller,
                             focusNode: _focus,
@@ -503,7 +712,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                           bloc: _skills,
                           builder: (context, state) => ResourceSkillSelector(
                             state: state,
-                            enabled: !_busy,
+                            enabled: !_busy && _recoverable == null,
                             onSearchChanged: _skills!.searchSkills,
                             onSubjectFilterChanged:
                                 _skills!.skillSubjectFilterChanged,
@@ -562,8 +771,16 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                           child: Text(_preview ? 'Keep writing' : 'Preview'),
                         ),
                         FilledButton(
-                          onPressed: _busy ? null : _publish,
-                          child: Text(_busy ? 'Saving…' : 'Publish'),
+                          onPressed: _busy || _recoverable != null
+                              ? null
+                              : _publish,
+                          child: Text(
+                            _busy
+                                ? 'Saving…'
+                                : _meta?.linkedResourceId != null
+                                ? 'Publish updates'
+                                : 'Publish',
+                          ),
                         ),
                       ],
                     ),

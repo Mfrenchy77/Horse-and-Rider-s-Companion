@@ -12,6 +12,7 @@ import 'package:form_inputs/form_inputs.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/onboarding_prefs.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_failure.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_draft_session.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/string_constants.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/fcm_service.dart';
@@ -105,6 +106,14 @@ class AppCubit extends Cubit<AppState> {
     final previous = _lastAuthUser;
     if (user == previous) return;
     _lastAuthUser = user;
+    if (previous != null && previous.id != user.id && previous.id.isNotEmpty) {
+      unawaited(
+        ArticleDraftAccounts.clearAccount(previous.id).catchError((Object _) {
+          // External auth changes cannot be delayed; editors are invalidated
+          // synchronously and account-scoped keys can never restore across UIDs.
+        }),
+      );
+    }
     unawaited(_knownTermsRepository.setActiveUserId(_knownTermsUidFor(user)));
     if (previous != null &&
         previous.id == user.id &&
@@ -614,6 +623,8 @@ class AppCubit extends Cubit<AppState> {
 
   Future<void> logOutRequested() async {
     try {
+      final uid = _lastAuthUser?.id ?? '';
+      if (uid.isNotEmpty) await ArticleDraftAccounts.clearAccount(uid);
       await _authenticationRepository.logOut();
       if (isClosed) return;
       _handleAuthUser(User.empty);
@@ -621,6 +632,16 @@ class AppCubit extends Cubit<AppState> {
     } on LogOutFailure {
       if (isClosed) return;
       emit(state.copyWith(isError: true, errorMessage: 'Unable to sign out'));
+    } on Object {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            isError: true,
+            errorMessage:
+                'Could not clear article recovery on this device. Please try signing out again.',
+          ),
+        );
+      }
     }
   }
 

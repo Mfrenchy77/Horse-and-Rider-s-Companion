@@ -271,10 +271,20 @@ service cloud.firestore {
         && data.contentFormat == 'quill_delta_v1' && data.contentSchemaVersion == 1
         && data.draftRevision is int && data.draftRevision > 0
         && data.skillTreeIds is list && data.skillTreeIds.size() <= 50
-        && data.linkedResourceId == null && data.baseArticleRevision == 0
-        && data.baseSkillTreeIds == [] && data.skillTreeIdsDirty is bool
+        && data.baseSkillTreeIds is list && data.baseSkillTreeIds.size() <= 50
+        && data.skillTreeIdsDirty is bool
+        && ((data.linkedResourceId == null && data.baseArticleRevision == 0 && data.baseSkillTreeIds == [])
+          || (data.linkedResourceId is string && data.linkedResourceId.matches('^[A-Za-z0-9_-]{1,128}$')
+            && data.baseArticleRevision is int && data.baseArticleRevision >= 1))
         && data.status == 'editing'
         && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+    function validEditBase(data) {
+      let target = get(/databases/$(database)/documents/Resources/$(data.linkedResourceId)).data;
+      return target.type == 'article' && target.status == 'published'
+        && (target.authorUid == request.auth.uid || isVerifiedEditor() || isAdmin())
+        && target.articleRevision == data.baseArticleRevision
+        && target.get('skillTreeIds', []) == data.baseSkillTreeIds;
     }
     match /ResourceDrafts/{draftId} {
       // Allow verified get on a not-yet-created draftId so transactional create
@@ -283,10 +293,14 @@ service cloud.firestore {
         && (resource == null || resource.data.draftOwnerUid == request.auth.uid);
       allow list: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid;
       allow create: if verifiedAuth() && validResourceDraft(request.resource.data)
-        && request.resource.data.draftRevision == 1 && request.resource.data.createdAt == request.time;
+        && request.resource.data.draftRevision == 1 && request.resource.data.createdAt == request.time
+        && (request.resource.data.linkedResourceId == null || validEditBase(request.resource.data));
       allow update: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid
         && resource.data.status == 'editing' && validResourceDraft(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.linkedResourceId == resource.data.linkedResourceId
+        && request.resource.data.baseArticleRevision == resource.data.baseArticleRevision
+        && request.resource.data.baseSkillTreeIds == resource.data.baseSkillTreeIds
         && request.resource.data.draftRevision == resource.data.draftRevision + 1;
       allow delete: if verifiedAuth() && resource.data.draftOwnerUid == request.auth.uid
         && resource.data.status == 'editing';
