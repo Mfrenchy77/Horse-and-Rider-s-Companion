@@ -78,12 +78,12 @@ void main() {
   );
 
   test('Working Equitation 13 existing Dictionary clarifications preserve '
-      '560-entry public seed and key horsemanship distinctions', () {
+      '567-entry public seed and key horsemanship distinctions', () {
     final seedList =
         (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                 as List<dynamic>)
             .cast<Map<String, dynamic>>();
-    expect(seedList, hasLength(560));
+    expect(seedList, hasLength(567));
     final byId = {for (final item in seedList) item['id'] as String: item};
 
     expect(
@@ -125,7 +125,7 @@ void main() {
           (jsonDecode(File('functions/dictionary_seed.json').readAsStringSync())
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-      expect(seedList, hasLength(560));
+      expect(seedList, hasLength(567));
       final seedById = {
         for (final item in seedList) item['id'] as String: item,
       };

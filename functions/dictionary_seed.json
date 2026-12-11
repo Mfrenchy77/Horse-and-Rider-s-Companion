@@ -20865,5 +20865,223 @@
     "contextual": false,
     "attributions": [],
     "schemaVersion": 1
+  },
+  {
+    "id": "saddle-seat",
+    "slug": "saddle-seat",
+    "term": "Saddle Seat",
+    "definition": "A riding style used to present certain show horses and their gaits.",
+    "explanation": "It appears in several breed and show divisions. The class determines which gaits and qualities are judged; Saddle Seat does not mean every horse performs five gaits.",
+    "synonyms": [
+      "saddleseat",
+      "saddle seat riding"
+    ],
+    "categories": [
+      "Riding",
+      "Competition"
+    ],
+    "examples": [
+      "She rides Saddle Seat in her breed’s show classes."
+    ],
+    "relatedTerms": [
+      "equitation"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "three-gaited",
+    "slug": "three-gaited",
+    "term": "Three-Gaited",
+    "definition": "A Saddlebred show division featuring walk, trot, and canter.",
+    "explanation": "The division name describes the gaits shown in the class. It does not establish that the horse is unable to perform any other gait.",
+    "synonyms": [
+      "three gaited",
+      "three-gaited division"
+    ],
+    "categories": [
+      "Competition"
+    ],
+    "examples": [
+      "They entered the Three-Gaited class."
+    ],
+    "relatedTerms": [
+      "walk",
+      "trot",
+      "canter"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "five-gaited",
+    "slug": "five-gaited",
+    "term": "Five-Gaited",
+    "definition": "A Saddlebred show division featuring walk, trot, canter, Slow Gait, and rack.",
+    "explanation": "Slow Gait and rack are distinct four-beat gaits. Five-Gaited names a division; it is not a general requirement for every gaited horse.",
+    "synonyms": [
+      "five gaited",
+      "five-gaited division"
+    ],
+    "categories": [
+      "Competition"
+    ],
+    "examples": [
+      "We watched the rack in the Five-Gaited class."
+    ],
+    "relatedTerms": [
+      "rack-gait",
+      "pace-gait"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "slow-gait-saddlebred",
+    "slug": "slow-gait-saddlebred",
+    "term": "Slow Gait (Saddlebred)",
+    "definition": "A specific four-beat gait shown in American Saddlebred competition.",
+    "explanation": "The hind foot of a same-side pair lands before the front foot. Slow Gait is distinct from rack and from simply slowing any gait.",
+    "synonyms": [
+      "Saddlebred slow gait",
+      "slow gait"
+    ],
+    "categories": [
+      "Gaits",
+      "Competition"
+    ],
+    "examples": [
+      "The instructor explained the footfalls of the Saddlebred’s Slow Gait."
+    ],
+    "relatedTerms": [
+      "rack-gait",
+      "pace-gait"
+    ],
+    "skillIds": [
+      "rider.theory.gaits_footfalls"
+    ],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Names a specific Saddlebred show gait—not a general instruction to ride slowly.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "park-show-class",
+    "slug": "park-show-class",
+    "term": "Park (Show Class)",
+    "definition": "A show-class designation for an animated performance by the horse.",
+    "explanation": "The breed and division rules determine the gaits and judging priorities. Read the full class name rather than assuming every Park class asks for the same work.",
+    "synonyms": [
+      "Park class",
+      "Park horse class"
+    ],
+    "categories": [
+      "Competition"
+    ],
+    "examples": [
+      "We checked the breed rules for the Park class."
+    ],
+    "relatedTerms": [
+      "english-pleasure"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Names an animated show-class division—check the specific breed or association rules.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "fine-harness",
+    "slug": "fine-harness",
+    "term": "Fine Harness",
+    "definition": "A driving show division that presents the horse’s animated movement in harness.",
+    "explanation": "The term names a competition division. It does not simply describe the quality of a harness or establish a general driving skill level.",
+    "synonyms": [
+      "fine harness class"
+    ],
+    "categories": [
+      "Driving",
+      "Competition"
+    ],
+    "examples": [
+      "The horse entered the Fine Harness class."
+    ],
+    "relatedTerms": [
+      "driving-harness"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": true,
+    "attributions": [],
+    "schemaVersion": 1
+  },
+  {
+    "id": "roadster-show-class",
+    "slug": "roadster-show-class",
+    "term": "Roadster (Show Class)",
+    "definition": "A trot-based show division with classes under saddle or to a vehicle.",
+    "explanation": "The class rules specify the turnout and work. Roadster showing is distinct from racing and from driving on public roads.",
+    "synonyms": [
+      "roadster class",
+      "roadster showing"
+    ],
+    "categories": [
+      "Competition"
+    ],
+    "examples": [
+      "They watched the Roadster Under Saddle class."
+    ],
+    "relatedTerms": [
+      "trot"
+    ],
+    "skillIds": [],
+    "resourceIds": [],
+    "media": [],
+    "usage": "Names a trot-based show division—distinct from harness racing or everyday road driving.",
+    "regionalUsage": "",
+    "status": "published",
+    "revision": 1,
+    "contextual": false,
+    "attributions": [],
+    "schemaVersion": 1
   }
 ]

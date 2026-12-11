@@ -85,7 +85,7 @@ void main() {
     expect(drafts, hasLength(10));
     expect(drafts.map((entry) => entry.id).toSet(), _draftIds);
     expect(drafts.map((entry) => entry.slug).toSet(), _draftIds);
-    expect(published, hasLength(560));
+    expect(published, hasLength(567));
     expect(
       published.map((entry) => entry.id).toSet().intersection(_draftIds),
       equals(_draftIds),
@@ -190,7 +190,7 @@ void main() {
   });
 
   test('Batch 09 published seed contains public whitelist fields only', () {
-    expect(published, hasLength(560));
+    expect(published, hasLength(567));
     final wordingUpdates = {
       for (final raw
           in (jsonDecode(
@@ -223,7 +223,7 @@ void main() {
       expect(draft.data['editorial'], isNotEmpty);
     }
     expect(drafts.every((entry) => !entry.published), isTrue);
-    expect(published, hasLength(560));
+    expect(published, hasLength(567));
   });
 
   test('Batch 09 published seed keeps ambiguous words available manually', () {

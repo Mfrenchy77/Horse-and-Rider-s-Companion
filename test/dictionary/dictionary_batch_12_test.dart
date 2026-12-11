@@ -22,7 +22,7 @@ void main() {
   test(
     'Batch 12 public seed entries publish cleanly without private notes',
     () {
-    expect(seedEntries, hasLength(560));
+    expect(seedEntries, hasLength(567));
     const expectedContextual = {
       'breakaway-link': true,
       'manger': true,
