@@ -1,0 +1,654 @@
+{
+  "note": "Synthetic field-presence fixtures from the 18 observed field sets; values are invented, not a production export. Unknown metadata values are illustrative.",
+  "documents": [
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-0",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "tags": [
+        "example"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-1",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "authorName": "Example Author",
+      "authorPhoto": "https://example.com/author.png",
+      "authorUid": "example-owner",
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "createdAt": "2026-12-10T00:00:00Z",
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-2",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "type": "link",
+      "updatedAt": "2026-12-10T00:00:00Z",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-3",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-4",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-5",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "authorName": "Example Author",
+      "blocksEmbedding": false,
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-6",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "sourceName": "Example Publisher",
+      "tags": [
+        "example"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "type": "link",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-7",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-8",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-9",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-10",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-11",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-12",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "authorName": "Example Author",
+      "authorUid": "example-owner",
+      "blocksEmbedding": false,
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-13",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "tags": [
+        "example"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-14",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "authorName": "Example Author",
+      "authorPhoto": "https://example.com/author.png",
+      "authorUid": "example-owner",
+      "blocksEmbedding": false,
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "createdAt": "2026-12-10T00:00:00Z",
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-15",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "skillTreeIds": [
+        "rider.mounted.walk"
+      ],
+      "sourceName": "Example Publisher",
+      "status": "published",
+      "tags": [
+        "example"
+      ],
+      "thumbnail": "https://example.com/photo.png",
+      "type": "link",
+      "updatedAt": "2026-12-10T00:00:00Z",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    },
+    {
+      "authorName": "Example Author",
+      "authorPhoto": "https://example.com/author.png",
+      "authorUid": "example-owner",
+      "createdAt": "2026-12-10T00:00:00Z",
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-16",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "thumbnail": "https://example.com/photo.png",
+      "thumbnailCheckedAt": "2026-12-10T00:00:00Z",
+      "thumbnailProxied": false,
+      "thumbnailResolved": "https://example.com/photo.png",
+      "type": "link",
+      "updatedAt": "2026-12-10T00:00:00Z",
+      "url": "https://example.com/lesson"
+    },
+    {
+      "authorName": "Example Author",
+      "authorPhoto": "https://example.com/author.png",
+      "authorUid": "example-owner",
+      "comments": [
+        {
+          "id": "comment-1",
+          "date": "2026-12-10T00:00:00Z",
+          "rating": 0,
+          "comment": "A useful example.",
+          "user": {
+            "id": "example-reader",
+            "name": "Example Reader"
+          },
+          "usersWhoRated": []
+        }
+      ],
+      "createdAt": "2026-12-10T00:00:00Z",
+      "description": "Synthetic compatibility fixture; no production content.",
+      "id": "legacy-shape-17",
+      "lastEditBy": "example@example.com",
+      "lastEditDate": "2026-12-10T00:00:00Z",
+      "name": "Example resource",
+      "numberOfRates": 1,
+      "rating": 1,
+      "status": "published",
+      "thumbnail": "https://example.com/photo.png",
+      "type": "link",
+      "updatedAt": "2026-12-10T00:00:00Z",
+      "url": "https://example.com/lesson",
+      "usersWhoRated": [
+        {
+          "id": "example-reader",
+          "name": "Example Reader"
+        }
+      ]
+    }
+  ]
+}

@@ -78,3 +78,13 @@ test('public articles are read-only and all legacy cover writes retired, includi
     await remove(p, 'owner');
   }
 });
+
+test('retired Resources_Cover writes/deletes remain denied for every client role', async () => {
+  const path = `Resources_Cover/example/${randomUUID()}.png`;
+  assert.equal((await upload(path, 'owner')).status, 200);
+  for (const auth of [null, owner, other, admin]) {
+    assert.equal((await upload(path, auth)).status, 403);
+    assert.equal((await remove(path, auth)).status, 403);
+  }
+  await remove(path, 'owner');
+});

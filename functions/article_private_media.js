@@ -6,8 +6,9 @@ const {validatedImage} = require('./article_media');
 function privateArticlePhotoHandler(db, bucket) {
   return async ({auth, data = {}}) => {
     if (!auth || auth.token.email_verified !== true) throw new HttpsError('permission-denied', 'Verify your account.');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new HttpsError('invalid-argument', 'Invalid photo request.');
     const {draftId, action} = data;
-    if (!/^[A-Za-z0-9_-]{1,128}$/u.test(draftId ?? '')) throw new HttpsError('invalid-argument', 'Invalid draft.');
+    if (typeof draftId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/u.test(draftId)) throw new HttpsError('invalid-argument', 'Invalid draft.');
     const draft = (await db.collection('ResourceDrafts').doc(draftId).get()).data();
     if (!draft || draft.draftOwnerUid !== auth.uid || draft.status !== 'editing') throw new HttpsError('permission-denied', 'Private draft unavailable.');
     if (action === 'upload') {
@@ -21,7 +22,7 @@ function privateArticlePhotoHandler(db, bucket) {
     }
     if (action === 'read') {
       const prefix = `resource_drafts/${auth.uid}/${draftId}/`;
-      if (typeof data.storagePath !== 'string' || !data.storagePath.startsWith(prefix) || !/^[a-f0-9-]{36}\.(png|jpg|gif|webp)$/u.test(data.storagePath.slice(prefix.length)) || !/^\d+$/u.test(data.generation ?? '')) throw new HttpsError('invalid-argument', 'Invalid private photo.');
+      if (typeof data.storagePath !== 'string' || !data.storagePath.startsWith(prefix) || !/^[a-f0-9-]{36}\.(png|jpg|gif|webp)$/u.test(data.storagePath.slice(prefix.length)) || typeof data.generation !== 'string' || !/^\d+$/u.test(data.generation)) throw new HttpsError('invalid-argument', 'Invalid private photo.');
       const file = bucket.file(data.storagePath);
       let metadata;
       try {

@@ -303,64 +303,15 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                     onPressed: _goBackToResources,
                   ),
                 ),
-                body: AppScaffoldBackdrop(
-                  child: _listItems.isEmpty
-                      ? SingleChildScrollView(
-                          padding: const EdgeInsets.only(bottom: 88),
-                          child: Column(
-                            children: [
-                              ValueListenableBuilder<bool>(
-                                valueListenable:
-                                    ResourcesSpotlightTour.isTourActive,
-                                builder: (context, tourActive, child) =>
-                                    KeyedSubtree(
-                                      key: tourActive
-                                          ? ResourcesSpotlightTour
-                                                .detailHeaderKey
-                                          : null,
-                                      child: child!,
-                                    ),
-                                child: CommentPageHeader(
-                                  resource: resource,
-                                  key: const Key('CommentPageHeader'),
-                                ),
-                              ),
-                              gap(),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                child: ValueListenableBuilder<bool>(
-                                  valueListenable:
-                                      ResourcesSpotlightTour.isTourActive,
-                                  builder: (context, tourActive, child) =>
-                                      KeyedSubtree(
-                                        key: tourActive
-                                            ? ResourcesSpotlightTour
-                                                  .commentThreadKey
-                                            : null,
-                                        child: child!,
-                                      ),
-                                  child: const AppEmptyState(
-                                    icon: Icons.chat_bubble_outline_rounded,
-                                    title: 'No Comments Yet',
-                                    description: 'Start the Conversation',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ScrollablePositionedList.builder(
-                          itemScrollController: _itemScrollController,
-                          itemPositionsListener: _itemPositionsListener,
-                          shrinkWrap: true,
-                          itemCount: _listItems.length,
-                          itemBuilder: (context, index) {
-                            final item = _listItems[index];
-                            switch (item.type) {
-                              case _ListItemType.header:
-                                return ValueListenableBuilder<bool>(
+                body: ClipRect(
+                  key: const Key('resourceDetailViewportClip'),
+                  child: AppScaffoldBackdrop(
+                    child: _listItems.isEmpty
+                        ? SingleChildScrollView(
+                            padding: const EdgeInsets.only(bottom: 88),
+                            child: Column(
+                              children: [
+                                ValueListenableBuilder<bool>(
                                   valueListenable:
                                       ResourcesSpotlightTour.isTourActive,
                                   builder: (context, tourActive, child) =>
@@ -375,49 +326,103 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                                     resource: resource,
                                     key: const Key('CommentPageHeader'),
                                   ),
-                                );
-                              case _ListItemType.parentComment:
-                                final activeIndex =
-                                    _currentParentIndex >= 0 &&
-                                        _currentParentIndex <
-                                            _parentCommentIndexes.length
-                                    ? _parentCommentIndexes[_currentParentIndex]
-                                    : -1;
-                                final isCurrent = activeIndex == index;
-                                final isFirstComment =
-                                    _parentCommentIndexes.isNotEmpty &&
-                                    _parentCommentIndexes.first == index;
-                                final itemChild = ColoredBox(
-                                  color: isCurrent
-                                      ? AppTokens.coralAccent.withValues(
-                                          alpha: 0.1,
-                                        )
-                                      : Colors.transparent,
-                                  child: CommentItem(
-                                    key: Key(item.comment!.id!),
-                                    comment: item.comment!,
+                                ),
+                                gap(),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
                                   ),
-                                );
-                                return isFirstComment
-                                    ? ValueListenableBuilder<bool>(
-                                        valueListenable:
-                                            ResourcesSpotlightTour.isTourActive,
-                                        builder: (context, tourActive, child) =>
-                                            KeyedSubtree(
-                                              key: tourActive
-                                                  ? ResourcesSpotlightTour
-                                                        .commentThreadKey
-                                                  : null,
-                                              child: child!,
-                                            ),
-                                        child: itemChild,
-                                      )
-                                    : itemChild;
-                              case _ListItemType.padding:
-                                return const SizedBox(height: 500);
-                            }
-                          },
-                        ),
+                                  child: ValueListenableBuilder<bool>(
+                                    valueListenable:
+                                        ResourcesSpotlightTour.isTourActive,
+                                    builder: (context, tourActive, child) =>
+                                        KeyedSubtree(
+                                          key: tourActive
+                                              ? ResourcesSpotlightTour
+                                                    .commentThreadKey
+                                              : null,
+                                          child: child!,
+                                        ),
+                                    child: const AppEmptyState(
+                                      icon: Icons.chat_bubble_outline_rounded,
+                                      title: 'No Comments Yet',
+                                      description: 'Start the Conversation',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : ScrollablePositionedList.builder(
+                            itemScrollController: _itemScrollController,
+                            itemPositionsListener: _itemPositionsListener,
+                            shrinkWrap: true,
+                            itemCount: _listItems.length,
+                            itemBuilder: (context, index) {
+                              final item = _listItems[index];
+                              switch (item.type) {
+                                case _ListItemType.header:
+                                  return ValueListenableBuilder<bool>(
+                                    valueListenable:
+                                        ResourcesSpotlightTour.isTourActive,
+                                    builder: (context, tourActive, child) =>
+                                        KeyedSubtree(
+                                          key: tourActive
+                                              ? ResourcesSpotlightTour
+                                                    .detailHeaderKey
+                                              : null,
+                                          child: child!,
+                                        ),
+                                    child: CommentPageHeader(
+                                      resource: resource,
+                                      key: const Key('CommentPageHeader'),
+                                    ),
+                                  );
+                                case _ListItemType.parentComment:
+                                  final activeIndex =
+                                      _currentParentIndex >= 0 &&
+                                          _currentParentIndex <
+                                              _parentCommentIndexes.length
+                                      ? _parentCommentIndexes[_currentParentIndex]
+                                      : -1;
+                                  final isCurrent = activeIndex == index;
+                                  final isFirstComment =
+                                      _parentCommentIndexes.isNotEmpty &&
+                                      _parentCommentIndexes.first == index;
+                                  final itemChild = ColoredBox(
+                                    color: isCurrent
+                                        ? AppTokens.coralAccent.withValues(
+                                            alpha: 0.1,
+                                          )
+                                        : Colors.transparent,
+                                    child: CommentItem(
+                                      key: Key(item.comment!.id!),
+                                      comment: item.comment!,
+                                    ),
+                                  );
+                                  return isFirstComment
+                                      ? ValueListenableBuilder<bool>(
+                                          valueListenable:
+                                              ResourcesSpotlightTour
+                                                  .isTourActive,
+                                          builder:
+                                              (context, tourActive, child) =>
+                                                  KeyedSubtree(
+                                                    key: tourActive
+                                                        ? ResourcesSpotlightTour
+                                                              .commentThreadKey
+                                                        : null,
+                                                    child: child!,
+                                                  ),
+                                          child: itemChild,
+                                        )
+                                      : itemChild;
+                                case _ListItemType.padding:
+                                  return const SizedBox(height: 500);
+                              }
+                            },
+                          ),
+                  ),
                 ),
               ),
               Positioned(

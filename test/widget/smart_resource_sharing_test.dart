@@ -233,7 +233,7 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Quick share'));
+    await tester.tap(find.text('Share a link or upload a PDF'));
     await tester.pumpAndSettle();
     return harness;
   }

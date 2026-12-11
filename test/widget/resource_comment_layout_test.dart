@@ -114,6 +114,13 @@ void main() {
         );
       }
       expect(find.text('Resource Comment Page'), findsNothing);
+      final clip = find.byKey(const Key('resourceDetailViewportClip'));
+      expect(clip, findsOneWidget);
+      expect(
+        tester.getRect(clip).top,
+        greaterThan(0),
+        reason: 'HTML video content must clip below the AppBar',
+      );
     });
   }
 

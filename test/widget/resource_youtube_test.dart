@@ -179,7 +179,7 @@ void main() {
     expect(find.text('Watch on YouTube'), findsOneWidget);
   });
 
-  for (final type in [ResourceType.article, ResourceType.link]) {
+  for (final type in ResourceType.values) {
     testWidgets('preview tap preserves the route for ${type.name}', (
       tester,
     ) async {
@@ -253,7 +253,9 @@ void main() {
       expect(badge.left, lessThan(title.left));
       expect(find.text('Grooming'), findsOneWidget);
       expect(
-        find.text(type == ResourceType.link ? 'example.com' : 'Morgan Rider'),
+        find.text(
+          type == ResourceType.article ? 'Morgan Rider' : 'example.com',
+        ),
         findsOneWidget,
       );
       expect(find.byType(Image), findsNothing);

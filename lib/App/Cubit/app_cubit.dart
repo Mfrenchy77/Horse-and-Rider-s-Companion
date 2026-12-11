@@ -2322,6 +2322,7 @@ class AppCubit extends Cubit<AppState> {
         a.lastEditByUid != b.lastEditByUid ||
         a.lastEditBy != b.lastEditBy ||
         a.lastEditDate != b.lastEditDate ||
+        a.authorUid != b.authorUid ||
         a.authorId != b.authorId ||
         a.authorName != b.authorName ||
         a.authorPhoto != b.authorPhoto ||

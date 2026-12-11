@@ -144,3 +144,11 @@ test('missing private photo returns structured HttpsError not-found on read and 
     (err) => err?.code === 'failed-precondition',
   );
 });
+
+test('private photo callable rejects malformed request shapes and non-string draft IDs cleanly', async () => {
+  const {privateArticlePhotoHandler} = require('../article_private_media');
+  const handler = privateArticlePhotoHandler({collection() { throw Error('Invalid request reached persistence'); }}, {});
+  for (const data of [null, [], 'text', {draftId: 42, action: 'read'}, {draftId: {}, action: 'upload'}]) {
+    await assert.rejects(handler({auth: {uid: 'owner', token: {email_verified: true}}, data}), (e) => e.code === 'invalid-argument');
+  }
+});
