@@ -226,7 +226,12 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             final canEdit = context.select(
               (AppCubit c) => c.canEditResource(resource) && c.state.isEdit,
             );
-            final imageUrl = _primaryImageUrl();
+            final imageUrl =
+                _isArticle &&
+                    widget.isDetailHeader &&
+                    resource.coverImage != null
+                ? null
+                : _primaryImageUrl();
             final hasImage = imageUrl != null && _failedImageUrl != imageUrl;
             final title = _titleOrUntitled();
             final isVideo =

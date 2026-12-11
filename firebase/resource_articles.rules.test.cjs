@@ -149,5 +149,9 @@ test('valid structured draft photos/video pass; excessive/unsafe snapshots and d
     for (const update of [{coverImageUrl: 'https://evil.example/image.png'}, {coverImage: image}, {articleImages: [image]}, {videoId: 'dQw4w9WgXcQ'}, {videoStartSeconds: 42}]) {
       await assertFails(updateDoc(doc(db, 'Resources/live'), update));
     }
+    for (const field of [{coverImage: image}, {articleImages: [image]}, {videoId: 'dQw4w9WgXcQ'}, {videoStartSeconds: 42}]) {
+      await assertFails(setDoc(doc(db, `Resources/link-media-${Object.keys(field)[0]}`), {type: 'link', authorUid: 'owner', url: 'https://example.com', ...field}));
+      await assertFails(updateDoc(doc(db, 'Resources/link'), field));
+    }
   }
 });

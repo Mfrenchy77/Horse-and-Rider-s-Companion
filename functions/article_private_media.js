@@ -23,9 +23,25 @@ function privateArticlePhotoHandler(db, bucket) {
       const prefix = `resource_drafts/${auth.uid}/${draftId}/`;
       if (typeof data.storagePath !== 'string' || !data.storagePath.startsWith(prefix) || !/^[a-f0-9-]{36}\.(png|jpg|gif|webp)$/u.test(data.storagePath.slice(prefix.length)) || !/^\d+$/u.test(data.generation ?? '')) throw new HttpsError('invalid-argument', 'Invalid private photo.');
       const file = bucket.file(data.storagePath);
-      const [metadata] = await file.getMetadata();
+      let metadata;
+      try {
+        [metadata] = await file.getMetadata();
+      } catch (e) {
+        if (e?.code === 404 || e?.status === 404) {
+          throw new HttpsError('not-found', 'Private photo not found.');
+        }
+        throw e;
+      }
       if (metadata.generation !== data.generation || Number(metadata.size) > 10 * 1024 * 1024) throw new HttpsError('failed-precondition', 'Photo changed.');
-      const [bytes] = await bucket.file(data.storagePath, {generation: data.generation}).download();
+      let bytes;
+      try {
+        [bytes] = await bucket.file(data.storagePath, {generation: data.generation}).download();
+      } catch (e) {
+        if (e?.code === 404 || e?.status === 404) {
+          throw new HttpsError('not-found', 'Private photo not found.');
+        }
+        throw e;
+      }
       return {bytes: bytes.toString('base64')};
     }
     throw new HttpsError('invalid-argument', 'Invalid photo action.');

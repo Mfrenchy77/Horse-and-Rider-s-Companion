@@ -3,6 +3,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const sharp = require('sharp');
 const {validatedImage, validateVideo, prepareArticleMedia} = require('../article_media');
+const {privateArticlePhotoHandler} = require('../article_private_media');
 const {publishResourceArticleHandler} = require('../resource_articles');
 const photoPath = 'resource_drafts/owner/d/00000000-0000-4000-8000-000000000000.png';
 const photo = {storagePath: photoPath, generation: '1', anchor: 'end', caption: 'Feet', altText: 'A balanced stance'};
@@ -117,4 +118,29 @@ test('lost staging acknowledgement cleans only this attempt; lost commit acknowl
   db.runTransaction = transaction;
   assert.equal((await publishResourceArticleHandler(db, {bucket})(req)).articleRevision, 1);
   assert(bucket.files.has(live.coverImage.storagePath));
+});
+test('missing private photo returns structured HttpsError not-found on read and failed-precondition on publish', async () => {
+  const db = dbFake(draft());
+  const missingBucket = {
+    name: 'demo-article.test',
+    file() {
+      const notFound = Object.assign(new Error('No such object'), {code: 404});
+      return {
+        async getMetadata() { throw notFound; },
+        async download() { throw notFound; },
+      };
+    },
+  };
+  const readHandler = privateArticlePhotoHandler(db, missingBucket);
+  await assert.rejects(
+    readHandler({
+      auth: req.auth,
+      data: {draftId: 'd', action: 'read', storagePath: photoPath, generation: '1'},
+    }),
+    (err) => err?.code === 'not-found',
+  );
+  await assert.rejects(
+    prepareArticleMedia(db, missingBucket, req),
+    (err) => err?.code === 'failed-precondition',
+  );
 });

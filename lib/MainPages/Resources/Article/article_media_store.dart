@@ -62,11 +62,22 @@ class FirebaseArticleMediaStore implements ArticleMediaStore {
     if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
       throw StateError('Account changed.');
     }
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      decoded = null;
+    }
     if (response.statusCode < 200 ||
         response.statusCode >= 300 ||
+        decoded is! Map ||
         decoded['result'] is! Map) {
-      throw StateError('Private photo request failed. Try again.');
+      final serverMessage = decoded is Map && decoded['error'] is Map
+          ? (decoded['error'] as Map)['message'] as String?
+          : null;
+      throw StateError(
+        serverMessage ?? 'Private photo request failed. Try again.',
+      );
     }
     return Map<String, dynamic>.from(decoded['result'] as Map);
   }

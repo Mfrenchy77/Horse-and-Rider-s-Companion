@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_anchors.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_body.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_media_editor.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_media_store.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_photo.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_video.dart';
@@ -333,6 +334,51 @@ void main() {
       expect(copied, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s');
       expect(find.textContaining('Link copied'), findsOneWidget);
       expect(find.text('Open in YouTube'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'ArticleMediaEditor syncs async YouTube link and respects enabled flag',
+    (tester) async {
+      var draft = const ResourceDraft(
+        draftId: 'd',
+        draftOwnerUid: 'owner',
+        content: r'[{"insert":"Paragraph one\n"}]',
+      );
+      Widget build({required bool enabled}) => MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ArticleMediaEditor(
+              draft: draft,
+              enabled: enabled,
+              mediaStore: MediaMemory(),
+              onChanged: (next) => draft = next,
+              prepareDraft: () async => true,
+              onBusy: (_) {},
+              onValidation: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(build(enabled: true));
+      await tester.tap(find.text('Photos and YouTube'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        isEmpty,
+      );
+      draft = draft.copyWith(videoId: 'dQw4w9WgXcQ', videoStartSeconds: 30);
+      await tester.pumpWidget(build(enabled: false));
+      await tester.pumpAndSettle();
+      final videoField = tester.widget<TextField>(find.byType(TextField));
+      expect(
+        videoField.controller?.text,
+        'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30s',
+      );
+      expect(videoField.enabled, isFalse);
+      final coverButton = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Add cover photo'),
+      );
+      expect(coverButton.onPressed, isNull);
     },
   );
 }

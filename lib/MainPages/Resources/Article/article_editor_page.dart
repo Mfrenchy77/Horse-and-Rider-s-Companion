@@ -756,6 +756,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                       ),
                       ArticleMediaEditor(
                         draft: _snapshot(),
+                        enabled: !_busy && _recoverable == null,
                         prepareDraft: _save,
                         onValidation: (error) =>
                             setState(() => _mediaValidationError = error),

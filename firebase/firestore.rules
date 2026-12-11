@@ -334,7 +334,8 @@ service cloud.firestore {
     function noArticleCreate(data) {
       return data.get('type', '') in [null, '', 'link', 'video', 'pdf', 'other', 'externalArticle']
         && !data.keys().hasAny(['content', 'contentFormat', 'contentSchemaVersion',
-          'articleRevision', 'lastPublishOperationId', 'publishedAt', 'lastEditByUid']);
+          'articleRevision', 'lastPublishOperationId', 'publishedAt', 'lastEditByUid',
+          'coverImage', 'articleImages', 'videoId', 'videoStartSeconds']);
     }
     function safeArticleUpdate() {
       let before = resource.data;
@@ -347,7 +348,8 @@ service cloud.firestore {
             || isAdmin() || isVerifiedEditor() || ownsResourceData(before))
         : after.get('type', '') in [null, '', 'link', 'video', 'pdf', 'other', 'externalArticle']
           && !changed.hasAny(['content', 'contentFormat', 'contentSchemaVersion',
-            'articleRevision', 'lastPublishOperationId', 'publishedAt', 'lastEditByUid']);
+            'articleRevision', 'lastPublishOperationId', 'publishedAt', 'lastEditByUid',
+            'coverImage', 'articleImages', 'videoId', 'videoStartSeconds']);
     }
     match /Resources/{resourceId} {
       allow read: if true;

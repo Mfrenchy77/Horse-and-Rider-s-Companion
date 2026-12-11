@@ -6,8 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_photo.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/comment_item.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_comment_llist.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/scroll_button.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
@@ -418,6 +420,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Edit Resource'), findsNothing);
       expect(find.text('Report'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'published article detail header renders structured cover photo once',
+    (tester) async {
+      final article = Resource(
+        id: 'resource',
+        name: 'Balanced Halt',
+        type: ResourceType.article,
+        status: ResourceStatus.published,
+        authorId: rider.email,
+        lastEditBy: rider.email,
+        content: r'[{"insert":"Prepare two strides early.\n"}]',
+        contentFormat: 'quill_delta_v1',
+        contentSchemaVersion: 1,
+        articleRevision: 1,
+        coverImageUrl: 'https://storage.googleapis.com/demo/cover.png',
+        coverImage: const ArticleImage(
+          storagePath: 'resources/articles/resource/v1/cover.png',
+          generation: '1',
+          url: 'https://storage.googleapis.com/demo/cover.png',
+          caption: 'Square halt cover',
+          altText: 'Horse standing square',
+        ),
+      );
+      await pumpPage(tester, article);
+      expect(find.byType(ResourceImage), findsNothing);
+      expect(find.byType(ArticlePhoto), findsOneWidget);
+      expect(find.text('Square halt cover'), findsOneWidget);
     },
   );
 }

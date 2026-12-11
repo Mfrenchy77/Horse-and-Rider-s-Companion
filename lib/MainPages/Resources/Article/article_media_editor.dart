@@ -14,6 +14,7 @@ class ArticleMediaEditor extends StatefulWidget {
     required this.prepareDraft,
     required this.onBusy,
     required this.onValidation,
+    this.enabled = true,
     this.mediaStore,
   });
   final ResourceDraft draft;
@@ -21,6 +22,7 @@ class ArticleMediaEditor extends StatefulWidget {
   final Future<bool> Function() prepareDraft;
   final ValueChanged<bool> onBusy;
   final ValueChanged<String?> onValidation;
+  final bool enabled;
   final ArticleMediaStore? mediaStore;
   @override
   State<ArticleMediaEditor> createState() => _ArticleMediaEditorState();
@@ -33,11 +35,39 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
   @override
   void initState() {
     super.initState();
-    if (widget.draft.videoId != null) {
-      video.text = ArticleVideo(
-        widget.draft.videoId!,
-        widget.draft.videoStartSeconds ?? 0,
-      ).watchUri.toString();
+    _syncVideoField();
+  }
+
+  bool _matchesCurrentText() {
+    try {
+      final parsed = ArticleVideo.parse(video.text);
+      return parsed?.id == widget.draft.videoId &&
+          parsed?.startSeconds == widget.draft.videoStartSeconds;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ArticleMediaEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.draft.videoId != widget.draft.videoId ||
+            oldWidget.draft.videoStartSeconds !=
+                widget.draft.videoStartSeconds) &&
+        !_matchesCurrentText()) {
+      _syncVideoField();
+    }
+  }
+
+  void _syncVideoField() {
+    final nextText = widget.draft.videoId == null
+        ? ''
+        : ArticleVideo(
+            widget.draft.videoId!,
+            widget.draft.videoStartSeconds ?? 0,
+          ).watchUri.toString();
+    if (video.text != nextText) {
+      video.text = nextText;
     }
   }
 
@@ -48,7 +78,12 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
   }
 
   Future<void> _pick(bool cover) async {
-    if (uploading || !await widget.prepareDraft() || !mounted) return;
+    if (!widget.enabled ||
+        uploading ||
+        !await widget.prepareDraft() ||
+        !mounted) {
+      return;
+    }
     XFile? selected;
     try {
       selected = await ImagePicker().pickImage(source: ImageSource.gallery);
@@ -111,6 +146,7 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
         TextFormField(
           key: ValueKey('${image.storagePath}:caption'),
           initialValue: image.caption,
+          enabled: widget.enabled && !uploading,
           maxLength: 500,
           decoration: const InputDecoration(labelText: 'Caption (optional)'),
           onChanged: (v) => _update(index, image.copyWith(caption: v)),
@@ -118,6 +154,7 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
         TextFormField(
           key: ValueKey('${image.storagePath}:alt'),
           initialValue: image.altText,
+          enabled: widget.enabled && !uploading,
           maxLength: 300,
           decoration: const InputDecoration(
             labelText: 'Photo description for screen readers (optional)',
@@ -143,16 +180,18 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
                 ),
               ),
             ],
-            onChanged: (v) {
-              if (v != null) _update(index, image.copyWith(anchor: v));
-            },
+            onChanged: widget.enabled && !uploading
+                ? (v) {
+                    if (v != null) _update(index, image.copyWith(anchor: v));
+                  }
+                : null,
           ),
         if (!validAnchor && index >= 0)
           const Text(
             'The original paragraph changed. This photo will appear at the end; choose a new position if needed.',
           ),
         TextButton.icon(
-          onPressed: uploading
+          onPressed: !widget.enabled || uploading
               ? null
               : () => widget.onChanged(
                   index < 0
@@ -185,12 +224,16 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
         children: [
           if (widget.draft.coverImage == null)
             OutlinedButton(
-              onPressed: uploading ? null : () => _pick(true),
+              onPressed: !widget.enabled || uploading
+                  ? null
+                  : () => _pick(true),
               child: const Text('Add cover photo'),
             ),
           if (widget.draft.articleImages.length < 2)
             OutlinedButton(
-              onPressed: uploading ? null : () => _pick(false),
+              onPressed: !widget.enabled || uploading
+                  ? null
+                  : () => _pick(false),
               child: const Text('Add teaching photo'),
             ),
         ],
@@ -198,6 +241,7 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
       if (uploading) const Text('Uploading private photo…'),
       TextField(
         controller: video,
+        enabled: widget.enabled && !uploading,
         decoration: const InputDecoration(
           labelText: 'YouTube link (optional)',
           helperText:

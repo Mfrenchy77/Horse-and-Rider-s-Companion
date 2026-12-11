@@ -95,12 +95,37 @@ async function prepareArticleMedia(db, bucket, request) {
       if (!image.storagePath.startsWith(prefix) ||
           !/^[a-f0-9-]{36}\.(png|jpg|webp|gif)$/u.test(image.storagePath.slice(prefix.length)) || image.url != null) fail('Foreign or unapproved photo.');
       const file = bucket.file(image.storagePath);
-      const [metadata] = await file.getMetadata();
+      let metadata;
+      let bytes;
+      try {
+        [metadata] = await file.getMetadata();
+      } catch (e) {
+        if (e?.code === 404 || e?.status === 404) {
+          throw new HttpsError('failed-precondition', 'Photo missing. Upload it again.');
+        }
+        throw e;
+      }
       if (metadata.generation !== image.generation || Number(metadata.size) > MAX_BYTES) fail('Photo changed. Upload it again.');
-      const [bytes] = await bucket.file(image.storagePath, {generation: image.generation}).download();
+      try {
+        [bytes] = await bucket.file(image.storagePath, {generation: image.generation}).download();
+      } catch (e) {
+        if (e?.code === 404 || e?.status === 404) {
+          throw new HttpsError('failed-precondition', 'Photo missing. Upload it again.');
+        }
+        throw e;
+      }
       const safe = await validatedImage(bytes, metadata.contentType);
       // Verify the current generation again after the byte read.
-      if ((await file.getMetadata())[0].generation !== image.generation) fail('Photo changed. Upload it again.');
+      let latestMeta;
+      try {
+        [latestMeta] = await file.getMetadata();
+      } catch (e) {
+        if (e?.code === 404 || e?.status === 404) {
+          throw new HttpsError('failed-precondition', 'Photo missing. Upload it again.');
+        }
+        throw e;
+      }
+      if (latestMeta.generation !== image.generation) fail('Photo changed. Upload it again.');
       const path = `resources/articles/${resourceId}/v${expectedArticleRevision + 1}/${randomUUID()}.${safe.ext}`;
       const output = bucket.file(path);
       const pending = {storagePath: path};
