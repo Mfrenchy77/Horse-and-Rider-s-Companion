@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tou
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
+import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 import 'package:horseandriderscompanion/Theme/ocean_coral.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/color_constants.dart';
@@ -290,6 +291,24 @@ class _NavigationViewState extends State<NavigationView> {
           final gradients = theme.extension<SurfaceGradients>();
           final railGradient = gradients?.rail;
           final chromeGradient = gradients?.chrome;
+          final isMainLight =
+              !isOceanCoralDark &&
+              theme.brightness == Brightness.light &&
+              chromeGradient == ClassicBlueGray.appBar;
+          final bottomNavGradient = isOceanCoralDark
+              ? null
+              : isMainLight
+              ? ClassicBlueGray.bottomNav
+              : chromeGradient == null
+              ? null
+              : LinearGradient(
+                  begin: chromeGradient.begin,
+                  end: chromeGradient.end,
+                  stops: chromeGradient.stops,
+                  colors: chromeGradient.colors
+                      .map((c) => Color.lerp(c, Colors.black, 0.28)!)
+                      .toList(),
+                );
           final Widget navigation = isMedium
               ? DecoratedBox(
                   decoration: BoxDecoration(
@@ -342,7 +361,7 @@ class _NavigationViewState extends State<NavigationView> {
                             ),
                           ),
                         )
-                      : BoxDecoration(gradient: chromeGradient),
+                      : BoxDecoration(gradient: bottomNavGradient),
                   child: BottomNavigationBar(
                     type: BottomNavigationBarType.fixed,
                     showSelectedLabels: true,
@@ -365,17 +384,22 @@ class _NavigationViewState extends State<NavigationView> {
                     items: _buildBottomNavigationBarItems(
                       isForRider: isForRider,
                       selectedIndex: widget.child.currentIndex,
+                      useLightSelectedPill: isMainLight,
                     ),
-                    backgroundColor: isOceanCoralDark || chromeGradient != null
+                    backgroundColor:
+                        isOceanCoralDark || bottomNavGradient != null
                         ? Colors.transparent
                         : theme.appBarTheme.backgroundColor,
-                    selectedItemColor:
-                        theme.bottomNavigationBarTheme.selectedItemColor ??
-                        Colors.white,
+                    selectedItemColor: isMainLight
+                        ? ClassicBlueGray.bottomNavSelectedLabel
+                        : theme.bottomNavigationBarTheme.selectedItemColor ??
+                              Colors.white,
                     unselectedItemColor: isOceanCoralDark
                         ? ColorConst.darkMuted
-                        : chromeGradient != null
-                        ? Colors.white.withValues(alpha: 0.80)
+                        : isMainLight
+                        ? ClassicBlueGray.bottomNavUnselected
+                        : bottomNavGradient != null
+                        ? Colors.white
                         : theme.bottomNavigationBarTheme.unselectedItemColor ??
                               Colors.grey,
                     elevation: 0,
@@ -449,41 +473,97 @@ List<NavigationRailDestination> _buildNavigationRailDestinations({
 List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
   required bool isForRider,
   required int selectedIndex,
-}) => [
-  BottomNavigationBarItem(
-    icon: KeyedSubtree(
-      key: selectedIndex != 0 ? GuestSpotlightTour.profileNavKey : null,
-      child: isForRider
-          ? const Icon(Icons.person_outline)
-          : const Icon(HorseAndRiderIcons.horseIcon),
+  required bool useLightSelectedPill,
+}) {
+  Widget wrapSlot(Widget icon, {required bool active}) {
+    if (!useLightSelectedPill) return icon;
+    return Container(
+      width: 48,
+      height: 28,
+      margin: const EdgeInsets.only(bottom: 2),
+      decoration: active
+          ? BoxDecoration(
+              color: ClassicBlueGray.selected,
+              borderRadius: BorderRadius.circular(14),
+            )
+          : null,
+      alignment: Alignment.center,
+      child: active
+          ? IconTheme(
+              data: const IconThemeData(
+                color: ClassicBlueGray.selectedInk,
+                size: 22,
+              ),
+              child: icon,
+            )
+          : icon,
+    );
+  }
+
+  return [
+    BottomNavigationBarItem(
+      icon: KeyedSubtree(
+        key: selectedIndex != 0 ? GuestSpotlightTour.profileNavKey : null,
+        child: wrapSlot(
+          isForRider
+              ? const Icon(Icons.person_outline)
+              : const Icon(HorseAndRiderIcons.horseIcon),
+          active: false,
+        ),
+      ),
+      activeIcon: KeyedSubtree(
+        key: selectedIndex == 0 ? GuestSpotlightTour.profileNavKey : null,
+        child: wrapSlot(
+          isForRider
+              ? const Icon(Icons.person)
+              : const Icon(HorseAndRiderIcons.horseIconCircle),
+          active: true,
+        ),
+      ),
+      label: isForRider ? 'Profile' : 'Horse',
     ),
-    activeIcon: KeyedSubtree(
-      key: selectedIndex == 0 ? GuestSpotlightTour.profileNavKey : null,
-      child: isForRider
-          ? const Icon(Icons.person)
-          : const Icon(HorseAndRiderIcons.horseIconCircle),
+    BottomNavigationBarItem(
+      icon: KeyedSubtree(
+        key: selectedIndex != 1 ? GuestSpotlightTour.skillTreeNavKey : null,
+        child: wrapSlot(
+          isForRider
+              ? const Icon(HorseAndRiderIcons.riderSkillIcon)
+              : const Icon(HorseAndRiderIcons.horseSkillIcon),
+          active: false,
+        ),
+      ),
+      activeIcon: KeyedSubtree(
+        key: selectedIndex == 1 ? GuestSpotlightTour.skillTreeNavKey : null,
+        child: wrapSlot(
+          isForRider
+              ? const Icon(HorseAndRiderIcons.riderSkillIcon)
+              : const Icon(HorseAndRiderIcons.horseSkillIcon),
+          active: true,
+        ),
+      ),
+      label: 'Skill Tree',
     ),
-    label: isForRider ? 'Profile' : 'Horse',
-  ),
-  BottomNavigationBarItem(
-    icon: KeyedSubtree(
-      key: GuestSpotlightTour.skillTreeNavKey,
-      child: isForRider
-          ? const Icon(HorseAndRiderIcons.riderSkillIcon)
-          : const Icon(HorseAndRiderIcons.horseSkillIcon),
+    BottomNavigationBarItem(
+      icon: KeyedSubtree(
+        key: selectedIndex != 2 ? GuestSpotlightTour.resourcesNavKey : null,
+        child: wrapSlot(
+          const Icon(HorseAndRiderIcons.resourcesIcon),
+          active: false,
+        ),
+      ),
+      activeIcon: KeyedSubtree(
+        key: selectedIndex == 2 ? GuestSpotlightTour.resourcesNavKey : null,
+        child: wrapSlot(
+          const Icon(HorseAndRiderIcons.resourcesIcon),
+          active: true,
+        ),
+      ),
+      label: 'Resources',
     ),
-    label: 'Skill Tree',
-  ),
-  BottomNavigationBarItem(
-    icon: KeyedSubtree(
-      key: GuestSpotlightTour.resourcesNavKey,
-      child: const Icon(HorseAndRiderIcons.resourcesIcon),
+    BottomNavigationBarItem(
+      icon: wrapSlot(const Icon(Icons.menu_book_outlined), active: false),
+      activeIcon: wrapSlot(const Icon(Icons.menu_book_rounded), active: true),
+      label: 'Dictionary',
     ),
-    label: 'Resources',
-  ),
-  const BottomNavigationBarItem(
-    icon: Icon(Icons.menu_book_outlined),
-    activeIcon: Icon(Icons.menu_book_rounded),
-    label: 'Dictionary',
-  ),
-];
+  ];
+}

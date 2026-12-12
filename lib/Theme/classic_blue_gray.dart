@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 abstract final class ClassicBlueGray {
   static const chromeStart = Color(0xFF5B7684);
   static const chromeEnd = Color(0xFF405B69);
+  static const bottomNavStart = Color(0xFF3A5462);
+  static const bottomNavEnd = Color(0xFF263D49);
+  static const bottomNavSelectedLabel = Colors.white;
+  static const bottomNavUnselected = Color(0xFFE4EEF2);
   static const canvas = Color(0xFFD2E1EB);
   static const surface = Color(0xFFFFFFFF);
   static const surfaceLow = Color(0xFFF6FAFC);
@@ -18,6 +22,9 @@ abstract final class ClassicBlueGray {
   static const goldInk = Color(0xFF624813);
 
   static const appBar = LinearGradient(colors: [chromeStart, chromeEnd]);
+  static const bottomNav = LinearGradient(
+    colors: [bottomNavStart, bottomNavEnd],
+  );
   static const rail = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,

@@ -392,6 +392,7 @@ class Routes {
                     GoRoute(
                       path: 'Write',
                       parentNavigatorKey: routeNavigatorKey,
+                      onExit: ArticleEditorPage.handleRouteExit,
                       builder: (context, state) => ArticleEditorPage(
                         resourceId: state.uri.queryParameters['resourceId'],
                       ),
@@ -399,6 +400,7 @@ class Routes {
                     GoRoute(
                       path: 'Write/:draftId',
                       parentNavigatorKey: routeNavigatorKey,
+                      onExit: ArticleEditorPage.handleRouteExit,
                       builder: (context, state) => ArticleEditorPage(
                         draftId: state.pathParameters['draftId'],
                         autoRestoreRecovery:

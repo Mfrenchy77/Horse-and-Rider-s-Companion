@@ -26,33 +26,75 @@ class ArticleEditorPage extends StatelessWidget {
     this.resourceId,
     this.autoRestoreRecovery = false,
   });
+
+  /// Test-only hook allowing router-backed widget tests to mount the real
+  /// `/Resources/Write` and `/Resources/Write/:draftId` routes without live
+  /// FirebaseAuth/Firestore instances. Always `null` in production.
+  @visibleForTesting
+  static ({
+    String uid,
+    ArticleStore store,
+    ArticleRecoveryStore? recovery,
+    bool skillSelector,
+  })?
+  testSessionOverride;
+
+  static Future<bool> Function()? _activeExitGuard;
+
+  /// `GoRoute.onExit` handler for `/Resources/Write` and
+  /// `/Resources/Write/:draftId`, ensuring browser Back and programmatic route
+  /// exits run the same dirty/busy guard as Editor Back and `PopScope`.
+  static Future<bool> handleRouteExit(
+    BuildContext context,
+    GoRouterState state,
+  ) async {
+    final guard = _activeExitGuard;
+    if (guard == null) return true;
+    return guard();
+  }
+
   final String? draftId;
   final String? resourceId;
   final bool autoRestoreRecovery;
   @override
-  Widget build(BuildContext context) => StreamBuilder<User?>(
-    stream: FirebaseAuth.instance.authStateChanges(),
-    initialData: FirebaseAuth.instance.currentUser,
-    builder: (context, snapshot) {
-      final user = snapshot.data;
-      if (user == null || !user.emailVerified) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Write an article')),
-          body: const Center(
-            child: Text('Sign in and verify your email to write an article.'),
-          ),
-        );
-      }
+  Widget build(BuildContext context) {
+    final override = testSessionOverride;
+    if (override != null) {
       return ArticleEditorView(
-        key: ValueKey('${user.uid}:$draftId:$resourceId'),
-        uid: user.uid,
+        key: ValueKey('${override.uid}:$draftId:$resourceId'),
+        uid: override.uid,
         draftId: draftId,
         resourceId: resourceId,
         autoRestoreRecovery: autoRestoreRecovery,
-        store: FirebaseArticleStore(),
+        store: override.store,
+        recovery: override.recovery,
+        skillSelector: override.skillSelector,
       );
-    },
-  );
+    }
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        if (user == null || !user.emailVerified) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Write an article')),
+            body: const Center(
+              child: Text('Sign in and verify your email to write an article.'),
+            ),
+          );
+        }
+        return ArticleEditorView(
+          key: ValueKey('${user.uid}:$draftId:$resourceId'),
+          uid: user.uid,
+          draftId: draftId,
+          resourceId: resourceId,
+          autoRestoreRecovery: autoRestoreRecovery,
+          store: FirebaseArticleStore(),
+        );
+      },
+    );
+  }
 }
 
 class ArticleEditorView extends StatefulWidget {
@@ -92,6 +134,8 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   bool _dirty = false;
   bool _preview = false;
   bool _published = false;
+  bool _leavingApproved = false;
+  bool _exitCheckInFlight = false;
   String? _error;
   String? _mediaValidationError;
   String? _operation;
@@ -134,6 +178,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     _title.addListener(_changed);
     _summary.addListener(_changed);
     _loading = true;
+    ArticleEditorPage._activeExitGuard = _confirmExit;
     _load();
   }
 
@@ -314,7 +359,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
         ArticleRecoveryRecord(draft: copy, baseDraftRevision: 0),
       );
       await _recovery.remove(widget.uid, _id);
-      if (mounted) context.go('/Resources/Write/$id?recovered=1');
+      if (mounted) _approvedGo('/Resources/Write/$id?recovered=1');
       return;
     }
     _loading = true;
@@ -439,7 +484,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       _published = true;
       _session?.invalidate();
       await _recovery.remove(widget.uid, _id);
-      if (mounted) context.go('/Resources/Article/$id');
+      if (mounted) _approvedGo('/Resources/Article/$id');
     } on Object catch (e) {
       if (mounted) {
         setState(() {
@@ -470,14 +515,28 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
     }
   }
 
-  Future<void> _leave() async {
-    if (_busy) return;
-    if (_dirty && await _save()) {
-      if (mounted) context.go('/Resources');
-      return;
+  void _approvedGo(String location) {
+    _leavingApproved = true;
+    context.go(location);
+  }
+
+  Future<bool> _confirmExit() async {
+    if (!mounted || _leavingApproved || _published || _loadFailed) {
+      return true;
     }
-    if (!mounted) return;
-    if (_dirty) {
+    if (_busy || _exitCheckInFlight) return false;
+    _exitCheckInFlight = true;
+    try {
+      if (!_dirty) {
+        await _session?.persist();
+        _leavingApproved = true;
+        return true;
+      }
+      if (await _save()) {
+        _leavingApproved = true;
+        return true;
+      }
+      if (!mounted) return false;
       final choice = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
@@ -505,18 +564,31 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
       if (choice == null ||
           choice == 'cancel' ||
           (choice == 'save' && !await _save())) {
-        return;
+        return false;
       }
+      await _session?.persist();
+      if (mounted && ((_session?.localSaved ?? false) || !_dirty)) {
+        setState(() => _dirty = false);
+        _leavingApproved = true;
+        return true;
+      }
+      return false;
+    } finally {
+      _exitCheckInFlight = false;
     }
-    await _session?.persist();
-    if (mounted && ((_session?.localSaved ?? false) || !_dirty)) {
-      setState(() => _dirty = false);
-      context.go('/Resources');
+  }
+
+  Future<void> _leave() async {
+    if (await _confirmExit() && mounted) {
+      _approvedGo('/Resources');
     }
   }
 
   @override
   void dispose() {
+    if (identical(ArticleEditorPage._activeExitGuard, _confirmExit)) {
+      ArticleEditorPage._activeExitGuard = null;
+    }
     final session = _session;
     if (session != null) {
       session
@@ -582,7 +654,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                           child: const Text('Retry'),
                         ),
                         FilledButton(
-                          onPressed: () => context.go('/Resources/Drafts'),
+                          onPressed: () => _approvedGo('/Resources/Drafts'),
                           child: const Text('Back to My Drafts'),
                         ),
                       ],
@@ -629,7 +701,7 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                               await _recovery.remove(widget.uid, _id);
                               if (!context.mounted) return;
                               if (_revision == 0) {
-                                context.go('/Resources/Drafts');
+                                _approvedGo('/Resources/Drafts');
                                 return;
                               }
                               setState(() {

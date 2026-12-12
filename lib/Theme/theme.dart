@@ -161,9 +161,9 @@ final mainThemeLight = ThemeData(
     ),
   ),
   bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-    backgroundColor: ClassicBlueGray.chromeStart,
-    selectedItemColor: ClassicBlueGray.selected,
-    unselectedItemColor: Colors.white,
+    backgroundColor: ClassicBlueGray.bottomNavStart,
+    selectedItemColor: ClassicBlueGray.bottomNavSelectedLabel,
+    unselectedItemColor: ClassicBlueGray.bottomNavUnselected,
   ),
   navigationRailTheme: const NavigationRailThemeData(
     backgroundColor: ClassicBlueGray.chromeStart,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:authentication_repository/authentication_repository.dart'
     as auth;
@@ -14,7 +15,10 @@ import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_editor_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
@@ -23,6 +27,7 @@ import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
 import 'package:horseandriderscompanion/Settings/settings_view.dart';
+import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:mocktail/mocktail.dart';
@@ -41,6 +46,104 @@ class _MockResourcesRepo extends Mock implements ResourcesRepository {}
 class _MockRiderRepo extends Mock implements RiderProfileRepository {}
 
 class _MockHorseRepo extends Mock implements HorseProfileRepository {}
+
+class _MemoryRecovery implements ArticleRecoveryStore {
+  final records = <String, ArticleRecoveryRecord>{};
+
+  String _key(String uid, String id) => '$uid/$id';
+
+  @override
+  Future<ArticleRecoveryRecord?> read(String uid, String id) async =>
+      records[_key(uid, id)];
+
+  @override
+  Future<void> write(ArticleRecoveryRecord r) async {
+    records[_key(r.draft.draftOwnerUid, r.draft.draftId)] = r;
+  }
+
+  @override
+  Future<void> remove(String uid, String id) async {
+    records.remove(_key(uid, id));
+  }
+
+  @override
+  Future<void> clearAccount(String uid) async {
+    records.removeWhere((_, r) => r.draft.draftOwnerUid == uid);
+  }
+
+  @override
+  Future<bool> hasDirty(String uid) async =>
+      records.values.any((r) => r.draft.draftOwnerUid == uid && r.isDirty);
+
+  @override
+  Future<List<ArticleRecoveryRecord>> list(String uid) async =>
+      records.values.where((r) => r.draft.draftOwnerUid == uid).toList();
+}
+
+class _TestArticleStore implements ArticleStore {
+  final drafts = <String, ResourceDraft>{};
+  bool offline = false;
+  Completer<void>? saveGate;
+  int nextId = 0;
+  int saveCount = 0;
+
+  @override
+  String newId() => 'draft-${++nextId}';
+
+  @override
+  Future<ResourceDraft?> get(String id) async {
+    if (offline) throw StateError('offline');
+    return drafts[id];
+  }
+
+  @override
+  Future<Resource?> getPublished(String id) async => null;
+
+  @override
+  Future<void> deleteDraft(String id) async {
+    drafts.remove(id);
+  }
+
+  @override
+  Stream<List<ResourceDraft>> watchMine(String uid) =>
+      Stream.value(drafts.values.where((d) => d.draftOwnerUid == uid).toList());
+
+  @override
+  Future<void> save(ResourceDraft d, {required int expectedRevision}) async {
+    if (saveGate != null) {
+      await saveGate!.future;
+    }
+    if (offline) throw StateError('offline');
+    drafts[d.draftId] = d.copyWith(draftRevision: expectedRevision + 1);
+    saveCount++;
+  }
+
+  @override
+  Future<String> publish(
+    String draftId,
+    int expectedRevision,
+    String operationId, {
+    int expectedArticleRevision = 0,
+  }) async => 'published-$draftId';
+}
+
+double _relativeLuminance(Color color) {
+  double linearize(double channel) => channel <= 0.03928
+      ? channel / 12.92
+      : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * linearize(color.r) +
+      0.7152 * linearize(color.g) +
+      0.0722 * linearize(color.b);
+}
+
+double _contrastRatio(Color fg, Color bg) {
+  final composited = Color.alphaBlend(fg, bg);
+  final l1 = _relativeLuminance(composited);
+  final l2 = _relativeLuminance(bg);
+  final lighter = math.max(l1, l2);
+  final darker = math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 void main() {
   setUpAll(() async {
@@ -299,7 +402,7 @@ void main() {
         'phone_nav_horse_dark_1x_390x844.png',
       );
 
-      // Reset to Rider mode and verify Light theme at 1.0x.
+      // Reset to Rider mode and verify Light theme at 1.0x and 2.0x (1.5x bar).
       appCubit.emit(appCubit.state.copyWith(isForRider: true));
       await tester.pumpWidget(
         buildApp(
@@ -310,10 +413,92 @@ void main() {
       );
       await pumpFrames(tester);
       expect(tester.takeException(), isNull);
+
+      // Verify exact WCAG AA contrast across every stop & all four tab slots:
+      // - Selected label (#FFFFFF) >= 4.5:1 against gradient
+      // - Unselected label/icon (#E4EEF2) >= 4.5:1 against gradient
+      // - Selected dark terracotta icon (#7A3025) >= 4.5:1 on light coral pill
+      // - Light coral pill (#F4D9D2) >= 3.0:1 against gradient
+      final lightBar = tester.widget<BottomNavigationBar>(
+        find.byType(BottomNavigationBar),
+      );
+      final selectedLabelColor = lightBar.selectedItemColor!;
+      final unselectedColor = lightBar.unselectedItemColor!;
+      expect(
+        _contrastRatio(ClassicBlueGray.selectedInk, ClassicBlueGray.selected),
+        greaterThanOrEqualTo(4.5),
+      );
+      for (final t in const [0.0, 0.125, 0.375, 0.625, 0.875, 1.0]) {
+        final bg = Color.lerp(
+          ClassicBlueGray.bottomNavStart,
+          ClassicBlueGray.bottomNavEnd,
+          t,
+        )!;
+        expect(
+          _contrastRatio(selectedLabelColor, bg),
+          greaterThanOrEqualTo(4.5),
+          reason: 'Selected label contrast failed at gradient t=$t',
+        );
+        expect(
+          _contrastRatio(unselectedColor, bg),
+          greaterThanOrEqualTo(4.5),
+          reason: 'Unselected color contrast failed at gradient t=$t',
+        );
+        expect(
+          _contrastRatio(ClassicBlueGray.selected, bg),
+          greaterThanOrEqualTo(3.0),
+          reason: 'Selected pill contrast failed at gradient t=$t',
+        );
+      }
+
       await captureBoundaryArtifact(
         tester,
         find.byKey(const ValueKey('fourNavShot')),
         'phone_nav_light_1x_390x844.png',
+      );
+
+      // Verify Tab 0 (Profile) at the lightest left end of the gradient.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomNavigationBar),
+          matching: find.text('Profile'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(appCubit.state.index, 0);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'phone_nav_light_tab0_1x_390x844.png',
+      );
+
+      // Verify Light theme at true 2.0x system text (1.5x nav ceiling).
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomNavigationBar),
+          matching: find.text('Resources'),
+        ),
+      );
+      await pumpFrames(tester);
+      await tester.pumpWidget(
+        buildApp(
+          router,
+          theme: mainThemeLight,
+          textScale: 2,
+          viewPadding: const EdgeInsets.only(bottom: 34),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      final lightBar2x = tester.widget<BottomNavigationBar>(
+        find.byType(BottomNavigationBar),
+      );
+      expect(lightBar2x.selectedFontSize, closeTo(18, 0.1));
+      expect(lightBar2x.unselectedFontSize, closeTo(18, 0.1));
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'phone_nav_light_2x_390x844.png',
       );
 
       // Verify true 2.0x system text scaling clamps bottom nav to 1.5x with
@@ -531,6 +716,245 @@ void main() {
       );
       expect(appCubit.state.isForRider, isFalse);
       expect(appCubit.state.horseProfile?.id, 'atlas');
+    },
+  );
+
+  testWidgets(
+    'Full-screen /Resources/Write covers phone bottom nav, guards dirty '
+    'editor Back, system Back, busy saves, and route/browser exits, and '
+    'preserves recoverable copy on reopen',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final store = _TestArticleStore();
+      final recovery = _MemoryRecovery();
+      ArticleEditorPage.testSessionOverride = (
+        uid: 'rider-1',
+        store: store,
+        recovery: recovery,
+        skillSelector: false,
+      );
+      addTearDown(() => ArticleEditorPage.testSessionOverride = null);
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router));
+      await pumpFrames(tester);
+
+      // Navigate into /Resources then open full-screen /Resources/Write.
+      router.go('/Resources');
+      await pumpFrames(tester);
+      expect(find.byType(BottomNavigationBar).hitTestable(), findsOneWidget);
+
+      router.go('/Resources/Write');
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      // Shell bottom navigation must NOT be hit-testable behind editor.
+      expect(find.byType(BottomNavigationBar).hitTestable(), findsNothing);
+
+      // 1. Clean editor exits cleanly via Editor Back.
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/Resources');
+      expect(find.byType(ArticleEditorView), findsNothing);
+
+      // 2. Clean editor exits cleanly via system Back.
+      router.go('/Resources/Write');
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/Resources');
+
+      // 3. Dirty content saves safely to cloud when leaving via Editor Back.
+      router.go('/Resources/Write');
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Title'),
+        'Balanced Halt Draft',
+      );
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/Resources');
+      expect(store.saveCount, 1);
+      expect(
+        store.drafts.values.any((d) => d.title == 'Balanced Halt Draft'),
+        isTrue,
+      );
+
+      // 4. Dirty content with failed cloud save: guard Editor Back, system
+      //    Back, busy save, and route/browser exit, then recover on reopen.
+      router.go('/Resources/Write');
+      await pumpFrames(tester);
+      final unsavedDraftId = 'draft-${store.nextId}';
+      store.offline = true;
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Title'),
+        'Offline Groundwork Notes',
+      );
+      await tester.pump();
+
+      // 4a. Editor Back -> Keep writing keeps editor and content intact.
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await pumpFrames(tester);
+      expect(find.text('Save your draft?'), findsOneWidget);
+      await tester.tap(find.text('Keep writing'));
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      expect(find.text('Offline Groundwork Notes'), findsOneWidget);
+
+      // 4b. System Back -> Keep writing keeps editor and content intact.
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+      expect(find.text('Save your draft?'), findsOneWidget);
+      await tester.tap(find.text('Keep writing'));
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      expect(find.text('Offline Groundwork Notes'), findsOneWidget);
+
+      // 4c. Route / browser-Back exit -> Keep writing stays in editor.
+      router.go('/Resources');
+      await pumpFrames(tester);
+      expect(find.text('Save your draft?'), findsOneWidget);
+      await tester.tap(find.text('Keep writing'));
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/Resources/Write',
+      );
+
+      // 4d. Busy guard: while cloud save is in-flight, Back and route exit
+      //     cannot leave until save finishes.
+      store
+        ..offline = false
+        ..saveGate = Completer<void>();
+      await tester.tap(find.text('Save draft'));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.binding.handlePopRoute();
+      router.go('/Resources');
+      await tester.pump();
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      store.offline = true;
+      store.saveGate!.complete();
+      store.saveGate = null;
+      await pumpFrames(tester);
+
+      // 4e. Route / browser-Back exit -> Keep device copy and leave retains
+      //     account-scoped recovery copy and returns cleanly to /Resources.
+      router.go('/Resources');
+      await pumpFrames(tester);
+      expect(find.text('Save your draft?'), findsOneWidget);
+      await tester.tap(find.text('Keep device copy and leave'));
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/Resources');
+      final savedCopy = await recovery.read('rider-1', unsavedDraftId);
+      expect(savedCopy, isNotNull);
+      expect(savedCopy!.draft.title, 'Offline Groundwork Notes');
+
+      // 4f. Reopen /Resources/Write/:draftId and verify recovery restores it.
+      store.offline = false;
+      router.go('/Resources/Write/$unsavedDraftId');
+      await pumpFrames(tester);
+      expect(find.text('Continue editing'), findsOneWidget);
+      await tester.tap(find.text('Continue editing'));
+      await pumpFrames(tester);
+      expect(find.text('Offline Groundwork Notes'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Full-screen /Resources/Write/:draftId covers desktop rail, guards dirty '
+    'edits when cloud save fails, and preserves device recovery copy',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final store = _TestArticleStore();
+      store.drafts['existing-1'] = const ResourceDraft(
+        draftId: 'existing-1',
+        draftOwnerUid: 'rider-1',
+        draftRevision: 2,
+        title: 'Existing Cloud Draft',
+        summary: 'Saved summary',
+        content: r'[{"insert":"Initial cloud body.\n"}]',
+      );
+      final recovery = _MemoryRecovery();
+      ArticleEditorPage.testSessionOverride = (
+        uid: 'rider-1',
+        store: store,
+        recovery: recovery,
+        skillSelector: false,
+      );
+      addTearDown(() => ArticleEditorPage.testSessionOverride = null);
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router));
+      await pumpFrames(tester);
+      router.go('/Resources');
+      await pumpFrames(tester);
+      expect(find.byType(NavigationRail).hitTestable(), findsOneWidget);
+
+      // Open existing draft full-screen over desktop NavigationRail.
+      router.go('/Resources/Write/existing-1');
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      expect(find.text('Existing Cloud Draft'), findsOneWidget);
+      expect(find.byType(NavigationRail).hitTestable(), findsNothing);
+
+      // Edit while offline -> Keep writing preserves edits, then Keep device
+      // copy and leave retains recoverable copy and exits.
+      store.offline = true;
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Title'),
+        'Updated Existing Draft Title',
+      );
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await pumpFrames(tester);
+      expect(find.text('Save your draft?'), findsOneWidget);
+      await tester.tap(find.text('Keep writing'));
+      await pumpFrames(tester);
+      expect(find.byType(ArticleEditorView), findsOneWidget);
+      expect(find.text('Updated Existing Draft Title'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+      expect(find.text('Save your draft?'), findsOneWidget);
+      await tester.tap(find.text('Keep device copy and leave'));
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/Resources');
+
+      final rec = await recovery.read('rider-1', 'existing-1');
+      expect(rec, isNotNull);
+      expect(rec!.draft.title, 'Updated Existing Draft Title');
+      expect(rec.baseDraftRevision, 2);
+
+      // Reopen existing draft while online -> recovery prompt restores edits.
+      store.offline = false;
+      router.go('/Resources/Write/existing-1');
+      await pumpFrames(tester);
+      expect(find.text('Restore device copy'), findsOneWidget);
+      await tester.tap(find.text('Restore device copy'));
+      await pumpFrames(tester);
+      expect(find.text('Updated Existing Draft Title'), findsOneWidget);
     },
   );
 }
