@@ -1,3 +1,5 @@
+// ignore_for_file: lines_longer_than_80_chars
+
 import 'dart:async';
 
 import 'package:database_repository/database_repository.dart';
@@ -6,7 +8,8 @@ import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delt
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 
-/// Single writer per open editor. A new edit never gets marked clean by an older
+/// Single writer per open editor. A new edit never gets marked clean by an
+/// older
 /// in-flight save. Local persistence completes before cloud work is attempted.
 class ArticleDraftSession extends ChangeNotifier {
   ArticleDraftSession({

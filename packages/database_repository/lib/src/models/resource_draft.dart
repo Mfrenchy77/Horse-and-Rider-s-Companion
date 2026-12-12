@@ -1,6 +1,6 @@
-import 'package:database_repository/src/models/article_image.dart';
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:database_repository/src/models/article_image.dart';
 
 /// Private text-only working copy. Its owner is not public article authorship.
 class ResourceDraft {

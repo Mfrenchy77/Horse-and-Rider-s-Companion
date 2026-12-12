@@ -383,7 +383,8 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                                       _currentParentIndex >= 0 &&
                                           _currentParentIndex <
                                               _parentCommentIndexes.length
-                                      ? _parentCommentIndexes[_currentParentIndex]
+                                      ? _parentCommentIndexes[
+                                            _currentParentIndex]
                                       : -1;
                                   final isCurrent = activeIndex == index;
                                   final isFirstComment =

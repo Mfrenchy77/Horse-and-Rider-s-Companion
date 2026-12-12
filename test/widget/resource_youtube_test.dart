@@ -1,10 +1,10 @@
-import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_web_view.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';

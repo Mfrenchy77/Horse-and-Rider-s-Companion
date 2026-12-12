@@ -293,13 +293,15 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
 
   Future<void> _restore() async {
     final record = _recoverable!;
-    // An older local base must become a separate draft, never overwrite newer cloud work.
+    // An older local base must become a separate draft,
+    // never overwrite newer cloud work.
     if (record.baseDraftRevision != _revision) {
       final id = widget.store.newId();
       final copy = ResourceDraft(
         draftId: id,
         draftOwnerUid: widget.uid,
         title:
+            // ignore: lines_longer_than_80_chars
             '${record.draft.title.length > 170 ? record.draft.title.substring(0, 170) : record.draft.title} (recovery copy)',
         videoId: record.draft.videoId,
         videoStartSeconds: record.draft.videoStartSeconds,
@@ -448,11 +450,14 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
           ].where((c) => '$e'.contains(c)).firstOrNull;
           _error = switch (_conflict) {
             'article_changed' =>
-              'The published article changed. Your draft is safe. Review the latest article before publishing.',
+              'The published article changed. Your draft is safe.'
+                  ' Review the latest article before publishing.',
             'skills_changed' =>
-              'The article’s skill links changed. Your draft is safe. Review the current links before publishing.',
+              'The article’s skill links changed. Your draft is safe.'
+                  ' Review the current links before publishing.',
             'target_deleted' =>
-              'The published article was deleted. Your private draft is still saved.',
+              'The published article was deleted.'
+                  ' Your private draft is still saved.',
             _ => 'Could not publish: $e',
           };
         });
@@ -514,8 +519,9 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
   void dispose() {
     final session = _session;
     if (session != null) {
-      session.removeListener(_sessionChanged);
-      session.cancelAutosave();
+      session
+        ..removeListener(_sessionChanged)
+        ..cancelAutosave();
       unawaited(session.persist().whenComplete(session.dispose));
     }
     _controller.removeListener(_changed);
@@ -597,10 +603,18 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
                         children: [
                           Text(
                             _revision == 0
-                                ? 'Device-only draft found. Continue editing this copy, or discard it.'
+                                ? 'Device-only draft found.'
+                                      ' Continue editing this copy,'
+                                      ' or discard it.'
                                 : _recoverable!.baseDraftRevision != _revision
-                                ? 'Cloud has a newer draft. Restore text, video and skill links as a separate article draft, or keep the cloud version. Photos need reselecting in the separate copy.'
-                                : 'Unsaved changes were found on this device. Restore them, or keep the cloud version.',
+                                ? 'Cloud has a newer draft. Restore text, video'
+                                      ' and skill links as a separate article'
+                                      ' draft, or keep the cloud version.'
+                                      ' Photos need reselecting in the'
+                                      ' separate copy.'
+                                : 'Unsaved changes were found on this device.'
+                                      ' Restore them,'
+                                      ' or keep the cloud version.',
                           ),
                           TextButton(
                             onPressed: _restore,

@@ -15,7 +15,8 @@ Future<void> confirmArticleLogout(
       builder: (context) => AlertDialog(
         title: const Text('Unsynced article changes'),
         content: const Text(
-          'Signing out clears this account’s article recovery copies from this device. Stay signed in to save them to the cloud first.',
+          'Signing out clears this account’s article recovery copies'
+          ' from this device. Stay signed in to save them to the cloud first.',
         ),
         actions: [
           TextButton(

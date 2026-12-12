@@ -21,7 +21,7 @@ class ArticleVideo {
         parsed.queryParameters['t'] ??
         parsed.queryParameters['start'] ??
         (parsed.fragment.startsWith('t=') ? parsed.fragment.substring(2) : '0');
-    int? start = int.tryParse(value);
+    var start = int.tryParse(value);
     if (start == null &&
         RegExp(r'^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$').hasMatch(value)) {
       final m = RegExp(
@@ -127,7 +127,8 @@ class _ArticleVideoBlockState extends State<ArticleVideoBlock> {
                 ),
               Text(
                 canEmbed
-                    ? 'Loading the player connects to YouTube. If playback is unavailable, open it below.'
+                    ? 'Loading the player connects to YouTube. If playback is '
+                          'unavailable, open it below.'
                     : 'Watch this video in YouTube.',
               ),
               Wrap(

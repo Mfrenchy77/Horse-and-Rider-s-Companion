@@ -9,6 +9,16 @@ class ArticleImage {
     this.altText = '',
     this.anchor = 'end',
   });
+
+  factory ArticleImage.fromMap(Map<String, dynamic> map) => ArticleImage(
+    storagePath: map['storagePath'] as String,
+    generation: map['generation'] as String,
+    url: map['url'] as String?,
+    caption: map['caption'] as String? ?? '',
+    altText: map['altText'] as String? ?? '',
+    anchor: map['anchor'] as String? ?? 'end',
+  );
+
   final String storagePath;
   final String generation;
   final String? url;
@@ -34,14 +44,6 @@ class ArticleImage {
     'altText': altText,
     'anchor': anchor,
   };
-  factory ArticleImage.fromMap(Map<String, dynamic> map) => ArticleImage(
-    storagePath: map['storagePath'] as String,
-    generation: map['generation'] as String,
-    url: map['url'] as String?,
-    caption: map['caption'] as String? ?? '',
-    altText: map['altText'] as String? ?? '',
-    anchor: map['anchor'] as String? ?? 'end',
-  );
   static List<ArticleImage> parseList(dynamic value) => value is List
       ? value
             .whereType<Map<dynamic, dynamic>>()

@@ -65,7 +65,7 @@ class EditingStore implements ArticleStore {
   int concurrent = 0;
   int maxConcurrent = 0;
   int id = 0;
-  Object? publishError;
+  Error? publishError;
   int? expectedArticle;
   @override
   String newId() => 'draft-${++id}';
@@ -229,8 +229,9 @@ void main() {
       expect(await s.flush(), isFalse);
       expect(s.status, 'Saved on this device only');
       expect((await local.read('owner', 'd'))!.isDirty, isTrue);
-      store.offline = false;
-      store.loseReply = true;
+      store
+        ..offline = false
+        ..loseReply = true;
       expect(await s.flush(), isFalse);
       expect(store.writes, 1);
       expect(await s.flush(), isTrue);

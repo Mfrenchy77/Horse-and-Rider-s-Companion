@@ -88,8 +88,9 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
     try {
       selected = await ImagePicker().pickImage(source: ImageSource.gallery);
     } on Object {
-      if (mounted)
+      if (mounted) {
         setState(() => error = 'Could not open your photos. Try again.');
+      }
       return;
     }
     if (selected == null || !mounted) return;
@@ -188,7 +189,8 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
           ),
         if (!validAnchor && index >= 0)
           const Text(
-            'The original paragraph changed. This photo will appear at the end; choose a new position if needed.',
+            'The original paragraph changed. This photo will appear at the '
+            'end; choose a new position if needed.',
           ),
         TextButton.icon(
           onPressed: !widget.enabled || uploading
@@ -214,7 +216,9 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
     childrenPadding: const EdgeInsets.all(12),
     children: [
       const Text(
-        'Add a cover and up to two teaching photos. A phone photo that has not finished uploading may need reselecting after an app restart. Photos are private until you publish. GIFs are saved as still photos.',
+        'Add a cover and up to two teaching photos. A phone photo that has '
+        'not finished uploading may need reselecting after an app restart. '
+        'Photos are private until you publish. GIFs are saved as still photos.',
       ),
       if (widget.draft.coverImage != null) _slot(widget.draft.coverImage!, -1),
       for (var i = 0; i < widget.draft.articleImages.length; i++)
@@ -245,7 +249,8 @@ class _ArticleMediaEditorState extends State<ArticleMediaEditor> {
         decoration: const InputDecoration(
           labelText: 'YouTube link (optional)',
           helperText:
-              'Titles are not fetched; some videos cannot play inside other apps.',
+              'Titles are not fetched; some videos cannot play inside other '
+              'apps.',
         ),
         onChanged: (value) {
           try {

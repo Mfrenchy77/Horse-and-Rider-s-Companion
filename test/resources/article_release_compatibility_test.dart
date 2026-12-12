@@ -1,3 +1,5 @@
+// ignore_for_file: lines_longer_than_80_chars
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -97,7 +99,7 @@ void main() {
         authorUid: 'original',
         type: ResourceType.article,
         name: 'Lesson',
-        content: '[{"insert":"Original\\n"}]',
+        content: r'[{"insert":"Original\n"}]',
         contentFormat: 'quill_delta_v1',
         articleRevision: 1,
       );
@@ -112,7 +114,7 @@ void main() {
         altText: 'A balanced halt',
       );
       final variants = [
-        value.copyWith(content: '[{"insert":"Edited\\n"}]'),
+        value.copyWith(content: r'[{"insert":"Edited\n"}]'),
         value.copyWith(coverImage: image),
         value.copyWith(articleImages: [image]),
         value.copyWith(videoId: 'M7lc1UVf-VE', videoStartSeconds: 12),

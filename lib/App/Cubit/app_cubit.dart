@@ -110,7 +110,8 @@ class AppCubit extends Cubit<AppState> {
       unawaited(
         ArticleDraftAccounts.clearAccount(previous.id).catchError((Object _) {
           // External auth changes cannot be delayed; editors are invalidated
-          // synchronously and account-scoped keys can never restore across UIDs.
+          // synchronously and account-scoped
+          // keys can never restore across UIDs.
         }),
       );
     }
@@ -638,7 +639,8 @@ class AppCubit extends Cubit<AppState> {
           state.copyWith(
             isError: true,
             errorMessage:
-                'Could not clear article recovery on this device. Please try signing out again.',
+                'Could not clear article recovery on this device.'
+                ' Please try signing out again.',
           ),
         );
       }

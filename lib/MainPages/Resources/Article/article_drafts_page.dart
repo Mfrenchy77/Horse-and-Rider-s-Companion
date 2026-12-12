@@ -80,7 +80,8 @@ class _DraftListState extends State<_DraftList> {
               if (snapshot.hasError)
                 const ListTile(
                   title: Text(
-                    'Cloud drafts are unavailable. Device recovery copies are shown below.',
+                    'Cloud drafts are unavailable.'
+                    ' Device recovery copies are shown below.',
                   ),
                 ),
               if (drafts.isEmpty)
@@ -152,7 +153,8 @@ class _DraftListState extends State<_DraftList> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Could not delete this draft. Try again when connected.',
+                                'Could not delete this draft.'
+                                ' Try again when connected.',
                               ),
                             ),
                           );
