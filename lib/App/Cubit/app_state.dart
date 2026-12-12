@@ -65,6 +65,7 @@ enum AppPageStatus {
   messages,
   resource,
   skillTree,
+  dictionary,
   resourceList,
   profileSetup,
   awitingEmailVerification,
@@ -78,6 +79,7 @@ class AppState extends Equatable {
     this.resource,
     this.messageId,
     this.index = 0,
+    this.homeReturnNonce = 0,
     this.horseId = '',
     this.usersProfile,
     this.conversation,
@@ -136,6 +138,7 @@ class AppState extends Equatable {
 
   /// The index of the current page in the app.
   final int index;
+  final int homeReturnNonce;
 
   /// The current user of the app.
   final User user;
@@ -329,6 +332,7 @@ class AppState extends Equatable {
 
   AppState copyWith({
     int? index,
+    int? homeReturnNonce,
     User? user,
     Skill? skill,
     bool? isEdit,
@@ -394,6 +398,7 @@ class AppState extends Equatable {
     return AppState._(
       user: user ?? this.user,
       index: index ?? this.index,
+      homeReturnNonce: homeReturnNonce ?? this.homeReturnNonce,
       isEdit: isEdit ?? this.isEdit,
       status: status ?? this.status,
       isError: isError ?? this.isError,
@@ -469,6 +474,7 @@ class AppState extends Equatable {
     user,
     skill,
     index,
+    homeReturnNonce,
     status,
     isEdit,
     isGuest,

@@ -360,7 +360,7 @@ void main() {
       );
       expect(find.text('Lead with a slack rope.'), findsOneWidget);
 
-      await tester.tap(find.text('Horse Profile'));
+      await tester.tap(find.text('Horse'));
       await tester.pumpAndSettle();
       expect(
         tester

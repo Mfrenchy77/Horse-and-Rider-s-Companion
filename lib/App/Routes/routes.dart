@@ -44,6 +44,7 @@ class Routes {
     final profileNavigatorKey = GlobalKey<NavigatorState>();
     final skillTreeNavigatorKey = GlobalKey<NavigatorState>();
     final resourcesNavigatorKey = GlobalKey<NavigatorState>();
+    final dictionaryNavigatorKey = GlobalKey<NavigatorState>();
 
     // ── Observers (your existing behavior) ───────────────────────────────────
     final routeObserver = RouteObserverWithCallback(
@@ -135,6 +136,15 @@ class Routes {
       },
     );
 
+    final routeObserverDictionary = RouteObserverWithCallback(
+      onPush: (route, previousRoute) {
+        if (route.settings.name == DictionaryPage.name) {
+          appCubit.setDictionary();
+        }
+      },
+      onPop: (_, __) {},
+    );
+
     return GoRouter(
       observers: [routeObserver],
       navigatorKey: routeNavigatorKey,
@@ -143,22 +153,6 @@ class Routes {
         GoRoute(
           path: DictionaryAdminPage.path,
           builder: (context, state) => const DictionaryAdminPage(),
-        ),
-        GoRoute(
-          path: DictionaryPage.path,
-          builder: (context, state) => DictionaryPage(
-            initialQuery: state.uri.queryParameters['q'] ?? '',
-            initialActivityId: state.uri.queryParameters['activity'],
-          ),
-          routes: [
-            GoRoute(
-              path: ':termSlug',
-              builder: (context, state) => DictionaryPage(
-                slug: state.pathParameters['termSlug'],
-                initialActivityId: state.uri.queryParameters['activity'],
-              ),
-            ),
-          ],
         ),
 
         GoRoute(
@@ -397,12 +391,14 @@ class Routes {
                   routes: <RouteBase>[
                     GoRoute(
                       path: 'Write',
+                      parentNavigatorKey: routeNavigatorKey,
                       builder: (context, state) => ArticleEditorPage(
                         resourceId: state.uri.queryParameters['resourceId'],
                       ),
                     ),
                     GoRoute(
                       path: 'Write/:draftId',
+                      parentNavigatorKey: routeNavigatorKey,
                       builder: (context, state) => ArticleEditorPage(
                         draftId: state.pathParameters['draftId'],
                         autoRestoreRecovery:
@@ -472,6 +468,32 @@ class Routes {
                           child: QuickShareRoutePage(prefill: prefill),
                         );
                       },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // ── Branch 3: Dictionary ─────────────────────────────────────────
+            StatefulShellBranch(
+              observers: [routeObserverDictionary],
+              navigatorKey: dictionaryNavigatorKey,
+              routes: <RouteBase>[
+                GoRoute(
+                  path: DictionaryPage.path,
+                  name: DictionaryPage.name,
+                  builder: (context, state) => DictionaryPage(
+                    initialQuery: state.uri.queryParameters['q'] ?? '',
+                    initialActivityId: state.uri.queryParameters['activity'],
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: ':termSlug',
+                      builder: (context, state) => DictionaryPage(
+                        slug: state.pathParameters['termSlug'],
+                        initialActivityId:
+                            state.uri.queryParameters['activity'],
+                      ),
                     ),
                   ],
                 ),

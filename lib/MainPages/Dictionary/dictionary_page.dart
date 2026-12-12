@@ -18,6 +18,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dar
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_card.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
@@ -39,6 +40,7 @@ class DictionaryPage extends StatefulWidget {
     this.sportLensRepository,
   });
   static const path = '/Dictionary';
+  static const name = 'Dictionary';
   final String? slug;
   final String initialQuery;
   final String? initialActivityId;
@@ -189,10 +191,32 @@ class _DictionaryPageState extends State<DictionaryPage> {
               onPressed: () {
                 if (context.canPop()) {
                   context.pop();
-                } else {
-                  context.go(
-                    widget.slug == null ? ProfilePage.path : '/Dictionary',
+                  return;
+                }
+                if (widget.slug != null) {
+                  context.go(DictionaryPage.path);
+                  return;
+                }
+                AppCubit? cubit;
+                try {
+                  cubit = context.read<AppCubit>();
+                } on ProviderNotFoundException {
+                  cubit = null;
+                }
+                cubit?.backPressed();
+                final appState = cubit?.state;
+                if (appState != null &&
+                    !appState.isForRider &&
+                    appState.horseProfile != null &&
+                    appState.horseId.isNotEmpty) {
+                  context.goNamed(
+                    HorseProfilePage.name,
+                    pathParameters: {
+                      HorseProfilePage.pathParams: appState.horseId,
+                    },
                   );
+                } else {
+                  context.go(ProfilePage.path);
                 }
               },
             ),

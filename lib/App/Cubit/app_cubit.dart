@@ -3484,9 +3484,10 @@ class AppCubit extends Cubit<AppState> {
    **************************************************************** */
 
   /// Changes the [index] of the current page in the app.
-  /// 0: RiderProfilePage/ HorseProfilePage
+  /// 0: RiderProfilePage / HorseProfilePage (Home)
   /// 1: SkillTreePage
   /// 2: ResourcesPage
+  /// 3: DictionaryPage
   void changeIndex(int index) {
     switch (index) {
       case 0:
@@ -3499,6 +3500,11 @@ class AppCubit extends Cubit<AppState> {
         loadResourcesIfNeeded();
         emit(
           state.copyWith(index: index, pageStatus: AppPageStatus.resourceList),
+        );
+        break;
+      case 3:
+        emit(
+          state.copyWith(index: index, pageStatus: AppPageStatus.dictionary),
         );
         break;
     }
@@ -3592,6 +3598,11 @@ class AppCubit extends Cubit<AppState> {
     emit(state.copyWith(index: 1, pageStatus: AppPageStatus.skillTree));
   }
 
+  /// Set the Dictionary Page
+  void setDictionary() {
+    emit(state.copyWith(index: 3, pageStatus: AppPageStatus.dictionary));
+  }
+
   void setSkillSubject({required bool isForRider}) {
     if (state.isForRider == isForRider) return;
     emit(state.copyWith(isForRider: isForRider));
@@ -3609,15 +3620,17 @@ class AppCubit extends Cubit<AppState> {
     );
   }
 
-  /// Handles the back button press
+  /// Returns directly to the Profile/Home root from any non-Home main screen
+  /// (Skill Tree, Resources, Dictionary) without stepping by tab index or
+  /// silently switching the active Rider/Horse profile.
   void backPressed() {
-    if (state.index == 2) {
-      emit(state.copyWith(index: 1, pageStatus: AppPageStatus.skillTree));
-    } else if (state.index == 1) {
-      emit(state.copyWith(index: 0, pageStatus: AppPageStatus.profile));
-    } else {
-      emit(state.copyWith(index: 0, pageStatus: AppPageStatus.profile));
-    }
+    emit(
+      state.copyWith(
+        index: 0,
+        pageStatus: AppPageStatus.profile,
+        homeReturnNonce: state.homeReturnNonce + 1,
+      ),
+    );
   }
 
   /// Navigates to the List of Skills

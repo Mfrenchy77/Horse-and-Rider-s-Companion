@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/banner_ad_view.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/Widgets/email_verification_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Invitations/pending_invitation_storage.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/ocean_coral.dart';
@@ -32,11 +34,13 @@ class NavigationView extends StatefulWidget {
 class _NavigationViewState extends State<NavigationView> {
   String? _promptedVerificationEmail;
   final bool _onboardingDialogOpen = false;
+  late int _lastHandledHomeReturnNonce;
 
   @override
   void initState() {
     super.initState();
     final cubit = context.read<AppCubit>();
+    _lastHandledHomeReturnNonce = cubit.state.homeReturnNonce;
     _showEmailVerificationIfNeeded(cubit);
     _restorePendingInvitationIfReady(cubit);
   }
@@ -55,6 +59,8 @@ class _NavigationViewState extends State<NavigationView> {
             cubit.setSkillTree();
           case 2:
             cubit.setResourcesList();
+          case 3:
+            cubit.setDictionary();
         }
       }
     }
@@ -120,6 +126,7 @@ class _NavigationViewState extends State<NavigationView> {
     return BlocListener<AppCubit, AppState>(
       listenWhen: (previous, current) =>
           previous.index != current.index ||
+          previous.homeReturnNonce != current.homeReturnNonce ||
           previous.status != current.status ||
           previous.isGuest != current.isGuest ||
           previous.user.emailVerified != current.user.emailVerified ||
@@ -130,26 +137,48 @@ class _NavigationViewState extends State<NavigationView> {
           previous.showEmailVerification != current.showEmailVerification ||
           previous.user.email != current.user.email,
       listener: (context, state) {
-        // Switch shell branch when AppCubit index changes
-        final newIndex = state.index;
-        final currentIndex = widget.child.currentIndex;
-        if (newIndex != currentIndex) {
-          // If the router has already moved to the requested branch (deep
-          // links, programmatic navigation), don't override the URL by calling
-          // goBranch, which would jump to the branch's last known location.
-          //
-          // If the router is still on the old branch (e.g. back buttons that
-          // only update AppCubit state), goBranch now so the slide starts
-          // immediately.
-          final path = GoRouter.of(context).routeInformationProvider.value.uri;
-          final location = path.path;
-          final routerBranchIndex = location.startsWith(SkillTreePage.path)
-              ? 1
-              : location.startsWith(ResourcesPage.path)
-              ? 2
-              : 0;
-          if (routerBranchIndex != newIndex) {
-            widget.child.goBranch(newIndex);
+        // Explicit root Back-to-Profile from Skill Tree / Resources /
+        // Dictionary: return to Profile/Home root (or active Horse Profile
+        // without silently switching Rider/Horse context).
+        if (state.homeReturnNonce != _lastHandledHomeReturnNonce) {
+          _lastHandledHomeReturnNonce = state.homeReturnNonce;
+          if (!state.isForRider &&
+              state.horseProfile != null &&
+              state.horseId.isNotEmpty) {
+            GoRouter.of(context).goNamed(
+              HorseProfilePage.name,
+              pathParameters: {HorseProfilePage.pathParams: state.horseId},
+            );
+          } else {
+            widget.child.goBranch(0, initialLocation: true);
+          }
+        } else {
+          // Switch shell branch when AppCubit index changes
+          final newIndex = state.index;
+          final currentIndex = widget.child.currentIndex;
+          if (newIndex != currentIndex) {
+            // If the router has already moved to the requested branch (deep
+            // links, programmatic navigation), don't override the URL by
+            // calling goBranch, which would jump to the branch's last known
+            // location.
+            //
+            // If the router is still on the old branch (e.g. programmatic
+            // switches that only update AppCubit state), goBranch now so the
+            // slide starts immediately.
+            final path = GoRouter.of(
+              context,
+            ).routeInformationProvider.value.uri;
+            final location = path.path;
+            final routerBranchIndex = location.startsWith(SkillTreePage.path)
+                ? 1
+                : location.startsWith(ResourcesPage.path)
+                ? 2
+                : location.startsWith(DictionaryPage.path)
+                ? 3
+                : 0;
+            if (routerBranchIndex != newIndex) {
+              widget.child.goBranch(newIndex);
+            }
           }
         }
 
@@ -248,6 +277,13 @@ class _NavigationViewState extends State<NavigationView> {
 
           final isMedium = screenWidth >= NavigationView.mediumScreenWidth;
           final isLarge = screenWidth >= NavigationView.largeScreenWidth;
+          // Flutter's BottomNavigationBar internally clamps labels to 1.0x
+          // text scale; apply a deliberate 1.5x ceiling to font size directly
+          // so accessibility text scaling actually grows nav labels up to 1.5x
+          // without overflowing 390px phone widths.
+          final navLabelFontSize = MediaQuery.textScalerOf(
+            context,
+          ).scale(12).clamp(12.0, 18.0);
 
           final theme = Theme.of(context);
           final isOceanCoralDark = isOceanCoralDarkTheme(context);
@@ -289,6 +325,7 @@ class _NavigationViewState extends State<NavigationView> {
                     ),
                     destinations: _buildNavigationRailDestinations(
                       isForRider: isForRider,
+                      selectedIndex: widget.child.currentIndex,
                     ),
                     backgroundColor: railGradient != null
                         ? Colors.transparent
@@ -307,6 +344,17 @@ class _NavigationViewState extends State<NavigationView> {
                         )
                       : BoxDecoration(gradient: chromeGradient),
                   child: BottomNavigationBar(
+                    type: BottomNavigationBarType.fixed,
+                    showSelectedLabels: true,
+                    showUnselectedLabels: true,
+                    selectedFontSize: navLabelFontSize,
+                    unselectedFontSize: navLabelFontSize,
+                    selectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                    ),
                     currentIndex: widget.child.currentIndex,
                     onTap: (index) {
                       GuestSpotlightTour.notifyNavBranchSelected(index);
@@ -316,6 +364,7 @@ class _NavigationViewState extends State<NavigationView> {
                     },
                     items: _buildBottomNavigationBarItems(
                       isForRider: isForRider,
+                      selectedIndex: widget.child.currentIndex,
                     ),
                     backgroundColor: isOceanCoralDark || chromeGradient != null
                         ? Colors.transparent
@@ -325,6 +374,8 @@ class _NavigationViewState extends State<NavigationView> {
                         Colors.white,
                     unselectedItemColor: isOceanCoralDark
                         ? ColorConst.darkMuted
+                        : chromeGradient != null
+                        ? Colors.white.withValues(alpha: 0.80)
                         : theme.bottomNavigationBarTheme.unselectedItemColor ??
                               Colors.grey,
                     elevation: 0,
@@ -355,18 +406,22 @@ class _NavigationViewState extends State<NavigationView> {
 
 List<NavigationRailDestination> _buildNavigationRailDestinations({
   required bool isForRider,
+  required int selectedIndex,
 }) => [
   NavigationRailDestination(
     icon: KeyedSubtree(
-      key: GuestSpotlightTour.profileNavKey,
+      key: selectedIndex != 0 ? GuestSpotlightTour.profileNavKey : null,
       child: isForRider
           ? const Icon(Icons.person_outline)
           : const Icon(HorseAndRiderIcons.horseIcon),
     ),
-    selectedIcon: isForRider
-        ? const Icon(Icons.person)
-        : const Icon(HorseAndRiderIcons.horseIconCircle),
-    label: Text(isForRider ? 'Profile' : 'Horse Profile'),
+    selectedIcon: KeyedSubtree(
+      key: selectedIndex == 0 ? GuestSpotlightTour.profileNavKey : null,
+      child: isForRider
+          ? const Icon(Icons.person)
+          : const Icon(HorseAndRiderIcons.horseIconCircle),
+    ),
+    label: Text(isForRider ? 'Profile' : 'Horse'),
   ),
   NavigationRailDestination(
     icon: KeyedSubtree(
@@ -384,19 +439,31 @@ List<NavigationRailDestination> _buildNavigationRailDestinations({
     ),
     label: const Text('Resources'),
   ),
+  const NavigationRailDestination(
+    icon: Icon(Icons.menu_book_outlined),
+    selectedIcon: Icon(Icons.menu_book_rounded),
+    label: Text('Dictionary'),
+  ),
 ];
 
 List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
   required bool isForRider,
+  required int selectedIndex,
 }) => [
   BottomNavigationBarItem(
     icon: KeyedSubtree(
-      key: GuestSpotlightTour.profileNavKey,
+      key: selectedIndex != 0 ? GuestSpotlightTour.profileNavKey : null,
       child: isForRider
           ? const Icon(Icons.person_outline)
           : const Icon(HorseAndRiderIcons.horseIcon),
     ),
-    label: isForRider ? 'Profile' : 'Horse Profile',
+    activeIcon: KeyedSubtree(
+      key: selectedIndex == 0 ? GuestSpotlightTour.profileNavKey : null,
+      child: isForRider
+          ? const Icon(Icons.person)
+          : const Icon(HorseAndRiderIcons.horseIconCircle),
+    ),
+    label: isForRider ? 'Profile' : 'Horse',
   ),
   BottomNavigationBarItem(
     icon: KeyedSubtree(
@@ -413,5 +480,10 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
       child: const Icon(HorseAndRiderIcons.resourcesIcon),
     ),
     label: 'Resources',
+  ),
+  const BottomNavigationBarItem(
+    icon: Icon(Icons.menu_book_outlined),
+    activeIcon: Icon(Icons.menu_book_rounded),
+    label: 'Dictionary',
   ),
 ];

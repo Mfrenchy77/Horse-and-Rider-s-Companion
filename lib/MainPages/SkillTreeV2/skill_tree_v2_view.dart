@@ -13,7 +13,9 @@ import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tou
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/AddHorseDialog/add_horse_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Logbook/rider_logbook_page.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/resource_update_skills_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
@@ -1191,7 +1193,21 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       }
       return;
     }
-    context.read<AppCubit>().changeIndex(0);
+    final cubit = context.read<AppCubit>()..changeIndex(0);
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      final appState = cubit.state;
+      if (!appState.isForRider &&
+          appState.horseProfile != null &&
+          appState.horseId.isNotEmpty) {
+        router.goNamed(
+          HorseProfilePage.name,
+          pathParameters: {HorseProfilePage.pathParams: appState.horseId},
+        );
+      } else {
+        router.go(ProfilePage.path);
+      }
+    }
   }
 
   String? _profileDocIdFor(AppState appState, SkillSubject subject) {
