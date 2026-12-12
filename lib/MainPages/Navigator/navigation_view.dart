@@ -295,20 +295,25 @@ class _NavigationViewState extends State<NavigationView> {
               !isOceanCoralDark &&
               theme.brightness == Brightness.light &&
               chromeGradient == ClassicBlueGray.appBar;
+          final isSeasonalLight =
+              !isOceanCoralDark &&
+              !isMainLight &&
+              theme.brightness == Brightness.light &&
+              chromeGradient != null;
           final bottomNavGradient = isOceanCoralDark
               ? null
               : isMainLight
               ? ClassicBlueGray.bottomNav
-              : chromeGradient == null
-              ? null
-              : LinearGradient(
+              : isSeasonalLight
+              ? LinearGradient(
                   begin: chromeGradient.begin,
                   end: chromeGradient.end,
                   stops: chromeGradient.stops,
                   colors: chromeGradient.colors
                       .map((c) => Color.lerp(c, Colors.black, 0.28)!)
                       .toList(),
-                );
+                )
+              : chromeGradient;
           final Widget navigation = isMedium
               ? DecoratedBox(
                   decoration: BoxDecoration(
@@ -398,7 +403,7 @@ class _NavigationViewState extends State<NavigationView> {
                         ? ColorConst.darkMuted
                         : isMainLight
                         ? ClassicBlueGray.bottomNavUnselected
-                        : bottomNavGradient != null
+                        : isSeasonalLight
                         ? Colors.white
                         : theme.bottomNavigationBarTheme.unselectedItemColor ??
                               Colors.grey,

@@ -28,6 +28,7 @@ import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart'
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
 import 'package:horseandriderscompanion/Settings/settings_view.dart';
 import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
+import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:mocktail/mocktail.dart';
@@ -955,6 +956,52 @@ void main() {
       await tester.tap(find.text('Restore device copy'));
       await pumpFrames(tester);
       expect(find.text('Updated Existing Draft Title'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Seasonal dark themes preserve their original chrome gradient and '
+    'inactive foreground on phone bottom navigation',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: springThemeDark));
+      await pumpFrames(tester);
+
+      final decorations = tester.widgetList<DecoratedBox>(
+        find.ancestor(
+          of: find.byType(BottomNavigationBar),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      final gradients = decorations
+          .map((w) => w.decoration)
+          .whereType<BoxDecoration>()
+          .map((d) => d.gradient)
+          .whereType<LinearGradient>()
+          .toList();
+      final expectedGradient = springThemeDark
+          .extension<SurfaceGradients>()!
+          .chrome;
+      expect(gradients, contains(expectedGradient));
+
+      final bar = tester.widget<BottomNavigationBar>(
+        find.byType(BottomNavigationBar),
+      );
+      expect(
+        bar.unselectedItemColor,
+        springThemeDark.bottomNavigationBarTheme.unselectedItemColor ??
+            Colors.grey,
+      );
     },
   );
 }
