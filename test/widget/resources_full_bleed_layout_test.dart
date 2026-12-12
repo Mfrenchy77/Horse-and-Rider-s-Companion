@@ -142,7 +142,7 @@ void main() {
 
   testWidgets(
     'Keeps V1 AppBar Search and consolidated menu while rendering full-bleed '
-    'alternating-shade rows, centered filigree, and collapsible Details',
+    'alternating-shade rows without filigree and with collapsible Details',
     (tester) async {
       await pumpResources(tester, size: const Size(390, 844));
 
@@ -154,10 +154,11 @@ void main() {
       expect(find.text('Resources'), findsOneWidget);
       expect(find.byKey(const Key('resourcesSortControl')), findsOneWidget);
 
-      // List items render full-bleed edge-to-edge without AppSurfaceCard boxes.
+      // List items render full-bleed edge-to-edge without AppSurfaceCard boxes
+      // or ornamental filigree dividers.
       expect(find.byType(AppSurfaceCard), findsNothing);
       expect(find.byType(ResourcesItem), findsNWidgets(3));
-      expect(find.byType(AppOrnamentalDivider), findsOneWidget);
+      expect(find.byType(AppOrnamentalDivider), findsNothing);
 
       final items = tester
           .widgetList<ResourcesItem>(find.byType(ResourcesItem))

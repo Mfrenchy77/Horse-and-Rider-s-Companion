@@ -278,36 +278,19 @@ class ResourcesListView extends StatelessWidget {
                 ),
               );
               if (continuing.isNotEmpty) {
-                slivers
-                  ..add(
-                    SliverToBoxAdapter(
-                      child: ColoredBox(
-                        color: bandB,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: hPad,
-                            vertical: 14,
-                          ),
-                          child: const AppOrnamentalDivider(
-                            key: Key('resourcesOpeningFiligreeDivider'),
-                          ),
-                        ),
-                      ),
+                slivers.add(
+                  SliverList.builder(
+                    itemCount: continuing.length,
+                    itemBuilder: (_, index) => ResourcesItem(
+                      key: ValueKey(continuing[index].id ?? (index + 1)),
+                      resource: continuing[index],
+                      isResourceList: true,
+                      fullBleed: true,
+                      bandColor: index.isEven ? bandA : bandB,
+                      horizontalPadding: hPad,
                     ),
-                  )
-                  ..add(
-                    SliverList.builder(
-                      itemCount: continuing.length,
-                      itemBuilder: (_, index) => ResourcesItem(
-                        key: ValueKey(continuing[index].id ?? (index + 1)),
-                        resource: continuing[index],
-                        isResourceList: true,
-                        fullBleed: true,
-                        bandColor: index.isEven ? bandA : bandB,
-                        horizontalPadding: hPad,
-                      ),
-                    ),
-                  );
+                  ),
+                );
               }
             }
 
