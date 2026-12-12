@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -56,6 +57,14 @@ class ResourceImage extends StatelessWidget {
                 resourceUrl: resourceUrl,
                 fit: fit,
                 fallback: fallback,
+                loadingPlaceholder: const ShimmerSkeletonScope(
+                  child: ShimmerSkeletonBox(
+                    width: double.infinity,
+                    height: double.infinity,
+                    radius: 0,
+                    subtle: true,
+                  ),
+                ),
                 onLoadFailed: onLoadFailed,
                 maxLogicalWidth: 480,
                 config: const SmartImageConfig(forceWebP: true),

@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_body.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_draft_session.dart';
@@ -623,7 +624,29 @@ class _ArticleEditorViewState extends State<ArticleEditorView> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ShimmerSkeletonScope(
+              semanticsLabel: 'Loading draft editor',
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 740),
+                  child: const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ShimmerSkeletonBox(height: 14, width: 150),
+                        SizedBox(height: 16),
+                        ShimmerSkeletonBox(height: 52),
+                        SizedBox(height: 12),
+                        ShimmerSkeletonBox(height: 52, subtle: true),
+                        SizedBox(height: 16),
+                        ShimmerSkeletonBox(height: 180, subtle: true),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
           : _loadFailed
           ? Center(
               child: Padding(

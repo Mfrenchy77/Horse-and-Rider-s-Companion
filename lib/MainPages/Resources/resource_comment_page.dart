@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/gap.dart';
-import 'package:horseandriderscompanion/CommonWidgets/loading_page.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/comment_item.dart';
@@ -243,7 +243,46 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
               _goBackToResources();
             },
             child: _loadFailure == null
-                ? const LoadingPage(key: Key('LoadingPage'))
+                ? Scaffold(
+                    key: const Key('LoadingPage'),
+                    appBar: ThemedAppBar(
+                      title: const Text('Resource'),
+                      leading: BackButton(onPressed: _goBackToResources),
+                    ),
+                    body: AppScaffoldBackdrop(
+                      child: ShimmerSkeletonScope(
+                        semanticsLabel: 'Loading resource',
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(AppTokens.spaceMd),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 740),
+                              child: const Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  ShimmerSkeletonBox(
+                                    height: 200,
+                                    radius: AppTokens.radiusMd,
+                                    subtle: true,
+                                  ),
+                                  SizedBox(height: 18),
+                                  ShimmerSkeletonBox(height: 26),
+                                  SizedBox(height: 8),
+                                  ShimmerSkeletonBox(height: 26, width: 220),
+                                  SizedBox(height: 16),
+                                  ShimmerSkeletonBox(height: 14),
+                                  SizedBox(height: 8),
+                                  ShimmerSkeletonBox(height: 14),
+                                  SizedBox(height: 8),
+                                  ShimmerSkeletonBox(height: 14, width: 260),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
                 : Scaffold(
                     appBar: ThemedAppBar(
                       title: const Text('Resource'),

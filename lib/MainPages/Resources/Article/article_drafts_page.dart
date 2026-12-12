@@ -2,6 +2,7 @@ import 'package:database_repository/database_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 
@@ -65,7 +66,28 @@ class _DraftListState extends State<_DraftList> {
         if (!snapshot.hasData &&
             !snapshot.hasError &&
             local.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const ShimmerSkeletonScope(
+            semanticsLabel: 'Loading drafts',
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShimmerSkeletonBox(height: 18, width: 220),
+                  SizedBox(height: 8),
+                  ShimmerSkeletonBox(height: 13, width: 140, subtle: true),
+                  SizedBox(height: 20),
+                  ShimmerSkeletonBox(height: 18, width: 260),
+                  SizedBox(height: 8),
+                  ShimmerSkeletonBox(height: 13, width: 160, subtle: true),
+                  SizedBox(height: 20),
+                  ShimmerSkeletonBox(height: 18, width: 190),
+                  SizedBox(height: 8),
+                  ShimmerSkeletonBox(height: 13, width: 120, subtle: true),
+                ],
+              ),
+            ),
+          );
         }
         return RefreshIndicator(
           onRefresh: () async {

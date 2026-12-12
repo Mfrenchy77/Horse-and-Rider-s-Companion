@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/resources_sort_dialog.dart';
@@ -223,12 +224,22 @@ class ResourcesListView extends StatelessWidget {
               );
             } else if (isLoading) {
               slivers.add(
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 88),
-                  sliver: SliverList.separated(
-                    itemCount: 3,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (_, __) => const ResourceItemPlaceholder(),
+                SliverToBoxAdapter(
+                  child: ShimmerSkeletonScope(
+                    semanticsLabel: 'Loading resources',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          ResourceItemPlaceholder(
+                            fullBleed: true,
+                            bandColor: i.isEven ? bandA : bandB,
+                            horizontalPadding: hPad,
+                            showMedia: i != 1,
+                          ),
+                        const SizedBox(height: 88),
+                      ],
+                    ),
                   ),
                 ),
               );

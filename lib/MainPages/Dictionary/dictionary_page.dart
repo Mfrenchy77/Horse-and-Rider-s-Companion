@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/adaptive_app_bar_actions.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/hero_header.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_contribution_auth.dart';
@@ -68,6 +71,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadSkillLabels());
     if (_sportLensRegistry == null) {
       _sportLensRepository.load().then(
         (registry) {
@@ -79,12 +83,17 @@ class _DictionaryPageState extends State<DictionaryPage> {
     }
   }
 
-  Future<List<DictionaryEntry>> _load() async {
+  Future<void> _loadSkillLabels() async {
     try {
-      _skillLabels = await repository.skillLabels();
+      final labels = await repository.skillLabels();
+      if (!mounted) return;
+      setState(() => _skillLabels = labels);
     } catch (_) {
-      _skillLabels = {};
+      // Optional skill labels never block Dictionary browsing.
     }
+  }
+
+  Future<List<DictionaryEntry>> _load() async {
     if (widget.repository == null && repository.usesDefaultBackend) {
       return DictionaryRepository.cachedEntries();
     }
@@ -162,8 +171,13 @@ class _DictionaryPageState extends State<DictionaryPage> {
   Widget build(BuildContext context) {
     final admin = context.select((AppCubit cubit) => cubit.state.isAdmin);
     final identity = DictionaryContributorIdentity.fromContext(context);
+    final initialEntries =
+        widget.repository == null && repository.usesDefaultBackend
+        ? DictionaryRepository.peekCachedEntries
+        : null;
     return FutureBuilder<List<DictionaryEntry>>(
       future: _entries,
+      initialData: initialEntries,
       builder: (context, snapshot) {
         final entries = snapshot.data ?? [];
         final categories = _categoriesFor(entries);
@@ -285,8 +299,9 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         ),
                       ),
                     )
-                  : snapshot.connectionState != ConnectionState.done
-                  ? const Center(child: CircularProgressIndicator())
+                  : !snapshot.hasData &&
+                        snapshot.connectionState != ConnectionState.done
+                  ? const _DictionaryLoadingSkeleton()
                   : SingleChildScrollView(
                       padding: const EdgeInsets.all(AppTokens.spaceMd),
                       child: Center(
@@ -798,22 +813,26 @@ class _DictionaryPageState extends State<DictionaryPage> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final item in groupItems) ...[
-                  _termCard(item),
-                  const SizedBox(height: 8),
-                ],
+                for (var idx = 0; idx < groupItems.length; idx++)
+                  _termRow(
+                    groupItems[idx],
+                    showDivider: idx < groupItems.length - 1,
+                  ),
               ],
             );
           }
-          const spacing = 10.0;
-          final cardWidth =
+          const spacing = 20.0;
+          final colWidth =
               (constraints.maxWidth - spacing * (columns - 1)) / columns;
           return Wrap(
             spacing: spacing,
-            runSpacing: spacing,
+            runSpacing: 2,
             children: [
               for (final item in groupItems)
-                SizedBox(width: cardWidth, child: _termCard(item)),
+                SizedBox(
+                  width: colWidth,
+                  child: _termRow(item, showDivider: true),
+                ),
             ],
           );
         }
@@ -874,69 +893,81 @@ class _DictionaryPageState extends State<DictionaryPage> {
     );
   }
 
-  Widget _termCard(_DictionaryBrowseItem item) {
+  Widget _termRow(_DictionaryBrowseItem item, {required bool showDivider}) {
     final matchedSyn = item.senseCount > 1
         ? null
         : _matchedSynonym(item.entry, _search.text);
-    return AppSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-        onTap: () {
-          final activity = _sportLensRegistry?.activityById(_activityId);
-          context.push(
-            activity == null
-                ? '/Dictionary/${item.slug}'
-                : '/Dictionary/${item.slug}?activity=${activity.id}',
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.spaceMd,
-            vertical: 12,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      item.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hairline = isDark
+        ? const Color(0x22A2C6CA)
+        : const Color(0x1E203B42);
+
+    return DecoratedBox(
+      decoration: showDivider
+          ? BoxDecoration(
+              border: Border(bottom: BorderSide(color: hairline)),
+            )
+          : const BoxDecoration(),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+          onTap: () {
+            final activity = _sportLensRegistry?.activityById(_activityId);
+            context.push(
+              activity == null
+                  ? '/Dictionary/${item.slug}'
+                  : '/Dictionary/${item.slug}?activity=${activity.id}',
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        item.title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                    ),
-                    if (item.senseCount > 1)
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          AppStatusBadge(label: '${item.senseCount} meanings'),
-                          if (item.includesSharedSense)
-                            const AppStatusBadge(
-                              label: 'Includes shared',
-                              tone: AppStatusTone.coral,
+                      if (item.senseCount > 1)
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            AppStatusBadge(
+                              label: '${item.senseCount} meanings',
                             ),
-                        ],
-                      )
-                    else if (matchedSyn != null)
-                      AppStatusBadge(
-                        label: 'Also called: $matchedSyn',
-                        tone: AppStatusTone.coral,
-                      ),
-                  ],
+                            if (item.includesSharedSense)
+                              const AppStatusBadge(
+                                label: 'Includes shared',
+                                tone: AppStatusTone.coral,
+                              ),
+                          ],
+                        )
+                      else if (matchedSyn != null)
+                        AppStatusBadge(
+                          label: 'Also called: $matchedSyn',
+                          tone: AppStatusTone.coral,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: AppTokens.secondaryTextColor(context),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: AppTokens.secondaryTextColor(
+                    context,
+                  ).withValues(alpha: 0.72),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1640,6 +1671,109 @@ class _ResponsiveDictionaryAppBarTitle extends StatelessWidget {
             height: 30,
           );
         },
+      ),
+    );
+  }
+}
+
+class _DictionaryLoadingSkeleton extends StatelessWidget {
+  const _DictionaryLoadingSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hairline = isDark
+        ? const Color(0x22A2C6CA)
+        : const Color(0x1E203B42);
+    const wordWidths = <double>[148, 196, 126, 174, 158, 212];
+
+    return ShimmerSkeletonScope(
+      semanticsLabel: 'Loading Equestrian Dictionary',
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppTokens.spaceMd),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const ShimmerSkeletonBox(height: 22, width: 220),
+                const SizedBox(height: 8),
+                const ShimmerSkeletonBox(
+                  height: 14,
+                  width: 300,
+                  subtle: true,
+                ),
+                const SizedBox(height: 14),
+                const ShimmerSkeletonBox(
+                  height: 48,
+                  radius: AppTokens.radiusMd,
+                ),
+                const SizedBox(height: 12),
+                const Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ShimmerSkeletonBox(
+                      height: 32,
+                      width: 84,
+                      radius: 999,
+                      subtle: true,
+                    ),
+                    ShimmerSkeletonBox(
+                      height: 32,
+                      width: 102,
+                      radius: 999,
+                      subtle: true,
+                    ),
+                    ShimmerSkeletonBox(
+                      height: 32,
+                      width: 92,
+                      radius: 999,
+                      subtle: true,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    const ShimmerSkeletonBox(height: 18, width: 18),
+                    const SizedBox(width: 10),
+                    Expanded(child: Divider(height: 1, color: hairline)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                for (var i = 0; i < wordWidths.length; i++)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: hairline)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          ShimmerSkeletonBox(
+                            height: 18,
+                            width: wordWidths[i],
+                          ),
+                          const Spacer(),
+                          const ShimmerSkeletonBox(
+                            height: 14,
+                            width: 14,
+                            radius: 7,
+                            subtle: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
