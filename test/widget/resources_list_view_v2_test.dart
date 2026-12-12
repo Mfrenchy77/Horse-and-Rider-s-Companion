@@ -516,4 +516,33 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'AppBar menu switches cleanly between V2 and Classic V1 for comparison',
+    (tester) async {
+      addTearDown(() => ResourcesView.useClassicV1.value = false);
+      await pumpResourcesV2(tester, size: const Size(390, 844));
+
+      expect(find.byKey(const Key('resourcesListViewV2')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesListView')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Switch to Classic (V1)'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('resourcesMenuToggleVersion')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('resourcesListView')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesListViewV2')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Switch to Open Journal (V2)'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('resourcesMenuToggleVersion')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('resourcesListViewV2')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesListView')), findsNothing);
+    },
+  );
 }

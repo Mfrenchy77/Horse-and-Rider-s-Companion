@@ -6,6 +6,7 @@ import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/resource_authoring_actions.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/quick_share_resource_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resources_view.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 /// Consolidated grouped overflow menu for the branded Resources AppBar.
@@ -93,9 +94,32 @@ class ResourcesOverflowMenu extends StatelessWidget {
                 title: Text('Dictionary'),
               ),
             ),
+            PopupMenuItem<String>(
+              key: const Key('resourcesMenuToggleVersion'),
+              value: 'ToggleVersion',
+              child: ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                leading: Icon(
+                  ResourcesView.useClassicV1.value
+                      ? Icons.auto_stories_outlined
+                      : Icons.view_agenda_outlined,
+                  size: 20,
+                ),
+                title: Text(
+                  ResourcesView.useClassicV1.value
+                      ? 'Switch to Open Journal (V2)'
+                      : 'Switch to Classic (V1)',
+                ),
+              ),
+            ),
           ],
           onSelected: (value) async {
             switch (value) {
+              case 'ToggleVersion':
+                ResourcesView.useClassicV1.value =
+                    !ResourcesView.useClassicV1.value;
               case 'Dictionary':
                 await context.push('/Dictionary');
               case 'Drafts':
