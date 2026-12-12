@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -57,17 +56,19 @@ class ResourceImage extends StatelessWidget {
                 resourceUrl: resourceUrl,
                 fit: fit,
                 fallback: fallback,
-                loadingPlaceholder: const ShimmerSkeletonScope(
-                  child: ShimmerSkeletonBox(
-                    width: double.infinity,
-                    height: double.infinity,
-                    radius: 0,
-                    subtle: true,
-                  ),
-                ),
+                loadingPlaceholder: ColoredBox(color: stageColor),
                 onLoadFailed: onLoadFailed,
                 maxLogicalWidth: 480,
-                config: const SmartImageConfig(forceWebP: true),
+                // Prefer the CORS-friendly proxy on Web so CanvasKit paints
+                // thumbnails inside its single WebGL context rather than
+                // allocating per-card HTML <img> platform-view overlay
+                // WebGL contexts (which hit Chrome's context limit while
+                // scrolling Resources). Direct HTML fallback still runs if
+                // the proxy fails.
+                config: const SmartImageConfig(
+                  forceWebP: true,
+                  preferDirectFirst: false,
+                ),
               ),
       ),
     );
