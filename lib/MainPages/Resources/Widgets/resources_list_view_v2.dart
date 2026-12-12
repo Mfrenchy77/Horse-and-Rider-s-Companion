@@ -1,31 +1,36 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:database_repository/database_repository.dart';
+import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart' show Document;
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
-import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/support_message_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Article/resource_authoring_actions.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/quick_share_resource_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/resource_update_skills_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_skill_catalog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
+import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
+import 'package:horseandriderscompanion/Utilities/Constants/color_constants.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:horseandriderscompanion/Utilities/share_helper.dart';
 import 'package:horseandriderscompanion/Utilities/util_methods.dart';
@@ -75,14 +80,36 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
 
   String _searchQuery = '';
   bool _mobileSearchOpen = false;
+  bool _searchHasFocus = false;
+  bool _searchFocusPending = false;
   ResourcesSortStatus _lastBrowseSort = ResourcesSortStatus.recent;
 
   static const double _wideBreakpoint = 900;
 
   @override
+  void initState() {
+    super.initState();
+    _searchFocusNode.addListener(_handleSearchFocusChanged);
+  }
+
+  void _handleSearchFocusChanged() {
+    final hasFocus = _searchFocusNode.hasFocus;
+    if (hasFocus != _searchHasFocus || _searchFocusPending) {
+      setState(() {
+        _searchHasFocus = hasFocus;
+        if (hasFocus) {
+          _searchFocusPending = false;
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    _searchFocusNode
+      ..removeListener(_handleSearchFocusChanged)
+      ..dispose();
     _searchController.dispose();
-    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -294,10 +321,7 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
         : '$origin/Resources';
   }
 
-  Future<void> _openLibraryOptionsDialog(
-    BuildContext context,
-    AppState state,
-  ) async {
+  Future<void> _openSortDialog(BuildContext context, AppState state) async {
     final cubit = context.read<AppCubit>();
     final activeSort = state.resourcesSortStatus == ResourcesSortStatus.saved
         ? _lastBrowseSort
@@ -312,8 +336,8 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
     await showAppGlassDialog<void>(
       context: context,
       builder: (dialogContext) => AppGlassDialog(
-        key: const Key('resourcesOptionsDialogV2'),
-        title: const Text('Resources options'),
+        key: const Key('resourcesSortDialogV2'),
+        title: const Text('Sort resources'),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
           child: SingleChildScrollView(
@@ -321,7 +345,6 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _DialogGroupLabel(label: 'Sort order'),
                 for (final option in sortOptions)
                   ListTile(
                     key: Key('v2SortOption_${option.name}'),
@@ -351,49 +374,6 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
                       Navigator.of(dialogContext).pop();
                     },
                   ),
-                const Divider(height: 20),
-                _DialogGroupLabel(
-                  label: state.isGuest ? 'Contribute' : 'Writing & drafts',
-                ),
-                if (!state.isGuest && state.usersProfile != null) ...[
-                  ListTile(
-                    key: const Key('v2MenuMyDrafts'),
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    leading: const Icon(Icons.edit_note_rounded),
-                    title: const Text('My Drafts · Private'),
-                    subtitle: const Text('Cloud drafts & device recovery'),
-                    onTap: () {
-                      Navigator.of(dialogContext).pop();
-                      context.push('/Resources/Drafts');
-                    },
-                  ),
-                  ListTile(
-                    key: const Key('v2MenuAddResource'),
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    leading: const Icon(Icons.add_rounded),
-                    title: const Text('Add resource'),
-                    onTap: () async {
-                      Navigator.of(dialogContext).pop();
-                      await _triggerAddResource(context, state);
-                    },
-                  ),
-                ] else
-                  ListTile(
-                    key: const Key('v2MenuSignInToShare'),
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    leading: const Icon(Icons.login_rounded),
-                    title: const Text('Sign in to share'),
-                    onTap: () {
-                      Navigator.of(dialogContext).pop();
-                      context.goNamed(
-                        AuthPage.name,
-                        queryParameters: {'mode': 'login'},
-                      );
-                    },
-                  ),
               ],
             ),
           ),
@@ -405,36 +385,6 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
           ),
         ],
       ),
-    );
-  }
-
-  Future<void> _triggerAddResource(BuildContext context, AppState state) async {
-    final user = state.usersProfile;
-    if (state.isGuest || user == null) {
-      context.goNamed(AuthPage.name, queryParameters: {'mode': 'login'});
-      return;
-    }
-    final action = await chooseResourceAction(context);
-    if (!context.mounted || action == null) return;
-    if (action == 'write') {
-      await context.push('/Resources/Write');
-      return;
-    }
-    if (action == 'drafts') {
-      await context.push('/Resources/Drafts');
-      return;
-    }
-    SkillTreeV2Repository? v2Repo;
-    try {
-      v2Repo = context.read<SkillTreeV2Repository?>();
-    } on ProviderNotFoundException {
-      v2Repo = null;
-    }
-    await QuickShareResourcePage.open(
-      context,
-      skills: state.allSkills,
-      profile: user,
-      skillTreeV2Repository: v2Repo,
     );
   }
 
@@ -658,9 +608,13 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
   }
 
   void _openMobileSearch() {
-    setState(() => _mobileSearchOpen = true);
+    setState(() {
+      _mobileSearchOpen = true;
+      _searchFocusPending = true;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _searchFocusNode.requestFocus();
+      if (!mounted) return;
+      _searchFocusNode.requestFocus();
     });
   }
 
@@ -670,6 +624,8 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
     setState(() {
       _searchQuery = '';
       _mobileSearchOpen = false;
+      _searchHasFocus = false;
+      _searchFocusPending = false;
     });
   }
 
@@ -744,32 +700,64 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
         final isFailed = state.isError && rawItems.isEmpty;
         final isFilteredMode = normalizedQuery.isNotEmpty || isSavedView;
 
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final isWide = width >= _wideBreakpoint;
-            final hPad = isWide
-                ? (width * 0.028).clamp(20.0, 44.0)
-                : 16.0;
+        return ValueListenableBuilder<bool>(
+          valueListenable: ResourcesSpotlightTour.isTourActive,
+          builder: (context, resourcesTourActive, _) {
+            return ValueListenableBuilder<int?>(
+              valueListenable: GuestSpotlightTour.activeStep,
+              builder: (context, guestTourStep, _) {
+                final guestTourActive = guestTourStep != null;
+                final reducedMotion = MediaQuery.disableAnimationsOf(context);
+                final pinBrowsingBar =
+                    _searchHasFocus ||
+                    _searchFocusPending ||
+                    resourcesTourActive ||
+                    guestTourActive;
 
-            final header = _buildHeader(
-              context,
-              state: state,
-              cubit: cubit,
-              isWide: isWide,
-              isDark: isDark,
-              isSavedView: isSavedView,
-              hPad: hPad,
-            );
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final isWide = width >= _wideBreakpoint;
+                    final hPad = isWide
+                        ? (width * 0.028).clamp(20.0, 44.0)
+                        : 16.0;
 
-            final slivers = <Widget>[
-              SliverToBoxAdapter(
-                child: KeyedSubtree(
-                  key: GuestSpotlightTour.resourcesHeaderKey,
-                  child: header,
-                ),
-              ),
-            ];
+                    final browsingBar = KeyedSubtree(
+                      key: GuestSpotlightTour.resourcesHeaderKey,
+                      child: _buildBrowsingControlsBar(
+                        context,
+                        state: state,
+                        cubit: cubit,
+                        isWide: isWide,
+                        isDark: isDark,
+                        isSavedView: isSavedView,
+                        hPad: hPad,
+                        reducedMotion: reducedMotion,
+                        resourcesTourActive: resourcesTourActive,
+                      ),
+                    );
+
+                    final browsingSliver = _ResourcesBrowsingHeaderSliver(
+                      pinned: pinBrowsingBar,
+                      animationStyle: reducedMotion
+                          ? AnimationStyle.noAnimation
+                          : const AnimationStyle(
+                              duration: Duration(milliseconds: 220),
+                              reverseDuration: Duration(milliseconds: 180),
+                              curve: Curves.easeOutCubic,
+                              reverseCurve: Curves.easeInCubic,
+                            ),
+                      child: browsingBar,
+                    );
+
+                    final slivers = <Widget>[
+                      _buildPinnedBrandedAppBar(
+                        context,
+                        isDark: isDark,
+                        resourcesTourActive: resourcesTourActive,
+                      ),
+                      browsingSliver,
+                    ];
 
             if (isFailed) {
               slivers.add(
@@ -931,16 +919,18 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
               ),
             );
 
-            return ValueListenableBuilder<bool>(
-              valueListenable: ResourcesSpotlightTour.isTourActive,
-              builder: (context, tourActive, child) => KeyedSubtree(
-                key: tourActive ? ResourcesSpotlightTour.libraryListKey : null,
-                child: child!,
-              ),
-              child: CustomScrollView(
-                key: const Key('resourcesListViewV2Scroll'),
-                slivers: slivers,
-              ),
+                    return KeyedSubtree(
+                      key: resourcesTourActive
+                          ? ResourcesSpotlightTour.libraryListKey
+                          : null,
+                      child: CustomScrollView(
+                        key: const Key('resourcesListViewV2Scroll'),
+                        slivers: slivers,
+                      ),
+                    );
+                  },
+                );
+              },
             );
           },
         );
@@ -948,7 +938,87 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
     );
   }
 
-  Widget _buildHeader(
+  BoxDecoration _appBarSurfaceDecoration(
+    BuildContext context, {
+    required bool isDark,
+    required bool isTopBar,
+  }) {
+    final chromeGradient = Theme.of(
+      context,
+    ).extension<SurfaceGradients>()?.chrome;
+    if (chromeGradient != null) {
+      return BoxDecoration(
+        gradient: chromeGradient,
+        border: isTopBar
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.16),
+                ),
+              ),
+      );
+    }
+
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: isTopBar
+            ? const [ColorConst.mainPrimaryDark, Color(0xFF172E35)]
+            : const [Color(0xFF172E35), Color(0xFF112329)],
+      ),
+      border: isTopBar
+          ? null
+          : Border(
+              bottom: BorderSide(
+                color: isDark
+                    ? const Color(0x33A2C6CA)
+                    : const Color(0x2617373C),
+              ),
+            ),
+    );
+  }
+
+  Widget _buildPinnedBrandedAppBar(
+    BuildContext context, {
+    required bool isDark,
+    required bool resourcesTourActive,
+  }) {
+    return SliverAppBar(
+      key: const Key('v2BrandedAppBar'),
+      pinned: true,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      backgroundColor: Colors.transparent,
+      leading: BackButton(
+        onPressed: () => context.read<AppCubit>().backPressed(),
+      ),
+      centerTitle: true,
+      title: const AppTitle(key: Key('ResourcesTitle')),
+      actions: [
+        KeyedSubtree(
+          key: resourcesTourActive
+              ? ResourcesSpotlightTour.overflowMenuKey
+              : null,
+          child: const ResourcesOverflowMenu(
+            key: Key('resourcesOverflowMenu'),
+          ),
+        ),
+      ],
+      flexibleSpace: SizedBox.expand(
+        child: DecoratedBox(
+          decoration: _appBarSurfaceDecoration(
+            context,
+            isDark: isDark,
+            isTopBar: true,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBrowsingControlsBar(
     BuildContext context, {
     required AppState state,
     required AppCubit cubit,
@@ -956,47 +1026,61 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
     required bool isDark,
     required bool isSavedView,
     required double hPad,
+    required bool reducedMotion,
+    required bool resourcesTourActive,
   }) {
-    final accent = AppTokens.accentColor(context);
-    final ink = AppTokens.primaryTextColor(context);
-    final muted = AppTokens.secondaryTextColor(context);
-    final borderColor = isDark
-        ? const Color(0x33A2C6CA)
-        : const Color(0x2617373C);
-    final showSortChip =
-        !isSavedView && state.resourcesSortStatus != ResourcesSortStatus.recent;
+    final theme = Theme.of(context);
+    final hasCustomChrome =
+        theme.extension<SurfaceGradients>()?.chrome != null;
+    final chromeInk =
+        theme.appBarTheme.iconTheme?.color ?? ColorConst.darkForeground;
+    final chromeMuted = chromeInk.withValues(alpha: 0.80);
+    final chromeAccent = isDark || !hasCustomChrome
+        ? AppTokens.coralAccent
+        : ClassicBlueGray.selected;
+    final activeSort = isSavedView
+        ? _lastBrowseSort
+        : state.resourcesSortStatus;
+    final sortLabel = _sortLabel(activeSort);
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16.0;
+    final useSingleRowWide = isWide && textScale <= 1.35;
 
     final searchField = TextField(
       key: const Key('v2ResourcesSearchInput'),
       controller: _searchController,
       focusNode: _searchFocusNode,
       textInputAction: TextInputAction.search,
+      style: TextStyle(color: chromeInk),
+      cursorColor: chromeAccent,
       onChanged: (value) => setState(() => _searchQuery = value),
+      onSubmitted: (_) => _searchFocusNode.unfocus(),
       decoration: InputDecoration(
         hintText: 'Search title, author, or skill…',
+        hintStyle: TextStyle(color: chromeInk.withValues(alpha: 0.68)),
         isDense: true,
         filled: true,
-        fillColor: isDark ? const Color(0xFF08191E) : Colors.white,
+        fillColor: Colors.black.withValues(alpha: 0.24),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: borderColor),
+          borderSide: BorderSide(color: chromeInk.withValues(alpha: 0.22)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: borderColor),
+          borderSide: BorderSide(color: chromeInk.withValues(alpha: 0.22)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: accent, width: 1.5),
+          borderSide: BorderSide(color: chromeAccent, width: 1.5),
         ),
         suffixIcon: _searchQuery.isNotEmpty
             ? IconButton(
                 key: const Key('v2SearchClearInlineButton'),
                 tooltip: 'Clear search',
+                color: chromeInk,
                 onPressed: _clearAndCloseSearch,
                 icon: const Icon(Icons.close_rounded, size: 18),
               )
@@ -1004,193 +1088,225 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
       ),
     );
 
-    final optionsButton = ValueListenableBuilder<bool>(
-      valueListenable: ResourcesSpotlightTour.isTourActive,
-      builder: (context, tourActive, child) => KeyedSubtree(
-        key: tourActive ? ResourcesSpotlightTour.sortControlKey : null,
-        child: child!,
-      ),
-      child: IconButton(
-        key: const Key('v2ResourcesOptionsButton'),
-        tooltip: 'Sort and private drafts',
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        onPressed: () => _openLibraryOptionsDialog(context, state),
-        icon: Icon(Icons.more_horiz_rounded, color: ink),
-      ),
-    );
-
-    final savedButton = DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: isSavedView ? accent : Colors.transparent,
-            width: 2.5,
+    final sortControl = KeyedSubtree(
+      key: resourcesTourActive ? ResourcesSpotlightTour.sortControlKey : null,
+      child: Semantics(
+        button: true,
+        label: 'Sort resources, currently $sortLabel',
+        child: OutlinedButton(
+          key: const Key('v2SortControlButton'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: chromeInk,
+            backgroundColor: Colors.white.withValues(alpha: 0.08),
+            side: BorderSide(color: chromeInk.withValues(alpha: 0.22)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onPressed: () => _openSortDialog(context, state),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.swap_vert_rounded, size: 18, color: chromeAccent),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  sortLabel,
+                  style: TextStyle(
+                    color: chromeInk,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: chromeMuted,
+              ),
+            ],
           ),
         ),
       ),
-      child: TextButton(
-        key: const Key('v2SavedToggleButton'),
-        style: TextButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          foregroundColor: isSavedView ? accent : muted,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+    );
+
+    final savedButton = Semantics(
+      button: true,
+      selected: isSavedView,
+      toggled: isSavedView,
+      label: isSavedView ? 'Saved resources, selected' : 'Saved resources',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSavedView ? chromeAccent : Colors.transparent,
+              width: 2.5,
+            ),
+          ),
         ),
-        onPressed: () => _toggleSaved(cubit, state),
-        child: Text(
-          'Saved',
-          style: TextStyle(
-            fontWeight: isSavedView ? FontWeight.w800 : FontWeight.w600,
+        child: TextButton(
+          key: const Key('v2SavedToggleButton'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: isSavedView ? chromeAccent : chromeMuted,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
+          onPressed: () => _toggleSaved(cubit, state),
+          child: Text(
+            'Saved',
+            style: TextStyle(
+              fontWeight: isSavedView ? FontWeight.w800 : FontWeight.w600,
+            ),
           ),
         ),
       ),
     );
 
-    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16.0;
-    final useSingleRowWide = isWide && textScale <= 1.35;
-
-    final Widget sortChipWidget = InputChip(
-      key: const Key('v2ActiveSortChip'),
-      label: Text(_sortLabel(state.resourcesSortStatus)),
-      onDeleted: () {
-        setState(() => _lastBrowseSort = ResourcesSortStatus.recent);
-        cubit.updateResourceSortStatus(ResourcesSortStatus.recent);
-      },
-      visualDensity: VisualDensity.compact,
-    );
-
-    final Widget searchIconButton = ValueListenableBuilder<bool>(
-      valueListenable: ResourcesSpotlightTour.isTourActive,
-      builder: (context, tourActive, child) => KeyedSubtree(
-        key: tourActive ? ResourcesSpotlightTour.searchButtonKey : null,
-        child: child!,
-      ),
+    final searchIconButton = KeyedSubtree(
+      key: resourcesTourActive && !_mobileSearchOpen
+          ? ResourcesSpotlightTour.searchButtonKey
+          : null,
       child: IconButton(
         key: const Key('v2MobileSearchIconButton'),
         tooltip: 'Search resources',
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         onPressed: _openMobileSearch,
-        icon: Icon(Icons.search_rounded, color: ink),
+        icon: Icon(
+          Icons.search_rounded,
+          color: _searchQuery.isNotEmpty ? chromeAccent : chromeInk,
+        ),
       ),
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? const [Color(0xFF0F2930), Color(0xFF0B2127)]
-              : const [Color(0xFFEFEAE0), Color(0xFFF5F1E7)],
+    return Material(
+      type: MaterialType.transparency,
+      child: DecoratedBox(
+        key: const Key('v2BrowsingControlsBar'),
+        decoration: _appBarSurfaceDecoration(
+          context,
+          isDark: isDark,
+          isTopBar: false,
         ),
-        border: Border(bottom: BorderSide(color: borderColor)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: hPad,
-          vertical: isWide ? 10 : 6,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (useSingleRowWide)
-              Row(
-                children: [
-                  Text(
-                    'Resources',
-                    style: AppTokens.sectionTitleStyle(
-                      context,
-                    ).copyWith(fontSize: 24),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 400),
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: ResourcesSpotlightTour.isTourActive,
-                          builder: (context, tourActive, child) =>
-                              KeyedSubtree(
-                                key: tourActive
-                                    ? ResourcesSpotlightTour.searchButtonKey
-                                    : null,
-                                child: child!,
-                              ),
-                          child: searchField,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            hPad,
+            isWide ? 6 : 4,
+            hPad,
+            isWide ? 10 : 8,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (useSingleRowWide)
+                Row(
+                  children: [
+                    sortControl,
+                    const SizedBox(width: 12),
+                    savedButton,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: KeyedSubtree(
+                            key: resourcesTourActive
+                                ? ResourcesSpotlightTour.searchButtonKey
+                                : null,
+                            child: searchField,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  if (showSortChip)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: sortChipWidget,
+                  ],
+                )
+              else
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    sortControl,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 2,
+                      runSpacing: 4,
+                      children: [
+                        savedButton,
+                        if (!_mobileSearchOpen) searchIconButton,
+                      ],
                     ),
-                  savedButton,
-                  optionsButton,
-                ],
-              )
-            else
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Text(
-                    'Resources',
-                    style: AppTokens.sectionTitleStyle(
-                      context,
-                    ).copyWith(fontSize: 22),
-                  ),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 2,
-                    runSpacing: 4,
-                    children: [
-                      savedButton,
-                      if (!_mobileSearchOpen) searchIconButton,
-                      optionsButton,
-                    ],
-                  ),
-                ],
-              ),
-            if (!useSingleRowWide && showSortChip)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 2),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: sortChipWidget,
+                  ],
                 ),
-              ),
-            if (!useSingleRowWide)
-              AnimatedSize(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                child: _mobileSearchOpen
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 8, bottom: 4),
-                        child: Row(
-                          children: [
-                            Expanded(child: searchField),
-                            const SizedBox(width: 8),
-                            TextButton(
-                              key: const Key('v2MobileSearchCloseButton'),
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                              ),
-                              onPressed: _clearAndCloseSearch,
-                              child: const Text('Clear'),
+              if (!useSingleRowWide)
+                if (reducedMotion)
+                  if (_mobileSearchOpen)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 2),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: KeyedSubtree(
+                              key: resourcesTourActive
+                                  ? ResourcesSpotlightTour.searchButtonKey
+                                  : null,
+                              child: searchField,
                             ),
-                          ],
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-          ],
+                          ),
+                          const SizedBox(width: 8),
+                          TextButton(
+                            key: const Key('v2MobileSearchCloseButton'),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              foregroundColor: chromeInk,
+                            ),
+                            onPressed: _clearAndCloseSearch,
+                            child: const Text('Clear'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink()
+                else
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: _mobileSearchOpen
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 2),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: KeyedSubtree(
+                                    key: resourcesTourActive
+                                        ? ResourcesSpotlightTour.searchButtonKey
+                                        : null,
+                                    child: searchField,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                TextButton(
+                                  key: const Key('v2MobileSearchCloseButton'),
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
+                                    foregroundColor: chromeInk,
+                                  ),
+                                  onPressed: _clearAndCloseSearch,
+                                  child: const Text('Clear'),
+                                ),
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+            ],
+          ),
         ),
       ),
     );
@@ -1769,6 +1885,326 @@ class _ResourcesListViewV2State extends State<ResourcesListViewV2> {
         ),
       ],
     );
+  }
+}
+
+class _ResourcesBrowsingHeaderSliver extends StatefulWidget {
+  const _ResourcesBrowsingHeaderSliver({
+    required this.pinned,
+    required this.child,
+    this.animationStyle,
+  });
+
+  final bool pinned;
+  final AnimationStyle? animationStyle;
+  final Widget child;
+
+  @override
+  State<_ResourcesBrowsingHeaderSliver> createState() =>
+      _ResourcesBrowsingHeaderSliverState();
+}
+
+class _ResourcesBrowsingHeaderSliverState
+    extends State<_ResourcesBrowsingHeaderSliver>
+    with SingleTickerProviderStateMixin {
+  @override
+  Widget build(BuildContext context) {
+    return _ResourcesBrowsingHeaderRenderWidget(
+      vsync: this,
+      pinned: widget.pinned,
+      animationStyle: widget.animationStyle,
+      child: _ResourcesBrowsingSnapTrigger(child: widget.child),
+    );
+  }
+}
+
+class _ResourcesBrowsingSnapTrigger extends StatefulWidget {
+  const _ResourcesBrowsingSnapTrigger({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ResourcesBrowsingSnapTrigger> createState() =>
+      _ResourcesBrowsingSnapTriggerState();
+}
+
+class _ResourcesBrowsingSnapTriggerState
+    extends State<_ResourcesBrowsingSnapTrigger> {
+  ScrollPosition? _position;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _position?.isScrollingNotifier.removeListener(_onScrollingChanged);
+    _position = Scrollable.maybeOf(context)?.position;
+    _position?.isScrollingNotifier.addListener(_onScrollingChanged);
+  }
+
+  @override
+  void dispose() {
+    _position?.isScrollingNotifier.removeListener(_onScrollingChanged);
+    super.dispose();
+  }
+
+  void _onScrollingChanged() {
+    final pos = _position;
+    if (pos == null) return;
+    context
+        .findAncestorRenderObjectOfType<_RenderResourcesBrowsingHeaderSliver>()
+        ?.isScrollingUpdate(pos);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _ResourcesBrowsingHeaderRenderWidget
+    extends SingleChildRenderObjectWidget {
+  const _ResourcesBrowsingHeaderRenderWidget({
+    required this.vsync,
+    required this.pinned,
+    this.animationStyle,
+    super.child,
+  });
+
+  final TickerProvider vsync;
+  final bool pinned;
+  final AnimationStyle? animationStyle;
+
+  @override
+  _RenderResourcesBrowsingHeaderSliver createRenderObject(
+    BuildContext context,
+  ) {
+    return _RenderResourcesBrowsingHeaderSliver(
+      vsync,
+      isPinned: pinned,
+      animationStyle: animationStyle,
+    );
+  }
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderResourcesBrowsingHeaderSliver renderObject,
+  ) {
+    renderObject
+      ..vsync = vsync
+      ..pinned = pinned
+      ..animationStyle = animationStyle;
+  }
+}
+
+/// Floating, snapping sliver header that auto-sizes to its child and supports
+/// seamless pinning (e.g. while Search has focus or a tour is active) without
+/// unmounting its child or losing text focus.
+class _RenderResourcesBrowsingHeaderSliver
+    extends RenderSliverSingleBoxAdapter {
+  _RenderResourcesBrowsingHeaderSliver(
+    this._vsync, {
+    required bool isPinned,
+    this.animationStyle,
+  }) : _pinned = isPinned;
+
+  Animation<double>? _snapAnimation;
+  AnimationController? _snapController;
+  double? _lastScrollOffset;
+  double _effectiveScrollOffset = 0;
+  ScrollDirection _lastScrollDirection = ScrollDirection.forward;
+  bool _isScrolling = false;
+  bool _snapScheduled = false;
+
+  TickerProvider? _vsync;
+  TickerProvider? get vsync => _vsync;
+  set vsync(TickerProvider? value) {
+    if (value == _vsync) return;
+    _vsync = value;
+    if (value == null) {
+      _snapController?.dispose();
+      _snapController = null;
+    } else {
+      _snapController?.resync(value);
+    }
+  }
+
+  bool _pinned;
+  bool get pinned => _pinned;
+  set pinned(bool value) {
+    if (value == _pinned) return;
+    _pinned = value;
+    if (value) {
+      _snapController?.stop();
+      _effectiveScrollOffset = 0;
+    }
+    markNeedsLayout();
+  }
+
+  AnimationStyle? animationStyle;
+
+  double get _childExtent {
+    if (child == null) return 0;
+    assert(child!.hasSize, 'Header child must be laid out before sizing.');
+    return child!.size.height;
+  }
+
+  void isScrollingUpdate(ScrollPosition position) {
+    _isScrolling = position.isScrollingNotifier.value;
+    if (_pinned || _isScrolling) {
+      _snapController?.stop();
+      return;
+    }
+    if (_snapScheduled) return;
+    _snapScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _snapScheduled = false;
+      if (!attached || _pinned || _isScrolling || _vsync == null) return;
+      _startSnapIfNeeded(position);
+    });
+    // Ensure a frame is scheduled if the scroll ended synchronously before
+    // layout processed the final drag offset.
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void _startSnapIfNeeded(ScrollPosition position) {
+    final direction = position.userScrollDirection != ScrollDirection.idle
+        ? position.userScrollDirection
+        : _lastScrollDirection;
+    final partiallyVisible =
+        _effectiveScrollOffset > 0 && _effectiveScrollOffset < _childExtent;
+    if (!partiallyVisible || _vsync == null) return;
+
+    final duration = switch (direction) {
+      ScrollDirection.forward =>
+        animationStyle?.duration ?? const Duration(milliseconds: 220),
+      _ => animationStyle?.reverseDuration ?? const Duration(milliseconds: 180),
+    };
+    final target = direction == ScrollDirection.forward ? 0.0 : _childExtent;
+    if (duration == Duration.zero) {
+      _effectiveScrollOffset = target;
+      markNeedsLayout();
+      return;
+    }
+
+    _snapController ??= AnimationController(vsync: _vsync!)
+      ..addListener(() {
+        final next = _snapAnimation?.value;
+        if (next != null && _effectiveScrollOffset != next) {
+          _effectiveScrollOffset = next;
+          markNeedsLayout();
+        }
+      });
+    _snapController!.duration = duration;
+    _snapAnimation = _snapController!.drive(
+      Tween<double>(begin: _effectiveScrollOffset, end: target).chain(
+        CurveTween(
+          curve: switch (direction) {
+            ScrollDirection.forward =>
+              animationStyle?.curve ?? Curves.easeOutCubic,
+            _ => animationStyle?.reverseCurve ?? Curves.easeInCubic,
+          },
+        ),
+      ),
+    );
+    _snapController!.forward(from: 0);
+  }
+
+  @override
+  void detach() {
+    _snapController?.dispose();
+    _snapController = null;
+    super.detach();
+  }
+
+  @override
+  void performLayout() {
+    child?.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+    final extent = _childExtent;
+
+    if (_pinned) {
+      _effectiveScrollOffset = 0;
+    } else if (_lastScrollOffset == null) {
+      _effectiveScrollOffset = clampDouble(
+        constraints.scrollOffset,
+        0,
+        extent,
+      );
+    } else {
+      final scrollChanged = constraints.scrollOffset != _lastScrollOffset;
+      if (scrollChanged) {
+        final delta = _lastScrollOffset! - constraints.scrollOffset;
+        if (delta > 0) {
+          _lastScrollDirection = ScrollDirection.forward;
+          if (_effectiveScrollOffset > extent) {
+            _effectiveScrollOffset = extent;
+          }
+        } else if (delta < 0) {
+          _lastScrollDirection = ScrollDirection.reverse;
+        }
+        _effectiveScrollOffset = clampDouble(
+          _effectiveScrollOffset - delta,
+          0,
+          math.min(constraints.scrollOffset, extent),
+        );
+      }
+    }
+
+    final paintOrigin = math.max<double>(constraints.overlap, 0);
+    final maxAvailablePaint = math.max<double>(
+      0,
+      constraints.remainingPaintExtent - paintOrigin,
+    );
+    final paintExtent = clampDouble(
+      extent - _effectiveScrollOffset,
+      0,
+      maxAvailablePaint,
+    );
+    final layoutExtent = clampDouble(
+      extent - constraints.scrollOffset,
+      0,
+      constraints.remainingPaintExtent,
+    );
+
+    geometry = SliverGeometry(
+      paintOrigin: paintOrigin,
+      scrollExtent: extent,
+      paintExtent: paintExtent,
+      layoutExtent: layoutExtent,
+      maxPaintExtent: extent,
+      hasVisualOverflow: paintExtent < extent,
+    );
+
+    _lastScrollOffset = constraints.scrollOffset;
+  }
+
+  @override
+  double childMainAxisPosition(covariant RenderObject child) {
+    return geometry == null
+        ? 0
+        : math.min(0, geometry!.paintExtent - _childExtent);
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    assert(child == this.child, 'Unexpected child passed to paint transform.');
+    applyPaintTransformForBoxChild(child as RenderBox, transform);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null || !(geometry?.visible ?? false)) return;
+    final paintExtent = geometry!.paintExtent;
+    final childOffset = Offset(0, childMainAxisPosition(child!));
+    if (paintExtent < _childExtent) {
+      layer = context.pushClipRect(
+        needsCompositing,
+        offset,
+        Rect.fromLTWH(0, 0, constraints.crossAxisExtent, paintExtent),
+        (ctx, clipOffset) => ctx.paintChild(child!, clipOffset + childOffset),
+        oldLayer: layer as ClipRectLayer?,
+      );
+    } else {
+      layer = null;
+      context.paintChild(child!, offset + childOffset);
+    }
   }
 }
 

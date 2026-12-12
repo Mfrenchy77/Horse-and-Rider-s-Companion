@@ -75,9 +75,9 @@ void main() {
       if (width < 840) {
         await tester.tap(find.byKey(const Key('addResourceButton')));
       } else {
-        await tester.tap(find.byTooltip('Add, Edit or Sort Resources'));
+        await tester.tap(find.byTooltip('Resources menu'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Add'));
+        await tester.tap(find.byKey(const Key('resourcesMenuAddResource')));
       }
       await tester.pumpAndSettle();
       await tester.tap(find.text('Share a link or upload a PDF'));

@@ -8,11 +8,15 @@ import 'package:horseandriderscompanion/Theme/app_ornaments.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 
 import '../support/app_test_harness.dart';
+import '../support/visual_test_helpers.dart';
 
 void main() {
-  List<Resource> sampleResources() {
+  setUpAll(() async {
+    await loadPortableTestFonts();
+  });
+  List<Resource> sampleResources({int extraCount = 0}) {
     final now = DateTime(2026, 12, 11, 12);
-    return <Resource>[
+    final base = <Resource>[
       Resource(
         id: 'balanced-halt',
         name: 'Helping Your Horse Find a Balanced Halt',
@@ -50,6 +54,24 @@ void main() {
         rating: 9,
       ),
     ];
+
+    for (var i = 0; i < extraCount; i++) {
+      base.add(
+        Resource(
+          id: 'extra-$i',
+          name: 'Everyday Groundwork Session #${i + 1}',
+          type: ResourceType.article,
+          authorName: 'Sam Trainer',
+          description:
+              'Short, practical arena and barn exercises for relaxed focus and '
+              'clear communication during everyday sessions.',
+          lastEditBy: 'trainer@example.com',
+          lastEditDate: now.subtract(Duration(days: 20 + i)),
+          rating: 5 + i,
+        ),
+      );
+    }
+    return base;
   }
 
   List<Skill> sampleSkills() => <Skill>[
@@ -70,8 +92,10 @@ void main() {
     WidgetTester tester, {
     required Size size,
     double textScale = 1.0,
+    bool disableAnimations = false,
     bool isGuest = false,
     bool isEditor = false,
+    int extraResources = 0,
     List<String> savedIds = const ['hoof-care-pdf'],
     ThemeData? theme,
   }) async {
@@ -83,7 +107,7 @@ void main() {
     final harness = await AppTestHarness.create();
     addTearDown(harness.close);
 
-    final resources = sampleResources();
+    final resources = sampleResources(extraCount: extraResources);
     final savedResources = resources
         .where((r) => savedIds.contains(r.id))
         .toList();
@@ -115,39 +139,61 @@ void main() {
         child: MaterialApp(
           theme: theme ?? mainThemeDark,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: disableAnimations,
+            ),
             child: child!,
           ),
-          home: const ResourcesView(),
+          home: const RepaintBoundary(
+            key: ValueKey('resourcesV2VisualBoundary'),
+            child: ResourcesView(),
+          ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      final element = tester.element(find.byType(ResourcesView));
+      await precacheImage(const AssetImage('assets/horse_text.png'), element);
+    });
     await tester.pumpAndSettle();
     return harness;
   }
 
   testWidgets(
-    'Desktop renders inline Search, extended + Add resource FAB, centered '
-    'AppOrnamentalDivider, and collapsible Details',
+    'Desktop shows pinned branded AppBar, unified browsing bar without '
+    'redundant Resources heading or second overflow menu, and inline Search',
     (tester) async {
       await pumpResourcesV2(tester, size: const Size(1280, 800));
 
+      // Pinned branded AppBar retains wordmark, Back button, and single menu.
+      expect(find.byKey(const Key('v2BrandedAppBar')), findsOneWidget);
+      expect(find.byKey(const Key('ResourcesTitle')), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.byKey(const Key('resourcesOverflowMenu')), findsOneWidget);
+      expect(find.byKey(const Key('v2ResourcesOptionsButton')), findsNothing);
+      expect(find.byKey(const Key('v2ActiveSortChip')), findsNothing);
+      expect(find.text('Resources'), findsNothing);
+
       // Wide desktop shows inline search and extended FAB label.
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('resourcesV2VisualBoundary')),
+        'desktop_wide_1280x800.png',
+      );
+      expect(find.byKey(const Key('v2SortControlButton')), findsOneWidget);
+      expect(find.text('Most Recent'), findsOneWidget);
+      expect(find.byKey(const Key('v2SavedToggleButton')), findsOneWidget);
       expect(find.byKey(const Key('v2ResourcesSearchInput')), findsOneWidget);
       expect(find.byKey(const Key('v2MobileSearchIconButton')), findsNothing);
       expect(find.text('Add resource'), findsOneWidget);
 
-      // Opening + centered existing filigree + continuing rows.
+      // Opening + centered existing filigree + continuing rows remain intact.
       expect(find.byKey(const Key('v2OpeningResource')), findsOneWidget);
       expect(find.byType(AppOrnamentalDivider), findsOneWidget);
       expect(
         find.text('Helping Your Horse Find a Balanced Halt'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Spring Hoof Care & Thrush Prevention Checklist'),
         findsOneWidget,
       );
 
@@ -175,67 +221,269 @@ void main() {
         find.byKey(const Key('v2ResourceRow_hoof-care-pdf')),
         findsOneWidget,
       );
-      expect(
-        find.text('Helping Your Horse Find a Balanced Halt'),
-        findsNothing,
-      );
     },
   );
 
   testWidgets(
-    'Phone collapses Search to 1-tap auto-focusing icon, uses compact + FAB, '
-    'and passes 2.0x text scaling without overflow',
+    'Consolidated AppBar menu groups Writing & sharing and Explore for '
+    'signed-in users and guests without global Edit or duplicate Sort',
     (tester) async {
+      // Signed-in user
       await pumpResourcesV2(tester, size: const Size(390, 844));
-
-      // Narrow phone hides inline search until tapped and uses compact + FAB.
-      expect(find.byKey(const Key('v2MobileSearchIconButton')), findsOneWidget);
-      expect(find.byKey(const Key('v2ResourcesSearchInput')), findsNothing);
-      expect(find.text('Add resource'), findsNothing);
-      expect(find.byKey(const Key('addResourceButton')), findsOneWidget);
-
-      // Tapping search icon expands input and requests focus immediately.
-      await tester.tap(find.byKey(const Key('v2MobileSearchIconButton')));
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('v2ResourcesSearchInput')), findsOneWidget);
-      final field = tester.widget<TextField>(
-        find.byKey(const Key('v2ResourcesSearchInput')),
+
+      expect(find.text('WRITING & SHARING'), findsOneWidget);
+      expect(find.byKey(const Key('resourcesMenuAddResource')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesMenuMyDrafts')), findsOneWidget);
+      expect(find.text('EXPLORE'), findsOneWidget);
+      expect(find.byKey(const Key('resourcesMenuDictionary')), findsOneWidget);
+      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Sort'), findsNothing);
+
+      // Close menu and verify guest variant
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      await pumpResourcesV2(tester, size: const Size(390, 844), isGuest: true);
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('WRITING & SHARING'), findsOneWidget);
+      expect(
+        find.byKey(const Key('resourcesMenuSignInToShare')),
+        findsOneWidget,
       );
-      expect(field.focusNode?.hasFocus, isTrue);
+      expect(find.byKey(const Key('resourcesMenuAddResource')), findsNothing);
+      expect(find.byKey(const Key('resourcesMenuMyDrafts')), findsNothing);
+      expect(find.byKey(const Key('resourcesMenuDictionary')), findsOneWidget);
+      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Sort'), findsNothing);
+    },
+  );
 
-      // Clear closes mobile search cleanly.
-      await tester.tap(find.byKey(const Key('v2MobileSearchCloseButton')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('v2ResourcesSearchInput')), findsNothing);
-
-      // Re-pump at true 2.0x text scaling on 390x844 phone — zero overflow.
+  testWidgets(
+    'Scroll down hides browsing row while keeping branded AppBar pinned; '
+    'scroll up immediately restores it without returning to top and '
+    'preserves sort and search state',
+    (tester) async {
       await pumpResourcesV2(
         tester,
         size: const Size(390, 844),
-        textScale: 2,
+        extraResources: 10,
       );
-      expect(tester.takeException(), isNull);
+
+      // Switch sort to Most Recommended first so we confirm it survives scroll.
+      await tester.tap(find.byKey(const Key('v2SortControlButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('v2SortOption_mostRecommended')));
+      await tester.pumpAndSettle();
+      expect(find.text('Most Recommended'), findsOneWidget);
+      expect(find.byKey(const Key('v2ActiveSortChip')), findsNothing);
+
+      final scrollFinder = find.byKey(const Key('resourcesListViewV2Scroll'));
+      final appBarFinder = find.descendant(
+        of: find.byKey(const Key('v2BrandedAppBar')),
+        matching: find.byType(AppBar),
+      );
+      final browsingBarFinder = find.byKey(const Key('v2BrowsingControlsBar'));
+
+      final initialAppBarRect = tester.getRect(appBarFinder);
+      final initialBarRect = tester.getRect(browsingBarFinder);
+      expect(initialBarRect.top, closeTo(initialAppBarRect.bottom, 1.5));
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('resourcesV2VisualBoundary')),
+        'phone_1_top_390x844.png',
+      );
+
+      // Scroll down far enough to move past the browsing bar into the feed.
+      await tester.drag(scrollFinder, const Offset(0, -650));
+      await tester.pumpAndSettle();
+
+      // Branded AppBar (wordmark, Back, menu) remains pinned at top.
+      expect(tester.getRect(appBarFinder).top, closeTo(0, 1));
+      expect(find.byKey(const Key('ResourcesTitle')), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.byKey(const Key('resourcesOverflowMenu')), findsOneWidget);
+
+      // Browsing controls row is hidden (slid away offstage).
+      expect(browsingBarFinder, findsNothing);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('resourcesV2VisualBoundary')),
+        'phone_2_scrolled_down_390x844.png',
+      );
+
+      // Scroll up moderately — still far from the top of the list.
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(of: scrollFinder, matching: find.byType(Scrollable)),
+      );
+      expect(scrollable.position.pixels, greaterThan(200));
+
+      await tester.drag(scrollFinder, const Offset(0, 90));
+      await tester.pumpAndSettle();
+
+      // Still mid-list (not at top), yet browsing bar immediately reappeared
+      // with selected sort preserved.
+      expect(scrollable.position.pixels, greaterThan(100));
+      final restoredBarRect = tester.getRect(browsingBarFinder);
+      expect(restoredBarRect.top, closeTo(initialAppBarRect.bottom, 1.5));
+      expect(restoredBarRect.height, greaterThan(40));
+      expect(find.text('Most Recommended'), findsOneWidget);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('resourcesV2VisualBoundary')),
+        'phone_3_scrolled_up_restored_390x844.png',
+      );
     },
   );
 
   testWidgets(
-    'Options dialog sorts to image-free PDF lead, toggles Saved, and gates '
-    'Edit/Delete by permission',
+    'Search expands inside browsing bar, stays pinned while focused during '
+    'scrolling, preserves query after blur+scroll, and supports 2.0x text '
+    'scaling in dark and light themes without overflow',
     (tester) async {
-      await pumpResourcesV2(tester, size: const Size(1280, 800));
+      final semantics = tester.ensureSemantics();
+      try {
 
-      // Open options dialog -> select Most Recommended (auto-closes).
-      await tester.tap(find.byKey(const Key('v2ResourcesOptionsButton')));
+      await pumpResourcesV2(
+        tester,
+        size: const Size(390, 844),
+        extraResources: 10,
+      );
+
+      // Verify accessible semantics on Sort and Saved controls.
+      expect(
+        find.bySemanticsLabel('Sort resources, currently Most Recent'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Saved resources'), findsOneWidget);
+
+      // Tap search icon -> expands input inside browsing bar and focuses it.
+      await tester.tap(find.byKey(const Key('v2MobileSearchIconButton')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('v2MenuMyDrafts')), findsOneWidget);
-      await tester.tap(
-        find.byKey(const Key('v2SortOption_mostRecommended')),
+      final inputFinder = find.byKey(const Key('v2ResourcesSearchInput'));
+      expect(inputFinder, findsOneWidget);
+      expect(
+        tester.widget<TextField>(inputFinder).focusNode?.hasFocus,
+        isTrue,
+      );
+
+      // Type a query that matches multiple items so the feed stays scrollable.
+      await tester.enterText(inputFinder, 'Everyday');
+      await tester.pumpAndSettle();
+
+      // Scrolling while Search has focus keeps the browsing bar pinned visible.
+      final appBarBottom = tester
+          .getRect(
+            find.descendant(
+              of: find.byKey(const Key('v2BrandedAppBar')),
+              matching: find.byType(AppBar),
+            ),
+          )
+          .bottom;
+      await tester.drag(
+        find.byKey(const Key('resourcesListViewV2Scroll')),
+        const Offset(0, -320),
       );
       await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(const Key('v2BrowsingControlsBar'))).top,
+        closeTo(appBarBottom, 1.5),
+      );
+      expect(
+        tester.widget<TextField>(inputFinder).focusNode?.hasFocus,
+        isTrue,
+      );
 
-      // Dialog auto-closed, active sort chip shown, PDF promoted to opening.
-      expect(find.byKey(const Key('resourcesOptionsDialogV2')), findsNothing);
-      expect(find.byKey(const Key('v2ActiveSortChip')), findsOneWidget);
+      // Submit/unfocus -> scrolling down hides browsing bar while preserving
+      // filtered results; scrolling up brings bar back with query intact.
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(inputFinder).focusNode?.hasFocus,
+        isFalse,
+      );
+
+      await tester.drag(
+        find.byKey(const Key('resourcesListViewV2Scroll')),
+        const Offset(0, -400),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('v2BrowsingControlsBar')), findsNothing);
+
+      await tester.drag(
+        find.byKey(const Key('resourcesListViewV2Scroll')),
+        const Offset(0, 90),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(const Key('v2BrowsingControlsBar'))).top,
+        closeTo(appBarBottom, 1.5),
+      );
+      expect(
+        tester.widget<TextField>(inputFinder).controller?.text,
+        'Everyday',
+      );
+
+      // Clear closes search and returns cleanly to full browsing.
+      await tester.tap(find.byKey(const Key('v2MobileSearchCloseButton')));
+      await tester.pumpAndSettle();
+      expect(inputFinder, findsNothing);
+      expect(find.byKey(const Key('v2MobileSearchIconButton')), findsOneWidget);
+      expect(
+        find.byKey(const Key('v2OpeningResource'), skipOffstage: false),
+        findsOneWidget,
+      );
+
+      // True 2.0x text scaling on 390x844 in Dark and Light themes, including
+      // reduced motion and expanded search — zero layout exceptions.
+      for (final theme in [mainThemeDark, mainThemeLight]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pumpResourcesV2(
+          tester,
+          size: const Size(390, 844),
+          textScale: 2,
+          disableAnimations: true,
+          theme: theme,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(const Key('v2MobileSearchIconButton')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final mode = theme.brightness == Brightness.dark ? 'dark' : 'light';
+        await captureBoundaryArtifact(
+          tester,
+          find.byKey(const ValueKey('resourcesV2VisualBoundary')),
+          'phone_4_2x_search_${mode}_390x844.png',
+        );
+      }
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'Sort dialog promotes image-free PDF lead, Saved toggles cleanly and '
+    'survives scroll, and More gates Edit/Delete by permission',
+    (tester) async {
+      await pumpResourcesV2(
+        tester,
+        size: const Size(1280, 800),
+        extraResources: 6,
+      );
+
+      // Sort via compact labeled Sort control -> Most Recommended.
+      await tester.tap(find.byKey(const Key('v2SortControlButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('resourcesSortDialogV2')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('v2SortOption_mostRecommended')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('resourcesSortDialogV2')), findsNothing);
+      expect(find.text('Most Recommended'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('v2OpeningResource')),

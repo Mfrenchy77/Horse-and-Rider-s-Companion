@@ -106,7 +106,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Resources'), findsOneWidget);
+    expect(find.byKey(const Key('v2BrowsingControlsBar')), findsOneWidget);
     expect(find.text('Turn on the Forehand - Part 2'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Tack Fit: What to Look For'),
