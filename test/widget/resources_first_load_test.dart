@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
@@ -89,8 +88,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 280));
 
       expect(find.byType(ResourceItemPlaceholder), findsWidgets);
+      expect(find.byKey(const Key('v2OpeningResource')), findsNothing);
       expect(find.byType(Shimmer), findsNothing);
-      expect(find.byType(ResourcesItem), findsNothing);
 
       // Slow data arrives (even with a non-instant/empty image URL): cards show.
       controller.add([
@@ -107,7 +106,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.byType(ResourceItemPlaceholder), findsNothing);
-      expect(find.byType(ResourcesItem), findsOneWidget);
+      expect(find.byKey(const Key('v2OpeningResource')), findsOneWidget);
       expect(find.text('Groundwork Fundamentals'), findsOneWidget);
 
       // Navigate away to Skill Tree and back to Resources: no skeleton flash.
@@ -118,7 +117,7 @@ void main() {
       router.goNamed(ResourcesPage.name);
       await tester.pump();
       expect(find.byType(ResourceItemPlaceholder), findsNothing);
-      expect(find.byType(ResourcesItem), findsOneWidget);
+      expect(find.byKey(const Key('v2OpeningResource')), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 280));
     },
   );

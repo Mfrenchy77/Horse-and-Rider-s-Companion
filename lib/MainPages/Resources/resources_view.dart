@@ -3,13 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
-import 'package:horseandriderscompanion/CommonWidgets/app_bar_search_button.dart';
+import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_floating_action_button.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_list_view.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_list_view_v2.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_overflow_menu.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_search_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class ResourcesView extends StatelessWidget {
@@ -33,16 +32,8 @@ class ResourcesView extends StatelessWidget {
           onPressed: () => context.read<AppCubit>().backPressed(),
         ),
         centerTitle: true,
-        title: const ResourcesSearchTitle(key: Key('resourcesSearchTitle')),
+        title: const AppTitle(key: Key('ResourcesTitle')),
         actions: [
-          ValueListenableBuilder<bool>(
-            valueListenable: ResourcesSpotlightTour.isTourActive,
-            builder: (context, tourActive, child) => KeyedSubtree(
-              key: tourActive ? ResourcesSpotlightTour.searchButtonKey : null,
-              child: child!,
-            ),
-            child: const AppBarSearchButton(key: Key('appBarSearchButton')),
-          ),
           ValueListenableBuilder<bool>(
             valueListenable: ResourcesSpotlightTour.isTourActive,
             builder: (context, tourActive, child) => KeyedSubtree(
@@ -57,7 +48,7 @@ class ResourcesView extends StatelessWidget {
       ),
       body: const SizedBox.expand(
         child: AppScaffoldBackdrop(
-          child: ResourcesListView(key: Key('resourcesListView')),
+          child: ResourcesListViewV2(key: Key('resourcesListViewV2')),
         ),
       ),
     );
