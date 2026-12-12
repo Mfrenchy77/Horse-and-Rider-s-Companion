@@ -48,11 +48,19 @@ class ResourceInfoBar extends StatefulWidget {
     required this.resource,
     this.canOpenArticle = true,
     this.isDetailHeader = false,
+    this.fullBleed = false,
+    this.isOpening = false,
+    this.showSkillChips = true,
+    this.horizontalPadding,
   });
 
   final Resource resource;
   final bool canOpenArticle;
   final bool isDetailHeader;
+  final bool fullBleed;
+  final bool isOpening;
+  final bool showSkillChips;
+  final double? horizontalPadding;
 
   /// Bounded in-memory cache of extracted Quill plain-text article snippets so
   /// scrolling through large resource lists never re-parses JSON every frame.
@@ -306,6 +314,9 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             final Widget? imageBanner = hasImage
                 ? InkWell(
                     key: const Key('ResourceImage'),
+                    borderRadius: widget.fullBleed
+                        ? BorderRadius.circular(10)
+                        : BorderRadius.zero,
                     hoverColor: AppTokens.hoverOverlay(context),
                     highlightColor: AppTokens.pressOverlay(context),
                     focusColor: AppTokens.focusOverlay(context),
@@ -319,8 +330,10 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                       child: LayoutBuilder(
                         builder: (context, constraints) => SizedBox(
                           height: (constraints.maxWidth * 9 / 16).clamp(
-                            120.0,
-                            240.0,
+                            widget.fullBleed ? 150.0 : 120.0,
+                            widget.fullBleed && widget.isOpening
+                                ? 250.0
+                                : 220.0,
                           ),
                           child: Stack(
                             fit: StackFit.expand,
@@ -329,7 +342,9 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                               ResourceImage(
                                 url: imageUrl,
                                 resourceUrl: resource.url,
-                                borderRadius: BorderRadius.zero,
+                                borderRadius: widget.fullBleed
+                                    ? BorderRadius.circular(10)
+                                    : BorderRadius.zero,
                                 fallbackIcon: typeIcon,
                                 onLoadFailed: () {
                                   ResourceInfoBar._rememberFailedImageUrl(
@@ -358,13 +373,19 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
 
             final canAttachTourSkillKey =
                 widget.isDetailHeader && !_HeroFlightScope.isInFlight(context);
+            final hPad = widget.horizontalPadding ?? AppTokens.spaceMd;
+            final titleFontSize = widget.fullBleed
+                ? (widget.isOpening ? 22.0 : 19.0)
+                : 18.0;
             final detailsContent = Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTokens.spaceMd,
-                AppTokens.spaceMd,
-                AppTokens.spaceMd,
-                AppTokens.spaceSm,
-              ),
+              padding: widget.fullBleed
+                  ? EdgeInsets.zero
+                  : EdgeInsets.fromLTRB(
+                      hPad,
+                      AppTokens.spaceMd,
+                      hPad,
+                      AppTokens.spaceSm,
+                    ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -419,11 +440,13 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                           children: [
                             Text(
                               title,
-                              maxLines: 2,
+                              maxLines: widget.fullBleed ? 3 : 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTokens.sectionTitleStyle(
-                                context,
-                              ).copyWith(fontSize: 18, height: 1.25),
+                              style: AppTokens.sectionTitleStyle(context)
+                                  .copyWith(
+                                    fontSize: titleFontSize,
+                                    height: 1.25,
+                                  ),
                             ),
                             if (source.isNotEmpty) ...[
                               const SizedBox(height: 4),
@@ -544,7 +567,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                         ),
                       ),
                   ],
-                  if (skillIds.isNotEmpty)
+                  if (skillIds.isNotEmpty && widget.showSkillChips)
                     Builder(
                       builder: (context) {
                         Widget buildSkillChips(List<CurriculumSkill> v2Skills) {
@@ -638,6 +661,46 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             final layout = ResourceLayoutScope.of(context);
             return LayoutBuilder(
               builder: (context, constraints) {
+                if (widget.fullBleed) {
+                  final wideRow =
+                      imageBanner != null && constraints.maxWidth >= 760;
+                  final pad = EdgeInsets.fromLTRB(
+                    hPad,
+                    widget.isOpening ? 18 : 16,
+                    hPad,
+                    6,
+                  );
+                  if (wideRow) {
+                    return Padding(
+                      padding: pad,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: details),
+                          const SizedBox(width: 24),
+                          SizedBox(
+                            width: widget.isOpening ? 340 : 260,
+                            child: imageBanner,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return Padding(
+                    padding: pad,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (imageBanner != null) ...[
+                          imageBanner,
+                          const SizedBox(height: 14),
+                        ],
+                        details,
+                      ],
+                    ),
+                  );
+                }
+
                 if (imageBanner != null &&
                     layout == ResourceLayout.horizontal &&
                     constraints.maxWidth >= 480) {

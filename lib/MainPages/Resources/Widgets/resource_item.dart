@@ -14,12 +14,17 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:super_banners/super_banners.dart';
 
-class ResourcesItem extends StatelessWidget {
+class ResourcesItem extends StatefulWidget {
   const ResourcesItem({
     super.key,
     required this.resource,
     required this.isResourceList,
     this.fromSkillTree = false,
+    this.fullBleed = false,
+    this.isOpening = false,
+    this.bandColor,
+    this.bandGradient,
+    this.horizontalPadding = AppTokens.spaceMd,
   });
 
   final Resource resource;
@@ -28,12 +33,30 @@ class ResourcesItem extends StatelessWidget {
   final bool isResourceList;
   final bool fromSkillTree;
 
+  /// Renders as a full-bleed alternating-shade band with collapsible details
+  /// instead of a boxed [AppSurfaceCard].
+  final bool fullBleed;
+  final bool isOpening;
+  final Color? bandColor;
+  final Gradient? bandGradient;
+  final double horizontalPadding;
+
+  @override
+  State<ResourcesItem> createState() => _ResourcesItemState();
+}
+
+class _ResourcesItemState extends State<ResourcesItem> {
+  bool _detailsExpanded = false;
+
   @override
   Widget build(BuildContext context) {
+    final resource = widget.resource;
     final cubit = context.read<AppCubit>();
     final isNew =
         resource.lastEditDate != null &&
         context.select((AppCubit c) => c.isNewResource(resource));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
     // Avoid mutating the incoming model in a widget; ensure non-null list
     final resourceForUi = resource.usersWhoRated == null
@@ -54,8 +77,10 @@ class ResourcesItem extends StatelessWidget {
           resource.type == ResourceType.article && !focusComments
           ? ArticleReaderPage.name
           : ResourceCommentPage.name;
-      final query = focusComments ? const {'focus': 'comments'} : const <String, String>{};
-      if (fromSkillTree) {
+      final query = focusComments
+          ? const {'focus': 'comments'}
+          : const <String, String>{};
+      if (widget.fromSkillTree) {
         cubit.selectResource(resource);
         context.goNamed(
           routeName,
@@ -68,6 +93,159 @@ class ResourcesItem extends StatelessWidget {
         routeName,
         pathParameters: {ResourceCommentPage.pathParams: id},
         queryParameters: query,
+      );
+    }
+
+    if (widget.fullBleed) {
+      final rowId = resource.id ?? '';
+      final hairline = isDark
+          ? const Color(0x22A2C6CA)
+          : const Color(0x1F17373C);
+      final muted = AppTokens.secondaryTextColor(context);
+
+      final expandedPanel = _detailsExpanded
+          ? Padding(
+              key: Key('resourceDetailsPanel_$rowId'),
+              padding: EdgeInsets.fromLTRB(
+                widget.horizontalPadding,
+                4,
+                widget.horizontalPadding,
+                14,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Divider(height: AppTokens.spaceMd, color: hairline),
+                  RatingsBar(isNew: isNew, resource: resourceForUi),
+                  ResourceRatingButtons(
+                    key: const Key('ResourceRatingButtons'),
+                    resource: resourceForUi,
+                  ),
+                ],
+              ),
+            )
+          : const SizedBox.shrink();
+
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: widget.bandGradient == null ? widget.bandColor : null,
+          gradient: widget.bandGradient,
+          border: widget.isOpening
+              ? null
+              : Border(top: BorderSide(color: hairline)),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              InkWell(
+                hoverColor: AppTokens.hoverOverlay(context),
+                highlightColor: AppTokens.pressOverlay(context),
+                focusColor: AppTokens.focusOverlay(context),
+                splashColor: AppTokens.pressOverlay(context),
+                onTap: isVideo
+                    ? () => cubit.openResource(url: resource.url)
+                    : openComments,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1120),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ResourceInfoBar(
+                          key: const Key('ResourceInfoBar'),
+                          resource: resourceForUi,
+                          fullBleed: true,
+                          isOpening: widget.isOpening,
+                          showSkillChips: _detailsExpanded,
+                          horizontalPadding: widget.horizontalPadding,
+                        ),
+                        if (widget.isResourceList) ...[
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              widget.horizontalPadding - 8,
+                              0,
+                              widget.horizontalPadding,
+                              _detailsExpanded ? 0 : 10,
+                            ),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Semantics(
+                                button: true,
+                                expanded: _detailsExpanded,
+                                label: _detailsExpanded
+                                    ? 'Hide details for ${resource.name ?? 'resource'}'
+                                    : 'Show details for ${resource.name ?? 'resource'}',
+                                child: TextButton(
+                                  key: Key('resourceDetailsToggle_$rowId'),
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(48, 44),
+                                    foregroundColor: muted,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
+                                    ),
+                                  ),
+                                  onPressed: () => setState(
+                                    () => _detailsExpanded = !_detailsExpanded,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _detailsExpanded
+                                            ? 'Hide details'
+                                            : 'Details',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge
+                                            ?.copyWith(color: muted),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        _detailsExpanded
+                                            ? Icons.keyboard_arrow_up_rounded
+                                            : Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: muted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (reducedMotion)
+                            expandedPanel
+                          else
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topCenter,
+                              child: expandedPanel,
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (isNew)
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  child: IgnorePointer(
+                    child: CornerBanner(
+                      bannerColor: Colors.blue,
+                      elevation: 4,
+                      child: Text('New'),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       );
     }
 
@@ -92,7 +270,7 @@ class ResourcesItem extends StatelessWidget {
                   key: const Key('ResourceInfoBar'),
                   resource: resourceForUi,
                 ),
-                if (isResourceList)
+                if (widget.isResourceList)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppTokens.spaceMd,
@@ -111,7 +289,7 @@ class ResourcesItem extends StatelessWidget {
                       ],
                     ),
                   ),
-                if (isVideo && !isResourceList && resource.id != null)
+                if (isVideo && !widget.isResourceList && resource.id != null)
                   Center(
                     child: TextButton(
                       onPressed: () => openComments(focusComments: true),

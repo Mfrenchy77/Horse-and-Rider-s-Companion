@@ -228,7 +228,7 @@ void main() {
   Future<AppTestHarness> pumpResourceList(
     WidgetTester tester, {
     required List<Resource> resources,
-    Size viewport = const Size(1280, 900),
+    Size viewport = const Size(1280, 1500),
     bool isDark = true,
     bool isEdit = false,
     bool isGuest = true,
@@ -317,7 +317,19 @@ void main() {
       try {
         await pumpResourceList(tester, resources: buildSampleCatalog());
 
-        // No private email ever appears anywhere in rendered text
+        // No private email ever appears anywhere in rendered text (collapsed
+        // or expanded)
+        expect(find.textContaining('mfrenchy77@gmail.com'), findsNothing);
+        expect(find.textContaining('@gmail.com'), findsNothing);
+
+        // Expand Details on each full-bleed row so attribution & skills appear.
+        final toggles = find.text('Details');
+        while (toggles.evaluate().isNotEmpty) {
+          await tester.ensureVisible(toggles.first);
+          await tester.tap(toggles.first);
+          await tester.pumpAndSettle();
+        }
+
         expect(find.textContaining('mfrenchy77@gmail.com'), findsNothing);
         expect(find.textContaining('@gmail.com'), findsNothing);
 
