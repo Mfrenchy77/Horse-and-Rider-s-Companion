@@ -72,7 +72,17 @@ function createMockDb(initial = {}, {failFirstTxCount = 0} = {}) {
     };
   }
 
-  function runQuery(colPath, filters, limitCount) {
+  function compareOrderValues(aVal, bVal) {
+    if (aVal instanceof Date && bVal instanceof Date) {
+      return aVal.getTime() - bVal.getTime();
+    }
+    if (typeof aVal === 'number' && typeof bVal === 'number') {
+      return aVal - bVal;
+    }
+    return String(aVal ?? '').localeCompare(String(bVal ?? ''));
+  }
+
+  function runQuery(colPath, filters, orderBys, limitCount) {
     const prefix = `${colPath}/`;
     const docs = [];
     for (const [path, data] of store.entries()) {
@@ -88,16 +98,30 @@ function createMockDb(initial = {}, {failFirstTxCount = 0} = {}) {
       }
       if (matches) docs.push(makeSnap(path));
     }
+    if (orderBys && orderBys.length > 0) {
+      docs.sort((snapA, snapB) => {
+        const a = snapA.data() || {};
+        const b = snapB.data() || {};
+        for (const [field, dir] of orderBys) {
+          const cmp = compareOrderValues(a[field], b[field]);
+          if (cmp !== 0) return dir === 'desc' ? -cmp : cmp;
+        }
+        return snapA.id.localeCompare(snapB.id);
+      });
+    }
     const sliced = limitCount != null ? docs.slice(0, limitCount) : docs;
     return {docs: sliced, empty: sliced.length === 0};
   }
 
-  function makeQuery(colPath, filters = [], limitCount = null) {
+  function makeQuery(colPath, filters = [], orderBys = [], limitCount = null) {
     return {
       __type: 'query',
-      where: (field, op, value) => makeQuery(colPath, [...filters, [field, op, value]], limitCount),
-      limit: (n) => makeQuery(colPath, filters, n),
-      get: async () => runQuery(colPath, filters, limitCount),
+      where: (field, op, value) =>
+        makeQuery(colPath, [...filters, [field, op, value]], orderBys, limitCount),
+      orderBy: (field, dir = 'asc') =>
+        makeQuery(colPath, filters, [...orderBys, [field, String(dir).toLowerCase()]], limitCount),
+      limit: (n) => makeQuery(colPath, filters, orderBys, n),
+      get: async () => runQuery(colPath, filters, orderBys, limitCount),
     };
   }
 
@@ -105,8 +129,10 @@ function createMockDb(initial = {}, {failFirstTxCount = 0} = {}) {
     return {
       doc: (id) => makeDocRef(`${colPath}/${id || `auto_${++autoId}`}`),
       where: (field, op, value) => makeQuery(colPath, [[field, op, value]]),
-      limit: (n) => makeQuery(colPath, [], n),
-      get: async () => runQuery(colPath, [], null),
+      orderBy: (field, dir = 'asc') =>
+        makeQuery(colPath, [], [[field, String(dir).toLowerCase()]], null),
+      limit: (n) => makeQuery(colPath, [], [], n),
+      get: async () => runQuery(colPath, [], [], null),
     };
   }
 
@@ -960,4 +986,94 @@ test('F8 (G2): rename preserves historical group routes in manifest + sharePrevi
   assert.equal(parseWordGroupsManifest({schemaVersion: 99, manifestVersion: 5, groups: []}), null);
   assert.ok(validateWordGroupsList(DEFAULT_WORD_GROUPS).length === 4);
   assert.equal(selectPrimaryCandidate({meaningId: 'pace-speed', candidates: []}).winner, null);
+});
+
+test('R1: >200 visible definitions keep true highest winner, select runner-up on hide/loss, and support pin outside cutoff', async () => {
+  const db = baseDb({minPrimaryVotes: 5});
+  const community = dictionaryCommunityHandler(db);
+  const moderate = moderateDictionaryCommunityHandler(db);
+
+  for (let i = 0; i < 205; i++) {
+    const id = 'cp_' + String(i).padStart(4, '0');
+    const helpfulCount = i === 204 ? 6 : (i === 203 ? 5 : 0);
+    db._store.set(`DictionaryCommunityPosts/${id}`, {
+      postId: id,
+      schemaVersion: 1,
+      targetScope: 'meaning',
+      meaningId: 'half-halt',
+      kind: 'definition',
+      visibility: 'visible',
+      contentRevision: 1,
+      helpfulCount,
+      contentLocked: helpfulCount > 0,
+      createdAt: new Date(`2026-12-14T00:${String(i % 60).padStart(2, '0')}:00Z`),
+      definition: `Definition ${i}`,
+    });
+    db._store.set(`DictionaryCommunityMeta/post_${id}`, {
+      type: 'post',
+      postId: id,
+      authorUid: `author_${i}`,
+      meaningId: 'half-halt',
+      kind: 'definition',
+    });
+  }
+  db._store.set('DictionaryCommunitySummary/half-halt', {
+    schemaVersion: 1,
+    meaningId: 'half-halt',
+    summaryRevision: 1,
+    rankingConfigVersion: 1,
+    minPrimaryVotes: 5,
+    primaryOverride: {mode: 'auto', postId: null, postContentRevision: null, publicReason: null},
+    activePrimaryPostId: 'cp_0204',
+    activePrimaryPostRevision: 1,
+    activePrimaryHelpfulCount: 6,
+  });
+
+  // Vote on cp_0000 (0 -> 1) MUST leave cp_0204 (6 votes) intact as #1!
+  await community(memberReq('r1_v1', 'Voter One', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: 'cp_0000',
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  assert.equal(db._store.get('DictionaryCommunitySummary/half-halt').activePrimaryPostId, 'cp_0204');
+
+  // Hide cp_0204 -> runner-up cp_0203 (5 votes, outside doc-ID-first 200) immediately becomes #1!
+  await moderate(memberReq('mod1', 'Mod', {
+    action: 'hide_post',
+    postId: 'cp_0204',
+    reason: 'Cleanup',
+  }, {moderator: true}));
+  assert.equal(db._store.get('DictionaryCommunitySummary/half-halt').activePrimaryPostId, 'cp_0203');
+
+  // Pin cp_0150 (0 votes, outside top-5 query cutoff!) -> succeeds and stays pinned across other votes!
+  await moderate(memberReq('admin1', 'Matt', {
+    action: 'set_primary_override',
+    meaningId: 'half-halt',
+    mode: 'pin_post',
+    postId: 'cp_0150',
+    expectedContentRevision: 1,
+    publicReason: 'Pinned clear definition.',
+  }, {admin: true}));
+  assert.equal(db._store.get('DictionaryCommunitySummary/half-halt').activePrimaryPostId, 'cp_0150');
+
+  await community(memberReq('r1_v2', 'Voter Two', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: 'cp_0001',
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  assert.equal(db._store.get('DictionaryCommunitySummary/half-halt').activePrimaryPostId, 'cp_0150');
+
+  // Hide pinned cp_0150 -> retains baseline safety fallback (pin_baseline).
+  await moderate(memberReq('mod1', 'Mod', {
+    action: 'hide_post',
+    postId: 'cp_0150',
+    reason: 'Issue with pinned post',
+  }, {moderator: true}));
+  const sumAfter = db._store.get('DictionaryCommunitySummary/half-halt');
+  assert.equal(sumAfter.activePrimaryPostId, null);
+  assert.equal(sumAfter.primaryOverride.mode, 'pin_baseline');
 });

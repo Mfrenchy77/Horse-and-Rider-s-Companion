@@ -282,3 +282,94 @@ test('Real Firestore Emulator: 5-voter Model C flow, bounded candidate query, F1
   assert.match(htmlOld, /1\. Speed of travel\./);
   assert.match(htmlOld, /2\. Two-beat lateral gait\./);
 });
+
+test('Real Firestore Emulator R1: >200 visible definitions keep winner, promote runner-up, and pin beyond top cutoff', async () => {
+  const community = dictionaryCommunityHandler(db);
+  const moderate = moderateDictionaryCommunityHandler(db);
+
+  await moderate(req('admin1', 'Matt', {
+    action: 'set_community_config',
+    enabled: true,
+    minPrimaryVotes: 5,
+  }, {admin: true}));
+
+  const batch = db.batch();
+  for (let i = 0; i < 201; i++) {
+    const id = 'r1_' + String(i).padStart(4, '0');
+    const helpfulCount = i === 200 ? 6 : (i === 199 ? 5 : 0);
+    batch.set(db.collection('DictionaryCommunityPosts').doc(id), {
+      postId: id,
+      schemaVersion: 1,
+      targetScope: 'meaning',
+      meaningId: 'half-halt',
+      kind: 'definition',
+      visibility: 'visible',
+      contentRevision: 1,
+      helpfulCount,
+      contentLocked: helpfulCount > 0,
+      createdAt: new Date('2026-12-14T00:00:00Z'),
+      definition: `R1 definition ${i}`,
+    });
+    batch.set(db.collection('DictionaryCommunityMeta').doc(`post_${id}`), {
+      type: 'post',
+      postId: id,
+      authorUid: `r1_author_${i}`,
+      meaningId: 'half-halt',
+      kind: 'definition',
+    });
+  }
+  batch.set(db.collection('DictionaryCommunitySummary').doc('half-halt'), {
+    schemaVersion: 1,
+    meaningId: 'half-halt',
+    summaryRevision: 1,
+    rankingConfigVersion: 1,
+    minPrimaryVotes: 5,
+    primaryOverride: {mode: 'auto', postId: null, postContentRevision: null, publicReason: null},
+    activePrimaryPostId: 'r1_0200',
+    activePrimaryPostRevision: 1,
+    activePrimaryHelpfulCount: 6,
+  });
+  await batch.commit();
+
+  // Voting on r1_0000 MUST leave r1_0200 (6 votes) intact!
+  await community(req('r1_voter_a', 'Voter A', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: 'r1_0000',
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  let sum = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  assert.equal(sum.data().activePrimaryPostId, 'r1_0200');
+
+  // Hiding r1_0200 immediately promotes runner-up r1_0199 (5 votes).
+  await moderate(req('mod1', 'Mod', {
+    action: 'hide_post',
+    postId: 'r1_0200',
+    reason: 'Cleanup',
+  }, {moderator: true}));
+  sum = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  assert.equal(sum.data().activePrimaryPostId, 'r1_0199');
+
+  // Admin can pin r1_0150 (0 votes, outside top-5 ranking cutoff) and it persists across votes.
+  await moderate(req('admin1', 'Matt', {
+    action: 'set_primary_override',
+    meaningId: 'half-halt',
+    mode: 'pin_post',
+    postId: 'r1_0150',
+    expectedContentRevision: 1,
+    publicReason: 'Pinned clear definition.',
+  }, {admin: true}));
+  sum = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  assert.equal(sum.data().activePrimaryPostId, 'r1_0150');
+
+  await community(req('r1_voter_b', 'Voter B', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: 'r1_0002',
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  sum = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  assert.equal(sum.data().activePrimaryPostId, 'r1_0150');
+});

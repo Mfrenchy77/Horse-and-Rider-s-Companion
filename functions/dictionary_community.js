@@ -14,7 +14,7 @@ const COMMUNITY_SCHEMA_VERSION = 1;
 const MIN_PRIMARY_VOTES_FLOOR = 5;
 const MAX_PRIMARY_VOTES_CEILING = 50;
 const DEFAULT_MIN_PRIMARY_VOTES = 5;
-const MAX_RANKING_CANDIDATES = 200;
+const TOP_RANKING_CANDIDATE_LIMIT = 5;
 const FAST_PROMOTION_WINDOW_MS = 10 * 60 * 1000;
 const INVALIDATE_BATCH_LIMIT = 25;
 const CONFIG_RECOMPUTE_BATCH_LIMIT = 50;
@@ -292,13 +292,50 @@ function validatePostContent(kind, raw, {uid = null, email = null, proposedTerm 
   return combined;
 }
 
-function queryVisibleDefinitionsForMeaning(db, meaningId) {
+function queryTopVisibleDefinitionsForMeaning(db, meaningId) {
   return db
       .collection('DictionaryCommunityPosts')
       .where('meaningId', '==', meaningId)
       .where('kind', '==', 'definition')
       .where('visibility', '==', 'visible')
-      .limit(MAX_RANKING_CANDIDATES);
+      .orderBy('helpfulCount', 'desc')
+      .orderBy('createdAt', 'asc')
+      .orderBy('postId', 'asc')
+      .limit(TOP_RANKING_CANDIDATE_LIMIT);
+}
+
+/*
+ * Reads the top ranked visible definitions for [meaningId] in deterministic
+ * Model C order (`helpfulCount` DESC, `createdAt` ASC, `postId` ASC) AND
+ * explicitly fetches any pinned post or extra candidate outside the top cutoff
+ * so ranking recomputation always sees every relevant candidate.
+ */
+async function readRankingCandidatesInTx(tx, db, meaningId, existingSummarySnap, extraPostIds = []) {
+  const topQuerySnap = await tx.get(queryTopVisibleDefinitionsForMeaning(db, meaningId));
+  const candidateSnaps = [...(topQuerySnap.docs || [])];
+  const seenIds = new Set(candidateSnaps.map((s) => s.data()?.postId || s.id));
+
+  const pinnedPostId = existingSummarySnap?.exists &&
+    existingSummarySnap.data()?.primaryOverride?.mode === 'pin_post' ?
+    existingSummarySnap.data().primaryOverride.postId :
+    null;
+
+  const missingIds = [];
+  for (const candidateId of [pinnedPostId, ...(extraPostIds || [])]) {
+    if (candidateId && !seenIds.has(candidateId)) {
+      seenIds.add(candidateId);
+      missingIds.push(candidateId);
+    }
+  }
+  if (missingIds.length > 0) {
+    const extraSnaps = await Promise.all(
+        missingIds.map((id) => tx.get(db.collection('DictionaryCommunityPosts').doc(id))),
+    );
+    for (const snap of extraSnaps) {
+      if (snap && snap.exists) candidateSnaps.push(snap);
+    }
+  }
+  return candidateSnaps;
 }
 
 function truncateString(value, maxChars) {
@@ -715,16 +752,15 @@ function dictionaryCommunityHandler(db, {
                   'You already have an active alternative definition for this meaning. Withdraw or replace it instead.',
               );
             }
-            const [oldP, oldM, sumS, candQ] = await Promise.all([
+            const [oldP, oldM, sumS] = await Promise.all([
               tx.get(db.collection('DictionaryCommunityPosts').doc(existingPostId)),
               tx.get(db.collection('DictionaryCommunityMeta').doc(`post_${existingPostId}`)),
               tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
-              tx.get(queryVisibleDefinitionsForMeaning(db, meaningId)),
             ]);
             oldPostSnap = oldP;
             oldMetaSnap = oldM;
             summarySnap = sumS;
-            candidateSnaps = candQ.docs || [];
+            candidateSnaps = await readRankingCandidatesInTx(tx, db, meaningId, sumS, [existingPostId]);
           } else if (supersedesPostId) {
             throw new HttpsError('failed-precondition', 'Superseded definition is no longer active.');
           }
@@ -1007,16 +1043,15 @@ function dictionaryCommunityHandler(db, {
           null;
 
         if (isDefinition) {
-          const [slotS, sumS, entS, candQ] = await Promise.all([
+          const [slotS, sumS, entS] = await Promise.all([
             tx.get(activeSlotRef),
             tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
             tx.get(db.collection('DictionaryEntries').doc(meaningId)),
-            tx.get(queryVisibleDefinitionsForMeaning(db, meaningId)),
           ]);
           activeSlotSnap = slotS;
           summarySnap = sumS;
           entrySnap = entS;
-          candidateSnaps = candQ.docs || [];
+          candidateSnaps = await readRankingCandidatesInTx(tx, db, meaningId, sumS, [postId]);
         }
 
         const removedPost = {
@@ -1318,14 +1353,13 @@ function dictionaryCommunityHandler(db, {
         let entrySnap = null;
         let candidateSnaps = [];
         if (isDefinitionPost) {
-          const [sumS, entS, candQ] = await Promise.all([
+          const [sumS, entS] = await Promise.all([
             tx.get(db.collection('DictionaryCommunitySummary').doc(post.meaningId)),
             tx.get(db.collection('DictionaryEntries').doc(post.meaningId)),
-            tx.get(queryVisibleDefinitionsForMeaning(db, post.meaningId)),
           ]);
           summarySnap = sumS;
           entrySnap = entS;
-          candidateSnaps = candQ.docs || [];
+          candidateSnaps = await readRankingCandidatesInTx(tx, db, post.meaningId, sumS, [postId]);
         }
 
         // Only logical state transitions consume the vote rate limit (write after all tx reads).
@@ -1682,19 +1716,19 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
       for (const sumDoc of toRecompute) {
         const meaningId = sumDoc.data()?.meaningId || sumDoc.id;
         const didRecompute = await db.runTransaction(async (tx) => {
-          const [txConfigSnap, txSumSnap, txEntrySnap, candQ] = await Promise.all([
+          const [txConfigSnap, txSumSnap, txEntrySnap] = await Promise.all([
             tx.get(configRef),
             tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
             tx.get(db.collection('DictionaryEntries').doc(meaningId)),
-            tx.get(queryVisibleDefinitionsForMeaning(db, meaningId)),
           ]);
           if (!txSumSnap.exists) return false;
           const liveConfig = normalizeCommunityConfig(txConfigSnap);
+          const candidateSnaps = await readRankingCandidatesInTx(tx, db, meaningId, txSumSnap);
           writeMeaningSummaryInTx(tx, db, {
             meaningId,
             existingSummarySnap: txSumSnap,
             entrySnap: txEntrySnap,
-            candidateSnaps: candQ.docs || [],
+            candidateSnaps,
             minPrimaryVotes: liveConfig.minPrimaryVotes,
             rankingConfigVersion: liveConfig.rankingConfigVersion,
             at,
@@ -1758,24 +1792,24 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
       }
 
       return db.runTransaction(async (tx) => {
-        const [configSnap, entrySnap, summarySnap, candQ] = await Promise.all([
+        const [configSnap, entrySnap, summarySnap, targetPinSnap] = await Promise.all([
           tx.get(db.collection('DictionaryConfig').doc('community')),
           tx.get(db.collection('DictionaryEntries').doc(meaningId)),
           tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
-          tx.get(queryVisibleDefinitionsForMeaning(db, meaningId)),
+          mode === 'pin_post' ?
+            tx.get(db.collection('DictionaryCommunityPosts').doc(postId)) :
+            Promise.resolve(null),
         ]);
         if (!entrySnap.exists || entrySnap.data()?.status !== 'published') {
           throw new HttpsError('not-found', 'Published Dictionary meaning not found.');
         }
 
         const config = normalizeCommunityConfig(configSnap);
-        const candidateSnaps = candQ.docs || [];
         if (mode === 'pin_post') {
-          const targetSnap = candidateSnaps.find((s) => (s.data()?.postId || s.id) === postId);
-          if (!targetSnap?.exists) {
+          if (!targetPinSnap?.exists || targetPinSnap.data()?.meaningId !== meaningId) {
             throw new HttpsError('not-found', 'Target definition post not found for this meaning.');
           }
-          const target = targetSnap.data();
+          const target = targetPinSnap.data();
           if (target.kind !== 'definition' || target.visibility !== 'visible') {
             throw new HttpsError('failed-precondition', 'Only a visible alternative definition may be pinned.');
           }
@@ -1786,6 +1820,13 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
             );
           }
         }
+        const candidateSnaps = await readRankingCandidatesInTx(
+            tx,
+            db,
+            meaningId,
+            summarySnap,
+            mode === 'pin_post' ? [postId] : [],
+        );
 
         const nextOverride = {
           mode,
@@ -1958,14 +1999,13 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
         let entrySnap = null;
         let candidateSnaps = [];
         if (isDefinition) {
-          const [sumS, entS, candQ] = await Promise.all([
+          const [sumS, entS] = await Promise.all([
             tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
             tx.get(db.collection('DictionaryEntries').doc(meaningId)),
-            tx.get(queryVisibleDefinitionsForMeaning(db, meaningId)),
           ]);
           summarySnap = sumS;
           entrySnap = entS;
-          candidateSnaps = candQ.docs || [];
+          candidateSnaps = await readRankingCandidatesInTx(tx, db, meaningId, sumS, [postId]);
         }
 
         const updatedPost = {...post, visibility: targetVisibility, updatedAt: at};
@@ -2217,14 +2257,13 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
           let entrySnap = null;
           let candidateSnaps = [];
           if (isDefinition) {
-            const [sumS, entS, candQ] = await Promise.all([
+            const [sumS, entS] = await Promise.all([
               tx.get(db.collection('DictionaryCommunitySummary').doc(post.meaningId)),
               tx.get(db.collection('DictionaryEntries').doc(post.meaningId)),
-              tx.get(queryVisibleDefinitionsForMeaning(db, post.meaningId)),
             ]);
             summarySnap = sumS;
             entrySnap = entS;
-            candidateSnaps = candQ.docs || [];
+            candidateSnaps = await readRankingCandidatesInTx(tx, db, post.meaningId, sumS, [vote.postId]);
           }
 
           tx.update(voteRef, {
