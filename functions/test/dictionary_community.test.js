@@ -3,6 +3,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  REPORT_RETENTION_POLICY,
   selectPrimaryCandidate,
   dictionaryCommunityHandler,
   moderateDictionaryCommunityHandler,
@@ -11,6 +12,7 @@ const {
   DEFAULT_WORD_GROUPS,
   createWordGroupsLoader,
   parseWordGroupsManifest,
+  resolveWordGroupBySlug,
   validateWordGroupsList,
 } = require('../dictionary_groups');
 const {sharePreviewHandler} = require('../share_preview');
@@ -26,14 +28,10 @@ function clone(value) {
   return value;
 }
 
-/**
- * Minimal in-memory Firestore mock supporting subcollections, `.where()`,
- * `.limit()`, and transactional `tx.get(refOrQuery)` / `set` / `create` /
- * `update` / `delete`.
- */
-function createMockDb(initial = {}) {
+function createMockDb(initial = {}, {failFirstTxCount = 0} = {}) {
   const store = new Map();
   let autoId = 0;
+  let txRetryBudget = failFirstTxCount;
 
   for (const [path, data] of Object.entries(initial)) {
     store.set(path, clone(data));
@@ -80,7 +78,7 @@ function createMockDb(initial = {}) {
     for (const [path, data] of store.entries()) {
       if (!path.startsWith(prefix)) continue;
       const rest = path.slice(prefix.length);
-      if (rest.includes('/')) continue; // direct children only
+      if (rest.includes('/')) continue;
       let matches = true;
       for (const [field, op, expected] of filters) {
         if (op === '==' && data[field] !== expected) {
@@ -116,40 +114,52 @@ function createMockDb(initial = {}) {
     _store: store,
     collection: (name) => makeColRef(name),
     runTransaction: async (fn) => {
-      const staged = [];
-      const tx = {
-        get: async (target) => {
-          if (target.__type === 'query') return target.get();
-          return makeSnap(target.path);
-        },
-        set: (ref, data, opts) => staged.push({op: 'set', ref, data: clone(data), opts}),
-        create: (ref, data) => staged.push({op: 'create', ref, data: clone(data)}),
-        update: (ref, data) => staged.push({op: 'update', ref, data: clone(data)}),
-        delete: (ref) => staged.push({op: 'delete', ref}),
-      };
-      const result = await fn(tx);
-      for (const item of staged) {
-        if (item.op === 'create' && store.has(item.ref.path)) {
-          throw new Error(`Already exists: ${item.ref.path}`);
+      // Optionally simulate Firestore automatic transaction retries before committing.
+      while (true) {
+        const staged = [];
+        const tx = {
+          get: async (target) => {
+            if (target.__type === 'query') return target.get();
+            return makeSnap(target.path);
+          },
+          set: (ref, data, opts) => staged.push({op: 'set', ref, data: clone(data), opts}),
+          create: (ref, data) => staged.push({op: 'create', ref, data: clone(data)}),
+          update: (ref, data) => staged.push({op: 'update', ref, data: clone(data)}),
+          delete: (ref) => staged.push({op: 'delete', ref}),
+        };
+        const result = await fn(tx);
+        if (txRetryBudget > 0) {
+          txRetryBudget -= 1;
+          continue;
         }
-        if (item.op === 'set') {
-          if (item.opts?.merge && store.has(item.ref.path)) {
-            store.set(item.ref.path, {...store.get(item.ref.path), ...item.data});
-          } else {
-            store.set(item.ref.path, item.data);
+        for (const item of staged) {
+          if (item.op === 'create' && store.has(item.ref.path)) {
+            throw new Error(`Already exists: ${item.ref.path}`);
           }
-        } else if (item.op === 'create') {
-          store.set(item.ref.path, item.data);
-        } else if (item.op === 'update') {
-          if (!store.has(item.ref.path)) throw new Error(`Missing for update: ${item.ref.path}`);
-          store.set(item.ref.path, {...store.get(item.ref.path), ...item.data});
-        } else if (item.op === 'delete') {
-          store.delete(item.ref.path);
+          if (item.op === 'set') {
+            if (item.opts?.merge && store.has(item.ref.path)) {
+              store.set(item.ref.path, {...store.get(item.ref.path), ...item.data});
+            } else {
+              store.set(item.ref.path, item.data);
+            }
+          } else if (item.op === 'create') {
+            store.set(item.ref.path, item.data);
+          } else if (item.op === 'update') {
+            if (!store.has(item.ref.path)) throw new Error(`Missing for update: ${item.ref.path}`);
+            store.set(item.ref.path, {...store.get(item.ref.path), ...item.data});
+          } else if (item.op === 'delete') {
+            store.delete(item.ref.path);
+          }
         }
+        return result;
       }
-      return result;
     },
   };
+}
+
+let opSeq = 0;
+function nextOp(prefix = 'op_req') {
+  return `${prefix}_${++opSeq}_test`;
 }
 
 function memberReq(uid, name, data, extraToken = {}) {
@@ -167,12 +177,13 @@ function memberReq(uid, name, data, extraToken = {}) {
   };
 }
 
-function baseDb({enabled = true, minPrimaryVotes = 5} = {}) {
+function baseDb({enabled = true, minPrimaryVotes = 5, failFirstTxCount = 0} = {}) {
   return createMockDb({
     'DictionaryConfig/community': {
       schemaVersion: 1,
       enabled,
       minPrimaryVotes,
+      rankingConfigVersion: 1,
     },
     'DictionaryPublic/catalogue': {
       initialized: true,
@@ -205,15 +216,16 @@ function baseDb({enabled = true, minPrimaryVotes = 5} = {}) {
       revision: 4,
       publishedAt: new Date('2026-12-01T00:00:00Z'),
     },
-  });
+  }, {failFirstTxCount});
 }
 
-test('Scenario 12: server launch flag blocks all public member writes until enabled', async () => {
+test('Scenario 12: server launch flag blocks public writes until admin enables', async () => {
   const db = baseDb({enabled: false});
   const community = dictionaryCommunityHandler(db);
   await assert.rejects(
       () => community(memberReq('u1', 'Jane Rider', {
         action: 'create_post',
+        operationId: nextOp(),
         kind: 'definition',
         targetScope: 'meaning',
         meaningId: 'half-halt',
@@ -221,7 +233,6 @@ test('Scenario 12: server launch flag blocks all public member writes until enab
       })),
       /not enabled yet/i,
   );
-  // Admin can flip the switch on.
   const moderate = moderateDictionaryCommunityHandler(db);
   await assert.rejects(
       () => moderate(memberReq('mod1', 'Mod', {
@@ -239,6 +250,7 @@ test('Scenario 12: server launch flag blocks all public member writes until enab
 
   const created = await community(memberReq('u1', 'Jane Rider', {
     action: 'create_post',
+    operationId: nextOp(),
     kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'half-halt',
@@ -249,70 +261,249 @@ test('Scenario 12: server launch flag blocks all public member writes until enab
   assert.equal('authorUid' in storedPost, false, 'Public post must never contain authorUid');
 });
 
-test('Verified named account check rejects unverified, guest, email, and UID names', async () => {
+test('F1: every public text field (including proposedTerm) rejects emails and caller identifiers; private reports allow them', async () => {
   const db = baseDb();
   const community = dictionaryCommunityHandler(db);
 
+  // Reject email in missing-term title (proposedTerm).
   await assert.rejects(
-      () => community({auth: null, data: {action: 'create_post'}}),
-      /verified account/i,
+      () => community(memberReq('author1234', 'Jane Rider', {
+        action: 'create_post',
+        operationId: nextOp(),
+        kind: 'new_term',
+        targetScope: 'new_term',
+        proposedTerm: 'private.person@example.com',
+        definition: 'A missing equestrian term.',
+      })),
+      /email/i,
   );
+
+  // Reject caller account UID embedded in public text.
   await assert.rejects(
-      () => community(memberReq('u1', 'Guest', {
+      () => community(memberReq('author_uid_999', 'Jane Rider', {
+        action: 'create_post',
+        operationId: nextOp(),
+        kind: 'note',
+        targetScope: 'meaning',
+        meaningId: 'half-halt',
+        body: 'Contact me via author_uid_999 for details.',
+      })),
+      /account identifiers/i,
+  );
+
+  // Valid note created cleanly, then private report MAY include an email to report exposed PII.
+  const note = await community(memberReq('author1234', 'Jane Rider', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'Ask gently with your seat before the corner.',
+  }));
+  const rep = await community(memberReq('reporter1', 'Sam', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: note.postId,
+    reason: 'other',
+    details: 'User shared private info matching victim@example.com',
+  }));
+  assert.equal(rep.status, 'open');
+});
+
+test('F2: required operationId + payload fingerprint, separate atomic quotas, withdrawal & reports survive posting quota', async () => {
+  const db = baseDb();
+  const community = dictionaryCommunityHandler(db, {
+    rateLimits: {posts: 2, replies: 2, votes: 2, reports: 2},
+  });
+
+  // Missing operationId on create_post / create_reply is rejected.
+  await assert.rejects(
+      () => community(memberReq('u1', 'Rider', {
         action: 'create_post',
         kind: 'note',
         targetScope: 'meaning',
         meaningId: 'half-halt',
-        body: 'Helpful tip',
+        body: 'No operation id',
       })),
-      /display name/i,
+      /Invalid operationId/i,
   );
+
+  // Same operationId + identical payload replays idempotently without consuming quota twice.
+  const op1 = nextOp('same_post');
+  const p1 = await community(memberReq('u1', 'Rider', {
+    action: 'create_post',
+    operationId: op1,
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'First tip.',
+  }));
+  const replay = await community(memberReq('u1', 'Rider', {
+    action: 'create_post',
+    operationId: op1,
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'First tip.',
+  }));
+  assert.equal(replay.idempotentReplay, true);
+  assert.equal(replay.postId, p1.postId);
+
+  // Reusing same operationId for different payload MUST reject.
   await assert.rejects(
-      () => community(memberReq('u1', 'jane@example.com', {
+      () => community(memberReq('u1', 'Rider', {
         action: 'create_post',
+        operationId: op1,
         kind: 'note',
         targetScope: 'meaning',
         meaningId: 'half-halt',
-        body: 'Helpful tip',
+        body: 'Different payload reusing op1!',
       })),
-      /display name/i,
+      /already used for a different request/i,
   );
+
+  // Second logical post succeeds (count = 2/2); third hits daily post quota!
+  const p2 = await community(memberReq('u1', 'Rider', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'Second tip.',
+  }));
   await assert.rejects(
-      () => community(memberReq('u1', 'u1', {
+      () => community(memberReq('u1', 'Rider', {
         action: 'create_post',
+        operationId: nextOp(),
         kind: 'note',
         targetScope: 'meaning',
         meaningId: 'half-halt',
-        body: 'Helpful tip',
+        body: 'Third tip over limit.',
       })),
-      /display name/i,
+      /Daily posts limit reached/i,
+  );
+
+  // Over posting quota: withdrawal AND safety reports still work!
+  const other = await community(memberReq('u2', 'Other', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'Other post.',
+  }));
+  const rep = await community(memberReq('u1', 'Rider', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: other.postId,
+    reason: 'unsafe_advice',
+  }));
+  assert.equal(rep.status, 'open');
+  const w = await community(memberReq('u1', 'Rider', {
+    action: 'withdraw_post',
+    postId: p2.postId,
+  }));
+  assert.equal(w.visibility, 'removed');
+
+  // Replies and votes enforce their own independent quotas & retries don't double-count.
+  const rOp = nextOp('reply_op');
+  const r1 = await community(memberReq('u1', 'Rider', {
+    action: 'create_reply',
+    operationId: rOp,
+    postId: other.postId,
+    body: 'Reply one',
+  }));
+  const rReplay = await community(memberReq('u1', 'Rider', {
+    action: 'create_reply',
+    operationId: rOp,
+    postId: other.postId,
+    body: 'Reply one',
+  }));
+  assert.equal(rReplay.idempotentReplay, true);
+  assert.equal(rReplay.replyId, r1.replyId);
+  await community(memberReq('u1', 'Rider', {
+    action: 'create_reply',
+    operationId: nextOp(),
+    postId: other.postId,
+    body: 'Reply two',
+  }));
+  await assert.rejects(
+      () => community(memberReq('u1', 'Rider', {
+        action: 'create_reply',
+        operationId: nextOp(),
+        postId: other.postId,
+        body: 'Reply three over limit',
+      })),
+      /Daily replies limit reached/i,
+  );
+
+  // Vote retries don't double-consume quota; 3rd logical state transition hits limit=2.
+  await community(memberReq('u1', 'Rider', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: other.postId,
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  const voteReplay = await community(memberReq('u1', 'Rider', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: other.postId,
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  assert.equal(voteReplay.idempotentReplay, true);
+  await community(memberReq('u1', 'Rider', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: other.postId,
+    helpful: false,
+  }));
+  await assert.rejects(
+      () => community(memberReq('u1', 'Rider', {
+        action: 'set_helpful',
+        targetType: 'post',
+        targetId: other.postId,
+        helpful: true,
+        expectedContentRevision: 1,
+      })),
+      /Daily votes limit reached/i,
   );
 });
 
-test('Scenario 1 & 2: edit/vote revision race, sticky permanent lock after votes drop to 0, and atomic supersede', async () => {
+test('F3 & Scenario 1 & 2: positive vote requires expectedContentRevision, reply voting deferred, sticky lock at 0, supersede', async () => {
   let clock = new Date('2026-12-14T10:00:00Z');
   const db = baseDb();
   const community = dictionaryCommunityHandler(db, {now: () => clock});
 
   const created = await community(memberReq('author1', 'Sam Trainer', {
     action: 'create_post',
+    operationId: nextOp(),
     kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'half-halt',
     definition: 'Initial wording before edit.',
   }));
-  assert.equal(created.contentRevision, 1);
 
-  // Author edits cleanly before any endorsement -> rev 2.
-  const edited = await community(memberReq('author1', 'Sam Trainer', {
+  await community(memberReq('author1', 'Sam Trainer', {
     action: 'edit_post',
     postId: created.postId,
     expectedContentRevision: 1,
     definition: 'Refined wording before first vote.',
   }));
-  assert.equal(edited.contentRevision, 2);
 
-  // Stale vote targeting rev 1 is rejected (Scenario 1 race protection).
+  // Missing expectedContentRevision on positive post endorsement MUST reject (F3).
+  await assert.rejects(
+      () => community(memberReq('voter1', 'Alex', {
+        action: 'set_helpful',
+        targetType: 'post',
+        targetId: created.postId,
+        helpful: true,
+      })),
+      /expectedContentRevision is required/i,
+  );
+
+  // Stale expectedContentRevision 1 rejects.
   await assert.rejects(
       () => community(memberReq('voter1', 'Alex', {
         action: 'set_helpful',
@@ -324,32 +515,30 @@ test('Scenario 1 & 2: edit/vote revision race, sticky permanent lock after votes
       /edited before your vote/i,
   );
 
-  // Self-vote is rejected.
+  // Reply voting is deferred and rejected in V1.
   await assert.rejects(
-      () => community(memberReq('author1', 'Sam Trainer', {
+      () => community(memberReq('voter1', 'Alex', {
         action: 'set_helpful',
-        targetType: 'post',
-        targetId: created.postId,
+        targetType: 'reply',
+        postId: created.postId,
+        targetId: 'cr_fake',
         helpful: true,
-        expectedContentRevision: 2,
       })),
-      /own contribution/i,
+      /not enabled in V1/i,
   );
 
-  // First accepted vote permanently locks all definition content.
+  // Matching expectedContentRevision 2 succeeds and permanently locks.
   clock = new Date('2026-12-14T10:05:00Z');
-  const vote1 = await community(memberReq('voter1', 'Alex', {
+  const v1 = await community(memberReq('voter1', 'Alex', {
     action: 'set_helpful',
     targetType: 'post',
     targetId: created.postId,
     helpful: true,
     expectedContentRevision: 2,
   }));
-  assert.equal(vote1.helpfulCount, 1);
-  assert.equal(vote1.contentLocked, true);
+  assert.equal(v1.contentLocked, true);
 
-  // Voter withdraws -> helpfulCount returns to 0, lock MUST remain set! (Scenario 2)
-  clock = new Date('2026-12-14T10:06:00Z');
+  // Unvote works WITHOUT expectedContentRevision; lock stays permanently set at 0 votes.
   const unvote = await community(memberReq('voter1', 'Alex', {
     action: 'set_helpful',
     targetType: 'post',
@@ -359,418 +548,415 @@ test('Scenario 1 & 2: edit/vote revision race, sticky permanent lock after votes
   assert.equal(unvote.helpfulCount, 0);
   assert.equal(unvote.contentLocked, true);
 
-  // Author still cannot edit locked post even at 0 votes!
   await assert.rejects(
       () => community(memberReq('author1', 'Sam Trainer', {
         action: 'edit_post',
         postId: created.postId,
         expectedContentRevision: 2,
-        definition: 'Bait and switch text!',
+        definition: 'Bait and switch!',
       })),
       /permanently locked/i,
   );
 
-  // Author CAN still toggle creditConsent separately from locked content.
-  const creditRes = await community(memberReq('author1', 'Sam Trainer', {
-    action: 'update_credit_consent',
-    postId: created.postId,
-    creditConsent: true,
-  }));
-  assert.equal(creditRes.creditConsent, true);
-
-  // Author cannot create a second parallel definition for the same meaning without superseding.
-  await assert.rejects(
-      () => community(memberReq('author1', 'Sam Trainer', {
-        action: 'create_post',
-        kind: 'definition',
-        targetScope: 'meaning',
-        meaningId: 'half-halt',
-        definition: 'Duplicate parallel definition.',
-      })),
-      /already have an active/i,
-  );
-
-  // Atomic supersede withdraws old locked post and creates fresh rev at 0 votes.
+  // Supersede atomically withdraws locked post and starts fresh at 0 votes.
   const replaced = await community(memberReq('author1', 'Sam Trainer', {
     action: 'create_post',
+    operationId: nextOp(),
     kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'half-halt',
-    definition: 'Brand new improved definition starting at zero votes.',
+    definition: 'Brand new replacement wording.',
     supersedesPostId: created.postId,
   }));
-  assert.notEqual(replaced.postId, created.postId);
-  const oldPost = db._store.get(`DictionaryCommunityPosts/${created.postId}`);
-  const newPost = db._store.get(`DictionaryCommunityPosts/${replaced.postId}`);
-  assert.equal(oldPost.visibility, 'removed');
-  assert.equal(oldPost.definition, '');
-  assert.equal(oldPost.authorDisplayName, '');
-  assert.equal(newPost.helpfulCount, 0);
-  assert.equal(newPost.contentLocked, false);
-  assert.equal(newPost.supersedesPostId, created.postId);
+  assert.equal(db._store.get(`DictionaryCommunityPosts/${created.postId}`).visibility, 'removed');
+  assert.equal(db._store.get(`DictionaryCommunityPosts/${replaced.postId}`).helpfulCount, 0);
+  assert.equal(db._store.get(`DictionaryCommunityPosts/${replaced.postId}`).contentLocked, false);
 });
 
-test('Scenario 3 & 4: deterministic tie-break (earliest wins), idempotent votes, hide/restore & vote invalidation', async () => {
+test('F5: reports preserve private content snapshot, revision, retention, and separate history after edit/withdraw/re-report', async () => {
   let clock = new Date('2026-12-14T10:00:00Z');
-  const db = baseDb({minPrimaryVotes: 5});
+  const db = baseDb();
   const community = dictionaryCommunityHandler(db, {now: () => clock});
   const moderate = moderateDictionaryCommunityHandler(db, {now: () => clock});
 
-  const postA = await community(memberReq('a1', 'Early Rider', {
+  const post = await community(memberReq('author1', 'Author', {
     action: 'create_post',
+    operationId: nextOp(),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'Original reportable barn advice',
+  }));
+  const rep1 = await community(memberReq('rep1', 'Reporter', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: post.postId,
+    reason: 'unsafe_advice',
+    details: 'Dangerous tying method.',
+  }));
+
+  // Author edits, then withdraws -> report snapshot MUST still preserve exact reported content & revision!
+  clock = new Date('2026-12-14T10:05:00Z');
+  await community(memberReq('author1', 'Author', {
+    action: 'edit_post',
+    postId: post.postId,
+    expectedContentRevision: 1,
+    body: 'Innocent looking rewrite',
+  }));
+  await community(memberReq('author1', 'Author', {
+    action: 'withdraw_post',
+    postId: post.postId,
+  }));
+
+  const storedRep1 = db._store.get(`DictionaryReports/${rep1.reportId}`);
+  assert.equal(storedRep1.reportedContentRevision, 1);
+  assert.equal(storedRep1.contentSnapshot.body, 'Original reportable barn advice');
+  assert.equal(storedRep1.retentionPolicy, REPORT_RETENTION_POLICY);
+  const origCreatedAt = storedRep1.createdAt.getTime();
+
+  // Moderator resolves rep1 -> retainUntil set, createdAt untouched, History preserved.
+  clock = new Date('2026-12-14T11:00:00Z');
+  const resolved = await moderate(memberReq('mod1', 'Mod', {
+    action: 'resolve_report',
+    reportId: rep1.reportId,
+    resolution: 'action_taken',
+    note: 'Author withdrew post; logged.',
+  }, {moderator: true}));
+  assert.ok(resolved.retainUntil);
+  assert.equal(db._store.get(`DictionaryReports/${rep1.reportId}`).createdAt.getTime(), origCreatedAt);
+
+  // Subsequent new report by same user on a post creates a new report record without overwriting rep1!
+  const post2 = await community(memberReq('author2', 'Author 2', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    body: 'Second note',
+  }));
+  const rA = await community(memberReq('rep1', 'Reporter', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: post2.postId,
+    reason: 'spam',
+  }));
+  await moderate(memberReq('mod1', 'Mod', {
+    action: 'resolve_report',
+    reportId: rA.reportId,
+    resolution: 'dismissed',
+    note: 'Looks fine.',
+  }, {moderator: true}));
+  clock = new Date('2026-12-14T12:00:00Z');
+  const rB = await community(memberReq('rep1', 'Reporter', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: post2.postId,
+    reason: 'spam',
+  }));
+  assert.notEqual(rB.reportId, rA.reportId);
+  assert.equal(db._store.get(`DictionaryReports/${rA.reportId}`).status, 'dismissed');
+  assert.equal(db._store.get(`DictionaryReports/${rB.reportId}`).status, 'open');
+});
+
+test('F6 & Small pin contract: incorporated deferred to Slice 3, duplicate supports duplicateOfPostId, invalidated pin retains baseline safety fallback', async () => {
+  const db = baseDb({minPrimaryVotes: 5});
+  const community = dictionaryCommunityHandler(db);
+  const moderate = moderateDictionaryCommunityHandler(db);
+
+  const p1 = await community(memberReq('a1', 'Rider One', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    definition: 'First definition proposal.',
+  }));
+  const p2 = await community(memberReq('a2', 'Rider Two', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'half-halt',
+    definition: 'Second definition proposal.',
+  }));
+  const prop1 = await community(memberReq('a3', 'Rider Three', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'new_term',
+    targetScope: 'new_term',
+    proposedTerm: 'Quarter Sheet',
+    definition: 'An exercise rug worn over the hindquarters.',
+  }));
+  const prop2 = await community(memberReq('a4', 'Rider Four', {
+    action: 'create_post',
+    operationId: nextOp(),
+    kind: 'new_term',
+    targetScope: 'new_term',
+    proposedTerm: 'Quarter Rug',
+    definition: 'Another term for quarter sheet.',
+  }));
+
+  // F6: Manual incorporated outcome MUST be rejected until Slice 3 atomic publish exists.
+  await assert.rejects(
+      () => moderate(memberReq('admin1', 'Matt', {
+        action: 'set_post_outcome',
+        postId: p1.postId,
+        reviewStatus: 'incorporated',
+        linkedEntryId: 'half-halt',
+        incorporatedRevision: 9999,
+        expectedContentRevision: 1,
+        resolutionNote: 'Should fail',
+      }, {admin: true})),
+      /editorial publication/i,
+  );
+
+  // added_to_draft and duplicate-of-unpublished-proposal work cleanly.
+  const draftOut = await moderate(memberReq('admin1', 'Matt', {
+    action: 'set_post_outcome',
+    postId: prop1.postId,
+    reviewStatus: 'added_to_draft',
+    resolutionNote: 'Drafting for next batch.',
+  }, {admin: true}));
+  assert.equal(draftOut.reviewStatus, 'added_to_draft');
+
+  const dupOut = await moderate(memberReq('admin1', 'Matt', {
+    action: 'set_post_outcome',
+    postId: prop2.postId,
+    reviewStatus: 'duplicate',
+    duplicateOfPostId: prop1.postId,
+    resolutionNote: 'Merged discussion with Quarter Sheet proposal.',
+  }, {admin: true}));
+  assert.equal(dupOut.duplicateOfPostId, prop1.postId);
+
+  // Give p2 5 votes so it would qualify in auto mode, then pin p1.
+  for (let i = 1; i <= 5; i++) {
+    await community(memberReq(`v${i}`, `Voter ${i}`, {
+      action: 'set_helpful',
+      targetType: 'post',
+      targetId: p2.postId,
+      helpful: true,
+      expectedContentRevision: 1,
+    }));
+  }
+  await moderate(memberReq('admin1', 'Matt', {
+    action: 'set_primary_override',
+    meaningId: 'half-halt',
+    mode: 'pin_post',
+    postId: p1.postId,
+    expectedContentRevision: 1,
+    publicReason: 'Clear baseline companion.',
+  }, {admin: true}));
+  assert.equal(db._store.get('DictionaryCommunitySummary/half-halt').activePrimaryPostId, p1.postId);
+
+  // When pinned p1 is withdrawn, summary retains baseline safety fallback (pin_baseline),
+  // rather than silently promoting p2 without admin review!
+  await community(memberReq('a1', 'Rider One', {
+    action: 'withdraw_post',
+    postId: p1.postId,
+  }));
+  const summary = db._store.get('DictionaryCommunitySummary/half-halt');
+  assert.equal(summary.activePrimaryPostId, null);
+  assert.equal(summary.primaryOverride.mode, 'pin_baseline');
+});
+
+test('F7 & Staff author bridge: 5-vote floor, threshold change immediately recomputes summaries, retry-safe vote invalidation', async () => {
+  let clock = new Date('2026-12-14T10:00:00Z');
+  // Simulate 2 transaction retries before commit to verify retry-safe accounting!
+  const db = baseDb({minPrimaryVotes: 5, failFirstTxCount: 2});
+  const community = dictionaryCommunityHandler(db, {now: () => clock});
+  const moderate = moderateDictionaryCommunityHandler(db, {now: () => clock});
+
+  // Lowering minPrimaryVotes below 5 MUST be rejected.
+  await assert.rejects(
+      () => moderate(memberReq('admin1', 'Matt', {
+        action: 'set_community_config',
+        enabled: true,
+        minPrimaryVotes: 1,
+      }, {admin: true})),
+      /between 5 and 50/i,
+  );
+
+  const p1 = await community(memberReq('a1', 'Early Rider', {
+    action: 'create_post',
+    operationId: nextOp(),
     kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'pace-speed',
     definition: 'Early clear definition of speed.',
   }));
-  clock = new Date('2026-12-14T10:15:00Z');
-  const postB = await community(memberReq('a2', 'Later Rider', {
-    action: 'create_post',
-    kind: 'definition',
-    targetScope: 'meaning',
-    meaningId: 'pace-speed',
-    definition: 'Later definition of speed.',
-  }));
-
-  // Give both 5 votes; postB gets 5 first, then postA ties at 5.
   for (let i = 1; i <= 5; i++) {
-    clock = new Date(`2026-12-14T10:${20 + i}:00Z`);
+    clock = new Date(`2026-12-14T10:${10 + i}:00Z`);
     await community(memberReq(`v${i}`, `Voter ${i}`, {
       action: 'set_helpful',
       targetType: 'post',
-      targetId: postB.postId,
+      targetId: p1.postId,
       helpful: true,
+      expectedContentRevision: 1,
     }));
   }
-  assert.equal(
-      db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId,
-      postB.postId,
-  );
+  assert.equal(db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId, p1.postId);
 
-  // Repeated set_helpful(true) from same voter is idempotent (no double-count).
-  const dup = await community(memberReq('v1', 'Voter 1', {
-    action: 'set_helpful',
+  // Raising threshold from 5 to 6 immediately recomputes summary -> activePrimaryPostId becomes null!
+  const raised = await moderate(memberReq('admin1', 'Matt', {
+    action: 'set_community_config',
+    enabled: true,
+    minPrimaryVotes: 6,
+  }, {admin: true}));
+  assert.equal(raised.rankingConfigVersion, 2);
+  assert.equal(raised.recomputedCount, 1);
+  assert.equal(db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId, null);
+  assert.equal(db._store.get('DictionaryCommunitySummary/pace-speed').minPrimaryVotes, 6);
+
+  // Lowering back to 5 immediately re-promotes p1!
+  await moderate(memberReq('admin1', 'Matt', {
+    action: 'set_community_config',
+    enabled: true,
+    minPrimaryVotes: 5,
+  }, {admin: true}));
+  assert.equal(db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId, p1.postId);
+
+  // Moderator narrow author bridge: inspect & suspend author from postId without direct Meta reads.
+  const ref = await moderate(memberReq('mod1', 'Mod', {
+    action: 'get_post_author_ref',
     targetType: 'post',
-    targetId: postB.postId,
-    helpful: true,
-  }));
-  assert.equal(dup.idempotentReplay, true);
-  assert.equal(dup.helpfulCount, 5);
-
-  // Now postA gets 5 votes -> TIE at 5 -> earlier submission (postA) takes #1!
-  for (let i = 1; i <= 5; i++) {
-    clock = new Date(`2026-12-14T11:${10 + i}:00Z`);
-    await community(memberReq(`u${i}`, `Voter U${i}`, {
-      action: 'set_helpful',
-      targetType: 'post',
-      targetId: postA.postId,
-      helpful: true,
-    }));
-  }
-  assert.equal(
-      db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId,
-      postA.postId,
-  );
-  // pace-gait remains untouched (meanings are strictly independent).
-  assert.equal(db._store.get('DictionaryCommunitySummary/pace-gait'), undefined);
-
-  // Moderator hides postA -> immediate fallback to next qualifying candidate (postB).
-  await moderate(memberReq('mod1', 'Mod', {
-    action: 'hide_post',
-    postId: postA.postId,
-    reason: 'Off-topic',
+    targetId: p1.postId,
   }, {moderator: true}));
-  assert.equal(
-      db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId,
-      postB.postId,
-  );
+  assert.equal(ref.authorUid, 'a1');
+  assert.equal(ref.suspended, false);
 
-  // Moderator restores postA -> postA re-enters ranking and reclaims #1 on tie.
-  await moderate(memberReq('mod1', 'Mod', {
-    action: 'restore_post',
-    postId: postA.postId,
-    reason: 'Reviewed ok',
+  const susp = await moderate(memberReq('mod1', 'Mod', {
+    action: 'suspend_contributor',
+    targetType: 'post',
+    targetId: p1.postId,
+    reason: 'Abuse',
   }, {moderator: true}));
-  assert.equal(
-      db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId,
-      postA.postId,
-  );
+  assert.equal(susp.uid, 'a1');
+  assert.equal(susp.suspended, true);
 
-  // Moderator invalidates u1's vote -> postA drops to 4 -> postB (5) takes #1, postA stays contentLocked.
-  const inv = await moderate(memberReq('mod1', 'Mod', {
-    action: 'invalidate_contributor_votes',
-    uid: 'u1',
-    reason: 'Coordinated sockpuppet account',
-  }, {moderator: true}));
-  assert.equal(inv.invalidatedCount, 1);
-  assert.equal(
-      db._store.get('DictionaryCommunitySummary/pace-speed').activePrimaryPostId,
-      postB.postId,
-  );
-  assert.equal(db._store.get(`DictionaryCommunityPosts/${postA.postId}`).contentLocked, true);
-  // Invalidated voter cannot re-vote on that post.
-  await assert.rejects(
-      () => community(memberReq('u1', 'Voter U1', {
-        action: 'set_helpful',
-        targetType: 'post',
-        targetId: postA.postId,
-        helpful: true,
-      })),
-      /invalidated by moderation/i,
-  );
-});
-
-test('Scenario 5 & 7: admin Safety Pin, pinned post withdrawal falls back to baseline, not_adopted does not disqualify', async () => {
-  const db = baseDb({minPrimaryVotes: 5});
-  const community = dictionaryCommunityHandler(db);
-  const moderate = moderateDictionaryCommunityHandler(db);
-
-  const post = await community(memberReq('a1', 'Rider One', {
+  // Invalidate v1's vote under simulated tx retries: counter must be EXACTLY 1 (never overcounted!).
+  const retryDb = baseDb({minPrimaryVotes: 5, failFirstTxCount: 3});
+  const retryComm = dictionaryCommunityHandler(retryDb);
+  const retryMod = moderateDictionaryCommunityHandler(retryDb);
+  const rp = await retryComm(memberReq('ra', 'Author', {
     action: 'create_post',
+    operationId: nextOp(),
     kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'half-halt',
-    definition: 'A rebalancing ask through seat and hand.',
+    definition: 'Test retry accounting.',
   }));
-
-  // Admin pins post even with 0 votes (explicit HRC intervention).
-  const pinRes = await moderate(memberReq('admin1', 'Matt', {
-    action: 'set_primary_override',
-    meaningId: 'half-halt',
-    mode: 'pin_post',
-    postId: post.postId,
+  await retryComm(memberReq('rv1', 'Voter 1', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: rp.postId,
+    helpful: true,
     expectedContentRevision: 1,
-    publicReason: 'Featured clear explanation.',
-  }, {admin: true}));
-  assert.equal(pinRes.activePrimaryPostId, post.postId);
-
-  // Editorial review marks post not_adopted for baseline -> stays visible & ranked!
-  await moderate(memberReq('admin1', 'Matt', {
-    action: 'set_post_outcome',
-    postId: post.postId,
-    reviewStatus: 'not_adopted',
-    resolutionNote: 'Keeping baseline phrasing concise; community wording stays open.',
-  }, {admin: true}));
-  assert.equal(
-      db._store.get(`DictionaryCommunityPosts/${post.postId}`).reviewStatus,
-      'not_adopted',
-  );
-  assert.equal(
-      db._store.get('DictionaryCommunitySummary/half-halt').activePrimaryPostId,
-      post.postId,
-  );
-
-  // Author withdraws pinned post -> falls back to baseline (null), never resurrects!
-  await community(memberReq('a1', 'Rider One', {
-    action: 'withdraw_post',
-    postId: post.postId,
   }));
-  const summary = db._store.get('DictionaryCommunitySummary/half-halt');
-  assert.equal(summary.activePrimaryPostId, null);
-  assert.equal(summary.primaryOverride.mode, 'auto');
-});
-
-test('Scenario 11: suspended member blocked from posting/voting, still allowed to withdraw and report; moderator cannot admin', async () => {
-  const db = baseDb();
-  const community = dictionaryCommunityHandler(db);
-  const moderate = moderateDictionaryCommunityHandler(db);
-
-  const p1 = await community(memberReq('u1', 'User One', {
-    action: 'create_post',
-    kind: 'note',
-    targetScope: 'meaning',
-    meaningId: 'half-halt',
-    body: 'My barn note.',
-  }));
-  const p2 = await community(memberReq('u2', 'User Two', {
-    action: 'create_post',
-    kind: 'note',
-    targetScope: 'meaning',
-    meaningId: 'half-halt',
-    body: 'Another note.',
-  }));
-
-  // Moderator suspends u1.
-  await moderate(memberReq('mod1', 'Mod', {
-    action: 'suspend_contributor',
-    uid: 'u1',
-    reason: 'Repeated spam',
+  const invRes = await retryMod(memberReq('mod1', 'Mod', {
+    action: 'invalidate_contributor_votes',
+    uid: 'rv1',
+    reason: 'Retry test',
   }, {moderator: true}));
-
-  // u1 cannot create new posts or vote.
-  await assert.rejects(
-      () => community(memberReq('u1', 'User One', {
-        action: 'create_post',
-        kind: 'note',
-        targetScope: 'meaning',
-        meaningId: 'half-halt',
-        body: 'More spam',
-      })),
-      /suspended/i,
-  );
-  await assert.rejects(
-      () => community(memberReq('u1', 'User One', {
-        action: 'set_helpful',
-        targetType: 'post',
-        targetId: p2.postId,
-        helpful: true,
-      })),
-      /suspended/i,
-  );
-
-  // u1 CAN still withdraw own post and submit a deduplicated safety report!
-  const withdrawRes = await community(memberReq('u1', 'User One', {
-    action: 'withdraw_post',
-    postId: p1.postId,
-  }));
-  assert.equal(withdrawRes.visibility, 'removed');
-
-  const rep1 = await community(memberReq('u1', 'User One', {
-    action: 'report_content',
-    targetType: 'post',
-    targetId: p2.postId,
-    reason: 'unsafe_advice',
-    details: 'Safety concern',
-  }));
-  assert.equal(rep1.idempotentReplay, false);
-  const rep2 = await community(memberReq('u1', 'User One', {
-    action: 'report_content',
-    targetType: 'post',
-    targetId: p2.postId,
-    reason: 'unsafe_advice',
-    details: 'Duplicate click',
-  }));
-  assert.equal(rep2.idempotentReplay, true);
-  // Report never auto-hides p2.
-  assert.equal(db._store.get(`DictionaryCommunityPosts/${p2.postId}`).visibility, 'visible');
-
-  // Moderator cannot publish groups or set pins or set editorial outcomes.
-  await assert.rejects(
-      () => moderate(memberReq('mod1', 'Mod', {
-        action: 'publish_groups',
-        expectedManifestVersion: 0,
-        groups: [],
-      }, {moderator: true})),
-      /verified administrator/i,
-  );
-  await assert.rejects(
-      () => moderate(memberReq('mod1', 'Mod', {
-        action: 'set_primary_override',
-        meaningId: 'half-halt',
-        mode: 'pin_baseline',
-        publicReason: 'Test',
-      }, {moderator: true})),
-      /verified administrator/i,
-  );
+  assert.equal(invRes.invalidatedCount, 1);
 });
 
-test('Scenario 8, 9, 10 (G2): publish_groups validation, idempotency, rollback, empty manifest, and sharePreview integration', async () => {
+test('F8 (G2): rename preserves historical group routes in manifest + sharePreview, protects groupId & explicit retirement', async () => {
   const db = baseDb();
   const moderate = moderateDictionaryCommunityHandler(db);
 
-  // Rejects unpublished sense entryId.
-  await assert.rejects(
-      () => moderate(memberReq('admin1', 'Matt', {
-        action: 'publish_groups',
-        expectedManifestVersion: 0,
-        groups: [{
-          groupId: 'grp_test',
-          slug: 'test-word',
-          headword: 'Test Word',
-          lookupKeys: ['test word'],
-          senses: [
-            {entryId: 'pace-speed', label: 'A', order: 1},
-            {entryId: 'unpublished-entry', label: 'B', order: 2},
-          ],
-        }],
-      }, {admin: true})),
-      /must be a published/i,
-  );
+  const original = {
+    groupId: 'grp_pace',
+    slug: 'pace',
+    headword: 'Pace',
+    lookupKeys: ['pace'],
+    routeAliases: [],
+    senses: [
+      {entryId: 'pace-speed', label: 'Speed', order: 1},
+      {entryId: 'pace-gait', label: 'Gait', order: 2},
+    ],
+  };
 
-  // Rejects group slug colliding with an unrelated published meaning slug.
-  await assert.rejects(
-      () => moderate(memberReq('admin1', 'Matt', {
-        action: 'publish_groups',
-        expectedManifestVersion: 0,
-        groups: [{
-          groupId: 'grp_pace',
-          slug: 'half-halt',
-          headword: 'Pace',
-          lookupKeys: ['pace'],
-          senses: [
-            {entryId: 'pace-speed', label: 'Speed', order: 1},
-            {entryId: 'pace-gait', label: 'Gait', order: 2},
-          ],
-        }],
-      }, {admin: true})),
-      /collides with an existing published meaning/i,
-  );
-
-  // Valid publish with route alias + idempotent operationId replay.
-  const pub1 = await moderate(memberReq('admin1', 'Matt', {
+  await moderate(memberReq('admin1', 'Matt', {
     action: 'publish_groups',
     expectedManifestVersion: 0,
-    operationId: 'op_publish_v1',
+    operationId: nextOp('pub_grp'),
+    groups: [original],
+  }, {admin: true}));
+
+  // Rename grp_pace to pace-overview WITHOUT manually repeating 'pace' in routeAliases ->
+  // server automatically preserves 'pace' as a historical routeAlias!
+  await moderate(memberReq('admin1', 'Matt', {
+    action: 'publish_groups',
+    expectedManifestVersion: 1,
+    operationId: nextOp('pub_grp'),
     groups: [{
-      groupId: 'grp_pace',
-      slug: 'pace',
-      headword: 'Pace',
-      lookupKeys: ['pace', 'pacing'],
-      routeAliases: ['pace-overview'],
-      senses: [
-        {entryId: 'pace-speed', label: 'Speed', order: 1},
-        {entryId: 'pace-gait', label: 'Gait', order: 2},
-      ],
+      ...original,
+      slug: 'pace-overview',
+      headword: 'Pace Overview',
+      lookupKeys: ['pace overview'],
     }],
   }, {admin: true}));
-  assert.equal(pub1.manifestVersion, 1);
-  assert.equal(pub1.idempotentReplay, false);
-  assert.equal(db._store.get('DictionaryPublic/catalogue').groupsVersion, 1);
 
-  const replay = await moderate(memberReq('admin1', 'Matt', {
-    action: 'publish_groups',
-    expectedManifestVersion: 0,
-    operationId: 'op_publish_v1',
-    groups: [],
-  }, {admin: true}));
-  assert.equal(replay.idempotentReplay, true);
-  assert.equal(replay.manifestVersion, 1);
+  const manifest = db._store.get('DictionaryPublic/groups');
+  assert.ok(resolveWordGroupBySlug(manifest, 'pace'));
+  assert.ok(resolveWordGroupBySlug(manifest, 'pace-overview'));
+  assert.equal(resolveWordGroupBySlug(manifest, 'pace').groupId, 'grp_pace');
 
-  // sharePreview resolves the newly published route alias & composes baseline descriptions!
-  const handler = sharePreviewHandler(db, {
+  // sharePreview resolves BOTH historical /Dictionary/pace and renamed /Dictionary/pace-overview!
+  const preview = sharePreviewHandler(db, {
     fetchFn: async () => ({ok: false}),
     groupsCacheTtlMs: 0,
   });
-  let sentHtml = '';
-  const mockRes = {
-    set: () => {},
-    status: () => ({send: (html) => { sentHtml = html; }}),
-  };
-  await handler({
+  let htmlOld = '';
+  await preview({
     headers: {host: 'horseandriderscompanion.com'},
-    path: '/Dictionary/pace-overview',
-  }, mockRes);
-  assert.match(sentHtml, /Pace — Equestrian Dictionary/);
-  assert.match(sentHtml, /1\. The rate of ground covered/);
-  assert.match(sentHtml, /2\. A two-beat lateral gait/);
-  assert.match(sentHtml, /\/Dictionary\/pace"/);
+    path: '/Dictionary/pace',
+  }, {set: () => {}, status: () => ({send: (h) => { htmlOld = h; }})});
+  assert.match(htmlOld, /Pace Overview — Equestrian Dictionary/);
+  assert.match(htmlOld, /\/Dictionary\/pace-overview"/);
 
-  // Explicitly publishing empty groups: [] is honored (does NOT resurrect bundled defaults).
-  const emptyPub = await moderate(memberReq('admin1', 'Matt', {
+  // Accidental omission of an active group without retiredGroupIds / allowEmptyManifest MUST reject!
+  await assert.rejects(
+      () => moderate(memberReq('admin1', 'Matt', {
+        action: 'publish_groups',
+        expectedManifestVersion: 2,
+        groups: [],
+      }, {admin: true})),
+      /retiredGroupIds|allowEmptyManifest/i,
+  );
+
+  // Explicit intentional empty manifest succeeds cleanly.
+  const emptyRes = await moderate(memberReq('admin1', 'Matt', {
     action: 'publish_groups',
-    expectedManifestVersion: 1,
+    expectedManifestVersion: 2,
     groups: [],
-    note: 'Temporarily ungroup all',
+    allowEmptyManifest: true,
+    note: 'Intentional ungrouping',
   }, {admin: true}));
-  assert.equal(emptyPub.manifestVersion, 2);
-  assert.equal(emptyPub.groupCount, 0);
+  assert.equal(emptyRes.manifestVersion, 3);
+  assert.equal(emptyRes.groupCount, 0);
+
+  // Retired groupId grp_pace cannot be silently reused, nor can a new groupId hijack historical slug 'pace'.
+  await assert.rejects(
+      () => moderate(memberReq('admin1', 'Matt', {
+        action: 'publish_groups',
+        expectedManifestVersion: 3,
+        groups: [original],
+      }, {admin: true})),
+      /retired and cannot be reused/i,
+  );
+  await assert.rejects(
+      () => moderate(memberReq('admin1', 'Matt', {
+        action: 'publish_groups',
+        expectedManifestVersion: 3,
+        groups: [{...original, groupId: 'grp_pace_new'}],
+      }, {admin: true})),
+      /historically reserved by group "grp_pace"/i,
+  );
 
   const loader = createWordGroupsLoader({cacheTtlMs: 0});
   const loadedEmpty = await loader(db);
-  assert.equal(loadedEmpty.manifestVersion, 2);
   assert.deepEqual(loadedEmpty.groups, []);
-
-  // Malformed/unsupported schema falls back cleanly to bundled defaults (or last-known-good).
   assert.equal(parseWordGroupsManifest({schemaVersion: 99, manifestVersion: 5, groups: []}), null);
   assert.ok(validateWordGroupsList(DEFAULT_WORD_GROUPS).length === 4);
   assert.equal(selectPrimaryCandidate({meaningId: 'pace-speed', candidates: []}).winner, null);

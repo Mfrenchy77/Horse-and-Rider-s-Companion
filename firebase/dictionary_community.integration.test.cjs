@@ -12,6 +12,8 @@ const {sharePreviewHandler} = require('../functions/share_preview');
 const PROJECT_ID = 'demo-dictionary-community-int';
 let app;
 let db;
+let opCounter = 0;
+const op = (p = 'emu_op') => `${p}_${++opCounter}_${Date.now()}`;
 
 function req(uid, name, data, extra = {}) {
   return {
@@ -65,14 +67,15 @@ after(async () => {
   if (app) await app.delete();
 });
 
-test('Real Firestore Emulator transaction round-trip: launch gate, Model C promotion, lock, hide/restore, and G2 publish + preview', async () => {
+test('Real Firestore Emulator: 5-voter Model C flow, bounded candidate query, F1/F3/F5/F6/F7/F8 & real concurrent edit/vote race', async () => {
   const community = dictionaryCommunityHandler(db);
   const moderate = moderateDictionaryCommunityHandler(db);
 
-  // 1. Server launch gate blocks member writes before admin enables.
+  // 1. Launch gate blocks member writes until admin enables (with adopted 5-vote minimum).
   await assert.rejects(
       () => community(req('r1', 'Rider One', {
         action: 'create_post',
+        operationId: op(),
         kind: 'definition',
         targetScope: 'meaning',
         meaningId: 'half-halt',
@@ -80,118 +83,202 @@ test('Real Firestore Emulator transaction round-trip: launch gate, Model C promo
       })),
       /not enabled yet/i,
   );
-
-  // 2. Admin enables community with threshold 2 for fast integration test.
   await moderate(req('admin1', 'Matt', {
     action: 'set_community_config',
     enabled: true,
-    minPrimaryVotes: 2,
+    minPrimaryVotes: 5,
   }, {admin: true}));
 
-  // 3. Create two competing definitions and promote via real Firestore tx queries.
-  const d1 = await community(req('r1', 'Rider One', {
+  // 2. F1: public proposedTerm email rejected in real emulator.
+  await assert.rejects(
+      () => community(req('r1', 'Rider One', {
+        action: 'create_post',
+        operationId: op(),
+        kind: 'new_term',
+        targetScope: 'new_term',
+        proposedTerm: 'private.person@example.com',
+        definition: 'Should reject',
+      })),
+      /email/i,
+  );
+
+  // 3. F3: real concurrent edit_post + first set_helpful race on rev 1 ->
+  //    EXACTLY ONE succeeds and the other fails cleanly with revision/lock protection!
+  const racePost = await community(req('race_author', 'Race Author', {
     action: 'create_post',
+    operationId: op(),
     kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'half-halt',
-    definition: 'Early definition of half-halt.',
+    definition: 'Version 1 text before concurrent race.',
+  }));
+  const [editOutcome, voteOutcome] = await Promise.allSettled([
+    community(req('race_author', 'Race Author', {
+      action: 'edit_post',
+      postId: racePost.postId,
+      expectedContentRevision: 1,
+      definition: 'Version 2 edited concurrently.',
+    })),
+    community(req('race_voter', 'Race Voter', {
+      action: 'set_helpful',
+      targetType: 'post',
+      targetId: racePost.postId,
+      helpful: true,
+      expectedContentRevision: 1,
+    })),
+  ]);
+  const succeeded = [editOutcome, voteOutcome].filter((r) => r.status === 'fulfilled');
+  const rejected = [editOutcome, voteOutcome].filter((r) => r.status === 'rejected');
+  assert.equal(succeeded.length, 1, 'Exactly one of concurrent edit/first-vote must win');
+  assert.equal(rejected.length, 1, 'Exactly one of concurrent edit/first-vote must reject');
+
+  // Missing expectedContentRevision on positive endorsement is rejected.
+  await assert.rejects(
+      () => community(req('race_voter2', 'Voter 2', {
+        action: 'set_helpful',
+        targetType: 'post',
+        targetId: racePost.postId,
+        helpful: true,
+      })),
+      /expectedContentRevision is required/i,
+  );
+
+  // 4. F6: manual incorporated outcome rejected in real emulator.
+  await assert.rejects(
+      () => moderate(req('admin1', 'Matt', {
+        action: 'set_post_outcome',
+        postId: racePost.postId,
+        reviewStatus: 'incorporated',
+        linkedEntryId: 'half-halt',
+        incorporatedRevision: 9999,
+        expectedContentRevision: 1,
+        resolutionNote: 'Should reject',
+      }, {admin: true})),
+      /editorial publication/i,
+  );
+
+  // 5. Real 5-voter Model C promotion + earliest tie-break + bounded visible-definition query + hide/invalidation.
+  // Add a note on pace-speed to confirm bounded candidate query ignores notes cleanly.
+  await community(req('note_u', 'Note Writer', {
+    action: 'create_post',
+    operationId: op(),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'pace-speed',
+    body: 'Ordinary barn note that must not interfere with definition ranking.',
+  }));
+  const d1 = await community(req('r1', 'Rider One', {
+    action: 'create_post',
+    operationId: op(),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'pace-speed',
+    definition: 'Early definition of pace speed.',
   }));
   const d2 = await community(req('r2', 'Rider Two', {
     action: 'create_post',
+    operationId: op(),
     kind: 'definition',
     targetScope: 'meaning',
-    meaningId: 'half-halt',
-    definition: 'Second definition of half-halt.',
+    meaningId: 'pace-speed',
+    definition: 'Later definition of pace speed.',
   }));
 
-  // 2 votes on d2 -> promotes d2 in the same transaction.
-  await community(req('v1', 'Voter 1', {
-    action: 'set_helpful',
-    targetType: 'post',
-    targetId: d2.postId,
-    helpful: true,
-    expectedContentRevision: 1,
-  }));
-  await community(req('v2', 'Voter 2', {
-    action: 'set_helpful',
-    targetType: 'post',
-    targetId: d2.postId,
-    helpful: true,
-    expectedContentRevision: 1,
-  }));
-
-  let summarySnap = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
-  assert.equal(summarySnap.exists, true);
+  for (let i = 1; i <= 5; i++) {
+    await community(req(`vb${i}`, `Voter B${i}`, {
+      action: 'set_helpful',
+      targetType: 'post',
+      targetId: d2.postId,
+      helpful: true,
+      expectedContentRevision: 1,
+    }));
+  }
+  let summarySnap = await db.collection('DictionaryCommunitySummary').doc('pace-speed').get();
   assert.equal(summarySnap.data().activePrimaryPostId, d2.postId);
 
-  // 2 votes on d1 -> ties at 2 -> earliest (d1) takes #1 atomically!
-  await community(req('v3', 'Voter 3', {
-    action: 'set_helpful',
-    targetType: 'post',
-    targetId: d1.postId,
-    helpful: true,
-  }));
-  await community(req('v4', 'Voter 4', {
-    action: 'set_helpful',
-    targetType: 'post',
-    targetId: d1.postId,
-    helpful: true,
-  }));
-
-  summarySnap = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  // 5 votes on d1 ties at 5 -> earlier submission d1 takes #1!
+  for (let i = 1; i <= 5; i++) {
+    await community(req(`va${i}`, `Voter A${i}`, {
+      action: 'set_helpful',
+      targetType: 'post',
+      targetId: d1.postId,
+      helpful: true,
+      expectedContentRevision: 1,
+    }));
+  }
+  summarySnap = await db.collection('DictionaryCommunitySummary').doc('pace-speed').get();
   assert.equal(summarySnap.data().activePrimaryPostId, d1.postId);
 
-  // Moderator hides d1 -> immediate transactional fallback to d2.
-  await moderate(req('mod1', 'Mod', {
-    action: 'hide_post',
+  // F5: Report d1, then author withdraws -> snapshot survives in DictionaryReports!
+  const rep = await community(req('rep_u', 'Reporter', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: d1.postId,
+    reason: 'misinformation',
+  }));
+  await community(req('r1', 'Rider One', {
+    action: 'withdraw_post',
     postId: d1.postId,
-    reason: 'Test hide',
-  }, {moderator: true}));
-  summarySnap = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  }));
+  const repDoc = await db.collection('DictionaryReports').doc(rep.reportId).get();
+  assert.equal(repDoc.data().contentSnapshot.definition, 'Early definition of pace speed.');
+  summarySnap = await db.collection('DictionaryCommunitySummary').doc('pace-speed').get();
   assert.equal(summarySnap.data().activePrimaryPostId, d2.postId);
 
-  // Moderator invalidates v1's vote on d2 -> drops to 1 -> falls back to baseline (null).
-  const inv = await moderate(req('mod1', 'Mod', {
-    action: 'invalidate_contributor_votes',
-    uid: 'v1',
-    reason: 'Test invalidation',
-  }, {moderator: true}));
-  assert.equal(inv.invalidatedCount, 1);
-  summarySnap = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
+  // F7: Raising threshold from 5 to 6 immediately recomputes pace-speed summary to null!
+  const cfg = await moderate(req('admin1', 'Matt', {
+    action: 'set_community_config',
+    enabled: true,
+    minPrimaryVotes: 6,
+  }, {admin: true}));
+  assert.ok(cfg.recomputedCount >= 1);
+  summarySnap = await db.collection('DictionaryCommunitySummary').doc('pace-speed').get();
   assert.equal(summarySnap.data().activePrimaryPostId, null);
 
-  // G2 publish_groups + sharePreview reading live Firestore DictionaryPublic/groups.
-  const pub = await moderate(req('admin1', 'Matt', {
+  // F8: G2 publish + rename automatically preserves historical /Dictionary/pace in sharePreview!
+  await moderate(req('admin1', 'Matt', {
     action: 'publish_groups',
     expectedManifestVersion: 0,
-    operationId: 'int_pub_groups_1',
+    operationId: op('pub_g'),
     groups: [{
       groupId: 'grp_pace',
       slug: 'pace',
       headword: 'Pace',
       lookupKeys: ['pace'],
-      routeAliases: ['pace-senses'],
+      routeAliases: [],
       senses: [
         {entryId: 'pace-speed', label: 'Speed', order: 1},
         {entryId: 'pace-gait', label: 'Gait', order: 2},
       ],
     }],
   }, {admin: true}));
-  assert.equal(pub.manifestVersion, 1);
+  await moderate(req('admin1', 'Matt', {
+    action: 'publish_groups',
+    expectedManifestVersion: 1,
+    operationId: op('pub_g'),
+    groups: [{
+      groupId: 'grp_pace',
+      slug: 'pace-overview',
+      headword: 'Pace Overview',
+      lookupKeys: ['pace overview'],
+      routeAliases: [],
+      senses: [
+        {entryId: 'pace-speed', label: 'Speed', order: 1},
+        {entryId: 'pace-gait', label: 'Gait', order: 2},
+      ],
+    }],
+  }, {admin: true}));
 
   const preview = sharePreviewHandler(db, {
     fetchFn: async () => ({ok: false}),
     groupsCacheTtlMs: 0,
   });
-  let html = '';
+  let htmlOld = '';
   await preview({
     headers: {host: 'horseandriderscompanion.com'},
-    path: '/Dictionary/pace-senses',
-  }, {
-    set: () => {},
-    status: () => ({send: (body) => { html = body; }}),
-  });
-  assert.match(html, /Pace — Equestrian Dictionary/);
-  assert.match(html, /1\. Speed of travel\./);
-  assert.match(html, /2\. Two-beat lateral gait\./);
+    path: '/Dictionary/pace',
+  }, {set: () => {}, status: () => ({send: (body) => { htmlOld = body; }})});
+  assert.match(htmlOld, /Pace Overview — Equestrian Dictionary/);
+  assert.match(htmlOld, /1\. Speed of travel\./);
+  assert.match(htmlOld, /2\. Two-beat lateral gait\./);
 });

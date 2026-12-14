@@ -23,6 +23,9 @@ class DictionaryWordGroupsFetchResult {
 abstract interface class DictionaryWordGroupsStore {
   String get cacheScope;
 
+  /// Optional known published catalogue version associated with this store.
+  int? get knownCatalogueVersion;
+
   Future<DictionaryWordGroupsFetchResult> loadPublishedWordGroupsManifest();
 }
 
@@ -130,6 +133,7 @@ class InMemoryDictionaryStore
     Map<String, Map<String, dynamic>> contributorModeration = const {},
     this.activeContributorUid,
     DictionaryWordGroupsFetchResult? wordGroupsResult,
+    this.knownCatalogueVersion,
     this.cacheScope = 'in_memory',
   }) : wordGroupsResult =
            wordGroupsResult ??
@@ -176,6 +180,8 @@ class InMemoryDictionaryStore
   final String? activeContributorUid;
   @override
   final String cacheScope;
+  @override
+  int? knownCatalogueVersion;
   DictionaryWordGroupsFetchResult wordGroupsResult;
   final List<(String, Map<String, dynamic>)> executedActions = [];
 

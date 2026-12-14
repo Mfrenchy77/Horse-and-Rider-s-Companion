@@ -175,6 +175,11 @@ class FirebaseDictionaryStore
 
   bool get usesDefaultBackend => firestore == null && bundle == null;
 
+  int? _lastKnownCatalogueVersion;
+
+  @override
+  int? get knownCatalogueVersion => _lastKnownCatalogueVersion;
+
   @override
   String get cacheScope {
     final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
@@ -296,6 +301,7 @@ class FirebaseDictionaryStore
       final manifestData = manifest.data();
       if (manifestData?['initialized'] == true) {
         final remoteVersion = (manifestData?['version'] as num?)?.toInt();
+        _lastKnownCatalogueVersion = remoteVersion;
         final remoteGroupsVersion = (manifestData?['groupsVersion'] as num?)
             ?.toInt();
         final remoteUpdatedAtMs = _sortTimestampMs(manifestData?['updatedAt']);

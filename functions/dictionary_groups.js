@@ -134,6 +134,7 @@ function validateWordGroupsList(rawGroups, {
       if (!SLUG_REGEX.test(alias) || alias.length > 100) {
         throw new HttpsError('invalid-argument', `Invalid route alias "${alias}" for "${groupId}".`);
       }
+      if (alias === slug) continue;
       if (seenRoutes.has(alias)) {
         throw new HttpsError('invalid-argument', `Duplicate route alias "${alias}".`);
       }
@@ -331,11 +332,31 @@ function createWordGroupsLoader({
   };
 }
 
+function seedRegistryFromGroups(groups) {
+  const groupsById = {};
+  const slugOwners = {};
+  for (const g of groups || []) {
+    if (!g || !g.groupId) continue;
+    const routes = [...new Set([g.slug, ...(g.routeAliases || [])].filter(Boolean))];
+    groupsById[g.groupId] = {
+      groupId: g.groupId,
+      currentSlug: g.slug,
+      historicalSlugs: routes,
+      status: 'active',
+      retiredAt: null,
+    };
+    for (const r of routes) slugOwners[r] = g.groupId;
+  }
+  return {groupsById, slugOwners};
+}
+
 async function publishWordGroupsInTransaction(db, {
   groups: rawGroups,
   expectedManifestVersion,
   operationId = '',
   minCatalogueVersion = null,
+  retiredGroupIds = [],
+  allowEmptyManifest = false,
   note = '',
   actorUid,
   at = new Date(),
@@ -351,6 +372,18 @@ async function publishWordGroupsInTransaction(db, {
   if (cleanNote.length > 500) {
     throw new HttpsError('invalid-argument', 'Note must be 500 characters or fewer.');
   }
+  if (!Array.isArray(retiredGroupIds)) {
+    throw new HttpsError('invalid-argument', 'retiredGroupIds must be a list.');
+  }
+  const explicitRetired = new Set(
+      retiredGroupIds.map((id) => {
+        const clean = typeof id === 'string' ? id.trim() : '';
+        if (!GROUP_ID_REGEX.test(clean)) {
+          throw new HttpsError('invalid-argument', `Invalid retired groupId "${clean}".`);
+        }
+        return clean;
+      }),
+  );
 
   // Pre-validate shape before opening the transaction.
   const preValidated = validateWordGroupsList(rawGroups);
@@ -362,6 +395,7 @@ async function publishWordGroupsInTransaction(db, {
   ];
 
   const groupsRef = db.collection('DictionaryPublic').doc('groups');
+  const registryRef = db.collection('DictionaryGroupsRegistry').doc('state');
   const catalogueRef = db.collection('DictionaryPublic').doc('catalogue');
   const opRef = cleanOpId ? db.collection('DictionaryCommunityMeta').doc(`op_groups_${cleanOpId}`) : null;
 
@@ -379,8 +413,11 @@ async function publishWordGroupsInTransaction(db, {
       }
     }
 
-    const currentGroupsSnap = await tx.get(groupsRef);
-    const catalogueSnap = await tx.get(catalogueRef);
+    const [currentGroupsSnap, registrySnap, catalogueSnap] = await Promise.all([
+      tx.get(groupsRef),
+      tx.get(registryRef),
+      tx.get(catalogueRef),
+    ]);
     const currentVersion = currentGroupsSnap.exists ?
       Number(currentGroupsSnap.data()?.manifestVersion || 0) :
       0;
@@ -391,6 +428,85 @@ async function publishWordGroupsInTransaction(db, {
           `Word groups manifest changed (expected ${expectedManifestVersion}, current ${currentVersion}). Reload before publishing.`,
       );
     }
+
+    // Build prior group identity + historical route state.
+    const priorGroups = currentGroupsSnap.exists && Array.isArray(currentGroupsSnap.data()?.groups) ?
+      currentGroupsSnap.data().groups :
+      [];
+    const registry = registrySnap.exists ?
+      {
+        groupsById: {...(registrySnap.data()?.groupsById || {})},
+        slugOwners: {...(registrySnap.data()?.slugOwners || {})},
+      } :
+      seedRegistryFromGroups(priorGroups);
+
+    // Ensure every currently active group is present in the registry.
+    for (const pg of priorGroups) {
+      if (!registry.groupsById[pg.groupId]) {
+        const routes = [...new Set([pg.slug, ...(pg.routeAliases || [])].filter(Boolean))];
+        registry.groupsById[pg.groupId] = {
+          groupId: pg.groupId,
+          currentSlug: pg.slug,
+          historicalSlugs: routes,
+          status: 'active',
+          retiredAt: null,
+        };
+        for (const r of routes) {
+          if (!registry.slugOwners[r]) registry.slugOwners[r] = pg.groupId;
+        }
+      }
+    }
+
+    const incomingIds = new Set(preValidated.map((g) => g.groupId));
+    const priorActiveIds = new Set(priorGroups.map((g) => g.groupId));
+
+    // Check explicit retirement/ungrouping for any omitted active group.
+    const omittedActive = [...priorActiveIds].filter((id) => !incomingIds.has(id));
+    if (omittedActive.length > 0) {
+      const intentionalEmpty = preValidated.length === 0 && allowEmptyManifest === true;
+      if (!intentionalEmpty) {
+        const unacknowledged = omittedActive.filter((id) => !explicitRetired.has(id));
+        if (unacknowledged.length > 0) {
+          throw new HttpsError(
+              'failed-precondition',
+              `Removing existing word group(s) (${unacknowledged.join(', ')}) requires listing them in retiredGroupIds (or allowEmptyManifest: true when intentionally ungrouping all).`,
+          );
+        }
+      }
+    }
+
+    // Merge preserved historical routes on rename, and prevent groupId reuse/route hijacking.
+    const mergedRawGroups = preValidated.map((group) => {
+      const existingRecord = registry.groupsById[group.groupId];
+      if (existingRecord && existingRecord.status === 'retired') {
+        throw new HttpsError(
+            'failed-precondition',
+            `Group ID "${group.groupId}" was retired and cannot be reused silently.`,
+        );
+      }
+      const preservedAliases = new Set(group.routeAliases);
+      if (existingRecord) {
+        for (const prevSlug of existingRecord.historicalSlugs || []) {
+          if (prevSlug && prevSlug !== group.slug) {
+            preservedAliases.add(prevSlug);
+          }
+        }
+      }
+      // Verify no route slug or alias hijacks a route historically owned by another groupId.
+      for (const route of [group.slug, ...preservedAliases]) {
+        const owner = registry.slugOwners[route];
+        if (owner && owner !== group.groupId) {
+          throw new HttpsError(
+              'already-exists',
+              `Group route "${route}" is historically reserved by group "${owner}".`,
+          );
+        }
+      }
+      return {
+        ...group,
+        routeAliases: [...preservedAliases],
+      };
+    });
 
     const entrySnaps = await Promise.all(
         referencedEntryIds.map((id) => tx.get(db.collection('DictionaryEntries').doc(id))),
@@ -403,21 +519,52 @@ async function publishWordGroupsInTransaction(db, {
       }
     }
 
+    const allRoutesToCheck = [
+      ...new Set([
+        ...candidateRoutes,
+        ...mergedRawGroups.flatMap((g) => [g.slug, ...g.routeAliases]),
+      ]),
+    ];
     const routeSnaps = await Promise.all(
-        candidateRoutes.map((slug) => tx.get(db.collection('DictionaryEntries').doc(slug))),
+        allRoutesToCheck.map((slug) => tx.get(db.collection('DictionaryEntries').doc(slug))),
     );
     const historicalMeaningSlugs = new Set(SEED_MEANING_SLUGS);
-    for (let i = 0; i < candidateRoutes.length; i++) {
+    for (let i = 0; i < allRoutesToCheck.length; i++) {
       const snap = routeSnaps[i];
       if (snap.exists && snap.data()?.status === 'published') {
-        historicalMeaningSlugs.add(candidateRoutes[i]);
+        historicalMeaningSlugs.add(allRoutesToCheck[i]);
       }
     }
 
-    const validatedGroups = validateWordGroupsList(rawGroups, {
+    const validatedGroups = validateWordGroupsList(mergedRawGroups, {
       publishedEntryIds,
       historicalMeaningSlugs,
     });
+
+    // Update persistent group identity & historical route registry.
+    for (const removedId of omittedActive) {
+      if (registry.groupsById[removedId]) {
+        registry.groupsById[removedId] = {
+          ...registry.groupsById[removedId],
+          status: 'retired',
+          retiredAt: at,
+        };
+      }
+    }
+    for (const g of validatedGroups) {
+      const priorHist = registry.groupsById[g.groupId]?.historicalSlugs || [];
+      const nextHist = [...new Set([...priorHist, g.slug, ...g.routeAliases])];
+      registry.groupsById[g.groupId] = {
+        groupId: g.groupId,
+        currentSlug: g.slug,
+        historicalSlugs: nextHist,
+        status: 'active',
+        retiredAt: null,
+      };
+      for (const route of nextHist) {
+        registry.slugOwners[route] = g.groupId;
+      }
+    }
 
     const catalogueVersion = Number(catalogueSnap.data()?.version || 0);
     const resolvedMinCatalogue = minCatalogueVersion == null ?
@@ -437,6 +584,13 @@ async function publishWordGroupsInTransaction(db, {
     };
 
     tx.set(groupsRef, publicDoc);
+    tx.set(registryRef, {
+      schemaVersion: WORD_GROUPS_SCHEMA_VERSION,
+      manifestVersion: nextManifestVersion,
+      updatedAt: at,
+      groupsById: registry.groupsById,
+      slugOwners: registry.slugOwners,
+    });
     tx.set(catalogueRef, {
       groupsVersion: nextManifestVersion,
       updatedAt: at,
@@ -446,6 +600,7 @@ async function publishWordGroupsInTransaction(db, {
         {
           ...publicDoc,
           note: cleanNote,
+          retiredGroupIds: omittedActive,
           publishedByUid: actorUid,
         },
     );
@@ -464,6 +619,7 @@ async function publishWordGroupsInTransaction(db, {
       manifestVersion: nextManifestVersion,
       minCatalogueVersion: resolvedMinCatalogue,
       groupCount: validatedGroups.length,
+      retiredGroupIds: omittedActive,
       idempotentReplay: false,
     };
   });

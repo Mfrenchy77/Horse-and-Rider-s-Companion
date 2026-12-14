@@ -294,9 +294,10 @@ class DictionaryRepository {
   }
 
   /// Loads `DictionaryPublic/groups` through this repository's store,
-  /// preserving last-known-good or bundled fallback on invalid/network errors
-  /// and waiting for a coherent catalogue before activating groups whose
-  /// senses are not yet present locally.
+  /// awaiting a known compatible published catalogue before activating either
+  /// locally persisted or remote groups, rejecting stale lower manifest
+  /// versions, and preserving last-known-good or bundled fallback on
+  /// invalid/network/incoherent states.
   Future<DictionaryWordGroupsManifest> loadWordGroups({
     bool forceRefresh = false,
   }) async {
@@ -307,21 +308,45 @@ class DictionaryRepository {
       return DictionaryWordGroupsRegistry.activeManifest;
     }
     final scope = groupsStore.cacheScope;
+
+    // Ensure a known published catalogue is available before activating any
+    // persisted or remote word-group manifest (prevents cold-start mismatch).
+    List<DictionaryEntry>? entries;
+    int? catalogueVersion;
+    if (usesDefaultBackend) {
+      entries = _resolvedCachedEntries;
+      catalogueVersion = _cachedVersion ?? groupsStore.knownCatalogueVersion;
+      if (entries == null) {
+        try {
+          entries = await cachedEntries();
+          catalogueVersion =
+              _cachedVersion ?? groupsStore.knownCatalogueVersion;
+        } catch (_) {
+          entries = _resolvedCachedEntries;
+        }
+      }
+    } else {
+      try {
+        entries = await load();
+        catalogueVersion = groupsStore.knownCatalogueVersion;
+      } catch (_) {
+        entries = null;
+      }
+    }
+
     if (usesDefaultBackend && !_groupsLocalHydrated) {
       _groupsLocalHydrated = true;
       final localManifest = await DictionaryLocalCache.readWordGroups(
         scope: scope,
       );
-      if (localManifest != null) {
-        final entries = _resolvedCachedEntries;
-        if (entries == null ||
-            DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
-              localManifest,
-              entries: entries,
-              catalogueVersion: _cachedVersion,
-            )) {
-          DictionaryWordGroupsRegistry.setActiveManifest(localManifest);
-        }
+      if (localManifest != null &&
+          DictionaryWordGroupsRegistry.isNewerOrEqualManifest(localManifest) &&
+          DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
+            localManifest,
+            entries: entries,
+            catalogueVersion: catalogueVersion,
+          )) {
+        DictionaryWordGroupsRegistry.setActiveManifest(localManifest);
       }
     }
 
@@ -329,22 +354,22 @@ class DictionaryRepository {
     switch (result.status) {
       case DictionaryWordGroupsFetchStatus.loaded:
         final manifest = result.manifest!;
-        var entries = usesDefaultBackend ? _resolvedCachedEntries : null;
-        var catalogueVersion = usesDefaultBackend ? _cachedVersion : null;
-        if (entries == null && !usesDefaultBackend) {
-          entries = await load();
+        // Never replace a newer active server manifest with a stale lower one.
+        if (!DictionaryWordGroupsRegistry.isNewerOrEqualManifest(manifest)) {
+          return DictionaryWordGroupsRegistry.activeManifest;
         }
-        if (entries != null &&
-            !DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
-              manifest,
-              entries: entries,
-              catalogueVersion: catalogueVersion,
-            )) {
-          // New manifest references entries not yet in local catalogue:
-          // refresh catalogue once before activating the group.
+        if (!DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
+          manifest,
+          entries: entries,
+          catalogueVersion: catalogueVersion,
+        )) {
+          // New manifest requires a newer catalogue or references entries not
+          // yet present locally: refresh catalogue once before activating.
           try {
             entries = await _loadVersionAware(forceServer: true);
-            catalogueVersion = usesDefaultBackend ? _cachedVersion : null;
+            catalogueVersion = usesDefaultBackend
+                ? (_cachedVersion ?? groupsStore.knownCatalogueVersion)
+                : groupsStore.knownCatalogueVersion;
           } catch (_) {
             // Keep prior coherent grouping when catalogue refresh fails.
             return DictionaryWordGroupsRegistry.activeManifest;

@@ -111,6 +111,15 @@ before(async () => {
       reporterUid: 'voter1',
       reason: 'spam',
       status: 'open',
+      contentSnapshot: {body: 'Hidden evidence snapshot'},
+    });
+    await setDoc(doc(db, 'DictionaryReports/rep_1/History/h1'), {
+      event: 'created',
+      status: 'open',
+    });
+    await setDoc(doc(db, 'DictionaryGroupsRegistry/state'), {
+      manifestVersion: 1,
+      groupsById: {},
     });
     await setDoc(doc(db, 'DictionaryModerationEvents/ev_1'), {
       type: 'hide_post',
@@ -203,21 +212,25 @@ test('strict privacy: Meta & Votes denied to all; MemberActivity owner-only; Mod
   await assertSucceeds(getDoc(doc(mod, 'DictionaryCommunityPosts/cp_hidden')));
   await assertSucceeds(getDoc(doc(mod, 'DictionaryCommunityPosts/cp_hidden/Replies/cr_under_hidden')));
   await assertSucceeds(getDoc(doc(mod, 'DictionaryReports/rep_1')));
+  await assertSucceeds(getDoc(doc(mod, 'DictionaryReports/rep_1/History/h1')));
   await assertSucceeds(getDoc(doc(mod, 'DictionaryModerationEvents/ev_1')));
   await assertSucceeds(getDoc(doc(mod, 'DictionaryContributorModeration/u1')));
   await assertSucceeds(getDoc(doc(mod, 'DictionaryContributorModeration/u1/AuditEvents/e1')));
 
-  // ...but Moderator is DENIED private editorial drafts, revisions, legacy suggestions, and group history!
+  // ...but Moderator is DENIED private editorial drafts, revisions, legacy suggestions, group history & registry!
   await assertFails(getDoc(doc(mod, 'DictionaryDrafts/half-halt')));
   await assertFails(getDoc(doc(mod, 'DictionaryDrafts/half-halt/Revisions/1')));
   await assertFails(getDoc(doc(mod, 'DictionarySuggestions/legacy1')));
   await assertFails(getDoc(doc(mod, 'DictionaryGroupsHistory/1')));
+  await assertFails(getDoc(doc(mod, 'DictionaryGroupsRegistry/state')));
 
-  // Ordinary users/guests cannot read reports or moderation logs.
+  // Ordinary users/guests cannot read reports, report history, or moderation logs.
   for (const db of [guest(), other]) {
     await assertFails(getDoc(doc(db, 'DictionaryReports/rep_1')));
+    await assertFails(getDoc(doc(db, 'DictionaryReports/rep_1/History/h1')));
     await assertFails(getDoc(doc(db, 'DictionaryModerationEvents/ev_1')));
     await assertFails(getDoc(doc(db, 'DictionaryContributorModeration/u1')));
+    await assertFails(getDoc(doc(db, 'DictionaryGroupsRegistry/state')));
   }
 
   // Admin retains full editorial access.
@@ -225,5 +238,6 @@ test('strict privacy: Meta & Votes denied to all; MemberActivity owner-only; Mod
   await assertSucceeds(getDoc(doc(admin, 'DictionaryDrafts/half-halt/Revisions/1')));
   await assertSucceeds(getDoc(doc(admin, 'DictionarySuggestions/legacy1')));
   await assertSucceeds(getDoc(doc(admin, 'DictionaryGroupsHistory/1')));
+  await assertSucceeds(getDoc(doc(admin, 'DictionaryGroupsRegistry/state')));
   assert.ok(true);
 });

@@ -306,5 +306,98 @@ void main() {
         );
       },
     );
+
+    test(
+      'F4: cold default-store awaits compatible catalogue and version',
+      () async {
+        addTearDown(() {
+          DictionaryRepository.defaultStore = null;
+          DictionaryRepository.invalidateCache();
+        });
+        final futureManifest = DictionaryWordGroupsManifest.tryParse({
+          'schemaVersion': 1,
+          'manifestVersion': 10,
+          'minCatalogueVersion': 99,
+          'groups': [
+            {
+              'groupId': 'grp_future',
+              'slug': 'future-word',
+              'headword': 'Future Word',
+              'lookupKeys': ['future word'],
+              'senses': [
+                {'entryId': 'future-a', 'label': 'A', 'order': 1},
+                {'entryId': 'future-b', 'label': 'B', 'order': 2},
+              ],
+            },
+          ],
+        })!;
+
+        // Cold default backend: missing sense + unknown version -> no activate.
+        DictionaryRepository.defaultStore = InMemoryDictionaryStore(
+          publishedEntries: [
+            _entry(id: 'future-a', term: 'A', definition: 'A.'),
+          ],
+          wordGroupsResult: DictionaryWordGroupsFetchResult(
+            status: DictionaryWordGroupsFetchStatus.loaded,
+            manifest: futureManifest,
+          ),
+        );
+        await DictionaryRepository.cachedWordGroups(forceRefresh: true);
+        expect(dictionaryWordGroupForSlug('future-word'), isNull);
+
+        // Even with both senses present, unknown (null) version must NOT
+        // satisfy positive minCatalogueVersion = 99.
+        DictionaryRepository.invalidateCache();
+        DictionaryRepository.defaultStore = InMemoryDictionaryStore(
+          publishedEntries: [
+            _entry(id: 'future-a', term: 'A', definition: 'A.'),
+            _entry(id: 'future-b', term: 'B', definition: 'B.'),
+          ],
+          wordGroupsResult: DictionaryWordGroupsFetchResult(
+            status: DictionaryWordGroupsFetchStatus.loaded,
+            manifest: futureManifest,
+          ),
+        );
+        await DictionaryRepository.cachedWordGroups(forceRefresh: true);
+        expect(dictionaryWordGroupForSlug('future-word'), isNull);
+
+        // Compatible knownCatalogueVersion >= 99 activates the manifest!
+        DictionaryRepository.invalidateCache();
+        DictionaryRepository.defaultStore = InMemoryDictionaryStore(
+          publishedEntries: [
+            _entry(id: 'future-a', term: 'A', definition: 'A.'),
+            _entry(id: 'future-b', term: 'B', definition: 'B.'),
+          ],
+          knownCatalogueVersion: 99,
+          wordGroupsResult: DictionaryWordGroupsFetchResult(
+            status: DictionaryWordGroupsFetchStatus.loaded,
+            manifest: futureManifest,
+          ),
+        );
+        await DictionaryRepository.cachedWordGroups(forceRefresh: true);
+        expect(
+          dictionaryWordGroupForSlug('future-word')?.groupId,
+          'grp_future',
+        );
+
+        // Stale lower manifestVersion (5 < 10) must NOT replace active v10!
+        final staleManifest = DictionaryWordGroupsManifest.tryParse({
+          'schemaVersion': 1,
+          'manifestVersion': 5,
+          'minCatalogueVersion': 0,
+          'groups': <Map<String, dynamic>>[],
+        })!;
+        (DictionaryRepository.defaultStore! as InMemoryDictionaryStore)
+            .wordGroupsResult = DictionaryWordGroupsFetchResult(
+          status: DictionaryWordGroupsFetchStatus.loaded,
+          manifest: staleManifest,
+        );
+        await DictionaryRepository.cachedWordGroups(forceRefresh: true);
+        expect(
+          dictionaryWordGroupForSlug('future-word')?.groupId,
+          'grp_future',
+        );
+      },
+    );
   });
 }

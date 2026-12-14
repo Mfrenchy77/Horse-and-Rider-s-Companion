@@ -347,16 +347,32 @@ class DictionaryWordGroupsRegistry {
   /// otherwise last-known-good or bundled fallback).
   static List<DictionaryWordGroup> get activeGroups => groupsNotifier.value;
 
-  /// Returns `true` if every sense referenced by [manifest] exists in
-  /// [entries] (published) and [catalogueVersion] meets `minCatalogueVersion`.
+  /// Returns `true` if [candidate] is allowed to replace [current] (or the
+  /// currently active manifest) without regressing to a stale lower
+  /// `manifestVersion`. Rollbacks on the server always publish under a new,
+  /// strictly higher monotonic `manifestVersion`.
+  static bool isNewerOrEqualManifest(
+    DictionaryWordGroupsManifest candidate, {
+    DictionaryWordGroupsManifest? current,
+  }) {
+    final active = current ?? activeManifest;
+    if (active.bundled) return true;
+    return candidate.manifestVersion >= active.manifestVersion;
+  }
+
+  /// Returns `true` if a known published [entries] catalogue is loaded,
+  /// [catalogueVersion] explicitly satisfies any positive `minCatalogueVersion`
+  /// (an unknown `null` version never satisfies a positive requirement), and
+  /// every sense referenced by [manifest] exists as a published entry.
   static bool isManifestCoherentWithCatalogue(
     DictionaryWordGroupsManifest manifest, {
-    required List<DictionaryEntry> entries,
+    required List<DictionaryEntry>? entries,
     int? catalogueVersion,
   }) {
+    if (entries == null) return false;
     if (manifest.minCatalogueVersion > 0 &&
-        catalogueVersion != null &&
-        catalogueVersion < manifest.minCatalogueVersion) {
+        (catalogueVersion == null ||
+            catalogueVersion < manifest.minCatalogueVersion)) {
       return false;
     }
     if (manifest.groups.isEmpty) return true;

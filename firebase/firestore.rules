@@ -225,6 +225,11 @@ service cloud.firestore {
     match /DictionaryReports/{reportId} {
       allow read: if isStaff();
       allow write: if false;
+
+      match /History/{eventId} {
+        allow read: if isStaff();
+        allow write: if false;
+      }
     }
 
     match /DictionaryModerationEvents/{eventId} {
@@ -233,6 +238,11 @@ service cloud.firestore {
     }
 
     match /DictionaryGroupsHistory/{version} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /DictionaryGroupsRegistry/{docId} {
       allow read: if isAdmin();
       allow write: if false;
     }
