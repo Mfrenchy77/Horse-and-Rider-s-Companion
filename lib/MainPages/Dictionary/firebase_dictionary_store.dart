@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:horseandriderscompanion/Initialization/firebase_emulators.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_store.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
@@ -18,7 +19,8 @@ import 'package:http/http.dart' as http;
 ///
 /// Isolates all Firebase SDK dependencies for the Equestrian Dictionary so
 /// UI widgets, matcher logic, and reactive caching remain backend-neutral.
-class FirebaseDictionaryStore implements DictionaryStore {
+class FirebaseDictionaryStore
+    implements DictionaryStore, DictionaryWordGroupsStore {
   FirebaseDictionaryStore({
     this.firestore,
     this.bundle,
@@ -116,8 +118,10 @@ class FirebaseDictionaryStore implements DictionaryStore {
     );
     if (siteKey.isEmpty) return;
     unawaited(
-      _warmUpActivationAndToken(siteKey: siteKey, isWeb: isWeb)
-          .catchError((Object _) {}),
+      _warmUpActivationAndToken(
+        siteKey: siteKey,
+        isWeb: isWeb,
+      ).catchError((Object _) {}),
     );
   }
 
@@ -172,6 +176,52 @@ class FirebaseDictionaryStore implements DictionaryStore {
   bool get usesDefaultBackend => firestore == null && bundle == null;
 
   @override
+  String get cacheScope {
+    final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
+    final project =
+        projectIdOverride ??
+        (Firebase.apps.isNotEmpty
+            ? Firebase.app().options.projectId
+            : 'default');
+    return '${emulator ? 'emu' : 'prod'}_$project';
+  }
+
+  @override
+  Future<DictionaryWordGroupsFetchResult>
+  loadPublishedWordGroupsManifest() async {
+    if (firestore == null && Firebase.apps.isEmpty) {
+      return const DictionaryWordGroupsFetchResult(
+        status: DictionaryWordGroupsFetchStatus.notFound,
+      );
+    }
+    try {
+      final snap = await _db
+          .collection('DictionaryPublic')
+          .doc('groups')
+          .get(const GetOptions(source: Source.server));
+      if (!snap.exists) {
+        return const DictionaryWordGroupsFetchResult(
+          status: DictionaryWordGroupsFetchStatus.notFound,
+        );
+      }
+      final parsed = DictionaryWordGroupsManifest.tryParse(snap.data());
+      if (parsed == null) {
+        return const DictionaryWordGroupsFetchResult(
+          status: DictionaryWordGroupsFetchStatus.invalid,
+        );
+      }
+      return DictionaryWordGroupsFetchResult(
+        status: DictionaryWordGroupsFetchStatus.loaded,
+        manifest: parsed,
+      );
+    } catch (_) {
+      return const DictionaryWordGroupsFetchResult(
+        status: DictionaryWordGroupsFetchStatus.error,
+      );
+    }
+  }
+
+  @override
   Future<Map<String, String>> loadSkillLabels() async {
     final skills = await AssetCurriculumV2Loader(bundle: bundle).loadSkills();
     return {
@@ -191,7 +241,14 @@ class FirebaseDictionaryStore implements DictionaryStore {
   /// Loads published Dictionary entries, checking `DictionaryPublic/catalogue`
   /// first so callers with a matching local [cachedVersion] or
   /// [cachedUpdatedAtMs] avoid scanning every doc in `DictionaryEntries`.
-  Future<({List<DictionaryEntry> entries, int? version, int? updatedAtMs})>
+  Future<
+    ({
+      List<DictionaryEntry> entries,
+      int? version,
+      int? updatedAtMs,
+      int? groupsVersion,
+    })
+  >
   loadPublishedEntriesVersioned({
     List<DictionaryEntry>? cachedEntries,
     int? cachedVersion,
@@ -233,11 +290,14 @@ class FirebaseDictionaryStore implements DictionaryStore {
           entries: await _loadBundledEntries(),
           version: null,
           updatedAtMs: null,
+          groupsVersion: null,
         );
       }
       final manifestData = manifest.data();
       if (manifestData?['initialized'] == true) {
         final remoteVersion = (manifestData?['version'] as num?)?.toInt();
+        final remoteGroupsVersion = (manifestData?['groupsVersion'] as num?)
+            ?.toInt();
         final remoteUpdatedAtMs = _sortTimestampMs(manifestData?['updatedAt']);
         final hasMatchingCache =
             !forceServer &&
@@ -254,6 +314,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
             entries: cachedEntries,
             version: remoteVersion,
             updatedAtMs: remoteUpdatedAtMs > 0 ? remoteUpdatedAtMs : null,
+            groupsVersion: remoteGroupsVersion,
           );
         }
 
@@ -269,6 +330,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
           entries: loaded,
           version: remoteVersion,
           updatedAtMs: remoteUpdatedAtMs > 0 ? remoteUpdatedAtMs : null,
+          groupsVersion: remoteGroupsVersion,
         );
       }
     }
@@ -276,6 +338,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
       entries: await _loadBundledEntries(),
       version: null,
       updatedAtMs: null,
+      groupsVersion: null,
     );
   }
 
@@ -324,8 +387,7 @@ class FirebaseDictionaryStore implements DictionaryStore {
   ) async {
     final emulator = useEmulatorOverride ?? FirebaseEmulators.enabled;
     final isWeb = isWebOverride ?? kIsWeb;
-    final projectId =
-        projectIdOverride ?? Firebase.app().options.projectId;
+    final projectId = projectIdOverride ?? Firebase.app().options.projectId;
     final uri = emulator
         ? Uri.http(
             '127.0.0.1:5001',
@@ -375,10 +437,11 @@ class FirebaseDictionaryStore implements DictionaryStore {
       if (appCheck != null) 'X-Firebase-AppCheck': appCheck,
     };
     final body = jsonEncode({'data': data});
-    final response = await (httpClient != null
-            ? httpClient!.post(uri, headers: headers, body: body)
-            : http.post(uri, headers: headers, body: body))
-        .timeout(const Duration(seconds: 25));
+    final response =
+        await (httpClient != null
+                ? httpClient!.post(uri, headers: headers, body: body)
+                : http.post(uri, headers: headers, body: body))
+            .timeout(const Duration(seconds: 25));
     Map<String, dynamic>? result;
     try {
       final decoded = jsonDecode(response.body);

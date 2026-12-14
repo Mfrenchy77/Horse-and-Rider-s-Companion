@@ -170,13 +170,71 @@ service cloud.firestore {
     }
 
     match /DictionaryContributorModeration/{uid} {
-      allow read: if isAdmin();
+      allow read: if isStaff();
       allow write: if false;
 
       match /AuditEvents/{event} {
-        allow read: if isAdmin();
+        allow read: if isStaff();
         allow write: if false;
       }
+    }
+
+    match /DictionaryConfig/{docId} {
+      allow read: if docId == 'community' || isStaff();
+      allow write: if false;
+    }
+
+    match /DictionaryCommunitySummary/{meaningId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /DictionaryCommunityPosts/{postId} {
+      allow read: if isStaff()
+        || (resource != null && resource.data.visibility == 'visible');
+      allow write: if false;
+
+      match /Replies/{replyId} {
+        allow read: if isStaff()
+          || (
+            resource != null
+            && resource.data.visibility == 'visible'
+            && get(/databases/$(database)/documents/DictionaryCommunityPosts/$(postId)).data.visibility == 'visible'
+          );
+        allow write: if false;
+      }
+    }
+
+    match /DictionaryCommunityMeta/{metaId} {
+      allow read, write: if false;
+    }
+
+    match /DictionaryCommunityVotes/{voteKey} {
+      allow read, write: if false;
+    }
+
+    match /DictionaryMemberActivity/{uid} {
+      allow read, write: if false;
+
+      match /Items/{itemKey} {
+        allow read: if verifiedAuth() && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+
+    match /DictionaryReports/{reportId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    match /DictionaryModerationEvents/{eventId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    match /DictionaryGroupsHistory/{version} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /SkillFamilies/{familyId} {

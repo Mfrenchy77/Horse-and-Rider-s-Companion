@@ -26,9 +26,30 @@ class DictionaryLookupResult {
 }
 
 class _CompiledDictionaryIndex {
-  _CompiledDictionaryIndex(List<DictionaryEntry> entries) {
+  _CompiledDictionaryIndex(List<DictionaryEntry> entries, this.groups) {
     final published = entries.where((entry) => entry.published).toList();
     final meaningsByName = <String, Set<String>>{};
+    final ambiguousGroupKeys = <String>{};
+
+    for (final group in groups) {
+      final resolvedSenses = resolvePublishedGroupSenses(group, published);
+      if (resolvedSenses.length > 1) {
+        for (final key in {
+          group.headword,
+          group.slug,
+          ...group.routeAliases,
+          ...group.lookupKeys,
+        }) {
+          final normalized = key.trim().toLowerCase();
+          if (normalized.isNotEmpty) {
+            ambiguousGroupKeys.add(normalized);
+            if (_hasInternalHyphen(normalized)) {
+              ambiguousGroupKeys.add(_normalizeHyphens(normalized));
+            }
+          }
+        }
+      }
+    }
 
     for (final entry in published) {
       for (final rawKey in {
@@ -60,7 +81,10 @@ class _CompiledDictionaryIndex {
         final trimmed = name.trim();
         if (trimmed.isEmpty) continue;
         final lower = trimmed.toLowerCase();
-        if ((meaningsByName[lower]?.length ?? 0) > 1) {
+        if ((meaningsByName[lower]?.length ?? 0) > 1 ||
+            ambiguousGroupKeys.contains(lower) ||
+            (_hasInternalHyphen(lower) &&
+                ambiguousGroupKeys.contains(_normalizeHyphens(lower)))) {
           continue;
         }
         contextualTerms.putIfAbsent(lower, () => entry);
@@ -71,6 +95,7 @@ class _CompiledDictionaryIndex {
     contextualRegex = _compileAlternation(contextualTerms.keys);
   }
 
+  final List<DictionaryWordGroup> groups;
   late final RegExp? contextualRegex;
   late final Map<String, DictionaryEntry> contextualEntriesByLower;
   final Map<String, RegExp?> _excludedRegexCache = {};
@@ -118,9 +143,10 @@ final Expando<_CompiledDictionaryIndex> _indexCache =
     Expando<_CompiledDictionaryIndex>('dictionaryIndex');
 
 _CompiledDictionaryIndex _indexFor(List<DictionaryEntry> entries) {
+  final groups = activeDictionaryWordGroups;
   var cached = _indexCache[entries];
-  if (cached == null) {
-    cached = _CompiledDictionaryIndex(entries);
+  if (cached == null || !identical(cached.groups, groups)) {
+    cached = _CompiledDictionaryIndex(entries, groups);
     _indexCache[entries] = cached;
   }
   return cached;

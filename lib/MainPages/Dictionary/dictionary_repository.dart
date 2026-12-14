@@ -57,10 +57,17 @@ class DictionaryRepository {
   static int? _cachedVersion;
   static int? _cachedUpdatedAtMs;
   static DateTime? _cachedAt;
+  static Future<DictionaryWordGroupsManifest>? _groupsRefreshFuture;
+  static DateTime? _groupsCachedAt;
+  static bool _groupsLocalHydrated = false;
 
   /// How long cached published entries remain fresh before a single
   /// deduplicated background refresh runs on next access.
   static Duration cacheTtl = const Duration(minutes: 30);
+
+  /// Bounded TTL for `DictionaryPublic/groups` before a deduplicated refresh
+  /// runs on Dictionary entry/resume.
+  static Duration groupsCacheTtl = const Duration(minutes: 15);
 
   /// Clock hook for deterministic TTL testing.
   @visibleForTesting
@@ -71,6 +78,15 @@ class DictionaryRepository {
   /// widgets listen to this so already-open screens update without restart.
   static final ValueNotifier<List<DictionaryEntry>?> entriesNotifier =
       ValueNotifier<List<DictionaryEntry>?>(null);
+
+  /// Reactive notifier updated whenever the active validated word-group
+  /// manifest (`DictionaryPublic/groups`) changes.
+  static ValueNotifier<List<DictionaryWordGroup>> get groupsNotifier =>
+      DictionaryWordGroupsRegistry.groupsNotifier;
+
+  /// Currently active validated word groups.
+  static List<DictionaryWordGroup> get activeWordGroups =>
+      DictionaryWordGroupsRegistry.activeGroups;
 
   /// Synchronously returns cached entries if already loaded in this session.
   static List<DictionaryEntry>? get peekCachedEntries => _resolvedCachedEntries;
@@ -142,12 +158,19 @@ class DictionaryRepository {
         forceServer: forceServer,
       );
       if (usesDefaultBackend) {
-        return _storeCache(
+        final stored = _storeCache(
           result.entries,
           version: result.version,
           updatedAtMs: result.updatedAtMs,
           persist: result.version != null || result.updatedAtMs != null,
         );
+        final remoteGroupsVersion = result.groupsVersion;
+        if (remoteGroupsVersion != null &&
+            remoteGroupsVersion !=
+                DictionaryWordGroupsRegistry.activeManifest.manifestVersion) {
+          unawaited(refreshWordGroups());
+        }
+        return stored;
       }
       return result.entries;
     }
@@ -218,6 +241,142 @@ class DictionaryRepository {
         });
   }
 
+  /// Returns whether the in-memory word-groups cache is missing or past
+  /// [groupsCacheTtl].
+  static bool get isGroupsCacheStale {
+    final cachedAt = _groupsCachedAt;
+    if (cachedAt == null) return true;
+    return clock().difference(cachedAt) >= groupsCacheTtl;
+  }
+
+  /// Loads or refreshes the validated server word-group manifest
+  /// (`DictionaryPublic/groups`) with scoped local caching, deduplicated
+  /// background refresh, and coherent catalogue activation.
+  static Future<DictionaryWordGroupsManifest> cachedWordGroups({
+    DictionaryStore? store,
+    FirebaseFirestore? firestore,
+    AssetBundle? bundle,
+    bool forceRefresh = false,
+  }) {
+    if (store != null || firestore != null || bundle != null) {
+      return DictionaryRepository(
+        store: store,
+        firestore: firestore,
+        bundle: bundle,
+      ).loadWordGroups(forceRefresh: forceRefresh);
+    }
+    if (forceRefresh) {
+      return refreshWordGroups();
+    }
+    if (_groupsCachedAt != null && !isGroupsCacheStale) {
+      return Future.value(DictionaryWordGroupsRegistry.activeManifest);
+    }
+    return refreshWordGroups();
+  }
+
+  /// Forces a single deduplicated reload of `DictionaryPublic/groups`.
+  static Future<DictionaryWordGroupsManifest> refreshWordGroups({
+    DictionaryStore? store,
+    FirebaseFirestore? firestore,
+    AssetBundle? bundle,
+  }) {
+    final repo = DictionaryRepository(
+      store: store,
+      firestore: firestore,
+      bundle: bundle,
+    );
+    return _groupsRefreshFuture ??= repo
+        .loadWordGroups(forceRefresh: true)
+        .catchError((Object _) => DictionaryWordGroupsRegistry.activeManifest)
+        .whenComplete(() {
+          _groupsRefreshFuture = null;
+        });
+  }
+
+  /// Loads `DictionaryPublic/groups` through this repository's store,
+  /// preserving last-known-good or bundled fallback on invalid/network errors
+  /// and waiting for a coherent catalogue before activating groups whose
+  /// senses are not yet present locally.
+  Future<DictionaryWordGroupsManifest> loadWordGroups({
+    bool forceRefresh = false,
+  }) async {
+    final groupsStore = _store is DictionaryWordGroupsStore
+        ? _store as DictionaryWordGroupsStore
+        : null;
+    if (groupsStore == null) {
+      return DictionaryWordGroupsRegistry.activeManifest;
+    }
+    final scope = groupsStore.cacheScope;
+    if (usesDefaultBackend && !_groupsLocalHydrated) {
+      _groupsLocalHydrated = true;
+      final localManifest = await DictionaryLocalCache.readWordGroups(
+        scope: scope,
+      );
+      if (localManifest != null) {
+        final entries = _resolvedCachedEntries;
+        if (entries == null ||
+            DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
+              localManifest,
+              entries: entries,
+              catalogueVersion: _cachedVersion,
+            )) {
+          DictionaryWordGroupsRegistry.setActiveManifest(localManifest);
+        }
+      }
+    }
+
+    final result = await groupsStore.loadPublishedWordGroupsManifest();
+    switch (result.status) {
+      case DictionaryWordGroupsFetchStatus.loaded:
+        final manifest = result.manifest!;
+        var entries = usesDefaultBackend ? _resolvedCachedEntries : null;
+        var catalogueVersion = usesDefaultBackend ? _cachedVersion : null;
+        if (entries == null && !usesDefaultBackend) {
+          entries = await load();
+        }
+        if (entries != null &&
+            !DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
+              manifest,
+              entries: entries,
+              catalogueVersion: catalogueVersion,
+            )) {
+          // New manifest references entries not yet in local catalogue:
+          // refresh catalogue once before activating the group.
+          try {
+            entries = await _loadVersionAware(forceServer: true);
+            catalogueVersion = usesDefaultBackend ? _cachedVersion : null;
+          } catch (_) {
+            // Keep prior coherent grouping when catalogue refresh fails.
+            return DictionaryWordGroupsRegistry.activeManifest;
+          }
+          if (!DictionaryWordGroupsRegistry.isManifestCoherentWithCatalogue(
+            manifest,
+            entries: entries,
+            catalogueVersion: catalogueVersion,
+          )) {
+            return DictionaryWordGroupsRegistry.activeManifest;
+          }
+        }
+        DictionaryWordGroupsRegistry.setActiveManifest(manifest);
+        if (usesDefaultBackend) {
+          _groupsCachedAt = clock();
+          unawaited(
+            DictionaryLocalCache.writeWordGroups(manifest, scope: scope),
+          );
+        }
+        return manifest;
+      case DictionaryWordGroupsFetchStatus.notFound:
+        if (usesDefaultBackend) {
+          _groupsCachedAt = clock();
+        }
+        return DictionaryWordGroupsRegistry.activeManifest;
+      case DictionaryWordGroupsFetchStatus.invalid:
+      case DictionaryWordGroupsFetchStatus.error:
+        // Retain last-known-good supported version or bundled fallback.
+        return DictionaryWordGroupsRegistry.activeManifest;
+    }
+  }
+
   /// Clears the session cache (used after admin publication or in tests).
   static void invalidateCache() {
     _cachedEntriesFuture = null;
@@ -226,7 +385,11 @@ class DictionaryRepository {
     _cachedVersion = null;
     _cachedUpdatedAtMs = null;
     _cachedAt = null;
+    _groupsRefreshFuture = null;
+    _groupsCachedAt = null;
+    _groupsLocalHydrated = false;
     entriesNotifier.value = null;
+    DictionaryWordGroupsRegistry.resetToBundled();
     unawaited(DictionaryLocalCache.clear());
   }
 

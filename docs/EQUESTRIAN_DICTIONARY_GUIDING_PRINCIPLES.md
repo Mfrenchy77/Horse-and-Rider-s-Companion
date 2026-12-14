@@ -20,7 +20,7 @@ A term may have several meanings. Give each meaning a stable ID and distinct slu
 
 When a familiar word has several reviewed equestrian meanings, present one visible headword in search and A–Z browsing, with numbered meanings together on one card. Show each meaning’s context, concise definition, and example so readers can discover the distinction without already knowing it. An exact phrase may focus the relevant meaning while keeping the other published meanings available.
 
-Keep a separate stable ID and slug for every meaning. Preserve meaning-specific links, media, attribution, revision history, and saved preferences. Group meanings through an explicit reviewed configuration, never by removing parentheses or merging similar names automatically. Only published meanings may appear; filters must not reveal drafts or silently discard the meaning opened by a direct link. Existing meaning URLs continue to open their historical meaning. Ambiguous bare words must not become automatic contextual links.
+Keep a separate stable ID and slug for every meaning. Preserve meaning-specific links, media, attribution, revision history, and saved preferences. Group meanings through an explicit reviewed server-published manifest (`DictionaryPublic/groups`, with a bundled fallback), never by removing parentheses or merging similar names automatically. Each group carries a stable `groupId` distinct from its display headword or slug so community conversations survive renames and regrouping. Only published meanings may appear; filters must not reveal drafts or silently discard the meaning opened by a direct link. Existing meaning URLs continue to open their historical meaning. Ambiguous bare words must not become automatic contextual links.
 
 A word with several equestrian meanings should have one discoverable headword with clearly numbered meanings. Preserve each meaning's stable identity, associations, and published status. Activity filters select published meanings before grouping; shared spelling must not admit unrelated meanings into an activity's results. Other published senses may remain available on the word's card with their context clearly labeled.
 
@@ -40,11 +40,28 @@ Treat subjective expressions such as “green” and “green broke” as descri
 
 ## Community and privacy
 
-Guests can browse, search, share, and suggest terms. Account creation is optional after a successful guest contribution. Registered contributors can suggest definitions, corrections, examples, synonyms, and regional usage.
+**The Dictionary is built with the community and stewarded by HRC.** Readers can browse, search, and share published entries without an account. To prevent anonymous trolling, only signed-in, email-verified members with a confirmed display name may submit community definitions, additional meanings, notes, replies, `Helpful` votes, or reports. New verified members can contribute immediately without an artificial waiting period.
 
-Every submission enters a private review queue. Administrators retain final editorial control and publish reviewed wording through validated server operations. Submission text never becomes a public definition automatically.
+### Community-voted primary definitions (Model C)
 
-Recognition is opt-in and unchecked by default. Publish only a separately supplied, approved public name when consent was given. Keep authentication IDs, email addresses, anti-abuse identifiers, review discussions, and private notes outside public documents. Withdrawing recognition requires an editorial revision and removal of the public name.
+Every published meaning starts open to community definitions—HRC does not pre-lock terms or require pre-approval before a member’s contribution appears. Members may submit an alternative full definition, an additional meaning, a missing term, or a barn-level note, and vote `Helpful` (one removable vote per verified account; no self-votes).
+
+- When a visible community definition for a meaning reaches at least **5 eligible `Helpful` votes**, it automatically rises to the top as the **Top community definition** (clearly attributed to its author, with **HRC’s baseline definition** one tap away and kept visually distinct).
+- Ties at 5 or more votes go to the **earliest submission** (`helpfulCount` descending, server `createdAt` ascending, stable `postId` ascending).
+- **Permanent content lock after first endorsement:** As soon as a community definition receives its first accepted `Helpful` vote, all of its public content fields lock permanently so votes cannot be collected on helpful wording and swapped for spam or unsafe advice. To revise a locked definition, the author submits a new superseding version starting at 0 votes.
+- **Stewardship and intervention:** HRC steps in when issues arise. Moderators may hide abusive or unsafe posts and invalidate fraudulent votes; administrators may apply a **Safety Pin** override (pinning HRC’s baseline or a specific reviewed definition with a short public reason) when needed. Hiding or withdrawing a leading definition immediately recalculates the primary slot on the server.
+- **Offline viewing:** When offline, the app may display the last saved top-voted community definition with an honest *"Offline · last saved"* indicator, refreshing automatically on reconnect. If no saved community winner exists for that term, it shows HRC’s baseline.
+- **Contextual links and previews:** Inline tap-to-define popups (`DictionaryText`) and link-share previews (`sharePreview`) stay on HRC’s reviewed baseline until HRC formally incorporates a community definition into a new published baseline revision.
+- **Independent editorial outcomes:** Community ranking and editorial incorporation are separate. Marking a proposal *not adopted* for HRC’s baseline does not secretly hide or disqualify a visible community definition.
+
+### Privacy and moderation boundaries
+
+- Earlier private submissions in `DictionarySuggestions` remain private forever and are never exposed retroactively.
+- Public community posts, replies, summaries, pins, and group manifests never expose authentication UIDs, email addresses, voter lists, reporter identities, or private moderation notes.
+- Public contributor recognition inside HRC’s published baseline entry remains opt-in and unchecked by default, separate from the display name shown on a member’s own public community post.
+- Hiding or withdrawing a parent post protects its replies from public reads.
+- Private editorial drafts, revision snapshots, and legacy suggestions remain administrator-only; moderators receive scoped community-moderation tools without editorial publishing authority.
+- Public community features remain gated behind a server-enforced launch flag (`DictionaryConfig/community.enabled`) until reporting, moderator Hide/Restore, and administrator Safety Pin controls are all operational together.
 
 ## Integrity and maintenance
 

@@ -71,15 +71,16 @@ class _DictionaryPageState extends State<DictionaryPage> {
   @override
   void initState() {
     super.initState();
+    DictionaryRepository.groupsNotifier.addListener(_onWordGroupsChanged);
+    if (widget.repository == null && repository.usesDefaultBackend) {
+      unawaited(DictionaryRepository.cachedWordGroups());
+    }
     unawaited(_loadSkillLabels());
     if (_sportLensRegistry == null) {
-      _sportLensRepository.load().then(
-        (registry) {
-          if (!mounted) return;
-          setState(() => _sportLensRegistry = registry);
-        },
-        onError: (_) {},
-      );
+      _sportLensRepository.load().then((registry) {
+        if (!mounted) return;
+        setState(() => _sportLensRegistry = registry);
+      }, onError: (_) {});
     }
   }
 
@@ -120,8 +121,14 @@ class _DictionaryPageState extends State<DictionaryPage> {
     }
   }
 
+  void _onWordGroupsChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    DictionaryRepository.groupsNotifier.removeListener(_onWordGroupsChanged);
     _search.dispose();
     super.dispose();
   }
@@ -726,10 +733,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                 style: AppTokens.sectionTitleStyle(context),
               ),
             ),
-            _wordIndex(
-              aboutItems,
-              showLetterHeaders: false,
-            ),
+            _wordIndex(aboutItems, showLetterHeaders: false),
           ],
           if (sharedMatches.isNotEmpty)
             AppSurfaceCard(
@@ -766,10 +770,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   children: [
                     if (sharedItems.isNotEmpty)
-                      _wordIndex(
-                        sharedItems,
-                        showLetterHeaders: false,
-                      )
+                      _wordIndex(sharedItems, showLetterHeaders: false)
                     else
                       Align(
                         alignment: Alignment.centerLeft,
@@ -898,9 +899,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
         ? null
         : _matchedSynonym(item.entry, _search.text);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hairline = isDark
-        ? const Color(0x22A2C6CA)
-        : const Color(0x1E203B42);
+    final hairline = isDark ? const Color(0x22A2C6CA) : const Color(0x1E203B42);
 
     return DecoratedBox(
       decoration: showDivider
@@ -1682,9 +1681,7 @@ class _DictionaryLoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hairline = isDark
-        ? const Color(0x22A2C6CA)
-        : const Color(0x1E203B42);
+    final hairline = isDark ? const Color(0x22A2C6CA) : const Color(0x1E203B42);
     const wordWidths = <double>[148, 196, 126, 174, 158, 212];
 
     return ShimmerSkeletonScope(
@@ -1699,11 +1696,7 @@ class _DictionaryLoadingSkeleton extends StatelessWidget {
               children: [
                 const ShimmerSkeletonBox(height: 22, width: 220),
                 const SizedBox(height: 8),
-                const ShimmerSkeletonBox(
-                  height: 14,
-                  width: 300,
-                  subtle: true,
-                ),
+                const ShimmerSkeletonBox(height: 14, width: 300, subtle: true),
                 const SizedBox(height: 14),
                 const ShimmerSkeletonBox(
                   height: 48,
@@ -1755,10 +1748,7 @@ class _DictionaryLoadingSkeleton extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          ShimmerSkeletonBox(
-                            height: 18,
-                            width: wordWidths[i],
-                          ),
+                          ShimmerSkeletonBox(height: 18, width: wordWidths[i]),
                           const Spacer(),
                           const ShimmerSkeletonBox(
                             height: 14,

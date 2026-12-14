@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +14,60 @@ class DictionaryLocalCache {
   const DictionaryLocalCache._();
 
   static const _storageKey = 'dictionary_catalogue_cache_v1';
+  static const _groupsKeyPrefix =
+      'dictionary_groups_cache_v$kDictionaryWordGroupsSchemaVersion';
   static const _dtTag = '__dt__';
+
+  static String _groupsKey(String scope) {
+    final normalized = scope.trim().toLowerCase().replaceAll(
+      RegExp('[^a-z0-9._-]'),
+      '_',
+    );
+    return normalized.isEmpty
+        ? _groupsKeyPrefix
+        : '${_groupsKeyPrefix}_$normalized';
+  }
+
+  /// Reads the cached validated word-groups manifest for [scope], or `null` if
+  /// missing or invalid. Preserves an explicitly valid empty `groups: []`.
+  static Future<DictionaryWordGroupsManifest?> readWordGroups({
+    String scope = 'default',
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_groupsKey(scope));
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return null;
+      return DictionaryWordGroupsManifest.tryParse(decoded);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists a validated server word-groups manifest scoped by environment/
+  /// project and schema version.
+  static Future<void> writeWordGroups(
+    DictionaryWordGroupsManifest manifest, {
+    String scope = 'default',
+  }) async {
+    if (manifest.bundled) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_groupsKey(scope), jsonEncode(manifest.toJson()));
+    } catch (_) {
+      // Ignore storage unavailability in headless tests or restricted contexts.
+    }
+  }
+
+  static Future<void> clearWordGroups({String scope = 'default'}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_groupsKey(scope));
+    } catch (_) {
+      // Ignore storage unavailability.
+    }
+  }
 
   /// Reads the cached published entries and manifest metadata, or `null` if no
   /// valid local cache exists.
@@ -69,10 +123,11 @@ class DictionaryLocalCache {
     }
   }
 
-  static Future<void> clear() async {
+  static Future<void> clear({String scope = 'default'}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_storageKey);
+      await prefs.remove(_groupsKey(scope));
     } catch (_) {
       // Ignore storage unavailability.
     }

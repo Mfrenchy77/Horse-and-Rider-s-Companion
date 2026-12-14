@@ -450,3 +450,18 @@ exports.privateResourceArticlePhoto = onCall(
       return privateArticlePhotoHandler(admin.firestore(), admin.storage().bucket())(request);
     },
 );
+
+const {
+  dictionaryCommunityHandler,
+  moderateDictionaryCommunityHandler,
+} = require('./dictionary_community');
+
+exports.dictionaryCommunity = onCall(
+    {region: 'us-central1', enforceAppCheck: !dictionaryEmulator},
+    (request) => dictionaryCommunityHandler(admin.firestore())(request),
+);
+
+exports.moderateDictionaryCommunity = onCall(
+    {region: 'us-central1'},
+    (request) => moderateDictionaryCommunityHandler(admin.firestore())(request),
+);

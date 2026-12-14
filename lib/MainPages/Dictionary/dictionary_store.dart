@@ -5,6 +5,27 @@
 /// Firebase, an in-memory store, or any future backend adapter.
 library;
 
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
+
+/// Outcome of loading `DictionaryPublic/groups` from a backend store.
+enum DictionaryWordGroupsFetchStatus { loaded, notFound, invalid, error }
+
+/// Result of reading the server-published word-group manifest.
+class DictionaryWordGroupsFetchResult {
+  const DictionaryWordGroupsFetchResult({required this.status, this.manifest});
+
+  final DictionaryWordGroupsFetchStatus status;
+  final DictionaryWordGroupsManifest? manifest;
+}
+
+/// Optional store capability for loading the server-published word-group
+/// manifest (`DictionaryPublic/groups`).
+abstract interface class DictionaryWordGroupsStore {
+  String get cacheScope;
+
+  Future<DictionaryWordGroupsFetchResult> loadPublishedWordGroupsManifest();
+}
+
 /// One canonical Dictionary meaning. Synonyms resolve to this entry rather
 /// than creating duplicate entries.
 class DictionaryEntry {
@@ -98,7 +119,8 @@ abstract interface class DictionaryStore {
 
 /// Pure in-memory [DictionaryStore] implementation with zero Firebase
 /// dependencies, used for provider-independence testing and offline previews.
-class InMemoryDictionaryStore implements DictionaryStore {
+class InMemoryDictionaryStore
+    implements DictionaryStore, DictionaryWordGroupsStore {
   InMemoryDictionaryStore({
     List<DictionaryEntry> publishedEntries = const [],
     Map<String, String> skillLabels = const {},
@@ -107,7 +129,14 @@ class InMemoryDictionaryStore implements DictionaryStore {
     Map<String, Map<String, dynamic>> contributorDirectory = const {},
     Map<String, Map<String, dynamic>> contributorModeration = const {},
     this.activeContributorUid,
-  }) : _skillLabels = Map<String, String>.from(skillLabels),
+    DictionaryWordGroupsFetchResult? wordGroupsResult,
+    this.cacheScope = 'in_memory',
+  }) : wordGroupsResult =
+           wordGroupsResult ??
+           const DictionaryWordGroupsFetchResult(
+             status: DictionaryWordGroupsFetchStatus.notFound,
+           ),
+       _skillLabels = Map<String, String>.from(skillLabels),
        _contributorDirectory = {
          for (final entry in contributorDirectory.entries)
            entry.key: Map<String, dynamic>.from(entry.value),
@@ -145,7 +174,14 @@ class InMemoryDictionaryStore implements DictionaryStore {
   final Map<String, Map<String, dynamic>> _moderationByUid;
   final Map<String, List<Map<String, dynamic>>> _moderationHistoryByUid = {};
   final String? activeContributorUid;
+  @override
+  final String cacheScope;
+  DictionaryWordGroupsFetchResult wordGroupsResult;
   final List<(String, Map<String, dynamic>)> executedActions = [];
+
+  @override
+  Future<DictionaryWordGroupsFetchResult>
+  loadPublishedWordGroupsManifest() async => wordGroupsResult;
 
   @override
   Future<List<DictionaryEntry>> loadPublishedEntries() async => _publishedById

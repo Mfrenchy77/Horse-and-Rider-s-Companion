@@ -3,6 +3,7 @@
 'use strict';
 
 const {publicEntry} = require('./dictionary');
+const {createWordGroupsLoader, resolveWordGroupBySlug} = require('./dictionary_groups');
 const {resolvePublicInvitationPreview} = require('./invitations');
 
 const DEFAULT_TITLE = 'Horse & Rider\'s Companion';
@@ -10,21 +11,6 @@ const DEFAULT_DESCRIPTION =
   'Track Rider and Horse horsemanship skills, explore the Skill Tree, and share educational resources.';
 const DEFAULT_IMAGE_PATH = '/icons/Icon-512.png';
 const DICTIONARY_IMAGE_PATH = '/images/dictionary-share-default.png';
-const DICTIONARY_WORD_GROUPS = {
-  'pace': {headword: 'Pace', senseIds: ['pace-speed', 'pace-gait']},
-  'optimum-time': {
-    headword: 'Optimum Time',
-    senseIds: ['optimum-time', 'optimum-time-eventing'],
-  },
-  'barrel': {
-    headword: 'Barrel',
-    senseIds: ['barrel-horse', 'barrel-pattern-marker', 'vaulting-barrel'],
-  },
-  'right-of-way': {
-    headword: 'Right of Way',
-    senseIds: ['right-of-way-trail', 'right-of-way-polo'],
-  },
-};
 const PROD_ORIGIN = 'https://horse-and-riders-compani-d2bd4.web.app';
 const ALLOWED_HOSTS = new Set([
   'horse-and-riders-compani-d2bd4.web.app',
@@ -275,8 +261,13 @@ function sharePreviewHandler(db, {
   fetchFn = fetch,
   now = () => Date.now(),
   indexHtmlCacheTtlMs = INDEX_HTML_CACHE_TTL_MS,
+  groupsCacheTtlMs = INDEX_HTML_CACHE_TTL_MS,
 } = {}) {
   const htmlCache = new Map();
+  const loadPublishedWordGroups = createWordGroupsLoader({
+    cacheTtlMs: groupsCacheTtlMs,
+    now,
+  });
 
   async function loadBaseHtml(origin) {
     if (indexHtmlCacheTtlMs > 0) {
@@ -343,23 +334,26 @@ function sharePreviewHandler(db, {
         const requestedSlug = dictionaryMatch[1] || '';
         let entry = requestedSlug ? await publicEntry(db, requestedSlug) : null;
         let groupMeta = null;
-        if (!entry && requestedSlug && DICTIONARY_WORD_GROUPS[requestedSlug]) {
-          const group = DICTIONARY_WORD_GROUPS[requestedSlug];
-          const resolvedSenses = [];
-          for (const senseId of group.senseIds) {
-            const senseEntry = await publicEntry(db, senseId);
-            if (senseEntry) resolvedSenses.push(senseEntry);
-          }
-          if (resolvedSenses.length > 0) {
-            entry = resolvedSenses[0];
-            if (resolvedSenses.length > 1) {
-              groupMeta = {
-                title: group.headword + ' — Equestrian Dictionary — ' + DEFAULT_TITLE,
-                description: resolvedSenses
-                    .map((s, idx) => `${idx + 1}. ${s.definition}`)
-                    .join(' '),
-                url: `${origin}/Dictionary/${requestedSlug}`,
-              };
+        if (!entry && requestedSlug) {
+          const manifest = await loadPublishedWordGroups(db);
+          const group = resolveWordGroupBySlug(manifest, requestedSlug);
+          if (group) {
+            const resolvedSenses = [];
+            for (const sense of group.senses) {
+              const senseEntry = await publicEntry(db, sense.entryId);
+              if (senseEntry) resolvedSenses.push(senseEntry);
+            }
+            if (resolvedSenses.length > 0) {
+              entry = resolvedSenses[0];
+              if (resolvedSenses.length > 1) {
+                groupMeta = {
+                  title: group.headword + ' — Equestrian Dictionary — ' + DEFAULT_TITLE,
+                  description: resolvedSenses
+                      .map((s, idx) => `${idx + 1}. ${s.definition}`)
+                      .join(' '),
+                  url: `${origin}/Dictionary/${group.slug}`,
+                };
+              }
             }
           }
         }
