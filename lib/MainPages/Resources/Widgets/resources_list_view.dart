@@ -26,7 +26,8 @@ class ResourcesListView extends StatelessWidget {
     return BlocBuilder<AppCubit, AppState>(
       buildWhen: (previous, current) =>
           previous.resourcesSortStatus != current.resourcesSortStatus ||
-          previous.savedResources != current.savedResources ||
+          previous.usersProfile?.savedResourcesList !=
+              current.usersProfile?.savedResourcesList ||
           previous.resources != current.resources ||
           previous.hasResourceCatalogue != current.hasResourceCatalogue ||
           previous.isError != current.isError,
@@ -34,9 +35,8 @@ class ResourcesListView extends StatelessWidget {
         final cubit = context.read<AppCubit>();
         final isSavedView =
             state.resourcesSortStatus == ResourcesSortStatus.saved;
-        final items = isSavedView
-            ? cubit.sortResources(state.savedResources)
-            : cubit.sortResources(state.resources);
+        // Saved is a filter on the current catalogue, never an old snapshot.
+        final items = cubit.sortResources(state.resources);
         final isDark = Theme.of(context).brightness == Brightness.dark;
 
         return LayoutBuilder(

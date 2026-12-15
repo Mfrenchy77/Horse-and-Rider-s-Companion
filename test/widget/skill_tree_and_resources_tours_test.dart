@@ -398,7 +398,7 @@ void main() {
 
       // Verify no ratings or comments were submitted during the tour.
       verifyNever(
-        () => harness.resources.createOrUpdateResource(
+        () => harness.resources.updateResource(
           resource: any<Resource>(named: 'resource'),
         ),
       );

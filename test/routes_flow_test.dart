@@ -397,6 +397,10 @@ void main() {
     when(
       () => resourcesRepo.getResourcesForSkill(skillId: 's1'),
     ).thenAnswer((_) => Stream.value([resource]));
+    final catalogue = StreamController<List<Resource>>();
+    addTearDown(catalogue.close);
+    when(resourcesRepo.getResources).thenAnswer((_) => catalogue.stream);
+    catalogue.add([resource]);
     await tester.pumpWidget(buildApp(router));
     await tester.pumpAndSettle();
     final skill = Skill(
@@ -419,6 +423,10 @@ void main() {
       tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
       1,
     );
+    final related = find.byKey(const Key('skillDetailTabRelated'));
+    await tester.ensureVisible(related);
+    await tester.tap(related);
+    await tester.pumpAndSettle();
     final guide = find.text('Leading guide');
     await tester.ensureVisible(guide);
     await tester.tap(guide);
@@ -434,6 +442,74 @@ void main() {
     expect(find.text('Resource Comment Page'), findsOneWidget);
     expect(find.text('Leading guide'), findsWidgets);
     verifyNever(() => resourcesRepo.getResourceById('guide'));
+
+    catalogue.add([]);
+    await tester.pumpAndSettle();
+    expect(find.text('This resource is no longer available.'), findsOneWidget);
+    await tester.tap(find.text('Back to Resources'));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, ResourcesPage.path);
+    expect(appCubit.state.pageStatus, AppPageStatus.resourceList);
+    expect(appCubit.state.resource, isNull);
+    expect(find.text('Leading guide'), findsNothing);
+  });
+
+  testWidgets('confirmed deletion returns to Resources with visible feedback', (
+    tester,
+  ) async {
+    const owner = auth.User(
+      id: 'member',
+      email: 'member@example.com',
+      name: 'Alex',
+      isGuest: false,
+      emailVerified: true,
+    );
+    final item = Resource(id: 'guide', name: 'Guide', authorUid: owner.id);
+    when(() => authRepo.currentUser).thenReturn(owner);
+    when(resourcesRepo.getResources).thenAnswer((_) => Stream.value([item]));
+    when(
+      () => resourcesRepo.deleteResource(resource: item),
+    ).thenAnswer((_) async {});
+    final router = Routes().router(
+      settingsContoller: settingsController,
+      appCubit: appCubit,
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(buildApp(router));
+    await tester.pumpAndSettle();
+    appCubit.emit(
+      appCubit.state.copyWith(
+        user: owner,
+        isGuest: false,
+        isEdit: true,
+        usersProfile: RiderProfile(
+          id: owner.id,
+          email: owner.email,
+          name: owner.name,
+        ),
+      ),
+    );
+    router.goNamed(ResourcesPage.name);
+    await tester.pumpAndSettle();
+    unawaited(
+      router.pushNamed(
+        ResourceCommentPage.name,
+        pathParameters: {ResourceCommentPage.pathParams: item.id!},
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('resourceActions_guide')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmResourceDelete')));
+    await tester.pumpAndSettle();
+    verify(() => resourcesRepo.deleteResource(resource: item)).called(1);
+    expect(router.routeInformationProvider.value.uri.path, ResourcesPage.path);
+    expect(appCubit.state.pageStatus, AppPageStatus.resourceList);
+    expect(appCubit.state.resource, isNull);
+    expect(find.text('Resource deleted.'), findsOneWidget);
+    expect(find.text('No resources yet'), findsOneWidget);
   });
 
   testWidgets('a missing resource URL shows a result instead of spinning', (

@@ -203,7 +203,7 @@ void main() {
           comments: [parent, reply],
         );
 
-        await repo.createOrUpdateResource(resource: resource);
+        await repo.createResourceWithServerTimestamps(resource: resource);
         final loaded = await repo.getResourceById('r1');
 
         expect(loaded?.comments, hasLength(2));

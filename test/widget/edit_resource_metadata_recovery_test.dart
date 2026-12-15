@@ -374,9 +374,8 @@ void main() {
       addTearDown(harness.close);
       final mediaStorage = _MockMediaStorage();
       when(
-        () => harness.resources.createOrUpdateResource(
-          resource: any(named: 'resource'),
-        ),
+        () =>
+            harness.resources.updateResource(resource: any(named: 'resource')),
       ).thenAnswer((_) async {});
 
       final metadataService = _FakeMetadataService((
@@ -573,7 +572,7 @@ void main() {
 
       final saved =
           verify(
-                () => harness.resources.createOrUpdateResource(
+                () => harness.resources.updateResource(
                   resource: captureAny(named: 'resource'),
                 ),
               ).captured.single
@@ -649,7 +648,7 @@ void main() {
         await tester.pumpAndSettle();
 
         verifyNever(
-          () => harness.resources.createOrUpdateResource(
+          () => harness.resources.updateResource(
             resource: any(named: 'resource'),
           ),
         );

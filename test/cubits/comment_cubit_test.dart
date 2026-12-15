@@ -43,7 +43,7 @@ void main() {
   setUp(() {
     repository = MockResourcesRepository();
     when(
-      () => repository.createOrUpdateResource(resource: any(named: 'resource')),
+      () => repository.updateResource(resource: any(named: 'resource')),
     ).thenAnswer((_) async {});
     cubit = create();
   });
@@ -51,7 +51,7 @@ void main() {
 
   Resource savedResource() =>
       verify(
-            () => repository.createOrUpdateResource(
+            () => repository.updateResource(
               resource: captureAny(named: 'resource'),
             ),
           ).captured.single
@@ -104,7 +104,7 @@ void main() {
   test('failed comment writes do not change the in-memory resource', () async {
     cubit.updateCommentMessage('New comment');
     when(
-      () => repository.createOrUpdateResource(resource: any(named: 'resource')),
+      () => repository.updateResource(resource: any(named: 'resource')),
     ).thenAnswer((_) async => throw Exception('offline'));
     await cubit.sendComment();
     expect(cubit.state.status, CommentStatus.initial);
@@ -135,7 +135,7 @@ void main() {
           final ratingRepository = ResourcesRepository(
             firestore: FakeFirebaseFirestore(),
           );
-          await ratingRepository.createOrUpdateResource(
+          await ratingRepository.createResourceWithServerTimestamps(
             resource: Resource(id: 'resource', comments: [original]),
           );
           cubit = create(

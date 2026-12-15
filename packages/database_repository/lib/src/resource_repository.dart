@@ -31,34 +31,28 @@ class ResourcesRepository implements ResourcesStore {
   // Core CRUD (type-agnostic)
   // ---------------------------------------------------------------------------
 
-  /// Create or update a resource document (no server timestamps).
-  @override
-  Future<void> createOrUpdateResource({required Resource resource}) async {
-    if (resource.id == null) {
-      throw ArgumentError('Resource.id must not be null');
+  DocumentReference<Map<String, dynamic>> _existingResource(Resource resource) {
+    final id = resource.id;
+    if (id == null || id.trim().isEmpty || id.contains('/')) {
+      throw ArgumentError('A valid resource ID is required.');
     }
+    return _raw.doc(id);
+  }
+
+  /// A late edit, comment or rating must never recreate a deleted resource.
+  @override
+  Future<void> updateResource({required Resource resource}) async {
+    final doc = _existingResource(resource);
+    final data = ResourceFirestoreMapper.toFirestore(resource);
     if (resource.type == ResourceType.article) {
-      // Existing comment/rating callers carry a full Resource snapshot. Never
-      // Do not write protected content, timestamps or unrelated links.
-      final data = ResourceFirestoreMapper.toFirestore(resource);
-      final social = <String, Object?>{
-        for (final key in [
-          'comments',
-          'rating',
-          'numberOfRates',
-          'usersWhoRated',
-        ])
-          if (data.containsKey(key)) key: data[key],
-      };
-      if (social.isEmpty) {
+      // Only the publishing callable may change article content.
+      const social = {'comments', 'rating', 'numberOfRates', 'usersWhoRated'};
+      data.removeWhere((key, _) => !social.contains(key));
+      if (data.isEmpty) {
         throw UnsupportedError('Use server publication for article content.');
       }
-      await guardFirebase(() => _raw.doc(resource.id).update(social));
-      return;
     }
-    await guardFirebase(
-      () => _ref.doc(resource.id).set(resource, SetOptions(merge: true)),
-    );
+    await guardFirebase(() => doc.update(data));
   }
 
   /// Applies only the chosen link changes to the latest resource document.
@@ -146,10 +140,17 @@ class ResourcesRepository implements ResourcesStore {
     return snap.data();
   }
 
-  /// Delete resource.
+  /// Deletion needs a server acknowledgement. A transaction fails offline
+  /// rather than queuing a destructive write for a later connection.
   @override
   Future<void> deleteResource({required Resource resource}) async {
-    await _ref.doc(resource.id).delete();
+    final doc = _existingResource(resource);
+    await guardFirebase(
+      () => _raw.firestore.runTransaction<void>((transaction) async {
+        final snapshot = await transaction.get(doc);
+        if (snapshot.exists) transaction.delete(doc);
+      }),
+    );
   }
 
   // ---------------------------------------------------------------------------

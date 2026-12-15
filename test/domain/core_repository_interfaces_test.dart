@@ -92,7 +92,10 @@ class _InMemoryResourcesStore implements ResourcesStore {
   String newId() => 'res-${_nextId++}';
 
   @override
-  Future<void> createOrUpdateResource({required Resource resource}) async {
+  Future<void> updateResource({required Resource resource}) async {
+    if (!resources.containsKey(resource.id)) {
+      throw StateError('This resource no longer exists.');
+    }
     resources[resource.id!] = resource;
   }
 

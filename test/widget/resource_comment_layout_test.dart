@@ -217,9 +217,7 @@ void main() {
     expect(find.widgetWithText(IconButton, '11'), findsNWidgets(2));
     expect(harness.cubit.state.resource!.comments, hasLength(11));
     verifyNever(
-      () => harness.resources.createOrUpdateResource(
-        resource: any(named: 'resource'),
-      ),
+      () => harness.resources.updateResource(resource: any(named: 'resource')),
     );
   });
 

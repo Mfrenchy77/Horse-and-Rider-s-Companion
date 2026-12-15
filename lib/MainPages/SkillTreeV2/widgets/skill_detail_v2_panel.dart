@@ -860,6 +860,7 @@ class _SkillV2ResourcesSectionState extends State<_SkillV2ResourcesSection> {
       if (_loadedLookupIds.isNotEmpty || _isLoading) {
         _fetchGeneration++;
         _loadedLookupIds = const {};
+        _resourcesByLookupId.clear();
         _isLoading = false;
       }
       return;
@@ -934,10 +935,9 @@ class _SkillV2ResourcesSectionState extends State<_SkillV2ResourcesSection> {
       store: store,
     );
 
+    // An empty catalogue is authoritative after the last Resource is deleted.
     final candidateResources = hasCatalogue
-        ? (catalogueResources.isNotEmpty
-              ? catalogueResources
-              : widget.fallbackResources)
+        ? catalogueResources
         : (store != null
               ? _deduplicatedStreamedResources()
               : widget.fallbackResources);

@@ -43,7 +43,7 @@ void main() {
       'skillTreeIds': ['new-link'],
       'unknown': 'keep',
     });
-    await repository.createOrUpdateResource(
+    await repository.updateResource(
       resource: Resource(
         id: 'live',
         type: ResourceType.article,
@@ -117,19 +117,111 @@ void main() {
       type: ResourceType.link,
       rating: 2,
     );
-    await repository.createOrUpdateResource(resource: value);
+    await repository.createResourceWithServerTimestamps(resource: value);
     expect((await repository.getResources().first).single.name, 'Guide');
-    await repository.createOrUpdateResource(
-      resource: value.copyWith(name: 'Updated'),
-    );
+    await repository.updateResource(resource: value.copyWith(name: 'Updated'));
     expect((await repository.getResourceById('r1'))?.name, 'Updated');
+    // The first cached snapshot can precede a transaction's delete event.
+    final cleared = expectLater(
+      repository.getResources(),
+      emitsThrough(isEmpty),
+    );
     await repository.deleteResource(resource: value);
-    expect(await repository.getResources().first, isEmpty);
+    await cleared;
+    expect(await repository.getResourceById('r1'), isNull);
+  });
+
+  test(
+    'deleting linked resources leaves skills and other links intact',
+    () async {
+      final protected = {
+        'SkillsV2/leading': {'name': 'Leading'},
+        'SkillsV2/walk': {'name': 'Walk'},
+        'SkillProgress/p': {'skillId': 'leading', 'status': 'learning'},
+        'SkillVerifications/v': {'skillId': 'walk', 'verified': true},
+      };
+      for (final entry in protected.entries) {
+        await db.doc(entry.key).set(entry.value);
+      }
+      final resources = [
+        for (final id in ['broken-one', 'broken-two', 'remaining'])
+          Resource(
+            id: id,
+            type: ResourceType.link,
+            skillTreeIds: id == 'remaining' ? ['leading'] : ['leading', 'walk'],
+          ),
+      ];
+      for (final resource in resources) {
+        await repository.createResourceWithServerTimestamps(resource: resource);
+      }
+      Future<List<String?>> linked(String skillId) async {
+        final items = await repository
+            .getResourcesForSkill(skillId: skillId)
+            .first;
+        return items.map((item) => item.id).toList();
+      }
+
+      expect(await linked('leading'), hasLength(3));
+      expect(await linked('walk'), hasLength(2));
+      for (final resource in resources.take(2)) {
+        await repository.deleteResource(resource: resource);
+      }
+      await repository.deleteResource(resource: resources.first);
+      expect(await linked('leading'), ['remaining']);
+      expect(await linked('walk'), isEmpty);
+      for (final entry in protected.entries) {
+        expect((await db.doc(entry.key).get()).data(), entry.value);
+      }
+    },
+  );
+
+  test(
+    'late resource edits, ratings and link changes cannot restore a deletion',
+    () async {
+      final resource = Resource(
+        id: 'gone',
+        type: ResourceType.link,
+        name: 'Old guide',
+        skillTreeIds: ['leading'],
+      );
+      await repository.createResourceWithServerTimestamps(resource: resource);
+      await repository.deleteResource(resource: resource);
+      for (final edit in [
+        resource.copyWith(name: 'Stale edit'),
+        resource.copyWith(rating: 1),
+        resource.copyWith(comments: []),
+      ]) {
+        await expectLater(
+          repository.updateResource(resource: edit),
+          throwsA(
+            isA<RepositoryException>().having(
+              (e) => e.kind,
+              'kind',
+              RepositoryFailureKind.notFound,
+            ),
+          ),
+        );
+      }
+      await expectLater(
+        repository.updateSkillLinks(id: 'gone', added: {'walk'}, removed: {}),
+        throwsStateError,
+      );
+      expect(await repository.getResourceById('gone'), isNull);
+    },
+  );
+
+  test('deleting requires a single nonempty resource ID', () async {
+    for (final id in [null, '', '   ', 'guide/usersWhoRated/rider']) {
+      await expectLater(
+        repository.deleteResource(resource: Resource(id: id)),
+        throwsArgumentError,
+      );
+    }
   });
 
   test('rejects writes without an ID', () async {
     await expectLater(
-      repository.createOrUpdateResource(resource: Resource()),
+      repository.updateResource(resource: Resource()),
       throwsArgumentError,
     );
     await expectLater(
@@ -142,8 +234,8 @@ void main() {
     'clears the last skill and tag when updating an existing resource',
     () async {
       final value = article('r1').copyWith(type: ResourceType.link);
-      await repository.createOrUpdateResource(resource: value);
-      await repository.createOrUpdateResource(
+      await repository.createResourceWithServerTimestamps(resource: value);
+      await repository.updateResource(
         resource: value.copyWith(skillTreeIds: [], tags: []),
       );
       final saved = await repository.getResourceById('r1');

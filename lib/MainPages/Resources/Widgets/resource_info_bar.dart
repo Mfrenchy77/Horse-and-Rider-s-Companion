@@ -12,6 +12,7 @@ import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/delete_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_skill_label.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
@@ -248,9 +249,11 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
           builder: (context) {
             final cubit = context.read<AppCubit>();
             final allSkills = context.select((AppCubit c) => c.state.allSkills);
-            final isEditMode = context.select((AppCubit c) => c.state.isEdit);
             final canEdit = context.select(
-              (AppCubit c) => c.canEditResource(resource) && c.state.isEdit,
+              (AppCubit c) => c.state.isEdit && c.canEditResource(resource),
+            );
+            final canDelete = context.select(
+              (AppCubit c) => c.state.isEdit && c.canDeleteResource(resource),
             );
             final imageUrl =
                 _isArticle &&
@@ -486,29 +489,42 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                           ),
                         ),
                       Visibility(
-                        visible: isEditMode && canEdit,
+                        visible: canEdit || canDelete,
                         child: PopupMenuButton<String>(
+                          key: ValueKey('resourceActions_${resource.id}'),
                           itemBuilder: (BuildContext menuContext) => [
-                            if (resource.type == ResourceType.article)
+                            if (canEdit &&
+                                resource.type == ResourceType.article)
                               const PopupMenuItem<String>(
                                 value: 'EditArticle',
                                 child: Text('Edit article'),
                               ),
-                            if (resource.type != ResourceType.article)
+                            if (canEdit &&
+                                resource.type != ResourceType.article)
                               const PopupMenuItem<String>(
                                 value: 'Edit',
                                 child: Text('Edit'),
                               ),
-                            const PopupMenuItem<String>(
-                              value: 'Delete',
-                              child: Text('Delete'),
-                            ),
+                            if (canDelete) ...[
+                              if (canEdit) const PopupMenuDivider(),
+                              PopupMenuItem<String>(
+                                value: 'Delete',
+                                child: Text(
+                                  'Delete',
+                                  style: TextStyle(
+                                    color: Theme.of(
+                                      menuContext,
+                                    ).colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
-                          onSelected: (String value) {
+                          onSelected: (String value) async {
                             final appState = cubit.state;
                             switch (value) {
                               case 'EditArticle':
-                                context.push(
+                                await context.push<void>(
                                   '/Resources/Write?resourceId=${Uri.encodeQueryComponent(resource.id!)}',
                                 );
                                 break;
@@ -521,7 +537,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                                   break;
                                 }
                                 if (appState.usersProfile != null) {
-                                  showAppGlassDialog<void>(
+                                  await showAppGlassDialog<void>(
                                     context: context,
                                     builder: (context) => CreateResourcDialog(
                                       skills: appState.allSkills,
@@ -537,7 +553,11 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                                 }
                                 break;
                               case 'Delete':
-                                cubit.deleteResource(resource);
+                                await confirmResourceDeletion(
+                                  context,
+                                  resource: resource,
+                                  fromDetails: widget.isDetailHeader,
+                                );
                                 break;
                             }
                           },

@@ -475,9 +475,8 @@ void main() {
             'https://firebasestorage.googleapis.com/v0/b/app/o/eliza_thumb.png',
       );
       when(
-        () => harness.resources.createOrUpdateResource(
-          resource: any(named: 'resource'),
-        ),
+        () =>
+            harness.resources.updateResource(resource: any(named: 'resource')),
       ).thenAnswer((_) async {});
 
       harness.cubit.emit(
@@ -579,7 +578,7 @@ void main() {
 
       final saved =
           verify(
-                () => harness.resources.createOrUpdateResource(
+                () => harness.resources.updateResource(
                   resource: captureAny(named: 'resource'),
                 ),
               ).captured.single
@@ -612,9 +611,8 @@ void main() {
       final harness = await AppTestHarness.create();
       addTearDown(harness.close);
       when(
-        () => harness.resources.createOrUpdateResource(
-          resource: any(named: 'resource'),
-        ),
+        () =>
+            harness.resources.updateResource(resource: any(named: 'resource')),
       ).thenAnswer((_) async {});
 
       harness.cubit.emit(
@@ -672,7 +670,7 @@ void main() {
 
       final saved =
           verify(
-                () => harness.resources.createOrUpdateResource(
+                () => harness.resources.updateResource(
                   resource: captureAny(named: 'resource'),
                 ),
               ).captured.single

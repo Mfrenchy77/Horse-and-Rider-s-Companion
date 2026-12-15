@@ -216,9 +216,17 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AppCubit, AppState>(
-      listenWhen: (previous, current) =>
-          previous.resources != current.resources &&
-          current.resource?.id != widget.id,
+      listenWhen: (previous, current) {
+        if (current.resource?.id == widget.id) return false;
+        if (previous.resources != current.resources) {
+          return _findResource(previous) != null ||
+              _findResource(current) != null;
+        }
+        // A link opened before the catalogue loaded can exist only as the
+        // selected Resource. A normal Back clears the selection too.
+        return previous.resource?.id == widget.id &&
+            _findResource(current) == null;
+      },
       buildWhen: (previous, current) =>
           previous.resource != current.resource ||
           previous.resources != current.resources ||
@@ -227,7 +235,11 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
           previous.isGuest != current.isGuest ||
           previous.usersProfile != current.usersProfile,
       listener: (context, state) {
-        context.read<AppCubit>().getResourceById(widget.id);
+        if (_findResource(state) == null) {
+          _loadFailure = 'This resource is no longer available.';
+        } else if (state.resource == null) {
+          context.read<AppCubit>().getResourceById(widget.id);
+        }
       },
       builder: (context, state) {
         final cubit = context.read<AppCubit>();
@@ -293,6 +305,13 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_loadFailure!),
+                          TextButton(
+                            onPressed: () {
+                              cubit.resetFromResource();
+                              context.goNamed(ResourcesPage.name);
+                            },
+                            child: const Text('Back to Resources'),
+                          ),
                           TextButton(
                             onPressed: () {
                               setState(() => _loadFailure = null);

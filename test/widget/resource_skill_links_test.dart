@@ -307,7 +307,13 @@ void main() {
     router.goNamed(ResourcesPage.name);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.widgetWithText(ActionChip, skill.skillName));
+    final details = find.byKey(const Key('resourceDetailsToggle_guide'));
+    await tester.ensureVisible(details);
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    final skillChip = find.widgetWithText(ActionChip, skill.skillName);
+    await tester.ensureVisible(skillChip);
+    await tester.tap(skillChip);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 

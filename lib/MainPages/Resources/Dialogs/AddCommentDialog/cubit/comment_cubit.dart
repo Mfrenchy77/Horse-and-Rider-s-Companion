@@ -88,9 +88,7 @@ class CommentCubit extends Cubit<CommentState> {
     final updatedResource = res.copyWith(comments: comments);
 
     try {
-      await _resourceRepository.createOrUpdateResource(
-        resource: updatedResource,
-      );
+      await _resourceRepository.updateResource(resource: updatedResource);
       if (!isClosed) {
         emit(
           state.copyWith(

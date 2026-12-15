@@ -79,6 +79,7 @@ class AppCubit extends Cubit<AppState> {
   ///Streams
   late final StreamSubscription<User?> _userSubscription;
   StreamSubscription<List<Resource>>? _resourcesStream;
+  final _deletingResourceIds = <String>{};
   StreamSubscription<List<Skill>>? _skillsSubscription;
   StreamSubscription<List<ConnectionRequest>>? _conversationsStream;
   StreamSubscription<RiderProfile?>? _usersProfileSubscription;
@@ -1751,15 +1752,19 @@ class AppCubit extends Cubit<AppState> {
         final selected = resources.firstWhereOrNull(
           (resource) => resource.id == state.resource?.id,
         );
+        final savedIds = state.usersProfile?.savedResourcesList?.toSet();
         emit(
           state.copyWith(
             resources: resources,
             hasResourceCatalogue: true,
             isError: false,
+            savedResources: [
+              for (final item in resources)
+                if (savedIds?.contains(item.id) ?? false) item,
+            ],
             resource: selected,
-            resourceComments: selected == null
-                ? state.resourceComments
-                : List<Comment>.of(selected.comments ?? const []),
+            clearResource: selected == null,
+            resourceComments: List<Comment>.of(selected?.comments ?? const []),
           ),
         );
       },
@@ -1829,6 +1834,21 @@ class AppCubit extends Cubit<AppState> {
         (profileEmail == resource.authorId?.toLowerCase() ||
             profileEmail == resource.lastEditBy?.toLowerCase() ||
             AuthorizedEmails.emails.contains(profileEmail));
+  }
+
+  /// Mirrors the delete rule. A legacy editing allowlist alone does not grant
+  /// permission to remove a Resource.
+  bool canDeleteResource(Resource resource) {
+    if (!state.isSignedInUser || (resource.id?.trim().isEmpty ?? true)) {
+      return false;
+    }
+    if (state.isAdmin || state.isEditor) return true;
+    final uid = resource.authorUid;
+    if (uid != null && uid.isNotEmpty) return uid == state.user.id;
+    final email = state.user.email.toLowerCase();
+    return email.isNotEmpty &&
+        (email == resource.authorId?.toLowerCase() ||
+            email == resource.lastEditBy?.toLowerCase());
   }
 
   /// Returns the full Skill object from the id
@@ -2862,7 +2882,7 @@ class AppCubit extends Cubit<AppState> {
   ///  User has clicked the recommend [resource] button
   Future<void> reccomendResource({required Resource resource}) async {
     final editedresource = _setNewPositiveRating(resource: resource);
-    await _resourcesRepository.createOrUpdateResource(resource: editedresource);
+    if (!await _saveResourceRating(editedresource)) return;
     final message = isRatingPositive(editedresource)
         ? 'Added a positive Rating to "${resource.name}"'
         : 'Removed positive Rating from "${resource.name}"';
@@ -2872,11 +2892,28 @@ class AppCubit extends Cubit<AppState> {
   ///  User has clicked the dont recommend [resource] button
   Future<void> dontReccomendResource({required Resource resource}) async {
     final editedresource = _setNewNegativeRating(resource: resource);
-    await _resourcesRepository.createOrUpdateResource(resource: editedresource);
+    if (!await _saveResourceRating(editedresource)) return;
     final message = isRatingNegative(editedresource)
         ? 'Negatively Rated "${resource.name}"'
         : 'Removed negative Rating from "${resource.name}"';
     emit(state.copyWith(isMessage: true, errorMessage: message));
+  }
+
+  Future<bool> _saveResourceRating(Resource resource) async {
+    try {
+      await _resourcesRepository.updateResource(resource: resource);
+      return !isClosed;
+    } on Object catch (error) {
+      if (!isClosed) {
+        createError(
+          error is RepositoryException &&
+                  error.kind == RepositoryFailureKind.notFound
+              ? 'This resource is no longer available.'
+              : "We couldn't save your rating. Please try again.",
+        );
+      }
+      return false;
+    }
   }
 
   ///   Sets the new Rating on the [resource] based on whether or not they rated
@@ -3041,9 +3078,36 @@ class AppCubit extends Cubit<AppState> {
     }
   }
 
-  /// Delete a [resource] from the database
-  void deleteResource(Resource resource) {
-    _resourcesRepository.deleteResource(resource: resource);
+  /// Only remove local copies once the repository acknowledges the deletion.
+  Future<void> deleteResource(Resource resource) async {
+    if (!canDeleteResource(resource)) {
+      throw const RepositoryException(
+        kind: RepositoryFailureKind.permissionDenied,
+        message: 'You do not have permission to delete this resource.',
+      );
+    }
+    final id = resource.id!;
+    if (!_deletingResourceIds.add(id)) {
+      throw StateError('Deletion is already in progress.');
+    }
+    try {
+      await _resourcesRepository.deleteResource(resource: resource);
+      if (isClosed) return;
+      final selected = state.resource?.id == id;
+      emit(
+        state.copyWith(
+          resources: state.resources.where((r) => r.id != id).toList(),
+          savedResources: state.savedResources
+              .where((r) => r?.id != id)
+              .toList(),
+          clearResource: selected,
+          resourceComments: selected ? const [] : null,
+        ),
+      );
+      if (!state.hasResourceCatalogue) loadResourcesIfNeeded();
+    } finally {
+      _deletingResourceIds.remove(id);
+    }
   }
 
   /* **************************************************************************

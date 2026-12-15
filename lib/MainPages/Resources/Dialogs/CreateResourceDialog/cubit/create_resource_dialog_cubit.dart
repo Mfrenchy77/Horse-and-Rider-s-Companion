@@ -13,7 +13,6 @@ import 'package:horseandriderscompanion/MainPages/Resources/resource_thumbnail_h
 import 'package:horseandriderscompanion/Utilities/Constants/string_constants.dart';
 import 'package:horseandriderscompanion/Utilities/link_metadata_service.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
-import 'package:horseandriderscompanion/Utilities/view_utils.dart';
 
 part 'create_resource_dialog_state.dart';
 
@@ -1141,7 +1140,17 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
       );
       return;
     }
-    final resourceId = state.resource?.id ?? ViewUtils.createId();
+    final resourceId = state.resource?.id;
+    if (resourceId == null || resourceId.trim().isEmpty) {
+      emit(
+        state.copyWith(
+          isError: true,
+          error: 'This resource is no longer available.',
+          submitStatus: ResourceSubmitStatus.error,
+        ),
+      );
+      return;
+    }
     try {
       final uploadedThumbnail = await _uploadThumbnailIfPicked(resourceId);
       final resolvedThumb =
@@ -1215,15 +1224,15 @@ class CreateResourceDialogCubit extends Cubit<CreateResourceDialogState> {
         thumbnail: resolvedThumb,
         clearThumbnail: resolvedThumb == null,
       );
-      await _resourcesRepository.createOrUpdateResource(
-        resource: editedResource,
-      );
+      await _resourcesRepository.updateResource(resource: editedResource);
       if (!isClosed) {
         emit(state.copyWith(submitStatus: ResourceSubmitStatus.success));
       }
     } catch (e) {
       if (isClosed) return;
       final msg = switch (e) {
+        RepositoryException(kind: RepositoryFailureKind.notFound) =>
+          'This resource is no longer available.',
         RepositoryException(:final message) => message,
         MediaStorageException(:final message) => message,
         _ => 'Error',

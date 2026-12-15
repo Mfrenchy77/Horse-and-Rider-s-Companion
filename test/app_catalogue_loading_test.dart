@@ -154,9 +154,9 @@ void main() {
       lastEditDate: DateTime.utc(2024),
     );
     final unrelated = linked.copyWith(id: 'other', skillTreeIds: ['unrelated']);
-    when(
-      resources.getResources,
-    ).thenAnswer((_) => Stream.value([linked, unrelated]));
+    final catalogue = StreamController<List<Resource>>.broadcast();
+    addTearDown(catalogue.close);
+    when(resources.getResources).thenAnswer((_) => catalogue.stream);
     final linkedResources = StreamController<List<Resource>>();
     addTearDown(linkedResources.close);
     when(
@@ -216,7 +216,8 @@ void main() {
                         selectedLevel: DifficultyState.Introductory,
                       ),
                       skill: skill,
-                      allResources: const [],
+                      // A detail page may still hold a pre-deletion snapshot.
+                      allResources: [linked],
                       canSelfAssess: false,
                       selfAssessDisabledReason: null,
                       canVerify: false,
@@ -233,10 +234,14 @@ void main() {
           ),
         ),
       );
+      await tester.pump();
+      final related = find.byKey(const Key('skillDetailTabRelated'));
+      await tester.ensureVisible(related);
+      await tester.tap(related);
+      await tester.pump();
     }
 
     await showSkill('first');
-    await tester.pump();
     linkedResources.add([linked]);
     await tester.pumpAndSettle();
     verify(() => resources.getResourcesForSkill(skillId: 'first')).called(1);
@@ -247,13 +252,24 @@ void main() {
     );
 
     cubit.loadResourcesIfNeeded();
-    await tester.pump();
+    catalogue.add([linked, unrelated]);
+    await tester.pumpAndSettle();
     await showSkill('second');
     await tester.pumpAndSettle();
     expect(
       tester.widget<ResourcesItem>(find.byType(ResourcesItem)).resource.id,
       'linked',
     );
+    verifyNever(() => resources.getResourcesForSkill(skillId: 'second'));
+
+    // Losing the linked guide and then the last unrelated Resource must
+    // never bring the deleted guide back from the panel's old snapshot.
+    for (final remaining in [[unrelated], <Resource>[]]) {
+      catalogue.add(remaining);
+      await tester.pumpAndSettle();
+      expect(find.byType(ResourcesItem), findsNothing);
+      expect(find.text('Related Resources (0)'), findsOneWidget);
+    }
     verifyNever(() => resources.getResourcesForSkill(skillId: 'second'));
   });
 }

@@ -4,6 +4,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const {FieldValue} = require('firebase-admin/firestore');
 const logger = require('firebase-functions/logger');
 const {reassembleAndVerifySnapshot} = require('./curriculum_revisions');
 const {CHUNKS_SUBCOLLECTION} = require('./curriculum_chunks');
@@ -32,6 +33,7 @@ const STALE_TOKEN_ERROR_CODES = new Set([
 const DELIVERY_CLAIM_LEASE_MS = 2 * 60 * 1000;
 const WEEKLY_CLAIM_LEASE_MS = 5 * 60 * 1000;
 const MAX_RETRY_EVENT_AGE_MS = 24 * 60 * 60 * 1000;
+const SAVED_RESOURCE_PAGE_SIZE = 100;
 
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -1058,6 +1060,28 @@ async function seedResourceNotificationBaseline(db, resourceId, canonicalSkillId
     applySeed(null);
 }
 
+// Each committed page removes itself from the next query. Retrying a failed
+// event picks up the remaining bookmarks. A delayed delete must never remove
+// bookmarks for a newly created Resource that reused the same ID.
+async function removeDeletedResourceFromSaved(db, resourceId) {
+  const resource = db.collection('Resources').doc(resourceId);
+  const saved = db.collection(RIDER_PROFILE_COLLECTION)
+      .where('savedResourcesList', 'array-contains', resourceId)
+      .limit(SAVED_RESOURCE_PAGE_SIZE)
+      .select();
+  let more;
+  do {
+    more = await db.runTransaction(async (tx) => {
+      if ((await tx.get(resource)).exists) return false;
+      const page = await tx.get(saved);
+      for (const rider of page.docs) {
+        tx.update(rider.ref, {savedResourcesList: FieldValue.arrayRemove(resourceId)});
+      }
+      return page.docs.length === SAVED_RESOURCE_PAGE_SIZE;
+    });
+  } while (more);
+}
+
 // Computes newly added canonical skill IDs for a visible Resource write and
 // dispatches instant notifications or queues weekly roundup entries.
 function onResourceWrittenHandler(db, {
@@ -1076,6 +1100,9 @@ function onResourceWrittenHandler(db, {
 
     const afterSnap = event?.data?.after;
     if (!afterSnap || !afterSnap.exists) {
+      if (afterSnap?.exists === false && event?.data?.before?.exists === true) {
+        await removeDeletedResourceFromSaved(db, resourceId);
+      }
       return {status: 'ignored', reason: 'deleted'};
     }
     const resourceData = afterSnap.data() || {};

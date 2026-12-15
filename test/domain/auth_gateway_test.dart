@@ -196,7 +196,7 @@ class _StubResourcesStore implements ResourcesStore {
   Future<void> createArticle({required Resource resource}) async {}
 
   @override
-  Future<void> createOrUpdateResource({required Resource resource}) async {}
+  Future<void> updateResource({required Resource resource}) async {}
 
   @override
   Future<void> createResourceWithServerTimestamps({

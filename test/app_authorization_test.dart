@@ -523,9 +523,7 @@ void main() {
       'without mutating original Resource in place', () async {
     Resource? savedResource;
     when(
-      () => harness.resources.createOrUpdateResource(
-        resource: any(named: 'resource'),
-      ),
+      () => harness.resources.updateResource(resource: any(named: 'resource')),
     ).thenAnswer((invocation) async {
       savedResource = invocation.namedArguments[#resource] as Resource;
     });

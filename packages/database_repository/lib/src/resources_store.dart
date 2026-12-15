@@ -5,8 +5,8 @@ abstract interface class ResourcesStore {
   /// Generates a new unique resource identifier.
   String newId();
 
-  /// Creates or updates [resource].
-  Future<void> createOrUpdateResource({required Resource resource});
+  /// Updates an existing [resource]. Fails if it has been deleted.
+  Future<void> updateResource({required Resource resource});
 
   /// Atomically applies [added] and [removed] skill links to resource [id].
   Future<void> updateSkillLinks({
@@ -34,7 +34,7 @@ abstract interface class ResourcesStore {
   /// Fetches a single resource by [id].
   Future<Resource?> getResourceById(String id);
 
-  /// Deletes [resource].
+  /// Deletes [resource] online. A missing resource is already deleted.
   Future<void> deleteResource({required Resource resource});
 
   /// Toggles a comment vote atomically and returns the updated [Comment].

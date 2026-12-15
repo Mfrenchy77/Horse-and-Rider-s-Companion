@@ -57,7 +57,7 @@ void main() {
       ),
     ).thenAnswer((_) async {});
     when(
-      () => repo.createOrUpdateResource(resource: any(named: 'resource')),
+      () => repo.updateResource(resource: any(named: 'resource')),
     ).thenAnswer((_) async {});
     cubit = CreateResourceDialogCubit(
       isEdit: false,
@@ -69,6 +69,39 @@ void main() {
     );
   });
   tearDown(() => cubit.close());
+
+  test('an editor cannot recreate a resource deleted while open', () async {
+    await cubit.close();
+    cubit = CreateResourceDialogCubit(
+      isEdit: true,
+      resource: Resource(
+        id: 'gone',
+        name: 'Guide',
+        type: ResourceType.link,
+        url: 'https://example.com',
+      ),
+      skills: skills,
+      usersProfile: user,
+      resourcesRepository: repo,
+      mediaStorage: CloudRepository(storage: MockStorage()),
+    )..titleChanged('Late change');
+    when(() => repo.updateResource(resource: any(named: 'resource'))).thenThrow(
+      const RepositoryException(
+        kind: RepositoryFailureKind.notFound,
+        message: 'Missing document',
+      ),
+    );
+
+    await cubit.editResource();
+
+    expect(cubit.state.submitStatus, ResourceSubmitStatus.error);
+    expect(cubit.state.error, 'This resource is no longer available.');
+    verifyNever(
+      () => repo.createResourceWithServerTimestamps(
+        resource: any(named: 'resource'),
+      ),
+    );
+  });
 
   test('rejects incomplete link and PDF forms', () async {
     await cubit.submit();
@@ -267,7 +300,7 @@ void main() {
       await cubit.editResource();
       final saved =
           verify(
-                () => repo.createOrUpdateResource(
+                () => repo.updateResource(
                   resource: captureAny(named: 'resource'),
                 ),
               ).captured.single
@@ -610,7 +643,7 @@ void main() {
         expect(cubit.state.imageUrlError, isNotEmpty);
         await cubit.editResource();
         verifyNever(
-          () => repo.createOrUpdateResource(resource: any(named: 'resource')),
+          () => repo.updateResource(resource: any(named: 'resource')),
         );
 
         // Reject invalid SVG upload
@@ -639,7 +672,7 @@ void main() {
 
         final saved =
             verify(
-                  () => repo.createOrUpdateResource(
+                  () => repo.updateResource(
                     resource: captureAny(named: 'resource'),
                   ),
                 ).captured.single
@@ -662,7 +695,7 @@ void main() {
         await cubit.editResource();
         final cleared =
             verify(
-                  () => repo.createOrUpdateResource(
+                  () => repo.updateResource(
                     resource: captureAny(named: 'resource'),
                   ),
                 ).captured.last
@@ -838,7 +871,7 @@ void main() {
         await editCubit.editResource();
         final updated =
             verify(
-                  () => repo.createOrUpdateResource(
+                  () => repo.updateResource(
                     resource: captureAny(named: 'resource'),
                   ),
                 ).captured.single

@@ -5,6 +5,7 @@
 
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
+const {FieldValue} = require('firebase-admin/firestore');
 
 const {
   createEmailSender,
@@ -74,10 +75,16 @@ function createMockDb(seed = {}) {
         .reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), obj);
   }
 
-  function makeQuery(colPath, filters = []) {
+  function makeQuery(colPath, filters = [], maxDocs = Infinity) {
     return {
       where(field, op, value) {
-        return makeQuery(colPath, [...filters, {field, op, value}]);
+        return makeQuery(colPath, [...filters, {field, op, value}], maxDocs);
+      },
+      limit(count) {
+        return makeQuery(colPath, filters, count);
+      },
+      select() {
+        return this;
       },
       async get() {
         const prefix = `${colPath}/`;
@@ -90,10 +97,12 @@ function createMockDb(seed = {}) {
             const actual = getNested(data, field);
             if (op === '==') return actual === value;
             if (op === 'in') return Array.isArray(value) && value.includes(actual);
+            if (op === 'array-contains') return Array.isArray(actual) && actual.includes(value);
             return false;
           });
           if (matches) {
             docs.push(makeSnap(path, data));
+            if (docs.length >= maxDocs) break;
           }
         }
         return {empty: docs.length === 0, docs};
@@ -128,6 +137,13 @@ function createMockDb(seed = {}) {
         },
         set(ref, data, opts) {
           return ref.set(data, opts);
+        },
+        update(ref, patch) {
+          // The delete trigger uses only an atomic bookmark removal.
+          assert.deepEqual(Object.keys(patch), ['savedResourcesList']);
+          const prev = store.get(ref.path).savedResourcesList;
+          const savedResourcesList = prev.filter((id) => !patch.savedResourcesList.isEqual(FieldValue.arrayRemove(id)));
+          return ref.update({savedResourcesList});
         },
       };
       const run = txChain.then(() => fn(tx));
@@ -208,6 +224,73 @@ function makeResourceEvent(resourceId, afterData, {beforeData = undefined, updat
     },
   };
 }
+
+test('confirmed deletion trims only the matching saved ID across pages, without sending or queuing alerts', async () => {
+  const db = createMockDb({
+    'Rider_Profile/other': {savedResourcesList: ['guide-2']},
+    'Rider_Profile/empty': {name: 'No saves'},
+    'Rider_Profile/member0/SkillProgress/walk': {state: 'learning'},
+    'Public_Rider_Profile/member0': {name: 'Member'},
+    'ResourceNotificationState/guide': {knownSkillIds: ['walk']},
+    'NewResourceWeeklyQueue/previous': {resourceId: 'guide'},
+    'Resources/guide-2': {skillTreeIds: ['walk']},
+  });
+  const expected = new Map(db.store);
+  for (let i = 0; i < 103; i++) {
+    const rider = {ownerUid: `user-${i}`, notes: ['Keep'], profileExtra: {order: i}};
+    const path = `Rider_Profile/member${i}`;
+    db.store.set(path, {...rider, savedResourcesList: ['other', 'guide', 'guide-2', 'guide']});
+    expected.set(path, {...rider, savedResourcesList: ['other', 'guide-2']});
+  }
+  let pages = 0;
+  const run = db.runTransaction;
+  db.runTransaction = (fn) => {
+    pages++;
+    return run(fn);
+  };
+  const handler = onResourceWrittenHandler(db, {
+    sendEmail: () => assert.fail('unexpected email'),
+    messaging: {sendEachForMulticast: () => assert.fail('unexpected push')},
+  });
+  const event = makeResourceEvent('guide', null, {beforeData: {skillTreeIds: ['walk']}});
+  assert.deepEqual(await handler(event), {status: 'ignored', reason: 'deleted'});
+  assert.equal(pages, 2);
+  assert.deepEqual(db.store, expected);
+  await handler(event);
+  assert.deepEqual(db.store, expected);
+});
+
+test('missing snapshots and a replay after recreation leave Saved intact', async () => {
+  const db = createMockDb({'Rider_Profile/member': {savedResourcesList: ['guide']}});
+  const handler = onResourceWrittenHandler(db);
+  const event = makeResourceEvent('guide', null, {beforeData: {name: 'Old'}});
+  await handler(makeResourceEvent('guide', null));
+  await handler({params: event.params, data: {before: event.data.before}});
+  db.store.set('Resources/guide', {name: 'Replacement'});
+  await handler(event);
+  assert.deepEqual(db.store.get('Rider_Profile/member').savedResourcesList, ['guide']);
+});
+
+test('each page rechecks that the Resource is still absent, even on retries', async () => {
+  const db = createMockDb();
+  for (let i = 0; i < 101; i++) {
+    db.store.set(`Rider_Profile/member${i}`, {savedResourcesList: ['guide']});
+  }
+  const run = db.runTransaction;
+  let attempts = 0;
+  db.runTransaction = async (fn) => {
+    if (++attempts === 2) throw new Error('temporary write failure');
+    return run(fn);
+  };
+  const handler = onResourceWrittenHandler(db);
+  const event = makeResourceEvent('guide', null, {beforeData: {}});
+  await assert.rejects(handler(event), /temporary write failure/);
+  assert.deepEqual(db.store.get('Rider_Profile/member0').savedResourcesList, []);
+  assert.deepEqual(db.store.get('Rider_Profile/member100').savedResourcesList, ['guide']);
+  db.store.set('Resources/guide', {name: 'Replacement'});
+  await handler(event);
+  assert.deepEqual(db.store.get('Rider_Profile/member100').savedResourcesList, ['guide']);
+});
 
 test('two-account complete scenario: recipient gets one exact push/email, sender gets none, deep link targets Resource', async () => {
   const db = createMockDb();
