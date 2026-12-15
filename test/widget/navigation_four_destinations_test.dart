@@ -365,6 +365,22 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.riderSkillDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.resourcesDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
               w.assetPath == NavIconAssets.dictionaryDeselected,
         ),
         findsOneWidget,
@@ -401,10 +417,38 @@ void main() {
         findsOneWidget,
       );
 
+      // Switch to Skill Tree tab -> Rider Skill SVG becomes selected.
+      await tester.tap(find.text('Skill Tree'));
+      await pumpFrames(tester);
+      expect(appCubit.state.index, 1);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.riderSkillSelected,
+        ),
+        findsOneWidget,
+      );
+
       // Switch to Resources tab for populated visual captures.
       await tester.tap(find.text('Resources'));
       await pumpFrames(tester);
       expect(appCubit.state.index, 2);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.resourcesSelected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.riderSkillDeselected,
+        ),
+        findsOneWidget,
+      );
 
       await captureBoundaryArtifact(
         tester,
@@ -433,6 +477,21 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is NavSvgIcon && w.assetPath == NavIconAssets.horseDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.horseSkillDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.resourcesSelected,
         ),
         findsOneWidget,
       );
@@ -773,6 +832,39 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is NavSvgIcon && w.assetPath == NavIconAssets.horseDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.horseSkillDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.resourcesSelected,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Skill Tree'));
+      await pumpFrames(tester);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.horseSkillSelected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.resourcesDeselected,
         ),
         findsOneWidget,
       );

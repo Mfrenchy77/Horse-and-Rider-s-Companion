@@ -13,6 +13,18 @@ class NavIconAssets {
       'assets/icons/navigation/horse_selected.svg';
   static const String horseDeselected =
       'assets/icons/navigation/horse_deselected.svg';
+  static const String riderSkillSelected =
+      'assets/icons/navigation/rider_skill_selected.svg';
+  static const String riderSkillDeselected =
+      'assets/icons/navigation/rider_skill_deselected.svg';
+  static const String horseSkillSelected =
+      'assets/icons/navigation/horse_skill_selected.svg';
+  static const String horseSkillDeselected =
+      'assets/icons/navigation/horse_skill_deselected.svg';
+  static const String resourcesSelected =
+      'assets/icons/navigation/resources_selected.svg';
+  static const String resourcesDeselected =
+      'assets/icons/navigation/resources_deselected.svg';
   static const String dictionarySelected =
       'assets/icons/navigation/dictionary_selected.svg';
   static const String dictionaryDeselected =

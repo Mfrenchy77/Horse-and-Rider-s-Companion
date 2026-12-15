@@ -16,7 +16,6 @@ import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 import 'package:horseandriderscompanion/Theme/ocean_coral.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/Constants/color_constants.dart';
-import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
 /// App "chrome" (rail/bottom bar + banner) that wraps the StatefulNavigationShell.
 /// The actual branch slide animation is provided by the shell's
@@ -455,17 +454,27 @@ List<NavigationRailDestination> _buildNavigationRailDestinations({
   ),
   NavigationRailDestination(
     icon: KeyedSubtree(
-      key: GuestSpotlightTour.skillTreeNavKey,
+      key: selectedIndex != 1 ? GuestSpotlightTour.skillTreeNavKey : null,
       child: isForRider
-          ? const Icon(HorseAndRiderIcons.riderSkillIcon)
-          : const Icon(HorseAndRiderIcons.horseSkillIcon),
+          ? const NavSvgIcon(NavIconAssets.riderSkillDeselected)
+          : const NavSvgIcon(NavIconAssets.horseSkillDeselected),
+    ),
+    selectedIcon: KeyedSubtree(
+      key: selectedIndex == 1 ? GuestSpotlightTour.skillTreeNavKey : null,
+      child: isForRider
+          ? const NavSvgIcon(NavIconAssets.riderSkillSelected)
+          : const NavSvgIcon(NavIconAssets.horseSkillSelected),
     ),
     label: const Text('Skill Tree'),
   ),
   NavigationRailDestination(
     icon: KeyedSubtree(
-      key: GuestSpotlightTour.resourcesNavKey,
-      child: const Icon(HorseAndRiderIcons.resourcesIcon),
+      key: selectedIndex != 2 ? GuestSpotlightTour.resourcesNavKey : null,
+      child: const NavSvgIcon(NavIconAssets.resourcesDeselected),
+    ),
+    selectedIcon: KeyedSubtree(
+      key: selectedIndex == 2 ? GuestSpotlightTour.resourcesNavKey : null,
+      child: const NavSvgIcon(NavIconAssets.resourcesSelected),
     ),
     label: const Text('Resources'),
   ),
@@ -533,8 +542,8 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
         key: selectedIndex != 1 ? GuestSpotlightTour.skillTreeNavKey : null,
         child: wrapSlot(
           isForRider
-              ? const Icon(HorseAndRiderIcons.riderSkillIcon)
-              : const Icon(HorseAndRiderIcons.horseSkillIcon),
+              ? const NavSvgIcon(NavIconAssets.riderSkillDeselected)
+              : const NavSvgIcon(NavIconAssets.horseSkillDeselected),
           active: false,
         ),
       ),
@@ -542,8 +551,8 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
         key: selectedIndex == 1 ? GuestSpotlightTour.skillTreeNavKey : null,
         child: wrapSlot(
           isForRider
-              ? const Icon(HorseAndRiderIcons.riderSkillIcon)
-              : const Icon(HorseAndRiderIcons.horseSkillIcon),
+              ? const NavSvgIcon(NavIconAssets.riderSkillSelected)
+              : const NavSvgIcon(NavIconAssets.horseSkillSelected),
           active: true,
         ),
       ),
@@ -553,14 +562,14 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
       icon: KeyedSubtree(
         key: selectedIndex != 2 ? GuestSpotlightTour.resourcesNavKey : null,
         child: wrapSlot(
-          const Icon(HorseAndRiderIcons.resourcesIcon),
+          const NavSvgIcon(NavIconAssets.resourcesDeselected),
           active: false,
         ),
       ),
       activeIcon: KeyedSubtree(
         key: selectedIndex == 2 ? GuestSpotlightTour.resourcesNavKey : null,
         child: wrapSlot(
-          const Icon(HorseAndRiderIcons.resourcesIcon),
+          const NavSvgIcon(NavIconAssets.resourcesSelected),
           active: true,
         ),
       ),
