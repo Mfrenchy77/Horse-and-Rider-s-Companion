@@ -651,7 +651,11 @@ class _DictionaryPageState extends State<DictionaryPage>
               }
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppTokens.spaceMd),
-                child: TermOfTheWeekCard(edition: edition),
+                // A direct term link builds this page behind the detail route.
+                // Wait for layout before SelectionArea registers its text.
+                child: LayoutBuilder(
+                  builder: (_, _) => TermOfTheWeekCard(edition: edition),
+                ),
               );
             },
           ),
