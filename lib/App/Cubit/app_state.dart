@@ -92,6 +92,7 @@ class AppState extends Equatable {
     required this.status,
     this.isError = false,
     this.isSearch = false,
+    this.resourceSearchQuery = '',
     this.messageText = '',
     this.isMessage = false,
     this.errorMessage = '',
@@ -246,6 +247,9 @@ class AppState extends Equatable {
   /// The List to populate the search field.
   final List<String?> searchList;
 
+  /// Active typed Resources search query so search text survives layout swaps.
+  final String resourceSearchQuery;
+
   /// The database resources
   final List<Resource> resources;
 
@@ -363,6 +367,7 @@ class AppState extends Equatable {
     List<Skill?>? allSkills,
     bool clearSkill = false,
     List<String?>? searchList,
+    String? resourceSearchQuery,
     AppPageStatus? pageStatus,
     List<Resource>? resources,
     bool? hasResourceCatalogue,
@@ -420,6 +425,7 @@ class AppState extends Equatable {
       pageStatus: pageStatus ?? this.pageStatus,
       isForRider: isForRider ?? this.isForRider,
       searchList: searchList ?? this.searchList,
+      resourceSearchQuery: resourceSearchQuery ?? this.resourceSearchQuery,
       deleteEmail: deleteEmail ?? this.deleteEmail,
       messageText: messageText ?? this.messageText,
       skill: clearSkill ? null : skill ?? this.skill,
@@ -498,6 +504,7 @@ class AppState extends Equatable {
     isForRider,
     pageStatus,
     searchList,
+    resourceSearchQuery,
     deleteEmail,
     messageText,
     conversation,

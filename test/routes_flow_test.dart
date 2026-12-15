@@ -14,6 +14,7 @@ import 'package:horseandriderscompanion/MainPages/About/about_page.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/Widgets/email_verification_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Delete/delete_page.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Privacy%20Policy/privacy_policy_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
@@ -354,7 +355,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<NavigationRail>(find.byType(NavigationRail))
+            .widget<DesktopTopNavigationBar>(
+              find.byType(DesktopTopNavigationBar),
+            )
             .selectedIndex,
         1,
       );
@@ -364,7 +367,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<NavigationRail>(find.byType(NavigationRail))
+            .widget<DesktopTopNavigationBar>(
+              find.byType(DesktopTopNavigationBar),
+            )
             .selectedIndex,
         0,
       );
@@ -420,7 +425,11 @@ void main() {
     router.go('/SkillTree/Skills/Skill:${skill.id}');
     await tester.pumpAndSettle();
     expect(
-      tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
+      tester
+          .widget<DesktopTopNavigationBar>(
+            find.byType(DesktopTopNavigationBar),
+          )
+          .selectedIndex,
       1,
     );
     final related = find.byKey(const Key('skillDetailTabRelated'));
@@ -436,7 +445,11 @@ void main() {
       '/Resources/Comments/guide',
     );
     expect(
-      tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
+      tester
+          .widget<DesktopTopNavigationBar>(
+            find.byType(DesktopTopNavigationBar),
+          )
+          .selectedIndex,
       2,
     );
     expect(find.text('Resource Comment Page'), findsOneWidget);
@@ -836,7 +849,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Tap the student horse ProfileCard to open HorseProfilePage.
-    await tester.tap(find.text('Starlight'));
+    final starlight = find.text('Starlight');
+    await tester.ensureVisible(starlight);
+    await tester.pumpAndSettle();
+    await tester.tap(starlight);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('horseProfileView')), findsOneWidget);

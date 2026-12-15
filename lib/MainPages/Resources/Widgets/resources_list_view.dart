@@ -3,11 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shell_page_toolbar.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/resources_sort_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_overflow_menu.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_search_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class ResourcesListView extends StatelessWidget {
@@ -23,6 +27,9 @@ class ResourcesListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final usesTopNavigation = NavigationShellScope.usesTopNavigationOf(
+      context,
+    );
     return BlocBuilder<AppCubit, AppState>(
       buildWhen: (previous, current) =>
           previous.resourcesSortStatus != current.resourcesSortStatus ||
@@ -30,7 +37,9 @@ class ResourcesListView extends StatelessWidget {
               current.usersProfile?.savedResourcesList ||
           previous.resources != current.resources ||
           previous.hasResourceCatalogue != current.hasResourceCatalogue ||
-          previous.isError != current.isError,
+          previous.isError != current.isError ||
+          previous.isSearch != current.isSearch ||
+          previous.resourceSearchQuery != current.resourceSearchQuery,
       builder: (context, state) {
         final cubit = context.read<AppCubit>();
         final isSavedView =
@@ -136,35 +145,177 @@ class ResourcesListView extends StatelessWidget {
               ),
             );
 
-            final header = ColoredBox(
-              color: isDark ? const Color(0xFF0A1D23) : const Color(0xFFF3EFE4),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1120),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 14),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        runSpacing: 8,
-                        children: [
-                          Text(
-                            'Resources',
-                            style: AppTokens.sectionTitleStyle(
-                              context,
-                            ).copyWith(fontSize: 26),
-                          ),
-                          sortControl,
-                        ],
+            final Widget desktopSearchControl = state.isSearch
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: const ResourcesSearchTitle(
+                        key: Key('resourcesSearchTitle'),
+                        showWordmarkWhenClosed: false,
                       ),
                     ),
-                  ),
-                ),
-              ),
-            );
+                  )
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Semantics(
+                        button: true,
+                        label: 'Search Resources',
+                        child: ExcludeSemantics(
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: const Key('appBarSearchButton'),
+                              borderRadius: BorderRadius.circular(
+                                AppTokens.radiusMd,
+                              ),
+                              onTap: cubit.search,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? AppTokens.midnightButtonFill
+                                      : Theme.of(
+                                          context,
+                                        ).colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(
+                                    AppTokens.radiusMd,
+                                  ),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? AppTokens.midnightButtonBorder
+                                        : Theme.of(
+                                            context,
+                                          ).colorScheme.outlineVariant,
+                                  ),
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: AppTokens.minTouchTarget,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ValueListenableBuilder<bool>(
+                                          valueListenable:
+                                              ResourcesSpotlightTour
+                                                  .isTourActive,
+                                          builder: (
+                                            context,
+                                            tourActive,
+                                            child,
+                                          ) => KeyedSubtree(
+                                            key: tourActive
+                                                ? ResourcesSpotlightTour
+                                                      .searchButtonKey
+                                                : null,
+                                            child: child!,
+                                          ),
+                                          child: SizedBox(
+                                            width: 36,
+                                            height: 36,
+                                            child: Icon(
+                                              Icons.search_rounded,
+                                              size: 20,
+                                              color: AppTokens.accentColor(
+                                                context,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            'Search resources…',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color: AppTokens
+                                                      .secondaryTextColor(
+                                                        context,
+                                                      ),
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+
+            final header = usesTopNavigation
+                ? ShellPageToolbar(
+                    semanticHeading: 'Resources',
+                    horizontalPadding: hPad,
+                    backgroundColor: isDark
+                        ? const Color(0xFF0A1D23)
+                        : const Color(0xFFF3EFE4),
+                    leading: BackButton(
+                      onPressed: cubit.backPressed,
+                    ),
+                    middle: desktopSearchControl,
+                    trailing: [
+                      sortControl,
+                      ValueListenableBuilder<bool>(
+                        valueListenable: ResourcesSpotlightTour.isTourActive,
+                        builder: (context, tourActive, child) => KeyedSubtree(
+                          key: tourActive
+                              ? ResourcesSpotlightTour.overflowMenuKey
+                              : null,
+                          child: child!,
+                        ),
+                        child: const ResourcesOverflowMenu(
+                          key: Key('resourcesOverflowMenu'),
+                        ),
+                      ),
+                    ],
+                  )
+                : ColoredBox(
+                    color: isDark
+                        ? const Color(0xFF0A1D23)
+                        : const Color(0xFFF3EFE4),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1120),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 14),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              runSpacing: 8,
+                              children: [
+                                Text(
+                                  'Resources',
+                                  style: AppTokens.sectionTitleStyle(
+                                    context,
+                                  ).copyWith(fontSize: 26),
+                                ),
+                                sortControl,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
 
             final isLoading =
                 !state.hasResourceCatalogue &&

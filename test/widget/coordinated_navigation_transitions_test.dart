@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
+import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
@@ -80,18 +82,30 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.byType(BranchSlideContainer), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(DesktopTopNavigationBar), findsNothing);
       expect(
         find.descendant(
           of: find.byType(BranchSlideContainer),
-          matching: find.byType(NavigationBar),
+          matching: find.byType(BottomNavigationBar),
         ),
         findsNothing,
       );
+      expect(find.byKey(GuestSpotlightTour.profileNavKey), findsOneWidget);
+      expect(find.byKey(GuestSpotlightTour.skillTreeNavKey), findsOneWidget);
+      expect(find.byKey(GuestSpotlightTour.resourcesNavKey), findsOneWidget);
+
+      final mobileNavRect = tester.getRect(find.byType(BottomNavigationBar));
 
       // Navigate Profiles (0) -> Skill Tree (1) -> Resources (2) -> Skill Tree.
       router.goNamed(SkillTreePage.name);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 280));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        tester.getRect(find.byType(BottomNavigationBar)),
+        equals(mobileNavRect),
+      );
+      await tester.pump(const Duration(milliseconds: 160));
       var slides = tester
           .widgetList<AnimatedSlide>(find.byType(AnimatedSlide))
           .toList();
@@ -119,15 +133,37 @@ void main() {
       expect(slides[1].offset, Offset.zero);
       expect(slides[2].offset, const Offset(1, 0));
 
-      // Desktop layout: NavigationRail stays outside BranchSlideContainer.
+      // Desktop layout: DesktopTopNavigationBar stays stationary outside
+      // BranchSlideContainer with a single set of tour anchor keys.
       tester.view.physicalSize = const Size(1280, 860);
       await tester.pump();
+      expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsNothing);
       expect(
         find.descendant(
           of: find.byType(BranchSlideContainer),
-          matching: find.byType(NavigationRail),
+          matching: find.byType(DesktopTopNavigationBar),
         ),
         findsNothing,
+      );
+      expect(find.byKey(GuestSpotlightTour.profileNavKey), findsOneWidget);
+      expect(find.byKey(GuestSpotlightTour.skillTreeNavKey), findsOneWidget);
+      expect(find.byKey(GuestSpotlightTour.resourcesNavKey), findsOneWidget);
+
+      final desktopBarRect = tester.getRect(
+        find.byType(DesktopTopNavigationBar),
+      );
+      router.goNamed(ResourcesPage.name);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        tester.getRect(find.byType(DesktopTopNavigationBar)),
+        equals(desktopBarRect),
+      );
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(
+        tester.getRect(find.byType(DesktopTopNavigationBar)),
+        equals(desktopBarRect),
       );
     },
   );

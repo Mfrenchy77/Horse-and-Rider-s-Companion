@@ -2547,7 +2547,12 @@ class AppCubit extends Cubit<AppState> {
               .toList() // FULL list when empty
         : names.where((n) => _norm(n).contains(q)).toList();
 
-    emit(state.copyWith(searchList: searchList));
+    emit(
+      state.copyWith(
+        searchList: searchList,
+        resourceSearchQuery: searchQuery,
+      ),
+    );
   }
 
   /// Toggle the search state

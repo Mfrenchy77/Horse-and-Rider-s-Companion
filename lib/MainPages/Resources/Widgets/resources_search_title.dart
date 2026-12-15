@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
-import 'package:horseandriderscompanion/Theme/theme.dart';
 
 class ResourcesSearchTitle extends StatelessWidget {
-  const ResourcesSearchTitle({super.key});
+  const ResourcesSearchTitle({
+    super.key,
+    this.showWordmarkWhenClosed = true,
+  });
+
+  final bool showWordmarkWhenClosed;
 
   @override
   Widget build(BuildContext context) {
@@ -16,11 +21,18 @@ class ResourcesSearchTitle extends StatelessWidget {
         final cubit = context.read<AppCubit>();
 
         if (!state.isSearch) {
+          if (!showWordmarkWhenClosed) return const SizedBox.shrink();
           return const AppTitle(key: Key('ResourcesTitle'));
         }
 
-        // Use built-in Autocomplete so we can remove the 'searchfield' package
+        // Use built-in Autocomplete so we can remove the 'searchfield' package.
         return Autocomplete<String>(
+          initialValue: TextEditingValue(
+            text: state.resourceSearchQuery,
+            selection: TextSelection.collapsed(
+              offset: state.resourceSearchQuery.length,
+            ),
+          ),
           // Filter suggestions based on current text.
           optionsBuilder: (TextEditingValue text) {
             final query = text.text.trim().toLowerCase();
@@ -40,63 +52,76 @@ class ResourcesSearchTitle extends StatelessWidget {
               ..toggleSearch();
           },
 
-          // Custom field so we can style like your old SearchField.
+          // Custom field so we can style cleanly inside both AppBar and
+          // ShellPageToolbar.
           fieldViewBuilder:
               (context, textController, focusNode, onFieldSubmitted) {
-            // Seed controller with current query (optional).
-            // textController.text = state.currentSearchQuery ?? '';
+                final theme = Theme.of(context);
+                final isDark = theme.brightness == Brightness.dark;
+                final fieldTheme = AppTokens.withSelectionFields(theme);
+                final fillColor = isDark
+                    ? AppTokens.midnightInputFill
+                    : theme.colorScheme.surface;
 
-            final fieldTheme = AppTokens.withSelectionFields(Theme.of(context));
-            return TextField(
-              controller: textController,
-              focusNode: focusNode,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              keyboardType: TextInputType.text,
-              onChanged: (q) =>
-                  cubit.resourceSearchQueryChanged(searchQuery: q),
-              onSubmitted: (q) {
-                cubit
-                  ..resourceSearchQueryChanged(searchQuery: q)
-                  ..toggleSearch();
-              },
-              decoration: InputDecoration(
-                filled: true,
-                iconColor: HorseAndRidersTheme().getTheme().iconTheme.color,
-                fillColor:
-                    HorseAndRidersTheme().getTheme().scaffoldBackgroundColor,
-                hintText: 'Search Resources',
-                focusedBorder: fieldTheme.inputDecorationTheme.focusedBorder,
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(40)),
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: 'Search Dictionary',
-                      onPressed: () => context.push(
-                        '/Dictionary?q=${Uri.encodeQueryComponent(textController.text)}',
+                return CallbackShortcuts(
+                  bindings: <ShortcutActivator, VoidCallback>{
+                    const SingleActivator(LogicalKeyboardKey.escape):
+                        cubit.toggleSearch,
+                  },
+                  child: TextField(
+                    controller: textController,
+                    focusNode: focusNode,
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                    keyboardType: TextInputType.text,
+                    onChanged: (q) =>
+                        cubit.resourceSearchQueryChanged(searchQuery: q),
+                    onSubmitted: (q) {
+                      cubit
+                        ..resourceSearchQueryChanged(searchQuery: q)
+                        ..toggleSearch();
+                    },
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: fillColor,
+                      hintText: 'Search Resources',
+                      focusedBorder:
+                          fieldTheme.inputDecorationTheme.focusedBorder,
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(40)),
                       ),
-                      icon: const Icon(Icons.menu_book_outlined),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Search Dictionary',
+                            onPressed: () => context.push(
+                              '/Dictionary?q=${Uri.encodeQueryComponent(textController.text)}',
+                            ),
+                            icon: const Icon(Icons.menu_book_outlined),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              textController.clear();
+                              cubit
+                                ..resourceSearchQueryChanged(searchQuery: '')
+                                ..toggleSearch();
+                            },
+                            icon: const Icon(Icons.clear),
+                            tooltip: 'Clear',
+                          ),
+                        ],
+                      ),
                     ),
-                    IconButton(
-                      onPressed: () {
-                        textController.clear();
-                        cubit.toggleSearch();
-                      },
-                      icon: const Icon(Icons.clear),
-                      tooltip: 'Clear',
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+                  ),
+                );
+              },
 
-          // Custom list to make suggestions look like your previous widget.
+          // Custom list to make suggestions look clean across desktop & mobile.
           optionsViewBuilder: (context, onSelected, options) {
             final theme = Theme.of(context);
             return Align(
@@ -105,8 +130,10 @@ class ResourcesSearchTitle extends StatelessWidget {
                 elevation: 4,
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(maxWidth: 420, maxHeight: 300),
+                  constraints: const BoxConstraints(
+                    maxWidth: 420,
+                    maxHeight: 300,
+                  ),
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     shrinkWrap: true,

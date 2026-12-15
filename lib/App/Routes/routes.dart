@@ -634,32 +634,39 @@ class _BranchSlideContainerState extends State<BranchSlideContainer> {
       const Duration(milliseconds: 240),
     );
 
-    // Clip so slides never cover the rail on larger screens.
+    // Clip so slides never cover the navigation shell on larger screens.
     return ClipRect(
       child: Stack(
         children: widget.children.asMap().entries.map((entry) {
           final index = entry.key;
           final navigator = entry.value;
+          final isActive = index == curr;
 
-          final targetOffset = (index == curr)
+          final targetOffset = isActive
               ? Offset.zero
               : (index < curr ? const Offset(-1, 0) : const Offset(1, 0));
 
-          final show = index == curr || _temporarilyVisible.contains(index);
+          final show = isActive || _temporarilyVisible.contains(index);
 
           return AnimatedSlide(
             offset: targetOffset,
             duration: duration,
             curve: Curves.easeOutCubic,
             child: AnimatedOpacity(
-              opacity: index == curr ? 1.0 : 0.88,
+              opacity: isActive ? 1.0 : 0.88,
               duration: duration,
               curve: Curves.easeOutCubic,
               child: Offstage(
                 offstage: !show,
-                child: IgnorePointer(
-                  ignoring: index != curr,
-                  child: TickerMode(enabled: index == curr, child: navigator),
+                child: ExcludeFocus(
+                  excluding: !isActive,
+                  child: ExcludeSemantics(
+                    excluding: !isActive,
+                    child: IgnorePointer(
+                      ignoring: !isActive,
+                      child: TickerMode(enabled: isActive, child: navigator),
+                    ),
+                  ),
                 ),
               ),
             ),

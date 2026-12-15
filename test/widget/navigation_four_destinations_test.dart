@@ -5,6 +5,7 @@ import 'package:authentication_repository/authentication_repository.dart'
     as auth;
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
@@ -13,7 +14,11 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shell_page_toolbar.dart';
+import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
+import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_editor_page.dart';
@@ -22,6 +27,7 @@ import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reco
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resources_view.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
@@ -779,14 +785,17 @@ void main() {
         );
       }
 
-      // Desktop rail keeps all 4 destinations functional.
+      // Desktop top bar keeps all 4 destinations functional.
       await tester.pumpWidget(buildApp(router));
       await pumpFrames(tester);
       router.go(DictionaryPage.path);
       await pumpFrames(tester);
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations.length, 4);
-      expect(rail.selectedIndex, 3);
+      final topNav = tester.widget<DesktopTopNavigationBar>(
+        find.byType(DesktopTopNavigationBar),
+      );
+      expect(topNav.destinations.length, 4);
+      expect(topNav.selectedIndex, 3);
+      expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (w) =>
@@ -1069,14 +1078,26 @@ void main() {
       await pumpFrames(tester);
       router.go('/Resources');
       await pumpFrames(tester);
-      expect(find.byType(NavigationRail).hitTestable(), findsOneWidget);
+      expect(
+        find.byType(DesktopTopNavigationBar).hitTestable(),
+        findsOneWidget,
+      );
 
-      // Open existing draft full-screen over desktop NavigationRail.
+      // Open existing draft full-screen over desktop top navigation.
       router.go('/Resources/Write/existing-1');
       await pumpFrames(tester);
       expect(find.byType(ArticleEditorView), findsOneWidget);
       expect(find.text('Existing Cloud Draft'), findsOneWidget);
-      expect(find.byType(NavigationRail).hitTestable(), findsNothing);
+      expect(
+        find.byType(DesktopTopNavigationBar).hitTestable(),
+        findsNothing,
+      );
+      for (var i = 0; i < 4; i++) {
+        expect(
+          find.byKey(Key('desktopNavDestination_$i')).hitTestable(),
+          findsNothing,
+        );
+      }
 
       // Edit while offline -> Keep writing preserves edits, then Keep device
       // copy and leave retains recoverable copy and exits.
@@ -1160,6 +1181,509 @@ void main() {
         bar.unselectedItemColor,
         springThemeDark.bottomNavigationBarTheme.unselectedItemColor ??
             Colors.grey,
+      );
+    },
+  );
+
+  testWidgets(
+    'Desktop top bar honors 900px breakpoint, preserves 48px targets, and '
+    'falls back from wordmark to compact shield to bottom nav before crowding',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      // Narrow/tablet widths below 900 keep BottomNavigationBar.
+      for (final size in const [
+        Size(390, 844),
+        Size(768, 1024),
+        Size(899, 800),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpWidget(buildApp(router));
+        await pumpFrames(tester);
+        expect(
+          find.byType(BottomNavigationBar),
+          findsOneWidget,
+          reason: 'Expected bottom nav at $size',
+        );
+        expect(find.byType(DesktopTopNavigationBar), findsNothing);
+      }
+
+      // Desktop widths >= 900 show DesktopTopNavigationBar with wordmark.
+      for (final size in const [
+        Size(900, 800),
+        Size(1024, 768),
+        Size(1280, 800),
+        Size(1440, 900),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpWidget(buildApp(router));
+        await pumpFrames(tester);
+        expect(
+          find.byType(DesktopTopNavigationBar),
+          findsOneWidget,
+          reason: 'Expected top nav at $size',
+        );
+        expect(find.byType(BottomNavigationBar), findsNothing);
+        expect(
+          find.byKey(const Key('desktopTopNavWordmark')),
+          findsOneWidget,
+          reason: 'Expected full wordmark at $size (1.0x)',
+        );
+        for (var i = 0; i < 4; i++) {
+          final rect = tester.getRect(
+            find.byKey(Key('desktopNavDestination_$i')),
+          );
+          expect(rect.width, greaterThanOrEqualTo(48));
+          expect(rect.height, greaterThanOrEqualTo(48));
+        }
+        expect(tester.takeException(), isNull);
+      }
+
+      // At 900px and 2.0x system text: nav labels cap at 1.5x (21px) and
+      // brand gracefully swaps to the compact horse shield before crowding.
+      tester.view.physicalSize = const Size(900, 800);
+      await tester.pumpWidget(buildApp(router, textScale: 2));
+      await pumpFrames(tester);
+      expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavWordmark')), findsNothing);
+      final skillTreeLabel = tester.widget<Text>(find.text('Skill Tree'));
+      expect(skillTreeLabel.style?.fontSize, 21.0);
+      expect(tester.takeException(), isNull);
+
+      // Horizontal safe-area insets reducing available width below 900 drop to
+      // bottom navigation rather than squeezing the top bar.
+      await tester.pumpWidget(
+        buildApp(
+          router,
+          viewPadding: const EdgeInsets.symmetric(horizontal: 60),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(DesktopTopNavigationBar), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Desktop top bar keeps >= 4.5:1 label contrast across OceanCoral, '
+    'ClassicBlueGray Option 1b, and Seasonal themes',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      // 1. Dark OceanCoral
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      var bar = tester.widget<DesktopTopNavigationBar>(
+        find.byType(DesktopTopNavigationBar),
+      );
+      final oceanBg =
+          (bar.style.topBarGradient! as LinearGradient).colors.first;
+      expect(
+        _contrastRatio(bar.style.selectedLabelColor, oceanBg),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(bar.style.unselectedColor, oceanBg),
+        greaterThanOrEqualTo(4.5),
+      );
+
+      // 2. Light ClassicBlueGray Option 1b
+      await tester.pumpWidget(buildApp(router, theme: mainThemeLight));
+      await pumpFrames(tester);
+      bar = tester.widget<DesktopTopNavigationBar>(
+        find.byType(DesktopTopNavigationBar),
+      );
+      for (final stop in ClassicBlueGray.bottomNav.colors) {
+        expect(
+          _contrastRatio(bar.style.selectedLabelColor, stop),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrastRatio(bar.style.unselectedColor, stop),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+      expect(
+        _contrastRatio(
+          bar.style.selectedIconColor,
+          bar.style.selectedIconPillColor!,
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
+
+      // 3. Seasonal dark & light themes
+      for (final seasonal in [
+        springThemeDark,
+        springTheme,
+        summerTheme,
+        autumnThemeDark,
+      ]) {
+        await tester.pumpWidget(buildApp(router, theme: seasonal));
+        await pumpFrames(tester);
+        bar = tester.widget<DesktopTopNavigationBar>(
+          find.byType(DesktopTopNavigationBar),
+        );
+        for (final stop
+            in (bar.style.topBarGradient! as LinearGradient).colors) {
+          expect(
+            _contrastRatio(bar.style.selectedLabelColor, stop),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            _contrastRatio(bar.style.unselectedColor, stop),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+        expect(
+          _contrastRatio(
+            bar.style.selectedIconColor,
+            bar.style.selectedIconPillColor!,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'Desktop Resources integrates ShellPageToolbar without duplicate wordmark, '
+    'preserves Search query across 900px resize, supports Escape & keyboard '
+    'nav, and keeps standalone ResourcesView unchanged',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+
+      final res = Resource(
+        id: 'balanced-halt',
+        name: 'Balanced Halt Transitions',
+        description: 'Build clear, soft downward transitions.',
+        type: ResourceType.article,
+        lastEditBy: 'Alex',
+        lastEditDate: DateTime.utc(2026, 12, 10),
+      );
+      when(resourcesRepo.getResources).thenAnswer((_) => Stream.value([res]));
+      appCubit.emit(
+        appCubit.state.copyWith(
+          resources: [res],
+          hasResourceCatalogue: true,
+        ),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router));
+      await pumpFrames(tester);
+
+      // Keyboard Tab traversal across top bar + Enter opens Resources cleanly.
+      final dest0Node = Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const Key('desktopNavDestination_0')),
+            matching: find.byType(Text),
+          ),
+        ),
+      )..requestFocus();
+      await tester.pump();
+      expect(dest0Node.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final dest2Node = Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const Key('desktopNavDestination_2')),
+            matching: find.byType(Text),
+          ),
+        ),
+      );
+      expect(dest2Node.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+
+      // Only one branded header (DesktopTopNavigationBar); no ThemedAppBar or
+      // redundant "Resources" title in ShellPageToolbar.
+      expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+      expect(find.byType(ThemedAppBar), findsNothing);
+      expect(find.byType(ShellPageToolbar), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
+      expect(find.byKey(const Key('ResourcesTitle')), findsNothing);
+      expect(find.byKey(const Key('resourcesSortControl')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesOverflowMenu')), findsOneWidget);
+      expect(find.byKey(GuestSpotlightTour.resourcesHeaderKey), findsOneWidget);
+
+      // Open Search, type query, resize below 900 and back above 900 -> stays.
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('resourcesSearchTitle')), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Balanced');
+      await tester.pump();
+      expect(appCubit.state.resourceSearchQuery, 'Balanced');
+
+      tester.view.physicalSize = const Size(820, 800);
+      await pumpFrames(tester);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(ThemedAppBar), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        'Balanced',
+      );
+
+      tester.view.physicalSize = const Size(1280, 800);
+      await pumpFrames(tester);
+      expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+      expect(find.byType(ShellPageToolbar), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        'Balanced',
+      );
+
+      // Escape closes search cleanly.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      expect(appCubit.state.isSearch, isFalse);
+
+      // Toolbar Back returns directly to Profile/Home.
+      await tester.tap(find.byType(BackButton).first);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+
+      // Standalone ResourcesView outside shell retains ThemedAppBar at 1280px.
+      await tester.pumpWidget(
+        SettingsControllerScope(
+          controller: settingsController,
+          child: MultiRepositoryProvider(
+            providers: [
+              RepositoryProvider<ResourcesRepository>.value(
+                value: resourcesRepo,
+              ),
+              RepositoryProvider<SkillTreeV2Repository>.value(value: v2Repo),
+            ],
+            child: BlocProvider<AppCubit>.value(
+              value: appCubit,
+              child: MaterialApp(
+                theme: mainThemeDark,
+                home: const ResourcesView(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(ThemedAppBar), findsOneWidget);
+      expect(find.byType(ShellPageToolbar), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Desktop & responsive navigation visual verification across viewports, '
+    'themes, Horse mode, active Resources search, and 2.0x text scaling',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+
+      final res1 = Resource(
+        id: 'balanced-halt',
+        name: 'Balanced Halt & Soft Transitions',
+        description:
+            'Build clear, calm downward transitions before adding collection.',
+        type: ResourceType.article,
+        lastEditBy: 'Alex',
+        lastEditDate: DateTime.utc(2026, 12, 10),
+      );
+      final res2 = Resource(
+        id: 'ground-tying',
+        name: 'Everyday Leading & Personal Space Boundaries',
+        description:
+            'Consistent groundwork cues for haltering, leading, and gates.',
+        type: ResourceType.video,
+        lastEditBy: 'Jordan',
+        lastEditDate: DateTime.utc(2026, 12, 8),
+      );
+      when(
+        resourcesRepo.getResources,
+      ).thenAnswer((_) => Stream.value([res1, res2]));
+      appCubit.emit(
+        appCubit.state.copyWith(
+          resources: [res1, res2],
+          hasResourceCatalogue: true,
+        ),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      Future<void> precacheNavAssets() async {
+        await tester.runAsync(() async {
+          final ctx = tester.element(find.byType(NavigationView));
+          await precacheImage(const AssetImage('assets/horse_text.png'), ctx);
+          await precacheImage(const AssetImage('assets/horse_logo.png'), ctx);
+        });
+        await tester.pump();
+      }
+
+      // 1. 1440x900 OceanCoral dark — Resources resting toolbar.
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      await precacheNavAssets();
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_1440x900_dark_resources.png',
+      );
+
+      // 2. 1280x800 ClassicBlueGray Option 1b light — Resources Search open.
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeLight));
+      await pumpFrames(tester);
+      await precacheNavAssets();
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), 'Balanced');
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_1280x800_light_resources_search.png',
+      );
+
+      // Close search before remaining captures.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+
+      // 3. 1280x800 @ 2.0x system text on Dark OceanCoral Resources.
+      await tester.pumpWidget(
+        buildApp(router, theme: mainThemeDark, textScale: 2),
+      );
+      await pumpFrames(tester);
+      await precacheNavAssets();
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_1280x800_2x_dark_resources.png',
+      );
+
+      // 4. 900x800 @ 1.0x (exact breakpoint with full wordmark) and @ 2.0x
+      //    (compact horse shield + wrapped Resources toolbar).
+      tester.view.physicalSize = const Size(900, 800);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      await precacheNavAssets();
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_900x800_dark_wordmark.png',
+      );
+
+      await tester.pumpWidget(
+        buildApp(router, theme: mainThemeDark, textScale: 2),
+      );
+      await pumpFrames(tester);
+      await precacheNavAssets();
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_900x800_2x_compact_shield.png',
+      );
+
+      // 5. 1024x768 Horse mode — Skill Tree selected.
+      final horse = HorseProfile(id: 'atlas', name: 'Atlas');
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isForRider: false,
+          horseId: 'atlas',
+          horseProfile: horse,
+        ),
+      );
+      tester.view.physicalSize = const Size(1024, 768);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      await precacheNavAssets();
+      router.go(SkillTreePage.path);
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_1024x768_dark_horse_skill_tree.png',
+      );
+
+      // 6. 899x800 (immediately below breakpoint -> bottom nav) & 768x1024
+      //    tablet (Light Option 1b, Dictionary selected).
+      router.go(DictionaryPage.path);
+      await pumpFrames(tester);
+      tester.view.physicalSize = const Size(899, 800);
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_899x800_dark_bottom_nav.png',
+      );
+
+      tester.view.physicalSize = const Size(768, 1024);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeLight));
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_768x1024_light_dictionary.png',
+      );
+
+      // 7. 390x844 @ 2.0x Seasonal Spring Dark (Resources).
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        buildApp(router, theme: springThemeDark, textScale: 2),
+      );
+      await pumpFrames(tester);
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(const ValueKey('fourNavShot')),
+        'widget_390x844_2x_seasonal_spring.png',
       );
     },
   );
