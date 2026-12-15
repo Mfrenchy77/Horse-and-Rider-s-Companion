@@ -3,8 +3,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
+import 'package:horseandriderscompanion/CommonWidgets/app_bar_search_button.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
-import 'package:horseandriderscompanion/CommonWidgets/shell_page_toolbar.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
@@ -90,317 +90,76 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     return key;
   }
 
-  String _sortLabel(ResourcesSortStatus status) => switch (status) {
-    ResourcesSortStatus.oldest => 'Oldest',
-    ResourcesSortStatus.mostRecommended => 'Most Recommended',
-    ResourcesSortStatus.leastRecommended => 'Least Recommended',
-    ResourcesSortStatus.recent => 'Most Recent',
-    ResourcesSortStatus.saved => 'Saved',
-  };
-
-  double _measureTextWidth(
-    BuildContext context,
-    String text,
-    TextStyle? style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width.ceilToDouble();
-    painter.dispose();
-    return width;
-  }
-
-  double _searchPillWidth(BuildContext context) {
-    final text = _measureTextWidth(
-      context,
-      'Search resources…',
-      Theme.of(context).textTheme.bodyMedium,
-    );
-    // Allow the full label plus the icon, gap, border and padding. The shell
-    // switches to the compact control when that width is unavailable.
-    return (text + 52).clamp(168.0, double.infinity);
-  }
-
-  void _syncDesktopHeaderSlot(
-    BuildContext context, {
-    required AppState state,
-    required AppCubit cubit,
-  }) {
-    final controller = _shellController;
-    if (controller == null) return;
-
-    final theme = Theme.of(context);
-    final labelStyle = theme.textTheme.labelLarge?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final sortText = _sortLabel(state.resourcesSortStatus);
-    final sortTextWidth = _measureTextWidth(context, sortText, labelStyle);
-    final sortPillWidth = sortTextWidth + 59;
-
-    final preferredWidth =
-        _searchPillWidth(context) + 6 + sortPillWidth + 6 + 48;
-    const compactWidth = 48.0 + 6.0 + 48.0 + 6.0 + 48.0;
-
-    controller.registerHeaderSlot(
+  void _syncDesktopHeaderSlot(AppState state) {
+    _shellController?.registerHeaderSlot(
       _headerSlotToken,
       ShellHeaderSlotConfig(
-        preferredWidth: preferredWidth,
-        compactWidth: compactWidth,
-        expandedSearchActive: state.isSearch,
+        preferredWidth: 96,
+        compactWidth: 96,
         semanticHeading: 'Resources',
-        revisionKey: (
-          state.isSearch,
-          state.resourcesSortStatus,
-          state.isGuest,
-          state.usersProfile?.id,
-          textScale,
-        ),
-        builder: (headerContext, mode, colors) =>
-            _buildDesktopHeaderControls(
-              headerContext,
-              state: state,
-              cubit: cubit,
-              mode: mode,
-              colors: colors,
+        revisionKey: (state.isSearch, state.isGuest, state.usersProfile?.id),
+        searchBuilder: state.isSearch
+            ? (_, colors) => ResourcesSearchTitle(
+                key: const Key('resourcesSearchTitle'),
+                showWordmarkWhenClosed: false,
+                onEscapeClosed: _restoreSearchOpenerFocus,
+                chromeColors: colors,
+              )
+            : null,
+        builder: (_, _, colors) => ValueListenableBuilder<bool>(
+          valueListenable: ResourcesSpotlightTour.isTourActive,
+          builder: (context, tourActive, _) => KeyedSubtree(
+            key: _claimDesktopTourKey(
+              GuestSpotlightTour.resourcesHeaderKey,
+              active: true,
             ),
-        expandedStripBuilder: (headerContext, colors) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ResourcesSearchTitle(
-              key: const Key('resourcesSearchTitle'),
-              showWordmarkWhenClosed: false,
-              onEscapeClosed: _restoreSearchOpenerFocus,
-              chromeColors: colors,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KeyedSubtree(
+                  key: _claimDesktopTourKey(
+                    ResourcesSpotlightTour.searchButtonKey,
+                    active: tourActive,
+                  ),
+                  child: IconButtonTheme(
+                    data: IconButtonThemeData(
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size.square(48),
+                        visualDensity: VisualDensity.standard,
+                        foregroundColor: colors.foreground,
+                        hoverColor: colors.hoverFill,
+                        focusColor: colors.hoverFill,
+                      ),
+                    ),
+                    child: AppBarSearchButton(
+                      key: const Key('appBarSearchButton'),
+                      focusNode: _searchOpenerFocusNode,
+                    ),
+                  ),
+                ),
+                // Desktop library choices and sharing live in one menu.
+                KeyedSubtree(
+                  key: _claimDesktopTourKey(
+                    ResourcesSpotlightTour.sortControlKey,
+                    active: tourActive,
+                  ),
+                  child: KeyedSubtree(
+                    key: _claimDesktopTourKey(
+                      ResourcesSpotlightTour.overflowMenuKey,
+                      active: tourActive,
+                    ),
+                    child: ResourcesOverflowMenu(
+                      key: const Key('resourcesOverflowMenu'),
+                      iconColor: colors.foreground,
+                      includeSort: true,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDesktopHeaderControls(
-    BuildContext context, {
-    required AppState state,
-    required AppCubit cubit,
-    required ShellHeaderLayoutMode mode,
-    required ShellHeaderChromeColors colors,
-  }) {
-    Widget buildSortControl({required bool compact}) {
-      final sortLabel = _sortLabel(state.resourcesSortStatus);
-      final isNonDefault =
-          state.resourcesSortStatus != ResourcesSortStatus.recent;
-
-      return ValueListenableBuilder<bool>(
-        valueListenable: ResourcesSpotlightTour.isTourActive,
-        builder: (context, tourActive, child) => KeyedSubtree(
-          key: _claimDesktopTourKey(
-            ResourcesSpotlightTour.sortControlKey,
-            active: tourActive,
-          ),
-          child: child!,
-        ),
-        child: ShellChromePillButton(
-          key: const Key('resourcesSortControl'),
-          colors: colors,
-          semanticLabel: 'Sort resources, currently $sortLabel',
-          tooltip: 'Sort resources ($sortLabel)',
-          horizontalPadding: compact ? 10 : 8,
-          onPressed: () => showAppGlassDialog<void>(
-            context: context,
-            builder: (context) =>
-                const ResourcesSortDialog(key: Key('resources_sort_dialog')),
-          ),
-          child: compact
-              ? Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(Icons.sort_rounded, size: 20, color: colors.accent),
-                    if (isNonDefault)
-                      Positioned(
-                        top: -2,
-                        right: -3,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: colors.accent,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                  ],
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.sort_rounded, size: 18, color: colors.accent),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        sortLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: colors.foreground,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 16,
-                      color: colors.mutedForeground,
-                    ),
-                  ],
-                ),
-        ),
-      );
-    }
-
-    Widget buildOverflowControl() {
-      return ValueListenableBuilder<bool>(
-        valueListenable: ResourcesSpotlightTour.isTourActive,
-        builder: (context, tourActive, child) => KeyedSubtree(
-          key: _claimDesktopTourKey(
-            ResourcesSpotlightTour.overflowMenuKey,
-            active: tourActive,
-          ),
-          child: child!,
-        ),
-        child: ResourcesOverflowMenu(
-          key: const Key('resourcesOverflowMenu'),
-          iconColor: colors.foreground,
-        ),
-      );
-    }
-
-    Widget buildSearchOpener({required bool compact}) {
-      final searchIcon = ValueListenableBuilder<bool>(
-        valueListenable: ResourcesSpotlightTour.isTourActive,
-        builder: (context, tourActive, child) => KeyedSubtree(
-          key: _claimDesktopTourKey(
-            ResourcesSpotlightTour.searchButtonKey,
-            active: tourActive,
-          ),
-          child: child!,
-        ),
-        child: Icon(Icons.search_rounded, size: 20, color: colors.accent),
-      );
-
-      return ShellChromePillButton(
-        key: const Key('appBarSearchButton'),
-        focusNode: _searchOpenerFocusNode,
-        colors: colors,
-        semanticLabel: 'Search Resources',
-        tooltip: 'Search Resources',
-        horizontalPadding: 10,
-        onPressed: cubit.search,
-        child: compact
-            ? searchIcon
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  searchIcon,
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'Search resources…',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-      );
-    }
-
-    final controls = LayoutBuilder(
-      builder: (layoutContext, constraints) {
-        final maxW = constraints.maxWidth;
-        final liveTheme = Theme.of(layoutContext);
-        final liveLabelStyle = liveTheme.textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        );
-        final liveSortText = _sortLabel(state.resourcesSortStatus);
-        final liveSortPillWidth =
-            _measureTextWidth(layoutContext, liveSortText, liveLabelStyle) + 59;
-        final liveSearchPillWidth = _searchPillWidth(layoutContext);
-        final isInlineSearch =
-            state.isSearch && mode != ShellHeaderLayoutMode.compactWithStrip;
-        final isCompactRow = mode != ShellHeaderLayoutMode.preferred;
-
-        if (isInlineSearch) {
-          final showFullSortInSearch =
-              maxW >= 240 + 8 + liveSortPillWidth + 8 + 48;
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: (maxW - 108.0).clamp(100.0, 220.0),
-                    maxWidth: 420,
-                  ),
-                  child: ResourcesSearchTitle(
-                    key: const Key('resourcesSearchTitle'),
-                    showWordmarkWhenClosed: false,
-                    onEscapeClosed: _restoreSearchOpenerFocus,
-                    chromeColors: colors,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              buildSortControl(compact: !showFullSortInSearch),
-              const SizedBox(width: 4),
-              buildOverflowControl(),
-            ],
-          );
-        }
-
-        // Closed search OR continuation-strip mode (where the strip below
-        // holds ResourcesSearchTitle): keep Row 1 balanced and overflow-free.
-        final useCompactSearch =
-            isCompactRow || maxW < (liveSearchPillWidth + 6 + 48 + 6 + 48);
-        final useCompactSort =
-            isCompactRow ||
-            maxW <
-                ((useCompactSearch ? 48 : liveSearchPillWidth) +
-                    6 +
-                    liveSortPillWidth +
-                    6 +
-                    48);
-
-        return ShellHeaderActionGroup(
-          spacing: 6,
-          children: [
-            if (!state.isSearch)
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: useCompactSearch ? 48 : liveSearchPillWidth,
-                ),
-                child: buildSearchOpener(compact: useCompactSearch),
-              ),
-            buildSortControl(compact: useCompactSort),
-            buildOverflowControl(),
-          ],
-        );
-      },
-    );
-
-    return KeyedSubtree(
-      key: _claimDesktopTourKey(
-        GuestSpotlightTour.resourcesHeaderKey,
-        active: true,
-      ),
-      child: controls,
     );
   }
 
@@ -453,7 +212,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
             _desktopClaimedTourKeys.clear();
           }
           if (controller != null) {
-            _syncDesktopHeaderSlot(context, state: state, cubit: cubit);
+            _syncDesktopHeaderSlot(state);
           }
 
           final isSavedView =
@@ -506,7 +265,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                       button: true,
                       label:
                           'Sort resources, currently '
-                          '${_sortLabel(state.resourcesSortStatus)}',
+                          '${state.resourcesSortStatus.menuLabel}',
                       child: InkWell(
                         key: const Key('resourcesSortControl'),
                         borderRadius: BorderRadius.circular(AppTokens.radiusMd),
@@ -556,7 +315,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                                     const SizedBox(width: 8),
                                     Flexible(
                                       child: Text(
-                                        _sortLabel(state.resourcesSortStatus),
+                                        state.resourcesSortStatus.menuLabel,
                                         style: Theme.of(context)
                                             .textTheme
                                             .labelLarge

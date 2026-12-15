@@ -8,7 +8,6 @@ import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_search_button.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_skills.dart';
-import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/onboarding_prefs.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/profile_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_repository.dart';
@@ -19,6 +18,7 @@ import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Widgets/
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/Widgets/rider_profile_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/profile_layout.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/profile_scaffold.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/profile_design_tokens.dart';
@@ -53,7 +53,11 @@ class _RiderProfileViewState extends State<RiderProfileView>
     );
     _tourHooks = ProfileSpotlightHooks(
       openOverflowMenu: () {
-        if (mounted && !_overflowMenuController.isOpen) {
+        // A retained Rider page can outlive its desktop header while a
+        // different profile is visible. Only open an attached tour menu.
+        if (mounted &&
+            ProfileSpotlightTour.riderSearchButtonKey.currentContext != null &&
+            !_overflowMenuController.isOpen) {
           _overflowMenuController.open();
         }
       },
@@ -91,7 +95,11 @@ class _RiderProfileViewState extends State<RiderProfileView>
     final profile = widget.profile;
     final connections = context.watch<ConnectionsCubit?>()?.state;
     final instructor = connections?.instructorFor(profile.email);
-    return BlocBuilder<AppCubit, AppState>(
+    return BlocConsumer<AppCubit, AppState>(
+      // The shell stays clickable above the drawer. Don't restore its scrim
+      // or its local Back history when the rider comes back to Profile.
+      listenWhen: (previous, next) => previous.index == 0 && next.index != 0,
+      listener: (_, _) => _scaffoldKey.currentState?.closeDrawer(),
       builder: (context, state) {
         final viewerEmail = state.usersProfile?.email;
         final isOwnProfile =
@@ -127,50 +135,49 @@ class _RiderProfileViewState extends State<RiderProfileView>
               userKey: userKey,
             );
         final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
-        return Scaffold(
-          key: _scaffoldKey,
+        return ProfileScaffold(
+          scaffoldKey: _scaffoldKey,
+          profileId: profile.email,
           backgroundColor: isDarkTheme ? ProfileTokens.midnightBase : null,
-          appBar: ThemedAppBar(
-            leading: isOwnProfile
-                ? Builder(
-                    builder: (context) => IconButton(
-                      icon: AnimatedIcon(
-                        icon: AnimatedIcons.menu_close,
-                        progress: _iconController,
-                      ),
-                      key: const Key('HamburgerIcon'),
-                      onPressed: () {
-                        final scaffold = Scaffold.of(context);
-                        // toggle drawer: if open, close it; otherwise open it
-                        if (scaffold.isDrawerOpen) {
-                          Navigator.pop(context);
-                        } else {
-                          scaffold.openDrawer();
-                        }
-                      },
+          leading: isOwnProfile
+              ? Builder(
+                  builder: (context) => IconButton(
+                    icon: AnimatedIcon(
+                      icon: AnimatedIcons.menu_close,
+                      progress: _iconController,
                     ),
-                  )
-                : null,
-            title: Text(isOwnProfile ? 'My profile' : 'Rider profile'),
-            actions: [
-              ValueListenableBuilder<bool>(
-                valueListenable: ProfileSpotlightTour.isTourActive,
-                builder: (context, tourActive, child) => KeyedSubtree(
-                  key: (isOwnProfile && tourActive)
-                      ? ProfileSpotlightTour.riderSearchButtonKey
-                      : null,
-                  child: child!,
-                ),
-                child: const ProfileSearchButton(key: Key('RiderSearchButton')),
+                    key: const Key('HamburgerIcon'),
+                    onPressed: () {
+                      final scaffold = Scaffold.of(context);
+                      // toggle drawer: if open, close it; otherwise open it
+                      if (scaffold.isDrawerOpen) {
+                        Navigator.pop(context);
+                      } else {
+                        scaffold.openDrawer();
+                      }
+                    },
+                  ),
+                )
+              : null,
+          title: isOwnProfile ? 'My profile' : 'Rider profile',
+          actions: [
+            ValueListenableBuilder<bool>(
+              valueListenable: ProfileSpotlightTour.isTourActive,
+              builder: (context, tourActive, child) => KeyedSubtree(
+                key: (isOwnProfile && tourActive)
+                    ? ProfileSpotlightTour.riderSearchButtonKey
+                    : null,
+                child: child!,
               ),
-              if (isOwnProfile) const RequestsBadgeButton(),
-              if (isOwnProfile)
-                RiderProfileOverFlowMenu(
-                  key: const Key('RiderProfileOverFlowMenu'),
-                  menuController: _overflowMenuController,
-                ),
-            ],
-          ),
+              child: const ProfileSearchButton(key: Key('RiderSearchButton')),
+            ),
+            if (isOwnProfile) const RequestsBadgeButton(),
+            if (isOwnProfile)
+              RiderProfileOverFlowMenu(
+                key: const Key('RiderProfileOverFlowMenu'),
+                menuController: _overflowMenuController,
+              ),
+          ],
           // synchronize icon animation with drawer open/close (including
           // user drag) via onDrawerChanged
           onDrawerChanged: (isOpen) {

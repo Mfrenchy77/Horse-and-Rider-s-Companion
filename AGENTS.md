@@ -254,6 +254,9 @@ Production custom claims must not be altered without explicit approval.
 
 ## UI and UX Principles
 
+Use the [eight shared UI guiding principles](docs/UI_GUIDING_PRINCIPLES.md)
+when designing, implementing, and reviewing a screen.
+
 The application uses a dark teal visual identity, coral accents, gradient surfaces, and frosted-glass dialogs.
 
 The overall design should feel polished, welcoming, and uncluttered.

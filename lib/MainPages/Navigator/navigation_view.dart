@@ -273,9 +273,7 @@ class _NavigationViewState extends State<NavigationView> {
     }
     if (startSettled.activeBranchNavigator != null &&
         startSettled.activeBranchNavigator!.canPop() &&
-        (startBranchObs?.hasPopupRouteFor(
-              startSettled.activeBranchNavigator,
-            ) ??
+        (startBranchObs?.hasPopupRouteFor(startSettled.activeBranchNavigator) ??
             false)) {
       await startSettled.activeBranchNavigator!.maybePop();
       _scheduleSettledNavigationSync();
@@ -444,11 +442,8 @@ class _NavigationViewState extends State<NavigationView> {
   Widget build(BuildContext context) {
     final cubit = context.read<AppCubit>();
     final (isForRider, _, accountKey) = context.select(
-      (AppCubit c) => (
-        c.state.isForRider,
-        c.state.horseId,
-        _accountKeyFor(c.state),
-      ),
+      (AppCubit c) =>
+          (c.state.isForRider, c.state.horseId, _accountKeyFor(c.state)),
     );
     final router = GoRouter.of(context);
     final appState = cubit.state;
@@ -577,16 +572,18 @@ class _NavigationViewState extends State<NavigationView> {
           final theme = Theme.of(context);
           final labelStyle = theme.textTheme.labelLarge;
           final destinations = _buildDestinations(isForRider: isForRider);
-          final activeHeaderSlot = _topBarController.activeHeaderSlot;
-          final topNavFit = _measureTopNavFit(
-            availableWidth: availableWidth,
-            topNavFontSize: topNavFontSize,
-            fontFamily: labelStyle?.fontFamily,
-            fontFamilyFallback: labelStyle?.fontFamilyFallback,
-            textDirection: Directionality.of(context),
-            minHeaderCenterWidth: activeHeaderSlot?.compactWidth ?? 0,
-          );
-          final useTopNav = topNavFit.fits;
+          final frameWidth = AppTokens.desktopWorkspaceWidth(availableWidth);
+          final tabsWidth =
+              availableWidth < NavigationView.desktopTopNavBreakpoint
+              ? null
+              : _measureTabRow(
+                  availableWidth: availableWidth,
+                  frameWidth: frameWidth,
+                  font: labelStyle,
+                  fontSize: topNavFontSize,
+                  textDirection: Directionality.of(context),
+                );
+          final useTopNav = tabsWidth != null;
           final chromeStyle = _resolveChromeStyle(
             theme,
             isOceanCoralDark: isOceanCoralDarkTheme(context),
@@ -599,34 +596,42 @@ class _NavigationViewState extends State<NavigationView> {
             child: Column(
               children: [
                 if (useTopNav)
-                  ListenableBuilder(
-                    listenable: _topBarController,
-                    builder: (context, _) {
-                      final headerSlot = _topBarController.activeHeaderSlot;
-                      final decision = _resolveHeaderLayout(
-                        availableWidth: availableWidth,
-                        topNavFit: topNavFit,
-                        headerSlot: headerSlot,
-                      );
-                      return DesktopTopNavigationBar(
-                        key: const Key('desktopTopNavigationBar'),
-                        selectedIndex: widget.child.currentIndex,
-                        destinations: destinations,
-                        onDestinationSelected: _onDestinationSelected,
-                        showLeadingBack: showLeadingBack,
-                        onBackPressed: () => _handleTopNavBack(context),
-                        hasDrawerToggle:
-                            !showLeadingBack &&
-                            _topBarController.hasDrawerToggle,
-                        onDrawerToggle: _topBarController.toggleDrawer,
-                        compactBrand: decision.compactBrand,
-                        fontSize: topNavFontSize,
-                        style: chromeStyle,
-                        headerSlot: headerSlot,
-                        slotMode: decision.slotMode,
-                        showExpandedStrip: decision.showExpandedStrip,
-                      );
-                    },
+                  SafeArea(
+                    bottom: false,
+                    child: Center(
+                      heightFactor: 1,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top:
+                              availableWidth >= AppTokens.desktopInsetBreakpoint
+                              ? 8
+                              : 0,
+                        ),
+                        child: SizedBox(
+                          width: frameWidth,
+                          child: ListenableBuilder(
+                            listenable: _topBarController,
+                            builder: (context, _) => DesktopTopNavigationBar(
+                              key: const Key('desktopTopNavigationBar'),
+                              selectedIndex: widget.child.currentIndex,
+                              destinations: destinations,
+                              onDestinationSelected: _onDestinationSelected,
+                              showLeadingBack: showLeadingBack,
+                              onBackPressed: () => _handleTopNavBack(context),
+                              hasDrawerToggle:
+                                  !showLeadingBack &&
+                                  _topBarController.hasDrawerToggle,
+                              onDrawerToggle: _topBarController.toggleDrawer,
+                              availableWidth: availableWidth,
+                              tabsWidth: tabsWidth,
+                              fontSize: topNavFontSize,
+                              style: chromeStyle,
+                              headerSlot: _topBarController.activeHeaderSlot,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 Expanded(
                   child: ClipRect(
@@ -708,116 +713,6 @@ List<NavDestinationSpec> _buildDestinations({required bool isForRider}) => [
   ),
 ];
 
-class _TopNavFitResult {
-  const _TopNavFitResult({
-    required this.fits,
-    required this.compactBrand,
-    required this.buttonsWidth,
-  });
-
-  final bool fits;
-  final bool compactBrand;
-  final double buttonsWidth;
-}
-
-class _HeaderLayoutDecision {
-  const _HeaderLayoutDecision({
-    required this.compactBrand,
-    required this.slotMode,
-    required this.showExpandedStrip,
-  });
-
-  final bool compactBrand;
-  final ShellHeaderLayoutMode slotMode;
-  final bool showExpandedStrip;
-}
-
-const double _kUnifiedHeaderMaxWidth = 1440;
-const double _kBarHorizontalPadding = 24; // 12 left + 12 right
-const double _kLeadingSlotWidth = 52; // 48 leading control + 4 gap
-const double _kMinBrandGap = 12;
-const double _kMinCenterToNavGap = 12;
-const double _kFullBrandWidth = 340;
-const double _kCompactShieldWidth = 34;
-const double _kLayoutBuffer = 4;
-
-_HeaderLayoutDecision _resolveHeaderLayout({
-  required double availableWidth,
-  required _TopNavFitResult topNavFit,
-  required ShellHeaderSlotConfig? headerSlot,
-}) {
-  if (headerSlot == null) {
-    return _HeaderLayoutDecision(
-      compactBrand: topNavFit.compactBrand,
-      slotMode: ShellHeaderLayoutMode.preferred,
-      showExpandedStrip: false,
-    );
-  }
-
-  final rowWidth = math.min(availableWidth, _kUnifiedHeaderMaxWidth);
-  final fixedChrome =
-      _kBarHorizontalPadding +
-      _kLeadingSlotWidth +
-      _kMinBrandGap +
-      _kMinCenterToNavGap +
-      topNavFit.buttonsWidth +
-      _kLayoutBuffer;
-  final fullCenterSpace = rowWidth - fixedChrome - _kFullBrandWidth;
-  final compactCenterSpace = rowWidth - fixedChrome - _kCompactShieldWidth;
-
-  if (headerSlot.expandedSearchActive) {
-    if (fullCenterSpace >= headerSlot.expandedInlineMinWidth) {
-      return const _HeaderLayoutDecision(
-        compactBrand: false,
-        slotMode: ShellHeaderLayoutMode.preferred,
-        showExpandedStrip: false,
-      );
-    }
-    if (headerSlot.expandedStripBuilder != null) {
-      final keepFullBrand =
-          !topNavFit.compactBrand &&
-          fullCenterSpace >= headerSlot.compactWidth;
-      return _HeaderLayoutDecision(
-        compactBrand: !keepFullBrand,
-        slotMode: ShellHeaderLayoutMode.compactWithStrip,
-        showExpandedStrip: true,
-      );
-    }
-    return const _HeaderLayoutDecision(
-      compactBrand: true,
-      slotMode: ShellHeaderLayoutMode.compact,
-      showExpandedStrip: false,
-    );
-  }
-
-  if (fullCenterSpace >= headerSlot.preferredWidth) {
-    return const _HeaderLayoutDecision(
-      compactBrand: false,
-      slotMode: ShellHeaderLayoutMode.preferred,
-      showExpandedStrip: false,
-    );
-  }
-  if (fullCenterSpace >= headerSlot.compactWidth && !topNavFit.compactBrand) {
-    return const _HeaderLayoutDecision(
-      compactBrand: false,
-      slotMode: ShellHeaderLayoutMode.compact,
-      showExpandedStrip: false,
-    );
-  }
-  if (compactCenterSpace >= headerSlot.preferredWidth) {
-    return const _HeaderLayoutDecision(
-      compactBrand: true,
-      slotMode: ShellHeaderLayoutMode.preferred,
-      showExpandedStrip: false,
-    );
-  }
-  return const _HeaderLayoutDecision(
-    compactBrand: true,
-    slotMode: ShellHeaderLayoutMode.compact,
-    showExpandedStrip: false,
-  );
-}
-
 TextStyle _desktopNavLabelStyle({
   required String? fontFamily,
   required List<String>? fontFamilyFallback,
@@ -832,108 +727,44 @@ TextStyle _desktopNavLabelStyle({
   color: color,
 );
 
-/// Measures whether horizontal top navigation fits [availableWidth] using the
-/// wider of `Profile`/`Horse`, the active capped [topNavFontSize], bold
-/// selected text metrics, and any compact contextual tools required by the
-/// active migrated page.
-_TopNavFitResult _measureTopNavFit({
+/// Equal-width destinations have their own row. Reserve the widest label in
+/// both profile modes so changing branches cannot move the navigation.
+double? _measureTabRow({
   required double availableWidth,
-  required double topNavFontSize,
-  required String? fontFamily,
-  required List<String>? fontFamilyFallback,
+  required double frameWidth,
+  required TextStyle? font,
+  required double fontSize,
   required TextDirection textDirection,
-  double minHeaderCenterWidth = 0,
 }) {
-  if (availableWidth < NavigationView.desktopTopNavBreakpoint) {
-    return const _TopNavFitResult(
-      fits: false,
-      compactBrand: false,
-      buttonsWidth: 0,
-    );
-  }
-
-  double measureLabel(String text) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: _desktopNavLabelStyle(
-          fontFamily: fontFamily,
-          fontFamilyFallback: fontFamilyFallback,
-          fontSize: topNavFontSize,
-          selected: true,
-        ),
-      ),
-      textDirection: textDirection,
-      textScaler: TextScaler.noScaling,
-      maxLines: 1,
-    )..layout();
-    return painter.width;
-  }
-
-  final profileOrHorseWidth = measureLabel(
-    'Profile',
-  ).clamp(measureLabel('Horse'), double.infinity);
-  final labelsWidth =
-      profileOrHorseWidth +
-      measureLabel('Skill Tree') +
-      measureLabel('Resources') +
-      measureLabel('Dictionary');
-
-  // 4 destinations: icon slot (28) + gap (6) + horizontal padding (12) +
-  // 2px border on left and right (4) + subpixel slack (4) = 54 per item, plus
-  // 3 * 4px inter-item gaps.
-  const double perItemChrome = 54;
-  const double interItemGaps = 12;
-  final buttonsWidth = labelsWidth + (4 * perItemChrome) + interItemGaps;
-
-  const barHorizontalPadding = _kBarHorizontalPadding;
-  const leadingSlotWidth = _kLeadingSlotWidth;
-  const minBrandGap = _kMinBrandGap;
-  const fullBrandWidth = _kFullBrandWidth;
-  const compactShieldWidth = _kCompactShieldWidth;
-  const layoutBuffer = _kLayoutBuffer;
-
-  final minCenterExtra = minHeaderCenterWidth > 0
-      ? minHeaderCenterWidth + _kMinCenterToNavGap
-      : 0.0;
-
-  final fullRequired =
-      barHorizontalPadding +
-      leadingSlotWidth +
-      fullBrandWidth +
-      minBrandGap +
-      minCenterExtra +
-      buttonsWidth +
-      layoutBuffer;
-  if (availableWidth >= fullRequired) {
-    return _TopNavFitResult(
-      fits: true,
-      compactBrand: false,
-      buttonsWidth: buttonsWidth,
-    );
-  }
-
-  final compactRequired =
-      barHorizontalPadding +
-      leadingSlotWidth +
-      compactShieldWidth +
-      minBrandGap +
-      minCenterExtra +
-      buttonsWidth +
-      layoutBuffer;
-  if (availableWidth >= compactRequired) {
-    return _TopNavFitResult(
-      fits: true,
-      compactBrand: true,
-      buttonsWidth: buttonsWidth,
-    );
-  }
-
-  return _TopNavFitResult(
-    fits: false,
-    compactBrand: false,
-    buttonsWidth: buttonsWidth,
+  final style = _desktopNavLabelStyle(
+    fontFamily: font?.fontFamily,
+    fontFamilyFallback: font?.fontFamilyFallback,
+    fontSize: fontSize,
+    selected: true,
   );
+  final painter = TextPainter(
+    textDirection: textDirection,
+    textScaler: TextScaler.noScaling,
+    maxLines: 1,
+  );
+  var widest = 0.0;
+  for (final label in const [
+    'Profile',
+    'Horse',
+    'Skill Tree',
+    'Resources',
+    'Dictionary',
+  ]) {
+    painter
+      ..text = TextSpan(text: label, style: style)
+      ..layout();
+    widest = math.max(widest, painter.width.ceilToDouble());
+  }
+  painter.dispose();
+  // Each label needs 6px padding and a 2px focus border per side.
+  final minimum = 4 * (widest + 16);
+  if (minimum > frameWidth) return null;
+  return math.max(minimum, (availableWidth * 0.46).clamp(740.0, 920.0));
 }
 
 class NavChromeStyle {
@@ -947,10 +778,6 @@ class NavChromeStyle {
     required this.borderColor,
     required this.selectedLabelColor,
     required this.unselectedColor,
-    required this.selectedIconColor,
-    required this.selectedIconPillColor,
-    required this.indicatorColor,
-    required this.useLightSelectedPill,
   });
 
   final bool isOceanCoralDark;
@@ -962,10 +789,11 @@ class NavChromeStyle {
   final Color? borderColor;
   final Color selectedLabelColor;
   final Color unselectedColor;
-  final Color selectedIconColor;
-  final Color? selectedIconPillColor;
-  final Color indicatorColor;
-  final bool useLightSelectedPill;
+
+  // Classic's dark icon ink is intended for the phone's pale selection
+  // pill. On the desktop gradient use the light coral directly.
+  Color get desktopAccent =>
+      isMainLight ? ClassicBlueGray.selected : selectedLabelColor;
 
   ShellHeaderChromeColors toHeaderChromeColors() => ShellHeaderChromeColors(
     foreground: Colors.white,
@@ -1030,10 +858,6 @@ NavChromeStyle _resolveChromeStyle(
       borderColor: ColorConst.dividerDarkBlueGrey,
       selectedLabelColor: ColorConst.mainAccentDark,
       unselectedColor: ColorConst.darkMuted,
-      selectedIconColor: ColorConst.mainAccentDark,
-      selectedIconPillColor: null,
-      indicatorColor: ColorConst.mainAccentDark,
-      useLightSelectedPill: false,
     );
   }
 
@@ -1048,15 +872,11 @@ NavChromeStyle _resolveChromeStyle(
       borderColor: Color(0xFF1F333E),
       selectedLabelColor: ClassicBlueGray.bottomNavSelectedLabel,
       unselectedColor: ClassicBlueGray.bottomNavUnselected,
-      selectedIconColor: ClassicBlueGray.selectedInk,
-      selectedIconPillColor: ClassicBlueGray.selected,
-      indicatorColor: ClassicBlueGray.selected,
-      useLightSelectedPill: true,
     );
   }
 
   // Seasonal themes: preserve chrome identity with white selected text,
-  // high-contrast inactive text (>= 4.5:1), and checked primaryContainer pill.
+  // and high-contrast inactive text (>= 4.5:1).
   return NavChromeStyle(
     isOceanCoralDark: false,
     isMainLight: false,
@@ -1071,15 +891,11 @@ NavChromeStyle _resolveChromeStyle(
     unselectedColor: isSeasonalLight || bottomNavGradient != null
         ? const Color(0xFFEAF1F4)
         : (theme.bottomNavigationBarTheme.unselectedItemColor ?? Colors.white),
-    selectedIconColor: theme.colorScheme.onPrimaryContainer,
-    selectedIconPillColor: theme.colorScheme.primaryContainer,
-    indicatorColor: theme.colorScheme.primaryContainer,
-    useLightSelectedPill: true,
   );
 }
 
-/// Persistent full-width desktop top navigation bar shown at >= 900 logical
-/// pixels when destinations and brand fit comfortably without crowding.
+/// One stationary gradient for contextual tools and the four branch tabs.
+/// The router remains the only source of selection and history.
 class DesktopTopNavigationBar extends StatelessWidget {
   const DesktopTopNavigationBar({
     super.key,
@@ -1090,12 +906,11 @@ class DesktopTopNavigationBar extends StatelessWidget {
     this.onBackPressed,
     this.hasDrawerToggle = false,
     this.onDrawerToggle,
-    required this.compactBrand,
+    required this.availableWidth,
+    required this.tabsWidth,
     required this.fontSize,
     required this.style,
     this.headerSlot,
-    this.slotMode = ShellHeaderLayoutMode.preferred,
-    this.showExpandedStrip = false,
   });
 
   final int selectedIndex;
@@ -1105,19 +920,18 @@ class DesktopTopNavigationBar extends StatelessWidget {
   final VoidCallback? onBackPressed;
   final bool hasDrawerToggle;
   final VoidCallback? onDrawerToggle;
-  final bool compactBrand;
+  final double availableWidth;
+  final double tabsWidth;
   final double fontSize;
   final NavChromeStyle style;
   final ShellHeaderSlotConfig? headerSlot;
-  final ShellHeaderLayoutMode slotMode;
-  final bool showExpandedStrip;
 
   @override
   Widget build(BuildContext context) {
-    final borderSide = style.borderColor == null
-        ? BorderSide.none
-        : BorderSide(color: style.borderColor!);
-
+    final inset = availableWidth >= AppTokens.desktopInsetBreakpoint;
+    final rise = ((availableWidth - AppTokens.desktopInsetBreakpoint) / 1000)
+        .clamp(0.0, 1.0);
+    final colors = style.toHeaderChromeColors();
     final leadingButtonStyle = IconButton.styleFrom(
       minimumSize: const Size(48, 48),
       fixedSize: const Size(48, 48),
@@ -1150,57 +964,6 @@ class DesktopTopNavigationBar extends StatelessWidget {
       leadingSlot = const SizedBox(width: 48, height: 48);
     }
 
-    final Widget brandLockup = Semantics(
-      label: "Horse & Rider's Companion",
-      child: ExcludeSemantics(
-        child: compactBrand
-            ? const Image(
-                key: Key('desktopTopNavCompactLogo'),
-                color: Colors.white,
-                fit: BoxFit.contain,
-                image: AssetImage('assets/horse_logo.png'),
-                height: 32,
-                width: 32,
-              )
-            : const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image(
-                    key: Key('desktopTopNavLogo'),
-                    color: Colors.white,
-                    fit: BoxFit.contain,
-                    image: AssetImage('assets/horse_logo.png'),
-                    height: 32,
-                    width: 32,
-                  ),
-                  SizedBox(width: 8),
-                  Image(
-                    key: Key('desktopTopNavWordmark'),
-                    color: Colors.white,
-                    fit: BoxFit.contain,
-                    image: AssetImage('assets/horse_text.png'),
-                    height: 22,
-                  ),
-                ],
-              ),
-      ),
-    );
-
-    final chromeColors = style.toHeaderChromeColors();
-    final centerSlot = headerSlot == null
-        ? const Spacer()
-        : Expanded(
-            child: Center(
-              heightFactor: 1,
-              child: headerSlot!.builder(context, slotMode, chromeColors),
-            ),
-          );
-    final expandedStrip =
-        showExpandedStrip && headerSlot?.expandedStripBuilder != null
-        ? headerSlot!.expandedStripBuilder!(context, chromeColors)
-        : null;
-    final motionDuration = AppTokens.motionDuration(context);
-
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -1208,98 +971,185 @@ class DesktopTopNavigationBar extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: style.topBarGradient,
           color: style.topBarGradient == null ? style.backgroundColor : null,
-          border: Border(bottom: borderSide),
+          borderRadius: inset ? BorderRadius.circular(20) : null,
+          border: inset
+              ? Border.all(color: Colors.white.withValues(alpha: 0.15))
+              : Border(
+                  bottom: BorderSide(
+                    color: style.borderColor ?? Colors.transparent,
+                  ),
+                ),
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: SafeArea(
-            bottom: false,
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: _kUnifiedHeaderMaxWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (headerSlot?.semanticHeading case final String heading
+                  when heading.isNotEmpty)
+                Semantics(
+                  header: true,
+                  label: heading,
+                  child: const SizedBox.shrink(),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (headerSlot?.semanticHeading case final String heading
-                        when heading.isNotEmpty)
-                      Semantics(
-                        header: true,
-                        label: heading,
-                        child: const SizedBox.shrink(),
-                      ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 70),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        child: Row(
-                          children: [
-                            leadingSlot,
-                            const SizedBox(width: 4),
-                            brandLockup,
-                            const SizedBox(width: 12),
-                            centerSlot,
-                            const SizedBox(width: 12),
-                            FocusTraversalGroup(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  for (
-                                    var i = 0;
-                                    i < destinations.length;
-                                    i++
-                                  ) ...[
-                                    if (i > 0) const SizedBox(width: 4),
-                                    _DesktopNavDestinationButton(
-                                      key: Key('desktopNavDestination_$i'),
-                                      spec: destinations[i],
-                                      selected: i == selectedIndex,
-                                      fontSize: fontSize,
-                                      style: style,
-                                      onPressed: () => onDestinationSelected(i),
-                                    ),
-                                  ],
-                                ],
-                              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: 62 + rise * 6),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final slot = headerSlot;
+                      final search = slot?.searchBuilder;
+                      const gap = 12.0;
+                      final sideMin = math.max<double>(
+                        48,
+                        slot?.compactWidth ?? 0,
+                      );
+                      final centerMax =
+                          constraints.maxWidth - 2 * (sideMin + gap);
+                      final shield = 32 + rise * 8;
+                      final wordmark = 320 + rise * 80;
+                      final fullBrandWidth = shield + 8 + wordmark;
+                      final compact = centerMax < fullBrandWidth;
+                      final centerWidth = search != null
+                          ? math.min<double>(centerMax, 560)
+                          : compact
+                          ? shield
+                          : fullBrandWidth;
+                      final sideWidth =
+                          (constraints.maxWidth - centerWidth) / 2 - gap;
+                      final mode = sideWidth >= (slot?.preferredWidth ?? 0)
+                          ? ShellHeaderLayoutMode.preferred
+                          : ShellHeaderLayoutMode.compact;
+
+                      // Equal sides keep the brand centered independently of
+                      // Back, drawer, permissions, and the active page tools.
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              heightFactor: 1,
+                              child: leadingSlot,
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    AnimatedSize(
-                      duration: motionDuration,
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: expandedStrip == null
-                          ? const SizedBox.shrink()
-                          : Semantics(
-                              container: true,
-                              explicitChildNodes: true,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  12,
-                                  0,
-                                  12,
-                                  10,
+                          ),
+                          const SizedBox(width: gap),
+                          SizedBox(
+                            width: centerWidth,
+                            child:
+                                search?.call(context, colors) ??
+                                _DesktopBrand(
+                                  shield: shield,
+                                  wordmark: compact ? null : wordmark,
                                 ),
-                                child: expandedStrip,
-                              ),
+                          ),
+                          const SizedBox(width: gap),
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              heightFactor: 1,
+                              child: slot?.builder(context, mode, colors),
                             ),
-                    ),
-                  ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
+              FocusTraversalGroup(
+                child: SizedBox(
+                  width: tabsWidth,
+                  child: Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                      Row(
+                        children: [
+                          for (var i = 0; i < destinations.length; i++)
+                            Expanded(
+                              child: _DesktopNavDestinationButton(
+                                key: Key('desktopNavDestination_$i'),
+                                spec: destinations[i],
+                                selected: i == selectedIndex,
+                                fontSize: fontSize,
+                                style: style,
+                                onPressed: () => onDestinationSelected(i),
+                              ),
+                            ),
+                        ],
+                      ),
+                      AnimatedPositionedDirectional(
+                        duration: AppTokens.motionDuration(context),
+                        curve: Curves.easeOutCubic,
+                        start:
+                            (selectedIndex + 0.5) *
+                                tabsWidth /
+                                destinations.length -
+                            38,
+                        bottom: 0,
+                        child: IgnorePointer(
+                          child: Container(
+                            key: const Key('desktopTabIndicator'),
+                            width: 76,
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: style.desktopAccent,
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(4),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+class _DesktopBrand extends StatelessWidget {
+  const _DesktopBrand({required this.shield, required this.wordmark});
+
+  final double shield;
+  final double? wordmark;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    key: const Key('desktopBrand'),
+    label: "Horse & Rider's Companion",
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image(
+          key: wordmark == null
+              ? const Key('desktopTopNavCompactLogo')
+              : const Key('desktopTopNavLogo'),
+          color: Colors.white,
+          image: const AssetImage('assets/horse_logo.png'),
+          width: shield,
+          height: shield,
+        ),
+        if (wordmark case final width?) ...[
+          const SizedBox(width: 8),
+          Image(
+            key: const Key('desktopTopNavWordmark'),
+            color: Colors.white,
+            fit: BoxFit.contain,
+            image: const AssetImage('assets/horse_text.png'),
+            width: width,
+            height: width * 165 / 2240,
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class _DesktopNavDestinationButton extends StatefulWidget {
@@ -1332,46 +1182,17 @@ class _DesktopNavDestinationButtonState
   Widget build(BuildContext context) {
     final isSelected = widget.selected;
     final style = widget.style;
-    final labelColor = isSelected
-        ? style.selectedLabelColor
-        : style.unselectedColor;
-    final iconColor = isSelected
-        ? (style.useLightSelectedPill
-              ? style.selectedIconColor
-              : style.selectedLabelColor)
-        : style.unselectedColor;
-
-    final iconWidget = NavSvgIcon(
-      isSelected ? widget.spec.selectedAsset : widget.spec.deselectedAsset,
-      size: 20,
-      color: iconColor,
-    );
-
-    final Widget iconBox = KeyedSubtree(
+    final labelColor = isSelected ? style.desktopAccent : style.unselectedColor;
+    final iconBox = KeyedSubtree(
       key: widget.spec.tourKey,
-      child: Container(
-        width: 28,
-        height: 28,
-        alignment: Alignment.center,
-        decoration: isSelected && style.selectedIconPillColor != null
-            ? BoxDecoration(
-                color: style.selectedIconPillColor,
-                borderRadius: BorderRadius.circular(14),
-              )
-            : null,
-        child: iconWidget,
+      child: NavSvgIcon(
+        isSelected ? widget.spec.selectedAsset : widget.spec.deselectedAsset,
+        size: 25,
+        color: labelColor,
       ),
     );
-
-    final indicatorDuration = AppTokens.motionDuration(context);
-
-    // Use darkened scrims instead of semi-opaque white washes so label contrast
-    // stays >= 4.5:1 across hovered, focused, and selected states in all
-    // themes.
     final backgroundColor = _hovered
         ? Colors.black.withValues(alpha: 0.24)
-        : isSelected
-        ? Colors.black.withValues(alpha: 0.16)
         : Colors.transparent;
 
     final theme = Theme.of(context);
@@ -1404,8 +1225,11 @@ class _DesktopNavDestinationButtonState
           highlightColor: Colors.black.withValues(alpha: 0.18),
           splashColor: Colors.black.withValues(alpha: 0.16),
           child: Container(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.desktopTabMinHeight,
+            ),
+            padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
             decoration: BoxDecoration(
               color: backgroundColor,
               borderRadius: BorderRadius.circular(10),
@@ -1418,31 +1242,13 @@ class _DesktopNavDestinationButtonState
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      iconBox,
-                      const SizedBox(width: 6),
-                      Text(
-                        widget.spec.label,
-                        textScaler: TextScaler.noScaling,
-                        maxLines: 1,
-                        style: labelStyle,
-                      ),
-                    ],
-                  ),
+                  iconBox,
                   const SizedBox(height: 3),
-                  AnimatedContainer(
-                    duration: indicatorDuration,
-                    curve: Curves.easeOutCubic,
-                    height: 2.5,
-                    width: isSelected ? 28 : 0,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? style.indicatorColor
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+                  Text(
+                    widget.spec.label,
+                    textScaler: TextScaler.noScaling,
+                    maxLines: 1,
+                    style: labelStyle,
                   ),
                 ],
               ),
@@ -1554,10 +1360,7 @@ class _PhoneBottomNavigationBar extends StatelessWidget {
 }
 
 class _ShellContentProxy extends InheritedWidget {
-  const _ShellContentProxy({
-    required this.childContent,
-    required super.child,
-  });
+  const _ShellContentProxy({required this.childContent, required super.child});
 
   final Widget childContent;
 

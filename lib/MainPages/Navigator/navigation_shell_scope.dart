@@ -10,8 +10,8 @@ typedef ShellBackHandler = FutureOr<bool> Function();
 enum ShellBackHandleResult { handled, notHandled, abortedStale }
 
 /// Responsive density chosen for a page's contextual tools inside the unified
-/// desktop header based on live measured available center width.
-enum ShellHeaderLayoutMode { preferred, compact, compactWithStrip }
+/// desktop header based on the space beside the centered brand.
+enum ShellHeaderLayoutMode { preferred, compact }
 
 /// High-contrast foreground and translucent pill colors derived from the active
 /// `DesktopTopNavigationBar` gradient chrome.
@@ -39,45 +39,40 @@ class ShellHeaderChromeColors {
   final Color inputBorder;
 }
 
-typedef ShellHeaderSlotBuilder = Widget Function(
-  BuildContext context,
-  ShellHeaderLayoutMode mode,
-  ShellHeaderChromeColors colors,
-);
+typedef ShellHeaderSlotBuilder =
+    Widget Function(
+      BuildContext context,
+      ShellHeaderLayoutMode mode,
+      ShellHeaderChromeColors colors,
+    );
 
-typedef ShellHeaderStripBuilder = Widget Function(
-  BuildContext context,
-  ShellHeaderChromeColors colors,
-);
+typedef ShellHeaderSearchBuilder =
+    Widget Function(BuildContext context, ShellHeaderChromeColors colors);
 
-/// Declarative configuration contributed by a migrated page for the center
-/// contextual slot of the unified desktop header.
+/// Contextual tools contributed by the active page to the end of row one.
 class ShellHeaderSlotConfig {
   const ShellHeaderSlotConfig({
     required this.preferredWidth,
     required this.compactWidth,
     required this.builder,
-    this.expandedInlineMinWidth = 352,
-    this.expandedSearchActive = false,
-    this.expandedStripBuilder,
+    this.searchBuilder,
     this.semanticHeading,
     this.revisionKey,
   });
 
   final double preferredWidth;
   final double compactWidth;
-  final double expandedInlineMinWidth;
-  final bool expandedSearchActive;
   final ShellHeaderSlotBuilder builder;
-  final ShellHeaderStripBuilder? expandedStripBuilder;
+
+  /// An open search temporarily occupies the brand's position in row one.
+  final ShellHeaderSearchBuilder? searchBuilder;
   final String? semanticHeading;
   final Object? revisionKey;
 
   bool sameLayoutSignature(ShellHeaderSlotConfig other) =>
       preferredWidth == other.preferredWidth &&
       compactWidth == other.compactWidth &&
-      expandedInlineMinWidth == other.expandedInlineMinWidth &&
-      expandedSearchActive == other.expandedSearchActive &&
+      (searchBuilder == null) == (other.searchBuilder == null) &&
       semanticHeading == other.semanticHeading &&
       revisionKey == other.revisionKey;
 }
@@ -329,9 +324,7 @@ class ShellTopBarController extends ChangeNotifier {
         previousSlotEntry?.config.revisionKey !=
             nextSlotEntry?.config.revisionKey;
     if (contextChanged &&
-        (previousHasDrawer != nextHasDrawer ||
-            accountChanged ||
-            slotChanged)) {
+        (previousHasDrawer != nextHasDrawer || accountChanged || slotChanged)) {
       _safeNotifyListeners();
     }
   }

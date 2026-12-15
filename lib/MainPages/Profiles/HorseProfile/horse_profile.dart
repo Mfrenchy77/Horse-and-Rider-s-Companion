@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_search_button.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_skills.dart';
-import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/Widgets/horse_profile_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/Widgets/horse_profile_primary_view.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/profile_layout.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/profile_scaffold.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -21,14 +21,13 @@ class HorseProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = context.select((AppCubit cubit) => cubit.state);
     final isOwnerOrLinked = canViewPrivateHorseDetails(appState, horseProfile);
-    return Scaffold(
-      appBar: ThemedAppBar(
-        title: const Text('Horse profile'),
-        actions: const [
-          ProfileSearchButton(key: Key('HorseSearchButton')),
-          HorseProfileOverFlowMenu(key: Key('HorseProfileOverFlowMenu')),
-        ],
-      ),
+    return ProfileScaffold(
+      profileId: horseProfile.id,
+      title: 'Horse profile',
+      actions: const [
+        ProfileSearchButton(key: Key('HorseSearchButton')),
+        HorseProfileOverFlowMenu(key: Key('HorseProfileOverFlowMenu')),
+      ],
       body: AppScaffoldBackdrop(
         child: isOwnerOrLinked
             ? ProfileLayout(

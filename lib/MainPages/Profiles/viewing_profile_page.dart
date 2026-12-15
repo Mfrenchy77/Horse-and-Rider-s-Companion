@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/loading_page.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/rider_profile.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -81,7 +82,9 @@ class _ViewingProfilePageState extends State<ViewingProfilePage> {
               ? state.errorMessage
               : 'This rider profile is unavailable or could not be loaded.';
           return Scaffold(
-            appBar: ThemedAppBar(title: const Text('Rider profile')),
+            appBar: NavigationShellScope.usesTopNavigationOf(context)
+                ? null
+                : ThemedAppBar(title: const Text('Rider profile')),
             body: AppScaffoldBackdrop(
               child: Center(
                 child: ConstrainedBox(

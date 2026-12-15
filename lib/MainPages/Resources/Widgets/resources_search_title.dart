@@ -335,8 +335,15 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
     const margin = 8.0;
     final safeLeft = overlayRectInField.left + margin;
     final safeRight = overlayRectInField.right - margin;
-    final dropdownWidth = math.min<double>(420, safeRight - safeLeft);
-    final top = fieldSize.height + 6;
+    final inHeader = widget.chromeColors != null;
+    final dropdownWidth = math.min<double>(
+      inHeader ? fieldSize.width : 420,
+      safeRight - safeLeft,
+    );
+    // The wide header has a row of destinations below the input. Leave
+    // those targets reachable while autocomplete is open.
+    final top =
+        fieldSize.height + (inHeader ? AppTokens.desktopTabMinHeight + 12 : 6);
     final maxDropdownHeight = math.min<double>(
       300,
       overlayRectInField.bottom - top,
@@ -390,7 +397,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                       clipBehavior: Clip.antiAlias,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: 420,
+                          maxWidth: dropdownWidth,
                           maxHeight: maxDropdownHeight,
                         ),
                         child: SingleChildScrollView(

@@ -761,7 +761,7 @@ void main() {
 
   testWidgets(
     'Article Editor routes target root navigator (full-screen over shell), '
-    'desktop rail includes Dictionary, and Horse mode preserves active Horse '
+    'desktop tabs includes Dictionary, and Horse mode preserves active Horse '
     'Profile on root Back',
     (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -1051,7 +1051,7 @@ void main() {
   );
 
   testWidgets(
-    'Full-screen /Resources/Write/:draftId covers desktop rail, guards dirty '
+    'Full-screen /Resources/Write/:draftId covers desktop tabs, guards dirty '
     'edits when cloud save fails, and preserves device recovery copy',
     (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -1196,7 +1196,7 @@ void main() {
 
   testWidgets(
     'Desktop top bar honors 900px breakpoint, preserves 48px targets, and '
-    'falls back from wordmark to compact shield to bottom nav before crowding',
+    'keeps the full brand at 900px and accounts for safe insets',
     (tester) async {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
@@ -1225,19 +1225,17 @@ void main() {
         expect(find.byType(DesktopTopNavigationBar), findsNothing);
       }
 
-      // Desktop widths >= 900 show DesktopTopNavigationBar. Guest Home
-      // integrates its compact action pair into the center slot (compact
-      // shield at 900px, full wordmark from 1024px+). Skill Tree reserves
-      // room for one menu in the same header.
+      // The four destinations have their own row, freeing space for the
+      // centered brand regardless of which branch supplies actions.
       tester.view.physicalSize = const Size(900, 800);
       await tester.pumpWidget(buildApp(router));
       await pumpFrames(tester);
       expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
       expect(find.byType(BottomNavigationBar), findsNothing);
-      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavLogo')), findsOneWidget);
       router.go(SkillTreePage.path);
       await pumpFrames(tester);
-      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavLogo')), findsOneWidget);
       expect(
         find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
         findsOneWidget,
@@ -1280,13 +1278,13 @@ void main() {
       }
 
       // At 900px and 2.0x system text: nav labels cap at 1.2x (16.8px) and
-      // brand gracefully swaps to the compact horse shield before crowding.
+      // full brand still fits above the labels.
       tester.view.physicalSize = const Size(900, 800);
       await tester.pumpWidget(buildApp(router, textScale: 2));
       await pumpFrames(tester);
       expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
-      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
-      expect(find.byKey(const Key('desktopTopNavWordmark')), findsNothing);
+      expect(find.byKey(const Key('desktopTopNavLogo')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
       final skillTreeLabel = tester.widget<Text>(find.text('Skill Tree'));
       expect(skillTreeLabel.style?.fontSize, closeTo(16.8, 0.01));
       expect(tester.takeException(), isNull);
@@ -1306,6 +1304,73 @@ void main() {
   );
 
   testWidgets(
+    'Option A uses one centered, bounded header and a selected tab indicator',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+      const safe = EdgeInsets.only(left: 30, right: 10, top: 16);
+      final bar = find.byType(DesktopTopNavigationBar);
+      final brand = find.byKey(const Key('desktopBrand'));
+      final marker = find.byKey(const Key('desktopTabIndicator'));
+      var lastBrandWidth = 0.0;
+      for (final width in [900.0, 1179.0, 1180.0, 1440.0, 2194.0, 3840.0]) {
+        tester.view.physicalSize = Size(width + safe.horizontal, 900);
+        await tester.pumpWidget(
+          buildApp(router, viewPadding: safe, textScale: 2),
+        );
+        await pumpFrames(tester);
+        final frame = tester.getRect(bar);
+        final logo = tester.getRect(brand);
+        expect(frame.center.dx, closeTo(safe.left + width / 2, 0.05));
+        expect(frame.top, width < 1180 ? 16 : 24);
+        expect(
+          frame.width,
+          closeTo(width < 1180 ? width : math.min(1600, width * .96), .05),
+        );
+        expect(logo.center.dx, closeTo(frame.center.dx, .05));
+        expect(logo.width, greaterThanOrEqualTo(lastBrandWidth));
+        expect(logo.width, width >= 2194 ? 448 : lessThan(448));
+        lastBrandWidth = logo.width;
+        final tabs = [
+          for (var i = 0; i < 4; i++)
+            tester.getRect(find.byKey(Key('desktopNavDestination_$i'))),
+        ];
+        expect(tabs.first.top, greaterThan(logo.bottom));
+        for (final tab in tabs) {
+          expect(tab.width, closeTo(tabs.first.width, .05));
+          expect(tab.height, greaterThanOrEqualTo(48));
+        }
+        expect(
+          (tabs.first.left + tabs.last.right) / 2,
+          closeTo(frame.center.dx, .05),
+        );
+        expect(
+          tester.getRect(marker).center.dx,
+          closeTo(tabs.first.center.dx, .05),
+        );
+        expect(tester.takeException(), isNull);
+      }
+      for (final index in [1, 2, 3, 0]) {
+        final tab = find.byKey(Key('desktopNavDestination_$index'));
+        await tester.tap(tab);
+        await pumpFrames(tester);
+        expect(
+          tester.getRect(marker).center.dx,
+          closeTo(tester.getCenter(tab).dx, .05),
+        );
+        expect(tester.getRect(brand).center.dx, tester.getRect(bar).center.dx);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets(
     'Desktop top bar keeps >= 4.5:1 label contrast across OceanCoral, '
     'ClassicBlueGray Option 1b, and Seasonal themes',
     (tester) async {
@@ -1320,83 +1385,61 @@ void main() {
       );
       addTearDown(router.dispose);
 
-      // 1. Dark OceanCoral
-      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
-      await pumpFrames(tester);
-      var bar = tester.widget<DesktopTopNavigationBar>(
-        find.byType(DesktopTopNavigationBar),
-      );
-      final oceanBg =
-          (bar.style.topBarGradient! as LinearGradient).colors.first;
-      expect(
-        _contrastRatio(bar.style.selectedLabelColor, oceanBg),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(
-        _contrastRatio(bar.style.unselectedColor, oceanBg),
-        greaterThanOrEqualTo(4.5),
-      );
-
-      // 2. Light ClassicBlueGray Option 1b
-      await tester.pumpWidget(buildApp(router, theme: mainThemeLight));
-      await pumpFrames(tester);
-      bar = tester.widget<DesktopTopNavigationBar>(
-        find.byType(DesktopTopNavigationBar),
-      );
-      for (final stop in ClassicBlueGray.bottomNav.colors) {
-        expect(
-          _contrastRatio(bar.style.selectedLabelColor, stop),
-          greaterThanOrEqualTo(4.5),
-        );
-        expect(
-          _contrastRatio(bar.style.unselectedColor, stop),
-          greaterThanOrEqualTo(4.5),
-        );
-      }
-      expect(
-        _contrastRatio(
-          bar.style.selectedIconColor,
-          bar.style.selectedIconPillColor!,
-        ),
-        greaterThanOrEqualTo(4.5),
-      );
-
-      // 3. Seasonal dark & light themes
-      for (final seasonal in [
+      // Compare the rendered label, SVG tint and the underline to every
+      // gradient stop. The phone's selected icon pill has a separate test.
+      for (final theme in [
+        mainThemeDark,
+        mainThemeLight,
         springThemeDark,
         springTheme,
         summerTheme,
+        summerThemeDark,
         autumnThemeDark,
+        halloweenTheme,
       ]) {
-        await tester.pumpWidget(buildApp(router, theme: seasonal));
+        await tester.pumpWidget(buildApp(router, theme: theme));
         await pumpFrames(tester);
-        bar = tester.widget<DesktopTopNavigationBar>(
+        final bar = tester.widget<DesktopTopNavigationBar>(
           find.byType(DesktopTopNavigationBar),
         );
+        final selected = tester.widget<Text>(
+          find.descendant(
+            of: find.byKey(const Key('desktopNavDestination_0')),
+            matching: find.byType(Text),
+          ),
+        );
+        final label = selected.style!.color!;
+        final inactive = tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const Key('desktopNavDestination_2')),
+                matching: find.byType(Text),
+              ),
+            )
+            .style!
+            .color!;
+        final activeIcon = tester.widget<NavSvgIcon>(
+          find.descendant(
+            of: find.byKey(const Key('desktopNavDestination_0')),
+            matching: find.byType(NavSvgIcon),
+          ),
+        );
+        final indicator = tester.widget<Container>(
+          find.byKey(const Key('desktopTabIndicator')),
+        );
+        expect(activeIcon.color, label);
+        expect((indicator.decoration! as BoxDecoration).color, label);
         for (final stop
             in (bar.style.topBarGradient! as LinearGradient).colors) {
-          expect(
-            _contrastRatio(bar.style.selectedLabelColor, stop),
-            greaterThanOrEqualTo(4.5),
-          );
-          expect(
-            _contrastRatio(bar.style.unselectedColor, stop),
-            greaterThanOrEqualTo(4.5),
-          );
+          expect(_contrastRatio(label, stop), greaterThanOrEqualTo(4.5));
+          expect(_contrastRatio(inactive, stop), greaterThanOrEqualTo(4.5));
         }
-        expect(
-          _contrastRatio(
-            bar.style.selectedIconColor,
-            bar.style.selectedIconPillColor!,
-          ),
-          greaterThanOrEqualTo(4.5),
-        );
       }
     },
   );
 
   testWidgets(
-    'Desktop Resources integrates ShellPageToolbar without duplicate wordmark, '
+    'Desktop Resources shares a header without duplicate wordmark, '
     'preserves Search query across 900px resize, supports Escape & keyboard '
     'nav, and keeps standalone ResourcesView unchanged',
     (tester) async {
@@ -1480,7 +1523,7 @@ void main() {
           of: find.byType(DesktopTopNavigationBar),
           matching: find.byKey(const Key('resourcesSortControl')),
         ),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.descendant(
@@ -1653,7 +1696,7 @@ void main() {
       );
 
       // 4. 900x800 @ 1.0x (exact breakpoint with full wordmark) and @ 2.0x
-      //    (compact horse shield + wrapped Resources toolbar).
+      //    (centered brand + navigation tabs).
       tester.view.physicalSize = const Size(900, 800);
       await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
       await pumpFrames(tester);
@@ -1674,7 +1717,7 @@ void main() {
       await captureBoundaryArtifact(
         tester,
         find.byKey(const ValueKey('fourNavShot')),
-        'widget_900x800_2x_compact_shield.png',
+        'widget_900x800_2x_full_brand.png',
       );
 
       // 5. 1024x768 Horse mode — Skill Tree selected.
@@ -1813,10 +1856,10 @@ void main() {
         isTrue,
       );
 
-      // F4: Sort pill has >= 48px height, toolbar stays pinned on scroll, and
+      // F4: The menu has >= 48px height, toolbar stays pinned on scroll, and
       // scroll offset survives crossing the 900px resize breakpoint.
       expect(
-        tester.getRect(find.byKey(const Key('resourcesSortControl'))).height,
+        tester.getRect(find.byKey(const Key('resourcesOverflowMenu'))).height,
         greaterThanOrEqualTo(48),
       );
       final scrollFinder = find.descendant(
@@ -1874,12 +1917,11 @@ void main() {
       expect(appCubit.state.resourceSearchQuery, isEmpty);
       final searchOpener = find.byKey(const Key('appBarSearchButton'));
       expect(searchOpener, findsOneWidget);
-      expect(
-        FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<ShellChromePillButton>()
-            ?.key,
-        const Key('appBarSearchButton'),
+      final openerIcon = find.descendant(
+        of: searchOpener,
+        matching: find.byIcon(Icons.search),
       );
+      expect(Focus.of(tester.element(openerIcon)).hasFocus, isTrue);
 
       // Root Back in top bar jumps straight to Profile/Home root (not /Settings).
       await tester.tap(backBtn);
@@ -2136,14 +2178,12 @@ void main() {
       expect(overflowSize.width, greaterThanOrEqualTo(48));
       expect(overflowSize.height, greaterThanOrEqualTo(48));
 
-      // Sort announces label once without duplicate child text.
-      final sortSemantics = tester.getSemantics(
-        find.byKey(const Key('resourcesSortControl')),
-      );
+      // A single overflow target names the active ordering.
       expect(
-        sortSemantics.getSemanticsData().label,
-        'Sort resources, currently Most Recent',
+        find.byTooltip('Resources menu, sort and filter: Most Recent'),
+        findsOneWidget,
       );
+      expect(find.byKey(const Key('resourcesSortControl')), findsNothing);
 
       // Narrow viewports (390 & 899 @ 2.0x) restore focus on Escape.
       for (final width in [390.0, 899.0]) {
@@ -2322,8 +2362,8 @@ void main() {
   );
 
   testWidgets(
-    'Increment 2: unified desktop header (~70px) integrates Resources Search '
-    'inline & continuation strip, suggestions, Sort, '
+    'Two-row desktop header integrates Resources Search '
+    'inline, suggestions, Sort, '
     'Overflow, and refined full-screen Resources layout',
     (tester) async {
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -2381,20 +2421,20 @@ void main() {
       router.go(ResourcesPage.path);
       await pumpFrames(tester);
 
-      // 1. Unified single header at ~70px, no ThemedAppBar or ShellPageToolbar.
+      // 1. One two-row header, no ThemedAppBar or ShellPageToolbar.
       final barRect = tester.getRect(find.byType(DesktopTopNavigationBar));
-      expect(barRect.height, inInclusiveRange(66.0, 74.0));
+      expect(barRect.height, inInclusiveRange(126.0, 138.0));
       expect(find.byType(ThemedAppBar), findsNothing);
       expect(find.byType(ShellPageToolbar), findsNothing);
       expect(
         find.descendant(
           of: find.byType(DesktopTopNavigationBar),
-          matching: find.text('Search resources…'),
+          matching: find.byKey(const Key('appBarSearchButton')),
         ),
         findsOneWidget,
       );
 
-      // Center tools sit between brand wordmark and navigation items.
+      // Tools sit to the right of branding. Destinations sit below both.
       final brandRect = tester.getRect(
         find.byKey(const Key('desktopTopNavWordmark')),
       );
@@ -2405,7 +2445,9 @@ void main() {
         find.byKey(const Key('desktopNavDestination_0')),
       );
       expect(toolsRect.left, greaterThanOrEqualTo(brandRect.right));
-      expect(toolsRect.right, lessThanOrEqualTo(nav0Rect.left));
+      expect(toolsRect.bottom, lessThanOrEqualTo(nav0Rect.top));
+      expect(brandRect.bottom, lessThan(nav0Rect.top));
+      expect(toolsRect.right, closeTo(barRect.right - 12, 0.1));
 
       // 2. Full-screen Resources refinements at 1440px & 1920px:
       // Inline New pill beside title, no viewport-edge CornerBanner, Details
@@ -2439,7 +2481,7 @@ void main() {
       expect(fabRect.right, lessThanOrEqualTo(contentRightEdge));
       expect(fabRect.right, greaterThan(1480));
 
-      // 3. Open inline Search at 1280x800: fits inside ~70px single bar.
+      // 3. Search takes the brand slot without introducing a third row.
       tester.view.physicalSize = const Size(1280, 800);
       await pumpFrames(tester);
       await tester.tap(find.byKey(const Key('appBarSearchButton')));
@@ -2447,7 +2489,7 @@ void main() {
       final expanded1280Bar = tester.getRect(
         find.byType(DesktopTopNavigationBar),
       );
-      expect(expanded1280Bar.height, inInclusiveRange(66.0, 74.0));
+      expect(expanded1280Bar.height, inInclusiveRange(126.0, 138.0));
       expect(
         find.descendant(
           of: find.byType(DesktopTopNavigationBar),
@@ -2461,12 +2503,30 @@ void main() {
       await pumpFrames(tester);
       expect(find.text('Supple Shoulder-In Prep'), findsWidgets);
 
-      // Resize to 900x800 -> integrates same-gradient continuation strip.
+      final search = find.byKey(const Key('resourcesSearchTitle'));
+      final beforeResize = tester.element(search);
+      expect(find.byKey(const Key('desktopBrand')), findsNothing);
+      expect(tester.getRect(search).center.dx, closeTo(640, 0.1));
+      // Keep the same focused input across the inset and full-width layouts.
       tester.view.physicalSize = const Size(900, 800);
       await pumpFrames(tester);
-      final stripBar = tester.getRect(find.byType(DesktopTopNavigationBar));
-      expect(stripBar.height, greaterThan(95));
+      final fullWidthBar = tester.getRect(find.byType(DesktopTopNavigationBar));
+      expect(fullWidthBar.height, inInclusiveRange(126.0, 138.0));
+      expect(tester.element(search), same(beforeResize));
+      expect(tester.getRect(search).center.dx, closeTo(450, 0.1));
+      final input = tester.widget<TextField>(find.byType(TextField));
+      expect(input.focusNode!.hasFocus, isTrue);
       expect(find.byKey(const Key('resourcesSearchTitle')), findsOneWidget);
+      final option = find.byKey(const Key('resourceSearchOption_fresh-res'));
+      expect(
+        tester.getRect(option).top,
+        greaterThanOrEqualTo(fullWidthBar.bottom),
+      );
+      expect(tester.getRect(option).center.dx, closeTo(450, 0.1));
+      expect(
+        find.byKey(const Key('desktopNavDestination_2')).hitTestable(),
+        findsOneWidget,
+      );
 
       expect(find.byTooltip('Search Dictionary'), findsNothing);
       expect(find.byKey(const Key('desktopNavDestination_3')), findsOneWidget);
@@ -2477,14 +2537,16 @@ void main() {
       await pumpFrames(tester);
       expect(appCubit.state.isSearch, isFalse);
 
-      // Sort & Overflow open cleanly inside unified header.
-      await tester.tap(find.byKey(const Key('resourcesSortControl')));
-      await pumpFrames(tester);
-      expect(find.byKey(const Key('resources_sort_dialog')), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await pumpFrames(tester);
+      // One menu groups the complete library options and writing actions.
+      expect(find.byKey(const Key('desktopBrand')), findsOneWidget);
       await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
       await pumpFrames(tester);
+      for (final status in ResourcesSortStatus.values) {
+        final item = tester.widget<CheckedPopupMenuItem<Object>>(
+          find.byKey(ValueKey('resourcesSort_${status.name}')),
+        );
+        expect(item.checked, status == ResourcesSortStatus.recent);
+      }
       expect(
         find.byKey(const Key('resourcesMenuAddResource')),
         findsOneWidget,
@@ -2517,15 +2579,15 @@ void main() {
       );
       addTearDown(router.dispose);
 
-      // 1. 1280x800 Guest Home: one unified bar (~70px), no duplicate AppTitle,
-      // updated welcome copy, and Search profiles + Take a tour in center slot.
+      // 1. 1280x800 Guest Home: one two-row header, no duplicate AppTitle,
+      // updated welcome copy, Search profiles and Take a tour.
       tester.view.physicalSize = const Size(1280, 800);
       await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
       await pumpFrames(tester);
       expect(find.byType(GuestProfile), findsOneWidget);
       expect(
         tester.getRect(find.byType(DesktopTopNavigationBar)).height,
-        inInclusiveRange(66.0, 74.0),
+        inInclusiveRange(126.0, 138.0),
       );
       expect(find.byType(ThemedAppBar), findsNothing);
       expect(find.byKey(const Key('guestAppBarWordmark')), findsNothing);
@@ -2537,14 +2599,13 @@ void main() {
       expect(find.text('Search profiles'), findsOneWidget);
       expect(find.text('Take a tour'), findsOneWidget);
 
-      // With 1.2x navigation labels, Guest Home can show full branding
-      // sooner while still reserving space for both contextual tools.
+      // At 1.2x nav text the brand stays centered as the tools adapt.
       tester.view.physicalSize = const Size(1024, 800);
       await tester.pumpWidget(
         buildApp(router, theme: mainThemeDark, textScale: 2),
       );
       await pumpFrames(tester);
-      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavLogo')), findsOneWidget);
       tester.view.physicalSize = const Size(1100, 800);
       await pumpFrames(tester);
       expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
@@ -2707,21 +2768,19 @@ void main() {
       router.go(ResourcesPage.path);
       await pumpFrames(tester);
       expect(
-        tester.getSemantics(find.byKey(const Key('appBarSearchButton'))).label,
+        tester.getSemantics(find.bySemanticsLabel('Search Resources')).label,
         'Search Resources',
       );
       expect(
-        tester
-            .getSemantics(find.byKey(const Key('resourcesSortControl')))
-            .label,
-        'Sort resources, currently Most Recent',
+        find.byTooltip('Resources menu, sort and filter: Most Recent'),
+        findsOneWidget,
       );
 
       // Opening ResourcesOverflowMenu popup keeps header Search & Sort intact.
       await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
       await pumpFrames(tester);
       expect(find.byKey(const Key('appBarSearchButton')), findsOneWidget);
-      expect(find.byKey(const Key('resourcesSortControl')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesSort_recent')), findsOneWidget);
       await tester.tapAt(const Offset(10, 500));
       await pumpFrames(tester);
 
@@ -2962,9 +3021,9 @@ void main() {
       await tester.enterText(searchField, 'Groundwork');
       await pumpFrames(tester);
       expect(find.byKey(const Key('resourceSearchOption_g-1')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('resourcesSortControl')));
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
       await pumpFrames(tester);
-      await tester.tap(find.text('Saved').last);
+      await tester.tap(find.byKey(const Key('resourcesSort_saved')));
       await pumpFrames(tester);
       await tester.tap(searchField);
       await pumpFrames(tester);

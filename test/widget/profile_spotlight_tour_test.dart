@@ -536,11 +536,14 @@ void main() {
       expect(find.byKey(const Key('profileTourInvitationCard')), findsNothing);
 
       // Open drawer -> tap Tutorial -> verify selector shows 3 tours.
-      await tester.tap(find.byKey(const Key('HamburgerIcon')));
+      expect(find.byKey(const Key('HamburgerIcon')), findsNothing);
+      await tester.tap(find.byKey(const Key('desktopTopNavDrawerButton')));
       await _pumpFrames(tester);
 
       final tutorialTile = find.byKey(const Key('drawerTutorialTile'));
       await tester.ensureVisible(tutorialTile);
+      await _pumpFrames(tester);
+      expect(tutorialTile.hitTestable(), findsOneWidget);
       await tester.tap(tutorialTile);
       await _pumpFrames(tester);
 

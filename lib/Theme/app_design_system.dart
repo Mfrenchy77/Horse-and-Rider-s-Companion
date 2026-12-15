@@ -12,6 +12,16 @@ export 'package:horseandriderscompanion/Theme/app_ornaments.dart';
 class AppTokens {
   const AppTokens._();
 
+  // Shared left and right edges for the wide header and its workspace.
+  static const double desktopInsetBreakpoint = 1180;
+  static const double desktopWorkspaceMaxWidth = 1600;
+  static const double desktopTabMinHeight = 66;
+
+  static double desktopWorkspaceWidth(double safeWidth) {
+    if (safeWidth < desktopInsetBreakpoint) return safeWidth;
+    return (safeWidth * 0.96).clamp(0.0, desktopWorkspaceMaxWidth);
+  }
+
   // Typography
   static const double maxTextScale = 1.5;
   static const double maxNavigationLabelScale = 1.2;

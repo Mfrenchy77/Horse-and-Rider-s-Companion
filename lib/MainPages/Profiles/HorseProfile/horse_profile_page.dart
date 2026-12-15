@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/loading_page.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
@@ -50,7 +51,9 @@ class _HorseProfilePageState extends State<HorseProfilePage> {
         }
         if (state.pageStatus == AppPageStatus.error) {
           return Scaffold(
-            appBar: ThemedAppBar(title: const Text('Horse profile')),
+            appBar: NavigationShellScope.usesTopNavigationOf(context)
+                ? null
+                : ThemedAppBar(title: const Text('Horse profile')),
             body: AppScaffoldBackdrop(
               child: Center(
                 child: ConstrainedBox(
