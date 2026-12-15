@@ -6,8 +6,6 @@ import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/gap.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
-import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/support_message_dialog.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/resource_update_skills_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/save_resource_button.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
@@ -144,69 +142,6 @@ class ResourceRatingButtons extends StatelessWidget {
                 ),
                 child: button,
               );
-            },
-          ),
-        ),
-        // pop up overflow menu with resource actions
-        Visibility(
-          visible: !isGuest,
-          child: PopupMenuButton<String>(
-            key: Key('resourceOverflowMenu_${resource.id ?? 'unknown'}'),
-            icon: Icon(Icons.more_vert, color: muted),
-            onSelected: (value) {
-              final appState = cubit.state;
-              switch (value) {
-                case 'EditArticle':
-                  context.push(
-                    '/Resources/Write?resourceId=${Uri.encodeQueryComponent(resource.id!)}',
-                  );
-                  break;
-                case 'EditResource':
-                  if (resource.type == ResourceType.article) {
-                    cubit.createError('Open this article to edit it.');
-                    break;
-                  }
-                  final profile = appState.usersProfile;
-                  if (profile == null) return;
-                  showAppGlassDialog<void>(
-                    context: context,
-                    builder: (_) => CreateResourcDialog(
-                      skills: appState.allSkills,
-                      userProfile: profile,
-                      resource: resource,
-                    ),
-                  );
-                  break;
-                case 'Report':
-                  showAppGlassDialog<void>(
-                    context: context,
-                    builder: (context) => const SupportMessageDialog(),
-                  );
-                  break;
-              }
-            },
-            itemBuilder: (context) {
-              final appState = cubit.state;
-              final canEdit =
-                  !appState.isGuest &&
-                  appState.usersProfile != null &&
-                  cubit.canEditResource(resource);
-              return <PopupMenuEntry<String>>[
-                if (canEdit && resource.type == ResourceType.article)
-                  const PopupMenuItem<String>(
-                    value: 'EditArticle',
-                    child: Text('Edit article'),
-                  ),
-                if (canEdit && resource.type != ResourceType.article)
-                  const PopupMenuItem<String>(
-                    value: 'EditResource',
-                    child: Text('Edit Resource'),
-                  ),
-                const PopupMenuItem<String>(
-                  value: 'Report',
-                  child: Text('Report'),
-                ),
-              ];
             },
           ),
         ),

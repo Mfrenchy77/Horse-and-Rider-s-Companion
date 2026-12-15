@@ -35,6 +35,8 @@ class AppTokens {
   static const Color successDark = Color(0xFF5FC29D);
   static const Color warningDark = Color(0xFFE4B66E);
   static const Color errorDark = ColorConst.errorDarkBlueGrey;
+  static const Color destructiveTextDark = Color(0xFFFF8A80);
+  static const Color destructiveTextLight = Color(0xFFC62828);
   static const Color infoDark = Color(0xFF6AB4C7);
 
   // Radii & Spacing
@@ -178,6 +180,13 @@ class AppTokens {
     return theme.brightness == Brightness.dark
         ? coralAccent
         : theme.colorScheme.primary;
+  }
+
+  /// Accessible foreground color for destructive menu labels.
+  static Color destructiveTextColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? destructiveTextDark
+        : destructiveTextLight;
   }
 
   static Color hoverOverlay(BuildContext context) =>

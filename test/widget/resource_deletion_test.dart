@@ -12,6 +12,7 @@ import 'package:horseandriderscompanion/MainPages/Resources/Article/article_read
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_list_view.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -70,12 +71,16 @@ void main() {
   });
   tearDown(() => harness.close());
 
-  Future<void> showLibrary(WidgetTester tester, {double scale = 1}) async {
+  Future<void> showLibrary(
+    WidgetTester tester, {
+    double scale = 1,
+    ThemeData? theme,
+  }) async {
     await tester.pumpWidget(
       BlocProvider.value(
         value: cubit,
         child: MaterialApp(
-          theme: mainThemeDark,
+          theme: theme ?? mainThemeDark,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,
@@ -305,13 +310,55 @@ void main() {
     when(() => harness.auth.currentUser).thenReturn(outsider);
     cubit.emit(cubit.state.copyWith(user: outsider));
     await showLibrary(tester);
+    await tester.tap(find.byKey(_menu));
+    await tester.pumpAndSettle();
+    expect(find.text('Report'), findsOneWidget);
+    expect(find.text('Edit Resource'), findsNothing);
+    expect(find.text('Delete'), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    cubit.emit(cubit.state.copyWith(isGuest: true));
+    await tester.pumpAndSettle();
     expect(find.byKey(_menu), findsNothing);
+    cubit.emit(cubit.state.copyWith(isGuest: false));
     await expectLater(
       cubit.deleteResource(guide),
       throwsA(isA<RepositoryException>()),
     );
     verifyNever(() => harness.resources.deleteResource(resource: guide));
   });
+
+  testWidgets(
+    'expanded cards keep a single overflow menu and high-contrast Delete',
+    (tester) async {
+      await showLibrary(tester, theme: mainThemeDark);
+      await tester.tap(find.byKey(const Key('resourceDetailsToggle_guide')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('resourceActions_guide')),
+          matching: find.byIcon(Icons.more_vert),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.more_vert), findsNWidgets(2));
+      await tester.tap(find.byKey(_menu));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Resource'), findsOneWidget);
+      expect(find.text('Report'), findsOneWidget);
+      final darkDelete = tester.widget<Text>(find.text('Delete'));
+      expect(darkDelete.style?.color, AppTokens.destructiveTextDark);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      await showLibrary(tester, theme: mainThemeLight);
+      await tester.tap(find.byKey(_menu));
+      await tester.pumpAndSettle();
+      final lightDelete = tester.widget<Text>(find.text('Delete'));
+      expect(lightDelete.style?.color, AppTokens.destructiveTextLight);
+    },
+  );
 
   test(
     'delete honors verified claims, owner UID and legacy email fallback',

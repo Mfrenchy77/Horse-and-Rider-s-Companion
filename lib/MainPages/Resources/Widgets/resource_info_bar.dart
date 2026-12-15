@@ -9,6 +9,7 @@ import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/support_message_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_delta.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
@@ -255,6 +256,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             final canDelete = context.select(
               (AppCubit c) => c.state.isEdit && c.canDeleteResource(resource),
             );
+            final canReport = context.select((AppCubit c) => !c.state.isGuest);
             final imageUrl =
                 _isArticle &&
                     widget.isDetailHeader &&
@@ -489,7 +491,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                           ),
                         ),
                       Visibility(
-                        visible: canEdit || canDelete,
+                        visible: canEdit || canDelete || canReport,
                         child: PopupMenuButton<String>(
                           key: ValueKey('resourceActions_${resource.id}'),
                           itemBuilder: (BuildContext menuContext) => [
@@ -503,18 +505,25 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                                 resource.type != ResourceType.article)
                               const PopupMenuItem<String>(
                                 value: 'Edit',
-                                child: Text('Edit'),
+                                child: Text('Edit Resource'),
+                              ),
+                            if (canReport)
+                              const PopupMenuItem<String>(
+                                value: 'Report',
+                                child: Text('Report'),
                               ),
                             if (canDelete) ...[
-                              if (canEdit) const PopupMenuDivider(),
+                              if (canEdit || canReport)
+                                const PopupMenuDivider(),
                               PopupMenuItem<String>(
                                 value: 'Delete',
                                 child: Text(
                                   'Delete',
                                   style: TextStyle(
-                                    color: Theme.of(
+                                    color: AppTokens.destructiveTextColor(
                                       menuContext,
-                                    ).colorScheme.error,
+                                    ),
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -551,6 +560,13 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                                     ' to edit until logged in.',
                                   );
                                 }
+                                break;
+                              case 'Report':
+                                await showAppGlassDialog<void>(
+                                  context: context,
+                                  builder: (context) =>
+                                      const SupportMessageDialog(),
+                                );
                                 break;
                               case 'Delete':
                                 await confirmResourceDeletion(

@@ -419,7 +419,7 @@ void main() {
       await pumpPage(tester, article);
       expect(harness.cubit.canEditResource(article), isTrue);
       expect(find.text('null'), findsNothing);
-      final menuFinder = find.byKey(const Key('resourceOverflowMenu_resource'));
+      final menuFinder = find.byKey(const ValueKey('resourceActions_resource'));
       expect(menuFinder, findsOneWidget);
       await tester.tap(menuFinder);
       await tester.pumpAndSettle();

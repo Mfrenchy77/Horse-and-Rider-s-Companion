@@ -406,7 +406,7 @@ void main() {
 
       // Unauthorized user does not see Edit Resource or Manage Skill Links.
       await tester.tap(
-        find.byKey(const Key('resourceOverflowMenu_guide')),
+        find.byKey(const ValueKey('resourceActions_guide')),
       );
       await tester.pumpAndSettle();
       expect(find.text('Edit Resource'), findsNothing);
@@ -441,7 +441,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.byKey(const Key('resourceOverflowMenu_guide')),
+        find.byKey(const ValueKey('resourceActions_guide')),
       );
       await tester.pumpAndSettle();
       expect(find.text('Edit Resource'), findsOneWidget);

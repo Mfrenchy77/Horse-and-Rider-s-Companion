@@ -534,6 +534,7 @@ void main() {
     when(() => mockAppCubit.state).thenReturn(appState);
     when(() => mockAppCubit.isNewResource(any())).thenReturn(false);
     when(() => mockAppCubit.canEditResource(any())).thenReturn(false);
+    when(() => mockAppCubit.canDeleteResource(any())).thenReturn(false);
     when(() => mockAppCubit.isRatingPositive(any())).thenReturn(false);
     when(() => mockAppCubit.isRatingNegative(any())).thenReturn(false);
 
@@ -1359,6 +1360,7 @@ void main() {
         (invocation) =>
             (invocation.positionalArguments.first as Resource).id == 'res-own',
       );
+      when(() => mockAppCubit.canDeleteResource(any())).thenReturn(false);
 
       final mockResourcesRepo = _MockResources();
       await tester.pumpWidget(
@@ -1409,7 +1411,7 @@ void main() {
       expect(find.byKey(const Key('editResourceButton_res-own')), findsNothing);
 
       // Unauthorized resource overflow menu hides Edit Resource & Manage Links.
-      final otherMenu = find.byKey(const Key('resourceOverflowMenu_res-other'));
+      final otherMenu = find.byKey(const ValueKey('resourceActions_res-other'));
       await tester.ensureVisible(otherMenu);
       await tester.pumpAndSettle();
       await tester.tap(otherMenu);
@@ -1422,7 +1424,7 @@ void main() {
 
       // Authorized resource overflow menu exposes Edit Resource (not Manage
       // Skill Links) and opens the blurred modal.
-      final ownMenu = find.byKey(const Key('resourceOverflowMenu_res-own'));
+      final ownMenu = find.byKey(const ValueKey('resourceActions_res-own'));
       await tester.ensureVisible(ownMenu);
       await tester.pumpAndSettle();
       await tester.tap(ownMenu);
