@@ -247,6 +247,8 @@ class ResourcesSpotlightTour {
             ) ??
             false);
     final isGuest = cubit?.state.isGuest ?? true;
+    final showAdd = !isGuest && cubit?.state.usersProfile != null;
+    final shareTarget = showAdd ? contributeFabKey : overflowMenuKey;
 
     final steps = <OvermarkStep>[
       step(
@@ -380,39 +382,26 @@ class ResourcesSpotlightTour {
           }
         },
       ),
-      OvermarkStep(
-        anchorKey: contributeFabKey,
+      step(
+        anchorKey: shareTarget,
         shape: OvermarkShape.circle,
-        secondaryFocus: [
-          OvermarkFocus(
-            anchorKey: contributeFabKey,
-            shape: OvermarkShape.circle,
-          ),
-          OvermarkFocus(
-            anchorKey: overflowMenuKey,
-            shape: OvermarkShape.circle,
-          ),
+        extraFocus: [
+          if (showAdd)
+            OvermarkFocus(
+              anchorKey: overflowMenuKey,
+              shape: OvermarkShape.circle,
+            ),
         ],
         prepare: (_) async {
           await ensureOnResourcesList();
-          final target = contributeFabKey.currentContext != null
-              ? contributeFabKey
-              : overflowMenuKey;
-          await _ensureVisible(target, reducedMotion: reducedMotion);
+          await _ensureVisible(shareTarget, reducedMotion: reducedMotion);
         },
         title: 'Contribute to the Library',
-        message:
-            'Signed-in members can share helpful articles, videos, and '
-            'guides with the community from here.',
-        cardBuilder: (ctx, details) => SpotlightTourCard(
-          badgeLabel: 'Resources · ${details.index + 1}/${details.stepCount}',
-          details: details,
-          overlayContext: ctx,
-          cardKey: Key('resourcesTourStepCard_${details.index}'),
-          skipKey: const Key('resourcesTourSkipButton'),
-          backKey: const Key('resourcesTourBackButton'),
-          nextKey: const Key('resourcesTourNextButton'),
-        ),
+        message: showAdd
+            ? 'Choose “Add resource” to share an article, video, or guide '
+                  'with the community.'
+            : 'Open the Resources menu and choose “Sign in to share” to '
+                  'add an article, video, or guide.',
       ),
     ];
 

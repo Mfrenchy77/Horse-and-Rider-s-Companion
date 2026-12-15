@@ -6,33 +6,12 @@ import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/resource_authoring_actions.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/quick_share_resource_page.dart';
-import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-/// Consolidated grouped overflow menu for the branded Resources AppBar.
-///
-/// Groups:
-/// - Writing & sharing: Add resource / My Drafts (signed-in) or Sign in to
-///   share (guest).
-/// - Explore: Dictionary (until the shared navigation shell includes it).
+/// Writing and sharing actions for the current account.
 class ResourcesOverflowMenu extends StatelessWidget {
   const ResourcesOverflowMenu({super.key, this.iconColor});
 
   final Color? iconColor;
-
-  PopupMenuItem<String> _groupHeader(BuildContext context, String label) {
-    return PopupMenuItem<String>(
-      enabled: false,
-      height: 28,
-      child: Text(
-        label.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          letterSpacing: 1,
-          fontWeight: FontWeight.w700,
-          color: AppTokens.secondaryTextColor(context),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +37,6 @@ class ResourcesOverflowMenu extends StatelessWidget {
           ),
           icon: Icon(Icons.more_vert_rounded, color: iconColor),
           itemBuilder: (context) => <PopupMenuEntry<String>>[
-            _groupHeader(context, 'Writing & sharing'),
             if (isSignedIn) ...[
               const PopupMenuItem<String>(
                 key: Key('resourcesMenuAddResource'),
@@ -95,24 +73,9 @@ class ResourcesOverflowMenu extends StatelessWidget {
                   title: Text('Sign in to share'),
                 ),
               ),
-            const PopupMenuDivider(),
-            _groupHeader(context, 'Explore'),
-            const PopupMenuItem<String>(
-              key: Key('resourcesMenuDictionary'),
-              value: 'Dictionary',
-              child: ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-                leading: Icon(Icons.menu_book_rounded, size: 20),
-                title: Text('Dictionary'),
-              ),
-            ),
           ],
           onSelected: (value) async {
             switch (value) {
-              case 'Dictionary':
-                await context.push('/Dictionary');
               case 'Drafts':
                 await context.push('/Resources/Drafts');
               case 'SignIn':

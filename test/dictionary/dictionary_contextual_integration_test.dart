@@ -425,6 +425,7 @@ void main() {
                     child: Column(
                       children: [
                         SkillDetailV2Panel(
+                          key: ValueKey(config.size),
                           state: v2State,
                           skill: sampleSkill,
                           allResources: const [],
@@ -454,7 +455,12 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          // Safety note, summary, and Resource description all get contextual highlights.
+          // Only the expanded safety notes contain interactive links.
+          final safety = find.byKey(const Key('skillDetailSafetyToggle'));
+          expect(find.widgetWithText(TextButton, 'green broke'), findsNothing);
+          await tester.ensureVisible(safety);
+          await tester.tap(safety);
+          await tester.pumpAndSettle();
           expect(
             find.widgetWithText(TextButton, 'green broke'),
             findsOneWidget,
@@ -463,10 +469,23 @@ void main() {
             find.widgetWithText(TextButton, 'counter-canter'),
             findsOneWidget,
           );
+          final resourceLink = find.descendant(
+            of: find.byType(CommentPageHeader),
+            matching: find.widgetWithText(TextButton, 'shoulder-in'),
+          );
+          expect(resourceLink, findsOneWidget);
+          await tester.ensureVisible(resourceLink);
+          await tester.tap(resourceLink);
+          await tester.pumpAndSettle();
           expect(
-            find.widgetWithText(TextButton, 'shoulder-in'),
+            find.descendant(
+              of: find.byKey(const Key('dictionaryDefinitionDialog')),
+              matching: find.text('Shoulder-In'),
+            ),
             findsOneWidget,
           );
+          await tester.tap(find.text('Close'));
+          await tester.pumpAndSettle();
           expect(find.byType(SelectionArea), findsWidgets);
           expect(tester.takeException(), isNull);
         }
@@ -524,6 +543,7 @@ void main() {
                 home: Scaffold(
                   body: SingleChildScrollView(
                     child: SkillDetailV2Panel(
+                      key: ValueKey(size),
                       state: state,
                       skill: skill,
                       allResources: const [],
@@ -551,10 +571,16 @@ void main() {
             find.widgetWithText(TextButton, 'rein back'),
             findsOneWidget,
           );
-          expect(
-            find.widgetWithText(TextButton, 'learned helplessness'),
-            findsOneWidget,
+          final purpose = find.byKey(const Key('skillDetailMetaToggle'));
+          final purposeLink = find.widgetWithText(
+            TextButton,
+            'learned helplessness',
           );
+          expect(purposeLink, findsNothing);
+          await tester.ensureVisible(purpose);
+          await tester.tap(purpose);
+          await tester.pumpAndSettle();
+          expect(purposeLink, findsOneWidget);
 
           // Signed-in user marking independent-seat known hides it immediately.
           knownRepo.resetForTest(activeUserId: 'signed-in-rider');

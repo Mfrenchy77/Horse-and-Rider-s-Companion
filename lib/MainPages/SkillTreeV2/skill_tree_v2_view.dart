@@ -9,6 +9,7 @@ import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Connections/connection_repository.dart';
@@ -98,6 +99,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   (String skillId, DifficultyState? level)? _riderSkillBeforeHorseBrowse;
   bool _mobileShowingDetail = false;
   LocalHistoryEntry? _localHistoryEntry;
+  final Object _headerSlotToken = Object();
+  ShellTopBarController? _shellController;
   bool _isAdminEditMode = false;
   bool _isPreviewingDraft = true;
   bool _hasUnsavedDraftChanges = false;
@@ -953,7 +956,27 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shellController?.unregisterHeaderSlot(_headerSlotToken);
+    _shellController = NavigationShellScope.controllerOf(context);
+    // The branch navigator already consumes our LocalHistoryEntry before
+    // returning Home. The shell only needs the page's contextual action.
+    _shellController?.registerHeaderSlot(
+      _headerSlotToken,
+      ShellHeaderSlotConfig(
+        semanticHeading: 'Skill Tree',
+        preferredWidth: AppTokens.minTouchTarget,
+        compactWidth: AppTokens.minTouchTarget,
+        builder: (_, _, colors) =>
+            _buildOverflowMenu(foreground: colors.foreground),
+      ),
+    );
+  }
+
+  @override
   void dispose() {
+    _shellController?.unregisterHeaderSlot(_headerSlotToken);
     GuestSpotlightTour.skillTreeHooks = null;
     SkillTreeSpotlightTour.hooks = null;
     _localHistoryEntry = null;
@@ -2402,121 +2425,139 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             }
 
             return Scaffold(
-              appBar: ThemedAppBar(
-                centerTitle: true,
-                leading: BackButton(
-                  key: const Key('skillTreeV2AppBarBackButton'),
-                  onPressed: () => _handleAppBarBack(context),
-                ),
-                title: const ResponsiveAppBarTitle(
-                  wordmarkKey: Key('skillTreeV2AppBarWordmark'),
-                  compactLogoKey: Key('skillTreeV2AppBarCompactLogo'),
-                ),
-                actions: [
-                  ValueListenableBuilder<bool>(
-                    valueListenable: SkillTreeSpotlightTour.isTourActive,
-                    builder: (context, tourActive, child) => KeyedSubtree(
-                      key: tourActive
-                          ? SkillTreeSpotlightTour.overflowMenuKey
-                          : null,
-                      child: child!,
+              appBar: NavigationShellScope.usesTopNavigationOf(context)
+                  ? null
+                  : ThemedAppBar(
+                      centerTitle: true,
+                      leading: BackButton(
+                        key: const Key('skillTreeV2AppBarBackButton'),
+                        onPressed: () => _handleAppBarBack(context),
+                      ),
+                      title: const ResponsiveAppBarTitle(
+                        wordmarkKey: Key('skillTreeV2AppBarWordmark'),
+                        compactLogoKey: Key('skillTreeV2AppBarCompactLogo'),
+                      ),
+                      actions: [_buildOverflowMenu()],
                     ),
-                    child: PopupMenuButton<String>(
-                      key: const Key('skillTreeV2AppBarOverflowMenu'),
-                      tooltip: 'More options',
-                      onSelected: (value) async {
-                        if (value == 'share_skill' &&
-                            effectiveState.selectedSkill != null) {
-                          final skill = effectiveState.selectedSkill!;
-                          await shareAppLink(
-                            context,
-                            title: "${skill.name} — Horse & Rider's Companion",
-                            dialogTitle: 'Share Skill',
-                            url: buildSkillShareUrl(skill.id),
-                          );
-                        } else if (value == 'suggest') {
-                          await _suggestForArea(effectiveState);
-                        } else if (value == 'my_suggestions') {
-                          await showMySuggestionsDialog(context);
-                        } else if (value == 'admin_edit_draft' &&
-                            isVerifiedAdmin) {
-                          await _toggleAdminEditMode(publishedState);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        if (effectiveState.selectedSkill != null)
-                          const PopupMenuItem<String>(
-                            key: Key('skillTreeV2MenuShareSkill'),
-                            value: 'share_skill',
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.share_outlined, size: 18),
-                                SizedBox(width: AppTokens.spaceSm),
-                                Flexible(child: Text('Share Skill')),
-                              ],
-                            ),
-                          ),
-                        if (!(_mobileShowingDetail &&
-                            effectiveState.selectedSkill != null))
-                          const PopupMenuItem<String>(
-                            key: Key('skillTreeV2MenuSuggestImprovement'),
-                            value: 'suggest',
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.lightbulb_outline, size: 18),
-                                SizedBox(width: AppTokens.spaceSm),
-                                Flexible(child: Text('Suggest an Improvement')),
-                              ],
-                            ),
-                          ),
-                        if (!appState.isGuest && appState.user.emailVerified)
-                          const PopupMenuItem<String>(
-                            key: Key('skillTreeV2MenuMySuggestions'),
-                            value: 'my_suggestions',
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.history_edu_outlined, size: 18),
-                                SizedBox(width: AppTokens.spaceSm),
-                                Flexible(child: Text('My Suggestions')),
-                              ],
-                            ),
-                          ),
-                        if (isVerifiedAdmin)
-                          PopupMenuItem<String>(
-                            key: const Key('skillTreeV2MenuAdminEditDraft'),
-                            value: 'admin_edit_draft',
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _isAdminEditMode
-                                      ? Icons.edit_off_outlined
-                                      : Icons.edit_note_outlined,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: AppTokens.spaceSm),
-                                Flexible(
-                                  child: Text(
-                                    _isAdminEditMode
-                                        ? 'Exit Curriculum Draft Mode'
-                                        : 'Edit Curriculum (Draft)',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
               body: AppScaffoldBackdrop(child: body),
             );
           },
         ),
+      ),
+    );
+  }
+
+  // Resolve permissions and the current selection when the menu opens. The
+  // desktop slot outlives individual SkillTreeV2Cubit rebuilds.
+  Widget _buildOverflowMenu({Color? foreground}) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: SkillTreeSpotlightTour.isTourActive,
+      builder: (context, tourActive, child) => KeyedSubtree(
+        key: tourActive ? SkillTreeSpotlightTour.overflowMenuKey : null,
+        child: child!,
+      ),
+      child: PopupMenuButton<String>(
+        key: const Key('skillTreeV2AppBarOverflowMenu'),
+        tooltip: foreground == null ? 'More options' : 'Skill Tree menu',
+        iconColor: foreground,
+        style: foreground == null
+            ? null
+            : IconButton.styleFrom(
+                minimumSize: const Size.square(AppTokens.minTouchTarget),
+              ),
+        onSelected: (value) async {
+          if (!mounted) return;
+          final appState = context.read<AppCubit>().state;
+          final publishedState = _cubit.state;
+          final effectiveState = _effectiveState(publishedState);
+          if (value == 'share_skill' && effectiveState.selectedSkill != null) {
+            final skill = effectiveState.selectedSkill!;
+            await shareAppLink(
+              context,
+              title: "${skill.name} — Horse & Rider's Companion",
+              dialogTitle: 'Share Skill',
+              url: buildSkillShareUrl(skill.id),
+            );
+          } else if (value == 'suggest') {
+            await _suggestForArea(effectiveState);
+          } else if (value == 'my_suggestions' &&
+              !appState.isGuest &&
+              appState.user.emailVerified) {
+            await showMySuggestionsDialog(context);
+          } else if (value == 'admin_edit_draft' &&
+              _isVerifiedAdmin(appState)) {
+            await _toggleAdminEditMode(publishedState);
+          }
+        },
+        itemBuilder: (_) {
+          final appState = context.read<AppCubit>().state;
+          final effectiveState = _effectiveState(_cubit.state);
+          return [
+            if (effectiveState.selectedSkill != null)
+              const PopupMenuItem<String>(
+                key: Key('skillTreeV2MenuShareSkill'),
+                value: 'share_skill',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.share_outlined, size: 18),
+                    SizedBox(width: AppTokens.spaceSm),
+                    Flexible(child: Text('Share Skill')),
+                  ],
+                ),
+              ),
+            if (!(_mobileShowingDetail && effectiveState.selectedSkill != null))
+              const PopupMenuItem<String>(
+                key: Key('skillTreeV2MenuSuggestImprovement'),
+                value: 'suggest',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.lightbulb_outline, size: 18),
+                    SizedBox(width: AppTokens.spaceSm),
+                    Flexible(child: Text('Suggest an Improvement')),
+                  ],
+                ),
+              ),
+            if (!appState.isGuest && appState.user.emailVerified)
+              const PopupMenuItem<String>(
+                key: Key('skillTreeV2MenuMySuggestions'),
+                value: 'my_suggestions',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.history_edu_outlined, size: 18),
+                    SizedBox(width: AppTokens.spaceSm),
+                    Flexible(child: Text('My Suggestions')),
+                  ],
+                ),
+              ),
+            if (_isVerifiedAdmin(appState))
+              PopupMenuItem<String>(
+                key: const Key('skillTreeV2MenuAdminEditDraft'),
+                value: 'admin_edit_draft',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _isAdminEditMode
+                          ? Icons.edit_off_outlined
+                          : Icons.edit_note_outlined,
+                      size: 18,
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm),
+                    Flexible(
+                      child: Text(
+                        _isAdminEditMode
+                            ? 'Exit Curriculum Draft Mode'
+                            : 'Edit Curriculum (Draft)',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ];
+        },
       ),
     );
   }

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
@@ -52,14 +51,16 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
   final OverlayPortalController _overlayController = OverlayPortalController(
     debugLabel: 'resourcesSearchSuggestions',
   );
-  final ScrollController _optionsScrollController = ScrollController();
+  final ScrollController _optionsScrollController = ScrollController(
+    keepScrollOffset: false,
+  );
   final ValueNotifier<_SearchDropdownState> _dropdownNotifier = ValueNotifier(
     _SearchDropdownState.empty,
   );
   final Map<int, GlobalKey> _optionKeys = <int, GlobalKey>{};
 
   bool _wasSearchOpen = false;
-  bool _hasDeliberatelyHighlighted = false;
+  bool get _hasDeliberatelyHighlighted => _highlightedResourceId != null;
   int _highlightedIndex = 0;
   String? _highlightedResourceId;
   bool _syncScheduled = false;
@@ -140,6 +141,11 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
     _refreshDropdown(context.read<AppCubit>());
   }
 
+  void _clearHighlight() {
+    _highlightedIndex = 0;
+    _highlightedResourceId = null;
+  }
+
   void _refreshDropdown(AppCubit cubit) {
     if (!mounted) return;
     final state = cubit.state;
@@ -151,26 +157,22 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
 
     final matches = _computeOrderedMatches(cubit);
     if (matches.isEmpty) {
-      _hasDeliberatelyHighlighted = false;
-      _highlightedIndex = 0;
-      _highlightedResourceId = null;
+      _clearHighlight();
       _dropdownNotifier.value = _SearchDropdownState.empty;
       _scheduleOverlaySync(shouldShow: false);
       return;
     }
 
     if (_hasDeliberatelyHighlighted) {
-      var nextIndex = _highlightedResourceId == null
-          ? -1
-          : matches.indexWhere((r) => r.id == _highlightedResourceId);
+      final nextIndex = matches.indexWhere(
+        (r) => r.id == _highlightedResourceId,
+      );
       if (nextIndex < 0) {
-        nextIndex = _highlightedIndex.clamp(0, matches.length - 1);
+        // Enter must never open a neighbor when the selected item disappears.
+        _clearHighlight();
+      } else {
+        _highlightedIndex = nextIndex;
       }
-      _highlightedIndex = nextIndex;
-      _highlightedResourceId = matches[nextIndex].id;
-    } else {
-      _highlightedIndex = 0;
-      _highlightedResourceId = null;
     }
 
     _dropdownNotifier.value = _SearchDropdownState(
@@ -179,6 +181,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
       hasDeliberatelyHighlighted: _hasDeliberatelyHighlighted,
     );
     _scheduleOverlaySync(shouldShow: true);
+    if (_hasDeliberatelyHighlighted) _revealHighlightedOption();
   }
 
   void _applyOverlaySync({required bool shouldShow}) {
@@ -212,19 +215,27 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
     });
   }
 
-  void _revealHighlightedOption({required bool movingDown}) {
-    final targetIndex = _highlightedIndex;
+  void _revealHighlightedOption() {
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_hasDeliberatelyHighlighted) return;
-      final key = _optionKeys[targetIndex];
-      final optionContext = key?.currentContext;
-      if (optionContext == null || !optionContext.mounted) return;
-      Scrollable.ensureVisible(
-        optionContext,
-        alignmentPolicy: movingDown
-            ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
-            : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      );
+      if (!mounted ||
+          !_hasDeliberatelyHighlighted ||
+          !_optionsScrollController.hasClients) {
+        return;
+      }
+      final row = _optionKeys[_highlightedIndex]?.currentContext
+          ?.findRenderObject();
+      if (row == null || !row.attached) return;
+      // Reordering and manual scrolling can put the match on either side
+      // of the viewport, regardless of which arrow was pressed.
+      _optionsScrollController.position
+        ..ensureVisible(
+          row,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        )
+        ..ensureVisible(
+          row,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
     });
   }
 
@@ -235,39 +246,25 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
     final key = event.logicalKey;
     final options = _dropdownNotifier.value.options;
     if (options.isEmpty) {
-      if (key == LogicalKeyboardKey.arrowDown ||
-          key == LogicalKeyboardKey.arrowUp ||
-          key == LogicalKeyboardKey.pageDown ||
-          key == LogicalKeyboardKey.pageUp) {
-        _hasDeliberatelyHighlighted = false;
-        _highlightedIndex = 0;
-        _highlightedResourceId = null;
-        return KeyEventResult.ignored;
-      }
+      _clearHighlight();
       return KeyEventResult.ignored;
     }
 
     final lastIndex = options.length - 1;
     var nextIndex = _highlightedIndex;
-    var movingDown = true;
 
     if (key == LogicalKeyboardKey.arrowDown) {
       nextIndex = (_highlightedIndex + 1).clamp(0, lastIndex);
-      movingDown = true;
     } else if (key == LogicalKeyboardKey.arrowUp) {
       nextIndex = (_highlightedIndex - 1).clamp(0, lastIndex);
-      movingDown = false;
     } else if (key == LogicalKeyboardKey.pageDown) {
       nextIndex = (_highlightedIndex + 5).clamp(0, lastIndex);
-      movingDown = true;
     } else if (key == LogicalKeyboardKey.pageUp) {
       nextIndex = (_highlightedIndex - 5).clamp(0, lastIndex);
-      movingDown = false;
     } else {
       return KeyEventResult.ignored;
     }
 
-    _hasDeliberatelyHighlighted = true;
     _highlightedIndex = nextIndex;
     _highlightedResourceId = options[nextIndex].id;
     _dropdownNotifier.value = _SearchDropdownState(
@@ -275,23 +272,22 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
       highlightedIndex: nextIndex,
       hasDeliberatelyHighlighted: true,
     );
-    _revealHighlightedOption(movingDown: movingDown);
+    _revealHighlightedOption();
     return KeyEventResult.handled;
   }
 
-  void _selectOption(AppCubit cubit, Resource option) {
+  void _selectOption(AppCubit cubit, String? resourceId) {
+    if (resourceId == null) return;
     final currentMatches = _computeOrderedMatches(cubit);
     final validated = currentMatches
-        .where((candidate) => candidate.id == option.id)
+        .where((candidate) => candidate.id == resourceId)
         .firstOrNull;
     if (validated == null) {
       _refreshDropdown(cubit);
       return;
     }
 
-    _hasDeliberatelyHighlighted = false;
-    _highlightedIndex = 0;
-    _highlightedResourceId = null;
+    _clearHighlight();
     if (_overlayController.isShowing) {
       _overlayController.hide();
     }
@@ -307,9 +303,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
   }
 
   void _submitFreeText(AppCubit cubit, String query) {
-    _hasDeliberatelyHighlighted = false;
-    _highlightedIndex = 0;
-    _highlightedResourceId = null;
+    _clearHighlight();
     if (_overlayController.isShowing) {
       _overlayController.hide();
     }
@@ -336,20 +330,35 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
       invertTransform,
       overlayRect,
     );
-    final spaceBelow = overlayRectInField.bottom - fieldSize.height;
-    final maxDropdownHeight = math.max(
-      48,
-      math.min(300, spaceBelow - 6),
-    ).toDouble();
+    // Work in field-local coordinates. The phone field starts after Back,
+    // so a full-width menu anchored at x = 0 would extend off the screen.
+    const margin = 8.0;
+    final safeLeft = overlayRectInField.left + margin;
+    final safeRight = overlayRectInField.right - margin;
+    final dropdownWidth = math.min<double>(420, safeRight - safeLeft);
+    final top = fieldSize.height + 6;
+    final maxDropdownHeight = math.min<double>(
+      300,
+      overlayRectInField.bottom - top,
+    );
+    if (dropdownWidth <= 0 || maxDropdownHeight <= 0) {
+      return const SizedBox.shrink();
+    }
+    final origin = Directionality.of(context) == TextDirection.rtl
+        ? fieldSize.width - dropdownWidth
+        : 0.0;
+    final left = origin
+        .clamp(safeLeft, math.max(safeLeft, safeRight - dropdownWidth))
+        .toDouble();
     final transform = layoutInfo.childPaintTransform.clone()
-      ..translateByDouble(0, fieldSize.height + 6, 0, 1);
+      ..translateByDouble(left, top, 0, 1);
 
     return Transform(
       transform: transform,
       child: Align(
         alignment: Alignment.topLeft,
         child: SizedBox(
-          width: math.max(fieldSize.width, math.min(420, overlayRect.width)),
+          width: dropdownWidth,
           child: TextFieldTapRegion(
             child: ExcludeFocus(
               child: ValueListenableBuilder<_SearchDropdownState>(
@@ -391,9 +400,11 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              for (var index = 0;
-                                  index < optionList.length;
-                                  index++) ...[
+                              for (
+                                var index = 0;
+                                index < optionList.length;
+                                index++
+                              ) ...[
                                 if (index > 0) const Divider(height: 1),
                                 Builder(
                                   builder: (context) {
@@ -429,7 +440,8 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                                           'resourceSearchOption_'
                                           '${opt.id ?? index}',
                                         ),
-                                        onTap: () => _selectOption(cubit, opt),
+                                        onTap: () =>
+                                            _selectOption(cubit, opt.id),
                                         child: ColoredBox(
                                           color: isHighlighted
                                               ? theme.colorScheme.primary
@@ -501,9 +513,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
         if (state.resourceSearchQuery.isEmpty &&
             _textController.text.isNotEmpty) {
           _textController.clear();
-          _hasDeliberatelyHighlighted = false;
-          _highlightedIndex = 0;
-          _highlightedResourceId = null;
+          _clearHighlight();
         } else if (state.isSearch && !_wasSearchOpen) {
           if (_textController.text != state.resourceSearchQuery) {
             _textController.value = TextEditingValue(
@@ -529,9 +539,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
           final cubit = context.read<AppCubit>();
 
           if (!state.isSearch) {
-            _hasDeliberatelyHighlighted = false;
-            _highlightedIndex = 0;
-            _highlightedResourceId = null;
+            _clearHighlight();
             _dropdownNotifier.value = _SearchDropdownState.empty;
             _scheduleOverlaySync(shouldShow: false);
             if (!widget.showWordmarkWhenClosed) return const SizedBox.shrink();
@@ -542,7 +550,8 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
           final isDark = theme.brightness == Brightness.dark;
           final fieldTheme = AppTokens.withSelectionFields(theme);
           final chrome = widget.chromeColors;
-          final fillColor = chrome?.inputFill ??
+          final fillColor =
+              chrome?.inputFill ??
               (isDark
                   ? AppTokens.midnightInputFill
                   : theme.colorScheme.surface);
@@ -562,9 +571,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
             child: CallbackShortcuts(
               bindings: <ShortcutActivator, VoidCallback>{
                 const SingleActivator(LogicalKeyboardKey.escape): () {
-                  _hasDeliberatelyHighlighted = false;
-                  _highlightedIndex = 0;
-                  _highlightedResourceId = null;
+                  _clearHighlight();
                   if (_overlayController.isShowing) {
                     _overlayController.hide();
                   }
@@ -591,19 +598,16 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                   keyboardType: TextInputType.text,
                   onTap: () => _refreshDropdown(cubit),
                   onChanged: (q) {
-                    _hasDeliberatelyHighlighted = false;
-                    _highlightedIndex = 0;
-                    _highlightedResourceId = null;
+                    _clearHighlight();
+                    if (_optionsScrollController.hasClients) {
+                      _optionsScrollController.jumpTo(0);
+                    }
                     cubit.resourceSearchQueryChanged(searchQuery: q);
                     _refreshDropdown(cubit);
                   },
                   onSubmitted: (q) {
-                    final options = _computeOrderedMatches(cubit, q);
-                    if (_hasDeliberatelyHighlighted &&
-                        options.isNotEmpty &&
-                        _highlightedIndex >= 0 &&
-                        _highlightedIndex < options.length) {
-                      _selectOption(cubit, options[_highlightedIndex]);
+                    if (_hasDeliberatelyHighlighted) {
+                      _selectOption(cubit, _highlightedResourceId);
                       return;
                     }
                     _submitFreeText(cubit, q);
@@ -631,34 +635,16 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    suffixIcon: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'Search Dictionary',
-                          color: chrome?.foreground,
-                          onPressed: () {
-                            final q = Uri.encodeQueryComponent(
-                              _textController.text,
-                            );
-                            context.push('/Dictionary?q=$q');
-                          },
-                          icon: const Icon(Icons.menu_book_outlined),
-                        ),
-                        IconButton(
-                          color: chrome?.foreground,
-                          onPressed: () {
-                            _hasDeliberatelyHighlighted = false;
-                            _highlightedIndex = 0;
-                            _highlightedResourceId = null;
-                            _textController.clear();
-                            cubit.clearResourceSearch();
-                            _refreshDropdown(cubit);
-                          },
-                          icon: const Icon(Icons.clear),
-                          tooltip: 'Clear',
-                        ),
-                      ],
+                    suffixIcon: IconButton(
+                      color: chrome?.foreground,
+                      onPressed: () {
+                        _clearHighlight();
+                        _textController.clear();
+                        cubit.clearResourceSearch();
+                        _refreshDropdown(cubit);
+                      },
+                      icon: const Icon(Icons.clear),
+                      tooltip: 'Clear',
                     ),
                   ),
                 ),

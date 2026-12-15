@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/App/Routes/routes.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/Widgets/horse_profile_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
@@ -300,34 +302,47 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
 
+      final router = Routes().router(
+        settingsContoller: settings,
+        appCubit: harness.cubit,
+      )..go('/SkillTree');
+      addTearDown(router.dispose);
       await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(1280, 860)),
-          child: SettingsControllerScope(
-            controller: settings,
-            child: BlocProvider<AppCubit>.value(
-              value: harness.cubit,
-              child: MaterialApp(
+        SettingsControllerScope(
+          controller: settings,
+          child: BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: RepositoryProvider<SkillTreeV2Repository>.value(
+              value: repository,
+              child: MaterialApp.router(
                 theme: mainThemeDark,
-                home: SkillTreeV2View(repository: repository),
+                routerConfig: router,
               ),
             ),
           ),
         ),
       );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
 
-      // Expand family and select skill on desktop.
+      // Open a category from the landing page, then a family and a skill.
+      await tester.tap(
+        find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}')),
+      );
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(sampleFamily.name));
       await tester.tap(find.text(sampleFamily.name));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(sampleSkill.name).first);
       await tester.tap(find.text(sampleSkill.name).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarOverflowMenu')));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DesktopTopNavigationBar),
+          matching: find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('skillTreeV2MenuShareSkill')),

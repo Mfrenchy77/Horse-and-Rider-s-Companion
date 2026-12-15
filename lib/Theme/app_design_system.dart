@@ -13,6 +13,8 @@ class AppTokens {
   const AppTokens._();
 
   // Typography
+  static const double maxTextScale = 1.5;
+  static const double maxNavigationLabelScale = 1.2;
   static const String serifFont = 'Georgia';
   static const List<String> serifFallback = ['Times New Roman', 'serif'];
 

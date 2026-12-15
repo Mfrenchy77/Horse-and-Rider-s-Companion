@@ -15,6 +15,7 @@ import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_pr
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/rider_profile.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_floating_action_button.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
@@ -41,9 +42,10 @@ GoRouter _router() => GoRouter(
     GoRoute(
       name: ResourcesPage.name,
       path: '/resources',
-      builder: (_, _) => const Scaffold(
-        body: Text('Public resources'),
-        floatingActionButton: ResourcesFloatingActionButton(),
+      builder: (_, _) => Scaffold(
+        appBar: AppBar(actions: const [ResourcesOverflowMenu()]),
+        body: const Text('Public resources'),
+        floatingActionButton: const ResourcesFloatingActionButton(),
       ),
     ),
     GoRoute(
@@ -240,8 +242,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(destination), findsOneWidget);
       if (destination == 'Public resources') {
-        expect(find.byKey(const Key('addResourceButton')), findsNothing);
-        await tester.tap(find.byKey(const Key('signInToShareResource')));
+        expect(find.byType(FloatingActionButton), findsNothing);
+        await tester.tap(find.byTooltip('Resources menu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Sign in to share'), findsOneWidget);
+        expect(find.byKey(const Key('resourcesMenuAddResource')), findsNothing);
+        expect(find.byKey(const Key('resourcesMenuMyDrafts')), findsNothing);
+        await tester.tap(find.byKey(const Key('resourcesMenuSignInToShare')));
         await tester.pumpAndSettle();
         expect(find.text('Auth login'), findsOneWidget);
       }

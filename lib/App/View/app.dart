@@ -20,6 +20,7 @@ import 'package:horseandriderscompanion/Settings/resource_notification_preferenc
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/skill_tree_layout.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/fcm_service.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/push_notification_service.dart';
@@ -434,7 +435,10 @@ class _AppViewState extends State<AppView> {
                   layout: widget.settingsController.resourceLayout,
                   child: SkillTreeLayoutScope(
                     layout: widget.settingsController.skillTreeLayout,
-                    child: child ?? const SizedBox.shrink(),
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: AppTokens.maxTextScale,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

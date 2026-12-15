@@ -193,13 +193,36 @@ void main() {
       expect(find.byType(ResourceRatingButtons), findsOneWidget);
       expect(find.text('Halt'), findsOneWidget);
 
-      // Tapping V1 Search expands inline inside the AppBar with Dictionary.
+      // Resource Search stays inline and leaves Dictionary in main navigation.
       await tester.tap(find.byKey(const Key('appBarSearchButton')));
       await tester.pumpAndSettle();
       expect(find.text('Search Resources'), findsOneWidget);
-      expect(find.byTooltip('Search Dictionary'), findsOneWidget);
+      expect(find.byTooltip('Search Dictionary'), findsNothing);
     },
   );
+
+  for (final width in [320.0, 390.0]) {
+    testWidgets('Search suggestions fit at large text on a $width px phone', (
+      tester,
+    ) async {
+      await pumpResources(tester, size: Size(width, 844), textScale: 2);
+      final search = find.byKey(const Key('appBarSearchButton'));
+      expect(find.bySemanticsLabel('Search Resources'), findsOneWidget);
+      await tester.tap(search);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'barn');
+      await tester.pumpAndSettle();
+      final option = find.byKey(
+        const Key('resourceSearchOption_barn-aisle-long'),
+      );
+      final rect = tester.getRect(option);
+      expect(rect.left, greaterThanOrEqualTo(8));
+      expect(rect.right, lessThanOrEqualTo(width - 8));
+      expect(option.hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Search Dictionary'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets(
     'Full-bleed desktop and Light Warm Parchment themes render cleanly at '

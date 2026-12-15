@@ -27,6 +27,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_card.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
@@ -84,6 +85,50 @@ class _DictionaryPageState extends State<DictionaryPage>
   final Map<String, StreamSubscription<ResolvedPrimaryDefinition>>
   _primarySubs = {};
   StreamSubscription<DictionaryCommunityConfig>? _configSub;
+
+  final Object _headerSlotToken = Object();
+  ShellTopBarController? _shellController;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = NavigationShellScope.controllerOf(context);
+    if (!identical(next, _shellController)) {
+      _shellController?.unregisterHeaderSlot(_headerSlotToken);
+      _shellController = next;
+    }
+  }
+
+  void _syncHeaderActions(AdaptiveAppBarActions actions, Object revision) {
+    // The index and a pushed definition can both remain mounted. Register on
+    // the page's own route so Back restores its tools and permissions.
+    _shellController?.registerHeaderSlot(
+      _headerSlotToken,
+      ShellHeaderSlotConfig(
+        preferredWidth: 48.0 * actions.actions.length.clamp(1, 5),
+        compactWidth: 48,
+        semanticHeading: 'Dictionary',
+        revisionKey: revision,
+        builder: (_, _, colors) => IconTheme.merge(
+          data: IconThemeData(color: colors.foreground),
+          child: IconButtonTheme(
+            // An old overflow index must never target a replacement action.
+            key: ValueKey(revision),
+            data: IconButtonThemeData(
+              style: IconButton.styleFrom(
+                foregroundColor: colors.foreground,
+                hoverColor: colors.hoverFill,
+                focusColor: colors.hoverFill,
+                fixedSize: const Size.square(48),
+                visualDensity: VisualDensity.standard,
+              ),
+            ),
+            child: actions,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -216,6 +261,7 @@ class _DictionaryPageState extends State<DictionaryPage>
 
   @override
   void dispose() {
+    _shellController?.unregisterHeaderSlot(_headerSlotToken);
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_configSub?.cancel());
     _cancelPrimaryWatchers();
@@ -302,6 +348,7 @@ class _DictionaryPageState extends State<DictionaryPage>
 
   @override
   Widget build(BuildContext context) {
+    final usesTopNavigation = NavigationShellScope.usesTopNavigationOf(context);
     final admin = context.select((AppCubit cubit) => cubit.state.isAdmin);
     final canModerate = context.select(
       (AppCubit cubit) => cubit.state.canAccessAdministration,
@@ -333,98 +380,107 @@ class _DictionaryPageState extends State<DictionaryPage>
                       ?.entry ??
                   resolvedEntry
             : resolvedEntry;
-        return Scaffold(
-          appBar: ThemedAppBar(
-            centerTitle: true,
-            title: const _ResponsiveDictionaryAppBarTitle(),
-            leading: BackButton(
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                  return;
-                }
-                if (widget.slug != null) {
-                  context.go(DictionaryPage.path);
-                  return;
-                }
-                AppCubit? cubit;
-                try {
-                  cubit = context.read<AppCubit>();
-                } on ProviderNotFoundException {
-                  cubit = null;
-                }
-                cubit?.backPressed();
-                final appState = cubit?.state;
-                if (appState != null &&
-                    !appState.isForRider &&
-                    appState.horseProfile != null &&
-                    appState.horseId.isNotEmpty) {
-                  context.goNamed(
-                    HorseProfilePage.name,
-                    pathParameters: {
-                      HorseProfilePage.pathParams: appState.horseId,
-                    },
-                  );
-                } else {
-                  context.go(ProfilePage.path);
-                }
-              },
+        final actions = AdaptiveAppBarActions(
+          key: const Key('dictionaryHeaderActions'),
+          actions: [
+            AdaptiveAppBarAction(
+              label: entry == null
+                  ? 'Suggest a new term'
+                  : 'Suggest improvement',
+              icon: Icons.add_comment_outlined,
+              priority: 2,
+              onPressed: () => _suggest(entry, categories: categories),
             ),
-            actions: [
-              AdaptiveAppBarActions(
-                actions: [
-                  AdaptiveAppBarAction(
-                    label: entry == null
-                        ? 'Suggest a new term'
-                        : 'Suggest improvement',
-                    icon: Icons.add_comment_outlined,
-                    priority: 2,
-                    onPressed: () => _suggest(entry, categories: categories),
-                  ),
-                  if (entry != null)
-                    AdaptiveAppBarAction(
-                      label: 'Contribute images',
-                      icon: Icons.add_photo_alternate_outlined,
-                      priority: 2,
-                      onPressed: () => _contributeImages(entry),
-                    ),
-                  if (identity.canContribute)
-                    AdaptiveAppBarAction(
-                      label: 'My contributions',
-                      icon: Icons.history_edu_outlined,
-                      priority: 1,
-                      onPressed: _openMyContributions,
-                    ),
-                  if (entry != null)
-                    AdaptiveAppBarAction(
-                      label: 'Share definition',
-                      icon: Icons.share_outlined,
-                      priority: 3,
-                      onPressed: () => shareAppLink(
-                        context,
-                        title: entry.term,
-                        dialogTitle: 'Share definition',
-                        url: '${resolveShareOrigin()}/Dictionary/${entry.slug}',
-                        text: entry.definition,
-                      ),
-                    ),
-                  if (canModerate)
-                    AdaptiveAppBarAction(
-                      label: 'Moderate community',
-                      icon: Icons.shield_outlined,
-                      onPressed: () =>
-                          context.push(DictionaryModeratorPage.path),
-                    ),
-                  if (admin)
-                    AdaptiveAppBarAction(
-                      label: 'Review Dictionary',
-                      icon: Icons.fact_check_outlined,
-                      onPressed: () => context.push(DictionaryAdminPage.path),
-                    ),
-                ],
+            if (entry != null)
+              AdaptiveAppBarAction(
+                label: 'Contribute images',
+                icon: Icons.add_photo_alternate_outlined,
+                priority: 2,
+                onPressed: () => _contributeImages(entry),
               ),
-            ],
-          ),
+            if (identity.canContribute)
+              AdaptiveAppBarAction(
+                label: 'My contributions',
+                icon: Icons.history_edu_outlined,
+                priority: 1,
+                onPressed: _openMyContributions,
+              ),
+            if (entry != null)
+              AdaptiveAppBarAction(
+                label: 'Share definition',
+                icon: Icons.share_outlined,
+                priority: 3,
+                onPressed: () => shareAppLink(
+                  context,
+                  title: entry.term,
+                  dialogTitle: 'Share definition',
+                  url: '${resolveShareOrigin()}/Dictionary/${entry.slug}',
+                  text: entry.definition,
+                ),
+              ),
+            if (canModerate)
+              AdaptiveAppBarAction(
+                label: 'Moderate community',
+                icon: Icons.shield_outlined,
+                onPressed: () => context.push(DictionaryModeratorPage.path),
+              ),
+            if (admin)
+              AdaptiveAppBarAction(
+                label: 'Review Dictionary',
+                icon: Icons.fact_check_outlined,
+                onPressed: () => context.push(DictionaryAdminPage.path),
+              ),
+          ],
+        );
+        _syncHeaderActions(actions, (
+          snapshot.data,
+          entry,
+          identity.uid,
+          identity.canContribute,
+          canModerate,
+          admin,
+        ));
+        return Scaffold(
+          appBar: usesTopNavigation
+              ? null
+              : ThemedAppBar(
+                  centerTitle: true,
+                  title: const _ResponsiveDictionaryAppBarTitle(),
+                  leading: BackButton(
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                        return;
+                      }
+                      if (widget.slug != null) {
+                        context.go(DictionaryPage.path);
+                        return;
+                      }
+                      AppCubit? cubit;
+                      try {
+                        cubit = context.read<AppCubit>();
+                      } on ProviderNotFoundException {
+                        cubit = null;
+                      }
+                      cubit?.backPressed();
+                      final appState = cubit?.state;
+                      if (appState != null &&
+                          !appState.isForRider &&
+                          appState.horseProfile != null &&
+                          appState.horseId.isNotEmpty) {
+                        context.goNamed(
+                          HorseProfilePage.name,
+                          pathParameters: {
+                            HorseProfilePage.pathParams: appState.horseId,
+                          },
+                        );
+                      } else {
+                        context.go(ProfilePage.path);
+                      }
+                    },
+                  ),
+                  actions: [actions],
+                ),
           body: SizedBox.expand(
             child: AppScaffoldBackdrop(
               child: snapshot.hasError

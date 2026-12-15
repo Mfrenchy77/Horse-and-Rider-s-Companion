@@ -128,6 +128,14 @@ void main() {
         expect(defRect.top, greaterThanOrEqualTo(heroRect.bottom));
         expect(find.byKey(const Key('dictionaryHeroCaption')), findsOneWidget);
 
+        // Only the hero is visible until the reader opens the term's details.
+        expect(find.byType(SmartImage), findsOneWidget);
+        expect(find.byType(DictionaryMediaGallery), findsNothing);
+        final details = find.byKey(const Key('dictionaryDetailsToggle'));
+        await tester.ensureVisible(details);
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+
         // Primary image URL is NOT duplicated in the Educational Media gallery.
         final allSmartImages = tester
             .widgetList<SmartImage>(find.byType(SmartImage))
@@ -183,6 +191,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(milliseconds: 100));
 
+        final details = find.byKey(const Key('dictionaryDetailsToggle'));
+        await tester.ensureVisible(details);
+        await tester.tap(details);
+        await tester.pumpAndSettle();
         expect(find.byType(SmartImage), findsOneWidget);
         expect(find.byType(DictionaryMediaGallery), findsNothing);
         expect(find.text('Educational media'), findsNothing);

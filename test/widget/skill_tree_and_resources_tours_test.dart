@@ -388,6 +388,13 @@ void main() {
             isFalse,
           );
         }
+        if (i == 6) {
+          expect(
+            find.byKey(ResourcesSpotlightTour.contributeFabKey),
+            findsOneWidget,
+          );
+          expect(find.byKey(const Key('addResourceButton')), findsOneWidget);
+        }
         // Verify the tooltip card and Next/Finish button stay inside viewport.
         final cardRect = tester.getRect(card);
         expect(cardRect.top, greaterThanOrEqualTo(0));
@@ -657,12 +664,30 @@ void main() {
             findsOneWidget,
           );
         }
+        if (i == 6) {
+          expect(
+            find.byKey(ResourcesSpotlightTour.overflowMenuKey),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(ResourcesSpotlightTour.contributeFabKey),
+            findsNothing,
+          );
+          expect(find.byType(FloatingActionButton), findsNothing);
+          expect(find.textContaining('Sign in to share'), findsOneWidget);
+        }
         final nextBtn = find.byKey(const Key('resourcesTourNextButton'));
         expect(nextBtn, findsOneWidget);
         expect(tester.getRect(nextBtn).bottom, lessThanOrEqualTo(844));
         await tester.tap(nextBtn);
         await _pumpFrames(tester, count: 16);
       }
+      tester.view.physicalSize = const Size(1280, 900);
+      await _pumpFrames(tester);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
+      await _pumpFrames(tester);
+      expect(find.text('Sign in to share'), findsOneWidget);
     },
   );
 

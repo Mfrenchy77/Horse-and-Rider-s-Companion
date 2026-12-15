@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
@@ -110,7 +109,20 @@ class _ResourcesListViewState extends State<ResourcesListView> {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    return painter.width;
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
+
+  double _searchPillWidth(BuildContext context) {
+    final text = _measureTextWidth(
+      context,
+      'Search resources…',
+      Theme.of(context).textTheme.bodyMedium,
+    );
+    // Allow the full label plus the icon, gap, border and padding. The shell
+    // switches to the compact control when that width is unavailable.
+    return (text + 52).clamp(168.0, double.infinity);
   }
 
   void _syncDesktopHeaderSlot(
@@ -125,17 +137,13 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     final labelStyle = theme.textTheme.labelLarge?.copyWith(
       fontWeight: FontWeight.w600,
     );
-    final bodyStyle = theme.textTheme.bodyMedium;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final sortText = _sortLabel(state.resourcesSortStatus);
     final sortTextWidth = _measureTextWidth(context, sortText, labelStyle);
     final sortPillWidth = sortTextWidth + 59;
 
-    final searchPromptWidth =
-        _measureTextWidth(context, 'Search resources…', bodyStyle) + 52;
-    final searchPillWidth = searchPromptWidth.clamp(168.0, 224.0);
-
-    final preferredWidth = searchPillWidth + 6 + sortPillWidth + 6 + 48;
+    final preferredWidth =
+        _searchPillWidth(context) + 6 + sortPillWidth + 6 + 48;
     const compactWidth = 48.0 + 6.0 + 48.0 + 6.0 + 48.0;
 
     controller.registerHeaderSlot(
@@ -159,8 +167,6 @@ class _ResourcesListViewState extends State<ResourcesListView> {
               cubit: cubit,
               mode: mode,
               colors: colors,
-              sortPillWidth: sortPillWidth,
-              searchPillWidth: searchPillWidth,
             ),
         expandedStripBuilder: (headerContext, colors) => Center(
           child: ConstrainedBox(
@@ -183,8 +189,6 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     required AppCubit cubit,
     required ShellHeaderLayoutMode mode,
     required ShellHeaderChromeColors colors,
-    required double sortPillWidth,
-    required double searchPillWidth,
   }) {
     Widget buildSortControl({required bool compact}) {
       final sortLabel = _sortLabel(state.resourcesSortStatus);
@@ -328,14 +332,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
         final liveSortText = _sortLabel(state.resourcesSortStatus);
         final liveSortPillWidth =
             _measureTextWidth(layoutContext, liveSortText, liveLabelStyle) + 59;
-        final liveSearchPillWidth =
-            (_measureTextWidth(
-                      layoutContext,
-                      'Search resources…',
-                      liveTheme.textTheme.bodyMedium,
-                    ) +
-                    52)
-                .clamp(168.0, 224.0);
+        final liveSearchPillWidth = _searchPillWidth(layoutContext);
         final isInlineSearch =
             state.isSearch && mode != ShellHeaderLayoutMode.compactWithStrip;
         final isCompactRow = mode != ShellHeaderLayoutMode.preferred;
@@ -672,35 +669,13 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                                   ? 'No saved resources match “$activeQuery”'
                                   : 'No resources match “$activeQuery”',
                               description:
-                                  'Try a different keyword, clear your search, '
-                                  'or look up “$activeQuery” in the '
-                                  'Dictionary.',
+                                  'Try another word or clear your search.',
                             ),
                             const SizedBox(height: AppTokens.spaceMd),
-                            Wrap(
-                              spacing: AppTokens.spaceSm,
-                              runSpacing: AppTokens.spaceSm,
-                              alignment: WrapAlignment.center,
-                              children: [
-                                OutlinedButton.icon(
-                                  onPressed: () {
-                                    final encoded = Uri.encodeQueryComponent(
-                                      activeQuery,
-                                    );
-                                    context.push('/Dictionary?q=$encoded');
-                                  },
-                                  icon: const Icon(
-                                    Icons.menu_book_outlined,
-                                    size: 18,
-                                  ),
-                                  label: const Text('Search Dictionary'),
-                                ),
-                                FilledButton.icon(
-                                  onPressed: cubit.clearResourceSearch,
-                                  icon: const Icon(Icons.clear, size: 18),
-                                  label: const Text('Clear search'),
-                                ),
-                              ],
+                            FilledButton.icon(
+                              onPressed: cubit.clearResourceSearch,
+                              icon: const Icon(Icons.clear, size: 18),
+                              label: const Text('Clear search'),
                             ),
                           ],
                         ),

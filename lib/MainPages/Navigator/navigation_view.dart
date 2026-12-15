@@ -567,11 +567,13 @@ class _NavigationViewState extends State<NavigationView> {
             double.infinity,
           );
 
-          // Apply Matt's 1.5x ceiling on navigation labels at up to 2.0x
-          // system text scaling so bar geometry remains clean without shrinking
-          // labels.
-          final bottomNavFontSize = mq.textScaler.scale(12).clamp(12.0, 18.0);
-          final topNavFontSize = mq.textScaler.scale(14).clamp(14.0, 21.0);
+          // Both bars measure and render the same pre-scaled label sizes.
+          final navScaler = mq.textScaler.clamp(
+            minScaleFactor: 1,
+            maxScaleFactor: AppTokens.maxNavigationLabelScale,
+          );
+          final bottomNavFontSize = navScaler.scale(12);
+          final topNavFontSize = navScaler.scale(14);
           final theme = Theme.of(context);
           final labelStyle = theme.textTheme.labelLarge;
           final destinations = _buildDestinations(isForRider: isForRider);

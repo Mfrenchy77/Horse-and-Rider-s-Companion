@@ -14,21 +14,32 @@ void main() {
     await SharedPrefs().init();
 
     final controller = SettingsController(SettingsService());
+    addTearDown(controller.dispose);
     await controller.loadSettings();
 
     final router = GoRouter(
       routes: <RouteBase>[
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Text('Home!'),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const Text('Home!')),
       ],
     );
+    addTearDown(router.dispose);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester
-        .pumpWidget(AppView(settingsController: controller, router: router));
+    await tester.pumpWidget(
+      AppView(settingsController: controller, router: router),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Home!'), findsOneWidget);
+
+    for (final (device, expected) in [(1.2, 1.2), (1.5, 1.5), (2.0, 1.5)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = device;
+      await tester.pumpAndSettle();
+      final home = tester.element(find.text('Home!'));
+      expect(
+        MediaQuery.textScalerOf(home).scale(16),
+        closeTo(16 * expected, 0.01),
+      );
+    }
   });
 }

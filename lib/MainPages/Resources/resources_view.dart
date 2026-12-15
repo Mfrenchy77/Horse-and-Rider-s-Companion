@@ -47,21 +47,29 @@ class _ResourcesViewState extends State<ResourcesView> {
     final usesTopNavigation = NavigationShellScope.usesTopNavigationOf(
       context,
     );
+    final showAdd = context.select(
+      (AppCubit cubit) =>
+          !cubit.state.isGuest && cubit.state.usersProfile != null,
+    );
 
     return Scaffold(
       floatingActionButtonLocation: const _ContentAlignedEndFloatFabLocation(
         maxContentWidth: 1200,
       ),
-      floatingActionButton: ValueListenableBuilder<bool>(
-        valueListenable: ResourcesSpotlightTour.isTourActive,
-        builder: (context, tourActive, child) => KeyedSubtree(
-          key: tourActive ? ResourcesSpotlightTour.contributeFabKey : null,
-          child: child!,
-        ),
-        child: const ResourcesFloatingActionButton(
-          key: Key('resourcesFloatingActionButton'),
-        ),
-      ),
+      floatingActionButton: !showAdd
+          ? null
+          : ValueListenableBuilder<bool>(
+              valueListenable: ResourcesSpotlightTour.isTourActive,
+              builder: (context, tourActive, child) => KeyedSubtree(
+                key: tourActive
+                    ? ResourcesSpotlightTour.contributeFabKey
+                    : null,
+                child: child!,
+              ),
+              child: const ResourcesFloatingActionButton(
+                key: Key('resourcesFloatingActionButton'),
+              ),
+            ),
       appBar: usesTopNavigation
           ? null
           : ThemedAppBar(

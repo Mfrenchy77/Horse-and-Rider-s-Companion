@@ -38,6 +38,7 @@ import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
 import 'package:horseandriderscompanion/Settings/settings_view.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
@@ -291,7 +292,10 @@ void main() {
                 ),
                 child: RepaintBoundary(
                   key: const ValueKey('fourNavShot'),
-                  child: child,
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: AppTokens.maxTextScale,
+                    child: child!,
+                  ),
                 ),
               );
             },
@@ -304,7 +308,7 @@ void main() {
 
   testWidgets(
     'Phone 4-destination bottom nav shows fixed labels in order, handles '
-    'safe-area insets and 2.0x system text (clamped to 1.5x in bar), and '
+    'safe-area insets and 2.0x system text (clamped to 1.2x in bar), and '
     'uses Horse label in horse mode',
     (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -512,7 +516,7 @@ void main() {
         'phone_nav_horse_dark_1x_390x844.png',
       );
 
-      // Reset to Rider mode and verify Light theme at 1.0x and 2.0x (1.5x bar).
+      // Reset to Rider mode and verify Light theme at 1.0x and 2.0x (1.2x bar).
       appCubit.emit(appCubit.state.copyWith(isForRider: true));
       await tester.pumpWidget(
         buildApp(
@@ -582,7 +586,7 @@ void main() {
         'phone_nav_light_tab0_1x_390x844.png',
       );
 
-      // Verify Light theme at true 2.0x system text (1.5x nav ceiling).
+      // Verify Light theme at true 2.0x system text (1.2x nav ceiling).
       await tester.tap(
         find.descendant(
           of: find.byType(BottomNavigationBar),
@@ -603,15 +607,15 @@ void main() {
       final lightBar2x = tester.widget<BottomNavigationBar>(
         find.byType(BottomNavigationBar),
       );
-      expect(lightBar2x.selectedFontSize, closeTo(18, 0.1));
-      expect(lightBar2x.unselectedFontSize, closeTo(18, 0.1));
+      expect(lightBar2x.selectedFontSize, closeTo(14.4, 0.01));
+      expect(lightBar2x.unselectedFontSize, closeTo(14.4, 0.01));
       await captureBoundaryArtifact(
         tester,
         find.byKey(const ValueKey('fourNavShot')),
         'phone_nav_light_2x_390x844.png',
       );
 
-      // Verify true 2.0x system text scaling clamps bottom nav to 1.5x with
+      // Verify true 2.0x system text scaling clamps bottom nav to 1.2x with
       // zero overflow and keeps all 4 labels visible.
       await tester.pumpWidget(
         buildApp(
@@ -626,8 +630,8 @@ void main() {
       final bar2x = tester.widget<BottomNavigationBar>(
         find.byType(BottomNavigationBar),
       );
-      expect(bar2x.selectedFontSize, closeTo(18, 0.1));
-      expect(bar2x.unselectedFontSize, closeTo(18, 0.1));
+      expect(bar2x.selectedFontSize, closeTo(14.4, 0.01));
+      expect(bar2x.unselectedFontSize, closeTo(14.4, 0.01));
       await captureBoundaryArtifact(
         tester,
         find.byKey(const ValueKey('fourNavShot')),
@@ -1223,8 +1227,8 @@ void main() {
 
       // Desktop widths >= 900 show DesktopTopNavigationBar. Guest Home
       // integrates its compact action pair into the center slot (compact
-      // shield at 900px, full wordmark from 1024px+); unmigrated branches like
-      // SkillTree fit the full wordmark starting at 900px.
+      // shield at 900px, full wordmark from 1024px+). Skill Tree reserves
+      // room for one menu in the same header.
       tester.view.physicalSize = const Size(900, 800);
       await tester.pumpWidget(buildApp(router));
       await pumpFrames(tester);
@@ -1233,8 +1237,11 @@ void main() {
       expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
       router.go(SkillTreePage.path);
       await pumpFrames(tester);
-      expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
-      expect(find.byKey(const Key('desktopTopNavLogo')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      expect(
+        find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
+        findsOneWidget,
+      );
       router.go(ProfilePage.path);
       await pumpFrames(tester);
 
@@ -1272,7 +1279,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      // At 900px and 2.0x system text: nav labels cap at 1.5x (21px) and
+      // At 900px and 2.0x system text: nav labels cap at 1.2x (16.8px) and
       // brand gracefully swaps to the compact horse shield before crowding.
       tester.view.physicalSize = const Size(900, 800);
       await tester.pumpWidget(buildApp(router, textScale: 2));
@@ -1281,7 +1288,7 @@ void main() {
       expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
       expect(find.byKey(const Key('desktopTopNavWordmark')), findsNothing);
       final skillTreeLabel = tester.widget<Text>(find.text('Skill Tree'));
-      expect(skillTreeLabel.style?.fontSize, 21.0);
+      expect(skillTreeLabel.style?.fontSize, closeTo(16.8, 0.01));
       expect(tester.takeException(), isNull);
 
       // Horizontal safe-area insets reducing available width below 900 drop to
@@ -2145,7 +2152,10 @@ void main() {
           buildApp(router, theme: mainThemeDark, textScale: 2),
         );
         await pumpFrames(tester);
-        expect(find.bySemanticsLabel('Search Resources'), findsOneWidget);
+        final phoneSearch = tester.getSemantics(
+          find.bySemanticsLabel('Search Resources'),
+        ).getSemanticsData();
+        expect(phoneSearch.hasAction(ui.SemanticsAction.tap), isTrue);
         await tester.tap(find.byKey(const Key('appBarSearchButton')));
         await pumpFrames(tester);
         await tester.enterText(find.byType(TextField), 'Bal');
@@ -2313,7 +2323,7 @@ void main() {
 
   testWidgets(
     'Increment 2: unified desktop header (~70px) integrates Resources Search '
-    'inline & continuation strip, Autocomplete, Dictionary shortcut, Sort, '
+    'inline & continuation strip, suggestions, Sort, '
     'Overflow, and refined full-screen Resources layout',
     (tester) async {
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -2446,7 +2456,7 @@ void main() {
         findsOneWidget,
       );
 
-      // Type query -> Autocomplete shows + Dictionary shortcut routes cleanly.
+      // Search stays within Resources. Dictionary is a main destination.
       await tester.enterText(find.byType(TextField), 'Supple');
       await pumpFrames(tester);
       expect(find.text('Supple Shoulder-In Prep'), findsWidgets);
@@ -2458,23 +2468,9 @@ void main() {
       expect(stripBar.height, greaterThan(95));
       expect(find.byKey(const Key('resourcesSearchTitle')), findsOneWidget);
 
-      // Dictionary shortcut opens /Dictionary?q=Supple and Back returns cleanly.
-      await tester.tap(find.byTooltip('Search Dictionary'));
-      await pumpFrames(tester);
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        DictionaryPage.path,
-      );
-      expect(
-        router.routeInformationProvider.value.uri.queryParameters['q'],
-        'Supple',
-      );
-      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
-      await pumpFrames(tester);
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        ResourcesPage.path,
-      );
+      expect(find.byTooltip('Search Dictionary'), findsNothing);
+      expect(find.byKey(const Key('desktopNavDestination_3')), findsOneWidget);
+      expect(appCubit.state.resourceSearchQuery, 'Supple');
 
       // Clear search via Escape returns focus to opener cleanly.
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -2509,7 +2505,7 @@ void main() {
   testWidgets(
     'Increment 2: unified desktop header integrates Guest Home actions, '
     'measures 2.0x wordmark threshold, preserves needsProfile & <900px '
-    'chrome, and keeps unmigrated branches untouched',
+    'chrome, and keeps branch actions scoped',
     (tester) async {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
@@ -2541,15 +2537,15 @@ void main() {
       expect(find.text('Search profiles'), findsOneWidget);
       expect(find.text('Take a tour'), findsOneWidget);
 
-      // Exact 2.0x full-wordmark threshold on unified Guest Home (~1123px with
-      // 104px compact center slot + 21px nav labels + full wordmark).
-      tester.view.physicalSize = const Size(1100, 800);
+      // With 1.2x navigation labels, Guest Home can show full branding
+      // sooner while still reserving space for both contextual tools.
+      tester.view.physicalSize = const Size(1024, 800);
       await tester.pumpWidget(
         buildApp(router, theme: mainThemeDark, textScale: 2),
       );
       await pumpFrames(tester);
       expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
-      tester.view.physicalSize = const Size(1130, 800);
+      tester.view.physicalSize = const Size(1100, 800);
       await pumpFrames(tester);
       expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -2561,22 +2557,37 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsOneWidget);
       expect(find.byKey(const Key('guestAppBarWordmark')), findsOneWidget);
 
-      // 2. Unmigrated branches (Skill Tree, Dictionary) and nested Settings
-      // have zero leaked center controls from Guest or Resources.
+      // 2. Each wide branch owns its tools. Nested Settings inherits none.
       tester.view.physicalSize = const Size(1280, 800);
       await pumpFrames(tester);
       router.go(SkillTreePage.path);
       await pumpFrames(tester);
       expect(find.byKey(const Key('GuestSearchButton')), findsNothing);
       expect(find.byKey(const Key('appBarSearchButton')), findsNothing);
+      final skillMenu = find.byKey(const Key('skillTreeV2AppBarOverflowMenu'));
+      final dictionaryActions = find.byKey(
+        const Key('dictionaryHeaderActions'),
+      );
+      final topBack = find.byKey(const Key('desktopTopNavBackButton'));
+      expect(find.byType(ThemedAppBar), findsNothing);
+      expect(topBack, findsOneWidget);
+      expect(skillMenu, findsOneWidget);
+      expect(dictionaryActions, findsNothing);
       router.go(DictionaryPage.path);
       await pumpFrames(tester);
       expect(find.byKey(const Key('GuestSearchButton')), findsNothing);
       expect(find.byKey(const Key('appBarSearchButton')), findsNothing);
+      expect(find.byType(ThemedAppBar), findsNothing);
+      expect(topBack, findsOneWidget);
+      expect(skillMenu, findsNothing);
+      expect(dictionaryActions, findsOneWidget);
       unawaited(router.push('/Settings'));
       await pumpFrames(tester);
       expect(find.byKey(const Key('GuestSearchButton')), findsNothing);
       expect(find.byKey(const Key('appBarSearchButton')), findsNothing);
+
+      expect(skillMenu, findsNothing);
+      expect(dictionaryActions, findsNothing);
 
       // 3. needsProfile signed-in state keeps its onboarding prompt cleanly.
       router.go(ProfilePage.path);
@@ -2776,7 +2787,7 @@ void main() {
         ResourcesPage.path,
       );
 
-      // No-match empty state offers Dictionary shortcut + Clear.
+      // No-match state keeps Clear available without a separate lookup.
       await tester.tap(find.byKey(const Key('appBarSearchButton')));
       await pumpFrames(tester);
       await tester.enterText(
@@ -2793,6 +2804,8 @@ void main() {
         find.byKey(const Key('resourcesSearchEmptyState')),
         findsOneWidget,
       );
+      expect(find.text('Search Dictionary'), findsNothing);
+      expect(find.text('Clear search'), findsOneWidget);
       await tester.tap(find.byKey(const Key('resourcesClearSearchButton')));
       await pumpFrames(tester);
 
@@ -2967,7 +2980,30 @@ void main() {
       await tester.tap(searchField);
       await pumpFrames(tester);
 
-      // 3. Keyboard 9x ArrowDown scrolls option g-10 into view and Enter opens.
+      // Removing the highlighted result must not open its former neighbor.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await pumpFrames(tester);
+      appCubit.emit(
+        appCubit.state.copyWith(
+          resources: items.where((item) => item.id != 'g-2').toList(),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('resourceSearchOption_g-2')), findsNothing);
+      expect(find.byKey(const Key('resourceSearchOption_g-3')), findsOneWidget);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+      expect(appCubit.state.resourceSearchQuery, 'Groundwork');
+      appCubit.emit(appCubit.state.copyWith(resources: items));
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+
+      // 3. Nine Down presses reveal g-10 before refining the query.
       for (var i = 0; i < 9; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await tester.pump(const Duration(milliseconds: 50));
@@ -2977,12 +3013,25 @@ void main() {
         find.byKey(const Key('resourceSearchOption_g-10')).hitTestable(),
         findsOneWidget,
       );
+      // Refining a scrolled dropdown resets its own scroll position.
+      await tester.enterText(searchField, 'Groundw');
+      await pumpFrames(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('resourceSearchOption_g-2')).hitTestable(),
+        findsOneWidget,
+      );
+      // Removing an earlier row moves the highlight with its resource ID.
+      appCubit.emit(appCubit.state.copyWith(resources: items.skip(1).toList()));
+      await pumpFrames(tester);
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await pumpFrames(tester);
       expect(
         router.routeInformationProvider.value.uri.path,
-        '/Resources/Article/g-10',
+        '/Resources/Article/g-2',
       );
+      appCubit.emit(appCubit.state.copyWith(resources: items));
       await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
       await pumpFrames(tester);
       await tester.tap(find.byKey(const Key('resourcesClearSearchButton')));
