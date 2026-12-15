@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/banner_ad_view.dart';
+import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/Widgets/email_verification_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Invitations/pending_invitation_storage.dart';
@@ -441,14 +442,14 @@ List<NavigationRailDestination> _buildNavigationRailDestinations({
     icon: KeyedSubtree(
       key: selectedIndex != 0 ? GuestSpotlightTour.profileNavKey : null,
       child: isForRider
-          ? const Icon(Icons.person_outline)
-          : const Icon(HorseAndRiderIcons.horseIcon),
+          ? const NavSvgIcon(NavIconAssets.riderDeselected)
+          : const NavSvgIcon(NavIconAssets.horseDeselected),
     ),
     selectedIcon: KeyedSubtree(
       key: selectedIndex == 0 ? GuestSpotlightTour.profileNavKey : null,
       child: isForRider
-          ? const Icon(Icons.person)
-          : const Icon(HorseAndRiderIcons.horseIconCircle),
+          ? const NavSvgIcon(NavIconAssets.riderSelected)
+          : const NavSvgIcon(NavIconAssets.horseSelected),
     ),
     label: Text(isForRider ? 'Profile' : 'Horse'),
   ),
@@ -469,8 +470,8 @@ List<NavigationRailDestination> _buildNavigationRailDestinations({
     label: const Text('Resources'),
   ),
   const NavigationRailDestination(
-    icon: Icon(Icons.menu_book_outlined),
-    selectedIcon: Icon(Icons.menu_book_rounded),
+    icon: NavSvgIcon(NavIconAssets.dictionaryDeselected),
+    selectedIcon: NavSvgIcon(NavIconAssets.dictionarySelected),
     label: Text('Dictionary'),
   ),
 ];
@@ -511,8 +512,8 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
         key: selectedIndex != 0 ? GuestSpotlightTour.profileNavKey : null,
         child: wrapSlot(
           isForRider
-              ? const Icon(Icons.person_outline)
-              : const Icon(HorseAndRiderIcons.horseIcon),
+              ? const NavSvgIcon(NavIconAssets.riderDeselected)
+              : const NavSvgIcon(NavIconAssets.horseDeselected),
           active: false,
         ),
       ),
@@ -520,8 +521,8 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
         key: selectedIndex == 0 ? GuestSpotlightTour.profileNavKey : null,
         child: wrapSlot(
           isForRider
-              ? const Icon(Icons.person)
-              : const Icon(HorseAndRiderIcons.horseIconCircle),
+              ? const NavSvgIcon(NavIconAssets.riderSelected)
+              : const NavSvgIcon(NavIconAssets.horseSelected),
           active: true,
         ),
       ),
@@ -566,8 +567,14 @@ List<BottomNavigationBarItem> _buildBottomNavigationBarItems({
       label: 'Resources',
     ),
     BottomNavigationBarItem(
-      icon: wrapSlot(const Icon(Icons.menu_book_outlined), active: false),
-      activeIcon: wrapSlot(const Icon(Icons.menu_book_rounded), active: true),
+      icon: wrapSlot(
+        const NavSvgIcon(NavIconAssets.dictionaryDeselected),
+        active: false,
+      ),
+      activeIcon: wrapSlot(
+        const NavSvgIcon(NavIconAssets.dictionarySelected),
+        active: true,
+      ),
       label: 'Dictionary',
     ),
   ];

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
+import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
@@ -347,11 +348,27 @@ void main() {
         find.byType(BottomNavigationBar),
       );
       expect(bar.type, BottomNavigationBarType.fixed);
-      expect(
-        bar.items.map((item) => item.label).toList(),
-        ['Profile', 'Skill Tree', 'Resources', 'Dictionary'],
-      );
+      expect(bar.items.map((item) => item.label).toList(), [
+        'Profile',
+        'Skill Tree',
+        'Resources',
+        'Dictionary',
+      ]);
       expect(bar.currentIndex, 0);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is NavSvgIcon && w.assetPath == NavIconAssets.riderSelected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.dictionaryDeselected,
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       // Tap Dictionary tab -> switches to Branch 3 and updates AppCubit.
@@ -368,6 +385,21 @@ void main() {
       );
       expect(appCubit.state.index, 3);
       expect(find.byType(DictionaryPage), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.riderDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.dictionarySelected,
+        ),
+        findsOneWidget,
+      );
 
       // Switch to Resources tab for populated visual captures.
       await tester.tap(find.text('Resources'));
@@ -396,6 +428,13 @@ void main() {
             .first
             .label,
         'Horse',
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.horseDeselected,
+        ),
+        findsOneWidget,
       );
       await captureBoundaryArtifact(
         tester,
@@ -689,6 +728,21 @@ void main() {
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
       expect(rail.destinations.length, 4);
       expect(rail.selectedIndex, 3);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.riderDeselected,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon &&
+              w.assetPath == NavIconAssets.dictionarySelected,
+        ),
+        findsOneWidget,
+      );
 
       // Horse mode preserves active Horse Profile on root Back.
       final horse = HorseProfile(id: 'atlas', name: 'Atlas');
@@ -707,8 +761,21 @@ void main() {
         pathParameters: {HorseProfilePage.pathParams: 'atlas'},
       );
       await pumpFrames(tester);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is NavSvgIcon && w.assetPath == NavIconAssets.horseSelected,
+        ),
+        findsOneWidget,
+      );
       router.go(ResourcesPage.path);
       await pumpFrames(tester);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is NavSvgIcon && w.assetPath == NavIconAssets.horseDeselected,
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byType(BackButton).first);
       await pumpFrames(tester);
       expect(

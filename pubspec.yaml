@@ -81,6 +81,7 @@ flutter:
     - assets/
     - assets/icons/skill_families/
     - assets/icons/skill_categories/
+    - assets/icons/navigation/
     - curriculum/v2/
     - functions/dictionary_seed.json
   fonts:
