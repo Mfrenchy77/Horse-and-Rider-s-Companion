@@ -11,13 +11,18 @@ import 'package:horseandriderscompanion/CommonWidgets/hero_header.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_page.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_compose_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_section.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_contribution_auth.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_image_contribution_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_media.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_moderator_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_my_contributions_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_suggestion_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_community_store.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_card.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
@@ -38,6 +43,7 @@ class DictionaryPage extends StatefulWidget {
     this.initialQuery = '',
     this.initialActivityId,
     this.repository,
+    this.communityStore,
     this.knownTermsRepository,
     this.termOfTheWeekRepository,
     this.sportLensRepository,
@@ -48,6 +54,7 @@ class DictionaryPage extends StatefulWidget {
   final String initialQuery;
   final String? initialActivityId;
   final DictionaryRepository? repository;
+  final DictionaryCommunityStore? communityStore;
   final KnownTermsRepository? knownTermsRepository;
   final TermOfTheWeekRepository? termOfTheWeekRepository;
   final SportLensRepository? sportLensRepository;
@@ -58,6 +65,8 @@ class DictionaryPage extends StatefulWidget {
 
 class _DictionaryPageState extends State<DictionaryPage> {
   late final repository = widget.repository ?? DictionaryRepository();
+  late final DictionaryCommunityStore _communityStore =
+      widget.communityStore ?? FirebaseDictionaryCommunityStore();
   late final _termOfTheWeekRepository =
       widget.termOfTheWeekRepository ?? const TermOfTheWeekRepository();
   late final _sportLensRepository =
@@ -67,6 +76,10 @@ class _DictionaryPageState extends State<DictionaryPage> {
       _termOfTheWeekRepository.fetchCurrent();
   SportLensRegistry? _sportLensRegistry = SportLensRepository.cachedRegistry;
   Map<String, String> _skillLabels = {};
+  DictionaryCommunityConfig _communityConfig =
+      const DictionaryCommunityConfig();
+  final Map<String, ResolvedPrimaryDefinition> _resolvedPrimaryByMeaningId = {};
+  final Set<String> _primariesLoading = {};
 
   @override
   void initState() {
@@ -75,12 +88,53 @@ class _DictionaryPageState extends State<DictionaryPage> {
     if (widget.repository == null && repository.usesDefaultBackend) {
       unawaited(DictionaryRepository.cachedWordGroups());
     }
+    unawaited(_loadCommunityConfig());
     unawaited(_loadSkillLabels());
     if (_sportLensRegistry == null) {
       _sportLensRepository.load().then((registry) {
         if (!mounted) return;
         setState(() => _sportLensRegistry = registry);
       }, onError: (_) {});
+    }
+  }
+
+  Future<void> _loadCommunityConfig() async {
+    try {
+      final cfg = await _communityStore.loadConfig();
+      if (!mounted) return;
+      setState(() => _communityConfig = cfg);
+    } catch (_) {
+      // Fall back quietly to default config when offline or uninitialized.
+    }
+  }
+
+  void _ensurePrimaryLoaded(String meaningId) {
+    if (_resolvedPrimaryByMeaningId.containsKey(meaningId) ||
+        _primariesLoading.contains(meaningId)) {
+      return;
+    }
+    _primariesLoading.add(meaningId);
+    unawaited(
+      _refreshPrimaryForMeaning(meaningId).whenComplete(
+        () => _primariesLoading.remove(meaningId),
+      ),
+    );
+  }
+
+  Future<void> _refreshPrimaryForMeaning(String meaningId) async {
+    try {
+      final cfg = await _communityStore.loadConfig();
+      final resolved = await _communityStore.loadPrimaryForMeaning(
+        meaningId,
+        config: cfg,
+      );
+      if (!mounted) return;
+      setState(() {
+        _communityConfig = cfg;
+        _resolvedPrimaryByMeaningId[meaningId] = resolved;
+      });
+    } catch (_) {
+      // Ignore transient load failures; baseline stays rendered.
     }
   }
 
@@ -115,6 +169,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
     if (oldWidget.slug != widget.slug) {
       _detailsExpanded = false;
       _selectedSenseId = null;
+      _resolvedPrimaryByMeaningId.clear();
+      unawaited(_loadCommunityConfig());
     }
     if (oldWidget.initialActivityId != widget.initialActivityId) {
       _activityId = widget.initialActivityId;
@@ -160,8 +216,26 @@ class _DictionaryPageState extends State<DictionaryPage> {
 
   Future<void> _openMyContributions() => showAppGlassDialog<void>(
     context: context,
-    builder: (_) => DictionaryMyContributionsDialog(repository: repository),
+    builder: (_) => DictionaryMyContributionsDialog(
+      repository: repository,
+      communityStore: _communityStore,
+    ),
   );
+
+  Future<void> _openSuggestNewTerm(List<String> categories) async {
+    if (_communityConfig.enabled) {
+      await showAppGlassDialog<bool>(
+        context: context,
+        builder: (_) => DictionaryCommunityComposeDialog(
+          communityStore: _communityStore,
+          mode: CommunityComposeMode.newTerm,
+          onSendPrivately: () => _suggest(null, categories: categories),
+        ),
+      );
+      return;
+    }
+    await _suggest(null, categories: categories);
+  }
 
   String? _matchedSynonym(DictionaryEntry entry, String rawQuery) {
     final needle = rawQuery.trim().toLowerCase();
@@ -177,6 +251,9 @@ class _DictionaryPageState extends State<DictionaryPage> {
   @override
   Widget build(BuildContext context) {
     final admin = context.select((AppCubit cubit) => cubit.state.isAdmin);
+    final canModerate = context.select(
+      (AppCubit cubit) => cubit.state.canAccessAdministration,
+    );
     final identity = DictionaryContributorIdentity.fromContext(context);
     final initialEntries =
         widget.repository == null && repository.usesDefaultBackend
@@ -278,6 +355,13 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         url: '${resolveShareOrigin()}/Dictionary/${entry.slug}',
                         text: entry.definition,
                       ),
+                    ),
+                  if (canModerate)
+                    AdaptiveAppBarAction(
+                      label: 'Moderate community',
+                      icon: Icons.shield_outlined,
+                      onPressed: () =>
+                          context.push(DictionaryModeratorPage.path),
                     ),
                   if (admin)
                     AdaptiveAppBarAction(
@@ -605,7 +689,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   ),
                   TextButton.icon(
                     key: const Key('dictionarySuggestNewTermButton'),
-                    onPressed: () => _suggest(null, categories: categories),
+                    onPressed: () => _openSuggestNewTerm(categories),
                     icon: const Icon(Icons.add_comment_outlined, size: 18),
                     label: const Text('Suggest a New Term'),
                   ),
@@ -1099,6 +1183,9 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   if (groupSenses.length > 1)
                     Builder(
                       builder: (context) {
+                        for (final s in groupSenses) {
+                          _ensurePrimaryLoaded(s.entry.id);
+                        }
                         final selectedActivity = _sportLensRegistry
                             ?.activityById(_activityId);
                         final eligibleIds = selectedActivity == null
@@ -1137,6 +1224,8 @@ class _DictionaryPageState extends State<DictionaryPage> {
                               _senseCard(
                                 sense,
                                 selected: sense.entry.id == entry.id,
+                                resolvedPrimary:
+                                    _resolvedPrimaryByMeaningId[sense.entry.id],
                                 onSelect: () => setState(() {
                                   _selectedSenseId = sense.spec.entryId;
                                 }),
@@ -1161,6 +1250,10 @@ class _DictionaryPageState extends State<DictionaryPage> {
                                 _senseCard(
                                   sense,
                                   selected: sense.entry.id == entry.id,
+                                  resolvedPrimary:
+                                      _resolvedPrimaryByMeaningId[sense
+                                          .entry
+                                          .id],
                                   onSelect: () => setState(() {
                                     _selectedSenseId = sense.spec.entryId;
                                   }),
@@ -1171,43 +1264,20 @@ class _DictionaryPageState extends State<DictionaryPage> {
                       },
                     )
                   else
-                    DecoratedBox(
-                      key: const Key('dictionaryConciseDefinition'),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHigh
-                            .withValues(alpha: isDark ? 0.36 : 0.6),
-                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                        border: Border(
-                          left: BorderSide(color: accent, width: 3),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 8,
-                          children: [
-                            Text(
-                              entry.definition,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                height: 1.45,
-                                fontWeight: FontWeight.w500,
+                    Builder(
+                      builder: (context) {
+                        _ensurePrimaryLoaded(entry.id);
+                        return DictionaryPrimaryDefinitionCard(
+                          entry: entry,
+                          resolved:
+                              _resolvedPrimaryByMeaningId[entry.id] ??
+                              const ResolvedPrimaryDefinition(
+                                source: PrimaryDefinitionSource.baseline,
                               ),
-                            ),
-                            if (examples.isNotEmpty)
-                              Text(
-                                'Example: ${examples.first}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: AppTokens.secondaryTextColor(context),
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                          examples: examples,
+                          onRefresh: () => _refreshPrimaryForMeaning(entry.id),
+                        );
+                      },
                     ),
                   if (synonyms.isNotEmpty)
                     Padding(
@@ -1399,6 +1469,27 @@ class _DictionaryPageState extends State<DictionaryPage> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 14),
+                  DictionaryCommunitySection(
+                    communityStore: _communityStore,
+                    entry: entry,
+                    config: _communityConfig,
+                    group: group,
+                    groupSenses: groupSenses,
+                    onOpenPrivateSuggestion: () => _suggest(
+                      entry,
+                      categories: _categoriesFor(entries),
+                    ),
+                    onPrimaryChanged: () {
+                      if (groupSenses.isNotEmpty) {
+                        for (final s in groupSenses) {
+                          _refreshPrimaryForMeaning(s.entry.id);
+                        }
+                      } else {
+                        _refreshPrimaryForMeaning(entry.id);
+                      }
+                    },
+                  ),
                   const SizedBox(height: 16),
                   Wrap(
                     spacing: 10,
@@ -1454,10 +1545,13 @@ class _DictionaryPageState extends State<DictionaryPage> {
     ResolvedDictionarySense sense, {
     required bool selected,
     required VoidCallback onSelect,
+    ResolvedPrimaryDefinition? resolvedPrimary,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accent = AppTokens.accentColor(context);
+    final secondary = AppTokens.secondaryTextColor(context);
+    final communityPost = resolvedPrimary?.post;
     final senseExamples = sense.entry
         .strings('examples')
         .where((item) => item.trim().isNotEmpty)
@@ -1494,18 +1588,19 @@ class _DictionaryPageState extends State<DictionaryPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 6,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '${sense.spec.order}. ${sense.spec.label}',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: selected
-                              ? accent
-                              : AppTokens.secondaryTextColor(context),
+                          color: selected ? accent : secondary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const Spacer(),
                       if (selected)
                         const AppStatusBadge(
                           label: 'Selected',
@@ -1513,21 +1608,62 @@ class _DictionaryPageState extends State<DictionaryPage> {
                         ),
                     ],
                   ),
-                  Text(
-                    sense.entry.definition,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      height: 1.45,
-                      fontWeight: FontWeight.w500,
+                  if (communityPost != null) ...[
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          resolvedPrimary?.source ==
+                                  PrimaryDefinitionSource.adminPinnedPost
+                              ? 'HRC pinned · by '
+                                    '${communityPost.authorDisplayName}'
+                              : 'Top community · '
+                                    '${communityPost.helpfulCount} Helpful · '
+                                    'by ${communityPost.authorDisplayName}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (resolvedPrimary?.isOfflineCached ?? false)
+                          const AppStatusBadge(
+                            label: 'Offline · last saved',
+                            tone: AppStatusTone.warning,
+                          ),
+                      ],
                     ),
-                  ),
-                  if (senseExamples.isNotEmpty)
                     Text(
-                      'Example: ${senseExamples.first}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTokens.secondaryTextColor(context),
-                        fontStyle: FontStyle.italic,
+                      communityPost.definition,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        height: 1.45,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
+                    Text(
+                      'HRC baseline: ${sense.entry.definition}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
+                      ),
+                    ),
+                  ] else ...[
+                    Text(
+                      sense.entry.definition,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        height: 1.45,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (senseExamples.isNotEmpty)
+                      Text(
+                        'Example: ${senseExamples.first}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: secondary,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),

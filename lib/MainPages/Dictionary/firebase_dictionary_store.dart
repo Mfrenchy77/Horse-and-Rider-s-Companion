@@ -78,7 +78,6 @@ class FirebaseDictionaryStore
   /// Uses `DICTIONARY_RECAPTCHA_SITE_KEY` when provided at build time, falling
   /// back to the committed production web site key only when running against
   /// the production Firebase project so unconfigured builds fail closed.
-  @visibleForTesting
   static String resolveWebRecaptchaSiteKey({
     required String projectId,
     String? configuredSiteKey,

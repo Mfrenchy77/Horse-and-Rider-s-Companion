@@ -12,6 +12,7 @@ import 'package:horseandriderscompanion/MainPages/Auth/Widgets/email_verificatio
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
 import 'package:horseandriderscompanion/MainPages/Delete/delete_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_page.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_moderator_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Invitations/invite_page.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
@@ -150,6 +151,11 @@ class Routes {
       navigatorKey: routeNavigatorKey,
       initialLocation: ProfilePage.path,
       routes: <RouteBase>[
+        GoRoute(
+          path: DictionaryModeratorPage.path,
+          name: DictionaryModeratorPage.name,
+          builder: (context, state) => const DictionaryModeratorPage(),
+        ),
         GoRoute(
           path: DictionaryAdminPage.path,
           builder: (context, state) => const DictionaryAdminPage(),
