@@ -35,9 +35,12 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
 
   String _statusFilter = 'open'; // 'open' | 'resolved' | 'all'
   bool _loading = true;
+  bool _loadingMore = false;
   bool _busy = false;
   String? _error;
   List<DictionaryCommunityReport> _reports = const [];
+  bool _hasMore = false;
+  Object? _cursor;
   final Map<String, DictionaryCommunityAuthorRef> _authorRefs = {};
   final Map<String, List<DictionaryCommunityReportHistoryEvent>> _historyById =
       {};
@@ -65,27 +68,56 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
     }
   }
 
+  String? get _queryStatus => _statusFilter == 'all' ? null : _statusFilter;
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
     });
     try {
-      final reports = await _store.loadReports(
-        status: _statusFilter == 'open' ? 'open' : null,
-      );
-      final filtered = _statusFilter == 'resolved'
-          ? reports.where((r) => r.status != 'open').toList()
-          : reports;
+      final page = await _store.loadReportsPage(status: _queryStatus);
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _reports = filtered;
+        _reports = page.items;
+        _hasMore = page.hasMore;
+        _cursor = page.nextCursor;
       });
     } catch (err) {
       if (!mounted) return;
       setState(() {
         _loading = false;
+        _error = err.toString().replaceFirst('Bad state: ', '');
+      });
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    try {
+      final page = await _store.loadReportsPage(
+        status: _queryStatus,
+        cursor: _cursor,
+      );
+      if (!mounted) return;
+      final seen = {for (final r in _reports) r.reportId};
+      setState(() {
+        _loadingMore = false;
+        _reports = [
+          ..._reports,
+          for (final r in page.items)
+            if (!seen.contains(r.reportId)) r,
+        ];
+        _hasMore = page.hasMore;
+        _cursor = page.nextCursor;
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _loadingMore = false;
         _error = err.toString().replaceFirst('Bad state: ', '');
       });
     }
@@ -418,9 +450,23 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
                                       'will appear here for moderator review.',
                                 ),
                               )
-                            else
+                            else ...[
                               for (final report in _reports)
                                 _buildReportCard(report, secondary),
+                              if (_hasMore)
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: OutlinedButton(
+                                    key: const Key('modLoadMoreReportsButton'),
+                                    onPressed: _loadingMore ? null : _loadMore,
+                                    child: Text(
+                                      _loadingMore
+                                          ? 'Loading older reports…'
+                                          : 'Load older reports',
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ],
                         ),
                       ),

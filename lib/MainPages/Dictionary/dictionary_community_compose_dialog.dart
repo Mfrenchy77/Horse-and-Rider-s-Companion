@@ -27,6 +27,7 @@ class DictionaryCommunityComposeDialog extends StatefulWidget {
     this.groupId,
     this.targetScope,
     this.existingPost,
+    this.initialProposedTerm,
     this.onSendPrivately,
   });
 
@@ -36,6 +37,7 @@ class DictionaryCommunityComposeDialog extends StatefulWidget {
   final String? groupId;
   final String? targetScope;
   final DictionaryCommunityPost? existingPost;
+  final String? initialProposedTerm;
   final VoidCallback? onSendPrivately;
 
   @override
@@ -48,7 +50,7 @@ class _DictionaryCommunityComposeDialogState
   final _formKey = GlobalKey<FormState>();
   final _operationId = newCommunityOperationId('post');
   late final TextEditingController _proposedTerm = TextEditingController(
-    text: widget.existingPost?.proposedTerm ?? '',
+    text: widget.existingPost?.proposedTerm ?? widget.initialProposedTerm ?? '',
   );
   late final TextEditingController _definition = TextEditingController(
     text: widget.existingPost?.definition ?? '',
@@ -135,16 +137,20 @@ class _DictionaryCommunityComposeDialogState
       final name = _displayName.text.trim();
       if (widget.mode == CommunityComposeMode.editPost &&
           widget.existingPost != null) {
+        final existing = widget.existingPost!;
         await widget.communityStore.editPost(
-          postId: widget.existingPost!.postId,
-          expectedContentRevision: widget.existingPost!.contentRevision,
-          proposedTerm: widget.existingPost!.kind == 'new_term'
+          postId: existing.postId,
+          expectedContentRevision: existing.contentRevision,
+          proposedTerm: existing.kind == 'new_term'
               ? _proposedTerm.text.trim()
               : null,
           definition: _definition.text.trim(),
           explanation: _explanation.text.trim(),
           usage: _usage.text.trim(),
+          regionalUsage: existing.regionalUsage,
           examples: examplesList,
+          synonyms: existing.synonyms,
+          sourceLinks: existing.sourceLinks,
           body: _body.text.trim(),
         );
       } else {
@@ -155,30 +161,42 @@ class _DictionaryCommunityComposeDialogState
           CommunityComposeMode.newTerm => 'new_term',
           _ => 'note',
         };
+        final existingForSupersede =
+            widget.mode == CommunityComposeMode.supersedeDefinition
+            ? widget.existingPost
+            : null;
         final scope =
+            existingForSupersede?.targetScope ??
             widget.targetScope ??
             (widget.mode == CommunityComposeMode.newTerm
                 ? 'new_term'
                 : (widget.entry != null
                       ? 'meaning'
                       : (widget.groupId != null ? 'group' : 'new_term')));
+        final targetMeaningId = scope == 'meaning'
+            ? (existingForSupersede?.meaningId ?? widget.entry?.id)
+            : null;
+        final targetGroupId = scope == 'group'
+            ? (existingForSupersede?.groupId ?? widget.groupId)
+            : null;
         await widget.communityStore.createPost(
           operationId: _operationId,
           kind: kind,
           targetScope: scope,
-          meaningId: scope == 'meaning' ? widget.entry?.id : null,
-          groupId: scope == 'group' ? widget.groupId : null,
+          meaningId: targetMeaningId,
+          groupId: targetGroupId,
           proposedTerm: scope == 'new_term' ? _proposedTerm.text.trim() : null,
           definition: _definition.text.trim(),
           explanation: _explanation.text.trim(),
           usage: _usage.text.trim(),
+          regionalUsage: existingForSupersede?.regionalUsage ?? '',
           examples: examplesList,
+          synonyms: existingForSupersede?.synonyms ?? const [],
+          sourceLinks: existingForSupersede?.sourceLinks ?? const [],
           body: _body.text.trim(),
           displayName: name,
           creditConsent: _creditConsent,
-          supersedesPostId: widget.mode == CommunityComposeMode.supersedeDefinition
-              ? widget.existingPost?.postId
-              : null,
+          supersedesPostId: existingForSupersede?.postId,
         );
       }
       if (!mounted) return;

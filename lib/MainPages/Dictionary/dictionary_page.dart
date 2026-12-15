@@ -21,6 +21,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_moderato
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_my_contributions_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_suggestion_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_term_requests_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_community_store.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_repository.dart';
@@ -63,7 +64,8 @@ class DictionaryPage extends StatefulWidget {
   State<DictionaryPage> createState() => _DictionaryPageState();
 }
 
-class _DictionaryPageState extends State<DictionaryPage> {
+class _DictionaryPageState extends State<DictionaryPage>
+    with WidgetsBindingObserver {
   late final repository = widget.repository ?? DictionaryRepository();
   late final DictionaryCommunityStore _communityStore =
       widget.communityStore ?? FirebaseDictionaryCommunityStore();
@@ -79,22 +81,42 @@ class _DictionaryPageState extends State<DictionaryPage> {
   DictionaryCommunityConfig _communityConfig =
       const DictionaryCommunityConfig();
   final Map<String, ResolvedPrimaryDefinition> _resolvedPrimaryByMeaningId = {};
-  final Set<String> _primariesLoading = {};
+  final Map<String, StreamSubscription<ResolvedPrimaryDefinition>>
+  _primarySubs = {};
+  StreamSubscription<DictionaryCommunityConfig>? _configSub;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     DictionaryRepository.groupsNotifier.addListener(_onWordGroupsChanged);
     if (widget.repository == null && repository.usesDefaultBackend) {
       unawaited(DictionaryRepository.cachedWordGroups());
     }
     unawaited(_loadCommunityConfig());
+    _configSub = _communityStore.watchConfig().listen(
+      (cfg) {
+        if (!mounted) return;
+        setState(() => _communityConfig = cfg);
+      },
+      onError: (_) {},
+    );
     unawaited(_loadSkillLabels());
     if (_sportLensRegistry == null) {
       _sportLensRepository.load().then((registry) {
         if (!mounted) return;
         setState(() => _sportLensRegistry = registry);
       }, onError: (_) {});
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_loadCommunityConfig());
+      for (final meaningId in _primarySubs.keys.toList()) {
+        unawaited(_refreshPrimaryForMeaning(meaningId));
+      }
     }
   }
 
@@ -108,17 +130,26 @@ class _DictionaryPageState extends State<DictionaryPage> {
     }
   }
 
-  void _ensurePrimaryLoaded(String meaningId) {
-    if (_resolvedPrimaryByMeaningId.containsKey(meaningId) ||
-        _primariesLoading.contains(meaningId)) {
-      return;
+  void _ensurePrimaryWatched(String meaningId) {
+    if (_primarySubs.containsKey(meaningId)) return;
+    _primarySubs[meaningId] = _communityStore
+        .watchPrimaryForMeaning(meaningId)
+        .listen(
+          (resolved) {
+            if (!mounted) return;
+            setState(() {
+              _resolvedPrimaryByMeaningId[meaningId] = resolved;
+            });
+          },
+          onError: (_) {},
+        );
+  }
+
+  void _cancelPrimaryWatchers() {
+    for (final sub in _primarySubs.values) {
+      unawaited(sub.cancel());
     }
-    _primariesLoading.add(meaningId);
-    unawaited(
-      _refreshPrimaryForMeaning(meaningId).whenComplete(
-        () => _primariesLoading.remove(meaningId),
-      ),
-    );
+    _primarySubs.clear();
   }
 
   Future<void> _refreshPrimaryForMeaning(String meaningId) async {
@@ -169,6 +200,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
     if (oldWidget.slug != widget.slug) {
       _detailsExpanded = false;
       _selectedSenseId = null;
+      _cancelPrimaryWatchers();
       _resolvedPrimaryByMeaningId.clear();
       unawaited(_loadCommunityConfig());
     }
@@ -184,6 +216,9 @@ class _DictionaryPageState extends State<DictionaryPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_configSub?.cancel());
+    _cancelPrimaryWatchers();
     DictionaryRepository.groupsNotifier.removeListener(_onWordGroupsChanged);
     _search.dispose();
     super.dispose();
@@ -222,13 +257,17 @@ class _DictionaryPageState extends State<DictionaryPage> {
     ),
   );
 
-  Future<void> _openSuggestNewTerm(List<String> categories) async {
+  Future<void> _openSuggestNewTerm(
+    List<String> categories, {
+    String initialTerm = '',
+  }) async {
     if (_communityConfig.enabled) {
       await showAppGlassDialog<bool>(
         context: context,
         builder: (_) => DictionaryCommunityComposeDialog(
           communityStore: _communityStore,
           mode: CommunityComposeMode.newTerm,
+          initialProposedTerm: initialTerm,
           onSendPrivately: () => _suggest(null, categories: categories),
         ),
       );
@@ -236,6 +275,19 @@ class _DictionaryPageState extends State<DictionaryPage> {
     }
     await _suggest(null, categories: categories);
   }
+
+  Future<void> _openTermRequests(
+    List<String> categories, {
+    String initialQuery = '',
+  }) => showAppGlassDialog<void>(
+    context: context,
+    builder: (_) => DictionaryTermRequestsDialog(
+      communityStore: _communityStore,
+      config: _communityConfig,
+      initialQuery: initialQuery,
+      onSendPrivately: () => _suggest(null, categories: categories),
+    ),
+  );
 
   String? _matchedSynonym(DictionaryEntry entry, String rawQuery) {
     final needle = rawQuery.trim().toLowerCase();
@@ -693,6 +745,13 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     icon: const Icon(Icons.add_comment_outlined, size: 18),
                     label: const Text('Suggest a New Term'),
                   ),
+                  if (_communityConfig.enabled)
+                    TextButton.icon(
+                      key: const Key('dictionaryTermRequestsButton'),
+                      onPressed: () => _openTermRequests(categories),
+                      icon: const Icon(Icons.quiz_outlined, size: 18),
+                      label: const Text('Term Requests'),
+                    ),
                   if (identity.canContribute)
                     TextButton.icon(
                       key: const Key('dictionaryMyContributionsButton'),
@@ -799,10 +858,29 @@ class _DictionaryPageState extends State<DictionaryPage> {
                 const Text(
                   'No matching terms. Try another search or suggest a term.',
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => _suggest(null, categories: categories),
-                  icon: const Icon(Icons.add_comment_outlined, size: 18),
-                  label: const Text('Suggest this term'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _openSuggestNewTerm(
+                        categories,
+                        initialTerm: _search.text.trim(),
+                      ),
+                      icon: const Icon(Icons.add_comment_outlined, size: 18),
+                      label: const Text('Suggest this term'),
+                    ),
+                    if (_communityConfig.enabled)
+                      OutlinedButton.icon(
+                        key: const Key('dictionaryEmptySearchRequestsButton'),
+                        onPressed: () => _openTermRequests(
+                          categories,
+                          initialQuery: _search.text.trim(),
+                        ),
+                        icon: const Icon(Icons.quiz_outlined, size: 18),
+                        label: const Text('Browse Community Term Requests'),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -1184,7 +1262,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     Builder(
                       builder: (context) {
                         for (final s in groupSenses) {
-                          _ensurePrimaryLoaded(s.entry.id);
+                          _ensurePrimaryWatched(s.entry.id);
                         }
                         final selectedActivity = _sportLensRegistry
                             ?.activityById(_activityId);
@@ -1266,7 +1344,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   else
                     Builder(
                       builder: (context) {
-                        _ensurePrimaryLoaded(entry.id);
+                        _ensurePrimaryWatched(entry.id);
                         return DictionaryPrimaryDefinitionCard(
                           entry: entry,
                           resolved:
@@ -1296,9 +1374,19 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   ),
                   _DictionaryDetailsDisclosure(
                     title: activeSense != null
-                        ? 'Detailed explanation & related links — '
-                              '${activeSense.spec.order}. '
-                              '${activeSense.spec.label}'
+                        ? (_resolvedPrimaryByMeaningId[entry.id]
+                                      ?.showsCommunityPost ??
+                                  false)
+                              ? 'HRC reviewed details & related links — '
+                                    '${activeSense.spec.order}. '
+                                    '${activeSense.spec.label}'
+                              : 'Detailed explanation & related links — '
+                                    '${activeSense.spec.order}. '
+                                    '${activeSense.spec.label}'
+                        : (_resolvedPrimaryByMeaningId[entry.id]
+                                      ?.showsCommunityPost ??
+                                  false)
+                        ? 'HRC reviewed details & related links'
                         : 'Detailed explanation & related links',
                     expanded: _detailsExpanded,
                     summary: _detailsSummary(

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_compose_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_moderator_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_my_contributions_dialog.dart';
@@ -695,6 +696,375 @@ void main() {
       await tester.tap(find.byKey(const Key('modResolveActionBtn_rep_1')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('modReportCard_rep_1')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'S2: Open DictionaryPage updates automatically on external hide, config bump, and offline reconnect',
+    (tester) async {
+      const post = DictionaryCommunityPost(
+        postId: 'cp_auto',
+        targetScope: 'meaning',
+        meaningId: 'half-halt',
+        conversationKey: 'meaning:half-halt',
+        kind: 'definition',
+        definition: 'Auto-watched community wording.',
+        authorDisplayName: 'Watcher Rider',
+        helpfulCount: 5,
+        contentLocked: true,
+        createdAtMs: 1000,
+      );
+      final commStore = InMemoryDictionaryCommunityStore(
+        posts: [post],
+        postAuthorsByPostId: {'cp_auto': 'uid-other'},
+        summaries: {
+          'half-halt': const DictionaryCommunitySummary(
+            meaningId: 'half-halt',
+            summaryRevision: 1,
+            activePrimaryPostId: 'cp_auto',
+            activePrimaryPostRevision: 1,
+            activePrimaryHelpfulCount: 5,
+          ),
+        },
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          harness,
+          DictionaryPage(
+            slug: 'half-halt',
+            repository: dictRepo,
+            communityStore: commStore,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Auto-watched community wording.'), findsOneWidget);
+      expect(find.textContaining('HRC reviewed details'), findsOneWidget);
+
+      // External moderator hide while page stays open -> updates automatically!
+      await commStore.hidePost(postId: 'cp_auto', reason: 'Removed externally');
+      await tester.pumpAndSettle();
+      expect(find.text('Auto-watched community wording.'), findsNothing);
+      expect(
+        find.textContaining('HRC baseline: A brief rebalancing cue'),
+        findsOneWidget,
+      );
+
+      // External restore + offline fallback + automatic reconnect refresh without tapping Refresh!
+      await commStore.restorePost(postId: 'cp_auto', reason: 'Restored');
+      await tester.pumpAndSettle();
+      expect(find.text('Auto-watched community wording.'), findsOneWidget);
+
+      commStore.setOfflineForTesting(offline: true);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dictionaryOfflineLastSavedBadge')), findsOneWidget);
+
+      await commStore.hidePost(postId: 'cp_auto', reason: 'Removed while offline');
+      commStore.setOfflineForTesting(offline: false);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dictionaryOfflineLastSavedBadge')), findsNothing);
+      expect(
+        find.textContaining('HRC baseline: A brief rebalancing cue'),
+        findsOneWidget,
+      );
+
+      // Config version bump while restored -> automatically shows stale warning!
+      await commStore.restorePost(postId: 'cp_auto', reason: 'Restored');
+      await tester.pumpAndSettle();
+      commStore.setConfigForTesting(
+        const DictionaryCommunityConfig(
+          enabled: true,
+          rankingConfigVersion: 3,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dictionaryStaleConfigNotice')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S4: Community Term Requests discovery, pagination, voting, replies, and missing-term compose',
+    (tester) async {
+      final posts = <DictionaryCommunityPost>[
+        for (var i = 1; i <= 12; i++)
+          DictionaryCommunityPost(
+            postId: 'cp_req_$i',
+            targetScope: 'new_term',
+            conversationKey: 'new_term:cp_req_$i',
+            proposedTerm: 'Requested Term #$i',
+            kind: 'new_term',
+            definition: 'Definition for request #$i',
+            authorDisplayName: 'Rider $i',
+            helpfulCount: i,
+            createdAtMs: 1000 + i * 100,
+          ),
+      ];
+      final commStore = InMemoryDictionaryCommunityStore(
+        posts: posts,
+        postAuthorsByPostId: {for (var i = 1; i <= 12; i++) 'cp_req_$i': 'uid-other'},
+      )
+        ..activeUid = 'uid-member'
+        ..activeDisplayName = 'Matt French';
+      _signIn(harness, uid: 'uid-member', name: 'Matt French');
+
+      await tester.pumpWidget(
+        _wrap(
+          harness,
+          DictionaryPage(repository: dictRepo, communityStore: commStore),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Open Term Requests from browse bar.
+      await tester.tap(find.byKey(const Key('dictionaryTermRequestsButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dictionaryTermRequestsDialog')), findsOneWidget);
+      expect(find.text('Requested Term #12'), findsOneWidget);
+
+      // Paginate to reach Requested Term #1.
+      final loadMore = find.byKey(const Key('termRequestsLoadMoreButton'));
+      await tester.ensureVisible(loadMore);
+      await tester.pumpAndSettle();
+      await tester.tap(loadMore);
+      await tester.pumpAndSettle();
+      expect(find.text('Requested Term #1'), findsOneWidget);
+
+      // Vote Helpful & add a reply on Requested Term #12.
+      final helpBtn = find.byKey(const Key('termReqHelpfulBtn_cp_req_12'));
+      await tester.ensureVisible(helpBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(helpBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Helpful (13)'), findsOneWidget);
+
+      final repBtn = find.byKey(const Key('termReqRepliesBtn_cp_req_12'));
+      await tester.ensureVisible(repBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(repBtn);
+      await tester.pumpAndSettle();
+      final repInput = find.byKey(const Key('termReqReplyInput_cp_req_12'));
+      await tester.ensureVisible(repInput);
+      await tester.pumpAndSettle();
+      await tester.enterText(repInput, 'We use this word in our barn too!');
+      await tester.tap(find.byKey(const Key('termReqReplySubmit_cp_req_12')));
+      await tester.pumpAndSettle();
+      expect(find.text('We use this word in our barn too!'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S5 & S6: Moderator/MyContributions/Replies queue continuations, field preservation, and immutable supersede',
+    (tester) async {
+      final reports = <DictionaryCommunityReport>[
+        for (var i = 1; i <= 30; i++)
+          DictionaryCommunityReport(
+            reportId: 'rep_$i',
+            targetType: 'post',
+            targetId: 'cp_001',
+            postId: 'cp_001',
+            reason: 'spam',
+            status: 'open',
+            contentSnapshot: {'definition': 'Snapshot #$i'},
+            createdAtMs: 1000 + i * 100,
+          ),
+      ];
+      final posts = <DictionaryCommunityPost>[
+        const DictionaryCommunityPost(
+          postId: 'cp_old',
+          targetScope: 'meaning',
+          meaningId: 'half-halt',
+          conversationKey: 'meaning:half-halt',
+          kind: 'definition',
+          definition: 'Old definition with regional & citation metadata.',
+          regionalUsage: 'Midwest barn usage.',
+          synonyms: ['Check'],
+          sourceLinks: ['https://example.com/guide'],
+          authorDisplayName: 'Matt French',
+          createdAtMs: 1000,
+        ),
+        const DictionaryCommunityPost(
+          postId: 'cp_speed_locked',
+          targetScope: 'meaning',
+          meaningId: 'pace-speed',
+          conversationKey: 'meaning:pace-speed',
+          kind: 'definition',
+          definition: 'Locked speed definition.',
+          authorDisplayName: 'Matt French',
+          helpfulCount: 5,
+          contentLocked: true,
+          createdAtMs: 2000,
+        ),
+        for (var i = 1; i <= 30; i++)
+          DictionaryCommunityPost(
+            postId: 'cp_other_$i',
+            targetScope: 'meaning',
+            meaningId: 'pace-gait',
+            conversationKey: 'meaning:pace-gait',
+            kind: 'note',
+            body: 'Other note $i',
+            authorDisplayName: 'Peer',
+            createdAtMs: 3000 + i * 100,
+          ),
+      ];
+      final replies = <DictionaryCommunityReply>[
+        for (var i = 1; i <= 28; i++)
+          DictionaryCommunityReply(
+            replyId: 'cr_$i',
+            postId: 'cp_old',
+            body: 'Reply #$i',
+            authorDisplayName: 'Peer $i',
+            createdAtMs: 1000 + i * 100,
+          ),
+      ];
+      final commStore = InMemoryDictionaryCommunityStore(
+        posts: posts,
+        postAuthorsByPostId: {
+          'cp_old': 'uid-member',
+          'cp_speed_locked': 'uid-member',
+          for (var i = 1; i <= 30; i++) 'cp_other_$i': 'uid-peer',
+        },
+        repliesByPostId: {'cp_old': replies},
+        reports: reports,
+      )
+        ..activeUid = 'uid-member'
+        ..activeDisplayName = 'Matt French';
+
+      // Create >25 vote activity items so authored post falls past page 1 of MyContributions!
+      for (var i = 1; i <= 30; i++) {
+        await commStore.setHelpful(
+          postId: 'cp_other_$i',
+          helpful: true,
+          expectedContentRevision: 1,
+        );
+      }
+
+      // S5 MyContributions Load older contributions reaches cp_old!
+      _signIn(harness, uid: 'uid-member', name: 'Matt French');
+      await tester.pumpWidget(
+        _wrap(
+          harness,
+          DictionaryMyContributionsDialog(
+            repository: dictRepo,
+            communityStore: commStore,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('myContributionsLoadMoreButton')), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('myContributionsLoadMoreButton')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('myContributionsLoadMoreButton')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('myPublicActivityCard_post_cp_old')),
+        findsOneWidget,
+      );
+
+      // S5 ModeratorPage Load older reports reaches oldest report #1!
+      _signIn(harness, uid: 'uid-mod', name: 'Sarah Mod', isModerator: true);
+      await tester.pumpWidget(
+        _wrap(harness, DictionaryModeratorPage(communityStore: commStore)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('modLoadMoreReportsButton')), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('modLoadMoreReportsButton')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('modLoadMoreReportsButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('modReportCard_rep_1')), findsOneWidget);
+
+      // S5 Replies Load more replies on DictionaryPage reaches Reply #28!
+      _signIn(harness, uid: 'uid-member', name: 'Matt French');
+      await tester.pumpWidget(
+        _wrap(
+          harness,
+          DictionaryPage(
+            slug: 'half-halt',
+            repository: dictRepo,
+            communityStore: commStore,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final commToggle = find.byKey(const Key('dictionaryCommunityCollapseToggle'));
+      await tester.ensureVisible(commToggle);
+      await tester.pumpAndSettle();
+      await tester.tap(commToggle);
+      await tester.pumpAndSettle();
+
+      // S6: edit preserves regionalUsage, synonyms, sourceLinks!
+      final editBtn = find.byKey(const Key('communityEditBtn_cp_old'));
+      await tester.ensureVisible(editBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(editBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('communityComposeSubmitButton')));
+      await tester.pumpAndSettle();
+      final reloaded = (await commStore.loadPosts(meaningIds: ['half-halt']))
+          .items
+          .singleWhere((p) => p.postId == 'cp_old');
+      expect(reloaded.regionalUsage, 'Midwest barn usage.');
+      expect(reloaded.synonyms, ['Check']);
+      expect(reloaded.sourceLinks, ['https://example.com/guide']);
+
+      // Load more replies reaches Reply #28.
+      final repliesBtn = find.byKey(const Key('communityRepliesBtn_cp_old'));
+      await tester.ensureVisible(repliesBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(repliesBtn);
+      await tester.pumpAndSettle();
+      final loadMoreReplies = find.byKey(
+        const Key('communityLoadMoreRepliesBtn_cp_old'),
+      );
+      expect(loadMoreReplies, findsOneWidget);
+      await tester.ensureVisible(loadMoreReplies);
+      await tester.pumpAndSettle();
+      await tester.tap(loadMoreReplies);
+      await tester.pumpAndSettle();
+      expect(find.text('Reply #28'), findsOneWidget);
+
+      // S6 Supersede immutable targeting: even if dialog is opened with pace-gait as entry,
+      // superseding cp_speed_locked stays targeted at meaningId == 'pace-speed'!
+      await tester.pumpWidget(
+        _wrap(
+          harness,
+          Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDialog<bool>(
+                  context: context,
+                  builder: (_) => DictionaryCommunityComposeDialog(
+                    communityStore: commStore,
+                    mode: CommunityComposeMode.supersedeDefinition,
+                    entry: _entries()[2], // pace-gait!
+                    existingPost: posts[1], // cp_speed_locked (pace-speed)!
+                  ),
+                ),
+                child: const Text('Supersede Test'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supersede Test'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('communityDefinitionField')),
+        'Replacement speed definition.',
+      );
+      await tester.tap(find.byKey(const Key('communityComposeSubmitButton')));
+      await tester.pumpAndSettle();
+      final speedPosts = await commStore.loadPosts(meaningIds: ['pace-speed']);
+      expect(
+        speedPosts.items.any((p) => p.definition == 'Replacement speed definition.'),
+        isTrue,
+      );
     },
   );
 }

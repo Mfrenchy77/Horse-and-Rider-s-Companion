@@ -1,5 +1,6 @@
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -622,6 +623,45 @@ class DictionaryCommunityPostsPage {
   final Object? nextCursor;
 }
 
+/// Cursor-paginated page of 1-level replies on a public post.
+class DictionaryCommunityRepliesPage {
+  const DictionaryCommunityRepliesPage({
+    required this.items,
+    required this.hasMore,
+    this.nextCursor,
+  });
+
+  final List<DictionaryCommunityReply> items;
+  final bool hasMore;
+  final Object? nextCursor;
+}
+
+/// Cursor-paginated page of a member's own community activity items.
+class DictionaryMemberActivityPage {
+  const DictionaryMemberActivityPage({
+    required this.items,
+    required this.hasMore,
+    this.nextCursor,
+  });
+
+  final List<DictionaryMemberActivityItem> items;
+  final bool hasMore;
+  final Object? nextCursor;
+}
+
+/// Cursor-paginated page of community moderation reports.
+class DictionaryCommunityReportsPage {
+  const DictionaryCommunityReportsPage({
+    required this.items,
+    required this.hasMore,
+    this.nextCursor,
+  });
+
+  final List<DictionaryCommunityReport> items;
+  final bool hasMore;
+  final Object? nextCursor;
+}
+
 /// Which primary definition should appear at the top of a Dictionary card.
 enum PrimaryDefinitionSource {
   baseline,
@@ -747,10 +787,14 @@ abstract interface class DictionaryCommunityStore {
 
   Future<DictionaryCommunityConfig> loadConfig();
 
+  Stream<DictionaryCommunityConfig> watchConfig();
+
   Future<ResolvedPrimaryDefinition> loadPrimaryForMeaning(
     String meaningId, {
     DictionaryCommunityConfig? config,
   });
+
+  Stream<ResolvedPrimaryDefinition> watchPrimaryForMeaning(String meaningId);
 
   Future<DictionaryCommunityPostsPage> loadPosts({
     List<String> meaningIds = const [],
@@ -760,7 +804,24 @@ abstract interface class DictionaryCommunityStore {
     Object? cursor,
   });
 
+  Future<DictionaryCommunityRepliesPage> loadRepliesPage(
+    String postId, {
+    int pageSize = 25,
+    Object? cursor,
+  });
+
   Future<List<DictionaryCommunityReply>> loadReplies(String postId);
+
+  Future<DictionaryMemberActivityPage> loadMyActivityPage(
+    String uid, {
+    int pageSize = 25,
+    Object? cursor,
+  });
+
+  Future<Map<String, DictionaryMemberActivityItem>> loadMyActivityByKeys(
+    String uid,
+    List<String> itemKeys,
+  );
 
   Future<List<DictionaryMemberActivityItem>> loadMyActivity(String uid);
 
@@ -831,6 +892,12 @@ abstract interface class DictionaryCommunityStore {
   });
 
   // Scoped staff moderation (moderator or admin; never accesses editorial drafts)
+  Future<DictionaryCommunityReportsPage> loadReportsPage({
+    String? status,
+    int pageSize = 25,
+    Object? cursor,
+  });
+
   Future<List<DictionaryCommunityReport>> loadReports({String? status});
 
   Future<List<DictionaryCommunityReportHistoryEvent>> loadReportHistory(
@@ -969,6 +1036,30 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
   final Set<String> _suspendedUids;
   final Map<String, ({String fingerprint, String id})> _operations = {};
   final Set<String> invalidatedVotesShouldBeIncompleteOnce = {};
+  final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  void _notify() {
+    if (!_changes.isClosed) {
+      _changes.add(null);
+    }
+  }
+
+  /// Disposes change broadcast streams created by this in-memory store.
+  void dispose() {
+    _changes.close();
+  }
+
+  /// Updates [config] and notifies live watchers immediately (for S2 tests).
+  void setConfigForTesting(DictionaryCommunityConfig nextConfig) {
+    config = nextConfig;
+    _notify();
+  }
+
+  /// Updates [offline] and notifies live watchers immediately (for S2 tests).
+  void setOfflineForTesting({required bool offline}) {
+    this.offline = offline;
+    _notify();
+  }
 
   int _tick() => nextClockMs += 1000;
 
@@ -1061,6 +1152,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
   /// Sets summary explicitly (e.g., to simulate a stale `rankingConfigVersion`).
   void setRawSummaryForTesting(DictionaryCommunitySummary summary) {
     _summaries[summary.meaningId] = summary;
+    _notify();
   }
 
   @override
@@ -1070,6 +1162,28 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     }
     return config;
   }
+
+  @override
+  Stream<DictionaryCommunityConfig> watchConfig() =>
+      Stream<DictionaryCommunityConfig>.multi((controller) {
+        var active = true;
+        StreamSubscription<void>? sub;
+        Future<void> emit() async {
+          try {
+            final value = await loadConfig();
+            if (active && !controller.isClosed) {
+              controller.add(value);
+            }
+          } catch (_) {}
+        }
+
+        unawaited(emit());
+        sub = _changes.stream.listen((_) => unawaited(emit()));
+        controller.onCancel = () async {
+          active = false;
+          await sub?.cancel();
+        };
+      });
 
   @override
   Future<ResolvedPrimaryDefinition> loadPrimaryForMeaning(
@@ -1156,6 +1270,30 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
   }
 
   @override
+  Stream<ResolvedPrimaryDefinition> watchPrimaryForMeaning(String meaningId) =>
+      Stream<ResolvedPrimaryDefinition>.multi((controller) {
+        var active = true;
+        var requestGen = 0;
+        StreamSubscription<void>? sub;
+        Future<void> emit() async {
+          final gen = ++requestGen;
+          try {
+            final value = await loadPrimaryForMeaning(meaningId);
+            if (active && !controller.isClosed && gen == requestGen) {
+              controller.add(value);
+            }
+          } catch (_) {}
+        }
+
+        unawaited(emit());
+        sub = _changes.stream.listen((_) => unawaited(emit()));
+        controller.onCancel = () async {
+          active = false;
+          await sub?.cancel();
+        };
+      });
+
+  @override
   Future<DictionaryCommunityPostsPage> loadPosts({
     List<String> meaningIds = const [],
     String? groupId,
@@ -1166,52 +1304,140 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     if (offline) {
       throw StateError('Offline');
     }
-    final matching = _posts.values.where((p) {
-      if (!p.isVisible) return false;
-      if (targetScope != null) return p.targetScope == targetScope;
-      final matchGroup =
-          groupId != null && p.groupId == groupId && p.targetScope == 'group';
-      final matchMeaning =
-          meaningIds.isNotEmpty &&
-          p.meaningId != null &&
-          meaningIds.contains(p.meaningId);
-      if (groupId != null || meaningIds.isNotEmpty) {
-        return matchGroup || matchMeaning;
-      }
-      return true;
-    }).toList()
-      ..sort((a, b) {
-        final cmp = b.createdAtMs.compareTo(a.createdAtMs);
-        return cmp != 0 ? cmp : b.postId.compareTo(a.postId);
-      });
+    final matching =
+        _posts.values.where((p) {
+          if (!p.isVisible) return false;
+          if (targetScope != null) return p.targetScope == targetScope;
+          final matchGroup =
+              groupId != null && p.groupId == groupId && p.targetScope == 'group';
+          final matchMeaning =
+              meaningIds.isNotEmpty &&
+              p.meaningId != null &&
+              meaningIds.contains(p.meaningId);
+          if (groupId != null || meaningIds.isNotEmpty) {
+            return matchGroup || matchMeaning;
+          }
+          return true;
+        }).toList()..sort((a, b) {
+          final cmp = b.createdAtMs.compareTo(a.createdAtMs);
+          return cmp != 0 ? cmp : b.postId.compareTo(a.postId);
+        });
 
-    final offset = cursor is int ? cursor : 0;
-    final end = min(matching.length, offset + pageSize);
-    final slice = matching.sublist(offset, end);
+    final filteredAfterCursor = cursor is ({int createdAtMs, String postId})
+        ? matching
+              .where(
+                (p) =>
+                    p.createdAtMs < cursor.createdAtMs ||
+                    (p.createdAtMs == cursor.createdAtMs &&
+                        p.postId.compareTo(cursor.postId) < 0),
+              )
+              .toList()
+        : matching;
+    final hasMore = filteredAfterCursor.length > pageSize;
+    final slice = hasMore
+        ? filteredAfterCursor.sublist(0, pageSize)
+        : filteredAfterCursor;
     return DictionaryCommunityPostsPage(
       items: slice,
-      hasMore: end < matching.length,
-      nextCursor: end < matching.length ? end : null,
+      hasMore: hasMore,
+      nextCursor: hasMore && slice.isNotEmpty
+          ? (createdAtMs: slice.last.createdAtMs, postId: slice.last.postId)
+          : null,
     );
   }
 
   @override
-  Future<List<DictionaryCommunityReply>> loadReplies(String postId) async {
+  Future<DictionaryCommunityRepliesPage> loadRepliesPage(
+    String postId, {
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
     if (offline) throw StateError('Offline');
     final parent = _posts[postId];
-    if (parent == null || !parent.isVisible) return const [];
-    return (_replies[postId] ?? const [])
-        .where((r) => r.isVisible)
-        .toList()
-      ..sort((a, b) => a.createdAtMs.compareTo(b.createdAtMs));
+    if (parent == null || !parent.isVisible) {
+      return const DictionaryCommunityRepliesPage(items: [], hasMore: false);
+    }
+    final ordered =
+        (_replies[postId] ?? const []).where((r) => r.isVisible).toList()
+          ..sort((a, b) {
+            final cmp = a.createdAtMs.compareTo(b.createdAtMs);
+            return cmp != 0 ? cmp : a.replyId.compareTo(b.replyId);
+          });
+    final afterCursor = cursor is ({int createdAtMs, String replyId})
+        ? ordered
+              .where(
+                (r) =>
+                    r.createdAtMs > cursor.createdAtMs ||
+                    (r.createdAtMs == cursor.createdAtMs &&
+                        r.replyId.compareTo(cursor.replyId) > 0),
+              )
+              .toList()
+        : ordered;
+    final hasMore = afterCursor.length > pageSize;
+    final slice = hasMore ? afterCursor.sublist(0, pageSize) : afterCursor;
+    return DictionaryCommunityRepliesPage(
+      items: slice,
+      hasMore: hasMore,
+      nextCursor: hasMore && slice.isNotEmpty
+          ? (createdAtMs: slice.last.createdAtMs, replyId: slice.last.replyId)
+          : null,
+    );
   }
 
   @override
-  Future<List<DictionaryMemberActivityItem>> loadMyActivity(String uid) async {
-    final items = (_activity[uid] ?? const {}).values.toList()
-      ..sort((a, b) => b.updatedAtMs.compareTo(a.updatedAtMs));
-    return items;
+  Future<List<DictionaryCommunityReply>> loadReplies(String postId) async =>
+      (await loadRepliesPage(postId, pageSize: 500)).items;
+
+  @override
+  Future<DictionaryMemberActivityPage> loadMyActivityPage(
+    String uid, {
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
+    final ordered = (_activity[uid] ?? const {}).values.toList()
+      ..sort((a, b) {
+        final cmp = b.updatedAtMs.compareTo(a.updatedAtMs);
+        return cmp != 0 ? cmp : b.itemKey.compareTo(a.itemKey);
+      });
+    final afterCursor = cursor is ({int updatedAtMs, String itemKey})
+        ? ordered
+              .where(
+                (item) =>
+                    item.updatedAtMs < cursor.updatedAtMs ||
+                    (item.updatedAtMs == cursor.updatedAtMs &&
+                        item.itemKey.compareTo(cursor.itemKey) < 0),
+              )
+              .toList()
+        : ordered;
+    final hasMore = afterCursor.length > pageSize;
+    final slice = hasMore ? afterCursor.sublist(0, pageSize) : afterCursor;
+    return DictionaryMemberActivityPage(
+      items: slice,
+      hasMore: hasMore,
+      nextCursor: hasMore && slice.isNotEmpty
+          ? (
+              updatedAtMs: slice.last.updatedAtMs,
+              itemKey: slice.last.itemKey,
+            )
+          : null,
+    );
   }
+
+  @override
+  Future<Map<String, DictionaryMemberActivityItem>> loadMyActivityByKeys(
+    String uid,
+    List<String> itemKeys,
+  ) async {
+    final byUid = _activity[uid] ?? const {};
+    return {
+      for (final key in itemKeys)
+        if (byUid[key] case final found?) key: found,
+    };
+  }
+
+  @override
+  Future<List<DictionaryMemberActivityItem>> loadMyActivity(String uid) async =>
+      (await loadMyActivityPage(uid, pageSize: 500)).items;
 
   @override
   Future<String> createPost({
@@ -1339,6 +1565,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       _recomputeSummary(meaningId);
     }
     _operations[opKey] = (fingerprint: fp, id: postId);
+    _notify();
     return postId;
   }
 
@@ -1383,6 +1610,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       contentRevision: nextRev,
       updatedAtMs: now,
     );
+    _notify();
     return nextRev;
   }
 
@@ -1419,6 +1647,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         updatedAtMs: now,
       ),
     );
+    _notify();
   }
 
   @override
@@ -1458,6 +1687,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         ),
       );
     }
+    _notify();
   }
 
   @override
@@ -1498,6 +1728,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       updatedAtMs: now,
     );
     _operations[opKey] = (fingerprint: fp, id: replyId);
+    _notify();
     return replyId;
   }
 
@@ -1530,6 +1761,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         updatedAtMs: now,
       );
     }
+    _notify();
   }
 
   @override
@@ -1592,6 +1824,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     if (post.isDefinition && post.meaningId != null) {
       _recomputeSummary(post.meaningId!);
     }
+    _notify();
     return (helpfulCount: nextCount, contentLocked: nextLocked);
   }
 
@@ -1642,15 +1875,52 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         ),
       ],
     );
+    _notify();
     return reportId;
   }
 
   @override
+  Future<DictionaryCommunityReportsPage> loadReportsPage({
+    String? status,
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
+    final ordered =
+        _reports.values
+            .where(
+              (r) => status == 'resolved'
+                  ? r.status != 'open'
+                  : (status == null || r.status == status),
+            )
+            .toList()
+          ..sort((a, b) {
+            final cmp = b.createdAtMs.compareTo(a.createdAtMs);
+            return cmp != 0 ? cmp : b.reportId.compareTo(a.reportId);
+          });
+    final afterCursor = cursor is ({int createdAtMs, String reportId})
+        ? ordered
+              .where(
+                (r) =>
+                    r.createdAtMs < cursor.createdAtMs ||
+                    (r.createdAtMs == cursor.createdAtMs &&
+                        r.reportId.compareTo(cursor.reportId) < 0),
+              )
+              .toList()
+        : ordered;
+    final hasMore = afterCursor.length > pageSize;
+    final slice = hasMore ? afterCursor.sublist(0, pageSize) : afterCursor;
+    return DictionaryCommunityReportsPage(
+      items: slice,
+      hasMore: hasMore,
+      nextCursor: hasMore && slice.isNotEmpty
+          ? (createdAtMs: slice.last.createdAtMs, reportId: slice.last.reportId)
+          : null,
+    );
+  }
+
+  @override
   Future<List<DictionaryCommunityReport>> loadReports({String? status}) async =>
-      _reports.values
-          .where((r) => status == null || r.status == status)
-          .toList()
-        ..sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+      (await loadReportsPage(status: status, pageSize: 500)).items;
 
   @override
   Future<List<DictionaryCommunityReportHistoryEvent>> loadReportHistory(
@@ -1668,6 +1938,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     if (post.isDefinition && post.meaningId != null) {
       _recomputeSummary(post.meaningId!);
     }
+    _notify();
   }
 
   @override
@@ -1683,6 +1954,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     if (post.isDefinition && post.meaningId != null) {
       _recomputeSummary(post.meaningId!);
     }
+    _notify();
   }
 
   @override
@@ -1704,6 +1976,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       createdAtMs: list[idx].createdAtMs,
       updatedAtMs: _tick(),
     );
+    _notify();
   }
 
   @override
@@ -1726,6 +1999,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       createdAtMs: list[idx].createdAtMs,
       updatedAtMs: _tick(),
     );
+    _notify();
   }
 
   @override
@@ -1764,6 +2038,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         ),
       ],
     );
+    _notify();
   }
 
   @override
@@ -1800,6 +2075,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       postId: postId,
     );
     _suspendedUids.add(ref.authorUid);
+    _notify();
   }
 
   @override
@@ -1808,6 +2084,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     String reason = '',
   }) async {
     _suspendedUids.remove(uid);
+    _notify();
   }
 
   @override
@@ -1851,6 +2128,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       }
     }
     final incomplete = invalidatedVotesShouldBeIncompleteOnce.remove(targetUid);
+    _notify();
     return (
       invalidatedCount: count,
       affectedMeaningIds: affected.toList(),

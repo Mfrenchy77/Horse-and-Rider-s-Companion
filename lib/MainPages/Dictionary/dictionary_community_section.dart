@@ -313,9 +313,13 @@ class _DictionaryCommunitySectionState
   Object? _cursor;
   Map<String, DictionaryMemberActivityItem> _myActivityByKey = const {};
   final Map<String, List<DictionaryCommunityReply>> _repliesByPostId = {};
+  final Map<String, bool> _repliesHasMoreByPostId = {};
+  final Map<String, Object?> _repliesCursorByPostId = {};
+  final Set<String> _loadingMoreReplies = {};
   final Set<String> _expandedReplies = {};
   final Map<String, TextEditingController> _replyControllers = {};
   final Map<String, String> _pendingReplyOpIds = {};
+  int _postsRequestGen = 0;
   String? _loadedEntryId;
   String? _loadedUid;
 
@@ -344,6 +348,8 @@ class _DictionaryCommunitySectionState
       _loadedEntryId = widget.entry.id;
       _scopeFilter = 'all';
       _repliesByPostId.clear();
+      _repliesHasMoreByPostId.clear();
+      _repliesCursorByPostId.clear();
       _expandedReplies.clear();
       _reloadCountAndActivity();
     }
@@ -357,16 +363,24 @@ class _DictionaryCommunitySectionState
     super.dispose();
   }
 
-  Future<void> _loadActivity(String uid) async {
+  Future<void> _loadActivity(String uid, [List<DictionaryCommunityPost>? posts]) async {
     if (uid.isEmpty) {
       if (mounted) setState(() => _myActivityByKey = const {});
       return;
     }
     try {
-      final items = await widget.communityStore.loadMyActivity(uid);
+      final targetPosts = posts ?? _posts;
+      final keys = <String>[
+        for (final p in targetPosts) ...[
+          'post_${p.postId}',
+          'vote_post_${p.postId}',
+        ],
+      ];
+      if (keys.isEmpty) return;
+      final map = await widget.communityStore.loadMyActivityByKeys(uid, keys);
       if (!mounted) return;
       setState(() {
-        _myActivityByKey = {for (final item in items) item.itemKey: item};
+        _myActivityByKey = {..._myActivityByKey, ...map};
       });
     } catch (_) {
       // Optional activity lookup fails quietly.
@@ -392,8 +406,10 @@ class _DictionaryCommunitySectionState
 
   Future<void> _reloadCountAndActivity() async {
     final targetEntryId = widget.entry.id;
+    final reqGen = ++_postsRequestGen;
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
     });
     try {
@@ -403,15 +419,25 @@ class _DictionaryCommunitySectionState
         groupId: scope.groupId,
         pageSize: 6,
       );
-      if (!mounted || _loadedEntryId != targetEntryId) return;
+      if (!mounted ||
+          _loadedEntryId != targetEntryId ||
+          reqGen != _postsRequestGen) {
+        return;
+      }
       setState(() {
         _loading = false;
         _posts = page.items;
         _hasMore = page.hasMore;
         _cursor = page.nextCursor;
       });
+      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      await _loadActivity(uid, page.items);
     } catch (err) {
-      if (!mounted || _loadedEntryId != targetEntryId) return;
+      if (!mounted ||
+          _loadedEntryId != targetEntryId ||
+          reqGen != _postsRequestGen) {
+        return;
+      }
       setState(() {
         _loading = false;
         _error = 'Community notes are unavailable offline.';
@@ -421,6 +447,7 @@ class _DictionaryCommunitySectionState
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore) return;
+    final reqGen = _postsRequestGen;
     setState(() => _loadingMore = true);
     try {
       final scope = _queryScope();
@@ -430,20 +457,23 @@ class _DictionaryCommunitySectionState
         pageSize: 6,
         cursor: _cursor,
       );
-      if (!mounted) return;
+      if (!mounted || reqGen != _postsRequestGen) return;
       final existingIds = {for (final p in _posts) p.postId};
+      final combined = [
+        ..._posts,
+        for (final p in page.items)
+          if (!existingIds.contains(p.postId)) p,
+      ];
       setState(() {
         _loadingMore = false;
-        _posts = [
-          ..._posts,
-          for (final p in page.items)
-            if (!existingIds.contains(p.postId)) p,
-        ];
+        _posts = combined;
         _hasMore = page.hasMore;
         _cursor = page.nextCursor;
       });
+      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      await _loadActivity(uid, page.items);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || reqGen != _postsRequestGen) return;
       setState(() => _loadingMore = false);
     }
   }
@@ -453,7 +483,16 @@ class _DictionaryCommunitySectionState
     DictionaryCommunityPost? existingPost,
   }) async {
     DictionaryEntry? targetEntry = widget.entry;
-    if (widget.groupSenses.isNotEmpty &&
+    if (existingPost != null) {
+      if (existingPost.meaningId != null) {
+        for (final s in widget.groupSenses) {
+          if (s.entry.id == existingPost.meaningId) {
+            targetEntry = s.entry;
+            break;
+          }
+        }
+      }
+    } else if (widget.groupSenses.isNotEmpty &&
         _scopeFilter != 'all' &&
         _scopeFilter != 'general') {
       for (final s in widget.groupSenses) {
@@ -463,20 +502,21 @@ class _DictionaryCommunitySectionState
         }
       }
     }
-    final targetScope =
-        widget.group != null &&
-            _scopeFilter == 'general' &&
-            mode != CommunityComposeMode.definition &&
-            mode != CommunityComposeMode.supersedeDefinition
-        ? 'group'
-        : 'meaning';
+    final targetScope = existingPost != null
+        ? existingPost.targetScope
+        : (widget.group != null &&
+                  _scopeFilter == 'general' &&
+                  mode != CommunityComposeMode.definition &&
+                  mode != CommunityComposeMode.supersedeDefinition
+              ? 'group'
+              : 'meaning');
     final saved = await showAppGlassDialog<bool>(
       context: context,
       builder: (_) => DictionaryCommunityComposeDialog(
         communityStore: widget.communityStore,
         mode: mode,
         entry: targetEntry,
-        groupId: widget.group?.groupId,
+        groupId: existingPost?.groupId ?? widget.group?.groupId,
         targetScope: targetScope,
         existingPost: existingPost,
         onSendPrivately: widget.onOpenPrivateSuggestion,
@@ -484,8 +524,7 @@ class _DictionaryCommunitySectionState
     );
     if ((saved ?? false) && mounted) {
       setState(() => _expanded = true);
-      final uid = DictionaryContributorIdentity.fromContext(context).uid;
-      await Future.wait([_reloadCountAndActivity(), _loadActivity(uid)]);
+      await _reloadCountAndActivity();
       widget.onPrimaryChanged?.call();
     }
   }
@@ -545,10 +584,44 @@ class _DictionaryCommunitySectionState
     }
     setState(() => _expandedReplies.add(post.postId));
     try {
-      final replies = await widget.communityStore.loadReplies(post.postId);
+      final page = await widget.communityStore.loadRepliesPage(post.postId);
       if (!mounted) return;
-      setState(() => _repliesByPostId[post.postId] = replies);
+      setState(() {
+        _repliesByPostId[post.postId] = page.items;
+        _repliesHasMoreByPostId[post.postId] = page.hasMore;
+        _repliesCursorByPostId[post.postId] = page.nextCursor;
+      });
     } catch (_) {}
+  }
+
+  Future<void> _loadMoreReplies(DictionaryCommunityPost post) async {
+    if (_loadingMoreReplies.contains(post.postId) ||
+        !(_repliesHasMoreByPostId[post.postId] ?? false)) {
+      return;
+    }
+    setState(() => _loadingMoreReplies.add(post.postId));
+    try {
+      final page = await widget.communityStore.loadRepliesPage(
+        post.postId,
+        cursor: _repliesCursorByPostId[post.postId],
+      );
+      if (!mounted) return;
+      final existing = _repliesByPostId[post.postId] ?? const [];
+      final seen = {for (final r in existing) r.replyId};
+      setState(() {
+        _loadingMoreReplies.remove(post.postId);
+        _repliesByPostId[post.postId] = [
+          ...existing,
+          for (final r in page.items)
+            if (!seen.contains(r.replyId)) r,
+        ];
+        _repliesHasMoreByPostId[post.postId] = page.hasMore;
+        _repliesCursorByPostId[post.postId] = page.nextCursor;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingMoreReplies.remove(post.postId));
+    }
   }
 
   Future<void> _submitReply(DictionaryCommunityPost post) async {
@@ -593,13 +666,14 @@ class _DictionaryCommunitySectionState
       _pendingReplyOpIds.remove(post.postId);
       controller.clear();
       if (!mounted) return;
-      final replies = await widget.communityStore.loadReplies(post.postId);
-      await Future.wait([
-        _reloadCountAndActivity(),
-        _loadActivity(identity.uid),
-      ]);
+      final page = await widget.communityStore.loadRepliesPage(post.postId);
+      await _reloadCountAndActivity();
       if (mounted) {
-        setState(() => _repliesByPostId[post.postId] = replies);
+        setState(() {
+          _repliesByPostId[post.postId] = page.items;
+          _repliesHasMoreByPostId[post.postId] = page.hasMore;
+          _repliesCursorByPostId[post.postId] = page.nextCursor;
+        });
       }
     } catch (err) {
       if (!mounted) return;
@@ -1065,6 +1139,21 @@ class _DictionaryCommunitySectionState
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
+                        ),
+                      ),
+                    if (_repliesHasMoreByPostId[post.postId] ?? false)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          key: Key('communityLoadMoreRepliesBtn_${post.postId}'),
+                          onPressed: _loadingMoreReplies.contains(post.postId)
+                              ? null
+                              : () => _loadMoreReplies(post),
+                          child: Text(
+                            _loadingMoreReplies.contains(post.postId)
+                                ? 'Loading replies…'
+                                : 'Load more replies',
+                          ),
                         ),
                       ),
                     if (widget.config.enabled)

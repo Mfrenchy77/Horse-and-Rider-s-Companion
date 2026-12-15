@@ -26,13 +26,13 @@ class DictionaryMyContributionsDialog extends StatefulWidget {
 
 class _DictionaryMyContributionsDialogState
     extends State<DictionaryMyContributionsDialog> {
-  Future<
-    ({
-      List<DictionaryMemberActivityItem> publicItems,
-      List<Map<String, dynamic>> privateSuggestions,
-    })
-  >?
-  _future;
+  bool _loading = false;
+  bool _loadingMore = false;
+  String? _error;
+  List<DictionaryMemberActivityItem> _publicItems = const [];
+  bool _hasMorePublic = false;
+  Object? _publicCursor;
+  List<Map<String, dynamic>> _privateSuggestions = const [];
   String? _loadedUid;
 
   @override
@@ -41,30 +41,77 @@ class _DictionaryMyContributionsDialogState
     final identity = DictionaryContributorIdentity.fromContext(context);
     if (identity.canContribute && _loadedUid != identity.uid) {
       _loadedUid = identity.uid;
-      _future = _loadAll(identity.uid);
+      _reload(identity.uid);
     }
   }
 
-  Future<
-    ({
-      List<DictionaryMemberActivityItem> publicItems,
-      List<Map<String, dynamic>> privateSuggestions,
-    })
-  >
-  _loadAll(String uid) async {
-    final results = await Future.wait([
-      if (widget.communityStore != null)
-        widget.communityStore!
-            .loadMyActivity(uid)
-            .catchError((_) => const <DictionaryMemberActivityItem>[])
-      else
-        Future.value(const <DictionaryMemberActivityItem>[]),
-      widget.repository.loadMySuggestions(uid),
-    ]);
-    return (
-      publicItems: results[0] as List<DictionaryMemberActivityItem>,
-      privateSuggestions: results[1] as List<Map<String, dynamic>>,
-    );
+  Future<void> _reload(String uid) async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final results = await Future.wait([
+        if (widget.communityStore != null)
+          widget.communityStore!
+              .loadMyActivityPage(uid)
+              .catchError(
+                (_) => const DictionaryMemberActivityPage(
+                  items: [],
+                  hasMore: false,
+                ),
+              )
+        else
+          Future.value(
+            const DictionaryMemberActivityPage(items: [], hasMore: false),
+          ),
+        widget.repository.loadMySuggestions(uid),
+      ]);
+      if (!mounted) return;
+      final page = results[0] as DictionaryMemberActivityPage;
+      final privateItems = results[1] as List<Map<String, dynamic>>;
+      setState(() {
+        _loading = false;
+        _publicItems = page.items;
+        _hasMorePublic = page.hasMore;
+        _publicCursor = page.nextCursor;
+        _privateSuggestions = privateItems;
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = err.toString();
+      });
+    }
+  }
+
+  Future<void> _loadMorePublic(String uid) async {
+    if (_loadingMore || !_hasMorePublic || widget.communityStore == null) {
+      return;
+    }
+    setState(() => _loadingMore = true);
+    try {
+      final page = await widget.communityStore!.loadMyActivityPage(
+        uid,
+        cursor: _publicCursor,
+      );
+      if (!mounted) return;
+      final seen = {for (final i in _publicItems) i.itemKey};
+      setState(() {
+        _loadingMore = false;
+        _publicItems = [
+          ..._publicItems,
+          for (final i in page.items)
+            if (!seen.contains(i.itemKey)) i,
+        ];
+        _hasMorePublic = page.hasMore;
+        _publicCursor = page.nextCursor;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingMore = false);
+    }
   }
 
   static String _kindLabel(String? kind) => switch (kind) {
@@ -117,34 +164,30 @@ class _DictionaryMyContributionsDialogState
               identity: identity,
               contributionLabel: 'view your contribution history and status',
             )
-          : FutureBuilder(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return AppEmptyState(
-                    icon: Icons.error_outline,
-                    title: 'Could not load your contributions.',
-                    description: snapshot.error.toString(),
-                    actionLabel: 'Try again',
-                    onAction: () => setState(() {
-                      _future = _loadAll(identity.uid);
-                    }),
-                  );
-                }
-                final data = snapshot.data!;
-                final publicAuthorPosts = data.publicItems
+          : _loading
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          : _error != null
+          ? AppEmptyState(
+              icon: Icons.error_outline,
+              title: 'Could not load your contributions.',
+              description: _error!,
+              actionLabel: 'Try again',
+              onAction: () => _reload(identity.uid),
+            )
+          : Builder(
+              builder: (context) {
+                final publicAuthorPosts = _publicItems
                     .where((i) => i.role == 'author')
                     .toList();
-                final privateItems = data.privateSuggestions;
-                if (publicAuthorPosts.isEmpty && privateItems.isEmpty) {
+                final privateItems = _privateSuggestions;
+                if (publicAuthorPosts.isEmpty &&
+                    !_hasMorePublic &&
+                    privateItems.isEmpty) {
                   return const AppEmptyState(
                     icon: Icons.edit_note_outlined,
                     title: 'No contributions yet',
@@ -160,7 +203,7 @@ class _DictionaryMyContributionsDialogState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 12,
                   children: [
-                    if (publicAuthorPosts.isNotEmpty) ...[
+                    if (publicAuthorPosts.isNotEmpty || _hasMorePublic) ...[
                       Text(
                         'Public Community Contributions',
                         key: const Key('myPublicContributionsHeading'),
@@ -174,7 +217,8 @@ class _DictionaryMyContributionsDialogState
                           kindLabel: _kindLabel(item.kind),
                           statusDisplay: _statusDisplay(item.reviewStatus),
                           secondaryColor: secondaryColor,
-                          onToggleCredit: widget.communityStore == null ||
+                          onToggleCredit:
+                              widget.communityStore == null ||
                                   item.targetType != 'post' ||
                                   item.visibility == 'removed'
                               ? null
@@ -185,11 +229,10 @@ class _DictionaryMyContributionsDialogState
                                         creditConsent: next,
                                       );
                                   if (!mounted) return;
-                                  setState(() {
-                                    _future = _loadAll(identity.uid);
-                                  });
+                                  await _reload(identity.uid);
                                 },
-                          onWithdraw: widget.communityStore == null ||
+                          onWithdraw:
+                              widget.communityStore == null ||
                                   item.targetType != 'post' ||
                                   item.visibility == 'removed'
                               ? null
@@ -198,10 +241,23 @@ class _DictionaryMyContributionsDialogState
                                     item.targetId,
                                   );
                                   if (!mounted) return;
-                                  setState(() {
-                                    _future = _loadAll(identity.uid);
-                                  });
+                                  await _reload(identity.uid);
                                 },
+                        ),
+                      if (_hasMorePublic)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton(
+                            key: const Key('myContributionsLoadMoreButton'),
+                            onPressed: _loadingMore
+                                ? null
+                                : () => _loadMorePublic(identity.uid),
+                            child: Text(
+                              _loadingMore
+                                  ? 'Loading…'
+                                  : 'Load older contributions',
+                            ),
+                          ),
                         ),
                     ],
                     if (privateItems.isNotEmpty) ...[

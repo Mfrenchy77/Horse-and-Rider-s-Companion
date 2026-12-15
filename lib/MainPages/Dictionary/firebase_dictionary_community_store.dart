@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -136,20 +135,53 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
     return (decoded['result'] as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
+  static bool _isConnectivityFailure(Object error) {
+    if (error is TimeoutException) return true;
+    if (error is FirebaseException) {
+      final code = error.code.toLowerCase();
+      return code == 'unavailable' ||
+          code == 'deadline-exceeded' ||
+          code == 'network-request-failed';
+    }
+    return false;
+  }
+
+  Future<DictionaryCommunityConfig> _fetchConfigServer(
+    FirebaseFirestore db,
+  ) async {
+    final snap = await db
+        .collection('DictionaryConfig')
+        .doc('community')
+        .get(const GetOptions(source: Source.server));
+    if (!snap.exists) return const DictionaryCommunityConfig();
+    return DictionaryCommunityConfig.fromJson(snap.data());
+  }
+
   @override
   Future<DictionaryCommunityConfig> loadConfig() async {
     final db = _maybeDb;
     if (db == null) return const DictionaryCommunityConfig();
     try {
-      final snap = await db
-          .collection('DictionaryConfig')
-          .doc('community')
-          .get(const GetOptions(source: Source.server));
-      if (!snap.exists) return const DictionaryCommunityConfig();
-      return DictionaryCommunityConfig.fromJson(snap.data());
+      return await _fetchConfigServer(db);
     } catch (_) {
       return const DictionaryCommunityConfig();
     }
+  }
+
+  @override
+  Stream<DictionaryCommunityConfig> watchConfig() {
+    final db = _maybeDb;
+    if (db == null) return Stream.value(const DictionaryCommunityConfig());
+    return db
+        .collection('DictionaryConfig')
+        .doc('community')
+        .snapshots(includeMetadataChanges: true)
+        .map(
+          (snap) => snap.exists
+              ? DictionaryCommunityConfig.fromJson(snap.data())
+              : const DictionaryCommunityConfig(),
+        )
+        .handleError((_) {});
   }
 
   @override
@@ -164,7 +196,7 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       );
     }
     try {
-      final liveConfig = config ?? await loadConfig();
+      final liveConfig = config ?? await _fetchConfigServer(db);
       final summarySnap = await db
           .collection('DictionaryCommunitySummary')
           .doc(meaningId)
@@ -263,17 +295,337 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
         summary: summary,
         publicReason: summary.primaryOverride.publicReason,
       );
-    } catch (_) {
+    } catch (err) {
+      if (!_isConnectivityFailure(err)) {
+        await DictionaryCommunityOfflineCache.clearPrimary(
+          cacheScope: cacheScope,
+          meaningId: meaningId,
+        );
+        return const ResolvedPrimaryDefinition(
+          source: PrimaryDefinitionSource.baseline,
+        );
+      }
       final cached = await DictionaryCommunityOfflineCache.readPrimary(
         cacheScope: cacheScope,
         meaningId: meaningId,
       );
-      if (cached != null) return cached;
+      if (cached != null) {
+        if (config != null &&
+            cached.summary != null &&
+            !cached.summary!.matchesConfig(config)) {
+          await DictionaryCommunityOfflineCache.clearPrimary(
+            cacheScope: cacheScope,
+            meaningId: meaningId,
+          );
+          return ResolvedPrimaryDefinition(
+            source: PrimaryDefinitionSource.baseline,
+            summary: cached.summary,
+            staleConfigWarning: true,
+          );
+        }
+        return cached;
+      }
       return const ResolvedPrimaryDefinition(
         source: PrimaryDefinitionSource.baseline,
         isOfflineCached: true,
       );
     }
+  }
+
+  @override
+  Stream<ResolvedPrimaryDefinition> watchPrimaryForMeaning(String meaningId) {
+    final db = _maybeDb;
+    if (db == null) {
+      return Stream.value(
+        const ResolvedPrimaryDefinition(
+          source: PrimaryDefinitionSource.baseline,
+        ),
+      );
+    }
+    return Stream<ResolvedPrimaryDefinition>.multi((controller) {
+      var active = true;
+      var requestGen = 0;
+      var latestConfig = const DictionaryCommunityConfig();
+      DocumentSnapshot<Map<String, dynamic>>? latestSummarySnap;
+      var hasConfigSnap = false;
+      var hasSummarySnap = false;
+      String? watchedPostId;
+      DocumentSnapshot<Map<String, dynamic>>? latestPostSnap;
+      var hasPostSnap = false;
+      var postDeniedOrInvalid = false;
+
+      StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? configSub;
+      StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? summarySub;
+      StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? postSub;
+
+      void emit(int gen, ResolvedPrimaryDefinition value) {
+        if (active && !controller.isClosed && gen == requestGen) {
+          controller.add(value);
+        }
+      }
+
+      Future<void> clearCache(int gen) async {
+        await DictionaryCommunityOfflineCache.clearPrimary(
+          cacheScope: cacheScope,
+          meaningId: meaningId,
+        );
+        if (gen != requestGen || !active) return;
+      }
+
+      Future<void> handleConnectivityError() async {
+        final gen = ++requestGen;
+        final cached = await DictionaryCommunityOfflineCache.readPrimary(
+          cacheScope: cacheScope,
+          meaningId: meaningId,
+        );
+        if (!active || gen != requestGen) return;
+        if (cached != null) {
+          emit(gen, cached);
+          return;
+        }
+        emit(
+          gen,
+          const ResolvedPrimaryDefinition(
+            source: PrimaryDefinitionSource.baseline,
+            isOfflineCached: true,
+          ),
+        );
+      }
+
+      Future<void> evaluate() async {
+        if (!active || !hasConfigSnap || !hasSummarySnap) return;
+        final gen = ++requestGen;
+        final summarySnap = latestSummarySnap!;
+        final fromCache = summarySnap.metadata.isFromCache;
+
+        if (!summarySnap.exists || summarySnap.data() == null) {
+          if (fromCache) {
+            final cached = await DictionaryCommunityOfflineCache.readPrimary(
+              cacheScope: cacheScope,
+              meaningId: meaningId,
+            );
+            if (!active || gen != requestGen) return;
+            if (cached != null) {
+              emit(gen, cached);
+              return;
+            }
+          } else {
+            await clearCache(gen);
+          }
+          emit(
+            gen,
+            const ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+            ),
+          );
+          return;
+        }
+
+        final summary = DictionaryCommunitySummary.fromJson(
+          summarySnap.data()!,
+          docId: meaningId,
+        );
+        if (!summary.matchesConfig(latestConfig)) {
+          await postSub?.cancel();
+          postSub = null;
+          watchedPostId = null;
+          latestPostSnap = null;
+          hasPostSnap = false;
+          await clearCache(gen);
+          emit(
+            gen,
+            ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              summary: summary,
+              staleConfigWarning: true,
+            ),
+          );
+          return;
+        }
+        if (summary.primaryOverride.mode == 'pin_baseline') {
+          await postSub?.cancel();
+          postSub = null;
+          watchedPostId = null;
+          await clearCache(gen);
+          emit(
+            gen,
+            ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.adminPinnedBaseline,
+              summary: summary,
+              publicReason: summary.primaryOverride.publicReason,
+            ),
+          );
+          return;
+        }
+
+        final targetPostId = summary.activePrimaryPostId;
+        if (targetPostId == null || targetPostId.isEmpty) {
+          await postSub?.cancel();
+          postSub = null;
+          watchedPostId = null;
+          latestPostSnap = null;
+          hasPostSnap = false;
+          if (!fromCache) {
+            await clearCache(gen);
+          }
+          emit(
+            gen,
+            ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              summary: summary,
+            ),
+          );
+          return;
+        }
+
+        if (watchedPostId != targetPostId) {
+          await postSub?.cancel();
+          watchedPostId = targetPostId;
+          latestPostSnap = null;
+          hasPostSnap = false;
+          postDeniedOrInvalid = false;
+          postSub = db
+              .collection('DictionaryCommunityPosts')
+              .doc(targetPostId)
+              .snapshots(includeMetadataChanges: true)
+              .listen(
+                (snap) {
+                  latestPostSnap = snap;
+                  hasPostSnap = true;
+                  postDeniedOrInvalid = false;
+                  unawaited(evaluate());
+                },
+                onError: (Object err) {
+                  if (_isConnectivityFailure(err)) {
+                    unawaited(handleConnectivityError());
+                  } else {
+                    postDeniedOrInvalid = true;
+                    hasPostSnap = true;
+                    latestPostSnap = null;
+                    unawaited(evaluate());
+                  }
+                },
+              );
+          return;
+        }
+
+        if (!hasPostSnap) return;
+        if (postDeniedOrInvalid ||
+            latestPostSnap == null ||
+            !latestPostSnap!.exists ||
+            latestPostSnap!.data() == null) {
+          await clearCache(gen);
+          emit(
+            gen,
+            ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              summary: summary,
+            ),
+          );
+          return;
+        }
+
+        final postSnap = latestPostSnap!;
+        final post = DictionaryCommunityPost.fromJson(
+          postSnap.data()!,
+          docId: postSnap.id,
+        );
+        if (!post.isVisible ||
+            !post.isDefinition ||
+            post.meaningId != meaningId ||
+            post.contentRevision != summary.activePrimaryPostRevision) {
+          await clearCache(gen);
+          emit(
+            gen,
+            ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              summary: summary,
+            ),
+          );
+          return;
+        }
+
+        final anyCached = fromCache || postSnap.metadata.isFromCache;
+        if (!anyCached) {
+          unawaited(
+            DictionaryCommunityOfflineCache.savePrimary(
+              cacheScope: cacheScope,
+              meaningId: meaningId,
+              summary: summary,
+              post: post,
+            ),
+          );
+        }
+        emit(
+          gen,
+          ResolvedPrimaryDefinition(
+            source: summary.primaryOverride.mode == 'pin_post'
+                ? PrimaryDefinitionSource.adminPinnedPost
+                : PrimaryDefinitionSource.communityTop,
+            post: post,
+            summary: summary,
+            isOfflineCached: anyCached,
+            publicReason: summary.primaryOverride.publicReason,
+          ),
+        );
+      }
+
+      configSub = db
+          .collection('DictionaryConfig')
+          .doc('community')
+          .snapshots(includeMetadataChanges: true)
+          .listen(
+            (snap) {
+              hasConfigSnap = true;
+              latestConfig = snap.exists
+                  ? DictionaryCommunityConfig.fromJson(snap.data())
+                  : const DictionaryCommunityConfig();
+              unawaited(evaluate());
+            },
+            onError: (_) {
+              hasConfigSnap = true;
+              unawaited(evaluate());
+            },
+          );
+
+      summarySub = db
+          .collection('DictionaryCommunitySummary')
+          .doc(meaningId)
+          .snapshots(includeMetadataChanges: true)
+          .listen(
+            (snap) {
+              latestSummarySnap = snap;
+              hasSummarySnap = true;
+              unawaited(evaluate());
+            },
+            onError: (Object err) {
+              if (_isConnectivityFailure(err)) {
+                unawaited(handleConnectivityError());
+              } else {
+                final gen = ++requestGen;
+                unawaited(
+                  clearCache(gen).then(
+                    (_) => emit(
+                      gen,
+                      const ResolvedPrimaryDefinition(
+                        source: PrimaryDefinitionSource.baseline,
+                      ),
+                    ),
+                  ),
+                );
+              }
+            },
+          );
+
+      controller.onCancel = () async {
+        active = false;
+        await Future.wait([
+          configSub?.cancel() ?? Future<void>.value(),
+          summarySub?.cancel() ?? Future<void>.value(),
+          postSub?.cancel() ?? Future<void>.value(),
+        ]);
+      };
+    });
   }
 
   @override
@@ -293,10 +645,9 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
           .collection('DictionaryCommunityPosts')
           .where('targetScope', isEqualTo: targetScope)
           .where('visibility', isEqualTo: 'visible')
-          .orderBy('createdAt', descending: true)
-          .limit(pageSize + 1);
+          .orderBy('createdAt', descending: true);
       if (cursor is DocumentSnapshot) q = q.startAfterDocument(cursor);
-      final snap = await q.get();
+      final snap = await q.limit(pageSize + 1).get();
       final hasMore = snap.docs.length > pageSize;
       final docs = hasMore ? snap.docs.sublist(0, pageSize) : snap.docs;
       return DictionaryCommunityPostsPage(
@@ -309,33 +660,30 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       );
     }
 
-    // Single stream uses cursor pagination; G2 aggregate spans senses + general.
-    final queries = <Query<Map<String, dynamic>>>[];
+    // Single stream uses cursor pagination; G2 aggregate merges stable stream cursors.
+    final streamQueries = <String, Query<Map<String, dynamic>>>{};
     if (groupId != null && groupId.isNotEmpty) {
-      queries.add(
-        db
-            .collection('DictionaryCommunityPosts')
-            .where('groupId', isEqualTo: groupId)
-            .where('visibility', isEqualTo: 'visible')
-            .orderBy('createdAt', descending: true),
-      );
+      streamQueries['group:$groupId'] = db
+          .collection('DictionaryCommunityPosts')
+          .where('groupId', isEqualTo: groupId)
+          .where('targetScope', isEqualTo: 'group')
+          .where('visibility', isEqualTo: 'visible')
+          .orderBy('createdAt', descending: true);
     }
     for (final mid in meaningIds) {
-      queries.add(
-        db
-            .collection('DictionaryCommunityPosts')
-            .where('meaningId', isEqualTo: mid)
-            .where('visibility', isEqualTo: 'visible')
-            .orderBy('createdAt', descending: true),
-      );
+      streamQueries['meaning:$mid'] = db
+          .collection('DictionaryCommunityPosts')
+          .where('meaningId', isEqualTo: mid)
+          .where('visibility', isEqualTo: 'visible')
+          .orderBy('createdAt', descending: true);
     }
-    if (queries.isEmpty) {
+    if (streamQueries.isEmpty) {
       return const DictionaryCommunityPostsPage(items: [], hasMore: false);
     }
-    if (queries.length == 1) {
-      var q = queries.first.limit(pageSize + 1);
+    if (streamQueries.length == 1) {
+      var q = streamQueries.values.first;
       if (cursor is DocumentSnapshot) q = q.startAfterDocument(cursor);
-      final snap = await q.get();
+      final snap = await q.limit(pageSize + 1).get();
       final hasMore = snap.docs.length > pageSize;
       final docs = hasMore ? snap.docs.sublist(0, pageSize) : snap.docs;
       return DictionaryCommunityPostsPage(
@@ -344,69 +692,220 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
             DictionaryCommunityPost.fromJson(d.data(), docId: d.id),
         ],
         hasMore: hasMore,
-        nextCursor: docs.isEmpty ? null : docs.last,
+        nextCursor: hasMore && docs.isNotEmpty ? docs.last : null,
       );
     }
 
-    final offset = cursor is int ? cursor : 0;
-    final perQueryLimit = offset + pageSize + 1;
-    final snaps = await Future.wait(
-      queries.map((q) => q.limit(perQueryLimit).get()),
-    );
-    final byId = <String, DictionaryCommunityPost>{};
-    for (final s in snaps) {
-      for (final doc in s.docs) {
+    final prevCursor = cursor is _AggregatePostsCursor
+        ? cursor
+        : const _AggregatePostsCursor(
+            lastDocByStream: {},
+            exhaustedStreams: {},
+          );
+    final entriesToQuery = [
+      for (final entry in streamQueries.entries)
+        if (!prevCursor.exhaustedStreams.contains(entry.key)) entry,
+    ];
+    if (entriesToQuery.isEmpty) {
+      return const DictionaryCommunityPostsPage(items: [], hasMore: false);
+    }
+
+    final snaps = await Future.wait([
+      for (final entry in entriesToQuery)
+        (prevCursor.lastDocByStream[entry.key] != null
+                ? entry.value.startAfterDocument(
+                    prevCursor.lastDocByStream[entry.key]!,
+                  )
+                : entry.value)
+            .limit(pageSize + 1)
+            .get(),
+    ]);
+
+    final fetchedMoreByStream = <String, bool>{};
+    final itemsByStream =
+        <
+          String,
+          List<
+            ({
+              DocumentSnapshot<Map<String, dynamic>> doc,
+              DictionaryCommunityPost post,
+            })
+          >
+        >{};
+    final dedupedByPostId =
+        <
+          String,
+          ({
+            String streamKey,
+            DocumentSnapshot<Map<String, dynamic>> doc,
+            DictionaryCommunityPost post,
+          })
+        >{};
+
+    for (var i = 0; i < entriesToQuery.length; i++) {
+      final streamKey = entriesToQuery[i].key;
+      final snap = snaps[i];
+      fetchedMoreByStream[streamKey] = snap.docs.length > pageSize;
+      final candidateDocs = snap.docs.length > pageSize
+          ? snap.docs.sublist(0, pageSize)
+          : snap.docs;
+      final list =
+          <
+            ({
+              DocumentSnapshot<Map<String, dynamic>> doc,
+              DictionaryCommunityPost post,
+            })
+          >[];
+      for (final doc in candidateDocs) {
         final p = DictionaryCommunityPost.fromJson(doc.data(), docId: doc.id);
-        if (p.isVisible) byId[p.postId] = p;
+        if (!p.isVisible) continue;
+        list.add((doc: doc, post: p));
+        dedupedByPostId.putIfAbsent(
+          p.postId,
+          () => (streamKey: streamKey, doc: doc, post: p),
+        );
+      }
+      itemsByStream[streamKey] = list;
+    }
+
+    final ordered = dedupedByPostId.values.toList()
+      ..sort((a, b) {
+        final cmp = b.post.createdAtMs.compareTo(a.post.createdAtMs);
+        return cmp != 0 ? cmp : b.post.postId.compareTo(a.post.postId);
+      });
+
+    final selected = ordered.length > pageSize
+        ? ordered.sublist(0, pageSize)
+        : ordered;
+    final selectedIds = {for (final item in selected) item.post.postId};
+
+    final nextLastDocByStream = Map<String, DocumentSnapshot<Map<String, dynamic>>>.from(
+      prevCursor.lastDocByStream,
+    );
+    final nextExhausted = Set<String>.from(prevCursor.exhaustedStreams);
+
+    for (final entry in itemsByStream.entries) {
+      final streamKey = entry.key;
+      final streamList = entry.value;
+      final emittedInStream = [
+        for (final row in streamList)
+          if (selectedIds.contains(row.post.postId)) row,
+      ];
+      if (emittedInStream.isNotEmpty) {
+        nextLastDocByStream[streamKey] = emittedInStream.last.doc;
+      }
+      final allEmitted = emittedInStream.length == streamList.length;
+      if (!(fetchedMoreByStream[streamKey] ?? false) && allEmitted) {
+        nextExhausted.add(streamKey);
       }
     }
-    final merged = byId.values.toList()
-      ..sort((a, b) {
-        final cmp = b.createdAtMs.compareTo(a.createdAtMs);
-        return cmp != 0 ? cmp : b.postId.compareTo(a.postId);
-      });
-    final end = min(merged.length, offset + pageSize);
+
+    final hasMore = nextExhausted.length < streamQueries.length;
     return DictionaryCommunityPostsPage(
-      items: offset >= merged.length ? const [] : merged.sublist(offset, end),
-      hasMore: end < merged.length,
-      nextCursor: end < merged.length ? end : null,
+      items: [for (final s in selected) s.post],
+      hasMore: hasMore,
+      nextCursor: hasMore
+          ? _AggregatePostsCursor(
+              lastDocByStream: nextLastDocByStream,
+              exhaustedStreams: nextExhausted,
+            )
+          : null,
     );
   }
 
   @override
-  Future<List<DictionaryCommunityReply>> loadReplies(String postId) async {
+  Future<DictionaryCommunityRepliesPage> loadRepliesPage(
+    String postId, {
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
     final db = _maybeDb;
-    if (db == null) return const [];
-    final snap = await db
+    if (db == null) {
+      return const DictionaryCommunityRepliesPage(items: [], hasMore: false);
+    }
+    var q = db
         .collection('DictionaryCommunityPosts')
         .doc(postId)
         .collection('Replies')
         .where('visibility', isEqualTo: 'visible')
-        .orderBy('createdAt')
-        .limit(50)
-        .get();
-    return [
-      for (final d in snap.docs)
-        DictionaryCommunityReply.fromJson(d.data(), docId: d.id),
-    ];
+        .orderBy('createdAt');
+    if (cursor is DocumentSnapshot) q = q.startAfterDocument(cursor);
+    final snap = await q.limit(pageSize + 1).get();
+    final hasMore = snap.docs.length > pageSize;
+    final docs = hasMore ? snap.docs.sublist(0, pageSize) : snap.docs;
+    return DictionaryCommunityRepliesPage(
+      items: [
+        for (final d in docs)
+          DictionaryCommunityReply.fromJson(d.data(), docId: d.id),
+      ],
+      hasMore: hasMore,
+      nextCursor: hasMore && docs.isNotEmpty ? docs.last : null,
+    );
   }
 
   @override
-  Future<List<DictionaryMemberActivityItem>> loadMyActivity(String uid) async {
+  Future<List<DictionaryCommunityReply>> loadReplies(String postId) async =>
+      (await loadRepliesPage(postId, pageSize: 50)).items;
+
+  @override
+  Future<DictionaryMemberActivityPage> loadMyActivityPage(
+    String uid, {
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
     final db = _maybeDb;
-    if (db == null || uid.trim().isEmpty) return const [];
-    final snap = await db
+    if (db == null || uid.trim().isEmpty) {
+      return const DictionaryMemberActivityPage(items: [], hasMore: false);
+    }
+    var q = db
         .collection('DictionaryMemberActivity')
         .doc(uid.trim())
         .collection('Items')
-        .orderBy('updatedAt', descending: true)
-        .limit(100)
-        .get();
-    return [
-      for (final d in snap.docs)
-        DictionaryMemberActivityItem.fromJson(d.data(), itemKey: d.id),
-    ];
+        .orderBy('updatedAt', descending: true);
+    if (cursor is DocumentSnapshot) q = q.startAfterDocument(cursor);
+    final snap = await q.limit(pageSize + 1).get();
+    final hasMore = snap.docs.length > pageSize;
+    final docs = hasMore ? snap.docs.sublist(0, pageSize) : snap.docs;
+    return DictionaryMemberActivityPage(
+      items: [
+        for (final d in docs)
+          DictionaryMemberActivityItem.fromJson(d.data(), itemKey: d.id),
+      ],
+      hasMore: hasMore,
+      nextCursor: hasMore && docs.isNotEmpty ? docs.last : null,
+    );
   }
+
+  @override
+  Future<Map<String, DictionaryMemberActivityItem>> loadMyActivityByKeys(
+    String uid,
+    List<String> itemKeys,
+  ) async {
+    final db = _maybeDb;
+    final cleanUid = uid.trim();
+    if (db == null || cleanUid.isEmpty || itemKeys.isEmpty) return const {};
+    final uniqueKeys = itemKeys.toSet().toList();
+    final col = db
+        .collection('DictionaryMemberActivity')
+        .doc(cleanUid)
+        .collection('Items');
+    final snaps = await Future.wait(uniqueKeys.map((k) => col.doc(k).get()));
+    final result = <String, DictionaryMemberActivityItem>{};
+    for (var i = 0; i < uniqueKeys.length; i++) {
+      final snap = snaps[i];
+      if (snap.exists && snap.data() != null) {
+        result[uniqueKeys[i]] = DictionaryMemberActivityItem.fromJson(
+          snap.data()!,
+          itemKey: snap.id,
+        );
+      }
+    }
+    return result;
+  }
+
+  @override
+  Future<List<DictionaryMemberActivityItem>> loadMyActivity(String uid) async =>
+      (await loadMyActivityPage(uid, pageSize: 100)).items;
 
   @override
   Future<String> createPost({
@@ -570,19 +1069,39 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
   }
 
   @override
-  Future<List<DictionaryCommunityReport>> loadReports({String? status}) async {
+  Future<DictionaryCommunityReportsPage> loadReportsPage({
+    String? status,
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
     final db = _maybeDb;
-    if (db == null) return const [];
+    if (db == null) {
+      return const DictionaryCommunityReportsPage(items: [], hasMore: false);
+    }
     Query<Map<String, dynamic>> q = db.collection('DictionaryReports');
-    if (status != null && status.isNotEmpty) {
+    if (status == 'resolved') {
+      q = q.where('status', whereIn: const ['action_taken', 'dismissed']);
+    } else if (status != null && status.isNotEmpty) {
       q = q.where('status', isEqualTo: status);
     }
-    final snap = await q.orderBy('createdAt', descending: true).limit(50).get();
-    return [
-      for (final d in snap.docs)
-        DictionaryCommunityReport.fromJson(d.data(), docId: d.id),
-    ];
+    q = q.orderBy('createdAt', descending: true);
+    if (cursor is DocumentSnapshot) q = q.startAfterDocument(cursor);
+    final snap = await q.limit(pageSize + 1).get();
+    final hasMore = snap.docs.length > pageSize;
+    final docs = hasMore ? snap.docs.sublist(0, pageSize) : snap.docs;
+    return DictionaryCommunityReportsPage(
+      items: [
+        for (final d in docs)
+          DictionaryCommunityReport.fromJson(d.data(), docId: d.id),
+      ],
+      hasMore: hasMore,
+      nextCursor: hasMore && docs.isNotEmpty ? docs.last : null,
+    );
   }
+
+  @override
+  Future<List<DictionaryCommunityReport>> loadReports({String? status}) async =>
+      (await loadReportsPage(status: status, pageSize: 50)).items;
 
   @override
   Future<List<DictionaryCommunityReportHistoryEvent>> loadReportHistory(
@@ -722,4 +1241,14 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       incomplete: res['incomplete'] == true,
     );
   }
+}
+
+class _AggregatePostsCursor {
+  const _AggregatePostsCursor({
+    required this.lastDocByStream,
+    required this.exhaustedStreams,
+  });
+
+  final Map<String, DocumentSnapshot<Map<String, dynamic>>> lastDocByStream;
+  final Set<String> exhaustedStreams;
 }

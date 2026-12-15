@@ -1,0 +1,585 @@
+// ignore_for_file: lines_longer_than_80_chars
+
+import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/Animations/app_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_compose_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_report_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_contribution_auth.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
+
+/// Public discovery, voting, and discussion board for community-proposed
+/// missing Dictionary terms (`targetScope: 'new_term'`).
+class DictionaryTermRequestsDialog extends StatefulWidget {
+  const DictionaryTermRequestsDialog({
+    super.key,
+    required this.communityStore,
+    required this.config,
+    this.initialQuery = '',
+    this.onSendPrivately,
+  });
+
+  final DictionaryCommunityStore communityStore;
+  final DictionaryCommunityConfig config;
+  final String initialQuery;
+  final VoidCallback? onSendPrivately;
+
+  @override
+  State<DictionaryTermRequestsDialog> createState() =>
+      _DictionaryTermRequestsDialogState();
+}
+
+class _DictionaryTermRequestsDialogState
+    extends State<DictionaryTermRequestsDialog> {
+  late final TextEditingController _filter = TextEditingController(
+    text: widget.initialQuery,
+  );
+  bool _loading = true;
+  bool _loadingMore = false;
+  String? _error;
+  List<DictionaryCommunityPost> _posts = const [];
+  bool _hasMore = false;
+  Object? _cursor;
+  Map<String, DictionaryMemberActivityItem> _activity = const {};
+  final Map<String, List<DictionaryCommunityReply>> _repliesByPost = {};
+  final Map<String, bool> _repliesHasMore = {};
+  final Map<String, Object?> _repliesCursor = {};
+  final Set<String> _expandedReplies = {};
+  final Map<String, TextEditingController> _replyControllers = {};
+  final Map<String, String> _pendingReplyOps = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    for (final c in _replyControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadActivity(List<DictionaryCommunityPost> posts) async {
+    final uid = DictionaryContributorIdentity.fromContext(context).uid;
+    if (uid.isEmpty || posts.isEmpty) return;
+    try {
+      final keys = <String>[
+        for (final p in posts) ...['post_${p.postId}', 'vote_post_${p.postId}'],
+      ];
+      final map = await widget.communityStore.loadMyActivityByKeys(uid, keys);
+      if (!mounted) return;
+      setState(() => _activity = {..._activity, ...map});
+    } catch (_) {}
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _loadingMore = false;
+      _error = null;
+    });
+    try {
+      final page = await widget.communityStore.loadPosts(
+        targetScope: 'new_term',
+      );
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _posts = page.items;
+        _hasMore = page.hasMore;
+        _cursor = page.nextCursor;
+      });
+      await _loadActivity(page.items);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Community term requests are unavailable offline.';
+      });
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    try {
+      final page = await widget.communityStore.loadPosts(
+        targetScope: 'new_term',
+        cursor: _cursor,
+      );
+      if (!mounted) return;
+      final seen = {for (final p in _posts) p.postId};
+      setState(() {
+        _loadingMore = false;
+        _posts = [
+          ..._posts,
+          for (final p in page.items)
+            if (!seen.contains(p.postId)) p,
+        ];
+        _hasMore = page.hasMore;
+        _cursor = page.nextCursor;
+      });
+      await _loadActivity(page.items);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingMore = false);
+    }
+  }
+
+  Future<void> _openSuggest({DictionaryCommunityPost? existingPost}) async {
+    final saved = await showAppGlassDialog<bool>(
+      context: context,
+      builder: (_) => DictionaryCommunityComposeDialog(
+        communityStore: widget.communityStore,
+        mode: existingPost != null
+            ? CommunityComposeMode.editPost
+            : CommunityComposeMode.newTerm,
+        targetScope: 'new_term',
+        existingPost: existingPost,
+        initialProposedTerm:
+            existingPost == null ? _filter.text.trim() : null,
+        onSendPrivately: widget.onSendPrivately,
+      ),
+    );
+    if ((saved ?? false) && mounted) {
+      await _load();
+    }
+  }
+
+  Future<void> _toggleHelpful(DictionaryCommunityPost post) async {
+    final identity = DictionaryContributorIdentity.fromContext(context);
+    if (!identity.canContribute) {
+      await showAppGlassDialog<void>(
+        context: context,
+        builder: (_) => AppGlassDialog(
+          title: const Text('Sign in to vote'),
+          content: DictionaryContributionAuthPrompt(
+            identity: identity,
+            contributionLabel: 'vote on missing Dictionary term requests',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final voteItem = _activity['vote_post_${post.postId}'];
+    final currentlyHelpful =
+        (voteItem?.active ?? false) && voteItem?.invalidated != true;
+    final nextHelpful = !currentlyHelpful;
+    try {
+      await widget.communityStore.setHelpful(
+        postId: post.postId,
+        helpful: nextHelpful,
+        expectedContentRevision: nextHelpful ? post.contentRevision : null,
+        displayName: identity.resolvedPublicDisplayName,
+      );
+      if (!mounted) return;
+      await _load();
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.toString().replaceFirst('Bad state: ', ''))),
+      );
+    }
+  }
+
+  Future<void> _toggleReplies(DictionaryCommunityPost post) async {
+    if (_expandedReplies.contains(post.postId)) {
+      setState(() => _expandedReplies.remove(post.postId));
+      return;
+    }
+    setState(() => _expandedReplies.add(post.postId));
+    try {
+      final page = await widget.communityStore.loadRepliesPage(post.postId);
+      if (!mounted) return;
+      setState(() {
+        _repliesByPost[post.postId] = page.items;
+        _repliesHasMore[post.postId] = page.hasMore;
+        _repliesCursor[post.postId] = page.nextCursor;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _loadMoreReplies(DictionaryCommunityPost post) async {
+    if (!(_repliesHasMore[post.postId] ?? false)) return;
+    try {
+      final page = await widget.communityStore.loadRepliesPage(
+        post.postId,
+        cursor: _repliesCursor[post.postId],
+      );
+      if (!mounted) return;
+      final existing = _repliesByPost[post.postId] ?? const [];
+      final seen = {for (final r in existing) r.replyId};
+      setState(() {
+        _repliesByPost[post.postId] = [
+          ...existing,
+          for (final r in page.items)
+            if (!seen.contains(r.replyId)) r,
+        ];
+        _repliesHasMore[post.postId] = page.hasMore;
+        _repliesCursor[post.postId] = page.nextCursor;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _submitReply(DictionaryCommunityPost post) async {
+    final identity = DictionaryContributorIdentity.fromContext(context);
+    if (!identity.canContribute) return;
+    final ctrl = _replyControllers.putIfAbsent(
+      post.postId,
+      TextEditingController.new,
+    );
+    final body = ctrl.text.trim();
+    if (body.isEmpty) return;
+    final opId = _pendingReplyOps.putIfAbsent(
+      post.postId,
+      () => newCommunityOperationId('reqrep'),
+    );
+    try {
+      await widget.communityStore.createReply(
+        operationId: opId,
+        postId: post.postId,
+        body: body,
+        displayName: identity.resolvedPublicDisplayName,
+      );
+      _pendingReplyOps.remove(post.postId);
+      ctrl.clear();
+      if (!mounted) return;
+      final page = await widget.communityStore.loadRepliesPage(post.postId);
+      await _load();
+      if (!mounted) return;
+      setState(() {
+        _repliesByPost[post.postId] = page.items;
+        _repliesHasMore[post.postId] = page.hasMore;
+        _repliesCursor[post.postId] = page.nextCursor;
+      });
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.toString().replaceFirst('Bad state: ', ''))),
+      );
+    }
+  }
+
+  Future<void> _openReport({
+    required String targetType,
+    required String targetId,
+    String? postId,
+  }) async {
+    final sent = await showAppGlassDialog<bool>(
+      context: context,
+      builder: (_) => DictionaryCommunityReportDialog(
+        communityStore: widget.communityStore,
+        targetType: targetType,
+        targetId: targetId,
+        postId: postId,
+      ),
+    );
+    if ((sent ?? false) && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Report sent privately to HRC moderators.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final secondary = AppTokens.secondaryTextColor(context);
+    final query = _filter.text.trim().toLowerCase();
+    final filtered = query.isEmpty
+        ? _posts
+        : _posts.where((p) {
+            final term = (p.proposedTerm ?? '').toLowerCase();
+            final def = p.definition.toLowerCase();
+            final exp = p.explanation.toLowerCase();
+            return term.contains(query) ||
+                def.contains(query) ||
+                exp.contains(query);
+          }).toList();
+
+    return AppGlassDialog(
+      maxWidth: 680,
+      title: const Text('Community Term Requests'),
+      content: Column(
+        key: const Key('dictionaryTermRequestsDialog'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(
+            'Vote Helpful or add notes on words members want added to the '
+            'Equestrian Dictionary.',
+            style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 300,
+                child: TextField(
+                  key: const Key('termRequestsSearchField'),
+                  controller: _filter,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: 'Filter requested words',
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    suffixIcon: _filter.text.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () => setState(_filter.clear),
+                            icon: const Icon(Icons.clear, size: 16),
+                          ),
+                  ),
+                ),
+              ),
+              if (widget.config.enabled)
+                FilledButton.tonalIcon(
+                  key: const Key('termRequestsSuggestButton'),
+                  onPressed: _openSuggest,
+                  icon: const Icon(Icons.add_comment_outlined, size: 18),
+                  label: const Text('Suggest a Missing Term'),
+                ),
+            ],
+          ),
+          if (!widget.config.enabled)
+            Text(
+              'Public posting opens soon. You can still send private '
+              'suggestions to HRC.',
+              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+            ),
+          if (_loading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_error != null)
+            AppEmptyState(
+              icon: Icons.cloud_off_outlined,
+              title: 'Term requests unavailable',
+              description: _error!,
+              actionLabel: 'Retry',
+              onAction: _load,
+            )
+          else if (filtered.isEmpty)
+            AppEmptyState(
+              icon: Icons.forum_outlined,
+              title: query.isEmpty
+                  ? 'No missing-term requests yet'
+                  : 'No requests match "$query"',
+              description:
+                  'Ask the community for a word or submit a missing Dictionary term.',
+            )
+          else
+            for (final post in filtered) _buildPostCard(post, theme, secondary),
+          if (_hasMore)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton(
+                key: const Key('termRequestsLoadMoreButton'),
+                onPressed: _loadingMore ? null : _loadMore,
+                child: Text(_loadingMore ? 'Loading…' : 'Load more'),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPostCard(
+    DictionaryCommunityPost post,
+    ThemeData theme,
+    Color secondary,
+  ) {
+    final isOwn = _activity['post_${post.postId}']?.role == 'author';
+    final voteItem = _activity['vote_post_${post.postId}'];
+    final voted =
+        (voteItem?.active ?? false) && voteItem?.invalidated != true;
+    final repliesOpen = _expandedReplies.contains(post.postId);
+    final replies = _repliesByPost[post.postId] ?? const [];
+    final replyCtrl = _replyControllers.putIfAbsent(
+      post.postId,
+      TextEditingController.new,
+    );
+
+    return AppSurfaceCard(
+      key: Key('termReqCard_${post.postId}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                post.proposedTerm ?? 'Requested term',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                'by ${post.authorDisplayName}',
+                style: theme.textTheme.labelSmall?.copyWith(color: secondary),
+              ),
+            ],
+          ),
+          if (post.definition.isNotEmpty) Text(post.definition),
+          if (post.explanation.isNotEmpty)
+            Text(
+              post.explanation,
+              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (!isOwn && widget.config.enabled)
+                TextButton.icon(
+                  key: Key('termReqHelpfulBtn_${post.postId}'),
+                  onPressed: () => _toggleHelpful(post),
+                  icon: Icon(
+                    voted ? Icons.thumb_up : Icons.thumb_up_outlined,
+                    size: 16,
+                  ),
+                  label: Text('Helpful (${post.helpfulCount})'),
+                )
+              else
+                Text(
+                  '${post.helpfulCount} Helpful',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: secondary,
+                  ),
+                ),
+              TextButton.icon(
+                key: Key('termReqRepliesBtn_${post.postId}'),
+                onPressed: () => _toggleReplies(post),
+                icon: const Icon(Icons.reply_outlined, size: 16),
+                label: Text('${post.replyCount} replies'),
+              ),
+              if (isOwn && widget.config.enabled && !post.contentLocked)
+                TextButton(
+                  key: Key('termReqEditBtn_${post.postId}'),
+                  onPressed: () => _openSuggest(existingPost: post),
+                  child: const Text('Edit'),
+                ),
+              if (isOwn)
+                TextButton(
+                  key: Key('termReqWithdrawBtn_${post.postId}'),
+                  onPressed: () async {
+                    await widget.communityStore.withdrawPost(post.postId);
+                    if (mounted) await _load();
+                  },
+                  child: const Text('Withdraw'),
+                ),
+              if (widget.config.enabled && !isOwn)
+                TextButton.icon(
+                  key: Key('termReqReportBtn_${post.postId}'),
+                  onPressed: () => _openReport(
+                    targetType: 'post',
+                    targetId: post.postId,
+                  ),
+                  icon: const Icon(Icons.flag_outlined, size: 15),
+                  label: const Text('Report'),
+                ),
+            ],
+          ),
+          if (repliesOpen) ...[
+            const Divider(height: 12),
+            for (final reply in replies)
+              Padding(
+                padding: const EdgeInsets.only(left: 10, bottom: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          reply.authorDisplayName,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (widget.config.enabled)
+                          TextButton(
+                            onPressed: () => _openReport(
+                              targetType: 'reply',
+                              targetId: reply.replyId,
+                              postId: post.postId,
+                            ),
+                            child: const Text('Report'),
+                          ),
+                      ],
+                    ),
+                    Text(reply.body, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            if (_repliesHasMore[post.postId] ?? false)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: Key('termReqLoadMoreRepliesBtn_${post.postId}'),
+                  onPressed: () => _loadMoreReplies(post),
+                  child: const Text('Load more replies'),
+                ),
+              ),
+            if (widget.config.enabled)
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 260,
+                    child: TextField(
+                      key: Key('termReqReplyInput_${post.postId}'),
+                      controller: replyCtrl,
+                      maxLength: 2000,
+                      onChanged: (_) => _pendingReplyOps.remove(post.postId),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        labelText: 'Reply to this request',
+                      ),
+                    ),
+                  ),
+                  FilledButton.tonal(
+                    key: Key('termReqReplySubmit_${post.postId}'),
+                    onPressed: () => _submitReply(post),
+                    child: const Text('Reply'),
+                  ),
+                ],
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
