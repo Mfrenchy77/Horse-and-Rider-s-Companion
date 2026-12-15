@@ -447,4 +447,101 @@ void main() {
       }
     },
   );
+
+  for (final widths in const [
+    (900.0, 899.0),
+    (899.0, 900.0),
+    (1280.0, 820.0),
+    (1280.0, 1100.0),
+  ]) {
+    testWidgets(
+      'Guest Spotlight Tour updates cutout after viewport resize '
+      '${widths.$1.toInt()} -> ${widths.$2.toInt()}',
+      (tester) async {
+        final harness = await AppTestHarness.create();
+        addTearDown(harness.close);
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        harness.cubit.emit(
+          harness.cubit.state.copyWith(
+            isGuest: true,
+            pageStatus: AppPageStatus.loaded,
+          ),
+        );
+        when(
+          harness.resources.getResources,
+        ).thenAnswer((_) => const Stream.empty());
+        when(
+          () => harness.resources.getResourcesForSkill(
+            skillId: any(named: 'skillId'),
+          ),
+        ).thenAnswer((_) => const Stream.empty());
+
+        final settings = SettingsController(SettingsService());
+        await settings.loadSettings();
+        addTearDown(settings.dispose);
+
+        final router = Routes().router(
+          settingsContoller: settings,
+          appCubit: harness.cubit,
+        );
+        addTearDown(router.dispose);
+
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(widths.$1, 860);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          SettingsControllerScope(
+            controller: settings,
+            child: MultiRepositoryProvider(
+              providers: [
+                RepositoryProvider<ResourcesRepository>.value(
+                  value: harness.resources,
+                ),
+                RepositoryProvider<SkillTreeV2Repository>.value(value: v2Repo),
+              ],
+              child: BlocProvider<AppCubit>.value(
+                value: harness.cubit,
+                child: MaterialApp.router(
+                  theme: mainThemeDark,
+                  routerConfig: router,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        await tester.tap(find.byKey(const Key('GuestTutorialButton')));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+        }
+        expect(find.byKey(const Key('tourStepCard_0')), findsOneWidget);
+
+        tester.view.physicalSize = Size(widths.$2, 860);
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        try {
+          final anchor = find.byKey(GuestSpotlightTour.skillTreeNavKey);
+          expect(anchor.hitTestable(), findsOneWidget);
+          await tester.tapAt(tester.getCenter(anchor));
+          for (var i = 0; i < 12; i++) {
+            await tester.pump(const Duration(milliseconds: 80));
+          }
+          expect(GuestSpotlightTour.controller.currentStep, 1);
+          expect(find.byKey(const Key('tourStepCard_1')), findsOneWidget);
+        } finally {
+          if (Overmark.isShowing) {
+            GuestSpotlightTour.controller.skip();
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+        }
+      },
+    );
+  }
 }

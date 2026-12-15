@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
@@ -355,7 +356,7 @@ class GuestSpotlightTour {
   }
 }
 
-class _TourCard extends StatelessWidget {
+class _TourCard extends StatefulWidget {
   const _TourCard({
     required this.details,
     required this.onPrimaryPressed,
@@ -365,12 +366,64 @@ class _TourCard extends StatelessWidget {
   final VoidCallback onPrimaryPressed;
 
   @override
+  State<_TourCard> createState() => _TourCardState();
+}
+
+class _TourCardState extends State<_TourCard> with WidgetsBindingObserver {
+  Size? _lastViewportSize;
+  bool _refreshScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    if (_lastViewportSize != null && _lastViewportSize != size) {
+      _scheduleOverlayRefresh();
+    }
+    _lastViewportSize = size;
+  }
+
+  @override
+  void didChangeMetrics() {
+    _scheduleOverlayRefresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _scheduleOverlayRefresh() {
+    if (_refreshScheduled || !mounted) return;
+    _refreshScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _refreshScheduled = false;
+      if (!mounted) return;
+      context.visitAncestorElements((element) {
+        if (element.widget.runtimeType.toString() == 'OvermarkOverlay') {
+          element.markNeedsBuild();
+          return false;
+        }
+        return true;
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SpotlightTourCard(
-      badgeLabel: 'Step ${details.index + 1} of ${details.stepCount}',
-      details: details,
-      onPrimaryPressed: onPrimaryPressed,
-      cardKey: Key('tourStepCard_${details.index}'),
+      badgeLabel:
+          'Step ${widget.details.index + 1} of ${widget.details.stepCount}',
+      details: widget.details,
+      onPrimaryPressed: widget.onPrimaryPressed,
+      cardKey: Key('tourStepCard_${widget.details.index}'),
       skipKey: const Key('tourSkipButton'),
       backKey: const Key('tourBackButton'),
       nextKey: const Key('tourNextButton'),

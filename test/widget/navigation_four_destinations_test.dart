@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:authentication_repository/authentication_repository.dart'
     as auth;
@@ -1237,6 +1238,11 @@ void main() {
           findsOneWidget,
           reason: 'Expected full wordmark at $size (1.0x)',
         );
+        expect(
+          find.byKey(const Key('desktopTopNavLogo')),
+          findsOneWidget,
+          reason: 'Expected horse shield beside wordmark (B1) at $size',
+        );
         for (var i = 0; i < 4; i++) {
           final rect = tester.getRect(
             find.byKey(Key('desktopNavDestination_$i')),
@@ -1685,6 +1691,174 @@ void main() {
         find.byKey(const ValueKey('fourNavShot')),
         'widget_390x844_2x_seasonal_spring.png',
       );
+    },
+  );
+
+  testWidgets(
+    'Option 1 leading Back stays stationary beside B1 full brand, exposes '
+    'Search semantics, pins desktop Resources toolbar, retains Autocomplete '
+    'across 900px resize, and holds focus/hover & bottom-nav >= 4.5:1 contrast',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+
+      final items = List.generate(
+        24,
+        (i) => Resource(
+          id: 'res-$i',
+          name: i < 4 ? 'Balanced Halt $i' : 'Groundwork Guide $i',
+          description: 'Build clear, calm transitions.',
+          type: ResourceType.article,
+          lastEditBy: 'Coach',
+          lastEditDate: DateTime.utc(2026, 12, 10),
+        ),
+      );
+      when(resourcesRepo.getResources).thenAnswer((_) => Stream.value(items));
+      appCubit.emit(
+        appCubit.state.copyWith(resources: items, hasResourceCatalogue: true),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      // 1. Option 1 stationary full brand & Back placement across branches.
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('desktopTopNavBackButton')), findsNothing);
+      final homeLogoLeft = tester
+          .getRect(find.byKey(const Key('desktopTopNavLogo')))
+          .left;
+
+      router.goNamed(SettingsView.name);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/Settings');
+      expect(find.byKey(const Key('desktopTopNavBackButton')), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(const Key('desktopTopNavLogo'))).left,
+        closeTo(homeLogoLeft, 0.1),
+      );
+
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+      final backBtn = find.byKey(const Key('desktopTopNavBackButton'));
+      expect(backBtn, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ShellPageToolbar),
+          matching: find.byType(BackButton),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.getRect(find.byKey(const Key('desktopTopNavLogo'))).left,
+        closeTo(homeLogoLeft, 0.1),
+      );
+
+      // F1: Search Resources exposes SemanticsAction.tap.
+      final searchSemantics = tester.getSemantics(
+        find.bySemanticsLabel('Search Resources'),
+      );
+      expect(
+        searchSemantics.getSemanticsData().hasAction(ui.SemanticsAction.tap),
+        isTrue,
+      );
+
+      // F4: Sort pill has >= 48px height, toolbar stays pinned on scroll, and
+      // scroll offset survives crossing the 900px resize breakpoint.
+      expect(
+        tester.getRect(find.byKey(const Key('resourcesSortControl'))).height,
+        greaterThanOrEqualTo(48),
+      );
+      final scrollFinder = find.descendant(
+        of: find.byKey(const Key('resourcesListScrollView')),
+        matching: find.byType(Scrollable),
+      );
+      tester.state<ScrollableState>(scrollFinder.first).position.jumpTo(450);
+      await pumpFrames(tester);
+      expect(backBtn.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const Key('appBarSearchButton')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('resourcesOverflowMenu')).hitTestable(),
+        findsOneWidget,
+      );
+
+      tester.view.physicalSize = const Size(860, 800);
+      await pumpFrames(tester);
+      expect(
+        tester.state<ScrollableState>(scrollFinder.first).position.pixels,
+        closeTo(450, 1),
+      );
+      tester.view.physicalSize = const Size(1280, 800);
+      await pumpFrames(tester);
+      expect(
+        tester.state<ScrollableState>(scrollFinder.first).position.pixels,
+        closeTo(450, 1),
+      );
+
+      // F5: Autocomplete suggestions stay visible across 900 <-> 899 resize,
+      // and Escape clears query + closes search + focuses the Search button.
+      tester.state<ScrollableState>(scrollFinder.first).position.jumpTo(0);
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), 'Ba');
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), 'Bal');
+      await pumpFrames(tester);
+      expect(find.text('Balanced Halt 0').evaluate().length, 2);
+
+      tester.view.physicalSize = const Size(899, 800);
+      await pumpFrames(tester);
+      expect(find.text('Balanced Halt 0').evaluate().length, 2);
+
+      tester.view.physicalSize = const Size(900, 800);
+      await pumpFrames(tester);
+      expect(find.text('Balanced Halt 0').evaluate().length, 2);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      expect(appCubit.state.isSearch, isFalse);
+      expect(appCubit.state.resourceSearchQuery, isEmpty);
+      expect(
+        Focus.of(tester.element(find.text('Search resources…'))).hasFocus,
+        isTrue,
+      );
+
+      // Root Back in top bar jumps straight to Profile/Home root (not /Settings).
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+
+      // F2: Phone bottom navigation uses white selected label on seasonal
+      // dark & light themes rather than low-contrast pastel tint.
+      tester.view.physicalSize = const Size(768, 1024);
+      for (final seasonal in [summerThemeDark, halloweenTheme]) {
+        await tester.pumpWidget(buildApp(router, theme: seasonal));
+        await pumpFrames(tester);
+        final bottom = tester.widget<BottomNavigationBar>(
+          find.byType(BottomNavigationBar),
+        );
+        expect(bottom.selectedItemColor, Colors.white);
+      }
+
+      // F3: Desktop wordmark transitions cleanly without overflow up to 2.0x.
+      for (final width in [900.0, 937.0, 984.0, 1024.0]) {
+        tester.view.physicalSize = Size(width, 800);
+        await tester.pumpWidget(
+          buildApp(router, theme: mainThemeDark, textScale: 2),
+        );
+        await pumpFrames(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+      }
     },
   );
 }

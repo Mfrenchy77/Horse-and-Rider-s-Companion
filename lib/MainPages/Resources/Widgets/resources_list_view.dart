@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
@@ -14,8 +15,31 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_ov
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_search_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-class ResourcesListView extends StatelessWidget {
+class ResourcesListView extends StatefulWidget {
   const ResourcesListView({super.key});
+
+  @override
+  State<ResourcesListView> createState() => _ResourcesListViewState();
+}
+
+class _ResourcesListViewState extends State<ResourcesListView> {
+  final FocusNode _searchOpenerFocusNode = FocusNode(
+    debugLabel: 'resourcesSearchOpener',
+  );
+
+  @override
+  void dispose() {
+    _searchOpenerFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _restoreSearchOpenerFocus() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _searchOpenerFocusNode.requestFocus();
+      }
+    });
+  }
 
   String _sortLabel(ResourcesSortStatus status) => switch (status) {
     ResourcesSortStatus.oldest => 'Oldest',
@@ -93,51 +117,59 @@ class ResourcesListView extends StatelessWidget {
                       key: Key('resources_sort_dialog'),
                     ),
                   ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppTokens.midnightButtonFill
-                          : Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(
-                        color: isDark
-                            ? AppTokens.midnightButtonBorder
-                            : Theme.of(context).colorScheme.outlineVariant,
-                      ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: AppTokens.minTouchTarget,
+                      minHeight: AppTokens.minTouchTarget,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppTokens.midnightButtonFill
+                            : Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        border: Border.all(
+                          color: isDark
+                              ? AppTokens.midnightButtonBorder
+                              : Theme.of(context).colorScheme.outlineVariant,
+                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.sort_rounded,
-                            size: 18,
-                            color: AppTokens.accentColor(context),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              _sortLabel(state.resourcesSortStatus),
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: AppTokens.primaryTextColor(context),
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.sort_rounded,
+                              size: 18,
+                              color: AppTokens.accentColor(context),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 18,
-                            color: AppTokens.secondaryTextColor(context),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                _sortLabel(state.resourcesSortStatus),
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(
+                                      color: AppTokens.primaryTextColor(
+                                        context,
+                                      ),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: AppTokens.secondaryTextColor(context),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -150,9 +182,10 @@ class ResourcesListView extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 520),
-                      child: const ResourcesSearchTitle(
-                        key: Key('resourcesSearchTitle'),
+                      child: ResourcesSearchTitle(
+                        key: const Key('resourcesSearchTitle'),
                         showWordmarkWhenClosed: false,
+                        onEscapeClosed: _restoreSearchOpenerFocus,
                       ),
                     ),
                   )
@@ -163,42 +196,42 @@ class ResourcesListView extends StatelessWidget {
                       child: Semantics(
                         button: true,
                         label: 'Search Resources',
-                        child: ExcludeSemantics(
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              key: const Key('appBarSearchButton'),
-                              borderRadius: BorderRadius.circular(
-                                AppTokens.radiusMd,
-                              ),
-                              onTap: cubit.search,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
+                        onTap: cubit.search,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            key: const Key('appBarSearchButton'),
+                            focusNode: _searchOpenerFocusNode,
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusMd,
+                            ),
+                            onTap: cubit.search,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? AppTokens.midnightButtonFill
+                                    : Theme.of(context).colorScheme.surface,
+                                borderRadius: BorderRadius.circular(
+                                  AppTokens.radiusMd,
+                                ),
+                                border: Border.all(
                                   color: isDark
-                                      ? AppTokens.midnightButtonFill
+                                      ? AppTokens.midnightButtonBorder
                                       : Theme.of(
                                           context,
-                                        ).colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(
-                                    AppTokens.radiusMd,
-                                  ),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? AppTokens.midnightButtonBorder
-                                        : Theme.of(
-                                            context,
-                                          ).colorScheme.outlineVariant,
-                                  ),
+                                        ).colorScheme.outlineVariant,
                                 ),
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    minHeight: AppTokens.minTouchTarget,
+                              ),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: AppTokens.minTouchTarget,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
                                   ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
+                                  child: ExcludeSemantics(
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -206,17 +239,15 @@ class ResourcesListView extends StatelessWidget {
                                           valueListenable:
                                               ResourcesSpotlightTour
                                                   .isTourActive,
-                                          builder: (
-                                            context,
-                                            tourActive,
-                                            child,
-                                          ) => KeyedSubtree(
-                                            key: tourActive
-                                                ? ResourcesSpotlightTour
-                                                      .searchButtonKey
-                                                : null,
-                                            child: child!,
-                                          ),
+                                          builder:
+                                              (context, tourActive, child) =>
+                                                  KeyedSubtree(
+                                                    key: tourActive
+                                                        ? ResourcesSpotlightTour
+                                                              .searchButtonKey
+                                                        : null,
+                                                    child: child!,
+                                                  ),
                                           child: SizedBox(
                                             width: 36,
                                             height: 36,
@@ -258,6 +289,17 @@ class ResourcesListView extends StatelessWidget {
                     ),
                   );
 
+            final overflowMenu = ValueListenableBuilder<bool>(
+              valueListenable: ResourcesSpotlightTour.isTourActive,
+              builder: (context, tourActive, child) => KeyedSubtree(
+                key: tourActive ? ResourcesSpotlightTour.overflowMenuKey : null,
+                child: child!,
+              ),
+              child: const ResourcesOverflowMenu(
+                key: Key('resourcesOverflowMenu'),
+              ),
+            );
+
             final header = usesTopNavigation
                 ? ShellPageToolbar(
                     semanticHeading: 'Resources',
@@ -265,25 +307,9 @@ class ResourcesListView extends StatelessWidget {
                     backgroundColor: isDark
                         ? const Color(0xFF0A1D23)
                         : const Color(0xFFF3EFE4),
-                    leading: BackButton(
-                      onPressed: cubit.backPressed,
-                    ),
                     middle: desktopSearchControl,
-                    trailing: [
-                      sortControl,
-                      ValueListenableBuilder<bool>(
-                        valueListenable: ResourcesSpotlightTour.isTourActive,
-                        builder: (context, tourActive, child) => KeyedSubtree(
-                          key: tourActive
-                              ? ResourcesSpotlightTour.overflowMenuKey
-                              : null,
-                          child: child!,
-                        ),
-                        child: const ResourcesOverflowMenu(
-                          key: Key('resourcesOverflowMenu'),
-                        ),
-                      ),
-                    ],
+                    trailing: [sortControl, overflowMenu],
+                    pinnedTrailing: overflowMenu,
                   )
                 : ColoredBox(
                     color: isDark
@@ -324,12 +350,13 @@ class ResourcesListView extends StatelessWidget {
             final isFailed = state.isError && items.isEmpty;
 
             final slivers = <Widget>[
-              SliverToBoxAdapter(
-                child: KeyedSubtree(
-                  key: GuestSpotlightTour.resourcesHeaderKey,
-                  child: header,
+              if (!usesTopNavigation)
+                SliverToBoxAdapter(
+                  child: KeyedSubtree(
+                    key: GuestSpotlightTour.resourcesHeaderKey,
+                    child: header,
+                  ),
                 ),
-              ),
             ];
 
             if (isSavedView && items.isEmpty) {
@@ -467,7 +494,7 @@ class ResourcesListView extends StatelessWidget {
               );
             }
 
-            return ValueListenableBuilder<bool>(
+            final scrollView = ValueListenableBuilder<bool>(
               valueListenable: ResourcesSpotlightTour.isTourActive,
               builder: (context, tourActive, child) => KeyedSubtree(
                 key: tourActive ? ResourcesSpotlightTour.libraryListKey : null,
@@ -477,6 +504,19 @@ class ResourcesListView extends StatelessWidget {
                 key: const Key('resourcesListScrollView'),
                 slivers: slivers,
               ),
+            );
+
+            return Column(
+              children: [
+                if (usesTopNavigation)
+                  KeyedSubtree(
+                    key: GuestSpotlightTour.resourcesHeaderKey,
+                    child: header,
+                  )
+                else
+                  const SizedBox.shrink(),
+                Expanded(child: scrollView),
+              ],
             );
           },
         );

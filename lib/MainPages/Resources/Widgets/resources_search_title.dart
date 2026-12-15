@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,13 +7,22 @@ import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-class ResourcesSearchTitle extends StatelessWidget {
+class ResourcesSearchTitle extends StatefulWidget {
   const ResourcesSearchTitle({
     super.key,
     this.showWordmarkWhenClosed = true,
+    this.onEscapeClosed,
   });
 
   final bool showWordmarkWhenClosed;
+  final VoidCallback? onEscapeClosed;
+
+  @override
+  State<ResourcesSearchTitle> createState() => _ResourcesSearchTitleState();
+}
+
+class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
+  bool _didSeedAutocomplete = false;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +31,8 @@ class ResourcesSearchTitle extends StatelessWidget {
         final cubit = context.read<AppCubit>();
 
         if (!state.isSearch) {
-          if (!showWordmarkWhenClosed) return const SizedBox.shrink();
+          _didSeedAutocomplete = false;
+          if (!widget.showWordmarkWhenClosed) return const SizedBox.shrink();
           return const AppTitle(key: Key('ResourcesTitle'));
         }
 
@@ -56,6 +67,24 @@ class ResourcesSearchTitle extends StatelessWidget {
           // ShellPageToolbar.
           fieldViewBuilder:
               (context, textController, focusNode, onFieldSubmitted) {
+                if (!_didSeedAutocomplete) {
+                  _didSeedAutocomplete = true;
+                  if (textController.text.isNotEmpty) {
+                    SchedulerBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      focusNode.requestFocus();
+                      final current = textController.text;
+                      if (current.isNotEmpty) {
+                        textController
+                          ..selection = const TextSelection.collapsed(offset: 0)
+                          ..selection = TextSelection.collapsed(
+                            offset: current.length,
+                          );
+                      }
+                    });
+                  }
+                }
+
                 final theme = Theme.of(context);
                 final isDark = theme.brightness == Brightness.dark;
                 final fieldTheme = AppTokens.withSelectionFields(theme);
@@ -65,8 +94,13 @@ class ResourcesSearchTitle extends StatelessWidget {
 
                 return CallbackShortcuts(
                   bindings: <ShortcutActivator, VoidCallback>{
-                    const SingleActivator(LogicalKeyboardKey.escape):
-                        cubit.toggleSearch,
+                    const SingleActivator(LogicalKeyboardKey.escape): () {
+                      textController.clear();
+                      cubit
+                        ..resourceSearchQueryChanged(searchQuery: '')
+                        ..toggleSearch();
+                      widget.onEscapeClosed?.call();
+                    },
                   },
                   child: TextField(
                     controller: textController,

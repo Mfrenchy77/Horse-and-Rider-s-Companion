@@ -11,6 +11,7 @@ import 'package:horseandriderscompanion/MainPages/Invitations/pending_invitation
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -41,6 +42,7 @@ class _NavigationViewState extends State<NavigationView> {
   String? _promptedVerificationEmail;
   final bool _onboardingDialogOpen = false;
   late int _lastHandledHomeReturnNonce;
+  final ShellTopBarController _topBarController = ShellTopBarController();
 
   @override
   void initState() {
@@ -49,6 +51,31 @@ class _NavigationViewState extends State<NavigationView> {
     _lastHandledHomeReturnNonce = cubit.state.homeReturnNonce;
     _showEmailVerificationIfNeeded(cubit);
     _restorePendingInvitationIfReady(cubit);
+  }
+
+  @override
+  void dispose() {
+    _topBarController.dispose();
+    super.dispose();
+  }
+
+  void _handleTopNavBack(BuildContext context) {
+    if (_topBarController.handleBack()) return;
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+      return;
+    }
+    final location = router.routeInformationProvider.value.uri.path;
+    if (location.startsWith('${DictionaryPage.path}/')) {
+      router.go(DictionaryPage.path);
+      return;
+    }
+    if (location.startsWith('${ResourcesPage.path}/')) {
+      router.go(ResourcesPage.path);
+      return;
+    }
+    context.read<AppCubit>().backPressed();
   }
 
   @override
@@ -145,6 +172,19 @@ class _NavigationViewState extends State<NavigationView> {
   Widget build(BuildContext context) {
     final cubit = context.read<AppCubit>();
     final isForRider = context.select((AppCubit c) => c.state.isForRider);
+    final horseId = context.select((AppCubit c) => c.state.horseId);
+    final router = GoRouter.of(context);
+    final location = router.routeInformationProvider.value.uri.path;
+    final canPop = router.canPop();
+    final isHorseHome =
+        !isForRider &&
+        horseId.isNotEmpty &&
+        location == '/Horse_Profile/$horseId' &&
+        !canPop;
+    final showLeadingBack =
+        widget.child.currentIndex != 0 ||
+        canPop ||
+        (location != ProfilePage.path && !isHorseHome);
 
     return BlocListener<AppCubit, AppState>(
       listenWhen: (previous, current) =>
@@ -271,17 +311,26 @@ class _NavigationViewState extends State<NavigationView> {
 
           return NavigationShellScope(
             usesTopNavigation: useTopNav,
+            controller: _topBarController,
             child: Column(
               children: [
                 if (useTopNav)
-                  DesktopTopNavigationBar(
-                    key: const Key('desktopTopNavigationBar'),
-                    selectedIndex: widget.child.currentIndex,
-                    destinations: destinations,
-                    onDestinationSelected: _onDestinationSelected,
-                    compactBrand: topNavFit.compactBrand,
-                    fontSize: topNavFontSize,
-                    style: chromeStyle,
+                  ListenableBuilder(
+                    listenable: _topBarController,
+                    builder: (context, _) => DesktopTopNavigationBar(
+                      key: const Key('desktopTopNavigationBar'),
+                      selectedIndex: widget.child.currentIndex,
+                      destinations: destinations,
+                      onDestinationSelected: _onDestinationSelected,
+                      showLeadingBack: showLeadingBack,
+                      onBackPressed: () => _handleTopNavBack(context),
+                      hasDrawerToggle:
+                          !showLeadingBack && _topBarController.hasDrawerToggle,
+                      onDrawerToggle: _topBarController.toggleDrawer,
+                      compactBrand: topNavFit.compactBrand,
+                      fontSize: topNavFontSize,
+                      style: chromeStyle,
+                    ),
                   ),
                 Expanded(
                   child: ClipRect(
@@ -365,6 +414,20 @@ class _TopNavFitResult {
   final bool compactBrand;
 }
 
+TextStyle _desktopNavLabelStyle({
+  required String? fontFamily,
+  required List<String>? fontFamilyFallback,
+  required double fontSize,
+  required bool selected,
+  Color? color,
+}) => TextStyle(
+  fontFamily: fontFamily,
+  fontFamilyFallback: fontFamilyFallback,
+  fontSize: fontSize,
+  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+  color: color,
+);
+
 /// Measures whether horizontal top navigation fits [availableWidth] using the
 /// wider of `Profile`/`Horse`, the active capped [topNavFontSize], and bold
 /// selected text metrics.
@@ -386,11 +449,11 @@ _TopNavFitResult _measureTopNavFit({
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: _desktopNavLabelStyle(
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           fontSize: topNavFontSize,
-          fontWeight: FontWeight.w700,
+          selected: true,
         ),
       ),
       textDirection: textDirection,
@@ -409,27 +472,40 @@ _TopNavFitResult _measureTopNavFit({
       measureLabel('Resources') +
       measureLabel('Dictionary');
 
-  // 4 destinations: icon slot (34) + gap (6) + horizontal padding (16) +
-  // subpixel slack (2) = 58 per item, plus 3 * 4px inter-item gaps.
-  const double perItemChrome = 58;
+  // 4 destinations: icon slot (28) + gap (6) + horizontal padding (12) +
+  // 2px border on left and right (4) + subpixel slack (4) = 54 per item, plus
+  // 3 * 4px inter-item gaps.
+  const double perItemChrome = 54;
   const double interItemGaps = 12;
   final buttonsWidth = labelsWidth + (4 * perItemChrome) + interItemGaps;
 
-  const double barHorizontalPadding = 32; // 16 left + 16 right
+  const double barHorizontalPadding = 24; // 12 left + 12 right
+  const double leadingSlotWidth = 52; // 48 leading control + 4 gap
   const double minBrandGap = 12;
-  // assets/horse_text.png is 2240x165 -> ~325.8 logical px wide at height 24.
-  const double fullWordmarkWidth = 326;
-  // assets/horse_logo.png is 512x512 -> 32 logical px wide at height 32.
+  // B1 full brand: 32px shield + 8px gap + 2240x165 wordmark (~299px at h=22).
+  const double fullBrandWidth = 340;
+  // Compact shield fallback: 32px shield + 2px slack.
   const double compactShieldWidth = 34;
+  const double layoutBuffer = 4;
 
   final fullRequired =
-      barHorizontalPadding + fullWordmarkWidth + minBrandGap + buttonsWidth;
+      barHorizontalPadding +
+      leadingSlotWidth +
+      fullBrandWidth +
+      minBrandGap +
+      buttonsWidth +
+      layoutBuffer;
   if (availableWidth >= fullRequired) {
     return const _TopNavFitResult(fits: true, compactBrand: false);
   }
 
   final compactRequired =
-      barHorizontalPadding + compactShieldWidth + minBrandGap + buttonsWidth;
+      barHorizontalPadding +
+      leadingSlotWidth +
+      compactShieldWidth +
+      minBrandGap +
+      buttonsWidth +
+      layoutBuffer;
   if (availableWidth >= compactRequired) {
     return const _TopNavFitResult(fits: true, compactBrand: true);
   }
@@ -571,6 +647,10 @@ class DesktopTopNavigationBar extends StatelessWidget {
     required this.selectedIndex,
     required this.destinations,
     required this.onDestinationSelected,
+    this.showLeadingBack = false,
+    this.onBackPressed,
+    this.hasDrawerToggle = false,
+    this.onDrawerToggle,
     required this.compactBrand,
     required this.fontSize,
     required this.style,
@@ -579,6 +659,10 @@ class DesktopTopNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final List<NavDestinationSpec> destinations;
   final ValueChanged<int> onDestinationSelected;
+  final bool showLeadingBack;
+  final VoidCallback? onBackPressed;
+  final bool hasDrawerToggle;
+  final VoidCallback? onDrawerToggle;
   final bool compactBrand;
   final double fontSize;
   final NavChromeStyle style;
@@ -588,6 +672,74 @@ class DesktopTopNavigationBar extends StatelessWidget {
     final borderSide = style.borderColor == null
         ? BorderSide.none
         : BorderSide(color: style.borderColor!);
+
+    final leadingButtonStyle = IconButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      fixedSize: const Size(48, 48),
+      foregroundColor: Colors.white,
+      hoverColor: Colors.black.withValues(alpha: 0.24),
+      focusColor: Colors.black.withValues(alpha: 0.28),
+      highlightColor: Colors.black.withValues(alpha: 0.20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    );
+
+    final Widget leadingSlot;
+    if (showLeadingBack) {
+      leadingSlot = BackButton(
+        key: const Key('desktopTopNavBackButton'),
+        color: Colors.white,
+        style: leadingButtonStyle,
+        onPressed: onBackPressed,
+      );
+    } else if (hasDrawerToggle) {
+      leadingSlot = IconButton(
+        key: const Key('desktopTopNavDrawerButton'),
+        tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+        style: leadingButtonStyle,
+        icon: const Icon(Icons.menu),
+        onPressed: onDrawerToggle,
+      );
+    } else {
+      // Reserve identical leading width on Profile/Home so the brand lockup
+      // never shifts horizontally when switching branches.
+      leadingSlot = const SizedBox(width: 48, height: 48);
+    }
+
+    final Widget brandLockup = Semantics(
+      label: "Horse & Rider's Companion",
+      child: ExcludeSemantics(
+        child: compactBrand
+            ? const Image(
+                key: Key('desktopTopNavCompactLogo'),
+                color: Colors.white,
+                fit: BoxFit.contain,
+                image: AssetImage('assets/horse_logo.png'),
+                height: 32,
+                width: 32,
+              )
+            : const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image(
+                    key: Key('desktopTopNavLogo'),
+                    color: Colors.white,
+                    fit: BoxFit.contain,
+                    image: AssetImage('assets/horse_logo.png'),
+                    height: 32,
+                    width: 32,
+                  ),
+                  SizedBox(width: 8),
+                  Image(
+                    key: Key('desktopTopNavWordmark'),
+                    color: Colors.white,
+                    fit: BoxFit.contain,
+                    image: AssetImage('assets/horse_text.png'),
+                    height: 22,
+                  ),
+                ],
+              ),
+      ),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -602,29 +754,13 @@ class DesktopTopNavigationBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Row(
                 children: [
-                  Semantics(
-                    label: "Horse & Rider's Companion",
-                    child: ExcludeSemantics(
-                      child: compactBrand
-                          ? const Image(
-                              key: Key('desktopTopNavCompactLogo'),
-                              color: Colors.white,
-                              fit: BoxFit.contain,
-                              image: AssetImage('assets/horse_logo.png'),
-                              height: 32,
-                            )
-                          : const Image(
-                              key: Key('desktopTopNavWordmark'),
-                              color: Colors.white,
-                              fit: BoxFit.contain,
-                              image: AssetImage('assets/horse_text.png'),
-                              height: 24,
-                            ),
-                    ),
-                  ),
+                  leadingSlot,
+                  const SizedBox(width: 4),
+                  brandLockup,
+                  const SizedBox(width: 12),
                   const Spacer(),
                   FocusTraversalGroup(
                     child: Row(
@@ -702,7 +838,7 @@ class _DesktopNavDestinationButtonState
     final Widget iconBox = KeyedSubtree(
       key: widget.spec.tourKey,
       child: Container(
-        width: 34,
+        width: 28,
         height: 28,
         alignment: Alignment.center,
         decoration: isSelected && style.selectedIconPillColor != null
@@ -717,11 +853,23 @@ class _DesktopNavDestinationButtonState
 
     final indicatorDuration = AppTokens.motionDuration(context);
 
-    final backgroundColor = _hovered && !isSelected
-        ? Colors.white.withValues(alpha: 0.08)
+    // Use darkened scrims instead of semi-opaque white washes so label contrast
+    // stays >= 4.5:1 across hovered, focused, and selected states in all
+    // themes.
+    final backgroundColor = _hovered
+        ? Colors.black.withValues(alpha: 0.24)
         : isSelected
-        ? Colors.white.withValues(alpha: 0.06)
+        ? Colors.black.withValues(alpha: 0.16)
         : Colors.transparent;
+
+    final theme = Theme.of(context);
+    final labelStyle = _desktopNavLabelStyle(
+      fontFamily: theme.textTheme.labelLarge?.fontFamily,
+      fontFamilyFallback: theme.textTheme.labelLarge?.fontFamilyFallback,
+      fontSize: widget.fontSize,
+      selected: isSelected,
+      color: labelColor,
+    );
 
     return Semantics(
       button: true,
@@ -739,12 +887,13 @@ class _DesktopNavDestinationButtonState
             if (_hovered != hovered) setState(() => _hovered = hovered);
           },
           borderRadius: BorderRadius.circular(10),
-          hoverColor: Colors.white.withValues(alpha: 0.08),
-          focusColor: Colors.white.withValues(alpha: 0.14),
-          splashColor: Colors.white.withValues(alpha: 0.12),
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          highlightColor: Colors.black.withValues(alpha: 0.18),
+          splashColor: Colors.black.withValues(alpha: 0.16),
           child: Container(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             decoration: BoxDecoration(
               color: backgroundColor,
               borderRadius: BorderRadius.circular(10),
@@ -766,13 +915,7 @@ class _DesktopNavDestinationButtonState
                         widget.spec.label,
                         textScaler: TextScaler.noScaling,
                         maxLines: 1,
-                        style: TextStyle(
-                          fontSize: widget.fontSize,
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: labelColor,
-                        ),
+                        style: labelStyle,
                       ),
                     ],
                   ),
@@ -884,9 +1027,7 @@ class _PhoneBottomNavigationBar extends StatelessWidget {
         backgroundColor: style.isOceanCoralDark || style.gradient != null
             ? Colors.transparent
             : theme.appBarTheme.backgroundColor,
-        selectedItemColor: style.isMainLight
-            ? ClassicBlueGray.bottomNavSelectedLabel
-            : theme.bottomNavigationBarTheme.selectedItemColor ?? Colors.white,
+        selectedItemColor: style.selectedLabelColor,
         unselectedItemColor: style.isOceanCoralDark
             ? ColorConst.darkMuted
             : style.isMainLight

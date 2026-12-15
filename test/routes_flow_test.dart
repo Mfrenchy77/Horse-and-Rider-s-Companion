@@ -762,7 +762,7 @@ void main() {
     expect(appCubit.state.viewingProfile?.email, viewedRider.email);
 
     // 4. Press Back from HorseProfilePage -> returns to ViewingProfilePage.
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('ViewingProfileView')), findsOneWidget);
@@ -775,7 +775,7 @@ void main() {
     expect(appCubit.determineCurrentProfile()?.email, viewedRider.email);
 
     // 5. Press Back from ViewingProfilePage -> returns to user's ProfilePage.
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
     await tester.pumpAndSettle();
 
     expect(find.text('Signed In Rider'), findsOneWidget);
@@ -874,7 +874,7 @@ void main() {
     expect(appCubit.state.horseProfile?.id, horse.id);
 
     // 3. Press Back from ViewingProfilePage -> returns to HorseProfilePage.
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('horseProfileView')), findsOneWidget);
@@ -886,7 +886,7 @@ void main() {
     expect(appCubit.state.horseProfile?.id, horse.id);
 
     // 4. Press Back from HorseProfilePage -> returns to user's ProfilePage.
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
     await tester.pumpAndSettle();
 
     expect(find.text('Signed In Rider'), findsOneWidget);

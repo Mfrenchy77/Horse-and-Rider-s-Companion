@@ -8,18 +8,20 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 class ShellPageToolbar extends StatelessWidget {
   const ShellPageToolbar({
     super.key,
-    required this.leading,
+    this.leading,
     required this.middle,
     required this.trailing,
+    this.pinnedTrailing,
     this.semanticHeading,
     this.backgroundColor,
     this.horizontalPadding = 24,
     this.maxContentWidth = 1120,
   });
 
-  final Widget leading;
+  final Widget? leading;
   final Widget middle;
   final List<Widget> trailing;
+  final Widget? pinnedTrailing;
   final String? semanticHeading;
   final Color? backgroundColor;
   final double horizontalPadding;
@@ -44,16 +46,20 @@ class ShellPageToolbar extends StatelessWidget {
             ((textScale >= 1.65 && constraints.maxWidth < 1040) ||
                 constraints.maxWidth < 680);
 
-        final leadingSlot = ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Center(child: leading),
-        );
+        final leadingSlot = leading == null
+            ? null
+            : ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: Center(child: leading),
+              );
 
         if (!wrapSortSecondRow) {
           return Row(
             children: [
-              leadingSlot,
-              const SizedBox(width: 8),
+              if (leadingSlot != null) ...[
+                leadingSlot,
+                const SizedBox(width: 8),
+              ],
               Expanded(child: middle),
               const SizedBox(width: 12),
               for (var i = 0; i < trailing.length; i++) ...[
@@ -64,31 +70,37 @@ class ShellPageToolbar extends StatelessWidget {
           );
         }
 
-        final primaryAction = trailing.last;
-        final secondaryActions = trailing.sublist(0, trailing.length - 1);
+        final primaryAction = pinnedTrailing ?? trailing.last;
+        final secondaryActions = pinnedTrailing == null
+            ? trailing.sublist(0, trailing.length - 1)
+            : trailing.where((w) => !identical(w, pinnedTrailing)).toList();
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                leadingSlot,
-                const SizedBox(width: 8),
+                if (leadingSlot != null) ...[
+                  leadingSlot,
+                  const SizedBox(width: 8),
+                ],
                 Expanded(child: middle),
                 const SizedBox(width: 8),
                 primaryAction,
               ],
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: secondaryActions,
+            if (secondaryActions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: secondaryActions,
+                ),
               ),
-            ),
+            ],
           ],
         );
       },
@@ -115,15 +127,19 @@ class ShellPageToolbar extends StatelessWidget {
           color: bgColor,
           border: Border(bottom: BorderSide(color: borderColor)),
         ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxContentWidth),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: 10,
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: 10,
+                ),
+                child: content,
               ),
-              child: content,
             ),
           ),
         ),
