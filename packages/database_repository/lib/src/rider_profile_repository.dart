@@ -314,11 +314,13 @@ class RiderProfileRepository implements RiderProfileStore {
         .doc(profileDocIdForEmail(email));
     final ids = confirmedLevels.map((level) => level.skillId).toSet();
     final expected = confirmedLevels.map((level) => level.toMap()).toList();
-    await guardFirebase(
-      () => firestore.runTransaction<void>((transaction) async {
+    // Keep stale-state results in Dart. Exceptions thrown inside the web
+    // transaction callback can lose their type crossing the JS boundary.
+    final staleReason = await guardFirebase(
+      () => firestore.runTransaction<String?>((transaction) async {
         final data = (await transaction.get(doc)).data();
         if ((data?['email'] as String?)?.toLowerCase() != email.toLowerCase()) {
-          throw StateError('The rider profile changed.');
+          return 'The rider profile changed.';
         }
         // Keep unrelated entries exactly as stored, including unknown fields.
         final remaining = <Object?>[];
@@ -333,16 +335,18 @@ class RiderProfileRepository implements RiderProfileStore {
           );
           if (matched >= expected.length ||
               !mapEquals(level.toMap(), expected[matched])) {
-            throw StateError('The legacy skill levels changed.');
+            return 'The legacy skill levels changed.';
           }
           matched++;
         }
         if (matched != expected.length) {
-          throw StateError('The legacy skill levels changed.');
+          return 'The legacy skill levels changed.';
         }
         transaction.update(doc, {'skillLevels': remaining});
+        return null;
       }),
     );
+    if (staleReason != null) throw StateError(staleReason);
   }
 
   /// Returns the canonical Firestore `Rider_Profile` document ID for [email].
