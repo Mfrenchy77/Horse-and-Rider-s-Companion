@@ -7,6 +7,7 @@ const {safePublicContributorName} = require('./suggestions');
 const seed = require('./dictionary_seed.json');
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const COMMUNITY_POST_ID = /^[a-zA-Z0-9_-]{3,120}$/;
 const KINDS = [
   'new_term',
   'missing_term',
@@ -1372,6 +1373,30 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
     if (suggestionId && !/^[a-zA-Z0-9-]{16,100}$/.test(suggestionId)) {
       throw new HttpsError('invalid-argument', 'Invalid suggestion ID.');
     }
+    const explicitCommunityPostIdsProvided =
+      raw.communityPostIds !== undefined || raw.communityPostId !== undefined;
+    const rawCommunityIds = raw.communityPostIds !== undefined ?
+      raw.communityPostIds :
+      (raw.communityPostId !== undefined ? [raw.communityPostId] : []);
+    if (!Array.isArray(rawCommunityIds) || rawCommunityIds.length > 10) {
+      throw new HttpsError('invalid-argument', 'Invalid community post IDs.');
+    }
+    const requestedCommunityPostIds = [
+      ...new Set(
+          rawCommunityIds
+              .map((item) => text(item, 120, 'community post ID', true))
+              .filter((item) => {
+                if (!COMMUNITY_POST_ID.test(item)) {
+                  throw new HttpsError('invalid-argument', 'Invalid community post ID.');
+                }
+                return true;
+              }),
+      ),
+    ];
+    const incorporationNote = text(raw.incorporationNote, 500, 'incorporation note');
+    if (incorporationNote && EMAIL_PATTERN.test(incorporationNote)) {
+      throw new HttpsError('invalid-argument', 'Public resolution notes must not contain email addresses.');
+    }
     const preDraftSnap = await draft.get();
     const preSourceId = suggestionId || preDraftSnap.data()?.suggestionId || null;
     const preContribSnap = preSourceId ?
@@ -1409,6 +1434,55 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
         const sourceId = suggestionId || currentDraft.data()?.suggestionId || null;
         const suggestion = sourceId ? db.collection('DictionarySuggestions').doc(sourceId) : null;
         const contribution = suggestion ? await tx.get(suggestion) : null;
+        const linkedCommunityPostIds = explicitCommunityPostIdsProvided ?
+          requestedCommunityPostIds :
+          (Array.isArray(currentDraft.data()?.communityPostIds) ? currentDraft.data().communityPostIds : []);
+        const communitySummaryRef = db.collection('DictionaryCommunitySummary').doc(id);
+        const [communitySummarySnap, ...communityPostReads] = await Promise.all([
+          action === 'publish' && linkedCommunityPostIds.length > 0 ? tx.get(communitySummaryRef) : Promise.resolve(null),
+          ...linkedCommunityPostIds.map((pid) => Promise.all([
+            tx.get(db.collection('DictionaryCommunityPosts').doc(pid)),
+            tx.get(db.collection('DictionaryCommunityMeta').doc(`post_${pid}`)),
+          ])),
+        ]);
+        const linkedPosts = [];
+        for (let i = 0; i < linkedCommunityPostIds.length; i++) {
+          const pid = linkedCommunityPostIds[i];
+          const [postSnap, metaSnap] = communityPostReads[i];
+          if (!postSnap.exists || !metaSnap.exists) {
+            throw new HttpsError('not-found', `Community post "${pid}" not found.`);
+          }
+          const postData = postSnap.data();
+          if (postData.visibility !== 'visible') {
+            throw new HttpsError(
+                'failed-precondition',
+                `Community post "${pid}" is no longer visible and cannot be incorporated.`,
+            );
+          }
+          if (postData.meaningId && postData.meaningId !== id) {
+            throw new HttpsError(
+                'failed-precondition',
+                `Community post "${pid}" belongs to meaning "${postData.meaningId}", not "${id}".`,
+            );
+          }
+          linkedPosts.push({
+            postId: pid,
+            postRef: db.collection('DictionaryCommunityPosts').doc(pid),
+            postData,
+            authorUid: metaSnap.data()?.authorUid || null,
+          });
+        }
+        const activitySnaps = await Promise.all(
+            linkedPosts.map((lp) => lp.authorUid ?
+              tx.get(
+                  db
+                      .collection('DictionaryMemberActivity')
+                      .doc(lp.authorUid)
+                      .collection('Items')
+                      .doc(`post_${lp.postId}`),
+              ) :
+              Promise.resolve(null)),
+        );
         const revision = currentDraft.data()?.revision || currentPublic.data()?.revision || 0;
         if (raw.expectedRevision !== revision) {
           throw new HttpsError('aborted', 'This entry changed. Reload before saving.');
@@ -1452,11 +1526,41 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
         const data = {
           ...entry, revision: nextRevision, status: action === 'publish' ? 'published' : 'draft', ...editor,
           suggestionId: action === 'publish' ? null : sourceId,
+          ...(action === 'save' && linkedCommunityPostIds.length > 0 ?
+            {communityPostIds: linkedCommunityPostIds} : {}),
+          ...(action === 'publish' &&
+            (linkedCommunityPostIds.length > 0 ||
+              explicitCommunityPostIdsProvided ||
+              currentDraft.data()?.communityPostIds !== undefined) ?
+            {communityPostIds: []} : {}),
+          ...(action === 'publish' && linkedCommunityPostIds.length > 0 ?
+            {incorporatedCommunityPostIds: linkedCommunityPostIds} : {}),
           ...(raw.acknowledgeRevisionMismatch === true && sourceId ?
             {acknowledgedPublishedRevision: publishedRev} : {}),
         };
         tx.set(draft, data);
         tx.create(draft.collection('Revisions').doc(String(nextRevision)), data);
+        if (action === 'save' && linkedPosts.length > 0) {
+          for (let i = 0; i < linkedPosts.length; i++) {
+            const lp = linkedPosts[i];
+            const patch = {
+              reviewStatus: 'added_to_draft',
+              linkedEntryId: id,
+              incorporatedRevision: null,
+              updatedAt: at,
+            };
+            tx.update(lp.postRef, patch);
+            if (lp.authorUid) {
+              const actRef = db
+                  .collection('DictionaryMemberActivity')
+                  .doc(lp.authorUid)
+                  .collection('Items')
+                  .doc(`post_${lp.postId}`);
+              const prevAct = activitySnaps[i]?.exists ? activitySnaps[i].data() : {};
+              tx.set(actRef, {...prevAct, ...patch});
+            }
+          }
+        }
         if (action === 'publish') {
         // Whitelist public fields. Never spread a private suggestion or draft into public data.
           for (let index = 0; index < seedSnapshots.length; index++) {
@@ -1468,10 +1572,14 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
           const publicName = credit?.recognitionConsent === true ?
             safePublicAttributionName(credit.publicName, credit.contributorUid) :
             null;
+          const communityCredits = linkedPosts
+              .filter((lp) => lp.postData.creditConsent === true)
+              .map((lp) => safePublicAttributionName(lp.postData.authorDisplayName, lp.authorUid))
+              .filter(Boolean);
           const priorNames = raw.entry?.attributions !== undefined ?
             safeAttributionList(raw.entry.attributions, credit?.contributorUid) :
             (currentPublic.data()?.attributions || []);
-          const attributions = [...new Set([...priorNames, ...(publicName ? [publicName] : [])])];
+          const attributions = [...new Set([...priorNames, ...(publicName ? [publicName] : []), ...communityCredits])];
           tx.set(publicRef, {...entry, revision: nextRevision, status: 'published', publishedAt: at, attributions});
           tx.set(manifestRef, {
             initialized: true,
@@ -1486,6 +1594,45 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
             }
             tx.update(suggestion, {status: 'published', entryId: id, updatedAt: at});
             tx.create(suggestion.collection('AuditEvents').doc(), {status: 'published', at, actorUid: request.auth.uid});
+          }
+          if (linkedPosts.length > 0) {
+            const resolvedNote = incorporationNote ||
+              `Incorporated into HRC reviewed baseline revision ${nextRevision}`;
+            for (let i = 0; i < linkedPosts.length; i++) {
+              const lp = linkedPosts[i];
+              const patch = {
+                reviewStatus: 'incorporated',
+                linkedEntryId: id,
+                incorporatedRevision: nextRevision,
+                resolutionNote: resolvedNote,
+                duplicateOfPostId: null,
+                updatedAt: at,
+              };
+              tx.update(lp.postRef, patch);
+              if (lp.authorUid) {
+                const actRef = db
+                    .collection('DictionaryMemberActivity')
+                    .doc(lp.authorUid)
+                    .collection('Items')
+                    .doc(`post_${lp.postId}`);
+                const prevAct = activitySnaps[i]?.exists ? activitySnaps[i].data() : {};
+                tx.set(actRef, {...prevAct, ...patch});
+              }
+            }
+            if (communitySummarySnap?.exists) {
+              tx.update(communitySummaryRef, {
+                baselineRevision: nextRevision,
+                updatedAt: at,
+              });
+            }
+            tx.set(db.collection('DictionaryModerationEvents').doc(), {
+              type: 'incorporate_community_posts',
+              entryId: id,
+              revision: nextRevision,
+              communityPostIds: linkedCommunityPostIds,
+              actorUid: request.auth.uid,
+              at,
+            });
           }
         }
       });

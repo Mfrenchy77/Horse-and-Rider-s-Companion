@@ -12,10 +12,14 @@ import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_photo.dart';
 import 'package:horseandriderscompanion/CommonWidgets/smart_image.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_community_panel.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_word_groups_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_diff.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_media.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_text.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_community_store.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class _InboxBundle {
@@ -451,6 +455,7 @@ class DictionaryAdminPage extends StatefulWidget {
     super.key,
     this.firestore,
     this.repository,
+    this.communityStore,
     this.mediaStorage,
     this.pickImageFile,
   });
@@ -459,6 +464,7 @@ class DictionaryAdminPage extends StatefulWidget {
   /// Optional legacy Firestore passthrough when [repository] is omitted.
   final Object? firestore;
   final DictionaryRepository? repository;
+  final DictionaryCommunityStore? communityStore;
   final MediaStorageRepository? mediaStorage;
   final DictionaryImagePicker? pickImageFile;
 
@@ -470,6 +476,8 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
   late final DictionaryRepository _repository =
       widget.repository ??
       DictionaryRepository.withLegacyFirestore(widget.firestore);
+  late final DictionaryCommunityStore _communityStore =
+      widget.communityStore ?? FirebaseDictionaryCommunityStore();
 
   static const int _inboxPageSize = 25;
   final _scrollController = ScrollController();
@@ -1123,6 +1131,54 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
     if (mounted) _refresh();
   }
 
+  Future<void> _openCommunityPanel() async {
+    final entries = await _repository.load();
+    if (!mounted) return;
+    await showAppGlassDialog<void>(
+      context: context,
+      builder: (_) => DictionaryAdminCommunityDialog(
+        communityStore: _communityStore,
+        publishedEntries: entries,
+        onIncorporatePost: _editFromCommunityPost,
+      ),
+    );
+    if (mounted) _refresh();
+  }
+
+  Future<void> _openWordGroupsDialog() async {
+    final entries = await _repository.load();
+    if (!mounted) return;
+    await showAppGlassDialog<void>(
+      context: context,
+      builder: (_) => DictionaryAdminWordGroupsDialog(
+        communityStore: _communityStore,
+        repository: _repository,
+        publishedEntries: entries,
+      ),
+    );
+  }
+
+  Future<void> _editFromCommunityPost(DictionaryCommunityPost post) async {
+    final allEntries = await _loadAllEntries();
+    DictionaryEntry? target;
+    if (post.meaningId != null && post.meaningId!.isNotEmpty) {
+      target = allEntries.where((e) => e.id == post.meaningId).firstOrNull;
+    }
+    if (!mounted) return;
+    await showAppGlassDialog<void>(
+      context: context,
+      builder: (_) => _EntryEditor(
+        repository: _repository,
+        mediaStorage: widget.mediaStorage,
+        pickImageFile: widget.pickImageFile,
+        existingEntries: allEntries,
+        initial: target,
+        linkedCommunityPosts: [post],
+      ),
+    );
+    if (mounted) _refresh();
+  }
+
   Widget _buildSubmittedImagesPreview(
     BuildContext context, {
     required Map<String, dynamic> item,
@@ -1669,6 +1725,18 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
                           onPressed: () => _perform(_existing),
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           label: const Text('Edit published definition'),
+                        ),
+                        OutlinedButton.icon(
+                          key: const Key('dictionaryAdminCommunityControlsButton'),
+                          onPressed: _openCommunityPanel,
+                          icon: const Icon(Icons.push_pin_outlined, size: 18),
+                          label: const Text('Community & Safety Pin'),
+                        ),
+                        OutlinedButton.icon(
+                          key: const Key('dictionaryAdminWordGroupsButton'),
+                          onPressed: _openWordGroupsDialog,
+                          icon: const Icon(Icons.workspaces_outline, size: 18),
+                          label: const Text('Word Groups (G2)'),
                         ),
                       ],
                     ),
@@ -3089,6 +3157,7 @@ class _EntryEditor extends StatefulWidget {
     this.initial,
     this.publishedTarget,
     this.suggestion,
+    this.linkedCommunityPosts = const [],
   });
   final DictionaryRepository repository;
   final MediaStorageRepository? mediaStorage;
@@ -3097,6 +3166,7 @@ class _EntryEditor extends StatefulWidget {
   final DictionaryEntry? initial;
   final DictionaryEntry? publishedTarget;
   final Map<String, dynamic>? suggestion;
+  final List<DictionaryCommunityPost> linkedCommunityPosts;
   @override
   State<_EntryEditor> createState() => _EntryEditorState();
 }
@@ -3190,7 +3260,11 @@ class _EntryEditorState extends State<_EntryEditor> {
 
   Future<void> _load() async {
     try {
-      final suggestedTerm = (widget.suggestion?['term'] as String?) ?? '';
+      final firstPost = widget.linkedCommunityPosts.firstOrNull;
+      final suggestedTerm =
+          (widget.suggestion?['term'] as String?) ??
+          firstPost?.proposedTerm ??
+          '';
       final suggestedSlug = _slugify(suggestedTerm);
       final initial =
           widget.initial?.data ??
@@ -3198,7 +3272,20 @@ class _EntryEditorState extends State<_EntryEditor> {
             if (suggestedSlug.isNotEmpty) 'id': suggestedSlug,
             if (suggestedSlug.isNotEmpty) 'slug': suggestedSlug,
             'term': suggestedTerm,
-            'definition': widget.suggestion?['proposal'] ?? '',
+            'definition':
+                (widget.suggestion?['proposal'] as String?) ??
+                firstPost?.definition ??
+                '',
+            if (firstPost != null && firstPost.explanation.isNotEmpty)
+              'explanation': firstPost.explanation,
+            if (firstPost != null && firstPost.usage.isNotEmpty)
+              'usage': firstPost.usage,
+            if (firstPost != null && firstPost.regionalUsage.isNotEmpty)
+              'regionalUsage': firstPost.regionalUsage,
+            if (firstPost != null && firstPost.examples.isNotEmpty)
+              'examples': firstPost.examples,
+            if (firstPost != null && firstPost.synonyms.isNotEmpty)
+              'synonyms': firstPost.synonyms,
           };
       var data = Map<String, dynamic>.from(initial);
       if (initial['id'] != null && (initial['id'] as String).isNotEmpty) {
@@ -3702,12 +3789,19 @@ class _EntryEditorState extends State<_EntryEditor> {
     });
     try {
       final entry = _currentEntryPayload()..remove('status');
+      final linkedIds = {
+        for (final p in widget.linkedCommunityPosts) p.postId,
+        ...(widget.initial?.data['communityPostIds'] as List<dynamic>? ??
+                const [])
+            .whereType<String>(),
+      }.toList();
       await widget.repository.call('editDictionary', {
         'action': action,
         'id': entry['id'],
         'entry': entry,
         'expectedRevision': _revision,
         'suggestionId': _suggestionId,
+        if (linkedIds.isNotEmpty) 'communityPostIds': linkedIds,
         if (_hasRevisionMismatch && _acknowledgedMismatch)
           'acknowledgeRevisionMismatch': true,
       });
@@ -4108,6 +4202,49 @@ class _EntryEditorState extends State<_EntryEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_hasRevisionMismatch) _buildMismatchComparisonPanel(context),
+              if (widget.linkedCommunityPosts.isNotEmpty)
+                Container(
+                  key: const Key('adminEditorLinkedCommunityBanner'),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHigh.withValues(alpha: 0.45),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        'Linked community contributions (atomic incorporation on publish)',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      for (final cp in widget.linkedCommunityPosts)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(
+                              '${cp.authorDisplayName} · ${cp.kind} · '
+                              '${cp.creditConsent ? 'Public credit consented (auto-added to attributions)' : 'No public credit consent (remains uncredited on baseline)'}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Text(
+                              cp.definition.isNotEmpty ? cp.definition : cp.body,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
               if (widget.suggestion != null && !_hasRevisionMismatch)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),

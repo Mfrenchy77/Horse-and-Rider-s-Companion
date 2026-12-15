@@ -7,6 +7,7 @@ const {
   dictionaryCommunityHandler,
   moderateDictionaryCommunityHandler,
 } = require('../functions/dictionary_community');
+const {editDictionary} = require('../functions/dictionary');
 const {sharePreviewHandler} = require('../functions/share_preview');
 
 const PROJECT_ID = 'demo-dictionary-community-int';
@@ -372,4 +373,79 @@ test('Real Firestore Emulator R1: >200 visible definitions keep winner, promote 
   }));
   sum = await db.collection('DictionaryCommunitySummary').doc('half-halt').get();
   assert.equal(sum.data().activePrimaryPostId, 'r1_0150');
+});
+
+test('Real Firestore Emulator Slice 3: atomic incorporation via editDictionary publish sets incorporatedRevision and creditConsent attribution', async () => {
+  const community = dictionaryCommunityHandler(db);
+  const edit = editDictionary(db);
+
+  const pYes = await community(req('inc_yes', 'Elena Credit', {
+    action: 'create_post',
+    operationId: op('inc_y'),
+    kind: 'additional_meaning',
+    targetScope: 'meaning',
+    meaningId: 'pace-gait',
+    definition: 'Clarified two-beat gait explanation.',
+    displayName: 'Elena Credit',
+    creditConsent: true,
+  }));
+  const pNo = await community(req('inc_no', 'Private Rider', {
+    action: 'create_post',
+    operationId: op('inc_n'),
+    kind: 'note',
+    targetScope: 'meaning',
+    meaningId: 'pace-gait',
+    body: 'Mention harness vs saddle use.',
+    displayName: 'Private Rider',
+    creditConsent: false,
+  }));
+
+  const updatedEntry = {
+    id: 'pace-gait',
+    slug: 'pace-gait',
+    term: 'Pace (Gait)',
+    definition: 'Two-beat lateral gait seen in harness racing and gaited breeds.',
+    categories: ['Gaits'],
+    contextual: false,
+  };
+
+  await edit({
+    auth: {uid: 'admin1', token: {admin: true, email_verified: true, name: 'Matt'}},
+    data: {
+      action: 'save',
+      id: 'pace-gait',
+      expectedRevision: 1,
+      entry: updatedEntry,
+      communityPostIds: [pYes.postId, pNo.postId],
+    },
+  });
+  let postYesSnap = await db.collection('DictionaryCommunityPosts').doc(pYes.postId).get();
+  assert.equal(postYesSnap.data().reviewStatus, 'added_to_draft');
+  assert.equal(postYesSnap.data().incorporatedRevision, null);
+
+  await edit({
+    auth: {uid: 'admin1', token: {admin: true, email_verified: true, name: 'Matt'}},
+    data: {
+      action: 'publish',
+      id: 'pace-gait',
+      expectedRevision: 2,
+      entry: updatedEntry,
+      incorporationNote: 'Adopted gait clarification in revision 3.',
+    },
+  });
+
+  const entrySnap = await db.collection('DictionaryEntries').doc('pace-gait').get();
+  assert.equal(entrySnap.data().revision, 3);
+  assert.deepEqual(entrySnap.data().attributions, ['Elena Credit']);
+
+  const revSnap = await db.collection('DictionaryDrafts').doc('pace-gait').collection('Revisions').doc('3').get();
+  assert.deepEqual(revSnap.data().incorporatedCommunityPostIds, [pYes.postId, pNo.postId]);
+
+  postYesSnap = await db.collection('DictionaryCommunityPosts').doc(pYes.postId).get();
+  assert.equal(postYesSnap.data().reviewStatus, 'incorporated');
+  assert.equal(postYesSnap.data().incorporatedRevision, 3);
+
+  const actNoSnap = await db.collection('DictionaryMemberActivity').doc('inc_no').collection('Items').doc(`post_${pNo.postId}`).get();
+  assert.equal(actNoSnap.data().reviewStatus, 'incorporated');
+  assert.equal(actNoSnap.data().incorporatedRevision, 3);
 });

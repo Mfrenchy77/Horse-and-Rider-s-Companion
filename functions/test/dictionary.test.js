@@ -1307,3 +1307,120 @@ test('administrators can suspend and restore Dictionary contributors with backen
   assert(events.some((e) => e.action === 'suspend' && e.suspended === true && e.actorUid === admin.uid));
   assert(events.some((e) => e.action === 'restore' && e.suspended === false && e.actorUid === admin.uid));
 });
+
+test('Slice 3: editDictionary atomically sets added_to_draft on save, incorporated + attributions on publish, and preserves unconsented privacy', async () => {
+  const db = fakeDb();
+  const edit = editDictionary(db);
+
+  // Seed published entry + two visible community posts + one hidden post.
+  db.store.set('DictionaryEntries/shoulder-in', {
+    id: 'shoulder-in',
+    slug: 'shoulder-in',
+    term: 'Shoulder-In',
+    definition: 'Baseline definition.',
+    categories: ['Schooling'],
+    contextual: true,
+    status: 'published',
+    revision: 1,
+    attributions: ['Existing Author'],
+  });
+  db.store.set('DictionaryCommunityPosts/cp_yes', {
+    postId: 'cp_yes',
+    targetScope: 'meaning',
+    meaningId: 'shoulder-in',
+    kind: 'definition',
+    visibility: 'visible',
+    definition: 'Better phrasing.',
+    authorDisplayName: 'Sam Trainer',
+    creditConsent: true,
+  });
+  db.store.set('DictionaryCommunityMeta/post_cp_yes', {postId: 'cp_yes', authorUid: 'uid-sam'});
+  db.store.set('DictionaryMemberActivity/uid-sam/Items/post_cp_yes', {
+    role: 'author',
+    targetId: 'cp_yes',
+    reviewStatus: 'open',
+    creditConsent: true,
+  });
+  db.store.set('DictionaryCommunityPosts/cp_no', {
+    postId: 'cp_no',
+    targetScope: 'meaning',
+    meaningId: 'shoulder-in',
+    kind: 'note',
+    visibility: 'visible',
+    body: 'Great barn cue.',
+    authorDisplayName: 'Pat Private',
+    creditConsent: false,
+  });
+  db.store.set('DictionaryCommunityMeta/post_cp_no', {postId: 'cp_no', authorUid: 'uid-pat'});
+  db.store.set('DictionaryMemberActivity/uid-pat/Items/post_cp_no', {
+    role: 'author',
+    targetId: 'cp_no',
+    reviewStatus: 'open',
+    creditConsent: false,
+  });
+  db.store.set('DictionaryCommunityPosts/cp_hidden', {
+    postId: 'cp_hidden',
+    targetScope: 'meaning',
+    meaningId: 'shoulder-in',
+    kind: 'definition',
+    visibility: 'hidden',
+    definition: 'Hidden wording.',
+  });
+  db.store.set('DictionaryCommunityMeta/post_cp_hidden', {postId: 'cp_hidden', authorUid: 'uid-hid'});
+
+  const entryPayload = {
+    id: 'shoulder-in',
+    slug: 'shoulder-in',
+    term: 'Shoulder-In',
+    definition: 'Updated baseline combining clear phrasing and barn cues.',
+    categories: ['Schooling'],
+    contextual: true,
+  };
+
+  // Hidden community posts are rejected cleanly.
+  await assert.rejects(
+      edit(request({
+        action: 'publish',
+        id: 'shoulder-in',
+        expectedRevision: 1,
+        entry: entryPayload,
+        communityPostIds: ['cp_hidden'],
+      }, admin)),
+      {code: 'failed-precondition'},
+  );
+
+  // Save draft links both visible posts as added_to_draft without setting incorporated.
+  await edit(request({
+    action: 'save',
+    id: 'shoulder-in',
+    expectedRevision: 1,
+    entry: entryPayload,
+    communityPostIds: ['cp_yes', 'cp_no'],
+  }, admin));
+  assert.equal(db.store.get('DictionaryCommunityPosts/cp_yes').reviewStatus, 'added_to_draft');
+  assert.equal(db.store.get('DictionaryCommunityPosts/cp_yes').incorporatedRevision, null);
+  assert.equal(db.store.get('DictionaryMemberActivity/uid-pat/Items/post_cp_no').reviewStatus, 'added_to_draft');
+
+  // Publish carries draft communityPostIds automatically -> rev 3 incorporated + selective credit!
+  await edit(request({
+    action: 'publish',
+    id: 'shoulder-in',
+    expectedRevision: 2,
+    entry: entryPayload,
+    incorporationNote: 'Adopted both improvements.',
+  }, admin));
+
+  const pub = db.store.get('DictionaryEntries/shoulder-in');
+  assert.equal(pub.revision, 3);
+  assert.deepEqual(pub.attributions, ['Existing Author', 'Sam Trainer']);
+  assert(!pub.attributions.includes('Pat Private'));
+  const rev3 = db.store.get('DictionaryDrafts/shoulder-in/Revisions/3');
+  assert.deepEqual(rev3.incorporatedCommunityPostIds, ['cp_yes', 'cp_no']);
+  const postYes = db.store.get('DictionaryCommunityPosts/cp_yes');
+  assert.equal(postYes.reviewStatus, 'incorporated');
+  assert.equal(postYes.incorporatedRevision, 3);
+  assert.equal(postYes.linkedEntryId, 'shoulder-in');
+  const actPat = db.store.get('DictionaryMemberActivity/uid-pat/Items/post_cp_no');
+  assert.equal(actPat.reviewStatus, 'incorporated');
+  assert.equal(actPat.incorporatedRevision, 3);
+});

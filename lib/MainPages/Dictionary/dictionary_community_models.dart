@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Current schema version for Community Dictionary public & summary documents.
@@ -950,6 +951,40 @@ abstract interface class DictionaryCommunityStore {
     required String reason,
     int limit = 25,
   });
+
+  // Scoped Admin controls (verified admin claim required; Slice 3)
+  Future<DictionaryCommunitySummary?> loadSummary(String meaningId);
+
+  Future<DictionaryCommunityConfig> setCommunityConfig({
+    required bool enabled,
+    required int minPrimaryVotes,
+    String reason = '',
+  });
+
+  Future<void> setPrimaryOverride({
+    required String meaningId,
+    required String mode,
+    String? postId,
+    int? expectedContentRevision,
+    String? publicReason,
+  });
+
+  Future<void> setPostOutcome({
+    required String postId,
+    required String reviewStatus,
+    String? resolutionNote,
+    String? linkedEntryId,
+    String? duplicateOfPostId,
+  });
+
+  Future<({int manifestVersion, int groupCount})> publishWordGroups({
+    required int expectedManifestVersion,
+    required int minCatalogueVersion,
+    required List<DictionaryWordGroup> groups,
+    List<String> retiredGroupIds = const [],
+    bool allowEmptyManifest = false,
+    String? note,
+  });
 }
 
 /// Deterministic in-memory implementation of [DictionaryCommunityStore] for
@@ -969,6 +1004,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     this.activeDisplayName = 'Member',
     this.offline = false,
     this.cacheScope = 'in_memory_comm',
+    this.wordGroupsManifest,
   }) : config = config ?? const DictionaryCommunityConfig(enabled: true),
        _suspendedUids = Set<String>.from(suspendedUids) {
     for (final post in posts) {
@@ -1036,6 +1072,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
   final Set<String> _suspendedUids;
   final Map<String, ({String fingerprint, String id})> _operations = {};
   final Set<String> invalidatedVotesShouldBeIncompleteOnce = {};
+  DictionaryWordGroupsManifest? wordGroupsManifest;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
   void _notify() {
@@ -2134,6 +2171,187 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       affectedMeaningIds: affected.toList(),
       incomplete: incomplete,
     );
+  }
+
+  @override
+  Future<DictionaryCommunitySummary?> loadSummary(String meaningId) async =>
+      _summaries[meaningId];
+
+  @override
+  Future<DictionaryCommunityConfig> setCommunityConfig({
+    required bool enabled,
+    required int minPrimaryVotes,
+    String reason = '',
+  }) async {
+    if (minPrimaryVotes < 5 || minPrimaryVotes > 50) {
+      throw StateError('Minimum votes must be between 5 and 50.');
+    }
+    final thresholdChanged = config.minPrimaryVotes != minPrimaryVotes;
+    config = DictionaryCommunityConfig(
+      enabled: enabled,
+      minPrimaryVotes: minPrimaryVotes,
+      rankingConfigVersion: thresholdChanged
+          ? config.rankingConfigVersion + 1
+          : config.rankingConfigVersion,
+    );
+    for (final mid in _summaries.keys.toList()) {
+      _recomputeSummary(mid);
+    }
+    _notify();
+    return config;
+  }
+
+  @override
+  Future<void> setPrimaryOverride({
+    required String meaningId,
+    required String mode,
+    String? postId,
+    int? expectedContentRevision,
+    String? publicReason,
+  }) async {
+    if (mode != 'auto' && mode != 'pin_baseline' && mode != 'pin_post') {
+      throw StateError('Invalid override mode.');
+    }
+    if (mode != 'auto' && (publicReason == null || publicReason.trim().isEmpty)) {
+      throw StateError('A public reason is required when pinning.');
+    }
+    if (mode == 'pin_post') {
+      final post = postId == null ? null : _posts[postId];
+      if (post == null ||
+          !post.isVisible ||
+          post.meaningId != meaningId ||
+          (expectedContentRevision != null &&
+              post.contentRevision != expectedContentRevision)) {
+        throw StateError('Target definition cannot be pinned.');
+      }
+    }
+    final existing = _summaries[meaningId];
+    final nextOverride = DictionaryCommunityPrimaryOverride(
+      mode: mode,
+      postId: mode == 'pin_post' ? postId : null,
+      postContentRevision: mode == 'pin_post' ? expectedContentRevision : null,
+      publicReason: mode == 'auto' ? null : publicReason?.trim(),
+    );
+    _summaries[meaningId] = DictionaryCommunitySummary(
+      meaningId: meaningId,
+      summaryRevision: (existing?.summaryRevision ?? 0) + 1,
+      rankingConfigVersion: config.rankingConfigVersion,
+      minPrimaryVotes: config.minPrimaryVotes,
+      primaryOverride: nextOverride,
+      activePrimaryPostId: existing?.activePrimaryPostId,
+      activePrimaryPostRevision: existing?.activePrimaryPostRevision,
+      activePrimaryHelpfulCount: existing?.activePrimaryHelpfulCount ?? 0,
+      updatedAtMs: _tick(),
+    );
+    _recomputeSummary(meaningId);
+    _notify();
+  }
+
+  @override
+  Future<void> setPostOutcome({
+    required String postId,
+    required String reviewStatus,
+    String? resolutionNote,
+    String? linkedEntryId,
+    String? duplicateOfPostId,
+  }) async {
+    if (reviewStatus == 'incorporated') {
+      throw StateError(
+        'Incorporated outcomes are recorded atomically during editorial publication.',
+      );
+    }
+    final post = _posts[postId];
+    if (post == null) throw StateError('Post not found.');
+    final now = _tick();
+    _posts[postId] = DictionaryCommunityPost(
+      postId: post.postId,
+      targetScope: post.targetScope,
+      meaningId: post.meaningId,
+      groupId: post.groupId,
+      conversationKey: post.conversationKey,
+      proposedTerm: post.proposedTerm,
+      kind: post.kind,
+      visibility: post.visibility,
+      definition: post.definition,
+      explanation: post.explanation,
+      usage: post.usage,
+      regionalUsage: post.regionalUsage,
+      examples: post.examples,
+      synonyms: post.synonyms,
+      sourceLinks: post.sourceLinks,
+      body: post.body,
+      authorDisplayName: post.authorDisplayName,
+      creditConsent: post.creditConsent,
+      supersedesPostId: post.supersedesPostId,
+      helpfulCount: post.helpfulCount,
+      replyCount: post.replyCount,
+      contentLocked: post.contentLocked,
+      firstEndorsedAtMs: post.firstEndorsedAtMs,
+      contentRevision: post.contentRevision,
+      reviewStatus: reviewStatus,
+      resolutionNote: resolutionNote?.trim(),
+      linkedEntryId: linkedEntryId ?? post.meaningId,
+      duplicateOfPostId: reviewStatus == 'duplicate' ? duplicateOfPostId : null,
+      createdAtMs: post.createdAtMs,
+      updatedAtMs: now,
+    );
+    final authorUid = _postAuthors[postId];
+    if (authorUid != null) {
+      final existing = _activity[authorUid]?['post_$postId'];
+      _recordActivity(
+        authorUid,
+        DictionaryMemberActivityItem(
+          itemKey: 'post_$postId',
+          role: 'author',
+          targetType: 'post',
+          targetId: postId,
+          meaningId: post.meaningId,
+          groupId: post.groupId,
+          kind: post.kind,
+          visibility: post.visibility,
+          reviewStatus: reviewStatus,
+          resolutionNote: resolutionNote?.trim(),
+          linkedEntryId: linkedEntryId ?? post.meaningId,
+          duplicateOfPostId:
+              reviewStatus == 'duplicate' ? duplicateOfPostId : null,
+          contentRevision: post.contentRevision,
+          contentLocked: post.contentLocked,
+          creditConsent: existing?.creditConsent ?? post.creditConsent,
+          updatedAtMs: now,
+        ),
+      );
+    }
+    _notify();
+  }
+
+  @override
+  Future<({int manifestVersion, int groupCount})> publishWordGroups({
+    required int expectedManifestVersion,
+    required int minCatalogueVersion,
+    required List<DictionaryWordGroup> groups,
+    List<String> retiredGroupIds = const [],
+    bool allowEmptyManifest = false,
+    String? note,
+  }) async {
+    final currentVersion = wordGroupsManifest?.manifestVersion ?? 0;
+    if (expectedManifestVersion != currentVersion) {
+      throw StateError(
+        'Word groups manifest changed (expected $expectedManifestVersion, current $currentVersion).',
+      );
+    }
+    if (groups.isEmpty && !allowEmptyManifest) {
+      throw StateError('Confirm allowEmptyManifest before publishing zero groups.');
+    }
+    final nextVersion = currentVersion + 1;
+    wordGroupsManifest = DictionaryWordGroupsManifest(
+      schemaVersion: kDictionaryWordGroupsSchemaVersion,
+      manifestVersion: nextVersion,
+      minCatalogueVersion: minCatalogueVersion,
+      groups: groups,
+      updatedAtMs: _tick(),
+    );
+    _notify();
+    return (manifestVersion: nextVersion, groupCount: groups.length);
   }
 }
 

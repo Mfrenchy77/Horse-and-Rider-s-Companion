@@ -10,6 +10,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:horseandriderscompanion/Initialization/firebase_emulators.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_groups.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_store.dart';
 import 'package:http/http.dart' as http;
 
@@ -1239,6 +1240,100 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
               .whereType<String>()
               .toList(),
       incomplete: res['incomplete'] == true,
+    );
+  }
+
+  @override
+  Future<DictionaryCommunitySummary?> loadSummary(String meaningId) async {
+    final db = _maybeDb;
+    if (db == null) return null;
+    final snap = await db
+        .collection('DictionaryCommunitySummary')
+        .doc(meaningId)
+        .get(const GetOptions(source: Source.server));
+    if (!snap.exists || snap.data() == null) return null;
+    return DictionaryCommunitySummary.fromJson(snap.data()!, docId: meaningId);
+  }
+
+  @override
+  Future<DictionaryCommunityConfig> setCommunityConfig({
+    required bool enabled,
+    required int minPrimaryVotes,
+    String reason = '',
+  }) async {
+    final res = await _callCallable('moderateDictionaryCommunity', {
+      'action': 'set_community_config',
+      'enabled': enabled,
+      'minPrimaryVotes': minPrimaryVotes,
+      if (reason.trim().isNotEmpty) 'reason': reason.trim(),
+    });
+    return DictionaryCommunityConfig(
+      enabled: res['enabled'] == true,
+      minPrimaryVotes: (res['minPrimaryVotes'] as num?)?.toInt() ?? 5,
+      rankingConfigVersion: (res['rankingConfigVersion'] as num?)?.toInt() ?? 1,
+    );
+  }
+
+  @override
+  Future<void> setPrimaryOverride({
+    required String meaningId,
+    required String mode,
+    String? postId,
+    int? expectedContentRevision,
+    String? publicReason,
+  }) => _callCallable('moderateDictionaryCommunity', {
+    'action': 'set_primary_override',
+    'meaningId': meaningId,
+    'mode': mode,
+    if (postId != null) 'postId': postId,
+    if (expectedContentRevision != null)
+      'expectedContentRevision': expectedContentRevision,
+    if (publicReason != null && publicReason.trim().isNotEmpty)
+      'publicReason': publicReason.trim(),
+  });
+
+  @override
+  Future<void> setPostOutcome({
+    required String postId,
+    required String reviewStatus,
+    String? resolutionNote,
+    String? linkedEntryId,
+    String? duplicateOfPostId,
+  }) => _callCallable('moderateDictionaryCommunity', {
+    'action': 'set_post_outcome',
+    'postId': postId,
+    'reviewStatus': reviewStatus,
+    if (resolutionNote != null && resolutionNote.trim().isNotEmpty)
+      'resolutionNote': resolutionNote.trim(),
+    if (linkedEntryId != null && linkedEntryId.trim().isNotEmpty)
+      'linkedEntryId': linkedEntryId.trim(),
+    if (duplicateOfPostId != null && duplicateOfPostId.trim().isNotEmpty)
+      'duplicateOfPostId': duplicateOfPostId.trim(),
+  });
+
+  @override
+  Future<({int manifestVersion, int groupCount})> publishWordGroups({
+    required int expectedManifestVersion,
+    required int minCatalogueVersion,
+    required List<DictionaryWordGroup> groups,
+    List<String> retiredGroupIds = const [],
+    bool allowEmptyManifest = false,
+    String? note,
+  }) async {
+    final res = await _callCallable('moderateDictionaryCommunity', {
+      'action': 'publish_groups',
+      'operationId': newCommunityOperationId('pub_g'),
+      'expectedManifestVersion': expectedManifestVersion,
+      'minCatalogueVersion': minCatalogueVersion,
+      'groups': [for (final g in groups) g.toJson()],
+      if (retiredGroupIds.isNotEmpty) 'retiredGroupIds': retiredGroupIds,
+      if (allowEmptyManifest) 'allowEmptyManifest': true,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    });
+    return (
+      manifestVersion: (res['manifestVersion'] as num?)?.toInt() ??
+          expectedManifestVersion + 1,
+      groupCount: (res['groupCount'] as num?)?.toInt() ?? groups.length,
     );
   }
 }
