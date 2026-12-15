@@ -2,44 +2,139 @@ import 'package:database_repository/database_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_recovery.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_service.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class ArticleDraftsPage extends StatelessWidget {
-  const ArticleDraftsPage({super.key});
+  const ArticleDraftsPage({super.key, this.auth, this.store});
+  final FirebaseAuth? auth;
+  final ArticleStore? store;
+
+  FirebaseAuth get _auth => auth ?? FirebaseAuth.instance;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('My Drafts')),
     body: StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      initialData: FirebaseAuth.instance.currentUser,
-      builder: (context, auth) {
-        final user = auth.data;
+      stream: _auth.authStateChanges(),
+      initialData: _auth.currentUser,
+      builder: (context, snapshot) {
+        final user = snapshot.data;
         if (user == null || !user.emailVerified) {
           return const Center(
             child: Text('Sign in and verify your email to open drafts.'),
           );
         }
-        return _DraftList(key: ValueKey(user.uid), uid: user.uid);
+        return _DraftList(
+          key: ValueKey(user.uid),
+          uid: user.uid,
+          auth: _auth,
+          store: store,
+        );
       },
     ),
   );
 }
 
 class _DraftList extends StatefulWidget {
-  const _DraftList({super.key, required this.uid});
+  const _DraftList({
+    super.key,
+    required this.uid,
+    required this.auth,
+    required this.store,
+  });
+  final FirebaseAuth auth;
+  final ArticleStore? store;
   final String uid;
   @override
   State<_DraftList> createState() => _DraftListState();
 }
 
 class _DraftListState extends State<_DraftList> {
-  final _store = FirebaseArticleStore();
+  late final _store = widget.store ?? FirebaseArticleStore();
+  final _deleting = <String>{};
   late final _drafts = _store.watchMine(widget.uid);
   late Future<List<ArticleRecoveryRecord>> _local = PreferencesArticleRecovery
       .shared
       .list(widget.uid);
+
+  bool get _sameAccount {
+    if (!mounted) return false;
+    final user = widget.auth.currentUser;
+    return user != null && user.emailVerified && user.uid == widget.uid;
+  }
+
+  Future<void> _delete(ResourceDraft draft, {required bool deviceOnly}) async {
+    final id = draft.draftId;
+    final uid = widget.uid;
+    if (!_sameAccount || draft.draftOwnerUid != uid || _deleting.contains(id)) {
+      return;
+    }
+    final edit = draft.linkedResourceId != null;
+    final remove = await showAppGlassDialog<bool>(
+      context: context,
+      builder: (dialog) => AppGlassDialog(
+        title: Text(edit ? 'Delete private edit?' : 'Delete private draft?'),
+        content: Text(
+          edit
+              ? 'You’ll lose your private changes and any recovery copy '
+                    'on this device. The published article will stay the same.'
+              : 'You’ll lose this unpublished draft and any recovery copy '
+                    'on this device. You can’t undo this.',
+        ),
+        actions: [
+          AppOutlinedButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            label: edit ? 'Keep edit' : 'Keep draft',
+          ),
+          AppDestructiveButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            label: edit ? 'Delete edit' : 'Delete draft',
+          ),
+        ],
+      ),
+    );
+    if (remove != true || !mounted || !_sameAccount || _deleting.contains(id)) {
+      return;
+    }
+    setState(() => _deleting.add(id));
+    final messenger = ScaffoldMessenger.of(context);
+    String message;
+    var removingCopy = false;
+    try {
+      if (!deviceOnly) await _store.deleteDraft(id);
+      // Capture the original owner even if the page closes during the write.
+      removingCopy = true;
+      await PreferencesArticleRecovery.shared.remove(
+        uid,
+        id,
+        checkResult: true,
+      );
+      if (!_sameAccount) return;
+      setState(() {
+        _local = PreferencesArticleRecovery.shared.list(uid);
+      });
+      message = edit
+          ? 'Private edit deleted. The published article is unchanged.'
+          : 'Private draft deleted.';
+    } on Object {
+      message = removingCopy
+          ? 'Could not remove the copy on this device. Try again.'
+          : edit
+          ? 'Could not delete this private edit. Try again when connected.'
+          : 'Could not delete this draft. Try again when connected.';
+    } finally {
+      if (mounted) setState(() => _deleting.remove(id));
+    }
+    if (_sameAccount) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) => StreamBuilder<List<ResourceDraft>>(
@@ -91,9 +186,9 @@ class _DraftListState extends State<_DraftList> {
         }
         return RefreshIndicator(
           onRefresh: () async {
-            setState(
-              () => _local = PreferencesArticleRecovery.shared.list(widget.uid),
-            );
+            setState(() {
+              _local = PreferencesArticleRecovery.shared.list(widget.uid);
+            });
             await _local;
           },
           child: ListView(
@@ -118,71 +213,34 @@ class _DraftListState extends State<_DraftList> {
                         : draft.title,
                   ),
                   subtitle: Text(
-                    copies.containsKey(draft.draftId)
-                        ? 'Device recovery available'
-                        : draft.linkedResourceId != null
-                        ? 'Private edit of published article'
-                        : 'Private draft',
+                    [
+                      if (draft.linkedResourceId != null)
+                        'Private edit of published article'
+                      else
+                        'Private draft',
+                      if (copies.containsKey(draft.draftId))
+                        'Device recovery available',
+                    ].join(' · '),
                   ),
+                  enabled: !_deleting.contains(draft.draftId),
                   onTap: () =>
                       context.push('/Resources/Write/${draft.draftId}'),
                   trailing: IconButton(
-                    tooltip: 'Delete draft',
+                    tooltip: draft.linkedResourceId == null
+                        ? 'Delete draft'
+                        : 'Delete private edit',
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      final remove = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text('Delete this private draft?'),
-                          content: const Text(
-                            'The published article will stay unchanged.',
+                    onPressed: _deleting.contains(draft.draftId)
+                        ? null
+                        : () => _delete(
+                            draft,
+                            deviceOnly:
+                                !snapshot.hasError &&
+                                !cloudDrafts.containsKey(draft.draftId) &&
+                                localRecords[draft.draftId]
+                                        ?.baseDraftRevision ==
+                                    0,
                           ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Keep draft'),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: const Text('Delete draft'),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (remove != true) return;
-                      final localRecord = localRecords[draft.draftId];
-                      final isDeviceOnly =
-                          !snapshot.hasError &&
-                          !cloudDrafts.containsKey(draft.draftId) &&
-                          localRecord != null &&
-                          localRecord.baseDraftRevision == 0;
-                      try {
-                        if (!isDeviceOnly) {
-                          await _store.deleteDraft(draft.draftId);
-                        }
-                        await PreferencesArticleRecovery.shared.remove(
-                          widget.uid,
-                          draft.draftId,
-                        );
-                        if (mounted) {
-                          setState(
-                            () => _local = PreferencesArticleRecovery.shared
-                                .list(widget.uid),
-                          );
-                        }
-                      } on Object {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Could not delete this draft.'
-                                ' Try again when connected.',
-                              ),
-                            ),
-                          );
-                        }
-                      }
-                    },
                   ),
                 ),
             ],

@@ -4,9 +4,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:database_repository/src/logging/app_logger.dart';
 import 'package:database_repository/src/mappers/base_list_item_firestore_mapper.dart';
 import 'package:database_repository/src/mappers/rider_profile_firestore_mapper.dart';
+import 'package:database_repository/src/mappers/skill_level_firestore_mapper.dart';
 import 'package:database_repository/src/models/models.dart';
 import 'package:database_repository/src/repository_exception.dart';
 import 'package:database_repository/src/rider_profile_store.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 
 ///Interface for Firebase and Rider's Profile
 class RiderProfileRepository implements RiderProfileStore {
@@ -45,6 +47,23 @@ class RiderProfileRepository implements RiderProfileStore {
       handleFirebaseException(e);
       throw RepositoryException.fromFirebase(e);
     }
+  }
+
+  @override
+  Future<void> setResourceSaved({
+    required String email,
+    required String resourceId,
+    required bool saved,
+  }) {
+    return guardFirebase(
+      () => _riderProfileDatabaseReference
+          .doc(profileDocIdForEmail(email))
+          .update({
+            'savedResourcesList': saved
+                ? FieldValue.arrayUnion([resourceId])
+                : FieldValue.arrayRemove([resourceId]),
+          }),
+    );
   }
 
   @override
@@ -281,6 +300,49 @@ class RiderProfileRepository implements RiderProfileStore {
       handleFirebaseException(e);
       throw RepositoryException.fromFirebase(e);
     }
+  }
+
+  @override
+  Future<void> removeLegacySkillLevels({
+    required String email,
+    required List<SkillLevel> confirmedLevels,
+  }) async {
+    if (confirmedLevels.isEmpty) return;
+    final firestore = _riderProfileDatabaseReference.firestore;
+    final doc = firestore
+        .collection(RIDER_PROFILE)
+        .doc(profileDocIdForEmail(email));
+    final ids = confirmedLevels.map((level) => level.skillId).toSet();
+    final expected = confirmedLevels.map((level) => level.toMap()).toList();
+    await guardFirebase(
+      () => firestore.runTransaction<void>((transaction) async {
+        final data = (await transaction.get(doc)).data();
+        if ((data?['email'] as String?)?.toLowerCase() != email.toLowerCase()) {
+          throw StateError('The rider profile changed.');
+        }
+        // Keep unrelated entries exactly as stored, including unknown fields.
+        final remaining = <Object?>[];
+        var matched = 0;
+        for (final entry in data?['skillLevels'] as List? ?? const []) {
+          if (entry is! Map || !ids.contains(entry['skillId'])) {
+            remaining.add(entry);
+            continue;
+          }
+          final level = SkillLevelFirestoreMapper.fromMap(
+            Map<String, dynamic>.from(entry),
+          );
+          if (matched >= expected.length ||
+              !mapEquals(level.toMap(), expected[matched])) {
+            throw StateError('The legacy skill levels changed.');
+          }
+          matched++;
+        }
+        if (matched != expected.length) {
+          throw StateError('The legacy skill levels changed.');
+        }
+        transaction.update(doc, {'skillLevels': remaining});
+      }),
+    );
   }
 
   /// Returns the canonical Firestore `Rider_Profile` document ID for [email].

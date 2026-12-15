@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:authentication_repository/authentication_repository.dart';
 import 'package:database_repository/database_repository.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
@@ -45,7 +46,6 @@ void main() {
   );
   final rider = RiderProfile(id: 'r', name: 'Rider', email: 'r@example.com');
 
-  setUpAll(() => registerFallbackValue(rider));
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await SharedPrefs().init();
@@ -59,8 +59,10 @@ void main() {
     when(skills.getSkills).thenAnswer((_) => const Stream.empty());
     when(repo.getResources).thenAnswer((_) => resources.stream);
     when(
-      () => riders.createOrUpdateRiderProfile(
-        riderProfile: any(named: 'riderProfile'),
+      () => riders.setResourceSaved(
+        email: rider.email,
+        resourceId: 'resource',
+        saved: true,
       ),
     ).thenAnswer((_) async {});
     cubit = AppCubit(
@@ -186,20 +188,73 @@ void main() {
         id: 'r',
         name: 'Rider',
         email: 'r@example.com',
+        editor: true,
       );
-      cubit.emit(cubit.state.copyWith(usersProfile: profile));
+      cubit.emit(
+        cubit.state.copyWith(
+          usersProfile: profile,
+          isGuest: false,
+          user: User(
+            id: profile.id,
+            email: profile.email,
+            name: profile.name,
+            isGuest: false,
+            emailVerified: true,
+          ),
+        ),
+      );
       await cubit.saveResource(
         resource: Resource(id: 'resource', name: 'Guide'),
       );
-      final saved =
-          verify(
-                () => riders.createOrUpdateRiderProfile(
-                  riderProfile: captureAny(named: 'riderProfile'),
-                ),
-              ).captured.single
-              as RiderProfile;
-      expect(saved.savedResourcesList, ['resource']);
+      verify(
+        () => riders.setResourceSaved(
+          email: rider.email,
+          resourceId: 'resource',
+          saved: true,
+        ),
+      ).called(1);
+      expect(cubit.state.usersProfile!.savedResourcesList, ['resource']);
+      expect(cubit.state.usersProfile!.editor, isTrue);
       expect(profile.savedResourcesList, isEmpty);
+    },
+  );
+
+  test(
+    'bookmark writes change one ID and never create a missing profile',
+    () async {
+      final db = FakeFirebaseFirestore();
+      final repo = RiderProfileRepository(firestore: db);
+      final doc = db
+          .collection('Rider_Profile')
+          .doc(RiderProfileRepository.profileDocIdForEmail(rider.email));
+      Future<void> save({required bool saved}) => repo.setResourceSaved(
+        email: rider.email.toUpperCase(),
+        resourceId: 'guide',
+        saved: saved,
+      );
+      await expectLater(save(saved: true), throwsA(isA<RepositoryException>()));
+      expect((await doc.get()).exists, isFalse);
+      final original = {
+        'id': rider.id,
+        'name': rider.name,
+        'email': rider.email,
+        'editor': true,
+        'notes': [
+          {'id': 'untouched'},
+        ],
+        'savedResourcesList': ['other'],
+        'extra': 42,
+      };
+      await doc.set(original);
+      await save(saved: true);
+      await save(saved: true);
+      expect((await doc.get()).data(), {
+        ...original,
+        'savedResourcesList': ['other', 'guide'],
+      });
+      await save(saved: false);
+      await save(saved: false);
+      expect((await doc.get()).data(), original);
     },
   );
   // Retained for when prerequisite checks are restored.

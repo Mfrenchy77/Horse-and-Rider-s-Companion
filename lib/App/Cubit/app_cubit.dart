@@ -2169,43 +2169,51 @@ class AppCubit extends Cubit<AppState> {
   Future<void> removeDeprecatedSkillLevels({
     required RiderProfile profile,
     required List<SkillLevel> deprecatedLevels,
+    required SkillTreeV2Repository curriculum,
   }) async {
     if (deprecatedLevels.isEmpty) return;
-
-    final idsToRemove = deprecatedLevels.map((level) => level.skillId).toSet();
-    final updatedSkillLevels = (profile.skillLevels ?? [])
-        .where((level) => !idsToRemove.contains(level.skillId))
-        .toList();
-
-    final updatedProfile = profile.copyWith(skillLevels: updatedSkillLevels);
-
-    try {
-      await _riderProfileRepository.createOrUpdateRiderProfile(
-        riderProfile: updatedProfile,
-      );
-
-      var nextState = state;
-      if (profile.email == state.usersProfile?.email) {
-        nextState = nextState.copyWith(usersProfile: updatedProfile);
-      }
-      if (profile.email == state.viewingProfile?.email) {
-        nextState = nextState.copyWith(viewingProfile: updatedProfile);
-      }
-
-      final removalCount = idsToRemove.length;
-      nextState = nextState.copyWith(
-        isMessage: true,
-        errorMessage:
-            '$removalCount deprecated skill${removalCount == 1 ? '' : 's'} '
-            'deleted',
-      );
-
-      emit(nextState);
-    } catch (error) {
+    final uid = state.user.id;
+    final email = profile.email.toLowerCase();
+    final ids = deprecatedLevels.map((level) => level.skillId).toSet();
+    // A legacy record can still supply progress or verification on the V2
+    // dashboard even when its original skill has left the old catalog.
+    final v2 = await curriculum.fetchSkills();
+    final current = state.usersProfile;
+    if (isClosed ||
+        !state.isSignedInUser ||
+        state.user.id != uid ||
+        state.user.email.toLowerCase() != email ||
+        current == null ||
+        current.id != profile.id ||
+        current.email.toLowerCase() != email ||
+        state.isViewing) {
+      throw StateError('The rider profile changed.');
+    }
+    final catalog = state.allSkills.whereType<Skill>();
+    final levels = current.skillLevels ?? const <SkillLevel>[];
+    if (catalog.isEmpty ||
+        catalog.any((skill) => ids.contains(skill.id)) ||
+        v2.isEmpty ||
+        v2.any((s) => ids.contains(s.id) || s.legacyIds.any(ids.contains)) ||
+        !const DeepCollectionEquality().equals(
+          levels.where((l) => ids.contains(l.skillId)).map((l) => l.toMap()),
+          deprecatedLevels.map((l) => l.toMap()),
+        )) {
+      throw StateError('The legacy skill levels changed.');
+    }
+    await _riderProfileRepository.removeLegacySkillLevels(
+      email: email,
+      confirmedLevels: deprecatedLevels,
+    );
+    // A newer profile snapshot may have arrived while the write was pending.
+    if (!isClosed &&
+        state.user.id == uid &&
+        identical(state.usersProfile, current)) {
       emit(
         state.copyWith(
-          isError: true,
-          errorMessage: 'Failed to delete deprecated skills',
+          usersProfile: current.copyWith(
+            skillLevels: levels.where((l) => !ids.contains(l.skillId)).toList(),
+          ),
         ),
       );
     }
@@ -2815,56 +2823,78 @@ class AppCubit extends Cubit<AppState> {
     );
   }
 
-  ///   Save [resource] to the users profile saved resources list
+  /// Apply a single bookmark change to the rider's latest profile.
   Future<void> saveResource({required Resource resource}) async {
-    final currentUsersProfile = state.usersProfile;
-    if (currentUsersProfile != null) {
-      List<String> savedResourcesList;
-      if (currentUsersProfile.savedResourcesList != null) {
-        savedResourcesList = List<String>.from(
-          currentUsersProfile.savedResourcesList!,
-        );
-      } else {
-        savedResourcesList = [];
-      }
-
-      if (!savedResourcesList.contains(resource.id)) {
-        savedResourcesList.add(resource.id as String);
-      } else {
-        savedResourcesList.remove(resource.id);
-      }
-      final updatedProfile = currentUsersProfile.copyWith(
-        savedResourcesList: savedResourcesList,
-      );
-
-      await _riderProfileRepository.createOrUpdateRiderProfile(
-        riderProfile: updatedProfile,
-      );
-      // create message notifiying if added or removed
-      final message = savedResourcesList.contains(resource.id)
-          ? 'Added "${resource.name}" to saved resources'
-          : 'Removed "${resource.name}" from saved resources';
-      emit(
-        state.copyWith(
-          usersProfile: updatedProfile,
-          isMessage: true,
-          errorMessage: message,
-        ),
-      );
-    } else {
-      // Handle the case where the user profile is not available
-      AppLogger.warning(
-        LogCategory.resources,
-        'Cannot save resource: user profile unavailable',
-      );
-      emit(
-        state.copyWith(
-          errorMessage:
-              'Unautherized to Edit Resources, Login or Create an account',
-          isError: true,
-        ),
-      );
+    final profile = state.usersProfile;
+    final uid = state.user.id;
+    final id = resource.id;
+    if (!state.isSignedInUser ||
+        profile == null ||
+        profile.email.toLowerCase() != state.user.email.toLowerCase()) {
+      createError('Sign in and open your profile to save resources.');
+      return;
     }
+    if (id == null || id.trim().isEmpty) {
+      createError('This resource is no longer available.');
+      return;
+    }
+    if (state.pendingResourceSaves.contains(id)) return;
+    final save = !(profile.savedResourcesList?.contains(id) ?? false);
+    emit(
+      state.copyWith(pendingResourceSaves: {...state.pendingResourceSaves, id}),
+    );
+
+    String? failure;
+    try {
+      await _riderProfileRepository.setResourceSaved(
+        email: profile.email,
+        resourceId: id,
+        saved: save,
+      );
+    } on Object {
+      failure = save
+          ? 'Could not save this resource. Try again.'
+          : 'Could not remove this resource from Saved. Try again.';
+    }
+    if (isClosed || state.user.id != uid) return;
+    final next = state.copyWith(
+      pendingResourceSaves: {...state.pendingResourceSaves}..remove(id),
+    );
+    final latest = state.usersProfile;
+    if (latest == null || latest.email != profile.email || state.isGuest) {
+      emit(next);
+      return;
+    }
+    if (failure != null) {
+      emit(
+        next.copyWith(isError: true, isMessage: false, errorMessage: failure),
+      );
+      return;
+    }
+
+    // Other profile changes may have arrived while the write was in flight.
+    final ids = <String>{...?latest.savedResourcesList};
+    if (save) {
+      ids.add(id);
+    } else {
+      ids.remove(id);
+    }
+    final name = resource.name?.trim();
+    final label = name == null || name.isEmpty ? 'Resource' : '"$name"';
+    emit(
+      next.copyWith(
+        usersProfile: latest.copyWith(savedResourcesList: ids.toList()),
+        savedResources: [
+          for (final item in state.resources)
+            if (ids.contains(item.id)) item,
+        ],
+        isError: false,
+        isMessage: true,
+        errorMessage: save
+            ? 'Added $label to saved resources'
+            : 'Removed $label from saved resources',
+      ),
+    );
   }
 
   /// Determines if user has rated the [resource] positively or not
@@ -3747,7 +3777,9 @@ class AppCubit extends Cubit<AppState> {
 
   /// Create Error
   void createError(String message) {
-    emit(state.copyWith(isError: true, errorMessage: message));
+    emit(
+      state.copyWith(isError: true, isMessage: false, errorMessage: message),
+    );
   }
 
   /// Clears the Error Message and Snackbar

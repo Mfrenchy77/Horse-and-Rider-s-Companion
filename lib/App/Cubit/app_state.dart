@@ -111,6 +111,7 @@ class AppState extends Equatable {
     this.showFirstLaunch = false,
     this.viewingProfielEmail = '',
     this.savedResources = const [],
+    this.pendingResourceSaves = const {},
     this.resourceComments = const [],
     this.hasResourceCatalogue = false,
     this.showEmailVerification = false,
@@ -288,6 +289,9 @@ class AppState extends Equatable {
   /// List of Saved Resources
   final List<Resource?> savedResources;
 
+  /// Bookmark writes awaiting acknowledgement for the current account.
+  final Set<String> pendingResourceSaves;
+
   /// The List of Comments for a Resource:
   final List<Comment> resourceComments;
 
@@ -379,6 +383,7 @@ class AppState extends Equatable {
     bool clearUsersProfile = false,
     List<Comment>? resourceComments,
     List<Resource?>? savedResources,
+    Set<String>? pendingResourceSaves,
     bool clearOwnersProfile = false,
     bool clearViewingProfile = false,
     List<Conversation>? conversations,
@@ -427,6 +432,7 @@ class AppState extends Equatable {
       showOnboarding: showOnboarding ?? this.showOnboarding,
       isProfileSetup: isProfileSetup ?? this.isProfileSetup,
       savedResources: savedResources ?? this.savedResources,
+      pendingResourceSaves: pendingResourceSaves ?? this.pendingResourceSaves,
       showFirstLaunch: showFirstLaunch ?? this.showFirstLaunch,
       resource: clearResource ? null : resource ?? this.resource,
       resourceComments: resourceComments ?? this.resourceComments,
@@ -504,6 +510,7 @@ class AppState extends Equatable {
     ownersProfile,
     isFromProfile,
     savedResources,
+    pendingResourceSaves,
     showOnboarding,
     viewingProfile,
     isProfileSetup,

@@ -9,6 +9,13 @@ abstract interface class RiderProfileStore
     required RiderProfile riderProfile,
   });
 
+  /// Adds or removes one bookmark without replacing the rest of the profile.
+  Future<void> setResourceSaved({
+    required String email,
+    required String resourceId,
+    required bool saved,
+  });
+
   /// Associates [horseId] with [riderProfile]'s owned horses.
   Future<void> addOrUpdateOwnedHorse({
     required RiderProfile? riderProfile,
@@ -39,4 +46,10 @@ abstract interface class RiderProfileStore
 
   /// Deletes the rider profile for [email].
   Future<void> deleteRiderProfile({required String email});
+
+  /// Removes just the reviewed legacy records if they have not changed.
+  Future<void> removeLegacySkillLevels({
+    required String email,
+    required List<SkillLevel> confirmedLevels,
+  });
 }

@@ -93,8 +93,19 @@ class PreferencesArticleRecovery implements ArticleRecoveryStore {
     }
   });
   @override
-  Future<void> remove(String uid, String id) => _serial((p) async {
-    await p.remove(key(uid, id));
+  Future<void> remove(
+    String uid,
+    String id, {
+    bool checkResult = false,
+  }) => _serial((p) async {
+    final removed = await p.remove(key(uid, id));
+    if (checkResult && !removed) {
+      // SharedPreferences drops the cached value before the device responds.
+      await p.reload();
+      if (p.containsKey(key(uid, id))) {
+        throw StateError('Device recovery could not be cleared.');
+      }
+    }
   });
   @override
   Future<void> clearAccount(String uid) => _serial((p) async {

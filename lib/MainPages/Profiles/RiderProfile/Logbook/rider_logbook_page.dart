@@ -142,6 +142,59 @@ RiderProfile? _owner(AppState state, String email) {
   return !state.isGuest && rider?.email == email ? rider : null;
 }
 
+/// Both logbooks report the result on the page that opened the dialog.
+Future<bool> confirmLogbookEntryDeletion(
+  BuildContext context,
+  BaseListItem entry,
+  LogbookCubit cubit,
+) async {
+  final app = context.read<AppCubit>();
+  final uid = app.state.user.id;
+  bool sameAuthor() =>
+      !app.state.isGuest &&
+      app.state.user.id == uid &&
+      entry.canEditRiderLog(app.state.usersProfile?.email ?? '');
+  if (!sameAuthor() || cubit.state.actionInProgress) return false;
+  final confirmed = await showAppGlassDialog<bool>(
+    context: context,
+    builder: (dialog) => AppGlassDialog(
+      title: const Text('Delete this entry?'),
+      content: Text(
+        (entry.riderLog?.shared ?? false)
+            ? 'This removes the entry from both logbooks. You can’t undo this.'
+            : 'You can’t undo this.',
+      ),
+      actions: [
+        AppOutlinedButton(
+          onPressed: () => Navigator.pop(dialog),
+          label: 'Cancel',
+        ),
+        AppDestructiveButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          label: 'Delete',
+        ),
+      ],
+    ),
+  );
+  if (!context.mounted || confirmed != true || !sameAuthor()) return false;
+  final messenger = ScaffoldMessenger.of(context);
+  String message;
+  var deleted = false;
+  try {
+    message = await cubit.deleteEntry(entry);
+    deleted = true;
+  } on Object catch (error) {
+    message = error is ConnectionFailure
+        ? error.message
+        : 'Could not delete the entry.';
+  }
+  if (!context.mounted || !sameAuthor()) return false;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+  return deleted;
+}
+
 String _dateLabel(DateTime? date) =>
     date == null ? 'Date unavailable' : DateFormat.yMMMd().format(date);
 
@@ -258,7 +311,10 @@ class _RiderLogbookPageState extends State<RiderLogbookPage> {
     final rider = _owner(context.read<AppCubit>().state, widget.email);
     if (rider == null) return;
     final canEdit = entry.canEditRiderLog(rider.email);
-    final canDelete = canEdit && _readLogbookConnections(context) != null;
+    final canDelete =
+        canEdit &&
+        !_logbookCubit.state.actionInProgress &&
+        _readLogbookConnections(context) != null;
     final action = await showLogbookEntryDetailDialog(
       context: context,
       entry: entry,
@@ -272,38 +328,8 @@ class _RiderLogbookPageState extends State<RiderLogbookPage> {
     if (action == 'edit') {
       _openEditor(entry: entry, knownEntries: allEntries);
     }
-    if (action == 'delete') await _deleteEntry(entry);
-  }
-
-  Future<void> _deleteEntry(BaseListItem entry) async {
-    final confirmed = await showAppGlassDialog<bool>(
-      context: context,
-      builder: (context) => AppGlassDialog(
-        title: const Text('Delete this entry?'),
-        content: const Text('A shared entry is removed from both logbooks.'),
-        actions: [
-          AppOutlinedButton(
-            onPressed: () => Navigator.pop(context),
-            label: 'Cancel',
-          ),
-          AppDestructiveButton(
-            onPressed: () => Navigator.pop(context, true),
-            label: 'Delete',
-          ),
-        ],
-      ),
-    );
-    if (!mounted || !(confirmed ?? false)) return;
-    try {
-      await _logbookCubit.deleteEntry(entry);
-    } catch (error) {
-      if (!mounted) return;
-      final message = error is ConnectionFailure
-          ? error.message
-          : 'Could not delete the entry.';
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+    if (action == 'delete') {
+      await confirmLogbookEntryDeletion(context, entry, _logbookCubit);
     }
   }
 

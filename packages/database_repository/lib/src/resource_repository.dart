@@ -153,6 +153,87 @@ class ResourcesRepository implements ResourcesStore {
     );
   }
 
+  /// Keep offline submissions retryable and write only the latest thread.
+  @override
+  Future<Resource> saveComment({
+    required Comment comment,
+    required bool isEdit,
+  }) async {
+    final id = comment.resourceId;
+    if (id == null ||
+        id.trim().isEmpty ||
+        id.contains('/') ||
+        (comment.id?.trim().isEmpty ?? true)) {
+      throw ArgumentError('A resource ID and comment ID are required.');
+    }
+    final ref = _raw.doc(id);
+    // Keep missing-target results in Dart. Exceptions thrown inside the web
+    // transaction callback can lose their type crossing the JS boundary.
+    final (saved, failure) = await guardFirebase(
+      () => _raw.firestore.runTransaction<(Resource?, RepositoryException?)>((
+        tx,
+      ) async {
+        final data = (await tx.get(ref)).data();
+        if (data == null) {
+          return (
+            null,
+            const RepositoryException(
+              kind: RepositoryFailureKind.notFound,
+              message: 'This resource was deleted.',
+            ),
+          );
+        }
+        final comments = List<Map<String, dynamic>>.from(
+          (data['comments'] as List? ?? const []).map(
+            (item) => Map<String, dynamic>.from(item as Map),
+          ),
+        );
+        final index = comments.indexWhere((item) => item['id'] == comment.id);
+        if (isEdit && index < 0 ||
+            !isEdit &&
+                comment.parentId != null &&
+                !comments.any((item) => item['id'] == comment.parentId)) {
+          return (
+            null,
+            const RepositoryException(
+              kind: RepositoryFailureKind.notFound,
+              code: 'comment-not-found',
+              message: 'This comment was deleted.',
+            ),
+          );
+        }
+        if (isEdit) {
+          // Keep current votes, attribution, dates and unknown fields.
+          comments[index].addAll({
+            'comment': comment.comment,
+            'editedDate': comment.editedDate,
+          });
+        } else if (index < 0) {
+          comments.add(CommentFirestoreMapper.toJson(comment));
+        } else {
+          // A retry after an uncertain acknowledgement must not post twice.
+          final saved = comments[index];
+          if (saved['comment'] != comment.comment ||
+              saved['parentId'] != comment.parentId ||
+              (saved['user'] as Map?)?['id'] != comment.user?.id) {
+            throw StateError('Comment ID already in use.');
+          }
+          return (ResourceFirestoreMapper.fromMap(data, idFromDoc: id), null);
+        }
+        tx.update(ref, {'comments': comments});
+        return (
+          ResourceFirestoreMapper.fromMap({
+            ...data,
+            'comments': comments,
+          }, idFromDoc: id),
+          null,
+        );
+      }),
+    );
+    if (failure != null) throw failure;
+    return saved!;
+  }
+
   // ---------------------------------------------------------------------------
   // Ratings (kept for backward compatibility with your existing schema)
   // Stores per-user rating items in a subcollection: usersWhoRated/{userId}

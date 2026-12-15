@@ -1,6 +1,13 @@
 part of 'comment_cubit.dart';
 
-enum CommentStatus { initial, loading, success }
+enum CommentStatus {
+  initial,
+  loading,
+  success,
+  failure,
+  resourceDeleted,
+  commentDeleted,
+}
 
 enum PositiveStatus { initial, loading, success, failure }
 

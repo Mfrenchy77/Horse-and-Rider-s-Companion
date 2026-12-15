@@ -39,23 +39,32 @@ void main() {
     usersProfile: profile ?? user,
     resourcesRepository: ratingRepository ?? repository,
   );
-  setUpAll(() => registerFallbackValue(Resource(id: 'fallback')));
+  setUpAll(() => registerFallbackValue(comment()));
   setUp(() {
     repository = MockResourcesRepository();
     when(
-      () => repository.updateResource(resource: any(named: 'resource')),
-    ).thenAnswer((_) async {});
+      () => repository.saveComment(
+        comment: any(named: 'comment'),
+        isEdit: any(named: 'isEdit'),
+      ),
+    ).thenAnswer(
+      (call) async => Resource(
+        id: 'resource',
+        comments: [call.namedArguments[#comment] as Comment],
+      ),
+    );
     cubit = create();
   });
   tearDown(() => cubit.close());
 
-  Resource savedResource() =>
+  Comment savedComment({bool isEdit = false}) =>
       verify(
-            () => repository.updateResource(
-              resource: captureAny(named: 'resource'),
+            () => repository.saveComment(
+              comment: captureAny(named: 'comment'),
+              isEdit: isEdit,
             ),
           ).captured.single
-          as Resource;
+          as Comment;
 
   test(
     'new comments preserve the resource and record author and trimmed body',
@@ -63,11 +72,11 @@ void main() {
       final original = cubit.state.resource!;
       cubit.updateCommentMessage('  Helpful advice  ');
       await cubit.sendComment();
-      final saved = savedResource();
-      expect(saved.comments?.single.comment, 'Helpful advice');
-      expect(saved.comments?.single.user?.id, user.email);
-      expect(saved.comments?.single.resourceId, original.id);
-      expect(saved.comments?.single.parentId, isNull);
+      final saved = savedComment();
+      expect(saved.comment, 'Helpful advice');
+      expect(saved.user?.id, user.email);
+      expect(saved.resourceId, original.id);
+      expect(saved.parentId, isNull);
       expect(original.comments, isEmpty);
       expect(cubit.state.status, CommentStatus.success);
     },
@@ -78,7 +87,7 @@ void main() {
     cubit = create(editing: parent, comments: [parent])
       ..updateCommentMessage('A reply');
     await cubit.sendComment();
-    expect(savedResource().comments?.last.parentId, parent.id);
+    expect(savedComment().parentId, parent.id);
   });
   test(
     // ignore: lines_longer_than_80_chars
@@ -90,7 +99,7 @@ void main() {
         ..setEdit(isEdit: true)
         ..updateCommentMessage('Edited');
       await cubit.sendComment();
-      final saved = savedResource().comments!.single;
+      final saved = savedComment(isEdit: true);
       expect(saved.id, original.id);
       expect(saved.comment, 'Edited');
       expect(saved.user?.id, original.user?.id);
@@ -104,11 +113,48 @@ void main() {
   test('failed comment writes do not change the in-memory resource', () async {
     cubit.updateCommentMessage('New comment');
     when(
-      () => repository.updateResource(resource: any(named: 'resource')),
+      () => repository.saveComment(
+        comment: any(named: 'comment'),
+        isEdit: any(named: 'isEdit'),
+      ),
     ).thenAnswer((_) async => throw Exception('offline'));
     await cubit.sendComment();
-    expect(cubit.state.status, CommentStatus.initial);
+    expect(cubit.state.status, CommentStatus.failure);
+    expect(cubit.state.commentMessage, 'New comment');
     expect(cubit.state.resource?.comments, isEmpty);
+  });
+
+  test('a second send cannot overlap the first write', () async {
+    final pending = Completer<Resource>();
+    when(
+      () => repository.saveComment(
+        comment: any(named: 'comment'),
+        isEdit: any(named: 'isEdit'),
+      ),
+    ).thenAnswer((_) => pending.future);
+    cubit.updateCommentMessage('One comment');
+    final first = cubit.sendComment();
+    await cubit.sendComment();
+    expect(cubit.state.status, CommentStatus.loading);
+    pending.complete(Resource(id: 'resource', comments: [comment()]));
+    await first;
+    verify(
+      () => repository.saveComment(
+        comment: any(named: 'comment'),
+        isEdit: any(named: 'isEdit'),
+      ),
+    ).called(1);
+    expect(cubit.state.resource!.comments, hasLength(1));
+  });
+
+  test('a deleted resource cannot be recreated by a comment', () async {
+    await cubit.close();
+    final store = ResourcesRepository(firestore: FakeFirebaseFirestore());
+    cubit = create(ratingRepository: store)..updateCommentMessage('My text');
+    await cubit.sendComment();
+    expect(cubit.state.status, CommentStatus.resourceDeleted);
+    expect(cubit.state.commentMessage, 'My text');
+    expect(await store.getResourceById('resource'), isNull);
   });
 
   for (final oldVote in [-1, 0, 1]) {

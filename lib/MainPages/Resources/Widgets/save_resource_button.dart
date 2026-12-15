@@ -11,18 +11,20 @@ class SaveResourceButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cubit = context.read<AppCubit>();
-    final (isGuest, isSaved) = context.select(
+    final id = resource.id;
+    final (canSave, isSaved) = context.select(
       (AppCubit c) => (
-        c.state.isGuest,
-        resource.id != null &&
-            (c.state.usersProfile?.savedResourcesList?.contains(resource.id) ??
-                false),
+        c.state.isSignedInUser &&
+            id != null &&
+            id.trim().isNotEmpty &&
+            !c.state.pendingResourceSaves.contains(id),
+        c.state.usersProfile?.savedResourcesList?.contains(id) ?? false,
       ),
     );
 
     return IconButton(
-      tooltip: 'Save Resource',
-      onPressed: isGuest ? null : () => cubit.saveResource(resource: resource),
+      tooltip: isSaved ? 'Remove from Saved' : 'Save Resource',
+      onPressed: canSave ? () => cubit.saveResource(resource: resource) : null,
       icon: isSaved
           ? const Icon(Icons.favorite)
           : const Icon(Icons.favorite_border),

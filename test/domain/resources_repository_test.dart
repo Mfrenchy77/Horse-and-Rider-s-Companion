@@ -66,6 +66,97 @@ void main() {
     expect(await repository.getResourceById('missing'), isNull);
   });
 
+  test(
+    'late comment writes preserve the latest thread, votes and links',
+    () async {
+      final doc = db.doc('Resources/guide');
+      final original = Comment.fromMap({
+        'id': 'a',
+        'resourceId': 'guide',
+        'date': date,
+        'comment': 'First',
+      });
+      final latest = {
+        ...CommentFirestoreMapper.toJson(original),
+        'rating': 3,
+        'usersWhoRated': [
+          {'id': 'other'},
+        ],
+        'extra': 'keep',
+      };
+      final intervening = {...latest, 'id': 'b', 'comment': 'Second'};
+      await doc.set({
+        'comments': [latest, intervening],
+        'rating': 7,
+        'skillTreeIds': ['new-link'],
+        'extra': 'keep',
+      });
+      final before = (await doc.get()).data()!;
+      final reply = original.copyWith(id: 'c', parentId: 'a', comment: 'Reply');
+      await repository.saveComment(comment: reply, isEdit: false);
+      await repository.saveComment(comment: reply, isEdit: false);
+      final saved = await repository.saveComment(
+        comment: original.copyWith(comment: 'Updated', editedDate: date),
+        isEdit: true,
+      );
+      expect(saved.comments!.map((c) => c.id), ['a', 'b', 'c']);
+      expect(saved.comments!.first.rating, 3);
+      expect(saved.skillTreeIds, ['new-link']);
+      final after = (await doc.get()).data()!;
+      final comments = after.remove('comments') as List;
+      final previous = before.remove('comments') as List;
+      expect(after, before);
+      expect(comments[0], {
+        ...previous[0] as Map,
+        'comment': 'Updated',
+        'editedDate': Timestamp.fromDate(date),
+      });
+      expect(comments[1], previous[1]);
+      expect((comments[2] as Map)['parentId'], 'a');
+    },
+  );
+
+  test('a missing edit or reply target cannot be revived', () async {
+    final doc = db.doc('Resources/guide');
+    await doc.set({'comments': <Object>[]});
+    final deleted = Comment.fromMap({
+      'id': 'gone',
+      'resourceId': 'guide',
+      'date': date,
+      'comment': 'Text',
+    });
+    for (final edit in [true, false]) {
+      await expectLater(
+        repository.saveComment(
+          comment: edit
+              ? deleted
+              : deleted.copyWith(id: 'reply', parentId: 'gone'),
+          isEdit: edit,
+        ),
+        throwsA(
+          isA<RepositoryException>().having(
+            (e) => e.code,
+            'code',
+            'comment-not-found',
+          ),
+        ),
+      );
+    }
+    expect((await doc.get()).data()!['comments'], isEmpty);
+    await doc.delete();
+    await expectLater(
+      repository.saveComment(comment: deleted, isEdit: false),
+      throwsA(
+        isA<RepositoryException>().having(
+          (e) => e.kind,
+          'kind',
+          RepositoryFailureKind.notFound,
+        ),
+      ),
+    );
+    expect((await doc.get()).exists, isFalse);
+  });
+
   test('updates only requested skill links on the latest resource', () async {
     final doc = db.collection('Resources').doc('guide');
     await doc.set({

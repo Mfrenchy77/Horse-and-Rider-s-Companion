@@ -283,6 +283,7 @@ class RiderProfile {
   }) {
     return RiderProfile(
       id: id ?? this.id,
+      editor: editor,
       bio: bio ?? this.bio,
       name: name ?? this.name,
       notes: notes ?? this.notes,

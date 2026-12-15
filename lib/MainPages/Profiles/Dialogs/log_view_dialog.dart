@@ -3,7 +3,6 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/logbook_entry_card.dart';
 import 'package:horseandriderscompanion/CommonWidgets/logbook_filter_bar.dart';
@@ -63,6 +62,7 @@ class LogViewDialogState extends State<LogViewDialog> {
   bool _newestFirst = true;
   String _query = '';
 
+  bool _deleting = false;
   String? _historyUid;
   Future<List<BaseListItem>>? _history;
 
@@ -135,40 +135,18 @@ class LogViewDialogState extends State<LogViewDialog> {
   }
 
   Future<void> _deleteHorseEntry(BaseListItem note) async {
-    final confirmed = await showAppGlassDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AppGlassDialog(
-        title: const Text('Delete this entry?'),
-        content: const Text('A shared entry is removed from both logbooks.'),
-        actions: [
-          AppOutlinedButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            label: 'Cancel',
-          ),
-          AppDestructiveButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            label: 'Delete',
-          ),
-        ],
-      ),
-    );
-    if (!mounted || !(confirmed ?? false)) return;
+    if (_deleting) return;
+    _deleting = true;
     final cubit = LogbookCubit(
       connectionRepository: _connectionRepo(context),
       riderProfileRepository: _riderRepo(context),
     );
     try {
-      await cubit.deleteEntry(note);
-      if (mounted) {
+      if (await confirmLogbookEntryDeletion(context, note, cubit) && mounted) {
         setState(() => _historyUid = null);
       }
-    } catch (error) {
-      if (!mounted) return;
-      final msg = error is ConnectionFailure
-          ? error.message
-          : 'Could not delete the entry.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
+      _deleting = false;
       await cubit.close();
     }
   }
@@ -564,7 +542,7 @@ class LogViewDialogState extends State<LogViewDialog> {
           riderLabel: riderLabel,
           attribution: attribution,
           canEdit: canEdit,
-          canDelete: canDelete,
+          canDelete: canDelete && !_deleting,
         );
         if (!mounted) return;
         if (action == 'edit' && shownHorse != null) {

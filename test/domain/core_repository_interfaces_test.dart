@@ -142,6 +142,21 @@ class _InMemoryResourcesStore implements ResourcesStore {
   }
 
   @override
+  Future<Resource> saveComment({
+    required Comment comment,
+    required bool isEdit,
+  }) async {
+    final resource = resources[comment.resourceId]!;
+    final comments = List<Comment>.of(resource.comments ?? const []);
+    if (isEdit) {
+      comments[comments.indexWhere((c) => c.id == comment.id)] = comment;
+    } else {
+      comments.add(comment);
+    }
+    return resources[resource.id!] = resource.copyWith(comments: comments);
+  }
+
+  @override
   Future<Comment> rateComment({
     required String resourceId,
     required String commentId,
@@ -187,6 +202,19 @@ class _InMemoryRiderProfileStore implements RiderProfileStore {
     : _profiles = Map<String, RiderProfile>.of(seed ?? {});
 
   final Map<String, RiderProfile> _profiles;
+
+  @override
+  Future<void> setResourceSaved({
+    required String email,
+    required String resourceId,
+    required bool saved,
+  }) async {}
+
+  @override
+  Future<void> removeLegacySkillLevels({
+    required String email,
+    required List<SkillLevel> confirmedLevels,
+  }) async {}
 
   @override
   Future<void> createOrUpdateRiderProfile({

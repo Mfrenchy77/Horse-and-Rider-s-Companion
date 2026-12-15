@@ -238,6 +238,12 @@ class _StubResourcesStore implements ResourcesStore {
   String newId() => 'res-1';
 
   @override
+  Future<Resource> saveComment({
+    required Comment comment,
+    required bool isEdit,
+  }) async => throw UnimplementedError();
+
+  @override
   Future<Comment> rateComment({
     required String resourceId,
     required String commentId,
@@ -270,6 +276,19 @@ class _StubResourcesStore implements ResourcesStore {
 }
 
 class _StubRiderProfileStore implements RiderProfileStore {
+  @override
+  Future<void> setResourceSaved({
+    required String email,
+    required String resourceId,
+    required bool saved,
+  }) async {}
+
+  @override
+  Future<void> removeLegacySkillLevels({
+    required String email,
+    required List<SkillLevel> confirmedLevels,
+  }) async {}
+
   @override
   Future<void> addOrUpdateOwnedHorse({
     required RiderProfile? riderProfile,

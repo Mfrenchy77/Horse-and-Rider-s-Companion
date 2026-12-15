@@ -8,7 +8,6 @@ import 'package:flutter_quill/flutter_quill.dart' as quill;
 
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/AddCommentDialog/cubit/comment_cubit.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
-import 'package:horseandriderscompanion/Theme/theme.dart';
 
 class CreateCommentDialog extends StatelessWidget {
   const CreateCommentDialog({
@@ -27,10 +26,13 @@ class CreateCommentDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CommentCubit(
+      create: (context) => CommentCubit(
         comment: comment,
         resource: resource,
         usersProfile: usersProfile,
+        resourcesRepository:
+            context.read<ResourcesStore?>() ??
+            context.read<ResourcesRepository?>(),
       )..setEdit(isEdit: isEdit),
       child: _CreateCommentDialogBody(
         isEdit: isEdit,
@@ -64,22 +66,28 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
   late final quill.QuillController _controller;
   final _editorFocus = FocusNode();
   bool _canSend = false;
+  String? _replyPreview;
+
+  // Older comments may contain plain text instead of a Quill Delta.
+  quill.Document _documentFrom(String? value) {
+    if (value == null || value.isEmpty) return quill.Document();
+    try {
+      return quill.Document.fromJson(jsonDecode(value) as List<dynamic>);
+    } on Object {
+      return quill.Document()..insert(0, value);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
 
-    // Build initial document from JSON if editing; else an empty doc.
-    final initialJsonString =
-        widget.isEdit && (widget.comment?.comment?.isNotEmpty ?? false)
-        ? widget.comment!.comment!
-        : jsonEncode(quill.Document().toDelta().toJson());
-
-    final initialDoc = quill.Document.fromJson(
-      jsonDecode(initialJsonString) as List<dynamic>,
-    );
+    final original = widget.comment?.comment;
+    if (!widget.isEdit && original != null) {
+      _replyPreview = _documentFrom(original).toPlainText().trim();
+    }
     _controller = quill.QuillController(
-      document: initialDoc,
+      document: widget.isEdit ? _documentFrom(original) : quill.Document(),
       selection: const TextSelection.collapsed(offset: 0),
     );
 
@@ -122,14 +130,50 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
     super.dispose();
   }
 
-  void _send() {
-    context.read<CommentCubit>().sendComment();
+  Future<void> _send() async {
+    final cubit = context.read<CommentCubit>();
+    if (!_canSend || _controller.readOnly) return;
+    _editorFocus.unfocus();
+    _controller.readOnly = true;
+    await cubit.sendComment();
+    if (!mounted) return;
+    if (cubit.state.status != CommentStatus.success) {
+      _controller.readOnly = false;
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(widget.isEdit ? 'Comment updated.' : 'Comment posted.'),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = HorseAndRidersTheme().getTheme();
+    final status = context.select((CommentCubit c) => c.state.status);
+    final sending = status == CommentStatus.loading;
+    return PopScope<void>(canPop: !sending, child: _dialog(context, status));
+  }
+
+  Widget _dialog(BuildContext context, CommentStatus status) {
+    final theme = Theme.of(context);
+    final sending = status == CommentStatus.loading;
+    final deleted =
+        status == CommentStatus.resourceDeleted ||
+        status == CommentStatus.commentDeleted;
+    final error = switch (status) {
+      CommentStatus.resourceDeleted =>
+        'This resource was deleted. You can still copy your comment.',
+      CommentStatus.commentDeleted =>
+        'That comment was deleted. You can still copy your text.',
+      CommentStatus.failure =>
+        'We couldn’t save your comment. Please try again.',
+      _ => null,
+    };
 
     final titleText = widget.comment == null && !widget.isEdit
         ? 'Commenting on ${widget.resource.name ?? 'Resource'}'
@@ -155,22 +199,20 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.comment != null && !widget.isEdit) ...[
+            if (_replyPreview != null) ...[
               Divider(
                 thickness: 2,
                 indent: 20,
                 endIndent: 20,
                 color: theme.primaryColor,
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SelectableText(
-                  // For reply preview show parent’s plain text
-                  quill.Document.fromJson(
-                    jsonDecode(widget.comment!.comment ?? '[]')
-                        as List<dynamic>,
-                  ).toPlainText(),
-                  textAlign: TextAlign.center,
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SelectableText(
+                    _replyPreview!,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
               Divider(
@@ -184,22 +226,25 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
             const SizedBox(height: 8),
 
             // Comments only need basic inline formatting.
-            SizedBox(
-              height: 44,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final attribute in [
-                    quill.Attribute.bold,
-                    quill.Attribute.italic,
-                    quill.Attribute.underline,
-                    quill.Attribute.strikeThrough,
-                  ])
-                    quill.QuillToolbarToggleStyleButton(
-                      controller: _controller,
-                      attribute: attribute,
-                    ),
-                ],
+            IgnorePointer(
+              ignoring: sending,
+              child: SizedBox(
+                height: 44,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final attribute in [
+                      quill.Attribute.bold,
+                      quill.Attribute.italic,
+                      quill.Attribute.underline,
+                      quill.Attribute.strikeThrough,
+                    ])
+                      quill.QuillToolbarToggleStyleButton(
+                        controller: _controller,
+                        attribute: attribute,
+                      ),
+                  ],
+                ),
               ),
             ),
 
@@ -212,7 +257,8 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
                 builder: (context, child) {
                   final theme = Theme.of(context);
                   final radius = BorderRadius.circular(AppTokens.radiusSm);
-                  final selected = _editorFocus.hasFocus &&
+                  final selected =
+                      _editorFocus.hasFocus &&
                       theme.brightness == Brightness.dark;
                   return DecoratedBox(
                     decoration: selected
@@ -233,9 +279,9 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
                     controller: _controller,
                     focusNode: _editorFocus,
                     config: quill.QuillEditorConfig(
-                      placeholder: widget.comment == null
-                          ? 'Enter your comment...'
-                          : 'Edit your comment...',
+                      placeholder: widget.isEdit
+                          ? 'Edit your comment...'
+                          : 'Enter your comment...',
                       autoFocus: true,
                       expands: true,
                       keyboardAppearance: Theme.of(context).brightness,
@@ -244,19 +290,28 @@ class _CreateCommentDialogBodyState extends State<_CreateCommentDialogBody> {
                 ),
               ),
             ),
+            if (error != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
           ],
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          onPressed: sending ? null : () => Navigator.of(context).pop(),
+          child: Text(deleted ? 'Close' : 'Cancel'),
         ),
-        FilledButton.tonalIcon(
-          icon: const Icon(Icons.send),
-          onPressed: _canSend ? _send : null,
-          label: const Text('Send Comment'),
-        ),
+        if (!deleted)
+          FilledButton.tonalIcon(
+            icon: const Icon(Icons.send),
+            onPressed: _canSend && !sending ? _send : null,
+            label: Text(sending ? 'Sending…' : 'Send Comment'),
+          ),
       ],
     );
   }

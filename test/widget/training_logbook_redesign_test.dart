@@ -686,10 +686,14 @@ void main() {
       expect(verifications, isEmpty);
 
       // 3. Switch to Intermediate (already Proficient) and tap Log Practice -> checkbox does NOT offer to downgrade Proficient!
-      await tester.tap(
-        find.byKey(const Key('levelTab_rider_balanced_halt_Intermediate')),
+      final intermediate = find.byKey(
+        const Key('levelTab_rider_balanced_halt_Intermediate'),
       );
+      await tester.ensureVisible(intermediate);
       await tester.pumpAndSettle();
+      await tester.tap(intermediate);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(intermediate).selected, isTrue);
       await tester.ensureVisible(logPracticeBtn);
       await tester.tap(logPracticeBtn);
       await tester.pumpAndSettle();

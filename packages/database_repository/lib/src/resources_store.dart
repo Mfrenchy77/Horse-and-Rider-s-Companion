@@ -37,6 +37,12 @@ abstract interface class ResourcesStore {
   /// Deletes [resource] online. A missing resource is already deleted.
   Future<void> deleteResource({required Resource resource});
 
+  /// Applies one comment to the latest thread and returns the saved Resource.
+  Future<Resource> saveComment({
+    required Comment comment,
+    required bool isEdit,
+  });
+
   /// Toggles a comment vote atomically and returns the updated [Comment].
   Future<Comment> rateComment({
     required String resourceId,

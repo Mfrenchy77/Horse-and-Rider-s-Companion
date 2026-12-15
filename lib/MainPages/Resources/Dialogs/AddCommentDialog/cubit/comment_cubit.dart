@@ -25,6 +25,8 @@ class CommentCubit extends Cubit<CommentState> {
   }
 
   final ResourcesStore _resourceRepository;
+  // Reuse the ID when a send is retried after an uncertain acknowledgement.
+  late final _newCommentId = ViewUtils.createId();
 
   void setEdit({required bool isEdit}) => emit(state.copyWith(isEdit: isEdit));
 
@@ -33,62 +35,45 @@ class CommentCubit extends Cubit<CommentState> {
 
   /// Create or update a comment.
   Future<void> sendComment() async {
+    if (isClosed || state.status == CommentStatus.loading) return;
     final res = state.resource;
-    if (res == null) {
-      emit(state.copyWith(status: CommentStatus.initial));
-      AppLogger.warning(
-        LogCategory.resources,
-        'Cannot send comment: resource is null',
-      );
+    if (res == null || (res.id?.trim().isEmpty ?? true)) {
+      emit(state.copyWith(status: CommentStatus.resourceDeleted));
       return;
     }
 
     emit(state.copyWith(status: CommentStatus.loading));
 
-    // Work on a copy, never mutate in-place
-    final comments = List<Comment>.from(res.comments ?? const <Comment>[]);
-
-    if (state.isEdit && state.comment != null) {
-      // EDIT: replace existing
-      final idx = comments.indexWhere((c) => c.id == state.comment!.id);
-      if (idx != -1) {
-        comments[idx] = state.comment!.copyWith(
-          comment: state.commentMessage.trim(), // JSON string
-          editedDate: DateTime.now(),
-          // keep user/rating/parentId/resourceId as-is
-        );
-      } else {
-        AppLogger.warning(
-          LogCategory.resources,
-          'Edit requested for missing comment; appending instead',
-        );
-        comments.add(
-          state.comment!.copyWith(
-            comment: state.commentMessage.trim(),
+    final body = state.commentMessage.trim();
+    final comment = state.isEdit
+        ? state.comment?.copyWith(
+            resourceId: res.id,
+            comment: body,
             editedDate: DateTime.now(),
-          ),
-        );
-      }
-    } else {
-      // NEW or REPLY: parentId = parent comment id (if replying), else null
-      final newComment = Comment(
-        id: ViewUtils.createId(),
-        parentId: state.comment?.id,
-        comment: state.commentMessage.trim(), // JSON string
-        usersWhoRated: <BaseListItem>[],
-        rating: 0,
-        editedDate: null,
-        user: _createUser(),
-        date: DateTime.now(),
-        resourceId: res.id,
-      );
-      comments.add(newComment);
+          )
+        : Comment(
+            id: _newCommentId,
+            parentId: state.comment?.id,
+            comment: body,
+            usersWhoRated: <BaseListItem>[],
+            rating: 0,
+            editedDate: null,
+            user: _createUser(),
+            date: DateTime.now(),
+            resourceId: res.id,
+          );
+    if (comment == null ||
+        (state.comment != null &&
+            (state.comment!.id?.trim().isEmpty ?? true))) {
+      emit(state.copyWith(status: CommentStatus.commentDeleted));
+      return;
     }
 
-    final updatedResource = res.copyWith(comments: comments);
-
     try {
-      await _resourceRepository.updateResource(resource: updatedResource);
+      final updatedResource = await _resourceRepository.saveComment(
+        comment: comment,
+        isEdit: state.isEdit,
+      );
       if (!isClosed) {
         emit(
           state.copyWith(
@@ -104,7 +89,15 @@ class CommentCubit extends Cubit<CommentState> {
         error: e,
         stackTrace: stackTrace,
       );
-      if (!isClosed) emit(state.copyWith(status: CommentStatus.initial));
+      if (isClosed) return;
+      final status = switch (e) {
+        RepositoryException(code: 'comment-not-found') =>
+          CommentStatus.commentDeleted,
+        RepositoryException(kind: RepositoryFailureKind.notFound) =>
+          CommentStatus.resourceDeleted,
+        _ => CommentStatus.failure,
+      };
+      emit(state.copyWith(status: status));
     }
   }
 

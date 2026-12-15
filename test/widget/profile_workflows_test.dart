@@ -295,7 +295,11 @@ void main() {
           value: harness.cubit,
           child: MaterialApp(
             theme: mainThemeDark,
-            home: SkillTreeV2View(repository: repo),
+            // Recording permissions appear on a skill, not the overview.
+            home: SkillTreeV2View(
+              repository: repo,
+              initialSkillId: 'horse.mounted.jumping',
+            ),
           ),
         ),
       );

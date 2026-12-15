@@ -595,6 +595,89 @@ void main() {
     expect(find.text('Rider logbook'), findsOneWidget);
   });
 
+  testWidgets('horse logbook keeps failed entries and confirms removal', (
+    tester,
+  ) async {
+    final harness = await AppTestHarness.create();
+    addTearDown(harness.close);
+    const email = 'rider@example.com';
+    final horse = HorseProfile(
+      id: 'atlas',
+      name: 'Atlas',
+      currentOwnerId: email,
+    );
+    harness.cubit.emit(
+      harness.cubit.state.copyWith(
+        isGuest: false,
+        usersProfile: RiderProfile(id: 'rider', email: email, name: 'Morgan'),
+        user: const User(id: 'rider', email: email, name: 'Morgan'),
+        horseProfile: horse,
+      ),
+    );
+    final entries = [
+      BaseListItem(
+        id: 'session',
+        name: 'Ground poles',
+        parentId: email,
+        isSelected: true,
+        riderLog: const RiderLogDetails(
+          type: RiderLogType.training,
+          shared: true,
+        ),
+      ),
+    ];
+    final repository = _SharedRepository();
+    when(() => repository.history(any())).thenAnswer((_) async => entries);
+    var attempts = 0;
+    when(() => repository.submit(any())).thenAnswer((_) async {
+      if (++attempts == 1) throw const ConnectionFailure('Try again later.');
+      entries.clear();
+      return {'status': 'deleted'};
+    });
+    await tester.pumpWidget(
+      RepositoryProvider<ConnectionRepository>.value(
+        value: repository,
+        child: BlocProvider.value(
+          value: harness.cubit,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => LogViewDialog(
+                name: horse.name,
+                horseId: horse.id,
+                notes: horse.notes,
+                isRider: false,
+                appContext: context,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> remove({bool cancel = false}) async {
+      final card = find.text('Ground poles');
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete entry'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('both logbooks'), findsOneWidget);
+      await tester.tap(find.text(cancel ? 'Cancel' : 'Delete'));
+      await tester.pumpAndSettle();
+    }
+
+    await remove(cancel: true);
+    expect(attempts, 0);
+    expect(find.byType(SnackBar), findsNothing);
+    await remove();
+    expect(find.text('Try again later.'), findsOneWidget);
+    expect(find.text('Entry deleted.'), findsNothing);
+    await remove();
+    expect(attempts, 2);
+    expect(find.text('Ground poles'), findsNothing);
+    expect(find.text('Entry deleted.'), findsOneWidget);
+  });
+
   testWidgets('rider deletes a shared logbook entry without provider errors', (
     tester,
   ) async {
@@ -630,9 +713,8 @@ void main() {
     when(
       () => repository.watchJournal('rider'),
     ).thenAnswer((_) => Stream.value(const []));
-    when(
-      () => repository.submit(any()),
-    ).thenAnswer((_) async => {'status': 'deleted'});
+    final ack = Completer<Map<String, dynamic>>();
+    when(() => repository.submit(any())).thenAnswer((_) => ack.future);
 
     await tester.pumpWidget(
       RepositoryProvider<ConnectionRepository>.value(
@@ -660,6 +742,11 @@ void main() {
     expect(find.text('Delete this entry?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
+
+    expect(find.text('Entry deleted.'), findsNothing);
+    ack.complete({'status': 'deleted'});
+    await tester.pumpAndSettle();
+    expect(find.text('Entry deleted.'), findsOneWidget);
 
     verify(
       () => repository.submit({
