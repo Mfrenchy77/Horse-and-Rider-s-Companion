@@ -39,10 +39,10 @@ class _DictionarySuggestionDialogState
   final _reason = TextEditingController();
   final _name = TextEditingController();
   final _structuredControllers = <String, TextEditingController>{};
-  late final DictionaryStructuredFields _baseFields = widget.entry != null
+  late DictionaryStructuredFields _baseFields = widget.entry != null
       ? DictionaryStructuredFields.fromEntry(widget.entry!)
       : const DictionaryStructuredFields();
-  final _id = DictionaryRepository.newSubmissionId();
+  String _id = DictionaryRepository.newSubmissionId();
   final _selectedCategories = <String>{};
 
   final _phaseNotifier = ValueNotifier<DictionarySubmissionPhase>(
@@ -57,6 +57,10 @@ class _DictionarySuggestionDialogState
   MediaStorageRepository? _resolvedStorage;
   bool _done = false;
   bool _reviewingChanges = false;
+  bool _initializedIdentity = false;
+  String? _lastIdentityUid;
+  bool? _lastCanContribute;
+  int _identityEpoch = 0;
 
   bool get _isImprovementMode => widget.entry != null;
 
@@ -65,6 +69,58 @@ class _DictionarySuggestionDialogState
     super.didChangeDependencies();
     _resolvedStorage ??=
         widget.mediaStorage ?? context.read<MediaStorageRepository?>();
+    final identity = DictionaryContributorIdentity.watch(context);
+    if (!_initializedIdentity) {
+      _initializedIdentity = true;
+      _lastIdentityUid = identity.uid;
+      _lastCanContribute = identity.canContribute;
+    } else if (_lastIdentityUid != identity.uid ||
+        _lastCanContribute != identity.canContribute) {
+      _resetForIdentityChange(identity);
+    }
+  }
+
+  void _resetForIdentityChange(DictionaryContributorIdentity identity) {
+    _lastIdentityUid = identity.uid;
+    _lastCanContribute = identity.canContribute;
+    _identityEpoch += 1;
+    if (!_done) {
+      _cleanupTempUploads();
+    }
+    for (final img in _images) {
+      img.dispose();
+    }
+    _images = [];
+    _id = DictionaryRepository.newSubmissionId();
+    _done = false;
+    _reviewingChanges = false;
+    _term.text = widget.entry?.term ?? '';
+    _customCategory.clear();
+    _reason.clear();
+    _name.clear();
+    _selectedCategories.clear();
+    _baseFields = widget.entry != null
+        ? DictionaryStructuredFields.fromEntry(widget.entry!)
+        : const DictionaryStructuredFields();
+    for (final spec in DictionaryStructuredFields.specs) {
+      _structuredControllers[spec.key]?.text = _isImprovementMode
+          ? _baseFields.displayTextFor(spec.key)
+          : '';
+    }
+    _uploadBusyNotifier.value = false;
+    _rightsConfirmedNotifier.value = false;
+    _recognitionConsentNotifier.value = false;
+    _errorNotifier.value = null;
+    _phaseNotifier.value = DictionarySubmissionPhase.editing;
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (identity.canContribute) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (DictionaryContributorIdentity.read(context).canContribute) {
+          widget.repository.warmUpSubmissionVerification();
+        }
+      });
+    }
   }
 
   @override
@@ -247,19 +303,34 @@ class _DictionarySuggestionDialogState
       };
     }
 
+    final submitUid = identity.uid;
+    final submitEpoch = _identityEpoch;
+
     _errorNotifier.value = null;
     _phaseNotifier.value = DictionarySubmissionPhase.submitting;
     await yieldForPaintedFrame();
-    if (!mounted) return;
+    if (!mounted ||
+        _identityEpoch != submitEpoch ||
+        DictionaryContributorIdentity.read(context).uid != submitUid) {
+      return;
+    }
 
     try {
       await widget.repository.call('submitDictionarySuggestion', payload);
-      if (!mounted) return;
+      if (!mounted ||
+          _identityEpoch != submitEpoch ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       _done = true;
       FocusManager.instance.primaryFocus?.unfocus();
       _phaseNotifier.value = DictionarySubmissionPhase.submitted;
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted ||
+          _identityEpoch != submitEpoch ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       _errorNotifier.value = _cleanError(error);
       _phaseNotifier.value = DictionarySubmissionPhase.editing;
     }
@@ -428,12 +499,19 @@ class _DictionarySuggestionDialogState
           ),
           const SizedBox(height: 12),
           DictionaryImagePickerSection(
+            key: ValueKey(
+              'suggestionImgPicker_imp_${identity.uid}_$_identityEpoch',
+            ),
             uid: identity.uid,
             submissionId: _id,
             items: _images,
             mediaStorage: widget.mediaStorage,
             pickImages: widget.pickImages,
-            onItemsChanged: (next) => setState(() => _images = next),
+            onItemsChanged: (next) {
+              final capturedEpoch = _identityEpoch;
+              if (!mounted || _identityEpoch != capturedEpoch) return;
+              setState(() => _images = next);
+            },
             onBusyChanged: (isBusy) {
               if (isBusy != _uploadBusyNotifier.value) {
                 _uploadBusyNotifier.value = isBusy;
@@ -668,12 +746,19 @@ class _DictionarySuggestionDialogState
               },
             ),
           DictionaryImagePickerSection(
+            key: ValueKey(
+              'suggestionImgPicker_new_${identity.uid}_$_identityEpoch',
+            ),
             uid: identity.uid,
             submissionId: _id,
             items: _images,
             mediaStorage: widget.mediaStorage,
             pickImages: widget.pickImages,
-            onItemsChanged: (next) => setState(() => _images = next),
+            onItemsChanged: (next) {
+              final capturedEpoch = _identityEpoch;
+              if (!mounted || _identityEpoch != capturedEpoch) return;
+              setState(() => _images = next);
+            },
             onBusyChanged: (isBusy) {
               if (isBusy != _uploadBusyNotifier.value) {
                 _uploadBusyNotifier.value = isBusy;

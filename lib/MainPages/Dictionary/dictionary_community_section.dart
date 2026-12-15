@@ -324,6 +324,7 @@ class _DictionaryCommunitySectionState
   final Set<String> _expandedReplies = {};
   final Map<String, TextEditingController> _replyControllers = {};
   final Map<String, String> _pendingReplyOpIds = {};
+  final Map<String, int> _replyReqGen = {};
   StreamSubscription<int>? _invalidationSub;
   int _postsRequestGen = 0;
   int _activityGen = 0;
@@ -488,9 +489,11 @@ class _DictionaryCommunitySectionState
     final targetEntryId = widget.entry.id;
     final reqGen = ++_postsRequestGen;
     final desiredPageSize = preserveDepth ? math.max(6, _posts.length) : 6;
+    _replyReqGen.clear();
     setState(() {
       _loading = true;
       _loadingMore = false;
+      _loadingMoreReplies.clear();
       _error = null;
     });
     try {
@@ -688,11 +691,14 @@ class _DictionaryCommunitySectionState
     DictionaryCommunityPost post, {
     bool preserveDepth = false,
   }) async {
-    final reqGen = _postsRequestGen;
+    final postsGen = _postsRequestGen;
+    final replyGen = (_replyReqGen[post.postId] ?? 0) + 1;
+    _replyReqGen[post.postId] = replyGen;
     final existingCount = _repliesByPostId[post.postId]?.length ?? 0;
     final desiredPageSize = preserveDepth ? math.max(25, existingCount) : 25;
     setState(() {
       _loadingReplies.add(post.postId);
+      _loadingMoreReplies.remove(post.postId);
       _replyErrorByPostId.remove(post.postId);
     });
     try {
@@ -700,7 +706,11 @@ class _DictionaryCommunitySectionState
         post.postId,
         pageSize: desiredPageSize,
       );
-      if (!mounted || reqGen != _postsRequestGen) return;
+      if (!mounted ||
+          postsGen != _postsRequestGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       setState(() {
         _loadingReplies.remove(post.postId);
         _repliesByPostId[post.postId] = page.items;
@@ -710,7 +720,11 @@ class _DictionaryCommunitySectionState
       final uid = DictionaryContributorIdentity.read(context).uid;
       await _loadActivity(uid, const [], page.items);
     } catch (err) {
-      if (!mounted || reqGen != _postsRequestGen) return;
+      if (!mounted ||
+          postsGen != _postsRequestGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       setState(() {
         _loadingReplies.remove(post.postId);
         _replyErrorByPostId[post.postId] =
@@ -724,6 +738,8 @@ class _DictionaryCommunitySectionState
         !(_repliesHasMoreByPostId[post.postId] ?? false)) {
       return;
     }
+    final postsGen = _postsRequestGen;
+    final replyGen = _replyReqGen[post.postId] ?? 0;
     setState(() {
       _loadingMoreReplies.add(post.postId);
       _replyErrorByPostId.remove(post.postId);
@@ -733,7 +749,11 @@ class _DictionaryCommunitySectionState
         post.postId,
         cursor: _repliesCursorByPostId[post.postId],
       );
-      if (!mounted) return;
+      if (!mounted ||
+          postsGen != _postsRequestGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       final existing = _repliesByPostId[post.postId] ?? const [];
       final seen = {for (final r in existing) r.replyId};
       setState(() {
@@ -749,7 +769,11 @@ class _DictionaryCommunitySectionState
       final uid = DictionaryContributorIdentity.read(context).uid;
       await _loadActivity(uid, const [], page.items);
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted ||
+          postsGen != _postsRequestGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       setState(() {
         _loadingMoreReplies.remove(post.postId);
         _replyErrorByPostId[post.postId] =
@@ -806,6 +830,8 @@ class _DictionaryCommunitySectionState
     final body = controller.text.trim();
     if (body.isEmpty) return;
 
+    final submitUid = identity.uid;
+    final submittedBody = body;
     final opId = _pendingReplyOpIds.putIfAbsent(
       post.postId,
       () => newCommunityOperationId('rep'),
@@ -817,20 +843,45 @@ class _DictionaryCommunitySectionState
         body: body,
         displayName: identity.resolvedPublicDisplayName,
       );
-      _pendingReplyOpIds.remove(post.postId);
-      controller.clear();
       if (!mounted) return;
-      final page = await widget.communityStore.loadRepliesPage(post.postId);
-      if (!mounted) return;
+      final currentUid = DictionaryContributorIdentity.read(context).uid;
+      final sameOwner = _loadedUid == submitUid && currentUid == submitUid;
+      if (sameOwner &&
+          _pendingReplyOpIds[post.postId] == opId &&
+          controller.text.trim() == submittedBody) {
+        _pendingReplyOpIds.remove(post.postId);
+        controller.clear();
+      }
+      if (!sameOwner) return;
+      final postsGen = _postsRequestGen;
+      final replyGen = (_replyReqGen[post.postId] ?? 0) + 1;
+      _replyReqGen[post.postId] = replyGen;
+      final existingCount = _repliesByPostId[post.postId]?.length ?? 0;
+      final page = await widget.communityStore.loadRepliesPage(
+        post.postId,
+        pageSize: math.max(25, existingCount),
+      );
+      if (!mounted ||
+          postsGen != _postsRequestGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0) ||
+          _loadedUid != submitUid ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       setState(() {
+        _loadingMoreReplies.remove(post.postId);
         _repliesByPostId[post.postId] = page.items;
         _repliesHasMoreByPostId[post.postId] = page.hasMore;
         _repliesCursorByPostId[post.postId] = page.nextCursor;
       });
-      await _reloadCountAndActivity();
-      await _loadActivity(identity.uid, const [], page.items);
+      await _reloadCountAndActivity(preserveDepth: true);
+      await _loadActivity(submitUid, const [], page.items);
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted ||
+          _loadedUid != submitUid ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(err.toString().replaceFirst('Bad state: ', ''))),
       );
@@ -1194,7 +1245,11 @@ class _DictionaryCommunitySectionState
                         : '${post.replyCount} replies',
                   ),
                 ),
-                if (isOwn && widget.config.enabled && !post.contentLocked)
+                if (isOwn &&
+                    widget.config.enabled &&
+                    !post.contentLocked &&
+                    post.reviewStatus != 'incorporated' &&
+                    post.incorporatedRevision == null)
                   TextButton(
                     key: Key('communityEditBtn_${post.postId}'),
                     onPressed: () => _openCompose(

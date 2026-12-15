@@ -49,9 +49,11 @@ class _DictionaryTermRequestsDialogState
   final Map<String, Object?> _repliesCursor = {};
   final Map<String, String> _replyErrorByPost = {};
   final Set<String> _loadingReplies = {};
+  final Set<String> _loadingMoreReplies = {};
   final Set<String> _expandedReplies = {};
   final Map<String, TextEditingController> _replyControllers = {};
   final Map<String, String> _pendingReplyOps = {};
+  final Map<String, int> _replyReqGen = {};
   StreamSubscription<int>? _invalidationSub;
   StreamSubscription<DictionaryCommunityConfig>? _configSub;
   late DictionaryCommunityConfig _config = widget.config;
@@ -169,9 +171,11 @@ class _DictionaryTermRequestsDialogState
   }) async {
     final reqGen = ++_loadGen;
     final desiredPageSize = preserveDepth ? math.max(10, _posts.length) : 10;
+    _replyReqGen.clear();
     setState(() {
       _loading = true;
       _loadingMore = false;
+      _loadingMoreReplies.clear();
       _error = null;
     });
     try {
@@ -211,13 +215,14 @@ class _DictionaryTermRequestsDialogState
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore) return;
+    final reqGen = _loadGen;
     setState(() => _loadingMore = true);
     try {
       final page = await widget.communityStore.loadPosts(
         targetScope: 'new_term',
         cursor: _cursor,
       );
-      if (!mounted) return;
+      if (!mounted || reqGen != _loadGen) return;
       final seen = {for (final p in _posts) p.postId};
       final combined = [
         ..._posts,
@@ -236,7 +241,7 @@ class _DictionaryTermRequestsDialogState
       }
       await _loadActivity(page.items);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || reqGen != _loadGen) return;
       setState(() => _loadingMore = false);
     }
   }
@@ -317,10 +322,13 @@ class _DictionaryTermRequestsDialogState
     bool preserveDepth = false,
   }) async {
     final reqGen = _loadGen;
+    final replyGen = (_replyReqGen[post.postId] ?? 0) + 1;
+    _replyReqGen[post.postId] = replyGen;
     final existingCount = _repliesByPost[post.postId]?.length ?? 0;
     final desiredPageSize = preserveDepth ? math.max(25, existingCount) : 25;
     setState(() {
       _loadingReplies.add(post.postId);
+      _loadingMoreReplies.remove(post.postId);
       _replyErrorByPost.remove(post.postId);
     });
     try {
@@ -328,7 +336,11 @@ class _DictionaryTermRequestsDialogState
         post.postId,
         pageSize: desiredPageSize,
       );
-      if (!mounted || reqGen != _loadGen) return;
+      if (!mounted ||
+          reqGen != _loadGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       setState(() {
         _loadingReplies.remove(post.postId);
         _repliesByPost[post.postId] = page.items;
@@ -337,7 +349,11 @@ class _DictionaryTermRequestsDialogState
       });
       await _loadActivity(const [], page.items);
     } catch (err) {
-      if (!mounted || reqGen != _loadGen) return;
+      if (!mounted ||
+          reqGen != _loadGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       setState(() {
         _loadingReplies.remove(post.postId);
         _replyErrorByPost[post.postId] =
@@ -347,17 +363,30 @@ class _DictionaryTermRequestsDialogState
   }
 
   Future<void> _loadMoreReplies(DictionaryCommunityPost post) async {
-    if (!(_repliesHasMore[post.postId] ?? false)) return;
-    setState(() => _replyErrorByPost.remove(post.postId));
+    if (_loadingMoreReplies.contains(post.postId) ||
+        !(_repliesHasMore[post.postId] ?? false)) {
+      return;
+    }
+    final reqGen = _loadGen;
+    final replyGen = _replyReqGen[post.postId] ?? 0;
+    setState(() {
+      _loadingMoreReplies.add(post.postId);
+      _replyErrorByPost.remove(post.postId);
+    });
     try {
       final page = await widget.communityStore.loadRepliesPage(
         post.postId,
         cursor: _repliesCursor[post.postId],
       );
-      if (!mounted) return;
+      if (!mounted ||
+          reqGen != _loadGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       final existing = _repliesByPost[post.postId] ?? const [];
       final seen = {for (final r in existing) r.replyId};
       setState(() {
+        _loadingMoreReplies.remove(post.postId);
         _repliesByPost[post.postId] = [
           ...existing,
           for (final r in page.items)
@@ -368,8 +397,13 @@ class _DictionaryTermRequestsDialogState
       });
       await _loadActivity(const [], page.items);
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted ||
+          reqGen != _loadGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0)) {
+        return;
+      }
       setState(() {
+        _loadingMoreReplies.remove(post.postId);
         _replyErrorByPost[post.postId] =
             'Could not load more replies: ${err.toString().replaceFirst('Bad state: ', '')}';
       });
@@ -405,6 +439,8 @@ class _DictionaryTermRequestsDialogState
     );
     final body = ctrl.text.trim();
     if (body.isEmpty) return;
+    final submitUid = identity.uid;
+    final submittedBody = body;
     final opId = _pendingReplyOps.putIfAbsent(
       post.postId,
       () => newCommunityOperationId('reqrep'),
@@ -416,20 +452,45 @@ class _DictionaryTermRequestsDialogState
         body: body,
         displayName: identity.resolvedPublicDisplayName,
       );
-      _pendingReplyOps.remove(post.postId);
-      ctrl.clear();
       if (!mounted) return;
-      final page = await widget.communityStore.loadRepliesPage(post.postId);
-      if (!mounted) return;
+      final currentUid = DictionaryContributorIdentity.read(context).uid;
+      final sameOwner = _loadedUid == submitUid && currentUid == submitUid;
+      if (sameOwner &&
+          _pendingReplyOps[post.postId] == opId &&
+          ctrl.text.trim() == submittedBody) {
+        _pendingReplyOps.remove(post.postId);
+        ctrl.clear();
+      }
+      if (!sameOwner) return;
+      final reqGen = _loadGen;
+      final replyGen = (_replyReqGen[post.postId] ?? 0) + 1;
+      _replyReqGen[post.postId] = replyGen;
+      final existingCount = _repliesByPost[post.postId]?.length ?? 0;
+      final page = await widget.communityStore.loadRepliesPage(
+        post.postId,
+        pageSize: math.max(25, existingCount),
+      );
+      if (!mounted ||
+          reqGen != _loadGen ||
+          replyGen != (_replyReqGen[post.postId] ?? 0) ||
+          _loadedUid != submitUid ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       setState(() {
+        _loadingMoreReplies.remove(post.postId);
         _repliesByPost[post.postId] = page.items;
         _repliesHasMore[post.postId] = page.hasMore;
         _repliesCursor[post.postId] = page.nextCursor;
       });
-      await _load();
+      await _load(preserveDepth: true);
       await _loadActivity(const [], page.items);
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted ||
+          _loadedUid != submitUid ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(err.toString().replaceFirst('Bad state: ', ''))),
       );
@@ -648,7 +709,11 @@ class _DictionaryTermRequestsDialogState
                 icon: const Icon(Icons.reply_outlined, size: 16),
                 label: Text('${post.replyCount} replies'),
               ),
-              if (isOwn && _config.enabled && !post.contentLocked)
+              if (isOwn &&
+                  _config.enabled &&
+                  !post.contentLocked &&
+                  post.reviewStatus != 'incorporated' &&
+                  post.incorporatedRevision == null)
                 TextButton(
                   key: Key('termReqEditBtn_${post.postId}'),
                   onPressed: () => _openSuggest(existingPost: post),

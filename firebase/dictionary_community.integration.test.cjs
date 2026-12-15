@@ -912,3 +912,134 @@ test('Real Firestore Emulator Slice 3 C3–C6: consent attributions, revision lo
   assert.equal(recRes.rankingConfigVersion, 9);
   assert.equal((await db.collection('DictionaryConfig').doc('community').get()).data().enabled, false);
 });
+
+test('Real Firestore Emulator editorial re-review: feedback-only save preserves old revision and direct Mark-rev-reviewed publish succeeds', async () => {
+  const community = dictionaryCommunityHandler(db);
+  const moderate = moderateDictionaryCommunityHandler(db);
+  const edit = editDictionary(db);
+  const adminToken = {uid: 'admin_rerev', token: {admin: true, email_verified: true, name: 'Matt'}};
+
+  await moderate({
+    auth: adminToken,
+    data: {action: 'set_community_config', enabled: true, minPrimaryVotes: 5},
+  });
+
+  for (const id of ['rerev-save-only', 'rerev-direct-pub']) {
+    await db.collection('DictionaryEntries').doc(id).set({
+      id,
+      slug: id,
+      term: id,
+      definition: `Baseline wording for ${id}.`,
+      categories: ['Riding'],
+      contextual: false,
+      status: 'published',
+      revision: 1,
+    });
+    const created = await community(req(`u_${id}`, 'Rerev Member', {
+      action: 'create_post',
+      operationId: op(`u_${id}`),
+      kind: 'definition',
+      targetScope: 'meaning',
+      meaningId: id,
+      definition: `Initial wording for ${id}.`,
+      creditConsent: true,
+    }));
+    await edit({
+      auth: adminToken,
+      data: {
+        action: 'save',
+        id,
+        expectedRevision: 1,
+        communityPostIds: [created.postId],
+        communityPostRevisions: {[created.postId]: 1},
+        incorporationNote: 'Initial saved note.',
+        entry: {
+          id,
+          slug: id,
+          term: id,
+          definition: `Reviewed wording for ${id}.`,
+          categories: ['Riding'],
+          contextual: false,
+        },
+      },
+    });
+    await community(req(`u_${id}`, 'Rerev Member', {
+      action: 'edit_post',
+      postId: created.postId,
+      expectedContentRevision: 1,
+      definition: `Updated wording v2 for ${id}.`,
+    }));
+
+    if (id === 'rerev-save-only') {
+      // Editing feedback while still passing old reviewed rev 1 preserves rev 1 without silently accepting v2.
+      await edit({
+        auth: adminToken,
+        data: {
+          action: 'save',
+          id,
+          expectedRevision: 2,
+          communityPostIds: [created.postId],
+          communityPostRevisions: {[created.postId]: 1},
+          incorporationNote: '',
+          entry: {
+            id,
+            slug: id,
+            term: id,
+            definition: `Reviewed wording for ${id}.`,
+            categories: ['Riding'],
+            contextual: false,
+          },
+        },
+      });
+      const draftSnap = (await db.collection('DictionaryDrafts').doc(id).get()).data();
+      assert.equal(draftSnap.communityPostRevisions[created.postId], 1);
+      assert.equal(draftSnap.incorporationNote, null);
+      // Stale publish remains blocked at rev 1.
+      await assert.rejects(
+          () => edit({
+            auth: adminToken,
+            data: {
+              action: 'publish',
+              id,
+              expectedRevision: 3,
+              communityPostIds: [created.postId],
+              communityPostRevisions: {[created.postId]: 1},
+              entry: {
+                id,
+                slug: id,
+                term: id,
+                definition: `Reviewed wording for ${id}.`,
+                categories: ['Riding'],
+                contextual: false,
+              },
+            },
+          }),
+          {code: 'aborted'},
+      );
+    } else {
+      // Direct publish after explicitly reviewing rev 2 succeeds without an extra save round-trip.
+      await edit({
+        auth: adminToken,
+        data: {
+          action: 'publish',
+          id,
+          expectedRevision: 2,
+          communityPostIds: [created.postId],
+          communityPostRevisions: {[created.postId]: 2},
+          incorporationNote: '',
+          entry: {
+            id,
+            slug: id,
+            term: id,
+            definition: `Adopted v2 wording for ${id}.`,
+            categories: ['Riding'],
+            contextual: false,
+          },
+        },
+      });
+      const postAfter = (await db.collection('DictionaryCommunityPosts').doc(created.postId).get()).data();
+      assert.equal(postAfter.reviewStatus, 'incorporated');
+      assert.equal(postAfter.incorporatedRevision, 3);
+    }
+  }
+});

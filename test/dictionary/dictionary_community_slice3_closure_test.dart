@@ -13,9 +13,11 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_pa
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_compose_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_section.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_image_contribution_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_my_contributions_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_suggestion_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_term_requests_dialog.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 
@@ -720,4 +722,403 @@ void main() {
       });
     },
   );
+
+  testWidgets(
+    'Private suggestion & image contribution dialogs isolate unsent state on A->B switch and keep same-account retries',
+    (tester) async {
+      DictionaryRepository.invalidateCache();
+      final harness = await AppTestHarness.create();
+      addTearDown(harness.close);
+      final entry = DictionaryEntry({
+        'id': 'half-halt',
+        'slug': 'half-halt',
+        'term': 'Half-Halt',
+        'definition': 'Original baseline wording.',
+        'categories': ['Riding'],
+        'revision': 1,
+        'status': 'published',
+      });
+
+      final trackingStore = _RetryFailingDictionaryStore(
+        publishedEntries: [entry],
+      );
+      final repo = DictionaryRepository(store: trackingStore);
+
+      void signInUser(String uid, String name) {
+        harness.cubit.emit(
+          harness.cubit.state.copyWith(
+            isGuest: false,
+            usersProfile: RiderProfile(
+              id: uid,
+              email: '$uid@example.com',
+              name: name,
+            ),
+            user: User(
+              id: uid,
+              email: '$uid@example.com',
+              name: name,
+              isGuest: false,
+              emailVerified: true,
+            ),
+          ),
+        );
+      }
+
+      // 1. Improvement suggestion dialog + A -> guest -> B reset + same-account retry preservation
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(900, 960);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      signInUser('uid-a', 'Alpha');
+      await tester.pumpWidget(
+        BlocProvider<AppCubit>.value(
+          value: harness.cubit,
+          child: MaterialApp(
+            theme: mainThemeDark,
+            home: Scaffold(
+              body: DictionarySuggestionDialog(
+                repository: repo,
+                entry: entry,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('suggestionReasonField')),
+        'Alpha private correction note',
+      );
+      final consentFinder = find.byKey(
+        const Key('dictionaryRecognitionConsentCheckbox'),
+      );
+      await tester.ensureVisible(consentFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(consentFinder);
+      await tester.pumpAndSettle();
+
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(isGuest: true, user: User.empty),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha private correction note'), findsNothing);
+
+      signInUser('uid-b', 'Beta');
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha private correction note'), findsNothing);
+      final consentCheckbox = tester.widget<CheckboxListTile>(
+        find.byKey(const Key('dictionaryRecognitionConsentCheckbox')),
+      );
+      expect(consentCheckbox.value, isFalse);
+
+      // Same-account transient failure retains Beta's typed text & submissionId across retry.
+      await tester.enterText(
+        find.byKey(const Key('suggestionReasonField')),
+        'Beta private retry note',
+      );
+      final defField = find.byKey(const Key('suggestionField_definition'));
+      await tester.ensureVisible(defField);
+      await tester.enterText(defField, 'Updated wording by Beta.');
+      await tester.pumpAndSettle();
+      final submitBtn = find.byKey(
+        const Key('dictionarySubmitSuggestionButton'),
+      );
+      await tester.ensureVisible(submitBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(submitBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Beta private retry note'), findsOneWidget);
+      expect(trackingStore.executedActions.length, 1);
+      final firstId = trackingStore.executedActions.single.$2['submissionId'];
+      expect(firstId, isNotNull);
+
+      await tester.ensureVisible(submitBtn);
+      await tester.tap(submitBtn);
+      await tester.pumpAndSettle();
+      expect(trackingStore.executedActions.length, 2);
+      expect(trackingStore.executedActions.last.$2['submissionId'], firstId);
+
+      // 2. Private image contribution dialog A -> guest -> B reset
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      signInUser('uid-a', 'Alpha');
+      await tester.pumpWidget(
+        BlocProvider<AppCubit>.value(
+          value: harness.cubit,
+          child: MaterialApp(
+            theme: mainThemeDark,
+            home: Scaffold(
+              body: DictionaryImageContributionDialog(
+                repository: repo,
+                entry: entry,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('imageContributionNoteField')),
+        'Alpha secret image caption',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha secret image caption'), findsOneWidget);
+
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(isGuest: true, user: User.empty),
+      );
+      await tester.pumpAndSettle();
+      signInUser('uid-b', 'Beta');
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha secret image caption'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Delayed reply/pagination races guard account switches, moderation invalidations, and incorporated Edit visibility',
+    (tester) async {
+      final harness = await AppTestHarness.create();
+      addTearDown(harness.close);
+      final entry = DictionaryEntry({
+        'id': 'half-halt',
+        'slug': 'half-halt',
+        'term': 'Half-Halt',
+        'definition': 'Rebalancing aid.',
+        'categories': ['Riding'],
+        'revision': 2,
+        'status': 'published',
+      });
+
+      final delayedReplyCompleter = Completer<void>();
+      final delayedLoadMoreRepliesCompleter =
+          Completer<DictionaryCommunityRepliesPage>();
+
+      final store = _RaceCommunityStore(
+        replyCompleter: delayedReplyCompleter,
+        loadMoreRepliesCompleter: delayedLoadMoreRepliesCompleter,
+        config: const DictionaryCommunityConfig(enabled: true),
+        posts: const [
+          DictionaryCommunityPost(
+            postId: 'p_open',
+            kind: 'note',
+            targetScope: 'meaning',
+            meaningId: 'half-halt',
+            conversationKey: 'meaning:half-halt',
+            authorDisplayName: 'Author',
+            body: 'Open question.',
+            replyCount: 3,
+          ),
+          DictionaryCommunityPost(
+            postId: 'p_inc',
+            kind: 'definition',
+            targetScope: 'meaning',
+            meaningId: 'half-halt',
+            conversationKey: 'meaning:half-halt',
+            authorDisplayName: 'Alpha',
+            definition: 'Incorporated wording.',
+            reviewStatus: 'incorporated',
+            incorporatedRevision: 2,
+          ),
+        ],
+        postAuthorsByPostId: const {'p_inc': 'uid-a'},
+        initialReplies: const [
+          DictionaryCommunityReply(
+            replyId: 'r1',
+            postId: 'p_open',
+            authorDisplayName: 'Author',
+            body: 'First visible reply',
+          ),
+          DictionaryCommunityReply(
+            replyId: 'r2',
+            postId: 'p_open',
+            authorDisplayName: 'Author',
+            body: 'Reply to be hidden',
+          ),
+        ],
+      );
+
+      void signInUser(String uid, String name) {
+        harness.cubit.emit(
+          harness.cubit.state.copyWith(
+            isGuest: false,
+            usersProfile: RiderProfile(id: uid, email: '$uid@example.com', name: name),
+            user: User(
+              id: uid,
+              email: '$uid@example.com',
+              name: name,
+              isGuest: false,
+              emailVerified: true,
+            ),
+          ),
+        );
+      }
+
+      signInUser('uid-a', 'Alpha');
+      await tester.pumpWidget(
+        BlocProvider<AppCubit>.value(
+          value: harness.cubit,
+          child: MaterialApp(
+            theme: mainThemeDark,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: DictionaryCommunitySection(
+                  communityStore: store,
+                  entry: entry,
+                  config: const DictionaryCommunityConfig(enabled: true),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Expand Community section -> incorporated post must NOT show Edit.
+      await tester.tap(find.text('Community'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('communityEditBtn_p_inc')), findsNothing);
+
+      // Expand replies on p_open and start delayed Load more replies.
+      final repliesBtn = find.byKey(const Key('communityRepliesBtn_p_open'));
+      await tester.ensureVisible(repliesBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(repliesBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Reply to be hidden'), findsOneWidget);
+
+      final loadMoreBtn = find.text('Load more replies');
+      await tester.ensureVisible(loadMoreBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(loadMoreBtn);
+      await tester.pump();
+
+      // Invalidation removes hidden r2 BEFORE old loadMoreReplies completes.
+      store
+        ..overrideReplies = const [
+          DictionaryCommunityReply(
+            replyId: 'r1',
+            postId: 'p_open',
+            authorDisplayName: 'Author',
+            body: 'First visible reply',
+          ),
+        ]
+        ..overrideHasMore = false
+        ..bumpInvalidationForTest();
+      await tester.pumpAndSettle();
+      expect(find.text('Reply to be hidden'), findsNothing);
+
+      // Complete stale pagination containing removed reply -> must remain excluded.
+      delayedLoadMoreRepliesCompleter.complete(
+        const DictionaryCommunityRepliesPage(
+          items: [
+            DictionaryCommunityReply(
+              replyId: 'r2',
+              postId: 'p_open',
+              authorDisplayName: 'Author',
+              body: 'Reply to be hidden',
+            ),
+          ],
+          hasMore: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Reply to be hidden'), findsNothing);
+
+      // Delayed createReply by Alpha while switching to Beta must NOT clear Beta's draft.
+      final replyInput = find.byKey(const Key('communityReplyInput_p_open'));
+      await tester.ensureVisible(replyInput);
+      await tester.enterText(replyInput, 'Alpha delayed reply');
+      final replySubmit = find.byKey(const Key('communityReplySubmit_p_open'));
+      await tester.ensureVisible(replySubmit);
+      await tester.tap(replySubmit);
+      await tester.pump();
+
+      signInUser('uid-b', 'Beta');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(replyInput);
+      await tester.enterText(replyInput, 'Beta unsent reply text');
+      await tester.pump();
+
+      delayedReplyCompleter.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Beta unsent reply text'), findsOneWidget);
+    },
+  );
+}
+
+class _RetryFailingDictionaryStore extends InMemoryDictionaryStore {
+  _RetryFailingDictionaryStore({required super.publishedEntries});
+
+  int _submitCalls = 0;
+
+  @override
+  Future<void> executeAction(
+    String actionName,
+    Map<String, dynamic> data,
+  ) async {
+    if (actionName == 'submitDictionarySuggestion' && _submitCalls++ == 0) {
+      await super.executeAction(actionName, data);
+      throw StateError('Transient error, please retry.');
+    }
+    return super.executeAction(actionName, data);
+  }
+}
+
+class _RaceCommunityStore extends InMemoryDictionaryCommunityStore {
+  _RaceCommunityStore({
+    required this.replyCompleter,
+    required this.loadMoreRepliesCompleter,
+    required List<DictionaryCommunityReply> initialReplies,
+    super.config,
+    super.posts,
+    super.postAuthorsByPostId,
+  }) : overrideReplies = initialReplies;
+
+  final Completer<void> replyCompleter;
+  final Completer<DictionaryCommunityRepliesPage> loadMoreRepliesCompleter;
+  List<DictionaryCommunityReply> overrideReplies;
+  bool overrideHasMore = true;
+
+  final _invCtrl = StreamController<int>.broadcast();
+  int _invSeq = 0;
+
+  void bumpInvalidationForTest() {
+    _invCtrl.add(++_invSeq);
+  }
+
+  @override
+  Stream<int> watchPostsInvalidation({
+    List<String> meaningIds = const [],
+    String? groupId,
+    String? targetScope,
+    int watchLimit = 30,
+  }) => _invCtrl.stream;
+
+  @override
+  Future<String> createReply({
+    required String operationId,
+    required String postId,
+    required String body,
+    String? displayName,
+  }) async {
+    await replyCompleter.future;
+    return 'rep_delayed';
+  }
+
+  @override
+  Future<DictionaryCommunityRepliesPage> loadRepliesPage(
+    String postId, {
+    int pageSize = 25,
+    Object? cursor,
+  }) async {
+    if (cursor != null) {
+      return loadMoreRepliesCompleter.future;
+    }
+    return DictionaryCommunityRepliesPage(
+      items: overrideReplies,
+      hasMore: overrideHasMore,
+      nextCursor: overrideHasMore ? 'cursor_1' : null,
+    );
+  }
 }

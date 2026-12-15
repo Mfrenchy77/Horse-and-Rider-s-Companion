@@ -1553,17 +1553,33 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
                 `Community post "${pid}" is at content revision ${liveContentRev}. Pass reviewed content revisions in communityPostRevisions.`,
             );
           }
-          if (requestedPostRev != null && Number(requestedPostRev) !== liveContentRev) {
-            throw new HttpsError(
-                'aborted',
-                `Community post "${pid}" was updated to revision ${liveContentRev} before saving. Reload and review the latest wording.`,
-            );
-          }
-          if (action === 'publish' && draftPostRev != null && Number(draftPostRev) !== liveContentRev) {
-            throw new HttpsError(
-                'aborted',
-                `Community post "${pid}" changed after this draft was saved. Re-review the latest wording before publishing.`,
-            );
+          if (action === 'save') {
+            // Allow saving unrelated draft or feedback edits while keeping the
+            // prior draftPostRev un-endorsed, without silently accepting newer wording.
+            if (requestedPostRev != null &&
+                Number(requestedPostRev) !== liveContentRev &&
+                (draftPostRev == null || Number(requestedPostRev) !== Number(draftPostRev))) {
+              throw new HttpsError(
+                  'aborted',
+                  `Community post "${pid}" was updated to revision ${liveContentRev} before saving. Reload and review the latest wording.`,
+              );
+            }
+          } else if (action === 'publish') {
+            const reviewedPostRev = requestedPostRev != null ?
+              Number(requestedPostRev) :
+              (draftPostRev != null ? Number(draftPostRev) : null);
+            if (reviewedPostRev == null && liveContentRev > 1) {
+              throw new HttpsError(
+                  'failed-precondition',
+                  `Community post "${pid}" is at content revision ${liveContentRev}. Pass reviewed content revisions in communityPostRevisions.`,
+              );
+            }
+            if (reviewedPostRev != null && reviewedPostRev !== liveContentRev) {
+              throw new HttpsError(
+                  'aborted',
+                  `Community post "${pid}" was updated to revision ${liveContentRev}. Re-review the latest wording before publishing.`,
+              );
+            }
           }
           const postScope = postData.targetScope || 'meaning';
           const postKind = postData.kind || 'definition';

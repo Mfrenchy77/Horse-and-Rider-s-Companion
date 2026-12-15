@@ -44,7 +44,7 @@ class _DictionaryImageContributionDialogState
   final _form = GlobalKey<FormState>();
   final _noteController = TextEditingController();
   final _publicNameController = TextEditingController();
-  final _submissionId = DictionaryRepository.newSubmissionId();
+  String _submissionId = DictionaryRepository.newSubmissionId();
 
   final _phaseNotifier = ValueNotifier<DictionarySubmissionPhase>(
     DictionarySubmissionPhase.editing,
@@ -57,6 +57,10 @@ class _DictionaryImageContributionDialogState
   List<CommunityPendingImage> _images = [];
   MediaStorageRepository? _resolvedStorage;
   bool _done = false;
+  bool _initializedIdentity = false;
+  String? _lastIdentityUid;
+  bool? _lastCanContribute;
+  int _identityEpoch = 0;
 
   @override
   void initState() {
@@ -77,6 +81,46 @@ class _DictionaryImageContributionDialogState
     super.didChangeDependencies();
     _resolvedStorage ??=
         widget.mediaStorage ?? context.read<MediaStorageRepository?>();
+    final identity = DictionaryContributorIdentity.watch(context);
+    if (!_initializedIdentity) {
+      _initializedIdentity = true;
+      _lastIdentityUid = identity.uid;
+      _lastCanContribute = identity.canContribute;
+    } else if (_lastIdentityUid != identity.uid ||
+        _lastCanContribute != identity.canContribute) {
+      _resetForIdentityChange(identity);
+    }
+  }
+
+  void _resetForIdentityChange(DictionaryContributorIdentity identity) {
+    _lastIdentityUid = identity.uid;
+    _lastCanContribute = identity.canContribute;
+    _identityEpoch += 1;
+    if (!_done) {
+      _cleanupTempUploads();
+    }
+    for (final img in _images) {
+      img.dispose();
+    }
+    _images = [];
+    _submissionId = DictionaryRepository.newSubmissionId();
+    _done = false;
+    _noteController.clear();
+    _publicNameController.clear();
+    _uploadBusyNotifier.value = false;
+    _rightsConfirmedNotifier.value = false;
+    _recognitionConsentNotifier.value = false;
+    _errorNotifier.value = null;
+    _phaseNotifier.value = DictionarySubmissionPhase.editing;
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (identity.canContribute) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (DictionaryContributorIdentity.read(context).canContribute) {
+          widget.repository.warmUpSubmissionVerification();
+        }
+      });
+    }
   }
 
   @override
@@ -157,19 +201,33 @@ class _DictionaryImageContributionDialogState
 
     // Show submitting state synchronously before yielding a frame for App Check
     // and network work so the button responds on pointer-up.
+    final submitUid = identity.uid;
+    final submitEpoch = _identityEpoch;
     _errorNotifier.value = null;
     _phaseNotifier.value = DictionarySubmissionPhase.submitting;
     await yieldForPaintedFrame();
-    if (!mounted) return;
+    if (!mounted ||
+        _identityEpoch != submitEpoch ||
+        DictionaryContributorIdentity.read(context).uid != submitUid) {
+      return;
+    }
 
     try {
       await widget.repository.call('submitDictionarySuggestion', payload);
-      if (!mounted) return;
+      if (!mounted ||
+          _identityEpoch != submitEpoch ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       _done = true;
       FocusManager.instance.primaryFocus?.unfocus();
       _phaseNotifier.value = DictionarySubmissionPhase.submitted;
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted ||
+          _identityEpoch != submitEpoch ||
+          DictionaryContributorIdentity.read(context).uid != submitUid) {
+        return;
+      }
       _errorNotifier.value = _cleanError(error);
       _phaseNotifier.value = DictionarySubmissionPhase.editing;
     }
@@ -200,13 +258,18 @@ class _DictionaryImageContributionDialogState
             ).textTheme.bodySmall?.copyWith(color: secondaryColor),
           ),
           DictionaryImagePickerSection(
+            key: ValueKey('imageContribPicker_${identity.uid}_$_identityEpoch'),
             uid: identity.uid,
             submissionId: _submissionId,
             items: _images,
             mediaStorage: widget.mediaStorage,
             pickImages: widget.pickImages,
             processImage: widget.processImage,
-            onItemsChanged: (next) => setState(() => _images = next),
+            onItemsChanged: (next) {
+              final capturedEpoch = _identityEpoch;
+              if (!mounted || _identityEpoch != capturedEpoch) return;
+              setState(() => _images = next);
+            },
             onBusyChanged: (isBusy) {
               if (isBusy != _uploadBusyNotifier.value) {
                 _uploadBusyNotifier.value = isBusy;
