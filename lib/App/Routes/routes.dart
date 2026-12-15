@@ -15,6 +15,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_admin_pa
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_moderator_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
 import 'package:horseandriderscompanion/MainPages/Invitations/invite_page.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Privacy%20Policy/privacy_policy_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
@@ -46,6 +47,18 @@ class Routes {
     final skillTreeNavigatorKey = GlobalKey<NavigatorState>();
     final resourcesNavigatorKey = GlobalKey<NavigatorState>();
     final dictionaryNavigatorKey = GlobalKey<NavigatorState>();
+    final shellNavigationEvents = ShellNavigationNotifier();
+    final rootShellObserver = ShellNavigatorObserver(shellNavigationEvents);
+    final profileShellObserver = ShellNavigatorObserver(shellNavigationEvents);
+    final skillTreeShellObserver = ShellNavigatorObserver(
+      shellNavigationEvents,
+    );
+    final resourcesShellObserver = ShellNavigatorObserver(
+      shellNavigationEvents,
+    );
+    final dictionaryShellObserver = ShellNavigatorObserver(
+      shellNavigationEvents,
+    );
 
     // ── Observers (your existing behavior) ───────────────────────────────────
     final routeObserver = RouteObserverWithCallback(
@@ -147,7 +160,7 @@ class Routes {
     );
 
     return GoRouter(
-      observers: [routeObserver],
+      observers: [routeObserver, rootShellObserver],
       navigatorKey: routeNavigatorKey,
       initialLocation: ProfilePage.path,
       routes: <RouteBase>[
@@ -200,7 +213,23 @@ class Routes {
                 GoRouterState state,
                 StatefulNavigationShell navigationShell,
               ) {
-                return NavigationView(child: navigationShell);
+                return NavigationView(
+                  rootNavigatorKey: routeNavigatorKey,
+                  branchNavigatorKeys: [
+                    profileNavigatorKey,
+                    skillTreeNavigatorKey,
+                    resourcesNavigatorKey,
+                    dictionaryNavigatorKey,
+                  ],
+                  branchObservers: [
+                    profileShellObserver,
+                    skillTreeShellObserver,
+                    resourcesShellObserver,
+                    dictionaryShellObserver,
+                  ],
+                  navigationEvents: shellNavigationEvents,
+                  child: navigationShell,
+                );
               },
 
           // Our container that slides branch Navigators left/right
@@ -219,7 +248,7 @@ class Routes {
           branches: [
             // ── Branch 0: Profile ────────────────────────────────────────────
             StatefulShellBranch(
-              observers: [routeObserverProfile],
+              observers: [routeObserverProfile, profileShellObserver],
               navigatorKey: profileNavigatorKey,
               routes: <RouteBase>[
                 GoRoute(
@@ -315,7 +344,7 @@ class Routes {
 
             // ── Branch 1: Skill Tree ─────────────────────────────────────
             StatefulShellBranch(
-              observers: [routeObserverSkillTree],
+              observers: [routeObserverSkillTree, skillTreeShellObserver],
               navigatorKey: skillTreeNavigatorKey,
               routes: <RouteBase>[
                 GoRoute(
@@ -387,7 +416,7 @@ class Routes {
 
             // ── Branch 2: Resources (NOW with sliding to comments/web) ───────
             StatefulShellBranch(
-              observers: [routeObserverResources],
+              observers: [routeObserverResources, resourcesShellObserver],
               navigatorKey: resourcesNavigatorKey,
               routes: <RouteBase>[
                 GoRoute(
@@ -484,7 +513,7 @@ class Routes {
 
             // ── Branch 3: Dictionary ─────────────────────────────────────────
             StatefulShellBranch(
-              observers: [routeObserverDictionary],
+              observers: [routeObserverDictionary, dictionaryShellObserver],
               navigatorKey: dictionaryNavigatorKey,
               routes: <RouteBase>[
                 GoRoute(
@@ -664,7 +693,13 @@ class _BranchSlideContainerState extends State<BranchSlideContainer> {
                     excluding: !isActive,
                     child: IgnorePointer(
                       ignoring: !isActive,
-                      child: TickerMode(enabled: isActive, child: navigator),
+                      child: TickerMode(
+                        enabled: isActive,
+                        child: NavigationBranchScope(
+                          branchIndex: index,
+                          child: navigator,
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -18,6 +18,7 @@ import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shell_page_toolbar.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
@@ -1859,6 +1860,413 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
       }
+    },
+  );
+
+  testWidgets(
+    'Increment 1: settled Back clears after Settings->Resources->Back and go(/), '
+    'stays consistent on Horse Profile, and scopes ShellTopBarController',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 860);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      when(() => horseRepo.getHorseProfileById(id: 'atlas')).thenAnswer(
+        (_) => Stream.value(HorseProfile(id: 'atlas', name: 'Atlas')),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+
+      final backBtn = find.byKey(const Key('desktopTopNavBackButton'));
+
+      // 1. Settings -> Resources -> top Back -> Home leaves no stale Back.
+      router.goNamed(SettingsView.name);
+      await pumpFrames(tester);
+      expect(backBtn.hitTestable(), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('desktopNavDestination_2')));
+      await pumpFrames(tester);
+      expect(backBtn.hitTestable(), findsOneWidget);
+
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+      expect(backBtn.hitTestable(), findsNothing);
+
+      // 2. Settings -> direct router.go('/') clears leading Back.
+      router.goNamed(SettingsView.name);
+      await pumpFrames(tester);
+      expect(backBtn.hitTestable(), findsOneWidget);
+      router.go(ProfilePage.path);
+      await pumpFrames(tester);
+      expect(router.canPop(), isFalse);
+      expect(backBtn.hitTestable(), findsNothing);
+
+      // 3. Active Horse Profile preselected before round trip matches after.
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isForRider: false,
+          horseId: 'atlas',
+          horseProfile: HorseProfile(id: 'atlas', name: 'Atlas'),
+        ),
+      );
+      router.go('/Horse_Profile/atlas');
+      await pumpFrames(tester);
+      final beforeBackVisible = backBtn.evaluate().isNotEmpty;
+      final beforeCanPop = router.canPop();
+      expect(beforeBackVisible, isTrue);
+
+      await tester.tap(find.byKey(const Key('desktopNavDestination_2')));
+      await pumpFrames(tester);
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/Horse_Profile/atlas',
+      );
+      expect(appCubit.state.isForRider, isFalse);
+      expect(router.canPop(), beforeCanPop);
+      expect(backBtn.evaluate().isNotEmpty, beforeBackVisible);
+
+      // Reset back to Rider Home.
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+
+      // 4. ShellTopBarController isolates retained offstage branches,
+      // disposed widgets, switched accounts, and snapshot mutations.
+      router.go(SkillTreePage.path);
+      await pumpFrames(tester);
+      final skillElement = tester.element(find.byType(SkillTreeV2View));
+      final skillController = NavigationShellScope.controllerOf(skillElement)!;
+      var offstageCalls = 0;
+      final offstageToken = Object();
+      skillController.registerBackHandler(offstageToken, () {
+        offstageCalls++;
+        return true;
+      });
+
+      await tester.tap(find.byKey(const Key('desktopNavDestination_2')));
+      await pumpFrames(tester);
+      expect(skillElement.mounted, isTrue);
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      skillController.unregisterBackHandler(offstageToken);
+      expect(offstageCalls, 0);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+
+      // Unit-level scoping checks: account invalidation, dead widgets,
+      // self-unregistering snapshot safety.
+      final unitController = ShellTopBarController()
+        ..setActiveContext(
+          branchIndex: 1,
+          routeToken: 'route-a',
+          accountKey: 'acct-a',
+        );
+      addTearDown(unitController.dispose);
+      var alive = true;
+      final tDead = Object();
+      var deadCalls = 0;
+      unitController.registerBackHandler(
+        tDead,
+        () {
+          deadCalls++;
+          return true;
+        },
+        branchIndex: 1,
+        routeToken: 'route-a',
+        accountKey: 'acct-a',
+        isAlive: () => alive,
+      );
+      alive = false;
+      expect(await unitController.handleBack(), isFalse);
+      expect(deadCalls, 0);
+
+      final tAcct = Object();
+      var acctCalls = 0;
+      unitController
+        ..registerBackHandler(
+          tAcct,
+          () {
+            acctCalls++;
+            return true;
+          },
+          branchIndex: 1,
+          routeToken: 'route-a',
+          accountKey: 'acct-a',
+        )
+        ..setActiveContext(
+          branchIndex: 1,
+          routeToken: 'route-a',
+          accountKey: 'acct-b',
+        );
+      expect(await unitController.handleBack(), isFalse);
+      unitController.setActiveContext(
+        branchIndex: 1,
+        routeToken: 'route-a',
+        accountKey: 'acct-a',
+      );
+      // Switching back to acct-a keeps the invalidated old handler inactive.
+      expect(await unitController.handleBack(), isFalse);
+      expect(acctCalls, 0);
+
+      final tSelf = Object();
+      var selfCalls = 0;
+      unitController.registerBackHandler(
+        tSelf,
+        () {
+          selfCalls++;
+          unitController.unregisterBackHandler(tSelf);
+          return false;
+        },
+        branchIndex: 1,
+        routeToken: 'route-a',
+        accountKey: 'acct-a',
+      );
+      expect(await unitController.handleBack(), isFalse);
+      expect(selfCalls, 1);
+    },
+  );
+
+  testWidgets(
+    'Increment 1: Search Resources exposes single focusable node, Sort '
+    'avoids duplicate label, overflow >= 48px, and narrow Escape returns focus',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final items = List.generate(
+        6,
+        (i) => Resource(
+          id: 'res-$i',
+          name: i == 0 ? 'Balanced Halt Transitions' : 'Other $i',
+          description: 'Walk calmly into a balanced halt.',
+          type: ResourceType.article,
+          lastEditBy: 'Alex',
+          lastEditDate: DateTime.utc(2026, 12, 10),
+        ),
+      );
+      when(resourcesRepo.getResources).thenAnswer((_) => Stream.value(items));
+      appCubit.emit(
+        appCubit.state.copyWith(resources: items, hasResourceCatalogue: true),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+
+      // Single Search semantics node with tap action & >=48 overflow box.
+      final searchSemantics = tester.getSemantics(
+        find.bySemanticsLabel('Search Resources'),
+      );
+      final searchData = searchSemantics.getSemanticsData();
+      expect(searchData.hasAction(ui.SemanticsAction.tap), isTrue);
+      expect(
+        searchData.flagsCollection.isFocused != ui.Tristate.none,
+        isTrue,
+      );
+      final overflowSize = tester.getSize(
+        find.byKey(const Key('resourcesOverflowMenu')),
+      );
+      expect(overflowSize.width, greaterThanOrEqualTo(48));
+      expect(overflowSize.height, greaterThanOrEqualTo(48));
+
+      // Sort announces label once without duplicate child text.
+      final sortSemantics = tester.getSemantics(
+        find.byKey(const Key('resourcesSortControl')),
+      );
+      expect(
+        sortSemantics.getSemanticsData().label,
+        'Sort resources, currently Most Recent',
+      );
+
+      // Narrow viewports (390 & 899 @ 2.0x) restore focus on Escape.
+      for (final width in [390.0, 899.0]) {
+        tester.view.physicalSize = Size(width, 844);
+        await tester.pumpWidget(
+          buildApp(router, theme: mainThemeDark, textScale: 2),
+        );
+        await pumpFrames(tester);
+        expect(find.bySemanticsLabel('Search Resources'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('appBarSearchButton')));
+        await pumpFrames(tester);
+        await tester.enterText(find.byType(TextField), 'Bal');
+        await pumpFrames(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await pumpFrames(tester);
+        expect(appCubit.state.isSearch, isFalse);
+        expect(appCubit.state.resourceSearchQuery, isEmpty);
+        final iconNode = Focus.of(
+          tester.element(
+            find
+                .descendant(
+                  of: find.byKey(const Key('appBarSearchButton')),
+                  matching: find.byType(Icon),
+                )
+                .first,
+          ),
+        );
+        expect(iconNode.hasFocus, isTrue);
+      }
+    },
+  );
+
+  testWidgets(
+    'Increment 1: Skill Tree desktop Back handles My Skills, Matrix, '
+    'Horse browse, difficulty selection, and linked-skill origin cleanly',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 860);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      v2Repo = SkillTreeV2Repository(
+        store: InMemorySkillTreeV2Store(
+          families: const [
+            SkillFamily(
+              id: 'rider.in_hand.haltering_leading',
+              subject: SkillSubject.rider,
+              realm: SkillCategory.In_Hand,
+              name: 'Haltering & Leading',
+              description: 'Safe haltering and leading.',
+            ),
+            SkillFamily(
+              id: 'horse.in_hand.leading',
+              subject: SkillSubject.horse,
+              realm: SkillCategory.In_Hand,
+              name: 'Leading Horse',
+              description: 'Calm leading in hand.',
+            ),
+          ],
+          skills: const [
+            CurriculumSkill(
+              id: 'rider.in_hand.leading',
+              subject: SkillSubject.rider,
+              realm: SkillCategory.In_Hand,
+              familyId: 'rider.in_hand.haltering_leading',
+              name: 'Rider Leading',
+              summary: 'Lead calmly.',
+              purpose: 'Safety.',
+              availableLevels: [
+                DifficultyState.Introductory,
+                DifficultyState.Intermediate,
+              ],
+              levels: {
+                DifficultyState.Introductory: SkillLevelDefinition(
+                  overview: 'Intro overview',
+                  learning: 'Intro learning',
+                  proficient: 'Intro proficient',
+                ),
+                DifficultyState.Intermediate: SkillLevelDefinition(
+                  overview: 'Inter overview',
+                  learning: 'Inter learning',
+                  proficient: 'Inter proficient',
+                ),
+              },
+            ),
+            CurriculumSkill(
+              id: 'horse.in_hand.leading',
+              subject: SkillSubject.horse,
+              realm: SkillCategory.In_Hand,
+              familyId: 'horse.in_hand.leading',
+              name: 'Horse Leading',
+              summary: 'Follows handler cues.',
+              purpose: 'Safety.',
+              availableLevels: [DifficultyState.Introductory],
+              levels: {
+                DifficultyState.Introductory: SkillLevelDefinition(
+                  overview: 'Horse intro',
+                  learning: 'Horse learning',
+                  proficient: 'Horse proficient',
+                ),
+              },
+            ),
+          ],
+        ),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+
+      final backBtn = find.byKey(const Key('desktopTopNavBackButton'));
+
+      // 1. Linked-skill origin opens selected skill & difficulty, and Back
+      // goes cleanly back to Home.
+      SkillTreePage.openSkill(
+        router,
+        'rider.in_hand.leading',
+        level: DifficultyState.Intermediate,
+      );
+      await pumpFrames(tester);
+      expect(find.text('Inter overview'), findsOneWidget);
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+
+      // 2. Explore -> My Skills -> top Back -> Explore -> top Back -> Home.
+      router.go(SkillTreePage.path);
+      await pumpFrames(tester);
+      await tester.tap(find.text('My Skills'));
+      await pumpFrames(tester);
+      expect(find.text('My Skills'), findsNWidgets(2));
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        SkillTreePage.path,
+      );
+      expect(find.text('My Skills'), findsOneWidget);
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+
+      // 3. Linked Horse browse from Rider mode opens Horse browse notice +
+      // level and installs local history; Back returns to Rider, then Home.
+      router.go(SkillTreePage.path);
+      await pumpFrames(tester);
+      SkillTreePage.openSkill(router, 'horse.in_hand.leading');
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('skillTreeV2HorseBrowseNotice')),
+        findsOneWidget,
+      );
+      expect(find.text('Horse intro'), findsOneWidget);
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        SkillTreePage.path,
+      );
+      expect(
+        find.byKey(const Key('skillTreeV2HorseBrowseNotice')),
+        findsNothing,
+      );
+      await tester.tap(backBtn);
+      await pumpFrames(tester);
+      expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
     },
   );
 }

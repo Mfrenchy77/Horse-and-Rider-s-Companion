@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 
 class AppBarSearchButton extends StatelessWidget {
-  const AppBarSearchButton({super.key});
+  const AppBarSearchButton({super.key, this.focusNode});
+
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -14,11 +16,19 @@ class AppBarSearchButton extends StatelessWidget {
           previous.skillTreeNavigation != current.skillTreeNavigation,
       builder: (context, state) {
         final cubit = context.read<AppCubit>();
+        final label = _searchText(state);
         return Visibility(
           visible: !state.isSearch,
-          child: Tooltip(
-            message: _searchText(state),
+          child: Semantics(
+            label: label,
             child: IconButton(
+              focusNode: focusNode,
+              tooltip: label,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
               icon: const Icon(Icons.search),
               onPressed: cubit.search,
             ),
@@ -30,7 +40,9 @@ class AppBarSearchButton extends StatelessWidget {
 }
 
 String _searchText(AppState state) {
-  return state.pageStatus == AppPageStatus.resource
+  return state.index == 2 ||
+          state.pageStatus == AppPageStatus.resource ||
+          state.pageStatus == AppPageStatus.resourceList
       ? 'Search Resources'
       : state.skillTreeNavigation == SkillTreeNavigation.SkillList
       ? 'Search Skills'

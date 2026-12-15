@@ -26,9 +26,20 @@ import 'package:horseandriderscompanion/Utilities/Constants/color_constants.dart
 /// The branch slide transition itself lives inside `BranchSlideContainer` so
 /// navigation controls stay stationary above/below the animated content.
 class NavigationView extends StatefulWidget {
-  const NavigationView({super.key, required this.child});
+  const NavigationView({
+    super.key,
+    required this.child,
+    this.rootNavigatorKey,
+    this.branchNavigatorKeys = const <GlobalKey<NavigatorState>>[],
+    this.branchObservers = const <ShellNavigatorObserver>[],
+    this.navigationEvents,
+  });
 
   final StatefulNavigationShell child;
+  final GlobalKey<NavigatorState>? rootNavigatorKey;
+  final List<GlobalKey<NavigatorState>> branchNavigatorKeys;
+  final List<ShellNavigatorObserver> branchObservers;
+  final Listenable? navigationEvents;
 
   static const double mediumScreenWidth = 600;
   static const double largeScreenWidth = 1024;
@@ -38,11 +49,34 @@ class NavigationView extends StatefulWidget {
   State<NavigationView> createState() => _NavigationViewState();
 }
 
+class _SettledNavState {
+  const _SettledNavState({
+    required this.branchIndex,
+    required this.location,
+    required this.canPop,
+    required this.showLeadingBack,
+    required this.activeRouteToken,
+    required this.rootNavigator,
+    required this.activeBranchNavigator,
+  });
+
+  final int branchIndex;
+  final String location;
+  final bool canPop;
+  final bool showLeadingBack;
+  final Object? activeRouteToken;
+  final NavigatorState? rootNavigator;
+  final NavigatorState? activeBranchNavigator;
+}
+
 class _NavigationViewState extends State<NavigationView> {
   String? _promptedVerificationEmail;
   final bool _onboardingDialogOpen = false;
   late int _lastHandledHomeReturnNonce;
   final ShellTopBarController _topBarController = ShellTopBarController();
+  GoRouter? _observedRouter;
+  Listenable? _observedNavEvents;
+  bool _settledSyncScheduled = false;
 
   @override
   void initState() {
@@ -54,33 +88,191 @@ class _NavigationViewState extends State<NavigationView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.maybeOf(context);
+    if (!identical(_observedRouter, router)) {
+      final oldRouter = _observedRouter;
+      oldRouter?.routerDelegate.removeListener(_onNavigationSourceChanged);
+      oldRouter?.routeInformationProvider.removeListener(
+        _onNavigationSourceChanged,
+      );
+      _observedRouter = router;
+      _observedRouter?.routerDelegate.addListener(_onNavigationSourceChanged);
+      _observedRouter?.routeInformationProvider.addListener(
+        _onNavigationSourceChanged,
+      );
+    }
+    if (!identical(_observedNavEvents, widget.navigationEvents)) {
+      _observedNavEvents?.removeListener(_onNavigationSourceChanged);
+      _observedNavEvents = widget.navigationEvents;
+      _observedNavEvents?.addListener(_onNavigationSourceChanged);
+    }
+    _scheduleSettledNavigationSync();
+  }
+
+  @override
   void dispose() {
+    _observedRouter?.routerDelegate.removeListener(_onNavigationSourceChanged);
+    _observedRouter?.routeInformationProvider.removeListener(
+      _onNavigationSourceChanged,
+    );
+    _observedNavEvents?.removeListener(_onNavigationSourceChanged);
     _topBarController.dispose();
     super.dispose();
   }
 
-  void _handleTopNavBack(BuildContext context) {
-    if (_topBarController.handleBack()) return;
+  (int, String, bool, bool, Object?, String)? _lastSettledSignature;
+
+  void _onNavigationSourceChanged() {
+    _scheduleSettledNavigationSync();
+  }
+
+  void _scheduleSettledNavigationSync() {
+    if (!mounted || _settledSyncScheduled) return;
+    _settledSyncScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _settledSyncScheduled = false;
+      if (!mounted) return;
+      final router = GoRouter.maybeOf(context);
+      final appState = context.read<AppCubit>().state;
+      final settled = _resolveSettledNavState(router, appState);
+      final accountKey = _accountKeyFor(appState);
+      _syncTopBarControllerContext(settled, appState);
+      final nextSignature = (
+        settled.branchIndex,
+        settled.location,
+        settled.canPop,
+        settled.showLeadingBack,
+        settled.activeRouteToken,
+        accountKey,
+      );
+      if (_lastSettledSignature != nextSignature) {
+        _lastSettledSignature = nextSignature;
+        setState(() {});
+      }
+    });
+  }
+
+  String _accountKeyFor(AppState appState) {
+    if (appState.isGuest || appState.user.isEmpty) {
+      return 'guest';
+    }
+    return appState.user.id;
+  }
+
+  void _syncTopBarControllerContext(
+    _SettledNavState settled,
+    AppState appState,
+  ) {
+    _topBarController.setActiveContext(
+      branchIndex: settled.branchIndex,
+      routeToken: settled.activeRouteToken,
+      accountKey: _accountKeyFor(appState),
+    );
+  }
+
+  _SettledNavState _resolveSettledNavState(
+    GoRouter? router,
+    AppState appState,
+  ) {
+    final branchIndex = widget.child.currentIndex;
+    final rootNavigator = widget.rootNavigatorKey?.currentState;
+    final activeBranchNavigator =
+        branchIndex >= 0 && branchIndex < widget.branchNavigatorKeys.length
+        ? widget.branchNavigatorKeys[branchIndex].currentState
+        : null;
+    final activeRouteToken =
+        branchIndex >= 0 && branchIndex < widget.branchObservers.length
+        ? widget.branchObservers[branchIndex].topRoute
+        : null;
+
+    final delegatePath =
+        router?.routerDelegate.currentConfiguration.uri.path ?? '';
+    final infoPath = router?.routeInformationProvider.value.uri.path ?? '';
+    final location = delegatePath.isNotEmpty ? delegatePath : infoPath;
+
+    final hasShellKeys =
+        widget.rootNavigatorKey != null ||
+        widget.branchNavigatorKeys.isNotEmpty;
+    final canPop = hasShellKeys
+        ? (rootNavigator?.canPop() ?? false) ||
+              (activeBranchNavigator?.canPop() ?? false) ||
+              (router?.canPop() ?? false)
+        : (router?.canPop() ?? false);
+
+    final isHorseHome =
+        !appState.isForRider &&
+        appState.horseId.isNotEmpty &&
+        location == '/Horse_Profile/${appState.horseId}' &&
+        !canPop;
+    final showLeadingBack =
+        branchIndex != 0 ||
+        canPop ||
+        (location != ProfilePage.path && !isHorseHome);
+
+    return _SettledNavState(
+      branchIndex: branchIndex,
+      location: location,
+      canPop: canPop,
+      showLeadingBack: showLeadingBack,
+      activeRouteToken: activeRouteToken,
+      rootNavigator: rootNavigator,
+      activeBranchNavigator: activeBranchNavigator,
+    );
+  }
+
+  Future<void> _handleTopNavBack(BuildContext context) async {
+    if (!mounted) return;
     final router = GoRouter.of(context);
-    if (router.canPop()) {
-      router.pop();
+    final cubit = context.read<AppCubit>();
+    if (await _topBarController.handleBack()) {
+      _scheduleSettledNavigationSync();
       return;
     }
-    final location = router.routeInformationProvider.value.uri.path;
+    if (!mounted) return;
+    final settled = _resolveSettledNavState(router, cubit.state);
+
+    if (settled.rootNavigator != null && settled.rootNavigator!.canPop()) {
+      await settled.rootNavigator!.maybePop();
+      _scheduleSettledNavigationSync();
+      return;
+    }
+    if (settled.activeBranchNavigator != null &&
+        settled.activeBranchNavigator!.canPop()) {
+      await settled.activeBranchNavigator!.maybePop();
+      _scheduleSettledNavigationSync();
+      return;
+    }
+    if (router.canPop()) {
+      await router.routerDelegate.popRoute();
+      _scheduleSettledNavigationSync();
+      return;
+    }
+
+    final location = settled.location;
     if (location.startsWith('${DictionaryPage.path}/')) {
       router.go(DictionaryPage.path);
+      _scheduleSettledNavigationSync();
       return;
     }
     if (location.startsWith('${ResourcesPage.path}/')) {
       router.go(ResourcesPage.path);
+      _scheduleSettledNavigationSync();
       return;
     }
-    context.read<AppCubit>().backPressed();
+    cubit.backPressed();
+    _scheduleSettledNavigationSync();
   }
 
   @override
   void didUpdateWidget(covariant NavigationView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(_observedNavEvents, widget.navigationEvents)) {
+      _observedNavEvents?.removeListener(_onNavigationSourceChanged);
+      _observedNavEvents = widget.navigationEvents;
+      _observedNavEvents?.addListener(_onNavigationSourceChanged);
+    }
     final index = widget.child.currentIndex;
     if (index != oldWidget.child.currentIndex) {
       final cubit = context.read<AppCubit>();
@@ -96,6 +288,7 @@ class _NavigationViewState extends State<NavigationView> {
             cubit.setDictionary();
         }
       }
+      _scheduleSettledNavigationSync();
     }
   }
 
@@ -110,6 +303,7 @@ class _NavigationViewState extends State<NavigationView> {
     // even with reduced motion (zero settle delay).
     widget.child.goBranch(index);
     context.read<AppCubit>().changeIndex(index);
+    _scheduleSettledNavigationSync();
     SchedulerBinding.instance.addPostFrameCallback((_) {
       GuestSpotlightTour.notifyNavBranchSelected(index);
     });
@@ -171,20 +365,22 @@ class _NavigationViewState extends State<NavigationView> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AppCubit>();
-    final isForRider = context.select((AppCubit c) => c.state.isForRider);
-    final horseId = context.select((AppCubit c) => c.state.horseId);
+    final (isForRider, _, accountKey) = context.select(
+      (AppCubit c) => (
+        c.state.isForRider,
+        c.state.horseId,
+        _accountKeyFor(c.state),
+      ),
+    );
     final router = GoRouter.of(context);
-    final location = router.routeInformationProvider.value.uri.path;
-    final canPop = router.canPop();
-    final isHorseHome =
-        !isForRider &&
-        horseId.isNotEmpty &&
-        location == '/Horse_Profile/$horseId' &&
-        !canPop;
-    final showLeadingBack =
-        widget.child.currentIndex != 0 ||
-        canPop ||
-        (location != ProfilePage.path && !isHorseHome);
+    final appState = cubit.state;
+    final settled = _resolveSettledNavState(router, appState);
+    final showLeadingBack = settled.showLeadingBack;
+    _topBarController.setActiveContext(
+      branchIndex: settled.branchIndex,
+      routeToken: settled.activeRouteToken,
+      accountKey: accountKey,
+    );
 
     return BlocListener<AppCubit, AppState>(
       listenWhen: (previous, current) =>
@@ -192,6 +388,7 @@ class _NavigationViewState extends State<NavigationView> {
           previous.homeReturnNonce != current.homeReturnNonce ||
           previous.status != current.status ||
           previous.isGuest != current.isGuest ||
+          previous.user.id != current.user.id ||
           previous.user.emailVerified != current.user.emailVerified ||
           previous.showOnboarding != current.showOnboarding ||
           previous.isError != current.isError ||
@@ -215,6 +412,7 @@ class _NavigationViewState extends State<NavigationView> {
           } else {
             widget.child.goBranch(0, initialLocation: true);
           }
+          _scheduleSettledNavigationSync();
         } else {
           // Switch shell branch when AppCubit index changes.
           final newIndex = state.index;
@@ -233,6 +431,7 @@ class _NavigationViewState extends State<NavigationView> {
                 : 0;
             if (routerBranchIndex != newIndex) {
               widget.child.goBranch(newIndex);
+              _scheduleSettledNavigationSync();
             }
           }
         }
@@ -278,6 +477,7 @@ class _NavigationViewState extends State<NavigationView> {
 
         _showEmailVerificationIfNeeded(cubit);
         _restorePendingInvitationIfReady(cubit);
+        _scheduleSettledNavigationSync();
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -312,6 +512,7 @@ class _NavigationViewState extends State<NavigationView> {
           return NavigationShellScope(
             usesTopNavigation: useTopNav,
             controller: _topBarController,
+            activeAccountKey: accountKey,
             child: Column(
               children: [
                 if (useTopNav)

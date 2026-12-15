@@ -41,6 +41,12 @@ class ResourcesOverflowMenu extends StatelessWidget {
 
         return PopupMenuButton<String>(
           tooltip: 'Resources menu',
+          padding: EdgeInsets.zero,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            fixedSize: const Size(48, 48),
+            tapTargetSize: MaterialTapTargetSize.padded,
+          ),
           icon: const Icon(Icons.more_vert_rounded),
           itemBuilder: (context) => <PopupMenuEntry<String>>[
             _groupHeader(context, 'Writing & sharing'),

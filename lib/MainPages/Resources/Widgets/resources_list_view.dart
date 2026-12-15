@@ -141,34 +141,36 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                           horizontal: 12,
                           vertical: 12,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.sort_rounded,
-                              size: 18,
-                              color: AppTokens.accentColor(context),
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                _sortLabel(state.resourcesSortStatus),
-                                style: Theme.of(context).textTheme.labelLarge
-                                    ?.copyWith(
-                                      color: AppTokens.primaryTextColor(
-                                        context,
-                                      ),
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                        child: ExcludeSemantics(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.sort_rounded,
+                                size: 18,
+                                color: AppTokens.accentColor(context),
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 18,
-                              color: AppTokens.secondaryTextColor(context),
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  _sortLabel(state.resourcesSortStatus),
+                                  style: Theme.of(context).textTheme.labelLarge
+                                      ?.copyWith(
+                                        color: AppTokens.primaryTextColor(
+                                          context,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: AppTokens.secondaryTextColor(context),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -194,9 +196,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 420),
                       child: Semantics(
-                        button: true,
                         label: 'Search Resources',
-                        onTap: cubit.search,
                         child: Material(
                           type: MaterialType.transparency,
                           child: InkWell(

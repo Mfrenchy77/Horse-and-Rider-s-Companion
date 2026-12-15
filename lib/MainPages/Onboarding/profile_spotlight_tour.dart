@@ -234,8 +234,11 @@ class ProfileSpotlightTour {
         prepare: prepare,
         title: title,
         message: message,
-        cardBuilder: (ctx, details) =>
-            _ProfileTourCard(chapter: chapter, details: details),
+        cardBuilder: (ctx, details) => _ProfileTourCard(
+          overlayContext: ctx,
+          chapter: chapter,
+          details: details,
+        ),
       );
     }
 
@@ -255,8 +258,11 @@ class ProfileSpotlightTour {
         prepare: prepare,
         title: title,
         message: message,
-        cardBuilder: (ctx, details) =>
-            _ProfileTourCard(chapter: chapter, details: details),
+        cardBuilder: (ctx, details) => _ProfileTourCard(
+          overlayContext: ctx,
+          chapter: chapter,
+          details: details,
+        ),
       );
     }
 
@@ -534,8 +540,13 @@ class ProfileSpotlightTour {
 }
 
 class _ProfileTourCard extends StatelessWidget {
-  const _ProfileTourCard({required this.chapter, required this.details});
+  const _ProfileTourCard({
+    required this.overlayContext,
+    required this.chapter,
+    required this.details,
+  });
 
+  final BuildContext overlayContext;
   final String chapter;
   final OvermarkStepDetails details;
 
@@ -544,6 +555,7 @@ class _ProfileTourCard extends StatelessWidget {
     return SpotlightTourCard(
       badgeLabel: '$chapter · ${details.index + 1}/${details.stepCount}',
       details: details,
+      overlayContext: overlayContext,
       cardKey: Key('profileTourStepCard_${details.index}'),
       skipKey: const Key('profileTourSkipButton'),
       backKey: const Key('profileTourBackButton'),

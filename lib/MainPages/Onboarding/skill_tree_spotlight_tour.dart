@@ -180,6 +180,7 @@ class SkillTreeSpotlightTour {
         cardBuilder: (ctx, details) => SpotlightTourCard(
           badgeLabel: 'Skill Tree · ${details.index + 1}/${details.stepCount}',
           details: details,
+          overlayContext: ctx,
           cardKey: Key('skillTreeTourStepCard_${details.index}'),
           skipKey: const Key('skillTreeTourSkipButton'),
           backKey: const Key('skillTreeTourBackButton'),
@@ -374,6 +375,7 @@ class SkillTreeSpotlightTour {
         cardBuilder: (ctx, details) => SpotlightTourCard(
           badgeLabel: 'Skill Tree · ${details.index + 1}/${details.stepCount}',
           details: details,
+          overlayContext: ctx,
           cardKey: Key('skillTreeTourStepCard_${details.index}'),
           skipKey: const Key('skillTreeTourSkipButton'),
           backKey: const Key('skillTreeTourBackButton'),

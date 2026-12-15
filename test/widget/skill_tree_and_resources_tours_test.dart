@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/onboarding_prefs.dart';
+import 'package:horseandriderscompanion/MainPages/Onboarding/profile_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/Onboarding/spotlight_tour_card.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/tutorial_selector_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
@@ -18,6 +20,7 @@ import 'package:horseandriderscompanion/Settings/settings_service.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:overmark/overmark.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/app_test_harness.dart';
@@ -662,4 +665,231 @@ void main() {
       }
     },
   );
+
+  for (final pair in const [
+    (1280.0, 820.0),
+    (1280.0, 1100.0),
+    (899.0, 900.0),
+  ]) {
+    testWidgets('Resources tutorial step 2 repositions across resize $pair', (
+      tester,
+    ) async {
+      final harness = await AppTestHarness.create();
+      addTearDown(harness.close);
+      final repo = SkillTreeV2Repository(store: v2Store);
+      final items = List.generate(
+        8,
+        (i) => Resource(
+          id: 'res-$i',
+          name: 'Balanced Halt $i',
+          description: 'Transition practice $i',
+          lastEditBy: 'Coach Sam',
+          lastEditDate: DateTime.utc(2026, 12, 10),
+        ),
+      );
+      when(
+        harness.resources.getResources,
+      ).thenAnswer((_) => Stream.value(items));
+      when(
+        () => harness.resources.getResourcesForSkill(
+          skillId: any(named: 'skillId'),
+        ),
+      ).thenAnswer((_) => Stream.value(const []));
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(
+          resources: items,
+          hasResourceCatalogue: true,
+          isGuest: true,
+          pageStatus: AppPageStatus.loaded,
+        ),
+      );
+
+      final settings = SettingsController(SettingsService());
+      await settings.loadSettings();
+      addTearDown(settings.dispose);
+
+      final router = Routes().router(
+        settingsContoller: settings,
+        appCubit: harness.cubit,
+      );
+      addTearDown(router.dispose);
+
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(pair.$1, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        SettingsControllerScope(
+          controller: settings,
+          child: MultiRepositoryProvider(
+            providers: [
+              RepositoryProvider<ResourcesRepository>.value(
+                value: harness.resources,
+              ),
+              RepositoryProvider<SkillTreeV2Repository>.value(value: repo),
+            ],
+            child: BlocProvider<AppCubit>.value(
+              value: harness.cubit,
+              child: MaterialApp.router(
+                theme: mainThemeDark,
+                routerConfig: router,
+              ),
+            ),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+
+      final navContext = tester.element(find.byType(Navigator).first);
+      // ignore: unawaited_futures
+      ResourcesSpotlightTour.start(
+        navContext,
+        settleDelay: Duration.zero,
+      );
+      await _pumpFrames(tester, count: 16);
+
+      try {
+        await tester.tap(find.byKey(const Key('resourcesTourNextButton')));
+        await _pumpFrames(tester, count: 16);
+        expect(
+          find.byKey(const Key('resourcesTourStepCard_1')),
+          findsOneWidget,
+        );
+
+        final anchor = find.byKey(ResourcesSpotlightTour.sortControlKey);
+        final beforeCenter = tester.getCenter(anchor);
+        final beforeShown = tester
+            .widget<SpotlightTourCard>(find.byType(SpotlightTourCard))
+            .details
+            .anchorRect
+            .center;
+        expect((beforeShown - beforeCenter).distance, lessThan(2.0));
+
+        tester.view.physicalSize = Size(pair.$2, 844);
+        await _pumpFrames(tester, count: 16);
+
+        final afterCenter = tester.getCenter(anchor);
+        final afterShown = tester
+            .widget<SpotlightTourCard>(find.byType(SpotlightTourCard))
+            .details
+            .anchorRect
+            .center;
+        expect((afterShown - afterCenter).distance, lessThan(2.0));
+      } finally {
+        if (Overmark.isShowing) {
+          ResourcesSpotlightTour.controller.skip();
+          await _pumpFrames(tester);
+        }
+      }
+    });
+  }
+
+  testWidgets('Profile tutorial repositions across desktop to phone resize', (
+    tester,
+  ) async {
+    final harness = await AppTestHarness.create();
+    addTearDown(harness.close);
+    final repo = SkillTreeV2Repository(store: v2Store);
+    final rider = RiderProfile(
+      id: 'alex@example.com',
+      email: 'alex@example.com',
+      name: 'Alex Rider',
+      ownedHorses: [BaseListItem(id: 'atlas', name: 'Atlas', isSelected: true)],
+    );
+    final horse = HorseProfile(
+      id: 'atlas',
+      name: 'Atlas',
+      currentOwnerId: 'alex@example.com',
+    );
+    when(
+      () => harness.horses.getHorseProfileById(id: 'atlas'),
+    ).thenAnswer((_) => Stream.value(horse));
+    when(
+      harness.resources.getResources,
+    ).thenAnswer((_) => Stream.value(const []));
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    harness.cubit.emit(
+      harness.cubit.state.copyWith(
+        user: const User(
+          id: 'uid-alex',
+          name: 'Alex Rider',
+          email: 'alex@example.com',
+          emailVerified: true,
+        ),
+        usersProfile: rider,
+        isGuest: false,
+        isProfileSetup: true,
+        status: AppStatus.authenticated,
+        pageStatus: AppPageStatus.loaded,
+      ),
+    );
+
+    final settings = SettingsController(SettingsService());
+    await settings.loadSettings();
+    addTearDown(settings.dispose);
+
+    final router = Routes().router(
+      settingsContoller: settings,
+      appCubit: harness.cubit,
+    );
+    addTearDown(router.dispose);
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 860);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      SettingsControllerScope(
+        controller: settings,
+        child: MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<ResourcesRepository>.value(
+              value: harness.resources,
+            ),
+            RepositoryProvider<SkillTreeV2Repository>.value(value: repo),
+            RepositoryProvider<HorseProfileRepository>.value(
+              value: harness.horses,
+            ),
+          ],
+          child: BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: MaterialApp.router(
+              theme: mainThemeDark,
+              routerConfig: router,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _pumpFrames(tester);
+
+    final navContext = tester.element(find.byType(Navigator).first);
+    // ignore: unawaited_futures
+    ProfileSpotlightTour.start(navContext, settleDelay: Duration.zero);
+    await _pumpFrames(tester, count: 16);
+
+    try {
+      expect(find.byKey(const Key('profileTourStepCard_0')), findsOneWidget);
+      tester.view.physicalSize = const Size(820, 860);
+      await _pumpFrames(tester, count: 16);
+      final anchor = find.byKey(ProfileSpotlightTour.riderIdentityKey);
+      if (anchor.evaluate().isNotEmpty) {
+        final actual = tester.getCenter(anchor);
+        final shown = tester
+            .widget<SpotlightTourCard>(find.byType(SpotlightTourCard))
+            .details
+            .anchorRect
+            .center;
+        expect((shown - actual).distance, lessThan(2.0));
+      }
+    } finally {
+      if (Overmark.isShowing) {
+        ProfileSpotlightTour.controller.skip();
+        await _pumpFrames(tester);
+      }
+    }
+  });
 }

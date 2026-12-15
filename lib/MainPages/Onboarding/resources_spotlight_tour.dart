@@ -230,6 +230,7 @@ class ResourcesSpotlightTour {
         cardBuilder: (ctx, details) => SpotlightTourCard(
           badgeLabel: 'Resources · ${details.index + 1}/${details.stepCount}',
           details: details,
+          overlayContext: ctx,
           cardKey: Key('resourcesTourStepCard_${details.index}'),
           skipKey: const Key('resourcesTourSkipButton'),
           backKey: const Key('resourcesTourBackButton'),
@@ -352,6 +353,7 @@ class ResourcesSpotlightTour {
         cardBuilder: (ctx, details) => SpotlightTourCard(
           badgeLabel: 'Resources · ${details.index + 1}/${details.stepCount}',
           details: details,
+          overlayContext: ctx,
           cardKey: Key('resourcesTourStepCard_${details.index}'),
           skipKey: const Key('resourcesTourSkipButton'),
           backKey: const Key('resourcesTourBackButton'),
@@ -405,6 +407,7 @@ class ResourcesSpotlightTour {
         cardBuilder: (ctx, details) => SpotlightTourCard(
           badgeLabel: 'Resources · ${details.index + 1}/${details.stepCount}',
           details: details,
+          overlayContext: ctx,
           cardKey: Key('resourcesTourStepCard_${details.index}'),
           skipKey: const Key('resourcesTourSkipButton'),
           backKey: const Key('resourcesTourBackButton'),

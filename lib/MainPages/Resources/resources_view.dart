@@ -1,6 +1,7 @@
 // ignore_for_file: cast_nullable_to_non_nullable
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/app_bar_search_button.dart';
@@ -13,8 +14,31 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_ov
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_search_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-class ResourcesView extends StatelessWidget {
+class ResourcesView extends StatefulWidget {
   const ResourcesView({super.key});
+
+  @override
+  State<ResourcesView> createState() => _ResourcesViewState();
+}
+
+class _ResourcesViewState extends State<ResourcesView> {
+  final FocusNode _narrowSearchFocusNode = FocusNode(
+    debugLabel: 'narrowResourcesSearchOpener',
+  );
+
+  @override
+  void dispose() {
+    _narrowSearchFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _restoreNarrowSearchFocus() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _narrowSearchFocusNode.canRequestFocus) {
+        _narrowSearchFocusNode.requestFocus();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +61,17 @@ class ResourcesView extends StatelessWidget {
           ? null
           : ThemedAppBar(
               leading: BackButton(
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  fixedSize: const Size(48, 48),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
                 onPressed: () => context.read<AppCubit>().backPressed(),
               ),
               centerTitle: true,
-              title: const ResourcesSearchTitle(
-                key: Key('resourcesSearchTitle'),
+              title: ResourcesSearchTitle(
+                key: const Key('resourcesSearchTitle'),
+                onEscapeClosed: _restoreNarrowSearchFocus,
               ),
               actions: [
                 ValueListenableBuilder<bool>(
@@ -52,8 +82,9 @@ class ResourcesView extends StatelessWidget {
                         : null,
                     child: child!,
                   ),
-                  child: const AppBarSearchButton(
-                    key: Key('appBarSearchButton'),
+                  child: AppBarSearchButton(
+                    key: const Key('appBarSearchButton'),
+                    focusNode: _narrowSearchFocusNode,
                   ),
                 ),
                 ValueListenableBuilder<bool>(

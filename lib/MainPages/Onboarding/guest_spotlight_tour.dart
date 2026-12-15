@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
@@ -180,6 +179,7 @@ class GuestSpotlightTour {
             'Browse structured horsemanship skills for Rider and Horse. '
             'Tap the highlighted Skill Tree button or press Next to continue.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: () async {
             await goToBranch(1);
@@ -207,6 +207,7 @@ class GuestSpotlightTour {
             'Skills are grouped into Skill Families across Husbandry, '
             'In-Hand, Mounted, Driving, and Theory & Knowledge.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: details.next,
         ),
@@ -236,6 +237,7 @@ class GuestSpotlightTour {
             'Expand any family to browse its skills. Tap the highlighted '
             'skill—or press Next—to see what to practice and demonstrate.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: () async {
             skillTreeHooks?.ensureSkillSelected();
@@ -270,6 +272,7 @@ class GuestSpotlightTour {
             'to demonstrate at each level. Sign in anytime to record Learning '
             'or Proficient progress.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: details.next,
         ),
@@ -290,6 +293,7 @@ class GuestSpotlightTour {
             'Explore curated articles, videos, and training guides. Tap the '
             'highlighted Resources button or press Next to continue.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: () async {
             await goToBranch(2);
@@ -314,6 +318,7 @@ class GuestSpotlightTour {
             'Sort and browse resources linked directly to skills—tap any '
             'skill chip on a resource card to jump straight to that skill.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: details.next,
         ),
@@ -333,6 +338,7 @@ class GuestSpotlightTour {
             'Explore skills and resources freely as a guest, or visit Profile '
             'to create an account for progress tracking and horse records.',
         cardBuilder: (ctx, details) => _TourCard(
+          overlayContext: ctx,
           details: details,
           onPrimaryPressed: details.next,
         ),
@@ -356,74 +362,25 @@ class GuestSpotlightTour {
   }
 }
 
-class _TourCard extends StatefulWidget {
+class _TourCard extends StatelessWidget {
   const _TourCard({
+    required this.overlayContext,
     required this.details,
     required this.onPrimaryPressed,
   });
 
+  final BuildContext overlayContext;
   final OvermarkStepDetails details;
   final VoidCallback onPrimaryPressed;
 
   @override
-  State<_TourCard> createState() => _TourCardState();
-}
-
-class _TourCardState extends State<_TourCard> with WidgetsBindingObserver {
-  Size? _lastViewportSize;
-  bool _refreshScheduled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final size = MediaQuery.sizeOf(context);
-    if (_lastViewportSize != null && _lastViewportSize != size) {
-      _scheduleOverlayRefresh();
-    }
-    _lastViewportSize = size;
-  }
-
-  @override
-  void didChangeMetrics() {
-    _scheduleOverlayRefresh();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  void _scheduleOverlayRefresh() {
-    if (_refreshScheduled || !mounted) return;
-    _refreshScheduled = true;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _refreshScheduled = false;
-      if (!mounted) return;
-      context.visitAncestorElements((element) {
-        if (element.widget.runtimeType.toString() == 'OvermarkOverlay') {
-          element.markNeedsBuild();
-          return false;
-        }
-        return true;
-      });
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return SpotlightTourCard(
-      badgeLabel:
-          'Step ${widget.details.index + 1} of ${widget.details.stepCount}',
-      details: widget.details,
-      onPrimaryPressed: widget.onPrimaryPressed,
-      cardKey: Key('tourStepCard_${widget.details.index}'),
+      badgeLabel: 'Step ${details.index + 1} of ${details.stepCount}',
+      details: details,
+      overlayContext: overlayContext,
+      onPrimaryPressed: onPrimaryPressed,
+      cardKey: Key('tourStepCard_${details.index}'),
       skipKey: const Key('tourSkipButton'),
       backKey: const Key('tourBackButton'),
       nextKey: const Key('tourNextButton'),
