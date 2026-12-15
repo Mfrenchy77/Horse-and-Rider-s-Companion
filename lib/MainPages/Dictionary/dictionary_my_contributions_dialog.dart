@@ -43,7 +43,7 @@ class _DictionaryMyContributionsDialogState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     if (!identity.canContribute) {
       if (_loadedUid != null ||
           _loadedCanContribute ||
@@ -111,10 +111,16 @@ class _DictionaryMyContributionsDialogState
           ),
         widget.repository.loadMySuggestions(uid),
       ]);
+      final current = mounted
+          ? DictionaryContributorIdentity.read(context)
+          : null;
       if (!mounted ||
           reqGen != _requestGen ||
           _loadedUid != uid ||
-          !_loadedCanContribute) {
+          !_loadedCanContribute ||
+          current == null ||
+          !current.canContribute ||
+          current.uid != uid) {
         return;
       }
       final page = results[0] as DictionaryMemberActivityPage;
@@ -127,10 +133,16 @@ class _DictionaryMyContributionsDialogState
         _privateSuggestions = privateItems;
       });
     } catch (err) {
+      final current = mounted
+          ? DictionaryContributorIdentity.read(context)
+          : null;
       if (!mounted ||
           reqGen != _requestGen ||
           _loadedUid != uid ||
-          !_loadedCanContribute) {
+          !_loadedCanContribute ||
+          current == null ||
+          !current.canContribute ||
+          current.uid != uid) {
         return;
       }
       setState(() {
@@ -151,10 +163,16 @@ class _DictionaryMyContributionsDialogState
         uid,
         cursor: _publicCursor,
       );
+      final current = mounted
+          ? DictionaryContributorIdentity.read(context)
+          : null;
       if (!mounted ||
           reqGen != _requestGen ||
           _loadedUid != uid ||
-          !_loadedCanContribute) {
+          !_loadedCanContribute ||
+          current == null ||
+          !current.canContribute ||
+          current.uid != uid) {
         return;
       }
       final seen = {for (final i in _publicItems) i.itemKey};
@@ -169,10 +187,16 @@ class _DictionaryMyContributionsDialogState
         _publicCursor = page.nextCursor;
       });
     } catch (_) {
+      final current = mounted
+          ? DictionaryContributorIdentity.read(context)
+          : null;
       if (!mounted ||
           reqGen != _requestGen ||
           _loadedUid != uid ||
-          !_loadedCanContribute) {
+          !_loadedCanContribute ||
+          current == null ||
+          !current.canContribute ||
+          current.uid != uid) {
         return;
       }
       setState(() => _loadingMore = false);
@@ -217,9 +241,13 @@ class _DictionaryMyContributionsDialogState
 
   @override
   Widget build(BuildContext context) {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final secondaryColor = AppTokens.secondaryTextColor(context);
     final theme = Theme.of(context);
+    final matchesLoadedAccount =
+        identity.canContribute &&
+        _loadedCanContribute &&
+        _loadedUid == identity.uid;
 
     return AppGlassDialog(
       maxWidth: 640,
@@ -229,7 +257,7 @@ class _DictionaryMyContributionsDialogState
               identity: identity,
               contributionLabel: 'view your contribution history and status',
             )
-          : _loading
+          : _loading || !matchesLoadedAccount
           ? const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),

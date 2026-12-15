@@ -1,6 +1,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
@@ -326,6 +327,7 @@ class _DictionaryCommunitySectionState
   StreamSubscription<int>? _invalidationSub;
   int _postsRequestGen = 0;
   int _activityGen = 0;
+  int _watchedPostLimit = 30;
   String? _loadedEntryId;
   String? _loadedUid;
 
@@ -340,12 +342,19 @@ class _DictionaryCommunitySectionState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final uid = DictionaryContributorIdentity.fromContext(context).uid;
+    final identity = DictionaryContributorIdentity.watch(context);
+    final uid = identity.uid;
     if (_loadedUid != uid) {
+      final switched = _loadedUid != null;
       _loadedUid = uid;
       _activityGen += 1;
       _myActivityByKey = const {};
       _pendingReplyOpIds.clear();
+      if (switched) {
+        for (final c in _replyControllers.values) {
+          c.clear();
+        }
+      }
       _loadActivity(uid);
     }
   }
@@ -358,6 +367,7 @@ class _DictionaryCommunitySectionState
         oldWidget.communityStore != widget.communityStore) {
       _loadedEntryId = widget.entry.id;
       _scopeFilter = 'all';
+      _watchedPostLimit = 30;
       _repliesByPostId.clear();
       _repliesHasMoreByPostId.clear();
       _repliesCursorByPostId.clear();
@@ -367,7 +377,10 @@ class _DictionaryCommunitySectionState
       _subscribeInvalidation();
       _reloadCountAndActivity();
     } else if (!oldWidget.config.enabled && widget.config.enabled) {
-      _reloadCountAndActivity(refreshExpandedReplies: true);
+      _reloadCountAndActivity(
+        refreshExpandedReplies: true,
+        preserveDepth: true,
+      );
     }
   }
 
@@ -387,10 +400,14 @@ class _DictionaryCommunitySectionState
         .watchPostsInvalidation(
           meaningIds: scope.meaningIds,
           groupId: scope.groupId,
+          watchLimit: _watchedPostLimit,
         )
         .listen((_) {
           if (!mounted) return;
-          _reloadCountAndActivity(refreshExpandedReplies: true);
+          _reloadCountAndActivity(
+            refreshExpandedReplies: true,
+            preserveDepth: true,
+          );
         });
   }
 
@@ -408,20 +425,37 @@ class _DictionaryCommunitySectionState
     }
     try {
       final targetPosts = posts ?? _posts;
-      final targetReplies = replies ??
-          [
-            for (final list in _repliesByPostId.values) ...list,
-          ];
       final keys = <String>[
         for (final p in targetPosts) ...[
           'post_${p.postId}',
           'vote_post_${p.postId}',
         ],
-        for (final r in targetReplies) 'reply_${r.replyId}',
+        if (replies != null)
+          for (final r in replies)
+            if (r.postId.isNotEmpty)
+              DictionaryMemberActivityItem.replyActivityKey(
+                r.postId,
+                r.replyId,
+              )
+        else
+          for (final entry in _repliesByPostId.entries)
+            for (final r in entry.value)
+              DictionaryMemberActivityItem.replyActivityKey(
+                r.postId.isNotEmpty ? r.postId : entry.key,
+                r.replyId,
+              ),
       ];
       if (keys.isEmpty) return;
       final map = await widget.communityStore.loadMyActivityByKeys(uid, keys);
-      if (!mounted || reqGen != _activityGen || _loadedUid != uid) return;
+      final currentUid = mounted
+          ? DictionaryContributorIdentity.read(context).uid
+          : '';
+      if (!mounted ||
+          reqGen != _activityGen ||
+          _loadedUid != uid ||
+          currentUid != uid) {
+        return;
+      }
       setState(() {
         _myActivityByKey = {..._myActivityByKey, ...map};
       });
@@ -449,9 +483,11 @@ class _DictionaryCommunitySectionState
 
   Future<void> _reloadCountAndActivity({
     bool refreshExpandedReplies = false,
+    bool preserveDepth = false,
   }) async {
     final targetEntryId = widget.entry.id;
     final reqGen = ++_postsRequestGen;
+    final desiredPageSize = preserveDepth ? math.max(6, _posts.length) : 6;
     setState(() {
       _loading = true;
       _loadingMore = false;
@@ -462,7 +498,7 @@ class _DictionaryCommunitySectionState
       final page = await widget.communityStore.loadPosts(
         meaningIds: scope.meaningIds,
         groupId: scope.groupId,
-        pageSize: 6,
+        pageSize: desiredPageSize,
       );
       if (!mounted ||
           _loadedEntryId != targetEntryId ||
@@ -481,12 +517,12 @@ class _DictionaryCommunitySectionState
         _repliesCursorByPostId.removeWhere((id, _) => !validIds.contains(id));
         _replyErrorByPostId.removeWhere((id, _) => !validIds.contains(id));
       });
-      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      final uid = DictionaryContributorIdentity.read(context).uid;
       await _loadActivity(uid, page.items);
       if (refreshExpandedReplies && mounted) {
         for (final post in page.items) {
           if (_expandedReplies.contains(post.postId)) {
-            await _loadReplies(post);
+            await _loadReplies(post, preserveDepth: preserveDepth);
           }
         }
       }
@@ -528,7 +564,11 @@ class _DictionaryCommunitySectionState
         _hasMore = page.hasMore;
         _cursor = page.nextCursor;
       });
-      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      if (combined.length > _watchedPostLimit) {
+        _watchedPostLimit = ((combined.length + 29) ~/ 30) * 30;
+        _subscribeInvalidation();
+      }
+      final uid = DictionaryContributorIdentity.read(context).uid;
       await _loadActivity(uid, page.items);
     } catch (_) {
       if (!mounted || reqGen != _postsRequestGen) return;
@@ -588,7 +628,7 @@ class _DictionaryCommunitySectionState
   }
 
   Future<void> _toggleHelpful(DictionaryCommunityPost post) async {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.read(context);
     if (!identity.canContribute) {
       await showAppGlassDialog<void>(
         context: context,
@@ -644,14 +684,22 @@ class _DictionaryCommunitySectionState
     await _loadReplies(post);
   }
 
-  Future<void> _loadReplies(DictionaryCommunityPost post) async {
+  Future<void> _loadReplies(
+    DictionaryCommunityPost post, {
+    bool preserveDepth = false,
+  }) async {
     final reqGen = _postsRequestGen;
+    final existingCount = _repliesByPostId[post.postId]?.length ?? 0;
+    final desiredPageSize = preserveDepth ? math.max(25, existingCount) : 25;
     setState(() {
       _loadingReplies.add(post.postId);
       _replyErrorByPostId.remove(post.postId);
     });
     try {
-      final page = await widget.communityStore.loadRepliesPage(post.postId);
+      final page = await widget.communityStore.loadRepliesPage(
+        post.postId,
+        pageSize: desiredPageSize,
+      );
       if (!mounted || reqGen != _postsRequestGen) return;
       setState(() {
         _loadingReplies.remove(post.postId);
@@ -659,7 +707,7 @@ class _DictionaryCommunitySectionState
         _repliesHasMoreByPostId[post.postId] = page.hasMore;
         _repliesCursorByPostId[post.postId] = page.nextCursor;
       });
-      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      final uid = DictionaryContributorIdentity.read(context).uid;
       await _loadActivity(uid, const [], page.items);
     } catch (err) {
       if (!mounted || reqGen != _postsRequestGen) return;
@@ -698,7 +746,7 @@ class _DictionaryCommunitySectionState
         _repliesHasMoreByPostId[post.postId] = page.hasMore;
         _repliesCursorByPostId[post.postId] = page.nextCursor;
       });
-      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      final uid = DictionaryContributorIdentity.read(context).uid;
       await _loadActivity(uid, const [], page.items);
     } catch (err) {
       if (!mounted) return;
@@ -731,7 +779,7 @@ class _DictionaryCommunitySectionState
   }
 
   Future<void> _submitReply(DictionaryCommunityPost post) async {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.read(context);
     if (!identity.canContribute) {
       await showAppGlassDialog<void>(
         context: context,
@@ -1174,7 +1222,7 @@ class _DictionaryCommunitySectionState
                       await widget.communityStore.withdrawPost(post.postId);
                       if (!mounted) return;
                       final uid =
-                          DictionaryContributorIdentity.fromContext(
+                          DictionaryContributorIdentity.read(
                             context,
                           ).uid;
                       await Future.wait([
@@ -1255,7 +1303,12 @@ class _DictionaryCommunitySectionState
                                   ),
                                 ),
                                 // Replies NEVER have a Helpful button in V1.
-                                if (_myActivityByKey['reply_${reply.replyId}']
+                                if (_myActivityByKey[
+                                            DictionaryMemberActivityItem
+                                                .replyActivityKey(
+                                              post.postId,
+                                              reply.replyId,
+                                            )]
                                         ?.role ==
                                     'author')
                                   TextButton(

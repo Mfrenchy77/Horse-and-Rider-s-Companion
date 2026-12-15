@@ -432,10 +432,10 @@ void main() {
 
       // Reply withdrawal works for own reply.
       await tester.ensureVisible(
-        find.byKey(const Key('myContributionWithdraw_reply_rep_b_1')),
+        find.byKey(const Key('myContributionWithdraw_reply_cp_b_inc_rep_b_1')),
       );
       await tester.tap(
-        find.byKey(const Key('myContributionWithdraw_reply_rep_b_1')),
+        find.byKey(const Key('myContributionWithdraw_reply_cp_b_inc_rep_b_1')),
       );
       await tester.pumpAndSettle();
       final remainingReplies = await commStore.loadRepliesPage('cp_b_inc');

@@ -452,6 +452,10 @@ class DictionaryMemberActivityItem {
     updatedAtMs: _parseTimestampMs(raw['updatedAtMs'] ?? raw['updatedAt']),
   );
 
+  /// Returns the canonical owner activity item key for a reply (`DictionaryMemberActivity/{uid}/Items/reply_{postId}_{replyId}`).
+  static String replyActivityKey(String postId, String replyId) =>
+      'reply_${postId}_$replyId';
+
   final String itemKey;
   final String role; // 'author' | 'vote'
   final String targetType; // 'post' | 'reply'
@@ -854,6 +858,7 @@ abstract interface class DictionaryCommunityStore {
     List<String> meaningIds = const [],
     String? groupId,
     String? targetScope,
+    int watchLimit = 30,
   });
 
   Future<DictionaryCommunityRepliesPage> loadRepliesPage(
@@ -1017,6 +1022,8 @@ abstract interface class DictionaryCommunityStore {
     String reason = '',
   });
 
+  Future<DictionaryCommunityConfigUpdateResult> recomputeCommunitySummaries();
+
   Future<void> setPrimaryOverride({
     required String meaningId,
     required String mode,
@@ -1102,7 +1109,10 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
           _recordActivity(
             uid,
             DictionaryMemberActivityItem(
-              itemKey: 'reply_${r.replyId}',
+              itemKey: DictionaryMemberActivityItem.replyActivityKey(
+                entry.key,
+                r.replyId,
+              ),
               role: 'author',
               targetType: 'reply',
               targetId: r.replyId,
@@ -1424,6 +1434,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     List<String> meaningIds = const [],
     String? groupId,
     String? targetScope,
+    int watchLimit = 30,
   }) => Stream<int>.multi((controller) {
     var active = true;
     var seq = 0;
@@ -1871,7 +1882,10 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     _recordActivity(
       uid,
       DictionaryMemberActivityItem(
-        itemKey: 'reply_$replyId',
+        itemKey: DictionaryMemberActivityItem.replyActivityKey(
+          postId,
+          replyId,
+        ),
         role: 'author',
         targetType: 'reply',
         targetId: replyId,
@@ -1923,7 +1937,10 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     _recordActivity(
       uid,
       DictionaryMemberActivityItem(
-        itemKey: 'reply_$replyId',
+        itemKey: DictionaryMemberActivityItem.replyActivityKey(
+          postId,
+          replyId,
+        ),
         role: 'author',
         targetType: 'reply',
         targetId: replyId,
@@ -2339,6 +2356,26 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
           ? config.rankingConfigVersion + 1
           : config.rankingConfigVersion,
     );
+    var recomputed = 0;
+    for (final mid in _summaries.keys.toList()) {
+      _recomputeSummary(mid);
+      recomputed += 1;
+    }
+    final isIncomplete = configRecomputeShouldBeIncompleteOnce;
+    if (isIncomplete) {
+      configRecomputeShouldBeIncompleteOnce = false;
+    }
+    _notify();
+    return DictionaryCommunityConfigUpdateResult(
+      config: config,
+      recomputedCount: recomputed,
+      incomplete: isIncomplete,
+    );
+  }
+
+  @override
+  Future<DictionaryCommunityConfigUpdateResult>
+  recomputeCommunitySummaries() async {
     var recomputed = 0;
     for (final mid in _summaries.keys.toList()) {
       _recomputeSummary(mid);

@@ -1,6 +1,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
@@ -52,6 +53,9 @@ class _DictionaryTermRequestsDialogState
   final Map<String, TextEditingController> _replyControllers = {};
   final Map<String, String> _pendingReplyOps = {};
   StreamSubscription<int>? _invalidationSub;
+  StreamSubscription<DictionaryCommunityConfig>? _configSub;
+  late DictionaryCommunityConfig _config = widget.config;
+  int _watchedPostLimit = 30;
   int _loadGen = 0;
   int _activityGen = 0;
   String? _loadedUid;
@@ -59,30 +63,53 @@ class _DictionaryTermRequestsDialogState
   @override
   void initState() {
     super.initState();
+    _configSub = widget.communityStore.watchConfig().listen((cfg) {
+      if (!mounted) return;
+      final reenabled = !_config.enabled && cfg.enabled;
+      setState(() => _config = cfg);
+      if (reenabled) {
+        _load(refreshExpandedReplies: true, preserveDepth: true);
+      }
+    });
+    _subscribeInvalidation();
+    _load();
+  }
+
+  void _subscribeInvalidation() {
+    _invalidationSub?.cancel();
     _invalidationSub = widget.communityStore
-        .watchPostsInvalidation(targetScope: 'new_term')
+        .watchPostsInvalidation(
+          targetScope: 'new_term',
+          watchLimit: _watchedPostLimit,
+        )
         .listen((_) {
           if (!mounted) return;
-          _load(refreshExpandedReplies: true);
+          _load(refreshExpandedReplies: true, preserveDepth: true);
         });
-    _load();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final uid = DictionaryContributorIdentity.fromContext(context).uid;
+    final uid = DictionaryContributorIdentity.watch(context).uid;
     if (_loadedUid != uid) {
+      final switched = _loadedUid != null;
       _loadedUid = uid;
       _activityGen += 1;
       _activity = const {};
       _pendingReplyOps.clear();
+      if (switched) {
+        for (final c in _replyControllers.values) {
+          c.clear();
+        }
+      }
       _loadActivity(_posts);
     }
   }
 
   @override
   void dispose() {
+    _configSub?.cancel();
     _invalidationSub?.cancel();
     _filter.dispose();
     for (final c in _replyControllers.values) {
@@ -95,7 +122,7 @@ class _DictionaryTermRequestsDialogState
     List<DictionaryCommunityPost> posts, [
     List<DictionaryCommunityReply> replies = const [],
   ]) async {
-    final uid = DictionaryContributorIdentity.fromContext(context).uid;
+    final uid = DictionaryContributorIdentity.read(context).uid;
     final reqGen = _activityGen;
     if (uid.isEmpty) {
       if (mounted && _loadedUid == uid && reqGen == _activityGen) {
@@ -107,16 +134,41 @@ class _DictionaryTermRequestsDialogState
     try {
       final keys = <String>[
         for (final p in posts) ...['post_${p.postId}', 'vote_post_${p.postId}'],
-        for (final r in replies) 'reply_${r.replyId}',
+        if (replies.isNotEmpty)
+          for (final r in replies)
+            if (r.postId.isNotEmpty)
+              DictionaryMemberActivityItem.replyActivityKey(
+                r.postId,
+                r.replyId,
+              )
+        else
+          for (final entry in _repliesByPost.entries)
+            for (final r in entry.value)
+              DictionaryMemberActivityItem.replyActivityKey(
+                r.postId.isNotEmpty ? r.postId : entry.key,
+                r.replyId,
+              ),
       ];
       final map = await widget.communityStore.loadMyActivityByKeys(uid, keys);
-      if (!mounted || reqGen != _activityGen || _loadedUid != uid) return;
+      final currentUid = mounted
+          ? DictionaryContributorIdentity.read(context).uid
+          : '';
+      if (!mounted ||
+          reqGen != _activityGen ||
+          _loadedUid != uid ||
+          currentUid != uid) {
+        return;
+      }
       setState(() => _activity = {..._activity, ...map});
     } catch (_) {}
   }
 
-  Future<void> _load({bool refreshExpandedReplies = false}) async {
+  Future<void> _load({
+    bool refreshExpandedReplies = false,
+    bool preserveDepth = false,
+  }) async {
     final reqGen = ++_loadGen;
+    final desiredPageSize = preserveDepth ? math.max(10, _posts.length) : 10;
     setState(() {
       _loading = true;
       _loadingMore = false;
@@ -125,6 +177,7 @@ class _DictionaryTermRequestsDialogState
     try {
       final page = await widget.communityStore.loadPosts(
         targetScope: 'new_term',
+        pageSize: desiredPageSize,
       );
       if (!mounted || reqGen != _loadGen) return;
       final validIds = {for (final p in page.items) p.postId};
@@ -143,7 +196,7 @@ class _DictionaryTermRequestsDialogState
       if (refreshExpandedReplies && mounted) {
         for (final post in page.items) {
           if (_expandedReplies.contains(post.postId)) {
-            await _loadReplies(post);
+            await _loadReplies(post, preserveDepth: preserveDepth);
           }
         }
       }
@@ -166,16 +219,21 @@ class _DictionaryTermRequestsDialogState
       );
       if (!mounted) return;
       final seen = {for (final p in _posts) p.postId};
+      final combined = [
+        ..._posts,
+        for (final p in page.items)
+          if (!seen.contains(p.postId)) p,
+      ];
       setState(() {
         _loadingMore = false;
-        _posts = [
-          ..._posts,
-          for (final p in page.items)
-            if (!seen.contains(p.postId)) p,
-        ];
+        _posts = combined;
         _hasMore = page.hasMore;
         _cursor = page.nextCursor;
       });
+      if (combined.length > _watchedPostLimit) {
+        _watchedPostLimit = ((combined.length + 29) ~/ 30) * 30;
+        _subscribeInvalidation();
+      }
       await _loadActivity(page.items);
     } catch (_) {
       if (!mounted) return;
@@ -204,7 +262,7 @@ class _DictionaryTermRequestsDialogState
   }
 
   Future<void> _toggleHelpful(DictionaryCommunityPost post) async {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.read(context);
     if (!identity.canContribute) {
       await showAppGlassDialog<void>(
         context: context,
@@ -254,14 +312,22 @@ class _DictionaryTermRequestsDialogState
     await _loadReplies(post);
   }
 
-  Future<void> _loadReplies(DictionaryCommunityPost post) async {
+  Future<void> _loadReplies(
+    DictionaryCommunityPost post, {
+    bool preserveDepth = false,
+  }) async {
     final reqGen = _loadGen;
+    final existingCount = _repliesByPost[post.postId]?.length ?? 0;
+    final desiredPageSize = preserveDepth ? math.max(25, existingCount) : 25;
     setState(() {
       _loadingReplies.add(post.postId);
       _replyErrorByPost.remove(post.postId);
     });
     try {
-      final page = await widget.communityStore.loadRepliesPage(post.postId);
+      final page = await widget.communityStore.loadRepliesPage(
+        post.postId,
+        pageSize: desiredPageSize,
+      );
       if (!mounted || reqGen != _loadGen) return;
       setState(() {
         _loadingReplies.remove(post.postId);
@@ -331,7 +397,7 @@ class _DictionaryTermRequestsDialogState
   }
 
   Future<void> _submitReply(DictionaryCommunityPost post) async {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.read(context);
     if (!identity.canContribute) return;
     final ctrl = _replyControllers.putIfAbsent(
       post.postId,
@@ -447,7 +513,7 @@ class _DictionaryTermRequestsDialogState
                   ),
                 ),
               ),
-              if (widget.config.enabled)
+              if (_config.enabled)
                 FilledButton.tonalIcon(
                   key: const Key('termRequestsSuggestButton'),
                   onPressed: _openSuggest,
@@ -456,10 +522,11 @@ class _DictionaryTermRequestsDialogState
                 ),
             ],
           ),
-          if (!widget.config.enabled)
+          if (!_config.enabled)
             Text(
-              'Public posting opens soon. You can still send private '
-              'suggestions to HRC.',
+              'Public posting is paused. You can still browse, report '
+              'existing requests, or send private suggestions to HRC.',
+              key: const Key('termRequestsPausedNotice'),
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
           if (_loading)
@@ -558,7 +625,7 @@ class _DictionaryTermRequestsDialogState
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (!isOwn && widget.config.enabled)
+              if (!isOwn && _config.enabled)
                 TextButton.icon(
                   key: Key('termReqHelpfulBtn_${post.postId}'),
                   onPressed: () => _toggleHelpful(post),
@@ -581,7 +648,7 @@ class _DictionaryTermRequestsDialogState
                 icon: const Icon(Icons.reply_outlined, size: 16),
                 label: Text('${post.replyCount} replies'),
               ),
-              if (isOwn && widget.config.enabled && !post.contentLocked)
+              if (isOwn && _config.enabled && !post.contentLocked)
                 TextButton(
                   key: Key('termReqEditBtn_${post.postId}'),
                   onPressed: () => _openSuggest(existingPost: post),
@@ -648,7 +715,13 @@ class _DictionaryTermRequestsDialogState
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (_activity['reply_${reply.replyId}']?.role == 'author')
+                        if (_activity[DictionaryMemberActivityItem
+                                        .replyActivityKey(
+                                  post.postId,
+                                  reply.replyId,
+                                )]
+                                ?.role ==
+                            'author')
                           TextButton(
                             key: Key('termReqWithdrawReplyBtn_${reply.replyId}'),
                             onPressed: () => _withdrawReply(post, reply),
@@ -679,7 +752,7 @@ class _DictionaryTermRequestsDialogState
                   child: const Text('Load more replies'),
                 ),
               ),
-            if (widget.config.enabled)
+            if (_config.enabled)
               Wrap(
                 spacing: 8,
                 runSpacing: 6,

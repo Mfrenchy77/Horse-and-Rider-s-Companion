@@ -1037,12 +1037,6 @@ function dictionaryCommunityHandler(db, {
           throw new HttpsError('permission-denied', 'You can only withdraw your own contribution.');
         }
         const post = postSnap.data();
-        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
-          throw new HttpsError(
-              'failed-precondition',
-              'Incorporated contributions are finalized and cannot be overwritten.',
-          );
-        }
         if (post.visibility === 'removed') {
           return {postId, visibility: 'removed', idempotentReplay: true};
         }
@@ -1333,12 +1327,6 @@ function dictionaryCommunityHandler(db, {
           throw new HttpsError('not-found', 'Target contribution not found.');
         }
         const post = postSnap.data();
-        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
-          throw new HttpsError(
-              'failed-precondition',
-              'Incorporated contributions are finalized and cannot be overwritten.',
-          );
-        }
         if (post.visibility !== 'visible') {
           throw new HttpsError('failed-precondition', 'This contribution is no longer visible.');
         }
@@ -1606,6 +1594,51 @@ function dictionaryCommunityHandler(db, {
   };
 }
 
+async function recomputeStaleSummariesBatch(db, {configRef, targetConfig, at}) {
+  const allSummarySnaps = await db.collection('DictionaryCommunitySummary').get();
+  const staleDocs = (allSummarySnaps.docs || []).filter((doc) => {
+    const d = doc.data() || {};
+    return d.rankingConfigVersion !== targetConfig.rankingConfigVersion ||
+      d.minPrimaryVotes !== targetConfig.minPrimaryVotes;
+  });
+  const toRecompute = staleDocs.slice(0, CONFIG_RECOMPUTE_BATCH_LIMIT);
+  const incomplete = staleDocs.length > CONFIG_RECOMPUTE_BATCH_LIMIT;
+  let recomputedCount = 0;
+  let latestConfig = targetConfig;
+
+  for (const sumDoc of toRecompute) {
+    const meaningId = sumDoc.data()?.meaningId || sumDoc.id;
+    const txRes = await db.runTransaction(async (tx) => {
+      const [txConfigSnap, txSumSnap, txEntrySnap] = await Promise.all([
+        tx.get(configRef),
+        tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
+        tx.get(db.collection('DictionaryEntries').doc(meaningId)),
+      ]);
+      const liveConfig = normalizeCommunityConfig(txConfigSnap);
+      if (!txSumSnap.exists) return {recomputed: false, liveConfig};
+      const candidateSnaps = await readRankingCandidatesInTx(tx, db, meaningId, txSumSnap);
+      writeMeaningSummaryInTx(tx, db, {
+        meaningId,
+        existingSummarySnap: txSumSnap,
+        entrySnap: txEntrySnap,
+        candidateSnaps,
+        minPrimaryVotes: liveConfig.minPrimaryVotes,
+        rankingConfigVersion: liveConfig.rankingConfigVersion,
+        at,
+      });
+      return {recomputed: true, liveConfig};
+    });
+    latestConfig = txRes.liveConfig;
+    if (txRes.recomputed) recomputedCount += 1;
+  }
+
+  return {
+    config: latestConfig,
+    recomputedCount,
+    incomplete,
+  };
+}
+
 async function resolveModerationTargetUid(db, raw) {
   if (raw.uid) {
     return text(raw.uid, 128, 'uid', true);
@@ -1731,47 +1764,51 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
 
       // Recompute any existing summaries whose rankingConfigVersion or minPrimaryVotes
       // lags the updated config (bounded paginated batch; safe to re-invoke if incomplete).
-      const allSummarySnaps = await db.collection('DictionaryCommunitySummary').get();
-      const staleDocs = (allSummarySnaps.docs || []).filter((doc) => {
-        const d = doc.data() || {};
-        return d.rankingConfigVersion !== configResult.rankingConfigVersion ||
-          d.minPrimaryVotes !== configResult.minPrimaryVotes;
+      const batch = await recomputeStaleSummariesBatch(db, {
+        configRef,
+        targetConfig: configResult,
+        at,
       });
-      const toRecompute = staleDocs.slice(0, CONFIG_RECOMPUTE_BATCH_LIMIT);
-      const incomplete = staleDocs.length > CONFIG_RECOMPUTE_BATCH_LIMIT;
-      let recomputedCount = 0;
-
-      for (const sumDoc of toRecompute) {
-        const meaningId = sumDoc.data()?.meaningId || sumDoc.id;
-        const didRecompute = await db.runTransaction(async (tx) => {
-          const [txConfigSnap, txSumSnap, txEntrySnap] = await Promise.all([
-            tx.get(configRef),
-            tx.get(db.collection('DictionaryCommunitySummary').doc(meaningId)),
-            tx.get(db.collection('DictionaryEntries').doc(meaningId)),
-          ]);
-          if (!txSumSnap.exists) return false;
-          const liveConfig = normalizeCommunityConfig(txConfigSnap);
-          const candidateSnaps = await readRankingCandidatesInTx(tx, db, meaningId, txSumSnap);
-          writeMeaningSummaryInTx(tx, db, {
-            meaningId,
-            existingSummarySnap: txSumSnap,
-            entrySnap: txEntrySnap,
-            candidateSnaps,
-            minPrimaryVotes: liveConfig.minPrimaryVotes,
-            rankingConfigVersion: liveConfig.rankingConfigVersion,
-            at,
-          });
-          return true;
-        });
-        if (didRecompute) recomputedCount += 1;
-      }
 
       return {
         enabled: configResult.enabled,
         minPrimaryVotes: configResult.minPrimaryVotes,
         rankingConfigVersion: configResult.rankingConfigVersion,
-        recomputedCount,
-        incomplete,
+        recomputedCount: batch.recomputedCount,
+        incomplete: batch.incomplete,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // Admin-only: recompute_community_summaries (continues batch against live config)
+    // -----------------------------------------------------------------------
+    if (action === 'recompute_community_summaries') {
+      const {uid: actorUid} = requireAdmin(request);
+      const configRef = db.collection('DictionaryConfig').doc('community');
+      const liveTopConfig = normalizeCommunityConfig(await configRef.get());
+      const batch = await recomputeStaleSummariesBatch(db, {
+        configRef,
+        targetConfig: liveTopConfig,
+        at,
+      });
+      if (batch.recomputedCount > 0) {
+        await db.collection('DictionaryModerationEvents').add({
+          type: 'recompute_community_summaries',
+          enabled: batch.config.enabled,
+          minPrimaryVotes: batch.config.minPrimaryVotes,
+          rankingConfigVersion: batch.config.rankingConfigVersion,
+          recomputedCount: batch.recomputedCount,
+          incomplete: batch.incomplete,
+          actorUid,
+          at,
+        });
+      }
+      return {
+        enabled: batch.config.enabled,
+        minPrimaryVotes: batch.config.minPrimaryVotes,
+        rankingConfigVersion: batch.config.rankingConfigVersion,
+        recomputedCount: batch.recomputedCount,
+        incomplete: batch.incomplete,
       };
     }
 
@@ -2018,12 +2055,6 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
           throw new HttpsError('not-found', 'Community post not found.');
         }
         const post = postSnap.data();
-        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
-          throw new HttpsError(
-              'failed-precondition',
-              'Incorporated contributions are finalized and cannot be overwritten.',
-          );
-        }
         if (post.visibility === 'removed') {
           throw new HttpsError('failed-precondition', 'Author-withdrawn posts cannot be restored by moderation.');
         }

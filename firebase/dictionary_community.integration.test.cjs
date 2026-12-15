@@ -709,4 +709,206 @@ test('Real Firestore Emulator Slice 3 C3–C6: consent attributions, revision lo
     details: 'Safety reporting stays available while posting is paused.',
   }));
   assert.ok(repRes.reportId);
+
+  // 6. Final closure checks: incorporated winner moderation/withdrawal/voting preserves history,
+  // additional_meaning rejects existing entries, detach->publish reconciles, stale saves stay pinned,
+  // and recompute_community_summaries respects live paused config.
+  await moderate({
+    auth: adminToken,
+    data: {action: 'set_community_config', enabled: true, minPrimaryVotes: 5},
+  });
+  await db.collection('DictionaryEntries').doc('c36-inc-mod').set({
+    id: 'c36-inc-mod',
+    slug: 'c36-inc-mod',
+    term: 'c36-inc-mod',
+    definition: 'Baseline inc mod.',
+    categories: ['Riding'],
+    contextual: false,
+    status: 'published',
+    revision: 1,
+  });
+  await db.collection('DictionaryEntries').doc('c36-unrelated').set({
+    id: 'c36-unrelated',
+    slug: 'c36-unrelated',
+    term: 'c36-unrelated',
+    definition: 'Unrelated entry.',
+    categories: ['Riding'],
+    contextual: false,
+    status: 'published',
+    revision: 1,
+  });
+  const incMod = await community(req('u_incmod', 'Inc Mod Author', {
+    action: 'create_post',
+    operationId: op('u_incmod'),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'c36-inc-mod',
+    definition: 'Community definition later incorporated.',
+    creditConsent: true,
+  }));
+  for (let v = 1; v <= 5; v++) {
+    await community(req(`u_incv_${v}`, `Voter ${v}`, {
+      action: 'set_helpful',
+      targetType: 'post',
+      targetId: incMod.postId,
+      helpful: true,
+      expectedContentRevision: 1,
+    }));
+  }
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'publish',
+      id: 'c36-inc-mod',
+      expectedRevision: 1,
+      communityPostIds: [incMod.postId],
+      communityPostRevisions: {[incMod.postId]: 1},
+      entry: {
+        id: 'c36-inc-mod',
+        slug: 'c36-inc-mod',
+        term: 'c36-inc-mod',
+        definition: 'Updated baseline inc mod.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  // Unvote -> hides as winner, history preserved; revote -> restores as winner.
+  await community(req('u_incv_1', 'Voter 1', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: incMod.postId,
+    helpful: false,
+  }));
+  assert.equal((await db.collection('DictionaryCommunitySummary').doc('c36-inc-mod').get()).data().activePrimaryPostId, null);
+  await community(req('u_incv_1', 'Voter 1', {
+    action: 'set_helpful',
+    targetType: 'post',
+    targetId: incMod.postId,
+    helpful: true,
+    expectedContentRevision: 1,
+  }));
+  assert.equal((await db.collection('DictionaryCommunitySummary').doc('c36-inc-mod').get()).data().activePrimaryPostId, incMod.postId);
+
+  // Moderator hide & restore preserve incorporated history.
+  await moderate({
+    auth: {uid: 'mod-closure', token: {moderator: true, email_verified: true}},
+    data: {action: 'hide_post', postId: incMod.postId, reason: 'Mod check.'},
+  });
+  assert.equal((await db.collection('DictionaryCommunitySummary').doc('c36-inc-mod').get()).data().activePrimaryPostId, null);
+  assert.equal((await db.collection('DictionaryCommunityPosts').doc(incMod.postId).get()).data().incorporatedRevision, 2);
+  await moderate({
+    auth: {uid: 'mod-closure', token: {moderator: true, email_verified: true}},
+    data: {action: 'restore_post', postId: incMod.postId, reason: 'Cleared.'},
+  });
+  assert.equal((await db.collection('DictionaryCommunitySummary').doc('c36-inc-mod').get()).data().activePrimaryPostId, incMod.postId);
+
+  // Author withdrawal keeps incorporatedRevision & attributions.
+  await community(req('u_incmod', 'Inc Mod Author', {
+    action: 'withdraw_post',
+    postId: incMod.postId,
+  }));
+  const withdrawnInc = (await db.collection('DictionaryCommunityPosts').doc(incMod.postId).get()).data();
+  assert.equal(withdrawnInc.visibility, 'removed');
+  assert.equal(withdrawnInc.reviewStatus, 'incorporated');
+  assert.equal(withdrawnInc.incorporatedRevision, 2);
+  assert.deepEqual((await db.collection('DictionaryEntries').doc('c36-inc-mod').get()).data().attributions, ['Inc Mod Author']);
+
+  // Group-scoped additional_meaning cannot overwrite another existing entry.
+  const grpAdd = await community(req('u_grpadd', 'Group Sense Author', {
+    action: 'create_post',
+    operationId: op('u_grpadd'),
+    kind: 'additional_meaning',
+    targetScope: 'group',
+    groupId: 'grp_pace',
+    definition: 'New distinct meaning in pace group.',
+  }));
+  await assert.rejects(
+      () => edit({
+        auth: adminToken,
+        data: {
+          action: 'publish',
+          id: 'c36-unrelated',
+          expectedRevision: 1,
+          communityPostIds: [grpAdd.postId],
+          communityPostRevisions: {[grpAdd.postId]: 1},
+          entry: {
+            id: 'c36-unrelated',
+            slug: 'c36-unrelated',
+            term: 'c36-unrelated',
+            definition: 'Attempted overwrite.',
+            categories: ['Riding'],
+            contextual: false,
+          },
+        },
+      }),
+      {code: 'failed-precondition'},
+  );
+
+  // Detach -> publish directly resets both public post and owner activity to open + linkedEntryId null.
+  const detachClos = await community(req('u_detachclos', 'Detach Closure Author', {
+    action: 'create_post',
+    operationId: op('u_detachclos'),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'c36-unrelated',
+    definition: 'Temporary definition before direct detach publish.',
+  }));
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'save',
+      id: 'c36-unrelated',
+      expectedRevision: 1,
+      communityPostIds: [detachClos.postId],
+      communityPostRevisions: {[detachClos.postId]: 1},
+      entry: {
+        id: 'c36-unrelated',
+        slug: 'c36-unrelated',
+        term: 'c36-unrelated',
+        definition: 'Saved with temporary link.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'publish',
+      id: 'c36-unrelated',
+      expectedRevision: 2,
+      communityPostIds: [],
+      communityPostRevisions: {},
+      entry: {
+        id: 'c36-unrelated',
+        slug: 'c36-unrelated',
+        term: 'c36-unrelated',
+        definition: 'Published without link.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  const detachPostAfter = (await db.collection('DictionaryCommunityPosts').doc(detachClos.postId).get()).data();
+  const detachActAfter = (await db.collection('DictionaryMemberActivity').doc('u_detachclos').collection('Items').doc(`post_${detachClos.postId}`).get()).data();
+  assert.equal(detachPostAfter.reviewStatus, 'open');
+  assert.equal(detachPostAfter.linkedEntryId, null);
+  assert.equal(detachActAfter.reviewStatus, 'open');
+  assert.equal(detachActAfter.linkedEntryId, null);
+
+  // recompute_community_summaries preserves live paused enabled=false while finishing summary recomputes.
+  await db.collection('DictionaryConfig').doc('community').set({
+    schemaVersion: 1,
+    enabled: false,
+    minPrimaryVotes: 5,
+    rankingConfigVersion: 9,
+  });
+  const recRes = await moderate({
+    auth: adminToken,
+    data: {action: 'recompute_community_summaries'},
+  });
+  assert.equal(recRes.enabled, false);
+  assert.equal(recRes.rankingConfigVersion, 9);
+  assert.equal((await db.collection('DictionaryConfig').doc('community').get()).data().enabled, false);
 });

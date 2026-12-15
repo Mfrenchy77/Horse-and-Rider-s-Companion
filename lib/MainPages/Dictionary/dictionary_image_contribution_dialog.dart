@@ -65,7 +65,7 @@ class _DictionaryImageContributionDialogState
       if (!mounted) return;
       runAfterRouteTransition(context, () {
         if (!mounted) return;
-        if (DictionaryContributorIdentity.fromContext(context).canContribute) {
+        if (DictionaryContributorIdentity.read(context).canContribute) {
           widget.repository.warmUpSubmissionVerification();
         }
       });
@@ -134,7 +134,7 @@ class _DictionaryImageContributionDialogState
       return;
     }
 
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.read(context);
     final fallbackName = _publicNameController.text.trim();
     final note = _noteController.text.trim();
     final recognitionConsent = _recognitionConsentNotifier.value;
@@ -291,7 +291,7 @@ class _DictionaryImageContributionDialogState
 
   @override
   Widget build(BuildContext context) {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final editableForm = identity.canContribute
         ? _buildEditableForm(identity)
         : null;

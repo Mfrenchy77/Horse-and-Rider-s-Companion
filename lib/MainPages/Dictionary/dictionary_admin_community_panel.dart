@@ -269,6 +269,7 @@ class _DictionaryAdminCommunityDialogState
       setState(() {
         _busy = false;
         _enabled = updated.enabled;
+        _minVotesController.text = '${updated.minPrimaryVotes}';
         _rankingConfigVersion = updated.rankingConfigVersion;
         _configRecomputeIncomplete = result.incomplete;
         _configRecomputeCount = result.recomputedCount;
@@ -277,6 +278,39 @@ class _DictionaryAdminCommunityDialogState
             'min votes: ${updated.minPrimaryVotes}, '
             'ranking v${updated.rankingConfigVersion}; '
             'recomputed ${result.recomputedCount}${result.incomplete ? ', more remaining' : ''}).';
+      });
+      await _loadMeaningData();
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = err.toString().replaceFirst('Bad state: ', '');
+      });
+    }
+  }
+
+  Future<void> _continueRecompute() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final result = await widget.communityStore.recomputeCommunitySummaries();
+      final updated = result.config;
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _enabled = updated.enabled;
+        _minVotesController.text = '${updated.minPrimaryVotes}';
+        _rankingConfigVersion = updated.rankingConfigVersion;
+        _configRecomputeIncomplete = result.incomplete;
+        _configRecomputeCount += result.recomputedCount;
+        _statusMessage =
+            'Recomputed ${result.recomputedCount} summaries against live config '
+            '(enabled: ${updated.enabled}, min votes: ${updated.minPrimaryVotes}, '
+            'ranking v${updated.rankingConfigVersion}'
+            '${result.incomplete ? '; more remaining' : ''}).';
       });
       await _loadMeaningData();
     } catch (err) {
@@ -499,7 +533,7 @@ class _DictionaryAdminCommunityDialogState
             if (_configRecomputeIncomplete)
               FilledButton.tonal(
                 key: const Key('adminCommContinueRecomputeButton'),
-                onPressed: _busy ? null : _saveConfig,
+                onPressed: _busy ? null : _continueRecompute,
                 child: Text(
                   'Continue recomputing remaining summaries ($_configRecomputeCount done)',
                 ),

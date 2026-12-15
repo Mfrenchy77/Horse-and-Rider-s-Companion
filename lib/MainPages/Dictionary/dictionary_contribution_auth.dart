@@ -40,22 +40,26 @@ class DictionaryContributorIdentity {
     );
   }
 
-  factory DictionaryContributorIdentity.fromContext(BuildContext context) {
-    final cubit = context.read<AppCubit?>();
-    if (cubit == null) {
+  /// Subscribes the calling element (`build` or `didChangeDependencies`) to
+  /// [AppCubit] identity changes.
+  factory DictionaryContributorIdentity.watch(BuildContext context) {
+    final existing = context.read<AppCubit?>();
+    if (existing == null) {
       return const DictionaryContributorIdentity(
         isSignedIn: false,
         emailVerified: false,
         uid: '',
       );
     }
-    if (context is Element && context.debugDoingBuild) {
-      return context.select<AppCubit, DictionaryContributorIdentity>(
-        (appCubit) =>
-            DictionaryContributorIdentity.fromAppState(appCubit.state),
-      );
-    }
+    final cubit = context.watch<AppCubit>();
     return DictionaryContributorIdentity.fromAppState(cubit.state);
+  }
+
+  /// Reads the current [DictionaryContributorIdentity] without subscribing
+  /// the calling element (safe for callbacks and async completions).
+  factory DictionaryContributorIdentity.read(BuildContext context) {
+    final cubit = context.read<AppCubit?>();
+    return DictionaryContributorIdentity.fromAppState(cubit?.state);
   }
 
   /// Sanitizes a candidate public display name, stripping email addresses,

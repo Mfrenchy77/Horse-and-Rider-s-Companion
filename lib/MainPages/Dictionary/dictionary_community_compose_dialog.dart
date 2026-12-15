@@ -48,7 +48,7 @@ class DictionaryCommunityComposeDialog extends StatefulWidget {
 class _DictionaryCommunityComposeDialogState
     extends State<DictionaryCommunityComposeDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _operationId = newCommunityOperationId('post');
+  String _operationId = newCommunityOperationId('post');
   late final TextEditingController _proposedTerm = TextEditingController(
     text: widget.existingPost?.proposedTerm ?? widget.initialProposedTerm ?? '',
   );
@@ -71,15 +71,19 @@ class _DictionaryCommunityComposeDialogState
 
   bool _creditConsent = false;
   bool _displayNameSeeded = false;
+  String? _activeIdentityUid;
+  int _submitGen = 0;
   bool _busy = false;
   String? _error;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final identity = DictionaryContributorIdentity.watch(context);
+    final nextUid = identity.canContribute ? identity.uid : '';
     if (!_displayNameSeeded) {
       _displayNameSeeded = true;
-      final identity = DictionaryContributorIdentity.fromContext(context);
+      _activeIdentityUid = nextUid;
       final resolved = identity.resolvedPublicDisplayName;
       if (resolved.isNotEmpty) {
         _displayName.text = resolved;
@@ -88,6 +92,24 @@ class _DictionaryCommunityComposeDialogState
           widget.existingPost != null) {
         _creditConsent = widget.existingPost!.creditConsent;
       }
+      return;
+    }
+    if (_activeIdentityUid != nextUid) {
+      _activeIdentityUid = nextUid;
+      _submitGen += 1;
+      _operationId = newCommunityOperationId('post');
+      _proposedTerm.clear();
+      _definition.clear();
+      _explanation.clear();
+      _usage.clear();
+      _examples.clear();
+      _body.clear();
+      _displayName.text = identity.canContribute
+          ? identity.resolvedPublicDisplayName
+          : '';
+      _creditConsent = false;
+      _busy = false;
+      _error = null;
     }
   }
 
@@ -124,6 +146,11 @@ class _DictionaryCommunityComposeDialogState
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final identity = DictionaryContributorIdentity.read(context);
+    if (!identity.canContribute || identity.uid != _activeIdentityUid) {
+      return;
+    }
+    final submitGen = _submitGen;
     setState(() {
       _busy = true;
       _error = null;
@@ -199,10 +226,10 @@ class _DictionaryCommunityComposeDialogState
           supersedesPostId: existingForSupersede?.postId,
         );
       }
-      if (!mounted) return;
+      if (!mounted || submitGen != _submitGen) return;
       Navigator.pop(context, true);
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted || submitGen != _submitGen) return;
       setState(() {
         _busy = false;
         _error = err.toString().replaceFirst('Bad state: ', '');
@@ -212,7 +239,7 @@ class _DictionaryCommunityComposeDialogState
 
   @override
   Widget build(BuildContext context) {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final secondary = AppTokens.secondaryTextColor(context);
     final theme = Theme.of(context);
 

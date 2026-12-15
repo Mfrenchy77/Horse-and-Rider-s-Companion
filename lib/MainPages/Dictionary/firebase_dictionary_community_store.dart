@@ -703,6 +703,7 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
     List<String> meaningIds = const [],
     String? groupId,
     String? targetScope,
+    int watchLimit = 30,
   }) {
     final db = _maybeDb;
     if (db == null) return const Stream<int>.empty();
@@ -714,7 +715,7 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
             .where('targetScope', isEqualTo: targetScope)
             .where('visibility', isEqualTo: 'visible')
             .orderBy('createdAt', descending: true)
-            .limit(30),
+            .limit(watchLimit),
       );
     } else {
       if (groupId != null && groupId.isNotEmpty) {
@@ -725,7 +726,7 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
               .where('targetScope', isEqualTo: 'group')
               .where('visibility', isEqualTo: 'visible')
               .orderBy('createdAt', descending: true)
-              .limit(30),
+              .limit(watchLimit),
         );
       }
       for (final mid in meaningIds) {
@@ -735,7 +736,7 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
               .where('meaningId', isEqualTo: mid)
               .where('visibility', isEqualTo: 'visible')
               .orderBy('createdAt', descending: true)
-              .limit(30),
+              .limit(watchLimit),
         );
       }
     }
@@ -1423,17 +1424,30 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       'minPrimaryVotes': minPrimaryVotes,
       if (reason.trim().isNotEmpty) 'reason': reason.trim(),
     });
-    return DictionaryCommunityConfigUpdateResult(
-      config: DictionaryCommunityConfig(
-        enabled: res['enabled'] == true,
-        minPrimaryVotes: (res['minPrimaryVotes'] as num?)?.toInt() ?? 5,
-        rankingConfigVersion:
-            (res['rankingConfigVersion'] as num?)?.toInt() ?? 1,
-      ),
-      recomputedCount: (res['recomputedCount'] as num?)?.toInt() ?? 0,
-      incomplete: res['incomplete'] == true,
-    );
+    return _parseConfigUpdateResult(res);
   }
+
+  @override
+  Future<DictionaryCommunityConfigUpdateResult>
+  recomputeCommunitySummaries() async {
+    final res = await _callCallable('moderateDictionaryCommunity', {
+      'action': 'recompute_community_summaries',
+    });
+    return _parseConfigUpdateResult(res);
+  }
+
+  DictionaryCommunityConfigUpdateResult _parseConfigUpdateResult(
+    Map<String, dynamic> res,
+  ) => DictionaryCommunityConfigUpdateResult(
+    config: DictionaryCommunityConfig(
+      enabled: res['enabled'] == true,
+      minPrimaryVotes: (res['minPrimaryVotes'] as num?)?.toInt() ?? 5,
+      rankingConfigVersion:
+          (res['rankingConfigVersion'] as num?)?.toInt() ?? 1,
+    ),
+    recomputedCount: (res['recomputedCount'] as num?)?.toInt() ?? 0,
+    incomplete: res['incomplete'] == true,
+  );
 
   @override
   Future<void> setPrimaryOverride({

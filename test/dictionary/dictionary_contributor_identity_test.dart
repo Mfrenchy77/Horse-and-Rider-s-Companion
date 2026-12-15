@@ -398,7 +398,7 @@ void main() {
                 key: formKey,
                 child: Builder(
                   builder: (context) => DictionaryContributorAttributionSection(
-                    identity: DictionaryContributorIdentity.fromContext(
+                    identity: DictionaryContributorIdentity.read(
                       context,
                     ),
                     requireRightsConfirmation: false,

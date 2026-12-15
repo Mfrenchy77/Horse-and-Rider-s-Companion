@@ -3217,6 +3217,8 @@ class _EntryEditorState extends State<_EntryEditor> {
   final Map<String, int> _linkedCommunityRevisions = {};
   final Set<String> _detachedCommunityPostIds = {};
   bool _hadPersistedCommunityLinks = false;
+  bool _hadPersistedIncorporationNote = false;
+  bool _refreshingLinkedPosts = false;
   late final TextEditingController _incorporationNoteController =
       TextEditingController(text: widget.initialIncorporationNote ?? '');
   Map<String, dynamic>? _baselineSnapshot;
@@ -3380,6 +3382,8 @@ class _EntryEditorState extends State<_EntryEditor> {
           .where((s) => s.isNotEmpty)
           .toList();
       _hadPersistedCommunityLinks = persistedIds.isNotEmpty;
+      final persistedNote = (data['incorporationNote'] as String? ?? '').trim();
+      _hadPersistedIncorporationNote = persistedNote.isNotEmpty;
       final rawPersistedRevs = data['communityPostRevisions'];
       final persistedRevs = <String, int>{
         if (rawPersistedRevs is Map)
@@ -3388,16 +3392,22 @@ class _EntryEditorState extends State<_EntryEditor> {
               entry.key as String: (entry.value as num).toInt(),
       };
       if (_incorporationNoteController.text.trim().isEmpty &&
-          (data['incorporationNote'] as String? ?? '').trim().isNotEmpty) {
-        _incorporationNoteController.text =
-            (data['incorporationNote'] as String).trim();
+          persistedNote.isNotEmpty) {
+        _incorporationNoteController.text = persistedNote;
       }
       _linkedCommunityPosts.clear();
       _linkedCommunityRevisions.clear();
       final seenPostIds = <String>{};
       for (final p in widget.linkedCommunityPosts) {
         if (seenPostIds.add(p.postId)) {
-          _linkedCommunityPosts.add(p);
+          var resolved = p;
+          if (widget.communityStore != null) {
+            try {
+              final fresh = await widget.communityStore!.loadPostById(p.postId);
+              if (fresh != null) resolved = fresh;
+            } catch (_) {}
+          }
+          _linkedCommunityPosts.add(resolved);
           _linkedCommunityRevisions[p.postId] =
               persistedRevs[p.postId] ?? p.contentRevision;
         }
@@ -3901,6 +3911,33 @@ class _EntryEditorState extends State<_EntryEditor> {
     );
   }
 
+  Future<void> _refreshLinkedCommunityPosts() async {
+    final store = widget.communityStore;
+    if (store == null || _refreshingLinkedPosts) return;
+    setState(() => _refreshingLinkedPosts = true);
+    try {
+      final refreshed = <DictionaryCommunityPost>[];
+      for (final p in _linkedCommunityPosts) {
+        DictionaryCommunityPost? fresh;
+        try {
+          fresh = await store.loadPostById(p.postId);
+        } catch (_) {}
+        refreshed.add(fresh ?? p);
+      }
+      if (!mounted) return;
+      setState(() {
+        _linkedCommunityPosts
+          ..clear()
+          ..addAll(refreshed);
+        _refreshingLinkedPosts = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _refreshingLinkedPosts = false);
+      }
+    }
+  }
+
   void _applyProposalToFields(DictionaryCommunityPost cp) {
     setState(() {
       if ((_fields['term']?.text.trim().isEmpty ?? false) &&
@@ -3985,6 +4022,19 @@ class _EntryEditorState extends State<_EntryEditor> {
     }
     final entry = _currentEntryPayload()..remove('status');
     final linkedIds = [for (final p in _linkedCommunityPosts) p.postId];
+    final hasUnreviewedRev = _linkedCommunityPosts.any(
+      (cp) =>
+          cp.contentRevision !=
+          (_linkedCommunityRevisions[cp.postId] ?? cp.contentRevision),
+    );
+    if (action == 'publish' && hasUnreviewedRev) {
+      setState(() {
+        _error =
+            'One or more linked community posts were updated since last reviewed. '
+            'Review the updated text and tap "Mark rev N reviewed" (or detach) before publishing.';
+      });
+      return;
+    }
     if (action == 'publish' &&
         linkedIds.isNotEmpty &&
         _baselineSnapshot != null &&
@@ -4019,7 +4069,8 @@ class _EntryEditorState extends State<_EntryEditor> {
         'suggestionId': _suggestionId,
         if (sendLinks) 'communityPostIds': linkedIds,
         if (linkedIds.isNotEmpty) 'communityPostRevisions': postRevs,
-        if (note.isNotEmpty) 'incorporationNote': note,
+        if (note.isNotEmpty || sendLinks || _hadPersistedIncorporationNote)
+          'incorporationNote': note,
         if (_acknowledgedReviewedAdaptation)
           'acknowledgeReviewedAdaptation': true,
         if (_hasRevisionMismatch && _acknowledgedMismatch)
@@ -4040,6 +4091,9 @@ class _EntryEditorState extends State<_EntryEditor> {
       );
       if (mounted) Navigator.pop(context);
     } catch (error) {
+      if (widget.communityStore != null && _linkedCommunityPosts.isNotEmpty) {
+        unawaited(_refreshLinkedCommunityPosts());
+      }
       if (mounted) {
         setState(() {
           _error = error.toString();
@@ -4440,96 +4494,183 @@ class _EntryEditorState extends State<_EntryEditor> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 10,
                     children: [
-                      Text(
-                        'Linked community contributions (atomic incorporation on publish)',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            'Linked community contributions (atomic incorporation on publish)',
+                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (widget.communityStore != null)
+                            TextButton.icon(
+                              key: const Key('adminRefreshLinkedCommunityButton'),
+                              onPressed: _busy || _refreshingLinkedPosts
+                                  ? null
+                                  : _refreshLinkedCommunityPosts,
+                              icon: const Icon(Icons.refresh, size: 16),
+                              label: Text(
+                                _refreshingLinkedPosts
+                                    ? 'Refreshing…'
+                                    : 'Refresh sources',
+                              ),
+                            ),
+                        ],
                       ),
                       for (final cp in _linkedCommunityPosts)
-                        AppSurfaceCard(
-                          key: Key('adminLinkedCommunityCard_${cp.postId}'),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 6,
-                            children: [
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                crossAxisAlignment: WrapCrossAlignment.center,
+                        Builder(
+                          builder: (context) {
+                            final reviewedRev =
+                                _linkedCommunityRevisions[cp.postId] ??
+                                cp.contentRevision;
+                            final isStaleRev = cp.contentRevision != reviewedRev;
+                            return AppSurfaceCard(
+                              key: Key('adminLinkedCommunityCard_${cp.postId}'),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 6,
                                 children: [
-                                  Text(
-                                    '${cp.authorDisplayName} · ${cp.kind} · rev ${cp.contentRevision}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        '${cp.authorDisplayName} · ${cp.kind} · rev ${cp.contentRevision}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      AppStatusBadge(
+                                        label: cp.creditConsent
+                                            ? 'Public credit consented'
+                                            : 'No public credit',
+                                        tone: cp.creditConsent
+                                            ? AppStatusTone.success
+                                            : AppStatusTone.neutral,
+                                      ),
+                                      if (isStaleRev)
+                                        AppStatusBadge(
+                                          key: Key(
+                                            'adminStaleCommunityRevBadge_${cp.postId}',
+                                          ),
+                                          label:
+                                              'Updated to rev ${cp.contentRevision} (reviewed rev $reviewedRev)',
+                                          tone: AppStatusTone.warning,
+                                        ),
+                                    ],
                                   ),
-                                  AppStatusBadge(
-                                    label: cp.creditConsent
-                                        ? 'Public credit consented'
-                                        : 'No public credit',
-                                    tone: cp.creditConsent
-                                        ? AppStatusTone.success
-                                        : AppStatusTone.neutral,
+                                  if (isStaleRev)
+                                    Text(
+                                      'The contributor edited this post after rev $reviewedRev was saved. Review the latest text below and mark rev ${cp.contentRevision} reviewed (or detach) before publishing.',
+                                      key: Key(
+                                        'adminStaleCommunityRevWarning_${cp.postId}',
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                          ),
+                                    ),
+                                  if ((cp.proposedTerm ?? '').isNotEmpty)
+                                    Text('Proposed term: ${cp.proposedTerm}'),
+                                  if (cp.definition.isNotEmpty)
+                                    Text('Definition: ${cp.definition}'),
+                                  if (cp.explanation.isNotEmpty)
+                                    Text('Explanation: ${cp.explanation}'),
+                                  if (cp.usage.isNotEmpty)
+                                    Text('Usage: ${cp.usage}'),
+                                  if (cp.regionalUsage.isNotEmpty)
+                                    Text(
+                                      'Regional usage: ${cp.regionalUsage}',
+                                    ),
+                                  if (cp.examples.isNotEmpty)
+                                    Text(
+                                      'Examples: ${cp.examples.join(' | ')}',
+                                    ),
+                                  if (cp.synonyms.isNotEmpty)
+                                    Text(
+                                      'Synonyms: ${cp.synonyms.join(', ')}',
+                                    ),
+                                  if (cp.sourceLinks.isNotEmpty)
+                                    Text(
+                                      'Sources: ${cp.sourceLinks.join(', ')}',
+                                    ),
+                                  if (cp.body.isNotEmpty)
+                                    Text('Notes: ${cp.body}'),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: [
+                                      if (isStaleRev)
+                                        FilledButton(
+                                          key: Key(
+                                            'adminMarkCommunityRevReviewed_${cp.postId}',
+                                          ),
+                                          onPressed: _busy
+                                              ? null
+                                              : () => setState(() {
+                                                  _linkedCommunityRevisions[
+                                                        cp.postId
+                                                      ] =
+                                                      cp.contentRevision;
+                                                  _error = null;
+                                                }),
+                                          child: Text(
+                                            'Mark rev ${cp.contentRevision} reviewed',
+                                          ),
+                                        ),
+                                      FilledButton.tonal(
+                                        key: Key(
+                                          'adminApplyCommunityProposal_${cp.postId}',
+                                        ),
+                                        onPressed: _busy
+                                            ? null
+                                            : () => _applyProposalToFields(cp),
+                                        child: const Text(
+                                          'Apply proposal fields',
+                                        ),
+                                      ),
+                                      OutlinedButton(
+                                        key: Key(
+                                          'adminDetachCommunityPost_${cp.postId}',
+                                        ),
+                                        onPressed: _busy
+                                            ? null
+                                            : () {
+                                                setState(() {
+                                                  _linkedCommunityPosts
+                                                      .removeWhere(
+                                                        (p) =>
+                                                            p.postId ==
+                                                            cp.postId,
+                                                      );
+                                                  _linkedCommunityRevisions
+                                                      .remove(cp.postId);
+                                                  _detachedCommunityPostIds
+                                                      .add(cp.postId);
+                                                  _error = null;
+                                                });
+                                              },
+                                        child: const Text('Detach'),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                              if ((cp.proposedTerm ?? '').isNotEmpty)
-                                Text('Proposed term: ${cp.proposedTerm}'),
-                              if (cp.definition.isNotEmpty)
-                                Text('Definition: ${cp.definition}'),
-                              if (cp.explanation.isNotEmpty)
-                                Text('Explanation: ${cp.explanation}'),
-                              if (cp.usage.isNotEmpty)
-                                Text('Usage: ${cp.usage}'),
-                              if (cp.regionalUsage.isNotEmpty)
-                                Text('Regional usage: ${cp.regionalUsage}'),
-                              if (cp.examples.isNotEmpty)
-                                Text('Examples: ${cp.examples.join(' | ')}'),
-                              if (cp.synonyms.isNotEmpty)
-                                Text('Synonyms: ${cp.synonyms.join(', ')}'),
-                              if (cp.sourceLinks.isNotEmpty)
-                                Text('Sources: ${cp.sourceLinks.join(', ')}'),
-                              if (cp.body.isNotEmpty) Text('Notes: ${cp.body}'),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
-                                children: [
-                                  FilledButton.tonal(
-                                    key: Key(
-                                      'adminApplyCommunityProposal_${cp.postId}',
-                                    ),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _applyProposalToFields(cp),
-                                    child: const Text('Apply proposal fields'),
-                                  ),
-                                  OutlinedButton(
-                                    key: Key(
-                                      'adminDetachCommunityPost_${cp.postId}',
-                                    ),
-                                    onPressed: _busy
-                                        ? null
-                                        : () {
-                                            setState(() {
-                                              _linkedCommunityPosts.removeWhere(
-                                                (p) => p.postId == cp.postId,
-                                              );
-                                              _linkedCommunityRevisions.remove(
-                                                cp.postId,
-                                              );
-                                              _detachedCommunityPostIds.add(
-                                                cp.postId,
-                                              );
-                                            });
-                                          },
-                                    child: const Text('Detach'),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       TextFormField(
                         key: const Key('adminEditorIncorporationNoteField'),

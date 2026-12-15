@@ -41,6 +41,26 @@ class _DictionaryCommunityReportDialogState
   final _details = TextEditingController();
   bool _busy = false;
   String? _error;
+  String? _activeUid;
+  int _submitGen = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final identity = DictionaryContributorIdentity.watch(context);
+    final nextUid = identity.canContribute ? identity.uid : '';
+    if (_activeUid != nextUid) {
+      final switched = _activeUid != null;
+      _activeUid = nextUid;
+      if (switched) {
+        _submitGen += 1;
+        _reason = 'unsafe_advice';
+        _details.clear();
+        _busy = false;
+        _error = null;
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -49,6 +69,9 @@ class _DictionaryCommunityReportDialogState
   }
 
   Future<void> _submit(DictionaryContributorIdentity identity) async {
+    final current = DictionaryContributorIdentity.read(context);
+    if (!current.canContribute || current.uid != identity.uid) return;
+    final submitGen = _submitGen;
     setState(() {
       _busy = true;
       _error = null;
@@ -60,12 +83,12 @@ class _DictionaryCommunityReportDialogState
         postId: widget.postId,
         reason: _reason,
         details: _details.text.trim(),
-        displayName: identity.resolvedPublicDisplayName,
+        displayName: current.resolvedPublicDisplayName,
       );
-      if (!mounted) return;
+      if (!mounted || submitGen != _submitGen) return;
       Navigator.pop(context, true);
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted || submitGen != _submitGen) return;
       setState(() {
         _busy = false;
         _error = err.toString().replaceFirst('Bad state: ', '');
@@ -75,7 +98,7 @@ class _DictionaryCommunityReportDialogState
 
   @override
   Widget build(BuildContext context) {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final secondary = AppTokens.secondaryTextColor(context);
 
     return AppGlassDialog(

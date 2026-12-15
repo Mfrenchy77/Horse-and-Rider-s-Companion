@@ -79,7 +79,7 @@ class _DictionarySuggestionDialogState
       if (!mounted) return;
       runAfterRouteTransition(context, () {
         if (!mounted) return;
-        if (DictionaryContributorIdentity.fromContext(context).canContribute) {
+        if (DictionaryContributorIdentity.read(context).canContribute) {
           widget.repository.warmUpSubmissionVerification();
         }
       });
@@ -183,7 +183,7 @@ class _DictionarySuggestionDialogState
       return;
     }
 
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.read(context);
     final fallbackName = _name.text.trim();
     final submittedImages = _images
         .map((img) => img.toSubmissionMap())
@@ -738,7 +738,7 @@ class _DictionarySuggestionDialogState
 
   @override
   Widget build(BuildContext context) {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final editableContent = !identity.canContribute
         ? null
         : _isImprovementMode

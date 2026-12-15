@@ -306,7 +306,7 @@ class _DictionaryPageState extends State<DictionaryPage>
     final canModerate = context.select(
       (AppCubit cubit) => cubit.state.canAccessAdministration,
     );
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final initialEntries =
         widget.repository == null && repository.usesDefaultBackend
         ? DictionaryRepository.peekCachedEntries
@@ -586,7 +586,7 @@ class _DictionaryPageState extends State<DictionaryPage>
   }
 
   Widget _browse(List<DictionaryEntry> entries) {
-    final identity = DictionaryContributorIdentity.fromContext(context);
+    final identity = DictionaryContributorIdentity.watch(context);
     final categories = _categoriesFor(entries);
     final selectedActivity = _sportLensRegistry?.activityById(_activityId);
 
@@ -745,13 +745,12 @@ class _DictionaryPageState extends State<DictionaryPage>
                     icon: const Icon(Icons.add_comment_outlined, size: 18),
                     label: const Text('Suggest a New Term'),
                   ),
-                  if (_communityConfig.enabled)
-                    TextButton.icon(
-                      key: const Key('dictionaryTermRequestsButton'),
-                      onPressed: () => _openTermRequests(categories),
-                      icon: const Icon(Icons.quiz_outlined, size: 18),
-                      label: const Text('Term Requests'),
-                    ),
+                  TextButton.icon(
+                    key: const Key('dictionaryTermRequestsButton'),
+                    onPressed: () => _openTermRequests(categories),
+                    icon: const Icon(Icons.quiz_outlined, size: 18),
+                    label: const Text('Term Requests'),
+                  ),
                   if (identity.canContribute)
                     TextButton.icon(
                       key: const Key('dictionaryMyContributionsButton'),
@@ -870,16 +869,15 @@ class _DictionaryPageState extends State<DictionaryPage>
                       icon: const Icon(Icons.add_comment_outlined, size: 18),
                       label: const Text('Suggest this term'),
                     ),
-                    if (_communityConfig.enabled)
-                      OutlinedButton.icon(
-                        key: const Key('dictionaryEmptySearchRequestsButton'),
-                        onPressed: () => _openTermRequests(
-                          categories,
-                          initialQuery: _search.text.trim(),
-                        ),
-                        icon: const Icon(Icons.quiz_outlined, size: 18),
-                        label: const Text('Browse Community Term Requests'),
+                    OutlinedButton.icon(
+                      key: const Key('dictionaryEmptySearchRequestsButton'),
+                      onPressed: () => _openTermRequests(
+                        categories,
+                        initialQuery: _search.text.trim(),
                       ),
+                      icon: const Icon(Icons.quiz_outlined, size: 18),
+                      label: const Text('Browse Community Term Requests'),
+                    ),
                   ],
                 ),
               ],
