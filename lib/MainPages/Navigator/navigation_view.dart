@@ -236,11 +236,51 @@ class _NavigationViewState extends State<NavigationView> {
     );
   }
 
+  void _dismissTransientPopupsForBranch(int branchIndex) {
+    if (branchIndex >= 0 && branchIndex < widget.branchNavigatorKeys.length) {
+      final branchNav = widget.branchNavigatorKeys[branchIndex].currentState;
+      final branchObs = branchIndex < widget.branchObservers.length
+          ? widget.branchObservers[branchIndex]
+          : null;
+      if (branchNav != null &&
+          (branchObs?.hasPopupRouteFor(branchNav) ?? false)) {
+        branchNav.popUntil(
+          (route) =>
+              !identical(route.navigator, branchNav) ||
+              ShellNavigatorObserver.isPageRoute(route),
+        );
+      }
+    }
+  }
+
   Future<void> _handleTopNavBack(BuildContext context) async {
     if (!mounted) return;
     final router = GoRouter.of(context);
     final cubit = context.read<AppCubit>();
     final startSettled = _resolveSettledNavState(router, cubit.state);
+    final startBranchObs =
+        startSettled.branchIndex >= 0 &&
+            startSettled.branchIndex < widget.branchObservers.length
+        ? widget.branchObservers[startSettled.branchIndex]
+        : null;
+    if (startSettled.rootNavigator != null &&
+        startSettled.rootNavigator!.canPop() &&
+        (widget.rootObserver?.hasPopupRouteFor(startSettled.rootNavigator) ??
+            false)) {
+      await startSettled.rootNavigator!.maybePop();
+      _scheduleSettledNavigationSync();
+      return;
+    }
+    if (startSettled.activeBranchNavigator != null &&
+        startSettled.activeBranchNavigator!.canPop() &&
+        (startBranchObs?.hasPopupRouteFor(
+              startSettled.activeBranchNavigator,
+            ) ??
+            false)) {
+      await startSettled.activeBranchNavigator!.maybePop();
+      _scheduleSettledNavigationSync();
+      return;
+    }
     final startAccountKey = _accountKeyFor(cubit.state);
     final startEpoch = _topBarController.contextEpoch;
     final backResult = await _topBarController.handleBackWithResult();
@@ -311,6 +351,7 @@ class _NavigationViewState extends State<NavigationView> {
     }
     final index = widget.child.currentIndex;
     if (index != oldWidget.child.currentIndex) {
+      _dismissTransientPopupsForBranch(oldWidget.child.currentIndex);
       final cubit = context.read<AppCubit>();
       if (cubit.state.index != index) {
         switch (index) {
@@ -337,6 +378,7 @@ class _NavigationViewState extends State<NavigationView> {
     // handles programmatic index changes (e.g. deep links). Notify any active
     // spotlight tour after the branch frame mounts so target hooks are live
     // even with reduced motion (zero settle delay).
+    _dismissTransientPopupsForBranch(widget.child.currentIndex);
     widget.child.goBranch(index);
     context.read<AppCubit>().changeIndex(index);
     _scheduleSettledNavigationSync();
@@ -466,6 +508,7 @@ class _NavigationViewState extends State<NavigationView> {
                 ? 3
                 : 0;
             if (routerBranchIndex != newIndex) {
+              _dismissTransientPopupsForBranch(currentIndex);
               widget.child.goBranch(newIndex);
               _scheduleSettledNavigationSync();
             }

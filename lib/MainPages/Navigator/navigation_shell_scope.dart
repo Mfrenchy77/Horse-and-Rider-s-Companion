@@ -156,6 +156,18 @@ class ShellNavigatorObserver extends NavigatorObserver {
     return topPage?.willHandlePopInternally ?? false;
   }
 
+  bool hasPopupRouteFor(NavigatorState? targetNavigator) {
+    for (var i = _routes.length - 1; i >= 0; i--) {
+      final route = _routes[i];
+      if (targetNavigator != null &&
+          !identical(route.navigator, targetNavigator)) {
+        continue;
+      }
+      return !isPageRoute(route);
+    }
+    return false;
+  }
+
   bool get canPopPage => canPopPageFor(navigator);
 
   @override
@@ -194,6 +206,7 @@ class ShellNavigatorObserver extends NavigatorObserver {
 
 class _ScopedBackEntry {
   const _ScopedBackEntry({
+    required this.registrationId,
     required this.token,
     required this.handler,
     this.branchIndex,
@@ -202,6 +215,7 @@ class _ScopedBackEntry {
     this.isAlive,
   });
 
+  final int registrationId;
   final Object token;
   final ShellBackHandler handler;
   final int? branchIndex;
@@ -265,6 +279,7 @@ class ShellTopBarController extends ChangeNotifier {
   Object? _activeRouteToken;
   String? _activeAccountKey;
   int _contextEpoch = 0;
+  int _nextBackRegistrationId = 1;
   bool _notifyScheduled = false;
   bool _disposed = false;
 
@@ -395,6 +410,7 @@ class ShellTopBarController extends ChangeNotifier {
     _backHandlers.removeWhere((entry) => identical(entry.token, token));
     _backHandlers.add(
       _ScopedBackEntry(
+        registrationId: _nextBackRegistrationId++,
         token: token,
         handler: handler,
         branchIndex: branchIndex,
@@ -408,6 +424,9 @@ class ShellTopBarController extends ChangeNotifier {
   void unregisterBackHandler(Object token) {
     _backHandlers.removeWhere((entry) => identical(entry.token, token));
   }
+
+  bool _isBackRegistrationActive(int registrationId) =>
+      _backHandlers.any((entry) => entry.registrationId == registrationId);
 
   bool _sameExecutionContext({
     required int epoch,
@@ -450,17 +469,19 @@ class ShellTopBarController extends ChangeNotifier {
         return ShellBackHandleResult.abortedStale;
       }
       final entry = candidates[i];
+      if (!_isBackRegistrationActive(entry.registrationId)) continue;
       if (entry.isAlive != null && !entry.isAlive!()) continue;
       final handled = await entry.handler();
       if (handled) {
         return ShellBackHandleResult.handled;
       }
       if (!_sameExecutionContext(
-        epoch: startEpoch,
-        branchIndex: startBranch,
-        routeToken: startRouteToken,
-        accountKey: startAccountKey,
-      )) {
+            epoch: startEpoch,
+            branchIndex: startBranch,
+            routeToken: startRouteToken,
+            accountKey: startAccountKey,
+          ) ||
+          !_isBackRegistrationActive(entry.registrationId)) {
         return ShellBackHandleResult.abortedStale;
       }
     }
@@ -476,7 +497,7 @@ class ShellTopBarController extends ChangeNotifier {
   }
 
   Future<bool> handleBack() async =>
-      (await handleBackWithResult()) != ShellBackHandleResult.notHandled;
+      (await handleBackWithResult()) == ShellBackHandleResult.handled;
 
   void registerDrawerToggle(
     Object token,

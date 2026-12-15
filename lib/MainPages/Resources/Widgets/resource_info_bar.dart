@@ -551,6 +551,7 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                         visible: canEdit || canDelete || canReport,
                         child: PopupMenuButton<String>(
                           key: ValueKey('resourceActions_${resource.id}'),
+                          useRootNavigator: true,
                           itemBuilder: (BuildContext menuContext) => [
                             if (canEdit &&
                                 resource.type == ResourceType.article)

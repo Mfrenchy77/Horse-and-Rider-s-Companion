@@ -2850,4 +2850,196 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'Search & popup closure: live option sync, keyboard reveal, item menu '
+    'cleanup, scroll refine, and same-page Back replacement',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 860);
+
+      final items = [
+        for (var i = 1; i <= 15; i++)
+          Resource(
+            id: 'g-$i',
+            name: 'Groundwork $i',
+            description: 'Calm step-by-step barn exercise $i.',
+            type: ResourceType.article,
+            contentFormat: 'quill_delta_v1',
+            content: '[{"insert":"Lesson $i\\n"}]',
+            lastEditBy: 'Coach',
+            lastEditDate: DateTime.utc(2026, 12, 16).subtract(
+              Duration(days: i),
+            ),
+          ),
+      ];
+      when(resourcesRepo.getResources).thenAnswer((_) => Stream.value(items));
+      for (final item in items) {
+        when(
+          () => resourcesRepo.getResourceById(item.id!),
+        ).thenAnswer((_) async => item);
+      }
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isGuest: false,
+          user: const auth.User(
+            id: 'rider-1',
+            name: 'Alex',
+            email: 'alex@example.com',
+          ),
+          usersProfile: RiderProfile(
+            id: 'rider-1',
+            name: 'Alex',
+            email: 'alex@example.com',
+            savedResourcesList: const ['g-2'],
+          ),
+          resources: items,
+          hasResourceCatalogue: true,
+        ),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+
+      final searchField = find.descendant(
+        of: find.byKey(const Key('resourcesSearchTitle')),
+        matching: find.byType(TextField),
+      );
+
+      // 1. Scroll down, search, scroll results, refine -> jumps to 0;
+      // Clear restores original offset.
+      final scrollView = tester.widget<CustomScrollView>(
+        find.byKey(const Key('resourcesListScrollView')),
+      );
+      scrollView.controller!.jumpTo(400);
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(searchField, 'Groundwork');
+      await pumpFrames(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await pumpFrames(tester);
+      scrollView.controller!.jumpTo(600);
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(searchField, 'Groundwork 1');
+      await pumpFrames(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await pumpFrames(tester);
+      expect(scrollView.controller!.offset, 0);
+      await tester.tap(find.byKey(const Key('resourcesClearSearchButton')));
+      await pumpFrames(tester);
+      expect(scrollView.controller!.offset, closeTo(400, 1));
+
+      // 2. Switching Sort -> Saved updates dropdown dynamically on refocus;
+      // live removal drops stale option.
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(searchField, 'Groundwork');
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('resourceSearchOption_g-1')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('resourcesSortControl')));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Saved').last);
+      await pumpFrames(tester);
+      await tester.tap(searchField);
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('resourceSearchOption_g-1')), findsNothing);
+      expect(find.byKey(const Key('resourceSearchOption_g-2')), findsOneWidget);
+
+      appCubit.emit(
+        appCubit.state.copyWith(
+          resourcesSortStatus: ResourcesSortStatus.recent,
+        ),
+      );
+      await pumpFrames(tester);
+      await tester.tap(searchField);
+      await pumpFrames(tester);
+
+      // 3. Keyboard 9x ArrowDown scrolls option g-10 into view and Enter opens.
+      for (var i = 0; i < 9; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('resourceSearchOption_g-10')).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/Resources/Article/g-10',
+      );
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('resourcesClearSearchButton')));
+      await pumpFrames(tester);
+      scrollView.controller!.jumpTo(0);
+      await pumpFrames(tester);
+
+      // 4. Open item overflow menu -> header Back dismisses popup first;
+      // tab switch never leaves menu open on return.
+      await tester.tap(find.byKey(const Key('resourceActions_g-1')));
+      await pumpFrames(tester);
+      expect(find.text('Report'), findsOneWidget);
+      await tester.tapAt(
+        tester.getCenter(find.byKey(const Key('desktopTopNavBackButton'))),
+      );
+      await pumpFrames(tester);
+      expect(find.text('Report'), findsNothing);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+
+      await tester.tap(find.byKey(const Key('resourceActions_g-1')));
+      await pumpFrames(tester);
+      final skillTreeBtn = find.byKey(const Key('desktopNavDestination_1'));
+      await tester.tapAt(tester.getCenter(skillTreeBtn));
+      await pumpFrames(tester);
+      if (router.routeInformationProvider.value.uri.path ==
+          ResourcesPage.path) {
+        await tester.tap(skillTreeBtn);
+        await pumpFrames(tester);
+      }
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        SkillTreePage.path,
+      );
+      await tester.tap(find.byKey(const Key('desktopNavDestination_2')));
+      await pumpFrames(tester);
+      expect(find.text('Report'), findsNothing);
+
+      // 5. Same-page handler replacement cancels stale delayed false result.
+      final pending = Completer<bool>();
+      final token = Object();
+      final controller = NavigationShellScope.controllerOf(
+        tester.element(find.byType(ResourcesView)),
+      )!..registerBackHandler(token, () => pending.future);
+      addTearDown(() => controller.unregisterBackHandler(token));
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+      controller
+        ..unregisterBackHandler(token)
+        ..registerBackHandler(token, () => true);
+      pending.complete(false);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+    },
+  );
 }

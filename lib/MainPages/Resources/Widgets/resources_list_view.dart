@@ -414,17 +414,18 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     );
     return BlocListener<AppCubit, AppState>(
       listenWhen: (previous, current) =>
-          previous.resourceSearchQuery != current.resourceSearchQuery,
+          previous.resourceSearchQuery.trim() !=
+          current.resourceSearchQuery.trim(),
       listener: (context, state) {
         final hasQuery = state.resourceSearchQuery.trim().isNotEmpty;
-        if (hasQuery && _preSearchScrollOffset == null) {
+        if (hasQuery) {
           if (_scrollController.hasClients) {
-            _preSearchScrollOffset = _scrollController.position.pixels;
-            if (_preSearchScrollOffset! > 0) {
+            _preSearchScrollOffset ??= _scrollController.position.pixels;
+            if (_scrollController.position.pixels != 0) {
               _scrollController.jumpTo(0);
             }
           }
-        } else if (!hasQuery && _preSearchScrollOffset != null) {
+        } else if (_preSearchScrollOffset != null) {
           final restoreOffset = _preSearchScrollOffset!;
           _preSearchScrollOffset = null;
           SchedulerBinding.instance.addPostFrameCallback((_) {
