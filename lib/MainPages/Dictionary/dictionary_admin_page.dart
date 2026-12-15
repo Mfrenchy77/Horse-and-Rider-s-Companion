@@ -1,6 +1,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:database_repository/database_repository.dart';
@@ -1075,6 +1076,7 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       context: context,
       builder: (_) => _EntryEditor(
         repository: _repository,
+        communityStore: _communityStore,
         mediaStorage: widget.mediaStorage,
         pickImageFile: widget.pickImageFile,
         existingEntries: allEntries,
@@ -1122,6 +1124,7 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       context: context,
       builder: (_) => _EntryEditor(
         repository: _repository,
+        communityStore: _communityStore,
         mediaStorage: widget.mediaStorage,
         pickImageFile: widget.pickImageFile,
         existingEntries: entries,
@@ -1139,6 +1142,7 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       builder: (_) => DictionaryAdminCommunityDialog(
         communityStore: _communityStore,
         publishedEntries: entries,
+        dictionaryRepository: _repository,
         onIncorporatePost: _editFromCommunityPost,
       ),
     );
@@ -1158,10 +1162,16 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
     );
   }
 
-  Future<void> _editFromCommunityPost(DictionaryCommunityPost post) async {
+  Future<void> _editFromCommunityPost(
+    DictionaryCommunityPost post, {
+    String? initialNote,
+  }) async {
     final allEntries = await _loadAllEntries();
     DictionaryEntry? target;
-    if (post.meaningId != null && post.meaningId!.isNotEmpty) {
+    if (post.meaningId != null &&
+        post.meaningId!.isNotEmpty &&
+        post.kind != 'additional_meaning' &&
+        post.targetScope != 'new_term') {
       target = allEntries.where((e) => e.id == post.meaningId).firstOrNull;
     }
     if (!mounted) return;
@@ -1169,11 +1179,13 @@ class _DictionaryAdminPageState extends State<DictionaryAdminPage> {
       context: context,
       builder: (_) => _EntryEditor(
         repository: _repository,
+        communityStore: _communityStore,
         mediaStorage: widget.mediaStorage,
         pickImageFile: widget.pickImageFile,
         existingEntries: allEntries,
         initial: target,
         linkedCommunityPosts: [post],
+        initialIncorporationNote: initialNote,
       ),
     );
     if (mounted) _refresh();
@@ -3152,14 +3164,17 @@ class _EntryEditor extends StatefulWidget {
   const _EntryEditor({
     required this.repository,
     required this.existingEntries,
+    this.communityStore,
     this.mediaStorage,
     this.pickImageFile,
     this.initial,
     this.publishedTarget,
     this.suggestion,
     this.linkedCommunityPosts = const [],
+    this.initialIncorporationNote,
   });
   final DictionaryRepository repository;
+  final DictionaryCommunityStore? communityStore;
   final MediaStorageRepository? mediaStorage;
   final DictionaryImagePicker? pickImageFile;
   final List<DictionaryEntry> existingEntries;
@@ -3167,6 +3182,7 @@ class _EntryEditor extends StatefulWidget {
   final DictionaryEntry? publishedTarget;
   final Map<String, dynamic>? suggestion;
   final List<DictionaryCommunityPost> linkedCommunityPosts;
+  final String? initialIncorporationNote;
   @override
   State<_EntryEditor> createState() => _EntryEditorState();
 }
@@ -3195,7 +3211,15 @@ class _EntryEditorState extends State<_EntryEditor> {
   bool _existingDraft = false;
   bool _slugManuallyEdited = false;
   bool _acknowledgedMismatch = false;
+  bool _acknowledgedReviewedAdaptation = false;
   String? _suggestionId;
+  final List<DictionaryCommunityPost> _linkedCommunityPosts = [];
+  final Map<String, int> _linkedCommunityRevisions = {};
+  final Set<String> _detachedCommunityPostIds = {};
+  bool _hadPersistedCommunityLinks = false;
+  late final TextEditingController _incorporationNoteController =
+      TextEditingController(text: widget.initialIncorporationNote ?? '');
+  Map<String, dynamic>? _baselineSnapshot;
 
   static const lists = [
     'synonyms',
@@ -3261,31 +3285,33 @@ class _EntryEditorState extends State<_EntryEditor> {
   Future<void> _load() async {
     try {
       final firstPost = widget.linkedCommunityPosts.firstOrNull;
-      final suggestedTerm =
+      final isAdditionalMeaning =
+          widget.initial == null && firstPost?.kind == 'additional_meaning';
+      var suggestedTerm =
           (widget.suggestion?['term'] as String?) ??
           firstPost?.proposedTerm ??
           '';
-      final suggestedSlug = _slugify(suggestedTerm);
+      if (isAdditionalMeaning && suggestedTerm.trim().isEmpty) {
+        final sourceEntry = widget.existingEntries
+            .where((e) => e.id == firstPost?.meaningId)
+            .firstOrNull;
+        final baseTerm = sourceEntry?.term ?? firstPost?.meaningId ?? 'Term';
+        suggestedTerm = '$baseTerm (Additional Meaning)';
+      }
+      var suggestedSlug = _slugify(suggestedTerm);
+      if (isAdditionalMeaning &&
+          suggestedSlug.isNotEmpty &&
+          suggestedSlug == firstPost?.meaningId) {
+        suggestedSlug = '$suggestedSlug-sense';
+      }
       final initial =
           widget.initial?.data ??
           <String, dynamic>{
             if (suggestedSlug.isNotEmpty) 'id': suggestedSlug,
             if (suggestedSlug.isNotEmpty) 'slug': suggestedSlug,
-            'term': suggestedTerm,
-            'definition':
-                (widget.suggestion?['proposal'] as String?) ??
-                firstPost?.definition ??
-                '',
-            if (firstPost != null && firstPost.explanation.isNotEmpty)
-              'explanation': firstPost.explanation,
-            if (firstPost != null && firstPost.usage.isNotEmpty)
-              'usage': firstPost.usage,
-            if (firstPost != null && firstPost.regionalUsage.isNotEmpty)
-              'regionalUsage': firstPost.regionalUsage,
-            if (firstPost != null && firstPost.examples.isNotEmpty)
-              'examples': firstPost.examples,
-            if (firstPost != null && firstPost.synonyms.isNotEmpty)
-              'synonyms': firstPost.synonyms,
+            if (suggestedTerm.isNotEmpty) 'term': suggestedTerm,
+            if (widget.suggestion != null)
+              'definition': (widget.suggestion!['proposal'] as String?) ?? '',
           };
       var data = Map<String, dynamic>.from(initial);
       if (initial['id'] != null && (initial['id'] as String).isNotEmpty) {
@@ -3296,6 +3322,107 @@ class _EntryEditorState extends State<_EntryEditor> {
           data = Map<String, dynamic>.from(draft.data);
           _existingDraft = true;
         }
+      }
+
+      // Capture baseline snapshot from existing published entry before edits.
+      final targetId = (data['id'] as String? ?? '').trim();
+      final publishedEntry =
+          widget.publishedTarget ??
+          widget.existingEntries
+              .where(
+                (e) =>
+                    e.id == targetId &&
+                    (e.data['status'] as String? ?? 'published') == 'published',
+              )
+              .firstOrNull ??
+          (widget.initial != null &&
+                  (widget.initial!.data['status'] as String? ?? 'published') ==
+                      'published'
+              ? widget.initial
+              : null);
+      _baselineSnapshot = publishedEntry != null
+          ? Map<String, dynamic>.from(publishedEntry.data)
+          : null;
+
+      // For brand-new community term / additional-meaning entries (no prior
+      // draft or published record), prefill from the first community proposal.
+      if (widget.initial == null && !_existingDraft && firstPost != null) {
+        if ((data['definition'] as String? ?? '').isEmpty &&
+            firstPost.definition.isNotEmpty) {
+          data['definition'] = firstPost.definition;
+        }
+        if ((data['explanation'] as String? ?? '').isEmpty &&
+            firstPost.explanation.isNotEmpty) {
+          data['explanation'] = firstPost.explanation;
+        }
+        if ((data['usage'] as String? ?? '').isEmpty &&
+            firstPost.usage.isNotEmpty) {
+          data['usage'] = firstPost.usage;
+        }
+        if ((data['regionalUsage'] as String? ?? '').isEmpty &&
+            firstPost.regionalUsage.isNotEmpty) {
+          data['regionalUsage'] = firstPost.regionalUsage;
+        }
+        if ((data['examples'] as List? ?? const []).isEmpty &&
+            firstPost.examples.isNotEmpty) {
+          data['examples'] = firstPost.examples;
+        }
+        if ((data['synonyms'] as List? ?? const []).isEmpty &&
+            firstPost.synonyms.isNotEmpty) {
+          data['synonyms'] = firstPost.synonyms;
+        }
+      }
+
+      // Restore linked community posts, revisions, and feedback note.
+      final persistedIds = (data['communityPostIds'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+      _hadPersistedCommunityLinks = persistedIds.isNotEmpty;
+      final rawPersistedRevs = data['communityPostRevisions'];
+      final persistedRevs = <String, int>{
+        if (rawPersistedRevs is Map)
+          for (final entry in rawPersistedRevs.entries)
+            if (entry.key is String && entry.value is num)
+              entry.key as String: (entry.value as num).toInt(),
+      };
+      if (_incorporationNoteController.text.trim().isEmpty &&
+          (data['incorporationNote'] as String? ?? '').trim().isNotEmpty) {
+        _incorporationNoteController.text =
+            (data['incorporationNote'] as String).trim();
+      }
+      _linkedCommunityPosts.clear();
+      _linkedCommunityRevisions.clear();
+      final seenPostIds = <String>{};
+      for (final p in widget.linkedCommunityPosts) {
+        if (seenPostIds.add(p.postId)) {
+          _linkedCommunityPosts.add(p);
+          _linkedCommunityRevisions[p.postId] =
+              persistedRevs[p.postId] ?? p.contentRevision;
+        }
+      }
+      for (final pid in persistedIds) {
+        if (!seenPostIds.add(pid)) continue;
+        DictionaryCommunityPost? loaded;
+        if (widget.communityStore != null) {
+          try {
+            loaded = await widget.communityStore!.loadPostById(pid);
+          } catch (_) {}
+        }
+        loaded ??= DictionaryCommunityPost(
+          postId: pid,
+          targetScope: 'meaning',
+          meaningId: targetId,
+          conversationKey: 'meaning:$targetId',
+          kind: 'definition',
+          body: 'Linked community post ($pid)',
+          authorDisplayName: 'Contributor',
+          contentRevision: persistedRevs[pid] ?? 1,
+        );
+        _linkedCommunityPosts.add(loaded);
+        _linkedCommunityRevisions[pid] =
+            persistedRevs[pid] ?? loaded.contentRevision;
       }
 
       // Apply ONLY approved structured fields modified by the suggestion so
@@ -3439,6 +3566,7 @@ class _EntryEditorState extends State<_EntryEditor> {
     _fields['term']?.removeListener(_syncSlugFromTerm);
     _uploadProgress.dispose();
     _duplicateMatchNotifier.dispose();
+    _incorporationNoteController.dispose();
     for (final controller in _fields.values) {
       controller.dispose();
     }
@@ -3773,6 +3901,78 @@ class _EntryEditorState extends State<_EntryEditor> {
     );
   }
 
+  void _applyProposalToFields(DictionaryCommunityPost cp) {
+    setState(() {
+      if ((_fields['term']?.text.trim().isEmpty ?? false) &&
+          (cp.proposedTerm?.trim().isNotEmpty ?? false)) {
+        _fields['term']!.text = cp.proposedTerm!.trim();
+      }
+      if (cp.definition.trim().isNotEmpty) {
+        _fields['definition']!.text = cp.definition.trim();
+      }
+      if (cp.explanation.trim().isNotEmpty) {
+        _fields['explanation']!.text = cp.explanation.trim();
+      }
+      if (cp.usage.trim().isNotEmpty) {
+        _fields['usage']!.text = cp.usage.trim();
+      }
+      if (cp.regionalUsage.trim().isNotEmpty) {
+        _fields['regionalUsage']!.text = cp.regionalUsage.trim();
+      }
+      if (cp.examples.isNotEmpty) {
+        _fields['examples']!.text = cp.examples.join('\n');
+      }
+      if (cp.synonyms.isNotEmpty) {
+        _fields['synonyms']!.text = cp.synonyms.join('\n');
+      }
+      _error = null;
+    });
+  }
+
+  bool _hasBaselineContentChanged(Map<String, dynamic> entry) {
+    final base = _baselineSnapshot;
+    if (base == null) return true;
+    const comparableStrings = [
+      'term',
+      'definition',
+      'explanation',
+      'usage',
+      'regionalUsage',
+    ];
+    for (final k in comparableStrings) {
+      final nextVal = (entry[k] as String? ?? '').trim();
+      final baseVal = (base[k] as String? ?? '').trim();
+      if (nextVal != baseVal) return true;
+    }
+    const comparableLists = [
+      'examples',
+      'synonyms',
+      'categories',
+      'relatedTerms',
+      'skillIds',
+      'resourceIds',
+    ];
+    for (final k in comparableLists) {
+      final nextList = (entry[k] as List<dynamic>? ?? const [])
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      final baseList = (base[k] as List<dynamic>? ?? const [])
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      if (jsonEncode(nextList) != jsonEncode(baseList)) return true;
+    }
+    if ((entry['contextual'] == true) != (base['contextual'] == true)) {
+      return true;
+    }
+    if (jsonEncode(entry['media'] ?? const []) !=
+        jsonEncode(base['media'] ?? const [])) {
+      return true;
+    }
+    return false;
+  }
+
   Future<void> _save(String action) async {
     if (!_form.currentState!.validate()) return;
     if (_hasRevisionMismatch && !_acknowledgedMismatch) {
@@ -3783,25 +3983,45 @@ class _EntryEditorState extends State<_EntryEditor> {
       });
       return;
     }
+    final entry = _currentEntryPayload()..remove('status');
+    final linkedIds = [for (final p in _linkedCommunityPosts) p.postId];
+    if (action == 'publish' &&
+        linkedIds.isNotEmpty &&
+        _baselineSnapshot != null &&
+        !_hasBaselineContentChanged(entry) &&
+        !_acknowledgedReviewedAdaptation) {
+      setState(() {
+        _error =
+            'Apply or edit entry wording from the linked contribution, or '
+            'confirm reviewed adaptation before publishing without changes.';
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final entry = _currentEntryPayload()..remove('status');
-      final linkedIds = {
-        for (final p in widget.linkedCommunityPosts) p.postId,
-        ...(widget.initial?.data['communityPostIds'] as List<dynamic>? ??
-                const [])
-            .whereType<String>(),
-      }.toList();
+      final note = _incorporationNoteController.text.trim();
+      final sendLinks =
+          linkedIds.isNotEmpty ||
+          _hadPersistedCommunityLinks ||
+          _detachedCommunityPostIds.isNotEmpty;
+      final postRevs = {
+        for (final p in _linkedCommunityPosts)
+          p.postId: _linkedCommunityRevisions[p.postId] ?? p.contentRevision,
+      };
       await widget.repository.call('editDictionary', {
         'action': action,
         'id': entry['id'],
         'entry': entry,
         'expectedRevision': _revision,
         'suggestionId': _suggestionId,
-        if (linkedIds.isNotEmpty) 'communityPostIds': linkedIds,
+        if (sendLinks) 'communityPostIds': linkedIds,
+        if (linkedIds.isNotEmpty) 'communityPostRevisions': postRevs,
+        if (note.isNotEmpty) 'incorporationNote': note,
+        if (_acknowledgedReviewedAdaptation)
+          'acknowledgeReviewedAdaptation': true,
         if (_hasRevisionMismatch && _acknowledgedMismatch)
           'acknowledgeRevisionMismatch': true,
       });
@@ -4202,7 +4422,7 @@ class _EntryEditorState extends State<_EntryEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_hasRevisionMismatch) _buildMismatchComparisonPanel(context),
-              if (widget.linkedCommunityPosts.isNotEmpty)
+              if (_linkedCommunityPosts.isNotEmpty)
                 Container(
                   key: const Key('adminEditorLinkedCommunityBanner'),
                   margin: const EdgeInsets.only(bottom: 12),
@@ -4218,7 +4438,7 @@ class _EntryEditorState extends State<_EntryEditor> {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 6,
+                    spacing: 10,
                     children: [
                       Text(
                         'Linked community contributions (atomic incorporation on publish)',
@@ -4226,21 +4446,123 @@ class _EntryEditorState extends State<_EntryEditor> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      for (final cp in widget.linkedCommunityPosts)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 2,
-                          children: [
-                            Text(
-                              '${cp.authorDisplayName} · ${cp.kind} · '
-                              '${cp.creditConsent ? 'Public credit consented (auto-added to attributions)' : 'No public credit consent (remains uncredited on baseline)'}',
-                              style: Theme.of(context).textTheme.bodySmall,
+                      for (final cp in _linkedCommunityPosts)
+                        AppSurfaceCard(
+                          key: Key('adminLinkedCommunityCard_${cp.postId}'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 6,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    '${cp.authorDisplayName} · ${cp.kind} · rev ${cp.contentRevision}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                  AppStatusBadge(
+                                    label: cp.creditConsent
+                                        ? 'Public credit consented'
+                                        : 'No public credit',
+                                    tone: cp.creditConsent
+                                        ? AppStatusTone.success
+                                        : AppStatusTone.neutral,
+                                  ),
+                                ],
+                              ),
+                              if ((cp.proposedTerm ?? '').isNotEmpty)
+                                Text('Proposed term: ${cp.proposedTerm}'),
+                              if (cp.definition.isNotEmpty)
+                                Text('Definition: ${cp.definition}'),
+                              if (cp.explanation.isNotEmpty)
+                                Text('Explanation: ${cp.explanation}'),
+                              if (cp.usage.isNotEmpty)
+                                Text('Usage: ${cp.usage}'),
+                              if (cp.regionalUsage.isNotEmpty)
+                                Text('Regional usage: ${cp.regionalUsage}'),
+                              if (cp.examples.isNotEmpty)
+                                Text('Examples: ${cp.examples.join(' | ')}'),
+                              if (cp.synonyms.isNotEmpty)
+                                Text('Synonyms: ${cp.synonyms.join(', ')}'),
+                              if (cp.sourceLinks.isNotEmpty)
+                                Text('Sources: ${cp.sourceLinks.join(', ')}'),
+                              if (cp.body.isNotEmpty) Text('Notes: ${cp.body}'),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  FilledButton.tonal(
+                                    key: Key(
+                                      'adminApplyCommunityProposal_${cp.postId}',
+                                    ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _applyProposalToFields(cp),
+                                    child: const Text('Apply proposal fields'),
+                                  ),
+                                  OutlinedButton(
+                                    key: Key(
+                                      'adminDetachCommunityPost_${cp.postId}',
+                                    ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () {
+                                            setState(() {
+                                              _linkedCommunityPosts.removeWhere(
+                                                (p) => p.postId == cp.postId,
+                                              );
+                                              _linkedCommunityRevisions.remove(
+                                                cp.postId,
+                                              );
+                                              _detachedCommunityPostIds.add(
+                                                cp.postId,
+                                              );
+                                            });
+                                          },
+                                    child: const Text('Detach'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      TextFormField(
+                        key: const Key('adminEditorIncorporationNoteField'),
+                        controller: _incorporationNoteController,
+                        enabled: !_busy,
+                        maxLength: 500,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          labelText: 'Contributor feedback note',
+                          hintText:
+                              'Saved with this draft and sent as resolution note on publish',
+                        ),
+                      ),
+                      if (_baselineSnapshot != null)
+                        Material(
+                          type: MaterialType.transparency,
+                          child: CheckboxListTile(
+                            key: const Key(
+                              'adminEditorAcknowledgeAdaptationCheckbox',
                             ),
-                            Text(
-                              cp.definition.isNotEmpty ? cp.definition : cp.body,
-                              style: Theme.of(context).textTheme.bodyMedium,
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: _acknowledgedReviewedAdaptation,
+                            onChanged: _busy
+                                ? null
+                                : (val) => setState(
+                                    () => _acknowledgedReviewedAdaptation =
+                                        val ?? false,
+                                  ),
+                            title: const Text(
+                              'Confirm reviewed adaptation (allow publishing without changing baseline text)',
                             ),
-                          ],
+                          ),
                         ),
                     ],
                   ),

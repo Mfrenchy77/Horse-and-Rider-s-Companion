@@ -4,6 +4,7 @@
 const {createHmac, randomUUID} = require('node:crypto');
 const {HttpsError} = require('firebase-functions/v2/https');
 const {safePublicContributorName} = require('./suggestions');
+const {DEFAULT_WORD_GROUPS, parseWordGroupsManifest} = require('./dictionary_groups');
 const seed = require('./dictionary_seed.json');
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -120,6 +121,14 @@ function effectivePublishedRevision(publicSnap) {
   const data = publicSnap.data() || {};
   if (!data.publishedAt && (data.revision || 0) <= 1) return 0;
   return typeof data.revision === 'number' ? data.revision : 0;
+}
+
+function slugifyTerm(value) {
+  return String(value || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
 }
 
 function validateEntry(raw) {
@@ -1393,10 +1402,29 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
               }),
       ),
     ];
+    const explicitIncorporationNoteProvided = raw.incorporationNote !== undefined;
     const incorporationNote = text(raw.incorporationNote, 500, 'incorporation note');
     if (incorporationNote && EMAIL_PATTERN.test(incorporationNote)) {
       throw new HttpsError('invalid-argument', 'Public resolution notes must not contain email addresses.');
     }
+    let requestedCommunityPostRevisions = null;
+    if (raw.communityPostRevisions != null) {
+      if (typeof raw.communityPostRevisions !== 'object' || Array.isArray(raw.communityPostRevisions)) {
+        throw new HttpsError('invalid-argument', 'Invalid communityPostRevisions.');
+      }
+      requestedCommunityPostRevisions = {};
+      for (const [revPostId, revVal] of Object.entries(raw.communityPostRevisions)) {
+        if (!COMMUNITY_POST_ID.test(revPostId)) {
+          throw new HttpsError('invalid-argument', 'Invalid postId in communityPostRevisions.');
+        }
+        const parsedRev = Number(revVal);
+        if (!Number.isInteger(parsedRev) || parsedRev < 1) {
+          throw new HttpsError('invalid-argument', `Invalid expected post content revision for "${revPostId}".`);
+        }
+        requestedCommunityPostRevisions[revPostId] = parsedRev;
+      }
+    }
+    const acknowledgeReviewedAdaptation = raw.acknowledgeReviewedAdaptation === true;
     const preDraftSnap = await draft.get();
     const preSourceId = suggestionId || preDraftSnap.data()?.suggestionId || null;
     const preContribSnap = preSourceId ?
@@ -1437,14 +1465,41 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
         const linkedCommunityPostIds = explicitCommunityPostIdsProvided ?
           requestedCommunityPostIds :
           (Array.isArray(currentDraft.data()?.communityPostIds) ? currentDraft.data().communityPostIds : []);
+        const prevDraftPostIds = Array.isArray(currentDraft.data()?.communityPostIds) ?
+          currentDraft.data().communityPostIds :
+          [];
+        const detachedPostIds = explicitCommunityPostIdsProvided && action === 'save' ?
+          prevDraftPostIds.filter((pid) => !linkedCommunityPostIds.includes(pid)) :
+          [];
         const communitySummaryRef = db.collection('DictionaryCommunitySummary').doc(id);
-        const [communitySummarySnap, ...communityPostReads] = await Promise.all([
-          action === 'publish' && linkedCommunityPostIds.length > 0 ? tx.get(communitySummaryRef) : Promise.resolve(null),
-          ...linkedCommunityPostIds.map((pid) => Promise.all([
-            tx.get(db.collection('DictionaryCommunityPosts').doc(pid)),
-            tx.get(db.collection('DictionaryCommunityMeta').doc(`post_${pid}`)),
-          ])),
+        const [
+          communitySummarySnap,
+          communityConfigSnap,
+          groupsSnap,
+          communityPostReads,
+          detachedPostReads,
+        ] = await Promise.all([
+          action === 'publish' ? tx.get(communitySummaryRef) : Promise.resolve(null),
+          action === 'publish' && linkedCommunityPostIds.length > 0 ?
+            tx.get(db.collection('DictionaryConfig').doc('community')) :
+            Promise.resolve(null),
+          linkedCommunityPostIds.length > 0 ?
+            tx.get(db.collection('DictionaryPublic').doc('groups')) :
+            Promise.resolve(null),
+          Promise.all(
+              linkedCommunityPostIds.map((pid) => Promise.all([
+                tx.get(db.collection('DictionaryCommunityPosts').doc(pid)),
+                tx.get(db.collection('DictionaryCommunityMeta').doc(`post_${pid}`)),
+              ])),
+          ),
+          Promise.all(
+              detachedPostIds.map((pid) => Promise.all([
+                tx.get(db.collection('DictionaryCommunityPosts').doc(pid)),
+                tx.get(db.collection('DictionaryCommunityMeta').doc(`post_${pid}`)),
+              ])),
+          ),
         ]);
+        const wordGroups = parseWordGroupsManifest(groupsSnap?.data())?.groups || DEFAULT_WORD_GROUPS;
         const linkedPosts = [];
         for (let i = 0; i < linkedCommunityPostIds.length; i++) {
           const pid = linkedCommunityPostIds[i];
@@ -1459,10 +1514,73 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
                 `Community post "${pid}" is no longer visible and cannot be incorporated.`,
             );
           }
-          if (postData.meaningId && postData.meaningId !== id) {
+          if (postData.reviewStatus === 'incorporated' || postData.incorporatedRevision != null) {
             throw new HttpsError(
                 'failed-precondition',
-                `Community post "${pid}" belongs to meaning "${postData.meaningId}", not "${id}".`,
+                `Community post "${pid}" is already incorporated and cannot be modified or re-linked.`,
+            );
+          }
+          const liveContentRev = Number(postData.contentRevision || 1);
+          const requestedPostRev = requestedCommunityPostRevisions?.[pid];
+          const draftPostRev = currentDraft.data()?.communityPostRevisions?.[pid];
+          if (requestedPostRev != null && requestedPostRev !== liveContentRev) {
+            throw new HttpsError(
+                'aborted',
+                `Community post "${pid}" was updated to revision ${liveContentRev} before saving. Reload and review the latest wording.`,
+            );
+          }
+          if (action === 'publish' && draftPostRev != null && Number(draftPostRev) !== liveContentRev) {
+            throw new HttpsError(
+                'aborted',
+                `Community post "${pid}" changed after this draft was saved. Re-review the latest wording before publishing.`,
+            );
+          }
+          const postScope = postData.targetScope || 'meaning';
+          const postKind = postData.kind || 'definition';
+          if (postScope === 'new_term' || postKind === 'new_term') {
+            if (currentPublic.exists) {
+              throw new HttpsError(
+                  'failed-precondition',
+                  `New-term request "${pid}" cannot be incorporated into existing published meaning "${id}".`,
+              );
+            }
+            const expectedTermSlug = slugifyTerm(postData.proposedTerm);
+            if (expectedTermSlug && id !== expectedTermSlug && slugifyTerm(entry.term) !== expectedTermSlug) {
+              throw new HttpsError(
+                  'failed-precondition',
+                  `New-term request "${pid}" for "${postData.proposedTerm}" does not match target "${entry.term}".`,
+              );
+            }
+          } else if (postKind === 'additional_meaning') {
+            if (postData.meaningId &&
+                (id === postData.meaningId ||
+                 (currentPublic.exists && currentPublic.data()?.id === postData.meaningId))) {
+              throw new HttpsError(
+                  'failed-precondition',
+                  `Additional-meaning proposal "${pid}" must be published under a distinct new meaning ID, not "${postData.meaningId}".`,
+              );
+            }
+          } else if (postScope === 'group') {
+            if (!postData.groupId) {
+              throw new HttpsError(
+                  'failed-precondition',
+                  `Group-scoped post "${pid}" is missing a word group ID.`,
+              );
+            }
+            if (currentPublic.exists) {
+              const matchingGroup = wordGroups.find((g) => g.groupId === postData.groupId);
+              const inGroup = Boolean(matchingGroup?.senses?.some((s) => s.entryId === id));
+              if (!inGroup) {
+                throw new HttpsError(
+                    'failed-precondition',
+                    `Group-scoped post "${pid}" for "${postData.groupId}" cannot be incorporated into "${id}".`,
+                );
+              }
+            }
+          } else if (!postData.meaningId || postData.meaningId !== id) {
+            throw new HttpsError(
+                'failed-precondition',
+                `Community post "${pid}" belongs to meaning "${postData.meaningId || 'none'}", not "${id}".`,
             );
           }
           linkedPosts.push({
@@ -1472,17 +1590,47 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
             authorUid: metaSnap.data()?.authorUid || null,
           });
         }
-        const activitySnaps = await Promise.all(
-            linkedPosts.map((lp) => lp.authorUid ?
-              tx.get(
-                  db
-                      .collection('DictionaryMemberActivity')
-                      .doc(lp.authorUid)
-                      .collection('Items')
-                      .doc(`post_${lp.postId}`),
-              ) :
-              Promise.resolve(null)),
-        );
+        const detachedPosts = [];
+        for (let i = 0; i < detachedPostIds.length; i++) {
+          const pid = detachedPostIds[i];
+          const [dSnap, dMeta] = detachedPostReads[i];
+          if (!dSnap.exists) continue;
+          const dData = dSnap.data() || {};
+          if (dData.reviewStatus === 'added_to_draft' &&
+              dData.linkedEntryId === id &&
+              dData.incorporatedRevision == null) {
+            detachedPosts.push({
+              postId: pid,
+              postRef: db.collection('DictionaryCommunityPosts').doc(pid),
+              postData: dData,
+              authorUid: dMeta.exists ? (dMeta.data()?.authorUid || null) : null,
+            });
+          }
+        }
+        const [activitySnaps, detachedActivitySnaps] = await Promise.all([
+          Promise.all(
+              linkedPosts.map((lp) => lp.authorUid ?
+                tx.get(
+                    db
+                        .collection('DictionaryMemberActivity')
+                        .doc(lp.authorUid)
+                        .collection('Items')
+                        .doc(`post_${lp.postId}`),
+                ) :
+                Promise.resolve(null)),
+          ),
+          Promise.all(
+              detachedPosts.map((dp) => dp.authorUid ?
+                tx.get(
+                    db
+                        .collection('DictionaryMemberActivity')
+                        .doc(dp.authorUid)
+                        .collection('Items')
+                        .doc(`post_${dp.postId}`),
+                ) :
+                Promise.resolve(null)),
+          ),
+        ]);
         const revision = currentDraft.data()?.revision || currentPublic.data()?.revision || 0;
         if (raw.expectedRevision !== revision) {
           throw new HttpsError('aborted', 'This entry changed. Reload before saving.');
@@ -1520,26 +1668,82 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
         ) {
           throw new HttpsError('failed-precondition', 'Approve the contribution before publishing.');
         }
+        if (action === 'publish' && linkedPosts.length > 0 && currentPublic.exists) {
+          const changedFields = computeChangedFields(
+              extractStructuredFields(currentPublic.data()),
+              extractStructuredFields(entry),
+          );
+          if (changedFields.length === 0 && !acknowledgeReviewedAdaptation) {
+            throw new HttpsError(
+                'failed-precondition',
+                'Edit the entry wording or confirm a reviewed adaptation before incorporating linked community contributions.',
+            );
+          }
+        }
         const nextRevision = revision + 1;
         const publishedRev = effectivePublishedRevision(currentPublic);
+        const effectiveIncorporationNote = explicitIncorporationNoteProvided ?
+          incorporationNote :
+          text(currentDraft.data()?.incorporationNote, 500, 'incorporation note');
+        const savedCommunityPostRevisions = {};
+        for (const lp of linkedPosts) {
+          savedCommunityPostRevisions[lp.postId] = Number(lp.postData.contentRevision || 1);
+        }
         const editor = {updatedAt: at, updatedByUid: request.auth.uid};
         const data = {
           ...entry, revision: nextRevision, status: action === 'publish' ? 'published' : 'draft', ...editor,
           suggestionId: action === 'publish' ? null : sourceId,
-          ...(action === 'save' && linkedCommunityPostIds.length > 0 ?
-            {communityPostIds: linkedCommunityPostIds} : {}),
-          ...(action === 'publish' &&
-            (linkedCommunityPostIds.length > 0 ||
-              explicitCommunityPostIdsProvided ||
-              currentDraft.data()?.communityPostIds !== undefined) ?
-            {communityPostIds: []} : {}),
-          ...(action === 'publish' && linkedCommunityPostIds.length > 0 ?
-            {incorporatedCommunityPostIds: linkedCommunityPostIds} : {}),
+          ...(action === 'save' ? {
+            communityPostIds: linkedCommunityPostIds,
+            communityPostRevisions: savedCommunityPostRevisions,
+            incorporationNote: effectiveIncorporationNote || null,
+          } : {}),
+          ...(action === 'publish' ? {
+            communityPostIds: [],
+            communityPostRevisions: {},
+            incorporationNote: null,
+          } : {}),
+          ...(action === 'publish' && linkedCommunityPostIds.length > 0 ? {
+            incorporatedCommunityPostIds: linkedCommunityPostIds,
+            incorporatedCommunityPosts: linkedPosts.map((lp) => ({
+              postId: lp.postId,
+              contentRevision: Number(lp.postData.contentRevision || 1),
+              kind: lp.postData.kind || 'definition',
+              targetScope: lp.postData.targetScope || 'meaning',
+              proposedTerm: lp.postData.proposedTerm || null,
+              authorDisplayName: lp.postData.authorDisplayName || '',
+              creditConsentAtPublish: lp.postData.creditConsent === true,
+              definition: lp.postData.definition || '',
+              explanation: lp.postData.explanation || '',
+              body: lp.postData.body || '',
+            })),
+          } : {}),
           ...(raw.acknowledgeRevisionMismatch === true && sourceId ?
             {acknowledgedPublishedRevision: publishedRev} : {}),
         };
         tx.set(draft, data);
         tx.create(draft.collection('Revisions').doc(String(nextRevision)), data);
+        if (action === 'save' && detachedPosts.length > 0) {
+          for (let i = 0; i < detachedPosts.length; i++) {
+            const dp = detachedPosts[i];
+            const revertPatch = {
+              reviewStatus: 'open',
+              linkedEntryId: dp.postData.meaningId || null,
+              incorporatedRevision: null,
+              updatedAt: at,
+            };
+            tx.update(dp.postRef, revertPatch);
+            if (dp.authorUid) {
+              const actRef = db
+                  .collection('DictionaryMemberActivity')
+                  .doc(dp.authorUid)
+                  .collection('Items')
+                  .doc(`post_${dp.postId}`);
+              const prevAct = detachedActivitySnaps[i]?.exists ? detachedActivitySnaps[i].data() : {};
+              tx.set(actRef, {...prevAct, ...revertPatch});
+            }
+          }
+        }
         if (action === 'save' && linkedPosts.length > 0) {
           for (let i = 0; i < linkedPosts.length; i++) {
             const lp = linkedPosts[i];
@@ -1576,9 +1780,23 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
               .filter((lp) => lp.postData.creditConsent === true)
               .map((lp) => safePublicAttributionName(lp.postData.authorDisplayName, lp.authorUid))
               .filter(Boolean);
-          const priorNames = raw.entry?.attributions !== undefined ?
-            safeAttributionList(raw.entry.attributions, credit?.contributorUid) :
-            (currentPublic.data()?.attributions || []);
+          const existingPublicCredits = Array.isArray(currentPublic.data()?.attributions) ?
+            currentPublic.data().attributions :
+            [];
+          if (linkedPosts.length > 0 && raw.entry?.attributions !== undefined) {
+            const clientCredits = safeAttributionList(raw.entry.attributions);
+            if (JSON.stringify(clientCredits) !== JSON.stringify(existingPublicCredits)) {
+              throw new HttpsError(
+                  'failed-precondition',
+                  'Entry attributions cannot replace existing credits during community incorporation.',
+              );
+            }
+          }
+          const priorNames = linkedPosts.length > 0 ?
+            existingPublicCredits :
+            (raw.entry?.attributions !== undefined ?
+              safeAttributionList(raw.entry.attributions, credit?.contributorUid) :
+              existingPublicCredits);
           const attributions = [...new Set([...priorNames, ...(publicName ? [publicName] : []), ...communityCredits])];
           tx.set(publicRef, {...entry, revision: nextRevision, status: 'published', publishedAt: at, attributions});
           tx.set(manifestRef, {
@@ -1596,7 +1814,7 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
             tx.create(suggestion.collection('AuditEvents').doc(), {status: 'published', at, actorUid: request.auth.uid});
           }
           if (linkedPosts.length > 0) {
-            const resolvedNote = incorporationNote ||
+            const resolvedNote = effectiveIncorporationNote ||
               `Incorporated into HRC reviewed baseline revision ${nextRevision}`;
             for (let i = 0; i < linkedPosts.length; i++) {
               const lp = linkedPosts[i];
@@ -1619,12 +1837,6 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
                 tx.set(actRef, {...prevAct, ...patch});
               }
             }
-            if (communitySummarySnap?.exists) {
-              tx.update(communitySummaryRef, {
-                baselineRevision: nextRevision,
-                updatedAt: at,
-              });
-            }
             tx.set(db.collection('DictionaryModerationEvents').doc(), {
               type: 'incorporate_community_posts',
               entryId: id,
@@ -1632,6 +1844,41 @@ function editDictionary(db, {now = () => new Date(), bucket = null, auth = null}
               communityPostIds: linkedCommunityPostIds,
               actorUid: request.auth.uid,
               at,
+            });
+          }
+          if (communitySummarySnap?.exists) {
+            tx.update(communitySummaryRef, {
+              baselineRevision: nextRevision,
+              baselineRevisionConsidered: nextRevision,
+              updatedAt: at,
+            });
+          } else if (linkedPosts.length > 0) {
+            const cfgData = communityConfigSnap?.exists ? (communityConfigSnap.data() || {}) : {};
+            const cfgMinVotes = Number.isInteger(Number(cfgData.minPrimaryVotes)) ?
+              Number(cfgData.minPrimaryVotes) :
+              5;
+            const cfgRankVer = Number.isInteger(Number(cfgData.rankingConfigVersion)) ?
+              Number(cfgData.rankingConfigVersion) :
+              1;
+            tx.set(communitySummaryRef, {
+              schemaVersion: 1,
+              meaningId: id,
+              summaryRevision: 1,
+              rankingConfigVersion: cfgRankVer,
+              minPrimaryVotes: cfgMinVotes,
+              primaryOverride: {
+                mode: 'auto',
+                postId: null,
+                postContentRevision: null,
+                publicReason: null,
+                updatedAt: null,
+              },
+              activePrimaryPostId: null,
+              activePrimaryPostRevision: null,
+              activePrimaryHelpfulCount: 0,
+              baselineRevision: nextRevision,
+              baselineRevisionConsidered: nextRevision,
+              updatedAt: at,
             });
           }
         }

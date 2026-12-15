@@ -1,8 +1,9 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
-import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_store.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 /// Admin-only console for live `DictionaryConfig/community` settings, Model C
@@ -14,11 +15,17 @@ class DictionaryAdminCommunityDialog extends StatefulWidget {
     required this.communityStore,
     required this.publishedEntries,
     required this.onIncorporatePost,
+    this.dictionaryRepository,
   });
 
   final DictionaryCommunityStore communityStore;
   final List<DictionaryEntry> publishedEntries;
-  final Future<void> Function(DictionaryCommunityPost post) onIncorporatePost;
+  final DictionaryRepository? dictionaryRepository;
+  final Future<void> Function(
+    DictionaryCommunityPost post, {
+    String? initialNote,
+  })
+  onIncorporatePost;
 
   @override
   State<DictionaryAdminCommunityDialog> createState() =>
@@ -39,15 +46,24 @@ class _DictionaryAdminCommunityDialogState
     text: '5',
   );
   int _rankingConfigVersion = 1;
+  bool _configRecomputeIncomplete = false;
+  int _configRecomputeCount = 0;
   final TextEditingController _configReasonController = TextEditingController();
 
   // Safety Pin + Editorial Review
-  String _selectedScopeMode = 'meaning'; // 'meaning' | 'new_term'
+  String _selectedScopeMode = 'meaning'; // 'meaning' | 'group' | 'new_term'
   late String _selectedMeaningId = widget.publishedEntries.isNotEmpty
       ? widget.publishedEntries.first.id
       : 'half-halt';
+  List<DictionaryWordGroup> _groups = const [];
+  String _selectedGroupId = '';
   DictionaryCommunitySummary? _summary;
+  DictionaryCommunityPost? _activePrimaryPost;
   List<DictionaryCommunityPost> _posts = const [];
+  bool _hasMore = false;
+  Object? _cursor;
+  bool _loadingMore = false;
+  int _loadGen = 0;
   final TextEditingController _pinReasonController = TextEditingController();
   final Map<String, TextEditingController> _noteControllers = {};
 
@@ -75,10 +91,25 @@ class _DictionaryAdminCommunityDialogState
     });
     try {
       final cfg = await widget.communityStore.loadConfig();
+      DictionaryWordGroupsManifest? manifest;
+      try {
+        if (widget.dictionaryRepository != null) {
+          manifest = await widget.dictionaryRepository!.loadWordGroups();
+        } else {
+          final store = widget.communityStore;
+          if (store is InMemoryDictionaryCommunityStore) {
+            manifest = store.wordGroupsManifest;
+          }
+        }
+      } catch (_) {}
       if (!mounted) return;
       _enabled = cfg.enabled;
       _minVotesController.text = '${cfg.minPrimaryVotes}';
       _rankingConfigVersion = cfg.rankingConfigVersion;
+      _groups = manifest?.groups ?? const [];
+      if (_selectedGroupId.isEmpty && _groups.isNotEmpty) {
+        _selectedGroupId = _groups.first.groupId;
+      }
       await _loadMeaningData();
     } catch (err) {
       if (!mounted) return;
@@ -90,9 +121,14 @@ class _DictionaryAdminCommunityDialogState
   }
 
   Future<void> _loadMeaningData() async {
+    final reqGen = ++_loadGen;
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
+      _hasMore = false;
+      _cursor = null;
+      _activePrimaryPost = null;
     });
     try {
       if (_selectedScopeMode == 'new_term') {
@@ -100,11 +136,37 @@ class _DictionaryAdminCommunityDialogState
           targetScope: 'new_term',
           pageSize: 30,
         );
-        if (!mounted) return;
+        if (!mounted || reqGen != _loadGen) return;
         setState(() {
           _loading = false;
           _summary = null;
           _posts = page.items;
+          _hasMore = page.hasMore;
+          _cursor = page.nextCursor;
+        });
+        return;
+      }
+      if (_selectedScopeMode == 'group') {
+        if (_selectedGroupId.isEmpty) {
+          if (!mounted || reqGen != _loadGen) return;
+          setState(() {
+            _loading = false;
+            _summary = null;
+            _posts = const [];
+          });
+          return;
+        }
+        final page = await widget.communityStore.loadPosts(
+          groupId: _selectedGroupId,
+          pageSize: 30,
+        );
+        if (!mounted || reqGen != _loadGen) return;
+        setState(() {
+          _loading = false;
+          _summary = null;
+          _posts = page.items;
+          _hasMore = page.hasMore;
+          _cursor = page.nextCursor;
         });
         return;
       }
@@ -115,16 +177,71 @@ class _DictionaryAdminCommunityDialogState
         meaningIds: [_selectedMeaningId],
         pageSize: 30,
       );
-      if (!mounted) return;
+      DictionaryCommunityPost? activePost;
+      final activeId = summary?.activePrimaryPostId;
+      if (activeId != null &&
+          !postsPage.items.any((p) => p.postId == activeId)) {
+        activePost = await widget.communityStore.loadPostById(activeId);
+      }
+      if (!mounted || reqGen != _loadGen) return;
       setState(() {
         _loading = false;
         _summary = summary;
+        _activePrimaryPost = activePost;
         _posts = postsPage.items;
+        _hasMore = postsPage.hasMore;
+        _cursor = postsPage.nextCursor;
       });
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted || reqGen != _loadGen) return;
       setState(() {
         _loading = false;
+        _error = err.toString().replaceFirst('Bad state: ', '');
+      });
+    }
+  }
+
+  Future<void> _loadMorePosts() async {
+    if (_loadingMore || !_hasMore) return;
+    final reqGen = _loadGen;
+    setState(() => _loadingMore = true);
+    try {
+      final DictionaryCommunityPostsPage page;
+      if (_selectedScopeMode == 'new_term') {
+        page = await widget.communityStore.loadPosts(
+          targetScope: 'new_term',
+          pageSize: 30,
+          cursor: _cursor,
+        );
+      } else if (_selectedScopeMode == 'group') {
+        page = await widget.communityStore.loadPosts(
+          groupId: _selectedGroupId,
+          pageSize: 30,
+          cursor: _cursor,
+        );
+      } else {
+        page = await widget.communityStore.loadPosts(
+          meaningIds: [_selectedMeaningId],
+          pageSize: 30,
+          cursor: _cursor,
+        );
+      }
+      if (!mounted || reqGen != _loadGen) return;
+      final seen = {for (final p in _posts) p.postId};
+      setState(() {
+        _loadingMore = false;
+        _posts = [
+          ..._posts,
+          for (final p in page.items)
+            if (!seen.contains(p.postId)) p,
+        ];
+        _hasMore = page.hasMore;
+        _cursor = page.nextCursor;
+      });
+    } catch (err) {
+      if (!mounted || reqGen != _loadGen) return;
+      setState(() {
+        _loadingMore = false;
         _error = err.toString().replaceFirst('Bad state: ', '');
       });
     }
@@ -142,20 +259,24 @@ class _DictionaryAdminCommunityDialogState
       _statusMessage = null;
     });
     try {
-      final updated = await widget.communityStore.setCommunityConfig(
+      final result = await widget.communityStore.setCommunityConfig(
         enabled: _enabled,
         minPrimaryVotes: parsed,
         reason: _configReasonController.text.trim(),
       );
+      final updated = result.config;
       if (!mounted) return;
       setState(() {
         _busy = false;
         _enabled = updated.enabled;
         _rankingConfigVersion = updated.rankingConfigVersion;
+        _configRecomputeIncomplete = result.incomplete;
+        _configRecomputeCount = result.recomputedCount;
         _statusMessage =
             'Saved config (enabled: ${updated.enabled}, '
             'min votes: ${updated.minPrimaryVotes}, '
-            'ranking v${updated.rankingConfigVersion}).';
+            'ranking v${updated.rankingConfigVersion}; '
+            'recomputed ${result.recomputedCount}${result.incomplete ? ', more remaining' : ''}).';
       });
       await _loadMeaningData();
     } catch (err) {
@@ -275,16 +396,22 @@ class _DictionaryAdminCommunityDialogState
                 key: const Key('adminCommTab_pin'),
                 label: const Text('Safety Pin'),
                 selected: _sectionIndex == 1,
-                onSelected: (_) => setState(() {
-                  _sectionIndex = 1;
-                  _selectedScopeMode = 'meaning';
-                }),
+                onSelected: (_) {
+                  setState(() {
+                    _sectionIndex = 1;
+                    _selectedScopeMode = 'meaning';
+                  });
+                  _loadMeaningData();
+                },
               ),
               ChoiceChip(
                 key: const Key('adminCommTab_incorporate'),
                 label: const Text('Editorial Outcomes & Incorporate'),
                 selected: _sectionIndex == 2,
-                onSelected: (_) => setState(() => _sectionIndex = 2),
+                onSelected: (_) {
+                  setState(() => _sectionIndex = 2);
+                  _loadMeaningData();
+                },
               ),
             ],
           ),
@@ -359,13 +486,25 @@ class _DictionaryAdminCommunityDialogState
             labelText: 'Change note (optional)',
           ),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton(
-            key: const Key('adminCommSaveConfigButton'),
-            onPressed: _busy ? null : _saveConfig,
-            child: const Text('Save community settings'),
-          ),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton(
+              key: const Key('adminCommSaveConfigButton'),
+              onPressed: _busy ? null : _saveConfig,
+              child: const Text('Save community settings'),
+            ),
+            if (_configRecomputeIncomplete)
+              FilledButton.tonal(
+                key: const Key('adminCommContinueRecomputeButton'),
+                onPressed: _busy ? null : _saveConfig,
+                child: Text(
+                  'Continue recomputing remaining summaries ($_configRecomputeCount done)',
+                ),
+              ),
+          ],
         ),
       ],
     ),
@@ -393,6 +532,16 @@ class _DictionaryAdminCommunityDialogState
               _loadMeaningData();
             },
           ),
+          if (_groups.isNotEmpty)
+            ChoiceChip(
+              key: const Key('adminCommScope_group'),
+              label: const Text('Word group'),
+              selected: _selectedScopeMode == 'group',
+              onSelected: (_) {
+                setState(() => _selectedScopeMode = 'group');
+                _loadMeaningData();
+              },
+            ),
           ChoiceChip(
             key: const Key('adminCommScope_newTerm'),
             label: const Text('Missing-term requests'),
@@ -419,15 +568,45 @@ class _DictionaryAdminCommunityDialogState
                     _loadMeaningData();
                   },
           ),
+        if (_selectedScopeMode == 'group' && _groups.isNotEmpty)
+          DropdownButton<String>(
+            key: const Key('adminCommGroupDropdown'),
+            value: _groups.any((g) => g.groupId == _selectedGroupId)
+                ? _selectedGroupId
+                : _groups.first.groupId,
+            items: [
+              for (final g in _groups)
+                DropdownMenuItem(
+                  value: g.groupId,
+                  child: Text('${g.headword} (${g.groupId})'),
+                ),
+            ],
+            onChanged: _busy
+                ? null
+                : (val) {
+                    if (val == null) return;
+                    setState(() => _selectedGroupId = val);
+                    _loadMeaningData();
+                  },
+          ),
       ],
     );
   }
 
   Widget _buildSafetyPinSection(ThemeData theme, Color secondary) {
     final mode = _summary?.primaryOverride.mode ?? 'auto';
-    final defPosts = _posts
-        .where((p) => p.isVisible && p.kind == 'definition')
-        .toList();
+    final defPosts = <DictionaryCommunityPost>[
+      if (_activePrimaryPost != null &&
+          _activePrimaryPost!.isVisible &&
+          _activePrimaryPost!.kind == 'definition')
+        _activePrimaryPost!,
+      ..._posts.where(
+        (p) =>
+            p.isVisible &&
+            p.kind == 'definition' &&
+            p.postId != _activePrimaryPost?.postId,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -521,7 +700,164 @@ class _DictionaryAdminCommunityDialogState
                 ],
               ),
             ),
+        if (_hasMore)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              key: const Key('adminCommLoadMorePostsButton'),
+              onPressed: _loadingMore ? null : _loadMorePosts,
+              child: Text(_loadingMore ? 'Loading…' : 'Load more posts'),
+            ),
+          ),
       ],
+    );
+  }
+
+  Future<void> _openDuplicateDialog(DictionaryCommunityPost post) async {
+    final note = (_noteControllers[post.postId]?.text ?? '').trim();
+    if (note.isEmpty) {
+      setState(() {
+        _error = 'Add an explanation note before marking duplicate.';
+      });
+      return;
+    }
+    var targetKind = widget.publishedEntries.isNotEmpty ? 'entry' : 'post';
+    var selectedEntryId =
+        post.meaningId ??
+        (widget.publishedEntries.isNotEmpty
+            ? widget.publishedEntries.first.id
+            : '');
+    final otherPosts = _posts.where((p) => p.postId != post.postId).toList();
+    var selectedPostId = otherPosts.isNotEmpty ? otherPosts.first.postId : '';
+    final manualPostCtrl = TextEditingController();
+
+    final result =
+        await showAppGlassDialog<({String? entryId, String? postId})>(
+          context: context,
+          builder: (ctx) => StatefulBuilder(
+            builder: (ctx, setDialogState) => AppGlassDialog(
+              key: const Key('adminDuplicateTargetDialog'),
+              maxWidth: 480,
+              title: const Text('Select duplicate target'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  const Text(
+                    'Choose the published Dictionary entry or existing community submission this duplicates:',
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      if (widget.publishedEntries.isNotEmpty)
+                        ChoiceChip(
+                          key: const Key('duplicateKindEntryChip'),
+                          label: const Text('Published entry'),
+                          selected: targetKind == 'entry',
+                          onSelected: (_) =>
+                              setDialogState(() => targetKind = 'entry'),
+                        ),
+                      ChoiceChip(
+                        key: const Key('duplicateKindPostChip'),
+                        label: const Text('Another post'),
+                        selected: targetKind == 'post',
+                        onSelected: (_) =>
+                            setDialogState(() => targetKind = 'post'),
+                      ),
+                    ],
+                  ),
+                  if (targetKind == 'entry' && widget.publishedEntries.isNotEmpty)
+                    DropdownButtonFormField<String>(
+                      key: const Key('duplicateEntryDropdown'),
+                      isExpanded: true,
+                      initialValue:
+                          widget.publishedEntries.any(
+                            (e) => e.id == selectedEntryId,
+                          )
+                          ? selectedEntryId
+                          : widget.publishedEntries.first.id,
+                      items: [
+                        for (final e in widget.publishedEntries)
+                          DropdownMenuItem(
+                            value: e.id,
+                            child: Text(
+                              '${e.term} (${e.id})',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          setDialogState(() => selectedEntryId = val);
+                        }
+                      },
+                    )
+                  else if (otherPosts.isNotEmpty)
+                    DropdownButtonFormField<String>(
+                      key: const Key('duplicatePostDropdown'),
+                      isExpanded: true,
+                      initialValue: selectedPostId,
+                      items: [
+                        for (final p in otherPosts)
+                          DropdownMenuItem(
+                            value: p.postId,
+                            child: Text(
+                              '${p.proposedTerm ?? p.authorDisplayName} (${p.postId})',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          setDialogState(() => selectedPostId = val);
+                        }
+                      },
+                    )
+                  else
+                    TextField(
+                      key: const Key('duplicateManualPostField'),
+                      controller: manualPostCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Existing post ID',
+                      ),
+                    ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  key: const Key('duplicateConfirmButton'),
+                  onPressed: () {
+                    if (targetKind == 'entry') {
+                      Navigator.pop(ctx, (
+                        entryId: selectedEntryId,
+                        postId: null,
+                      ));
+                    } else {
+                      final pid = otherPosts.isNotEmpty
+                          ? selectedPostId
+                          : manualPostCtrl.text.trim();
+                      if (pid.isEmpty) return;
+                      Navigator.pop(ctx, (entryId: null, postId: pid));
+                    }
+                  },
+                  child: const Text('Confirm duplicate'),
+                ),
+              ],
+            ),
+          ),
+        );
+    manualPostCtrl.dispose();
+    if (result == null || !mounted) return;
+    await _setOutcome(
+      post,
+      'duplicate',
+      linkedEntryId: result.entryId,
+      duplicateOfPostId: result.postId,
     );
   }
 
@@ -547,6 +883,7 @@ class _DictionaryAdminCommunityDialogState
                 post.postId,
                 () => TextEditingController(text: post.resolutionNote ?? ''),
               );
+              final isIncorporated = post.reviewStatus == 'incorporated';
               return AppSurfaceCard(
                 key: Key('adminCommPostCard_${post.postId}'),
                 child: Column(
@@ -560,6 +897,11 @@ class _DictionaryAdminCommunityDialogState
                       children: [
                         AppStatusBadge(label: post.kind, tone: AppStatusTone.info),
                         AppStatusBadge(label: post.reviewStatus),
+                        if (post.incorporatedRevision != null)
+                          AppStatusBadge(
+                            label: 'Rev ${post.incorporatedRevision}',
+                            tone: AppStatusTone.success,
+                          ),
                         AppStatusBadge(
                           label: post.creditConsent
                               ? 'Credit consented'
@@ -589,7 +931,7 @@ class _DictionaryAdminCommunityDialogState
                     TextField(
                       key: Key('adminOutcomeNote_${post.postId}'),
                       controller: ctrl,
-                      enabled: !_busy,
+                      enabled: !_busy && !isIncorporated,
                       maxLength: 500,
                       decoration: const InputDecoration(
                         isDense: true,
@@ -602,54 +944,59 @@ class _DictionaryAdminCommunityDialogState
                       children: [
                         FilledButton.icon(
                           key: Key('adminIncorporatePostBtn_${post.postId}'),
-                          onPressed: _busy
+                          onPressed: _busy || isIncorporated
                               ? null
                               : () async {
+                                  final note = ctrl.text.trim();
                                   Navigator.pop(context);
-                                  await widget.onIncorporatePost(post);
+                                  await widget.onIncorporatePost(
+                                    post,
+                                    initialNote: note.isEmpty ? null : note,
+                                  );
                                 },
                           icon: const Icon(Icons.edit_document, size: 16),
-                          label: const Text('Draft & Incorporate'),
+                          label: Text(
+                            isIncorporated
+                                ? 'Incorporated'
+                                : 'Draft & Incorporate',
+                          ),
                         ),
                         OutlinedButton(
                           key: Key('adminOutcomeUnderReview_${post.postId}'),
-                          onPressed: _busy
+                          onPressed: _busy || isIncorporated
                               ? null
                               : () => _setOutcome(post, 'under_review'),
                           child: const Text('Under review'),
                         ),
                         OutlinedButton(
                           key: Key('adminOutcomeNotAdopted_${post.postId}'),
-                          onPressed: _busy
+                          onPressed: _busy || isIncorporated
                               ? null
                               : () => _setOutcome(post, 'not_adopted'),
                           child: const Text('Not adopted'),
                         ),
-                        if (post.meaningId != null || _posts.length > 1)
-                          OutlinedButton(
-                            key: Key('adminOutcomeDuplicate_${post.postId}'),
-                            onPressed: _busy
-                                ? null
-                                : () => _setOutcome(
-                                    post,
-                                    'duplicate',
-                                    linkedEntryId: post.meaningId,
-                                    duplicateOfPostId: post.meaningId == null
-                                        ? _posts
-                                              .firstWhere(
-                                                (p) => p.postId != post.postId,
-                                              )
-                                              .postId
-                                        : null,
-                                  ),
-                            child: const Text('Mark duplicate'),
-                          ),
+                        OutlinedButton(
+                          key: Key('adminOutcomeDuplicate_${post.postId}'),
+                          onPressed: _busy || isIncorporated
+                              ? null
+                              : () => _openDuplicateDialog(post),
+                          child: const Text('Mark duplicate'),
+                        ),
                       ],
                     ),
                   ],
                 ),
               );
             },
+          ),
+        if (_hasMore)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              key: const Key('adminCommLoadMorePostsButton'),
+              onPressed: _loadingMore ? null : _loadMorePosts,
+              child: Text(_loadingMore ? 'Loading…' : 'Load more posts'),
+            ),
           ),
       ],
     );

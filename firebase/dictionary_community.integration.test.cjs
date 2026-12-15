@@ -382,7 +382,7 @@ test('Real Firestore Emulator Slice 3: atomic incorporation via editDictionary p
   const pYes = await community(req('inc_yes', 'Elena Credit', {
     action: 'create_post',
     operationId: op('inc_y'),
-    kind: 'additional_meaning',
+    kind: 'definition',
     targetScope: 'meaning',
     meaningId: 'pace-gait',
     definition: 'Clarified two-beat gait explanation.',
@@ -448,4 +448,265 @@ test('Real Firestore Emulator Slice 3: atomic incorporation via editDictionary p
   const actNoSnap = await db.collection('DictionaryMemberActivity').doc('inc_no').collection('Items').doc(`post_${pNo.postId}`).get();
   assert.equal(actNoSnap.data().reviewStatus, 'incorporated');
   assert.equal(actNoSnap.data().incorporatedRevision, 3);
+});
+
+test('Real Firestore Emulator Slice 3 C3–C6: consent attributions, revision lock, detach, distinct additional_meaning, disabled reporting & durable baselineRevision', async () => {
+  const community = dictionaryCommunityHandler(db);
+  const moderate = moderateDictionaryCommunityHandler(db);
+  const edit = editDictionary(db);
+  const adminToken = {uid: 'admin_c36', token: {admin: true, email_verified: true, name: 'Matt'}};
+
+  // Ensure seeded entries for this test exist with prior credit.
+  for (const id of ['c36-credit', 'c36-summary', 'c36-nosum', 'c36-drift', 'c36-detach', 'c36-race']) {
+    await db.collection('DictionaryEntries').doc(id).set({
+      id,
+      slug: id,
+      term: id,
+      definition: `Baseline wording for ${id}.`,
+      categories: ['Riding'],
+      contextual: false,
+      status: 'published',
+      revision: 1,
+      attributions: ['Earlier Author'],
+    });
+  }
+  await db.collection('DictionaryPublic').doc('catalogue').set({version: 52, initialized: true}, {merge: true});
+  await moderate({
+    auth: adminToken,
+    data: {action: 'set_community_config', enabled: true, minPrimaryVotes: 5},
+  });
+
+  // 1. C3: Explicit client attributions cannot overwrite existing credits or credit unconsented author.
+  const unconsented = await community(req('u_uncon', 'Unconsented Member', {
+    action: 'create_post',
+    operationId: op('u_uncon'),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'c36-credit',
+    definition: 'Unconsented wording.',
+    creditConsent: false,
+  }));
+  await assert.rejects(
+      () => edit({
+        auth: adminToken,
+        data: {
+          action: 'publish',
+          id: 'c36-credit',
+          expectedRevision: 1,
+          communityPostIds: [unconsented.postId],
+          entry: {
+            id: 'c36-credit',
+            slug: 'c36-credit',
+            term: 'c36-credit',
+            definition: 'Revised baseline wording.',
+            categories: ['Riding'],
+            contextual: false,
+            attributions: ['Unconsented Member'],
+          },
+        },
+      }),
+      {code: 'failed-precondition'},
+  );
+  assert.deepEqual(
+      (await db.collection('DictionaryEntries').doc('c36-credit').get()).data().attributions,
+      ['Earlier Author'],
+  );
+
+  // 2. C4: Author editing linked post invalidates draft publish until re-reviewed; explicit detach reverts added_to_draft.
+  const driftPost = await community(req('u_drift', 'Drift Member', {
+    action: 'create_post',
+    operationId: op('u_drift'),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'c36-drift',
+    definition: 'Initial suggestion.',
+    creditConsent: true,
+  }));
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'save',
+      id: 'c36-drift',
+      expectedRevision: 1,
+      communityPostIds: [driftPost.postId],
+      incorporationNote: 'Carried editorial feedback.',
+      entry: {
+        id: 'c36-drift',
+        slug: 'c36-drift',
+        term: 'c36-drift',
+        definition: 'Edited wording for c36-drift.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  await community(req('u_drift', 'Drift Member', {
+    action: 'edit_post',
+    postId: driftPost.postId,
+    definition: 'Changed without re-review.',
+    expectedContentRevision: 1,
+  }));
+  await assert.rejects(
+      () => edit({
+        auth: adminToken,
+        data: {
+          action: 'publish',
+          id: 'c36-drift',
+          expectedRevision: 2,
+          entry: {
+            id: 'c36-drift',
+            slug: 'c36-drift',
+            term: 'c36-drift',
+            definition: 'Edited wording for c36-drift.',
+            categories: ['Riding'],
+            contextual: false,
+          },
+        },
+      }),
+      {code: 'aborted'},
+  );
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'save',
+      id: 'c36-drift',
+      expectedRevision: 2,
+      communityPostIds: [],
+      entry: {
+        id: 'c36-drift',
+        slug: 'c36-drift',
+        term: 'c36-drift',
+        definition: 'Edited wording for c36-drift.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  const revertedDrift = await db.collection('DictionaryCommunityPosts').doc(driftPost.postId).get();
+  assert.equal(revertedDrift.data().reviewStatus, 'open');
+
+  // 3. C5: Additional meaning publishes under distinct ID; General (group) scope incorporates cleanly; later outcome cannot erase incorporation.
+  const addMeaning = await community(req('u_add', 'Sense Author', {
+    action: 'create_post',
+    operationId: op('u_add_m'),
+    kind: 'additional_meaning',
+    targetScope: 'meaning',
+    meaningId: 'pace-speed',
+    definition: 'Steady rhythm between obstacles.',
+    creditConsent: true,
+  }));
+  await assert.rejects(
+      () => edit({
+        auth: adminToken,
+        data: {
+          action: 'publish',
+          id: 'pace-speed',
+          expectedRevision: 1,
+          communityPostIds: [addMeaning.postId],
+          entry: {
+            id: 'pace-speed',
+            slug: 'pace-speed',
+            term: 'Pace (Speed)',
+            definition: 'Overwriting wrong meaning.',
+            categories: ['Riding'],
+            contextual: false,
+          },
+        },
+      }),
+      {code: 'failed-precondition'},
+  );
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'publish',
+      id: 'pace-cadence',
+      expectedRevision: 0,
+      communityPostIds: [addMeaning.postId],
+      entry: {
+        id: 'pace-cadence',
+        slug: 'pace-cadence',
+        term: 'Pace (Cadence)',
+        definition: 'Steady rhythm between obstacles.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  assert.equal((await db.collection('DictionaryEntries').doc('pace-cadence').get()).data().revision, 1);
+  await assert.rejects(
+      () => moderate({
+        auth: adminToken,
+        data: {
+          action: 'set_post_outcome',
+          postId: addMeaning.postId,
+          reviewStatus: 'not_adopted',
+          resolutionNote: 'Should not erase finalized incorporation.',
+        },
+      }),
+      {code: 'failed-precondition'},
+  );
+
+  // 4. C6: Missing summary created; baselineRevision == baselineRevisionConsidered across publish/pin/republish.
+  const sumPost = await community(req('u_sum', 'Summary Rider', {
+    action: 'create_post',
+    operationId: op('u_sum'),
+    kind: 'definition',
+    targetScope: 'meaning',
+    meaningId: 'c36-nosum',
+    definition: 'Summary creation test wording.',
+    creditConsent: true,
+  }));
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'publish',
+      id: 'c36-nosum',
+      expectedRevision: 1,
+      communityPostIds: [sumPost.postId],
+      entry: {
+        id: 'c36-nosum',
+        slug: 'c36-nosum',
+        term: 'c36-nosum',
+        definition: 'Adopted summary creation wording.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  const createdSum = (await db.collection('DictionaryCommunitySummary').doc('c36-nosum').get()).data();
+  assert.equal(createdSum.baselineRevision, 2);
+  assert.equal(createdSum.baselineRevisionConsidered, 2);
+  await edit({
+    auth: adminToken,
+    data: {
+      action: 'publish',
+      id: 'c36-nosum',
+      expectedRevision: 2,
+      entry: {
+        id: 'c36-nosum',
+        slug: 'c36-nosum',
+        term: 'c36-nosum',
+        definition: 'Further baseline update rev 3.',
+        categories: ['Riding'],
+        contextual: false,
+      },
+    },
+  });
+  const updatedSum = (await db.collection('DictionaryCommunitySummary').doc('c36-nosum').get()).data();
+  assert.equal(updatedSum.baselineRevision, 3);
+  assert.equal(updatedSum.baselineRevisionConsidered, 3);
+
+  // 5. Disabled mode keeps safety reporting working for visible community posts.
+  await moderate({
+    auth: adminToken,
+    data: {action: 'set_community_config', enabled: false, minPrimaryVotes: 5},
+  });
+  const repRes = await community(req('u_rep', 'Reporter Rider', {
+    action: 'report_content',
+    targetType: 'post',
+    targetId: driftPost.postId,
+    reason: 'misinformation',
+    details: 'Safety reporting stays available while posting is paused.',
+  }));
+  assert.ok(repRes.reportId);
 });

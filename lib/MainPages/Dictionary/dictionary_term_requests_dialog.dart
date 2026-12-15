@@ -1,5 +1,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_compose_dialog.dart';
@@ -44,18 +46,44 @@ class _DictionaryTermRequestsDialogState
   final Map<String, List<DictionaryCommunityReply>> _repliesByPost = {};
   final Map<String, bool> _repliesHasMore = {};
   final Map<String, Object?> _repliesCursor = {};
+  final Map<String, String> _replyErrorByPost = {};
+  final Set<String> _loadingReplies = {};
   final Set<String> _expandedReplies = {};
   final Map<String, TextEditingController> _replyControllers = {};
   final Map<String, String> _pendingReplyOps = {};
+  StreamSubscription<int>? _invalidationSub;
+  int _loadGen = 0;
+  int _activityGen = 0;
+  String? _loadedUid;
 
   @override
   void initState() {
     super.initState();
+    _invalidationSub = widget.communityStore
+        .watchPostsInvalidation(targetScope: 'new_term')
+        .listen((_) {
+          if (!mounted) return;
+          _load(refreshExpandedReplies: true);
+        });
     _load();
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final uid = DictionaryContributorIdentity.fromContext(context).uid;
+    if (_loadedUid != uid) {
+      _loadedUid = uid;
+      _activityGen += 1;
+      _activity = const {};
+      _pendingReplyOps.clear();
+      _loadActivity(_posts);
+    }
+  }
+
+  @override
   void dispose() {
+    _invalidationSub?.cancel();
     _filter.dispose();
     for (final c in _replyControllers.values) {
       c.dispose();
@@ -63,20 +91,32 @@ class _DictionaryTermRequestsDialogState
     super.dispose();
   }
 
-  Future<void> _loadActivity(List<DictionaryCommunityPost> posts) async {
+  Future<void> _loadActivity(
+    List<DictionaryCommunityPost> posts, [
+    List<DictionaryCommunityReply> replies = const [],
+  ]) async {
     final uid = DictionaryContributorIdentity.fromContext(context).uid;
-    if (uid.isEmpty || posts.isEmpty) return;
+    final reqGen = _activityGen;
+    if (uid.isEmpty) {
+      if (mounted && _loadedUid == uid && reqGen == _activityGen) {
+        setState(() => _activity = const {});
+      }
+      return;
+    }
+    if (posts.isEmpty && replies.isEmpty) return;
     try {
       final keys = <String>[
         for (final p in posts) ...['post_${p.postId}', 'vote_post_${p.postId}'],
+        for (final r in replies) 'reply_${r.replyId}',
       ];
       final map = await widget.communityStore.loadMyActivityByKeys(uid, keys);
-      if (!mounted) return;
+      if (!mounted || reqGen != _activityGen || _loadedUid != uid) return;
       setState(() => _activity = {..._activity, ...map});
     } catch (_) {}
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refreshExpandedReplies = false}) async {
+    final reqGen = ++_loadGen;
     setState(() {
       _loading = true;
       _loadingMore = false;
@@ -86,16 +126,29 @@ class _DictionaryTermRequestsDialogState
       final page = await widget.communityStore.loadPosts(
         targetScope: 'new_term',
       );
-      if (!mounted) return;
+      if (!mounted || reqGen != _loadGen) return;
+      final validIds = {for (final p in page.items) p.postId};
       setState(() {
         _loading = false;
         _posts = page.items;
         _hasMore = page.hasMore;
         _cursor = page.nextCursor;
+        _expandedReplies.removeWhere((id) => !validIds.contains(id));
+        _repliesByPost.removeWhere((id, _) => !validIds.contains(id));
+        _repliesHasMore.removeWhere((id, _) => !validIds.contains(id));
+        _repliesCursor.removeWhere((id, _) => !validIds.contains(id));
+        _replyErrorByPost.removeWhere((id, _) => !validIds.contains(id));
       });
       await _loadActivity(page.items);
+      if (refreshExpandedReplies && mounted) {
+        for (final post in page.items) {
+          if (_expandedReplies.contains(post.postId)) {
+            await _loadReplies(post);
+          }
+        }
+      }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || reqGen != _loadGen) return;
       setState(() {
         _loading = false;
         _error = 'Community term requests are unavailable offline.';
@@ -198,19 +251,38 @@ class _DictionaryTermRequestsDialogState
       return;
     }
     setState(() => _expandedReplies.add(post.postId));
+    await _loadReplies(post);
+  }
+
+  Future<void> _loadReplies(DictionaryCommunityPost post) async {
+    final reqGen = _loadGen;
+    setState(() {
+      _loadingReplies.add(post.postId);
+      _replyErrorByPost.remove(post.postId);
+    });
     try {
       final page = await widget.communityStore.loadRepliesPage(post.postId);
-      if (!mounted) return;
+      if (!mounted || reqGen != _loadGen) return;
       setState(() {
+        _loadingReplies.remove(post.postId);
         _repliesByPost[post.postId] = page.items;
         _repliesHasMore[post.postId] = page.hasMore;
         _repliesCursor[post.postId] = page.nextCursor;
       });
-    } catch (_) {}
+      await _loadActivity(const [], page.items);
+    } catch (err) {
+      if (!mounted || reqGen != _loadGen) return;
+      setState(() {
+        _loadingReplies.remove(post.postId);
+        _replyErrorByPost[post.postId] =
+            'Could not load replies: ${err.toString().replaceFirst('Bad state: ', '')}';
+      });
+    }
   }
 
   Future<void> _loadMoreReplies(DictionaryCommunityPost post) async {
     if (!(_repliesHasMore[post.postId] ?? false)) return;
+    setState(() => _replyErrorByPost.remove(post.postId));
     try {
       final page = await widget.communityStore.loadRepliesPage(
         post.postId,
@@ -228,7 +300,34 @@ class _DictionaryTermRequestsDialogState
         _repliesHasMore[post.postId] = page.hasMore;
         _repliesCursor[post.postId] = page.nextCursor;
       });
-    } catch (_) {}
+      await _loadActivity(const [], page.items);
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _replyErrorByPost[post.postId] =
+            'Could not load more replies: ${err.toString().replaceFirst('Bad state: ', '')}';
+      });
+    }
+  }
+
+  Future<void> _withdrawReply(
+    DictionaryCommunityPost post,
+    DictionaryCommunityReply reply,
+  ) async {
+    try {
+      await widget.communityStore.withdrawReply(
+        postId: post.postId,
+        replyId: reply.replyId,
+      );
+      if (!mounted) return;
+      await _loadReplies(post);
+      await _load();
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.toString().replaceFirst('Bad state: ', ''))),
+      );
+    }
   }
 
   Future<void> _submitReply(DictionaryCommunityPost post) async {
@@ -255,13 +354,14 @@ class _DictionaryTermRequestsDialogState
       ctrl.clear();
       if (!mounted) return;
       final page = await widget.communityStore.loadRepliesPage(post.postId);
-      await _load();
       if (!mounted) return;
       setState(() {
         _repliesByPost[post.postId] = page.items;
         _repliesHasMore[post.postId] = page.hasMore;
         _repliesCursor[post.postId] = page.nextCursor;
       });
+      await _load();
+      await _loadActivity(const [], page.items);
     } catch (err) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -496,7 +596,7 @@ class _DictionaryTermRequestsDialogState
                   },
                   child: const Text('Withdraw'),
                 ),
-              if (widget.config.enabled && !isOwn)
+              if (!isOwn)
                 TextButton.icon(
                   key: Key('termReqReportBtn_${post.postId}'),
                   onPressed: () => _openReport(
@@ -510,6 +610,27 @@ class _DictionaryTermRequestsDialogState
           ),
           if (repliesOpen) ...[
             const Divider(height: 12),
+            if (_loadingReplies.contains(post.postId))
+              const LinearProgressIndicator(minHeight: 2),
+            if (_replyErrorByPost[post.postId] != null)
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    _replyErrorByPost[post.postId]!,
+                    key: Key('termReqReplyError_${post.postId}'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                  TextButton(
+                    key: Key('termReqRetryRepliesBtn_${post.postId}'),
+                    onPressed: () => _loadReplies(post),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
             for (final reply in replies)
               Padding(
                 padding: const EdgeInsets.only(left: 10, bottom: 4),
@@ -527,8 +648,15 @@ class _DictionaryTermRequestsDialogState
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (widget.config.enabled)
+                        if (_activity['reply_${reply.replyId}']?.role == 'author')
                           TextButton(
+                            key: Key('termReqWithdrawReplyBtn_${reply.replyId}'),
+                            onPressed: () => _withdrawReply(post, reply),
+                            child: const Text('Withdraw'),
+                          )
+                        else
+                          TextButton(
+                            key: Key('termReqReportReplyBtn_${reply.replyId}'),
                             onPressed: () => _openReport(
                               targetType: 'reply',
                               targetId: reply.replyId,

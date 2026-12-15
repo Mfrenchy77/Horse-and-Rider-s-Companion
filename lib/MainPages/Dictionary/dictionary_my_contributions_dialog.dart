@@ -1,6 +1,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_contribution_auth.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_repository.dart';
@@ -14,10 +15,12 @@ class DictionaryMyContributionsDialog extends StatefulWidget {
     super.key,
     required this.repository,
     this.communityStore,
+    this.onOpenEntry,
   });
 
   final DictionaryRepository repository;
   final DictionaryCommunityStore? communityStore;
+  final ValueChanged<String>? onOpenEntry;
 
   @override
   State<DictionaryMyContributionsDialog> createState() =>
@@ -34,22 +37,63 @@ class _DictionaryMyContributionsDialogState
   Object? _publicCursor;
   List<Map<String, dynamic>> _privateSuggestions = const [];
   String? _loadedUid;
+  bool _loadedCanContribute = false;
+  int _requestGen = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final identity = DictionaryContributorIdentity.fromContext(context);
-    if (identity.canContribute && _loadedUid != identity.uid) {
+    if (!identity.canContribute) {
+      if (_loadedUid != null ||
+          _loadedCanContribute ||
+          _loading ||
+          _loadingMore ||
+          _error != null ||
+          _publicItems.isNotEmpty ||
+          _hasMorePublic ||
+          _publicCursor != null ||
+          _privateSuggestions.isNotEmpty) {
+        _requestGen += 1;
+        _loadedUid = null;
+        _loadedCanContribute = false;
+        _loading = false;
+        _loadingMore = false;
+        _error = null;
+        _publicItems = const [];
+        _hasMorePublic = false;
+        _publicCursor = null;
+        _privateSuggestions = const [];
+      }
+      return;
+    }
+    if (_loadedUid != identity.uid || !_loadedCanContribute) {
+      _requestGen += 1;
+      final reqGen = _requestGen;
       _loadedUid = identity.uid;
-      _reload(identity.uid);
+      _loadedCanContribute = true;
+      _loading = true;
+      _loadingMore = false;
+      _error = null;
+      _publicItems = const [];
+      _hasMorePublic = false;
+      _publicCursor = null;
+      _privateSuggestions = const [];
+      _reload(identity.uid, reqGen, updateLoadingState: false);
     }
   }
 
-  Future<void> _reload(String uid) async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _reload(
+    String uid,
+    int reqGen, {
+    bool updateLoadingState = true,
+  }) async {
+    if (updateLoadingState && mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final results = await Future.wait([
         if (widget.communityStore != null)
@@ -67,7 +111,12 @@ class _DictionaryMyContributionsDialogState
           ),
         widget.repository.loadMySuggestions(uid),
       ]);
-      if (!mounted) return;
+      if (!mounted ||
+          reqGen != _requestGen ||
+          _loadedUid != uid ||
+          !_loadedCanContribute) {
+        return;
+      }
       final page = results[0] as DictionaryMemberActivityPage;
       final privateItems = results[1] as List<Map<String, dynamic>>;
       setState(() {
@@ -78,7 +127,12 @@ class _DictionaryMyContributionsDialogState
         _privateSuggestions = privateItems;
       });
     } catch (err) {
-      if (!mounted) return;
+      if (!mounted ||
+          reqGen != _requestGen ||
+          _loadedUid != uid ||
+          !_loadedCanContribute) {
+        return;
+      }
       setState(() {
         _loading = false;
         _error = err.toString();
@@ -90,13 +144,19 @@ class _DictionaryMyContributionsDialogState
     if (_loadingMore || !_hasMorePublic || widget.communityStore == null) {
       return;
     }
+    final reqGen = _requestGen;
     setState(() => _loadingMore = true);
     try {
       final page = await widget.communityStore!.loadMyActivityPage(
         uid,
         cursor: _publicCursor,
       );
-      if (!mounted) return;
+      if (!mounted ||
+          reqGen != _requestGen ||
+          _loadedUid != uid ||
+          !_loadedCanContribute) {
+        return;
+      }
       final seen = {for (final i in _publicItems) i.itemKey};
       setState(() {
         _loadingMore = false;
@@ -109,7 +169,12 @@ class _DictionaryMyContributionsDialogState
         _publicCursor = page.nextCursor;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted ||
+          reqGen != _requestGen ||
+          _loadedUid != uid ||
+          !_loadedCanContribute) {
+        return;
+      }
       setState(() => _loadingMore = false);
     }
   }
@@ -177,7 +242,7 @@ class _DictionaryMyContributionsDialogState
               title: 'Could not load your contributions.',
               description: _error!,
               actionLabel: 'Try again',
-              onAction: () => _reload(identity.uid),
+              onAction: () => _reload(identity.uid, _requestGen),
             )
           : Builder(
               builder: (context) {
@@ -214,34 +279,67 @@ class _DictionaryMyContributionsDialogState
                       for (final item in publicAuthorPosts)
                         _PublicActivityCard(
                           item: item,
-                          kindLabel: _kindLabel(item.kind),
+                          kindLabel: item.targetType == 'reply'
+                              ? 'Reply'
+                              : _kindLabel(item.kind),
                           statusDisplay: _statusDisplay(item.reviewStatus),
                           secondaryColor: secondaryColor,
+                          onOpenEntry: (target) {
+                            Navigator.pop(context);
+                            if (widget.onOpenEntry != null) {
+                              widget.onOpenEntry!(target);
+                            } else {
+                              GoRouter.maybeOf(context)?.push(
+                                '/Dictionary/${Uri.encodeComponent(target)}',
+                              );
+                            }
+                          },
                           onToggleCredit:
                               widget.communityStore == null ||
                                   item.targetType != 'post' ||
                                   item.visibility == 'removed'
                               ? null
                               : (next) async {
+                                  final opUid = identity.uid;
+                                  final opGen = _requestGen;
                                   await widget.communityStore!
                                       .updateCreditConsent(
                                         postId: item.targetId,
                                         creditConsent: next,
                                       );
-                                  if (!mounted) return;
-                                  await _reload(identity.uid);
+                                  if (!mounted ||
+                                      opGen != _requestGen ||
+                                      _loadedUid != opUid) {
+                                    return;
+                                  }
+                                  await _reload(opUid, opGen);
                                 },
                           onWithdraw:
                               widget.communityStore == null ||
-                                  item.targetType != 'post' ||
-                                  item.visibility == 'removed'
+                                  item.visibility == 'removed' ||
+                                  (item.targetType != 'post' &&
+                                      !(item.targetType == 'reply' &&
+                                          (item.postId?.isNotEmpty ?? false)))
                               ? null
                               : () async {
-                                  await widget.communityStore!.withdrawPost(
-                                    item.targetId,
-                                  );
-                                  if (!mounted) return;
-                                  await _reload(identity.uid);
+                                  final opUid = identity.uid;
+                                  final opGen = _requestGen;
+                                  if (item.targetType == 'reply') {
+                                    await widget.communityStore!.withdrawReply(
+                                      postId: item.postId!,
+                                      replyId: item.targetId,
+                                    );
+                                  } else {
+                                    await widget.communityStore!.withdrawPost(
+                                      item.targetId,
+                                    );
+                                  }
+                                  if (!mounted ||
+                                      opGen != _requestGen ||
+                                      _loadedUid != opUid) {
+                                    return;
+                                  }
+                                  await _reload(opUid, opGen);
                                 },
                         ),
                       if (_hasMorePublic)
@@ -299,6 +397,7 @@ class _PublicActivityCard extends StatelessWidget {
     required this.kindLabel,
     required this.statusDisplay,
     required this.secondaryColor,
+    this.onOpenEntry,
     this.onToggleCredit,
     this.onWithdraw,
   });
@@ -307,6 +406,7 @@ class _PublicActivityCard extends StatelessWidget {
   final String kindLabel;
   final (String, AppStatusTone) statusDisplay;
   final Color secondaryColor;
+  final ValueChanged<String>? onOpenEntry;
   final ValueChanged<bool>? onToggleCredit;
   final VoidCallback? onWithdraw;
 
@@ -314,6 +414,11 @@ class _PublicActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final label = item.meaningId ?? item.groupId ?? item.targetId;
+    final linkedTarget = (item.linkedEntryId ?? '').trim().isNotEmpty
+        ? item.linkedEntryId!.trim()
+        : ((item.meaningId ?? '').trim().isNotEmpty
+              ? item.meaningId!.trim()
+              : null);
     return Container(
       key: Key('myPublicActivityCard_${item.itemKey}'),
       padding: const EdgeInsets.all(12),
@@ -339,6 +444,12 @@ class _PublicActivityCard extends StatelessWidget {
               ),
               AppStatusBadge(label: kindLabel, tone: AppStatusTone.info),
               AppStatusBadge(label: statusDisplay.$1, tone: statusDisplay.$2),
+              if (item.incorporatedRevision != null)
+                AppStatusBadge(
+                  key: Key('myContributionRevBadge_${item.itemKey}'),
+                  label: 'Rev ${item.incorporatedRevision}',
+                  tone: AppStatusTone.success,
+                ),
               if (item.visibility != 'visible')
                 AppStatusBadge(label: item.visibility),
               if (item.contentLocked)
@@ -353,7 +464,9 @@ class _PublicActivityCard extends StatelessWidget {
               item.resolutionNote!,
               style: theme.textTheme.bodySmall?.copyWith(color: secondaryColor),
             ),
-          if (onToggleCredit != null || onWithdraw != null)
+          if (onToggleCredit != null ||
+              onWithdraw != null ||
+              (linkedTarget != null && onOpenEntry != null))
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -365,8 +478,16 @@ class _PublicActivityCard extends StatelessWidget {
                     selected: item.creditConsent,
                     onSelected: onToggleCredit,
                   ),
+                if (linkedTarget != null && onOpenEntry != null)
+                  OutlinedButton.icon(
+                    key: Key('myContributionOpenEntry_${item.itemKey}'),
+                    onPressed: () => onOpenEntry!(linkedTarget),
+                    icon: const Icon(Icons.menu_book_outlined, size: 15),
+                    label: const Text('View entry'),
+                  ),
                 if (onWithdraw != null)
                   TextButton(
+                    key: Key('myContributionWithdraw_${item.itemKey}'),
                     onPressed: onWithdraw,
                     child: const Text('Withdraw'),
                   ),

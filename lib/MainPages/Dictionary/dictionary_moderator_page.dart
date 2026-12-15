@@ -46,6 +46,7 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
       {};
   final Set<String> _hiddenTargets = {};
   String? _incompleteUid;
+  DictionaryCommunityReport? _incompleteReport;
   int? _lastInvalidatedCount;
   List<String> _lastAffectedMeanings = const [];
   bool _loadedForModerator = false;
@@ -294,7 +295,7 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
         postId: report?.postId,
         reason: 'Fraudulent or abusive vote cleanup',
       );
-      var resolvedUid = uid;
+      var resolvedUid = result.uid ?? uid;
       if (resolvedUid == null && report != null) {
         resolvedUid = _authorRefs[report.reportId]?.authorUid;
       }
@@ -303,7 +304,8 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
         _busy = false;
         _lastInvalidatedCount = result.invalidatedCount;
         _lastAffectedMeanings = result.affectedMeaningIds;
-        _incompleteUid = result.incomplete ? (resolvedUid ?? uid) : null;
+        _incompleteUid = result.incomplete ? resolvedUid : null;
+        _incompleteReport = result.incomplete ? report : null;
       });
     } catch (err) {
       if (!mounted) return;
@@ -411,7 +413,8 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
                                       'vote(s)'
                                       '${_lastAffectedMeanings.isNotEmpty ? ' across ${_lastAffectedMeanings.join(', ')}' : ''}.',
                                     ),
-                                    if (_incompleteUid != null)
+                                    if (_incompleteUid != null ||
+                                        _incompleteReport != null)
                                       FilledButton.tonal(
                                         key: const Key(
                                           'modContinueInvalidateButton',
@@ -420,6 +423,7 @@ class _DictionaryModeratorPageState extends State<DictionaryModeratorPage> {
                                             ? null
                                             : () => _invalidateVotes(
                                                 uid: _incompleteUid,
+                                                report: _incompleteReport,
                                               ),
                                         child: const Text(
                                           'Continue invalidating',

@@ -392,8 +392,7 @@ class _DictionaryCommunityComposeDialogState
                       ),
                     ),
                     Text(
-                      'Posting makes this visible to members under your public '
-                      'name and allows HRC to adapt it if incorporated.',
+                      'Anyone using Horse & Rider’s Companion (including signed-out visitors) can read public posts under your public name, and HRC may adapt them if incorporated.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: secondary,
                       ),

@@ -128,7 +128,11 @@ class FirebaseDictionaryStore
     required String siteKey,
     required bool isWeb,
   }) async {
-    await _ensureAppCheckActivated(siteKey: siteKey, isWeb: isWeb);
+    await _ensureAppCheckActivated(
+      siteKey: siteKey,
+      isWeb: isWeb,
+      activateAppCheck: activateAppCheck,
+    );
     final pendingToken = _appCheckTokenWarmUpFuture ??= (() async {
       if (getAppCheckToken != null) {
         await getAppCheckToken!();
@@ -146,14 +150,15 @@ class FirebaseDictionaryStore
     }
   }
 
-  Future<void> _ensureAppCheckActivated({
+  static Future<void> _ensureAppCheckActivated({
     required String siteKey,
     required bool isWeb,
+    Future<void> Function(String siteKey)? activateAppCheck,
   }) async {
     if (_appCheckActivated) return;
     final pending = _appCheckActivationFuture ??= (() async {
       if (activateAppCheck != null) {
-        await activateAppCheck!(siteKey);
+        await activateAppCheck(siteKey);
       } else {
         await FirebaseAppCheck.instance.activate(
           providerWeb: isWeb ? ReCaptchaV3Provider(siteKey) : null,
@@ -168,6 +173,77 @@ class FirebaseDictionaryStore
         _appCheckActivationFuture = null;
       }
     }
+  }
+
+  /// Activates App Check (Web reCAPTCHA v3 or native Play Integrity /
+  /// DeviceCheck) on first use in a retry-safe manner and returns a token.
+  static Future<String> obtainAppCheckToken({
+    required String projectId,
+    required bool isWeb,
+    String? configuredSiteKey,
+    String? webHostOverride,
+    Future<void> Function(String siteKey)? activateAppCheck,
+    Future<String?> Function()? getAppCheckToken,
+  }) async {
+    final siteKey = resolveWebRecaptchaSiteKey(
+      projectId: projectId,
+      configuredSiteKey: configuredSiteKey,
+    );
+    if (isWeb && siteKey.isEmpty) {
+      throw StateError(
+        'Dictionary submissions are awaiting verification setup. '
+        'Please try again later.',
+      );
+    }
+    final isLocalHost = _isLocalHost(isWeb, webHostOverride: webHostOverride);
+    if (!_appCheckActivated) {
+      try {
+        await _ensureAppCheckActivated(
+          siteKey: siteKey,
+          isWeb: isWeb,
+          activateAppCheck: activateAppCheck,
+        );
+      } catch (_) {
+        throw _buildVerificationFailureError(isLocalHost: isLocalHost);
+      }
+    }
+    final String? appCheck;
+    try {
+      appCheck = getAppCheckToken != null
+          ? await getAppCheckToken()
+          : await FirebaseAppCheck.instance.getToken();
+    } catch (_) {
+      throw _buildVerificationFailureError(isLocalHost: isLocalHost);
+    }
+    if (appCheck == null || appCheck.trim().isEmpty) {
+      throw _buildVerificationFailureError(isLocalHost: isLocalHost);
+    }
+    return appCheck;
+  }
+
+  static bool _isLocalHost(bool isWeb, {String? webHostOverride}) {
+    if (!isWeb) return false;
+    final host = (webHostOverride ?? Uri.base.host).trim().toLowerCase();
+    return host == 'localhost' ||
+        host == '127.0.0.1' ||
+        host == '::1' ||
+        host == '[::1]';
+  }
+
+  static StateError _buildVerificationFailureError({
+    required bool isLocalHost,
+  }) {
+    if (isLocalHost) {
+      return StateError(
+        'App verification is unavailable on localhost against production '
+        'Firebase. Test on an authorized production domain or run with '
+        'Firebase emulators.',
+      );
+    }
+    return StateError(
+      'Could not verify this submission right now. Check your connection or '
+      'disable script blockers for this site, then try again.',
+    );
   }
 
   FirebaseFirestore get _db => firestore ?? FirebaseFirestore.instance;
@@ -362,28 +438,8 @@ class FirebaseDictionaryStore
         .toList();
   }
 
-  bool _isLocalWebHost(bool isWeb) {
-    if (!isWeb) return false;
-    final host = (webHostOverride ?? Uri.base.host).trim().toLowerCase();
-    return host == 'localhost' ||
-        host == '127.0.0.1' ||
-        host == '::1' ||
-        host == '[::1]';
-  }
-
-  StateError _verificationFailureError({required bool isLocalHost}) {
-    if (isLocalHost) {
-      return StateError(
-        'App verification is unavailable on localhost against production '
-        'Firebase. Test on an authorized production domain or run with '
-        'Firebase emulators.',
-      );
-    }
-    return StateError(
-      'Could not verify this submission right now. Check your connection or '
-      'disable script blockers for this site, then try again.',
-    );
-  }
+  bool _isLocalWebHost(bool isWeb) =>
+      _isLocalHost(isWeb, webHostOverride: webHostOverride);
 
   /// Uses the same authenticated callable protocol as curriculum suggestions.
   Future<Map<String, dynamic>> _callCallable(
@@ -407,34 +463,14 @@ class FirebaseDictionaryStore
         : await FirebaseAuth.instance.currentUser?.getIdToken();
     String? appCheck;
     if (!emulator && actionName == 'submitDictionarySuggestion') {
-      final siteKey = resolveWebRecaptchaSiteKey(
+      appCheck = await obtainAppCheckToken(
         projectId: projectId,
+        isWeb: isWeb,
         configuredSiteKey: recaptchaSiteKeyOverride,
+        webHostOverride: webHostOverride,
+        activateAppCheck: activateAppCheck,
+        getAppCheckToken: getAppCheckToken,
       );
-      if (isWeb && siteKey.isEmpty) {
-        throw StateError(
-          'Dictionary submissions are awaiting verification setup. '
-          'Please try again later.',
-        );
-      }
-      final isLocalHost = _isLocalWebHost(isWeb);
-      if (!_appCheckActivated) {
-        try {
-          await _ensureAppCheckActivated(siteKey: siteKey, isWeb: isWeb);
-        } catch (_) {
-          throw _verificationFailureError(isLocalHost: isLocalHost);
-        }
-      }
-      try {
-        appCheck = getAppCheckToken != null
-            ? await getAppCheckToken!()
-            : await FirebaseAppCheck.instance.getToken();
-      } catch (_) {
-        throw _verificationFailureError(isLocalHost: isLocalHost);
-      }
-      if (appCheck == null || appCheck.trim().isEmpty) {
-        throw _verificationFailureError(isLocalHost: isLocalHost);
-      }
     }
     final headers = {
       'Content-Type': 'application/json',

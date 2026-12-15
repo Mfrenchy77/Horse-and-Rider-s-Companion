@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -21,9 +20,13 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
   FirebaseDictionaryCommunityStore({
     this.firestore,
     @visibleForTesting this.httpClient,
+    @visibleForTesting this.isWebOverride,
     @visibleForTesting this.useEmulatorOverride,
     @visibleForTesting this.projectIdOverride,
+    @visibleForTesting this.recaptchaSiteKeyOverride,
+    @visibleForTesting this.webHostOverride,
     @visibleForTesting this.idTokenProvider,
+    @visibleForTesting this.activateAppCheck,
     @visibleForTesting this.getAppCheckToken,
   });
 
@@ -31,11 +34,19 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
   @visibleForTesting
   final http.Client? httpClient;
   @visibleForTesting
+  final bool? isWebOverride;
+  @visibleForTesting
   final bool? useEmulatorOverride;
   @visibleForTesting
   final String? projectIdOverride;
   @visibleForTesting
+  final String? recaptchaSiteKeyOverride;
+  @visibleForTesting
+  final String? webHostOverride;
+  @visibleForTesting
   final Future<String?> Function()? idTokenProvider;
+  @visibleForTesting
+  final Future<void> Function(String siteKey)? activateAppCheck;
   @visibleForTesting
   final Future<String?> Function()? getAppCheckToken;
 
@@ -76,23 +87,14 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
         : await FirebaseAuth.instance.currentUser?.getIdToken();
     String? appCheck;
     if (!emulator && functionName == 'dictionaryCommunity') {
-      try {
-        if (getAppCheckToken != null) {
-          appCheck = await getAppCheckToken!();
-        } else {
-          final siteKey = FirebaseDictionaryStore.resolveWebRecaptchaSiteKey(
-            projectId: projectId,
-          );
-          if (kIsWeb && siteKey.isNotEmpty) {
-            await FirebaseAppCheck.instance.activate(
-              providerWeb: ReCaptchaV3Provider(siteKey),
-            );
-          }
-          appCheck = await FirebaseAppCheck.instance.getToken();
-        }
-      } catch (_) {
-        // Let server enforce App Check response when unavailable.
-      }
+      appCheck = await FirebaseDictionaryStore.obtainAppCheckToken(
+        projectId: projectId,
+        isWeb: isWebOverride ?? kIsWeb,
+        configuredSiteKey: recaptchaSiteKeyOverride,
+        webHostOverride: webHostOverride,
+        activateAppCheck: activateAppCheck,
+        getAppCheckToken: getAppCheckToken,
+      );
     }
     final headers = {
       'Content-Type': 'application/json',
@@ -198,6 +200,15 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
     }
     try {
       final liveConfig = config ?? await _fetchConfigServer(db);
+      if (!liveConfig.enabled) {
+        await DictionaryCommunityOfflineCache.clearPrimary(
+          cacheScope: cacheScope,
+          meaningId: meaningId,
+        );
+        return const ResolvedPrimaryDefinition(
+          source: PrimaryDefinitionSource.baseline,
+        );
+      }
       final summarySnap = await db
           .collection('DictionaryCommunitySummary')
           .doc(meaningId)
@@ -312,16 +323,24 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       );
       if (cached != null) {
         if (config != null &&
-            cached.summary != null &&
-            !cached.summary!.matchesConfig(config)) {
+            (!config.enabled ||
+                cached.summary == null ||
+                !cached.summary!.matchesConfig(config))) {
           await DictionaryCommunityOfflineCache.clearPrimary(
             cacheScope: cacheScope,
             meaningId: meaningId,
           );
+          if (!config.enabled) {
+            return const ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              isOfflineCached: true,
+            );
+          }
           return ResolvedPrimaryDefinition(
             source: PrimaryDefinitionSource.baseline,
             summary: cached.summary,
-            staleConfigWarning: true,
+            staleConfigWarning: cached.summary != null,
+            isOfflineCached: true,
           );
         }
         return cached;
@@ -373,12 +392,37 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
         if (gen != requestGen || !active) return;
       }
 
-      Future<void> handleConnectivityError() async {
-        final gen = ++requestGen;
+      Future<ResolvedPrimaryDefinition?> readCompatibleCache(int gen) async {
         final cached = await DictionaryCommunityOfflineCache.readPrimary(
           cacheScope: cacheScope,
           meaningId: meaningId,
         );
+        if (!active || gen != requestGen || cached == null) return null;
+        if (hasConfigSnap) {
+          if (!latestConfig.enabled) {
+            await clearCache(gen);
+            return const ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              isOfflineCached: true,
+            );
+          }
+          if (cached.summary == null ||
+              !cached.summary!.matchesConfig(latestConfig)) {
+            await clearCache(gen);
+            return ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+              summary: cached.summary,
+              staleConfigWarning: cached.summary != null,
+              isOfflineCached: true,
+            );
+          }
+        }
+        return cached;
+      }
+
+      Future<void> handleConnectivityError() async {
+        final gen = ++requestGen;
+        final cached = await readCompatibleCache(gen);
         if (!active || gen != requestGen) return;
         if (cached != null) {
           emit(gen, cached);
@@ -396,15 +440,27 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       Future<void> evaluate() async {
         if (!active || !hasConfigSnap || !hasSummarySnap) return;
         final gen = ++requestGen;
+        if (!latestConfig.enabled) {
+          await postSub?.cancel();
+          postSub = null;
+          watchedPostId = null;
+          latestPostSnap = null;
+          hasPostSnap = false;
+          await clearCache(gen);
+          emit(
+            gen,
+            const ResolvedPrimaryDefinition(
+              source: PrimaryDefinitionSource.baseline,
+            ),
+          );
+          return;
+        }
         final summarySnap = latestSummarySnap!;
         final fromCache = summarySnap.metadata.isFromCache;
 
         if (!summarySnap.exists || summarySnap.data() == null) {
           if (fromCache) {
-            final cached = await DictionaryCommunityOfflineCache.readPrimary(
-              cacheScope: cacheScope,
-              meaningId: meaningId,
-            );
+            final cached = await readCompatibleCache(gen);
             if (!active || gen != requestGen) return;
             if (cached != null) {
               emit(gen, cached);
@@ -625,6 +681,97 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
           summarySub?.cancel() ?? Future<void>.value(),
           postSub?.cancel() ?? Future<void>.value(),
         ]);
+      };
+    });
+  }
+
+  @override
+  Future<DictionaryCommunityPost?> loadPostById(String postId) async {
+    final db = _maybeDb;
+    if (db == null || postId.trim().isEmpty) return null;
+    final snap = await db
+        .collection('DictionaryCommunityPosts')
+        .doc(postId.trim())
+        .get();
+    if (!snap.exists || snap.data() == null) return null;
+    final post = DictionaryCommunityPost.fromJson(snap.data()!, docId: snap.id);
+    return post.isVisible ? post : null;
+  }
+
+  @override
+  Stream<int> watchPostsInvalidation({
+    List<String> meaningIds = const [],
+    String? groupId,
+    String? targetScope,
+  }) {
+    final db = _maybeDb;
+    if (db == null) return const Stream<int>.empty();
+    final queries = <Query<Map<String, dynamic>>>[];
+    if (targetScope != null) {
+      queries.add(
+        db
+            .collection('DictionaryCommunityPosts')
+            .where('targetScope', isEqualTo: targetScope)
+            .where('visibility', isEqualTo: 'visible')
+            .orderBy('createdAt', descending: true)
+            .limit(30),
+      );
+    } else {
+      if (groupId != null && groupId.isNotEmpty) {
+        queries.add(
+          db
+              .collection('DictionaryCommunityPosts')
+              .where('groupId', isEqualTo: groupId)
+              .where('targetScope', isEqualTo: 'group')
+              .where('visibility', isEqualTo: 'visible')
+              .orderBy('createdAt', descending: true)
+              .limit(30),
+        );
+      }
+      for (final mid in meaningIds) {
+        queries.add(
+          db
+              .collection('DictionaryCommunityPosts')
+              .where('meaningId', isEqualTo: mid)
+              .where('visibility', isEqualTo: 'visible')
+              .orderBy('createdAt', descending: true)
+              .limit(30),
+        );
+      }
+    }
+    if (queries.isEmpty) return const Stream<int>.empty();
+    return Stream<int>.multi((controller) {
+      var active = true;
+      var seq = 0;
+      final subs = <StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>[];
+      for (final q in queries) {
+        var first = true;
+        var prevFromCache = false;
+        subs.add(
+          q.snapshots(includeMetadataChanges: true).listen(
+            (snap) {
+              if (first) {
+                first = false;
+                prevFromCache = snap.metadata.isFromCache;
+                return;
+              }
+              final fromCache = snap.metadata.isFromCache;
+              final cacheToServer = prevFromCache && !fromCache;
+              prevFromCache = fromCache;
+              if (!cacheToServer && snap.docChanges.isEmpty) {
+                return;
+              }
+              if (active && !controller.isClosed) {
+                controller.add(++seq);
+              }
+            },
+            onError: (_) {},
+          ),
+        );
+      }
+      controller.onCancel = () async {
+        active = false;
+        await Future.wait([for (final s in subs) s.cancel()]);
       };
     });
   }
@@ -1215,7 +1362,12 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
   });
 
   @override
-  Future<({int invalidatedCount, List<String> affectedMeaningIds, bool incomplete})>
+  Future<({
+    String? uid,
+    int invalidatedCount,
+    List<String> affectedMeaningIds,
+    bool incomplete,
+  })>
   invalidateContributorVotes({
     String? uid,
     String? targetType,
@@ -1233,7 +1385,11 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       'reason': reason,
       'limit': limit,
     });
+    final resolvedUid = res['uid'] as String?;
     return (
+      uid: (resolvedUid == null || resolvedUid.trim().isEmpty)
+          ? null
+          : resolvedUid.trim(),
       invalidatedCount: (res['invalidatedCount'] as num?)?.toInt() ?? 0,
       affectedMeaningIds:
           (res['affectedMeaningIds'] as List<dynamic>? ?? const [])
@@ -1256,7 +1412,7 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
   }
 
   @override
-  Future<DictionaryCommunityConfig> setCommunityConfig({
+  Future<DictionaryCommunityConfigUpdateResult> setCommunityConfig({
     required bool enabled,
     required int minPrimaryVotes,
     String reason = '',
@@ -1267,10 +1423,15 @@ class FirebaseDictionaryCommunityStore implements DictionaryCommunityStore {
       'minPrimaryVotes': minPrimaryVotes,
       if (reason.trim().isNotEmpty) 'reason': reason.trim(),
     });
-    return DictionaryCommunityConfig(
-      enabled: res['enabled'] == true,
-      minPrimaryVotes: (res['minPrimaryVotes'] as num?)?.toInt() ?? 5,
-      rankingConfigVersion: (res['rankingConfigVersion'] as num?)?.toInt() ?? 1,
+    return DictionaryCommunityConfigUpdateResult(
+      config: DictionaryCommunityConfig(
+        enabled: res['enabled'] == true,
+        minPrimaryVotes: (res['minPrimaryVotes'] as num?)?.toInt() ?? 5,
+        rankingConfigVersion:
+            (res['rankingConfigVersion'] as num?)?.toInt() ?? 1,
+      ),
+      recomputedCount: (res['recomputedCount'] as num?)?.toInt() ?? 0,
+      incomplete: res['incomplete'] == true,
     );
   }
 

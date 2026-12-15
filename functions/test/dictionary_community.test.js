@@ -736,14 +736,23 @@ test('F6 & Small pin contract: incorporated deferred to Slice 3, duplicate suppo
       /editorial publication/i,
   );
 
-  // added_to_draft and duplicate-of-unpublished-proposal work cleanly.
+  // C5: Manual added_to_draft is also reserved for real draft saves; under_review works.
+  await assert.rejects(
+      () => moderate(memberReq('admin1', 'Matt', {
+        action: 'set_post_outcome',
+        postId: prop1.postId,
+        reviewStatus: 'added_to_draft',
+        resolutionNote: 'Should use editDictionary save.',
+      }, {admin: true})),
+      /editorial publication/i,
+  );
   const draftOut = await moderate(memberReq('admin1', 'Matt', {
     action: 'set_post_outcome',
     postId: prop1.postId,
-    reviewStatus: 'added_to_draft',
-    resolutionNote: 'Drafting for next batch.',
+    reviewStatus: 'under_review',
+    resolutionNote: 'Under review for next batch.',
   }, {admin: true}));
-  assert.equal(draftOut.reviewStatus, 'added_to_draft');
+  assert.equal(draftOut.reviewStatus, 'under_review');
 
   const dupOut = await moderate(memberReq('admin1', 'Matt', {
     action: 'set_post_outcome',

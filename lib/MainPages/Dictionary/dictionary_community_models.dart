@@ -113,7 +113,9 @@ class DictionaryCommunitySummary {
       activePrimaryHelpfulCount:
           (raw['activePrimaryHelpfulCount'] as num?)?.toInt() ?? 0,
       baselineRevisionConsidered:
-          (raw['baselineRevisionConsidered'] as num?)?.toInt() ?? 0,
+          (raw['baselineRevision'] as num?)?.toInt() ??
+          (raw['baselineRevisionConsidered'] as num?)?.toInt() ??
+          0,
       updatedAtMs: _parseTimestampMs(raw['updatedAtMs'] ?? raw['updatedAt']),
     );
   }
@@ -144,6 +146,7 @@ class DictionaryCommunitySummary {
     'activePrimaryPostId': activePrimaryPostId,
     'activePrimaryPostRevision': activePrimaryPostRevision,
     'activePrimaryHelpfulCount': activePrimaryHelpfulCount,
+    'baselineRevision': baselineRevisionConsidered,
     'baselineRevisionConsidered': baselineRevisionConsidered,
     'updatedAtMs': updatedAtMs,
   };
@@ -571,14 +574,54 @@ class DictionaryCommunityReport {
 
   String get snapshotText {
     final def = (contentSnapshot['definition'] as String?)?.trim() ?? '';
+    final explanation =
+        (contentSnapshot['explanation'] as String?)?.trim() ?? '';
+    final usage = (contentSnapshot['usage'] as String?)?.trim() ?? '';
+    final regional =
+        (contentSnapshot['regionalUsage'] as String?)?.trim() ?? '';
+    final examples = (contentSnapshot['examples'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final synonyms = (contentSnapshot['synonyms'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final links = (contentSnapshot['sourceLinks'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
     final body = (contentSnapshot['body'] as String?)?.trim() ?? '';
     final term = (contentSnapshot['proposedTerm'] as String?)?.trim() ?? '';
     return [
       if (term.isNotEmpty) 'Proposed term: $term',
       if (def.isNotEmpty) 'Definition: $def',
+      if (explanation.isNotEmpty) 'Details: $explanation',
+      if (usage.isNotEmpty) 'Usage: $usage',
+      if (regional.isNotEmpty) 'Regional notes: $regional',
+      if (examples.isNotEmpty) 'Examples: ${examples.join(' · ')}',
+      if (synonyms.isNotEmpty) 'Also called: ${synonyms.join(', ')}',
+      if (links.isNotEmpty) 'Sources: ${links.join(', ')}',
       if (body.isNotEmpty) body,
     ].join('\n');
   }
+}
+
+/// Result of saving `DictionaryConfig/community`, including bounded summary
+/// recomputation progress when more than 50 summaries exist.
+class DictionaryCommunityConfigUpdateResult {
+  const DictionaryCommunityConfigUpdateResult({
+    required this.config,
+    this.recomputedCount = 0,
+    this.incomplete = false,
+  });
+
+  final DictionaryCommunityConfig config;
+  final int recomputedCount;
+  final bool incomplete;
 }
 
 /// Result of narrow staff-author lookup (`get_post_author_ref`).
@@ -805,6 +848,14 @@ abstract interface class DictionaryCommunityStore {
     Object? cursor,
   });
 
+  Future<DictionaryCommunityPost?> loadPostById(String postId);
+
+  Stream<int> watchPostsInvalidation({
+    List<String> meaningIds = const [],
+    String? groupId,
+    String? targetScope,
+  });
+
   Future<DictionaryCommunityRepliesPage> loadRepliesPage(
     String postId, {
     int pageSize = 25,
@@ -942,7 +993,12 @@ abstract interface class DictionaryCommunityStore {
 
   Future<void> restoreContributor({required String uid, String reason = ''});
 
-  Future<({int invalidatedCount, List<String> affectedMeaningIds, bool incomplete})>
+  Future<({
+    String? uid,
+    int invalidatedCount,
+    List<String> affectedMeaningIds,
+    bool incomplete,
+  })>
   invalidateContributorVotes({
     String? uid,
     String? targetType,
@@ -955,7 +1011,7 @@ abstract interface class DictionaryCommunityStore {
   // Scoped Admin controls (verified admin claim required; Slice 3)
   Future<DictionaryCommunitySummary?> loadSummary(String meaningId);
 
-  Future<DictionaryCommunityConfig> setCommunityConfig({
+  Future<DictionaryCommunityConfigUpdateResult> setCommunityConfig({
     required bool enabled,
     required int minPrimaryVotes,
     String reason = '',
@@ -1026,6 +1082,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
             reviewStatus: post.reviewStatus,
             resolutionNote: post.resolutionNote,
             linkedEntryId: post.linkedEntryId,
+            incorporatedRevision: post.incorporatedRevision,
             duplicateOfPostId: post.duplicateOfPostId,
             contentRevision: post.contentRevision,
             contentLocked: post.contentLocked,
@@ -1042,6 +1099,21 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         final uid = replyAuthorsByReplyId[r.replyId];
         if (uid != null && uid.isNotEmpty) {
           _replyAuthors[r.replyId] = uid;
+          _recordActivity(
+            uid,
+            DictionaryMemberActivityItem(
+              itemKey: 'reply_${r.replyId}',
+              role: 'author',
+              targetType: 'reply',
+              targetId: r.replyId,
+              postId: entry.key,
+              meaningId: _posts[entry.key]?.meaningId,
+              groupId: _posts[entry.key]?.groupId,
+              kind: 'reply',
+              visibility: r.visibility,
+              updatedAtMs: r.updatedAtMs,
+            ),
+          );
         }
       }
     }
@@ -1072,6 +1144,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
   final Set<String> _suspendedUids;
   final Map<String, ({String fingerprint, String id})> _operations = {};
   final Set<String> invalidatedVotesShouldBeIncompleteOnce = {};
+  bool configRecomputeShouldBeIncompleteOnce = false;
   DictionaryWordGroupsManifest? wordGroupsManifest;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
@@ -1182,6 +1255,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       activePrimaryPostId: winner?.postId,
       activePrimaryPostRevision: winner?.contentRevision,
       activePrimaryHelpfulCount: winner?.helpfulCount ?? 0,
+      baselineRevisionConsidered: existing?.baselineRevisionConsidered ?? 0,
       updatedAtMs: _tick(),
     );
   }
@@ -1240,6 +1314,15 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     }
 
     final liveConfig = config ?? this.config;
+    if (!liveConfig.enabled) {
+      await DictionaryCommunityOfflineCache.clearPrimary(
+        cacheScope: cacheScope,
+        meaningId: meaningId,
+      );
+      return const ResolvedPrimaryDefinition(
+        source: PrimaryDefinitionSource.baseline,
+      );
+    }
     final summary = _summaries[meaningId];
     if (summary == null) {
       await DictionaryCommunityOfflineCache.clearPrimary(
@@ -1329,6 +1412,31 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
           await sub?.cancel();
         };
       });
+
+  @override
+  Future<DictionaryCommunityPost?> loadPostById(String postId) async {
+    final post = _posts[postId];
+    return post;
+  }
+
+  @override
+  Stream<int> watchPostsInvalidation({
+    List<String> meaningIds = const [],
+    String? groupId,
+    String? targetScope,
+  }) => Stream<int>.multi((controller) {
+    var active = true;
+    var seq = 0;
+    final sub = _changes.stream.listen((_) {
+      if (active && !controller.isClosed) {
+        controller.add(++seq);
+      }
+    });
+    controller.onCancel = () async {
+      active = false;
+      await sub.cancel();
+    };
+  });
 
   @override
   Future<DictionaryCommunityPostsPage> loadPosts({
@@ -1760,6 +1868,20 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     );
     _replies.putIfAbsent(postId, () => []).add(reply);
     _replyAuthors[replyId] = uid;
+    _recordActivity(
+      uid,
+      DictionaryMemberActivityItem(
+        itemKey: 'reply_$replyId',
+        role: 'author',
+        targetType: 'reply',
+        targetId: replyId,
+        postId: postId,
+        meaningId: parent.meaningId,
+        groupId: parent.groupId,
+        kind: 'reply',
+        updatedAtMs: now,
+      ),
+    );
     _posts[postId] = parent.copyWith(
       replyCount: parent.replyCount + 1,
       updatedAtMs: now,
@@ -1798,6 +1920,21 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
         updatedAtMs: now,
       );
     }
+    _recordActivity(
+      uid,
+      DictionaryMemberActivityItem(
+        itemKey: 'reply_$replyId',
+        role: 'author',
+        targetType: 'reply',
+        targetId: replyId,
+        postId: postId,
+        meaningId: parent?.meaningId,
+        groupId: parent?.groupId,
+        kind: 'reply',
+        visibility: 'removed',
+        updatedAtMs: now,
+      ),
+    );
     _notify();
   }
 
@@ -1875,10 +2012,12 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     String? displayName,
   }) async {
     _uidOrThrow();
-    if (!config.enabled) throw StateError('Not enabled.');
     final resolvedPostId = targetType == 'post' ? targetId : (postId ?? '');
     final post = _posts[resolvedPostId];
     if (post == null) throw StateError('Post not found.');
+    if (!config.enabled && !post.isVisible) {
+      throw StateError('Not enabled.');
+    }
     final now = _tick();
     final reportId = 'rep_mem_${++_idSeq}';
     _reports[reportId] = DictionaryCommunityReport(
@@ -2125,7 +2264,12 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
   }
 
   @override
-  Future<({int invalidatedCount, List<String> affectedMeaningIds, bool incomplete})>
+  Future<({
+    String? uid,
+    int invalidatedCount,
+    List<String> affectedMeaningIds,
+    bool incomplete,
+  })>
   invalidateContributorVotes({
     String? uid,
     String? targetType,
@@ -2167,6 +2311,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     final incomplete = invalidatedVotesShouldBeIncompleteOnce.remove(targetUid);
     _notify();
     return (
+      uid: targetUid.isEmpty ? null : targetUid,
       invalidatedCount: count,
       affectedMeaningIds: affected.toList(),
       incomplete: incomplete,
@@ -2178,7 +2323,7 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
       _summaries[meaningId];
 
   @override
-  Future<DictionaryCommunityConfig> setCommunityConfig({
+  Future<DictionaryCommunityConfigUpdateResult> setCommunityConfig({
     required bool enabled,
     required int minPrimaryVotes,
     String reason = '',
@@ -2194,11 +2339,21 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
           ? config.rankingConfigVersion + 1
           : config.rankingConfigVersion,
     );
+    var recomputed = 0;
     for (final mid in _summaries.keys.toList()) {
       _recomputeSummary(mid);
+      recomputed += 1;
+    }
+    final isIncomplete = configRecomputeShouldBeIncompleteOnce;
+    if (isIncomplete) {
+      configRecomputeShouldBeIncompleteOnce = false;
     }
     _notify();
-    return config;
+    return DictionaryCommunityConfigUpdateResult(
+      config: config,
+      recomputedCount: recomputed,
+      incomplete: isIncomplete,
+    );
   }
 
   @override
@@ -2255,13 +2410,16 @@ class InMemoryDictionaryCommunityStore implements DictionaryCommunityStore {
     String? linkedEntryId,
     String? duplicateOfPostId,
   }) async {
-    if (reviewStatus == 'incorporated') {
+    if (reviewStatus == 'incorporated' || reviewStatus == 'added_to_draft') {
       throw StateError(
-        'Incorporated outcomes are recorded atomically during editorial publication.',
+        'Draft and incorporated outcomes are recorded atomically during editorial publication.',
       );
     }
     final post = _posts[postId];
     if (post == null) throw StateError('Post not found.');
+    if (post.reviewStatus == 'incorporated' || post.incorporatedRevision != null) {
+      throw StateError('Incorporated contributions are finalized.');
+    }
     final now = _tick();
     _posts[postId] = DictionaryCommunityPost(
       postId: post.postId,

@@ -1,10 +1,15 @@
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_models.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_community_store.dart';
+import 'package:horseandriderscompanion/MainPages/Dictionary/firebase_dictionary_store.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _UnavailableFirestore extends Fake implements FirebaseFirestore {
@@ -331,6 +336,121 @@ void main() {
         cursor = page.nextCursor;
       }
       expect(totalActivity, 105);
+    },
+  );
+
+  test(
+    'C2: watchPrimaryForMeaning rejects SharedPreferences v1 winner after hearing config v2',
+    () async {
+      final db = FakeFirebaseFirestore();
+      await db.collection('DictionaryConfig').doc('community').set({
+        'enabled': true,
+        'minPrimaryVotes': 7,
+        'rankingConfigVersion': 2,
+      });
+
+      const oldSummary = DictionaryCommunitySummary(
+        meaningId: 'half-halt',
+        summaryRevision: 1,
+        activePrimaryPostId: 'cp_old',
+        activePrimaryPostRevision: 1,
+        activePrimaryHelpfulCount: 5,
+      );
+      const oldPost = DictionaryCommunityPost(
+        postId: 'cp_old',
+        targetScope: 'meaning',
+        meaningId: 'half-halt',
+        conversationKey: 'meaning:half-halt',
+        kind: 'definition',
+        definition: 'Old v1 winner with 5 votes.',
+        authorDisplayName: 'Alex Rider',
+        helpfulCount: 5,
+        contentLocked: true,
+        createdAtMs: 1000,
+      );
+
+      final store = FirebaseDictionaryCommunityStore(
+        firestore: db,
+        projectIdOverride: 'demo-c2',
+        useEmulatorOverride: true,
+      );
+      await DictionaryCommunityOfflineCache.savePrimary(
+        cacheScope: store.cacheScope,
+        meaningId: 'half-halt',
+        summary: oldSummary,
+        post: oldPost,
+      );
+
+      final emissions = <ResolvedPrimaryDefinition>[];
+      final sub = store.watchPrimaryForMeaning('half-halt').listen(emissions.add);
+      addTearDown(sub.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(emissions, isNotEmpty);
+      expect(emissions.last.source, PrimaryDefinitionSource.baseline);
+      expect(emissions.last.post, isNull);
+    },
+  );
+
+  test(
+    'Part 2 App Check: non-Web first-ever community action activates without siteKey and retries token acquisition after transient failure',
+    () async {
+      FirebaseDictionaryStore.resetAppCheckForTesting();
+      addTearDown(FirebaseDictionaryStore.resetAppCheckForTesting);
+      final db = FakeFirebaseFirestore();
+      var activateCalls = 0;
+      var tokenCalls = 0;
+      String? sentAppCheckHeader;
+      final client = MockClient((request) async {
+        sentAppCheckHeader = request.headers['X-Firebase-AppCheck'];
+        return http.Response(
+          jsonEncode({
+            'result': {'helpfulCount': 1, 'contentLocked': true},
+          }),
+          200,
+        );
+      });
+
+      final store = FirebaseDictionaryCommunityStore(
+        firestore: db,
+        httpClient: client,
+        isWebOverride: false,
+        useEmulatorOverride: false,
+        projectIdOverride: 'prod-horse-app',
+        recaptchaSiteKeyOverride: '',
+        idTokenProvider: () async => 'id-token-1',
+        activateAppCheck: (siteKey) async {
+          activateCalls += 1;
+          expect(siteKey, isEmpty);
+        },
+        getAppCheckToken: () async {
+          tokenCalls += 1;
+          if (tokenCalls == 1) {
+            throw StateError('Transient Play Integrity warmup error');
+          }
+          return 'android-app-check-token-1';
+        },
+      );
+
+      // First call throws during App Check token fetch; second succeeds without duplicating activation.
+      await expectLater(
+        () => store.setHelpful(
+          postId: 'cp_1',
+          helpful: true,
+          expectedContentRevision: 1,
+        ),
+        throwsStateError,
+      );
+      final voted = await store.setHelpful(
+        postId: 'cp_1',
+        helpful: true,
+        expectedContentRevision: 1,
+      );
+      expect(voted.helpfulCount, 1);
+      expect(voted.contentLocked, isTrue);
+      expect(activateCalls, 1);
+      expect(tokenCalls, 2);
+      expect(sentAppCheckHeader, 'android-app-check-token-1');
     },
   );
 }

@@ -1,5 +1,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_community_compose_dialog.dart';
@@ -315,11 +317,15 @@ class _DictionaryCommunitySectionState
   final Map<String, List<DictionaryCommunityReply>> _repliesByPostId = {};
   final Map<String, bool> _repliesHasMoreByPostId = {};
   final Map<String, Object?> _repliesCursorByPostId = {};
+  final Map<String, String> _replyErrorByPostId = {};
+  final Set<String> _loadingReplies = {};
   final Set<String> _loadingMoreReplies = {};
   final Set<String> _expandedReplies = {};
   final Map<String, TextEditingController> _replyControllers = {};
   final Map<String, String> _pendingReplyOpIds = {};
+  StreamSubscription<int>? _invalidationSub;
   int _postsRequestGen = 0;
+  int _activityGen = 0;
   String? _loadedEntryId;
   String? _loadedUid;
 
@@ -327,6 +333,7 @@ class _DictionaryCommunitySectionState
   void initState() {
     super.initState();
     _loadedEntryId = widget.entry.id;
+    _subscribeInvalidation();
     _reloadCountAndActivity();
   }
 
@@ -336,6 +343,9 @@ class _DictionaryCommunitySectionState
     final uid = DictionaryContributorIdentity.fromContext(context).uid;
     if (_loadedUid != uid) {
       _loadedUid = uid;
+      _activityGen += 1;
+      _myActivityByKey = const {};
+      _pendingReplyOpIds.clear();
       _loadActivity(uid);
     }
   }
@@ -344,41 +354,74 @@ class _DictionaryCommunitySectionState
   void didUpdateWidget(covariant DictionaryCommunitySection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.entry.id != widget.entry.id ||
-        oldWidget.group?.groupId != widget.group?.groupId) {
+        oldWidget.group?.groupId != widget.group?.groupId ||
+        oldWidget.communityStore != widget.communityStore) {
       _loadedEntryId = widget.entry.id;
       _scopeFilter = 'all';
       _repliesByPostId.clear();
       _repliesHasMoreByPostId.clear();
       _repliesCursorByPostId.clear();
+      _replyErrorByPostId.clear();
+      _loadingReplies.clear();
       _expandedReplies.clear();
+      _subscribeInvalidation();
       _reloadCountAndActivity();
+    } else if (!oldWidget.config.enabled && widget.config.enabled) {
+      _reloadCountAndActivity(refreshExpandedReplies: true);
     }
   }
 
   @override
   void dispose() {
+    _invalidationSub?.cancel();
     for (final c in _replyControllers.values) {
       c.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _loadActivity(String uid, [List<DictionaryCommunityPost>? posts]) async {
+  void _subscribeInvalidation() {
+    _invalidationSub?.cancel();
+    final scope = _queryScope();
+    _invalidationSub = widget.communityStore
+        .watchPostsInvalidation(
+          meaningIds: scope.meaningIds,
+          groupId: scope.groupId,
+        )
+        .listen((_) {
+          if (!mounted) return;
+          _reloadCountAndActivity(refreshExpandedReplies: true);
+        });
+  }
+
+  Future<void> _loadActivity(
+    String uid, [
+    List<DictionaryCommunityPost>? posts,
+    List<DictionaryCommunityReply>? replies,
+  ]) async {
+    final reqGen = _activityGen;
     if (uid.isEmpty) {
-      if (mounted) setState(() => _myActivityByKey = const {});
+      if (mounted && _loadedUid == uid && reqGen == _activityGen) {
+        setState(() => _myActivityByKey = const {});
+      }
       return;
     }
     try {
       final targetPosts = posts ?? _posts;
+      final targetReplies = replies ??
+          [
+            for (final list in _repliesByPostId.values) ...list,
+          ];
       final keys = <String>[
         for (final p in targetPosts) ...[
           'post_${p.postId}',
           'vote_post_${p.postId}',
         ],
+        for (final r in targetReplies) 'reply_${r.replyId}',
       ];
       if (keys.isEmpty) return;
       final map = await widget.communityStore.loadMyActivityByKeys(uid, keys);
-      if (!mounted) return;
+      if (!mounted || reqGen != _activityGen || _loadedUid != uid) return;
       setState(() {
         _myActivityByKey = {..._myActivityByKey, ...map};
       });
@@ -404,7 +447,9 @@ class _DictionaryCommunitySectionState
     return (meaningIds: [_scopeFilter], groupId: null);
   }
 
-  Future<void> _reloadCountAndActivity() async {
+  Future<void> _reloadCountAndActivity({
+    bool refreshExpandedReplies = false,
+  }) async {
     final targetEntryId = widget.entry.id;
     final reqGen = ++_postsRequestGen;
     setState(() {
@@ -424,14 +469,27 @@ class _DictionaryCommunitySectionState
           reqGen != _postsRequestGen) {
         return;
       }
+      final validIds = {for (final p in page.items) p.postId};
       setState(() {
         _loading = false;
         _posts = page.items;
         _hasMore = page.hasMore;
         _cursor = page.nextCursor;
+        _expandedReplies.removeWhere((id) => !validIds.contains(id));
+        _repliesByPostId.removeWhere((id, _) => !validIds.contains(id));
+        _repliesHasMoreByPostId.removeWhere((id, _) => !validIds.contains(id));
+        _repliesCursorByPostId.removeWhere((id, _) => !validIds.contains(id));
+        _replyErrorByPostId.removeWhere((id, _) => !validIds.contains(id));
       });
       final uid = DictionaryContributorIdentity.fromContext(context).uid;
       await _loadActivity(uid, page.items);
+      if (refreshExpandedReplies && mounted) {
+        for (final post in page.items) {
+          if (_expandedReplies.contains(post.postId)) {
+            await _loadReplies(post);
+          }
+        }
+      }
     } catch (err) {
       if (!mounted ||
           _loadedEntryId != targetEntryId ||
@@ -583,15 +641,34 @@ class _DictionaryCommunitySectionState
       return;
     }
     setState(() => _expandedReplies.add(post.postId));
+    await _loadReplies(post);
+  }
+
+  Future<void> _loadReplies(DictionaryCommunityPost post) async {
+    final reqGen = _postsRequestGen;
+    setState(() {
+      _loadingReplies.add(post.postId);
+      _replyErrorByPostId.remove(post.postId);
+    });
     try {
       final page = await widget.communityStore.loadRepliesPage(post.postId);
-      if (!mounted) return;
+      if (!mounted || reqGen != _postsRequestGen) return;
       setState(() {
+        _loadingReplies.remove(post.postId);
         _repliesByPostId[post.postId] = page.items;
         _repliesHasMoreByPostId[post.postId] = page.hasMore;
         _repliesCursorByPostId[post.postId] = page.nextCursor;
       });
-    } catch (_) {}
+      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      await _loadActivity(uid, const [], page.items);
+    } catch (err) {
+      if (!mounted || reqGen != _postsRequestGen) return;
+      setState(() {
+        _loadingReplies.remove(post.postId);
+        _replyErrorByPostId[post.postId] =
+            'Could not load replies: ${err.toString().replaceFirst('Bad state: ', '')}';
+      });
+    }
   }
 
   Future<void> _loadMoreReplies(DictionaryCommunityPost post) async {
@@ -599,7 +676,10 @@ class _DictionaryCommunitySectionState
         !(_repliesHasMoreByPostId[post.postId] ?? false)) {
       return;
     }
-    setState(() => _loadingMoreReplies.add(post.postId));
+    setState(() {
+      _loadingMoreReplies.add(post.postId);
+      _replyErrorByPostId.remove(post.postId);
+    });
     try {
       final page = await widget.communityStore.loadRepliesPage(
         post.postId,
@@ -618,9 +698,35 @@ class _DictionaryCommunitySectionState
         _repliesHasMoreByPostId[post.postId] = page.hasMore;
         _repliesCursorByPostId[post.postId] = page.nextCursor;
       });
-    } catch (_) {
+      final uid = DictionaryContributorIdentity.fromContext(context).uid;
+      await _loadActivity(uid, const [], page.items);
+    } catch (err) {
       if (!mounted) return;
-      setState(() => _loadingMoreReplies.remove(post.postId));
+      setState(() {
+        _loadingMoreReplies.remove(post.postId);
+        _replyErrorByPostId[post.postId] =
+            'Could not load more replies: ${err.toString().replaceFirst('Bad state: ', '')}';
+      });
+    }
+  }
+
+  Future<void> _withdrawReply(
+    DictionaryCommunityPost post,
+    DictionaryCommunityReply reply,
+  ) async {
+    try {
+      await widget.communityStore.withdrawReply(
+        postId: post.postId,
+        replyId: reply.replyId,
+      );
+      if (!mounted) return;
+      await _loadReplies(post);
+      await _reloadCountAndActivity();
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.toString().replaceFirst('Bad state: ', ''))),
+      );
     }
   }
 
@@ -667,14 +773,14 @@ class _DictionaryCommunitySectionState
       controller.clear();
       if (!mounted) return;
       final page = await widget.communityStore.loadRepliesPage(post.postId);
+      if (!mounted) return;
+      setState(() {
+        _repliesByPostId[post.postId] = page.items;
+        _repliesHasMoreByPostId[post.postId] = page.hasMore;
+        _repliesCursorByPostId[post.postId] = page.nextCursor;
+      });
       await _reloadCountAndActivity();
-      if (mounted) {
-        setState(() {
-          _repliesByPostId[post.postId] = page.items;
-          _repliesHasMoreByPostId[post.postId] = page.hasMore;
-          _repliesCursorByPostId[post.postId] = page.nextCursor;
-        });
-      }
+      await _loadActivity(identity.uid, const [], page.items);
     } catch (err) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -749,7 +855,13 @@ class _DictionaryCommunitySectionState
             InkWell(
               key: const Key('dictionaryCommunityCollapseToggle'),
               borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-              onTap: () => setState(() => _expanded = !_expanded),
+              onTap: () {
+                final next = !_expanded;
+                setState(() => _expanded = next);
+                if (next) {
+                  _reloadCountAndActivity(refreshExpandedReplies: true);
+                }
+              },
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Wrap(
@@ -822,6 +934,7 @@ class _DictionaryCommunitySectionState
                       selected: _scopeFilter == 'all',
                       onSelected: (_) {
                         setState(() => _scopeFilter = 'all');
+                        _subscribeInvalidation();
                         _reloadCountAndActivity();
                       },
                     ),
@@ -832,6 +945,7 @@ class _DictionaryCommunitySectionState
                         selected: _scopeFilter == s.spec.entryId,
                         onSelected: (_) {
                           setState(() => _scopeFilter = s.spec.entryId);
+                          _subscribeInvalidation();
                           _reloadCountAndActivity();
                         },
                       ),
@@ -841,6 +955,7 @@ class _DictionaryCommunitySectionState
                       selected: _scopeFilter == 'general',
                       onSelected: (_) {
                         setState(() => _scopeFilter = 'general');
+                        _subscribeInvalidation();
                         _reloadCountAndActivity();
                       },
                     ),
@@ -1070,7 +1185,7 @@ class _DictionaryCommunitySectionState
                     },
                     child: const Text('Withdraw'),
                   ),
-                if (widget.config.enabled && !isOwn)
+                if (!isOwn)
                   TextButton.icon(
                     key: Key('communityReportPostBtn_${post.postId}'),
                     onPressed: () => _openReport(
@@ -1089,6 +1204,30 @@ class _DictionaryCommunitySectionState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 8,
                   children: [
+                    if (_loadingReplies.contains(post.postId))
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: LinearProgressIndicator(minHeight: 2),
+                      ),
+                    if (_replyErrorByPostId[post.postId] != null)
+                      Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            _replyErrorByPostId[post.postId]!,
+                            key: Key('communityReplyError_${post.postId}'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                          TextButton(
+                            key: Key('communityRetryRepliesBtn_${post.postId}'),
+                            onPressed: () => _loadReplies(post),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
                     for (final reply in replies)
                       Container(
                         key: Key('communityReply_${reply.replyId}'),
@@ -1116,7 +1255,17 @@ class _DictionaryCommunitySectionState
                                   ),
                                 ),
                                 // Replies NEVER have a Helpful button in V1.
-                                if (widget.config.enabled)
+                                if (_myActivityByKey['reply_${reply.replyId}']
+                                        ?.role ==
+                                    'author')
+                                  TextButton(
+                                    key: Key(
+                                      'communityWithdrawReplyBtn_${reply.replyId}',
+                                    ),
+                                    onPressed: () => _withdrawReply(post, reply),
+                                    child: const Text('Withdraw'),
+                                  )
+                                else
                                   TextButton.icon(
                                     key: Key(
                                       'communityReportReplyBtn_${reply.replyId}',

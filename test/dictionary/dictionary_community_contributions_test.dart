@@ -599,6 +599,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('dictionaryHeroCaption')), findsOneWidget);
+        final detailsToggle = find.byKey(const Key('dictionaryDetailsToggle'));
+        await tester.ensureVisible(detailsToggle);
+        await tester.tap(detailsToggle);
+        await tester.pumpAndSettle();
+
         expect(find.text('Technical diagram'), findsOneWidget);
         expect(find.text('Contributed by Morgan Rider'), findsOneWidget);
         expect(

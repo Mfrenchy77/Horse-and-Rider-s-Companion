@@ -32,7 +32,7 @@ const DEFAULT_RATE_LIMITS = Object.freeze({
 const POST_KINDS = new Set(['definition', 'additional_meaning', 'note', 'new_term']);
 const TARGET_SCOPES = new Set(['meaning', 'group', 'new_term']);
 const OVERRIDE_MODES = new Set(['auto', 'pin_baseline', 'pin_post']);
-const REVIEW_STATUSES = new Set(['open', 'added_to_draft', 'not_adopted', 'duplicate']);
+const REVIEW_STATUSES = new Set(['open', 'under_review', 'not_adopted', 'duplicate']);
 const FINAL_REVIEW_STATUSES = new Set(['not_adopted', 'duplicate']);
 const REPORT_REASONS = new Set([
   'spam',
@@ -548,7 +548,10 @@ function writeMeaningSummaryInTx(tx, db, {
 
   const winner = selection.winner;
   const nextSummaryRevision = Number(existingSummary.summaryRevision || 0) + 1;
-  const baselineRevisionConsidered = entrySnap?.exists ? effectivePublishedRevision(entrySnap) : 0;
+  const existingBaselineRevision = Number(
+      existingSummary.baselineRevision ?? existingSummary.baselineRevisionConsidered ?? 0,
+  );
+  const baselineRevision = entrySnap?.exists ? effectivePublishedRevision(entrySnap) : existingBaselineRevision;
 
   // Public allowlist ONLY: zero UIDs, zero internal notes, zero duplicated hidden text.
   const summaryDoc = {
@@ -561,7 +564,8 @@ function writeMeaningSummaryInTx(tx, db, {
     activePrimaryPostId: winner ? winner.postId : null,
     activePrimaryPostRevision: winner ? winner.contentRevision : null,
     activePrimaryHelpfulCount: winner ? Number(winner.helpfulCount || 0) : 0,
-    baselineRevisionConsidered,
+    baselineRevision,
+    baselineRevisionConsidered: baselineRevision,
     updatedAt: at,
   };
 
@@ -930,6 +934,12 @@ function dictionaryCommunityHandler(db, {
           throw new HttpsError('permission-denied', 'You can only edit your own contribution.');
         }
         const post = postSnap.data();
+        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
+          throw new HttpsError(
+              'failed-precondition',
+              'Incorporated contributions are finalized and cannot be overwritten.',
+          );
+        }
         if (post.visibility !== 'visible') {
           throw new HttpsError('failed-precondition', 'Hidden or removed contributions cannot be edited.');
         }
@@ -1027,6 +1037,12 @@ function dictionaryCommunityHandler(db, {
           throw new HttpsError('permission-denied', 'You can only withdraw your own contribution.');
         }
         const post = postSnap.data();
+        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
+          throw new HttpsError(
+              'failed-precondition',
+              'Incorporated contributions are finalized and cannot be overwritten.',
+          );
+        }
         if (post.visibility === 'removed') {
           return {postId, visibility: 'removed', idempotentReplay: true};
         }
@@ -1317,6 +1333,12 @@ function dictionaryCommunityHandler(db, {
           throw new HttpsError('not-found', 'Target contribution not found.');
         }
         const post = postSnap.data();
+        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
+          throw new HttpsError(
+              'failed-precondition',
+              'Incorporated contributions are finalized and cannot be overwritten.',
+          );
+        }
         if (post.visibility !== 'visible') {
           throw new HttpsError('failed-precondition', 'This contribution is no longer visible.');
         }
@@ -1502,13 +1524,19 @@ function dictionaryCommunityHandler(db, {
           tx.get(postRef),
           replyRef ? tx.get(replyRef) : Promise.resolve(null),
         ]);
-        assertCommunityEnabled(normalizeCommunityConfig(configSnap));
-
+        const config = normalizeCommunityConfig(configSnap);
         if (!postSnap.exists) {
           throw new HttpsError('not-found', 'Reported post not found.');
         }
         if (targetType === 'reply' && !replySnap?.exists) {
           throw new HttpsError('not-found', 'Reported reply not found.');
+        }
+        // Reporting visible community content stays available even when new posting
+        // is disabled/paused so any visible post or reply can still be flagged.
+        const targetVisible = postSnap.data()?.visibility === 'visible' &&
+          (targetType !== 'reply' || replySnap.data()?.visibility === 'visible');
+        if (!config.enabled && !targetVisible) {
+          assertCommunityEnabled(config);
         }
         if (openDedupSnap.exists && openDedupSnap.data()?.status === 'open') {
           return {
@@ -1873,10 +1901,10 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
         throw new HttpsError('invalid-argument', 'Invalid postId.');
       }
       const reviewStatus = text(raw.reviewStatus, 32, 'reviewStatus', true);
-      if (reviewStatus === 'incorporated') {
+      if (reviewStatus === 'incorporated' || reviewStatus === 'added_to_draft') {
         throw new HttpsError(
             'failed-precondition',
-            'Incorporated outcomes are recorded atomically during editorial publication (Slice 3) and cannot be set manually.',
+            'Draft and incorporated outcomes are recorded atomically during editorial publication and cannot be set manually.',
         );
       }
       if (!REVIEW_STATUSES.has(reviewStatus)) {
@@ -1928,6 +1956,12 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
           throw new HttpsError('not-found', 'Target duplicate community post not found or not visible.');
         }
         const post = postSnap.data();
+        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
+          throw new HttpsError(
+              'failed-precondition',
+              'Incorporated contributions are finalized and cannot be overwritten.',
+          );
+        }
 
         // Intentional Model C rule: reviewStatus never hides or demotes a visible definition.
         const patch = {
@@ -1984,6 +2018,12 @@ function moderateDictionaryCommunityHandler(db, {now = () => new Date()} = {}) {
           throw new HttpsError('not-found', 'Community post not found.');
         }
         const post = postSnap.data();
+        if (post.reviewStatus === 'incorporated' || post.incorporatedRevision != null) {
+          throw new HttpsError(
+              'failed-precondition',
+              'Incorporated contributions are finalized and cannot be overwritten.',
+          );
+        }
         if (post.visibility === 'removed') {
           throw new HttpsError('failed-precondition', 'Author-withdrawn posts cannot be restored by moderation.');
         }

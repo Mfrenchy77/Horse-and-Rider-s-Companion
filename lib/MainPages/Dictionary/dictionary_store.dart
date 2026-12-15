@@ -629,6 +629,13 @@ class InMemoryDictionaryStore
           0;
       final nextRev = previousRev + 1;
       final isPublish = action == 'publish';
+      final linkedPostIds = (data['communityPostIds'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .toList();
+      final linkedRevs =
+          (data['communityPostRevisions'] as Map?)?.cast<String, dynamic>() ??
+          const <String, dynamic>{};
+      final incNote = (data['incorporationNote'] as String?)?.trim();
       final stored = <String, dynamic>{
         ...rawEntry,
         'id': id,
@@ -636,6 +643,14 @@ class InMemoryDictionaryStore
         'status': isPublish ? 'published' : 'draft',
         'revision': nextRev,
         if (isPublish) 'publishedAt': DateTime.now().toIso8601String(),
+        if (!isPublish && data.containsKey('communityPostIds'))
+          'communityPostIds': linkedPostIds,
+        if (!isPublish && data.containsKey('communityPostIds'))
+          'communityPostRevisions': linkedRevs,
+        if (!isPublish && incNote != null && incNote.isNotEmpty)
+          'incorporationNote': incNote,
+        if (isPublish) 'communityPostIds': const <String>[],
+        if (isPublish) 'communityPostRevisions': const <String, dynamic>{},
       };
       _draftsById[id] = DictionaryEntry(stored);
       _revisionsByEntryId.putIfAbsent(id, () => []).insert(0, stored);
