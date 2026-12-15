@@ -19,24 +19,28 @@ class ProfileSearchButton extends StatelessWidget {
     return BlocBuilder<AppCubit, AppState>(
       builder: (context, state) {
         return Semantics(
-          label: 'Search For Horse/Rider Profiles',
-          child: IconButton(
-            tooltip: 'Search For Horse/Rider Profiles',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            style: IconButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              tapTargetSize: MaterialTapTargetSize.padded,
+          container: true,
+          label: 'Search profiles',
+          child: Tooltip(
+            message: 'Search profiles',
+            excludeFromSemantics: true,
+            child: IconButton(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: () {
+                showAppGlassDialog<void>(
+                  context: context,
+                  builder: (dialogContext) => ProfileSearchDialog(
+                    homeContext: context,
+                    key: const Key('ProfileSearchDialog'),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.search),
             ),
-            onPressed: () {
-              showAppGlassDialog<void>(
-                context: context,
-                builder: (dialogContext) => ProfileSearchDialog(
-                  homeContext: context,
-                  key: const Key('ProfileSearchDialog'),
-                ),
-              );
-            },
-            icon: const Icon(Icons.search),
           ),
         );
       },

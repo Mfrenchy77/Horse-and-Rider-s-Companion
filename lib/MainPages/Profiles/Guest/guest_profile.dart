@@ -128,8 +128,8 @@ class _GuestProfileState extends State<GuestProfile> {
                 ShellChromePillButton(
                   key: const Key('GuestSearchButton'),
                   colors: colors,
-                  semanticLabel: 'Search For Horse/Rider Profiles',
-                  tooltip: 'Search For Horse/Rider Profiles',
+                  semanticLabel: 'Search profiles',
+                  tooltip: 'Search profiles',
                   horizontalPadding: isCompact ? 10 : 12,
                   onPressed: _openProfileSearch,
                   child: isCompact
@@ -153,8 +153,8 @@ class _GuestProfileState extends State<GuestProfile> {
                 ShellChromePillButton(
                   key: const Key('GuestTutorialButton'),
                   colors: colors,
-                  semanticLabel: 'Tutorial',
-                  tooltip: 'Tutorial',
+                  semanticLabel: 'Take a tour',
+                  tooltip: 'Take a tour',
                   horizontalPadding: isCompact ? 10 : 12,
                   onPressed: _startGuestTutorial,
                   child: isCompact
@@ -206,16 +206,20 @@ class _GuestProfileState extends State<GuestProfile> {
               actions: [
                 const ProfileSearchButton(key: Key('GuestSearchButton')),
                 Semantics(
-                  label: 'Tutorial',
-                  child: IconButton(
-                    key: const Key('GuestTutorialButton'),
-                    tooltip: 'Tutorial',
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
+                  container: true,
+                  label: 'Take a tour',
+                  child: Tooltip(
+                    message: 'Take a tour',
+                    excludeFromSemantics: true,
+                    child: IconButton(
+                      key: const Key('GuestTutorialButton'),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: const Icon(Icons.school),
+                      onPressed: _startGuestTutorial,
                     ),
-                    icon: const Icon(Icons.school),
-                    onPressed: _startGuestTutorial,
                   ),
                 ),
               ],
@@ -258,13 +262,10 @@ class _GuestProfileState extends State<GuestProfile> {
                               needsProfile
                                   ? 'Add your name and tell the community '
                                         'about yourself.'
-                                  : 'A practical place to build real skills '
-                                        'with your horse — in daily care, on '
-                                        'the ground, in the saddle, or in '
-                                        'harness. Explore freely, and create '
-                                        'a free account whenever you want to '
-                                        'save your progress and keep a '
-                                        'logbook for your horses.',
+                                  : 'Horsemanship for daily care, groundwork, '
+                                        'riding, and driving. Browse freely, '
+                                        'or create a free account to save '
+                                        'progress and keep a horse logbook.',
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: AppTokens.secondaryTextColor(context),
                                 height: 1.45,

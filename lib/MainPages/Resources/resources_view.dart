@@ -1,5 +1,7 @@
 // ignore_for_file: cast_nullable_to_non_nullable
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -117,7 +119,7 @@ class _ResourcesViewState extends State<ResourcesView> {
 /// screens while matching [FloatingActionButtonLocation.endFloat] below it.
 class _ContentAlignedEndFloatFabLocation
     extends StandardFabLocation
-    with FabFloatOffsetY {
+    with FabEndOffsetX, FabFloatOffsetY {
   const _ContentAlignedEndFloatFabLocation({required this.maxContentWidth});
 
   final double maxContentWidth;
@@ -128,13 +130,18 @@ class _ContentAlignedEndFloatFabLocation
     double adjustment,
   ) {
     final screenWidth = scaffoldGeometry.scaffoldSize.width;
-    final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
+    final safeEndDx = super.getOffsetX(scaffoldGeometry, adjustment);
     if (screenWidth <= maxContentWidth) {
-      return FloatingActionButtonLocation.endFloat
-          .getOffset(scaffoldGeometry)
-          .dx;
+      return safeEndDx;
     }
-    final contentRight = (screenWidth + maxContentWidth) / 2;
-    return contentRight - fabWidth - 24 + adjustment;
+    final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
+    final inset = (screenWidth - maxContentWidth) / 2;
+    if (scaffoldGeometry.textDirection == TextDirection.rtl) {
+      final alignedLeftDx = math.max(inset + 24, 24) + adjustment;
+      return math.max(alignedLeftDx, safeEndDx);
+    }
+    final contentRight = screenWidth - inset;
+    final alignedRightDx = contentRight - fabWidth - 24 + adjustment;
+    return math.min(alignedRightDx, safeEndDx);
   }
 }

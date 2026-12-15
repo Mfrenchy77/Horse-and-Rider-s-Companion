@@ -32,6 +32,7 @@ class NavigationView extends StatefulWidget {
     super.key,
     required this.child,
     this.rootNavigatorKey,
+    this.rootObserver,
     this.branchNavigatorKeys = const <GlobalKey<NavigatorState>>[],
     this.branchObservers = const <ShellNavigatorObserver>[],
     this.navigationEvents,
@@ -39,6 +40,7 @@ class NavigationView extends StatefulWidget {
 
   final StatefulNavigationShell child;
   final GlobalKey<NavigatorState>? rootNavigatorKey;
+  final ShellNavigatorObserver? rootObserver;
   final List<GlobalKey<NavigatorState>> branchNavigatorKeys;
   final List<ShellNavigatorObserver> branchObservers;
   final Listenable? navigationEvents;
@@ -184,23 +186,33 @@ class _NavigationViewState extends State<NavigationView> {
         branchIndex >= 0 && branchIndex < widget.branchNavigatorKeys.length
         ? widget.branchNavigatorKeys[branchIndex].currentState
         : null;
-    final activeRouteToken =
+    final activeBranchObserver =
         branchIndex >= 0 && branchIndex < widget.branchObservers.length
-        ? widget.branchObservers[branchIndex].topRoute
+        ? widget.branchObservers[branchIndex]
         : null;
+    final rootCanPopPage = widget.rootObserver != null
+        ? widget.rootObserver!.canPopPageFor(rootNavigator)
+        : (rootNavigator?.canPop() ?? false);
+    final branchCanPopPage = activeBranchObserver != null
+        ? activeBranchObserver.canPopPageFor(activeBranchNavigator)
+        : (activeBranchNavigator?.canPop() ?? false);
+    final activeRouteToken = rootCanPopPage
+        ? widget.rootObserver?.topPageRouteFor(rootNavigator)
+        : (activeBranchObserver?.topPageRouteFor(activeBranchNavigator) ??
+              widget.rootObserver?.topPageRouteFor(rootNavigator));
 
     final delegatePath =
         router?.routerDelegate.currentConfiguration.uri.path ?? '';
     final infoPath = router?.routeInformationProvider.value.uri.path ?? '';
     final location = delegatePath.isNotEmpty ? delegatePath : infoPath;
 
-    final hasShellKeys =
-        widget.rootNavigatorKey != null ||
-        widget.branchNavigatorKeys.isNotEmpty;
-    final canPop = hasShellKeys
-        ? (rootNavigator?.canPop() ?? false) ||
-              (activeBranchNavigator?.canPop() ?? false) ||
-              (router?.canPop() ?? false)
+    final hasRootSource =
+        widget.rootObserver != null || widget.rootNavigatorKey != null;
+    final hasBranchSource =
+        activeBranchObserver != null ||
+        (branchIndex >= 0 && branchIndex < widget.branchNavigatorKeys.length);
+    final canPop = (hasRootSource || hasBranchSource)
+        ? (rootCanPopPage || branchCanPopPage)
         : (router?.canPop() ?? false);
 
     final isHorseHome =
@@ -228,25 +240,47 @@ class _NavigationViewState extends State<NavigationView> {
     if (!mounted) return;
     final router = GoRouter.of(context);
     final cubit = context.read<AppCubit>();
-    if (await _topBarController.handleBack()) {
+    final startSettled = _resolveSettledNavState(router, cubit.state);
+    final startAccountKey = _accountKeyFor(cubit.state);
+    final startEpoch = _topBarController.contextEpoch;
+    final backResult = await _topBarController.handleBackWithResult();
+    if (backResult != ShellBackHandleResult.notHandled || !mounted) {
       _scheduleSettledNavigationSync();
       return;
     }
-    if (!mounted) return;
     final settled = _resolveSettledNavState(router, cubit.state);
+    if (_topBarController.contextEpoch != startEpoch ||
+        settled.branchIndex != startSettled.branchIndex ||
+        _accountKeyFor(cubit.state) != startAccountKey ||
+        !identical(settled.activeRouteToken, startSettled.activeRouteToken)) {
+      _scheduleSettledNavigationSync();
+      return;
+    }
 
-    if (settled.rootNavigator != null && settled.rootNavigator!.canPop()) {
+    if (settled.rootNavigator != null &&
+        settled.rootNavigator!.canPop() &&
+        (widget.rootObserver == null ||
+            widget.rootObserver!.canPopPageFor(settled.rootNavigator))) {
       await settled.rootNavigator!.maybePop();
       _scheduleSettledNavigationSync();
       return;
     }
+    final activeBranchObserver =
+        settled.branchIndex >= 0 &&
+            settled.branchIndex < widget.branchObservers.length
+        ? widget.branchObservers[settled.branchIndex]
+        : null;
     if (settled.activeBranchNavigator != null &&
-        settled.activeBranchNavigator!.canPop()) {
+        settled.activeBranchNavigator!.canPop() &&
+        (activeBranchObserver == null ||
+            activeBranchObserver.canPopPageFor(
+              settled.activeBranchNavigator,
+            ))) {
       await settled.activeBranchNavigator!.maybePop();
       _scheduleSettledNavigationSync();
       return;
     }
-    if (router.canPop()) {
+    if (router.canPop() && settled.canPop) {
       await router.routerDelegate.popRoute();
       _scheduleSettledNavigationSync();
       return;

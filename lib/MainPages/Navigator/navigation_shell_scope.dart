@@ -5,6 +5,10 @@ import 'package:flutter/widgets.dart';
 
 typedef ShellBackHandler = FutureOr<bool> Function();
 
+/// Outcome of dispatching Back through registered `ShellTopBarController`
+/// handlers.
+enum ShellBackHandleResult { handled, notHandled, abortedStale }
+
 /// Responsive density chosen for a page's contextual tools inside the unified
 /// desktop header based on live measured available center width.
 enum ShellHeaderLayoutMode { preferred, compact, compactWithStrip }
@@ -111,7 +115,48 @@ class ShellNavigatorObserver extends NavigatorObserver {
   final ShellNavigationNotifier notifier;
   final List<Route<dynamic>> _routes = <Route<dynamic>>[];
 
+  /// Returns whether [route] represents a navigable page (as opposed to a
+  /// transient [PopupRoute] such as a dropdown menu, dialog, or bottom sheet).
+  static bool isPageRoute(Route<dynamic> route) =>
+      route is PageRoute || route.settings is Page;
+
   Route<dynamic>? get topRoute => _routes.isEmpty ? null : _routes.last;
+
+  Route<dynamic>? topPageRouteFor(NavigatorState? targetNavigator) {
+    for (var i = _routes.length - 1; i >= 0; i--) {
+      final route = _routes[i];
+      if ((targetNavigator == null ||
+              identical(route.navigator, targetNavigator)) &&
+          isPageRoute(route)) {
+        return route;
+      }
+    }
+    return null;
+  }
+
+  Route<dynamic>? get topPageRoute => topPageRouteFor(navigator);
+
+  int pageCountFor(NavigatorState? targetNavigator) {
+    var count = 0;
+    for (final route in _routes) {
+      if ((targetNavigator == null ||
+              identical(route.navigator, targetNavigator)) &&
+          isPageRoute(route)) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  int get pageCount => pageCountFor(navigator);
+
+  bool canPopPageFor(NavigatorState? targetNavigator) {
+    if (pageCountFor(targetNavigator) > 1) return true;
+    final topPage = topPageRouteFor(targetNavigator);
+    return topPage?.willHandlePopInternally ?? false;
+  }
+
+  bool get canPopPage => canPopPageFor(navigator);
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
@@ -219,12 +264,14 @@ class ShellTopBarController extends ChangeNotifier {
   int _activeBranchIndex = 0;
   Object? _activeRouteToken;
   String? _activeAccountKey;
+  int _contextEpoch = 0;
   bool _notifyScheduled = false;
   bool _disposed = false;
 
   int get activeBranchIndex => _activeBranchIndex;
   Object? get activeRouteToken => _activeRouteToken;
   String? get activeAccountKey => _activeAccountKey;
+  int get contextEpoch => _contextEpoch;
 
   void setActiveContext({
     required int branchIndex,
@@ -243,6 +290,9 @@ class ShellTopBarController extends ChangeNotifier {
     _activeBranchIndex = branchIndex;
     _activeRouteToken = routeToken;
     _activeAccountKey = accountKey;
+    if (contextChanged) {
+      _contextEpoch++;
+    }
 
     if (accountChanged) {
       _backHandlers.removeWhere(
@@ -359,8 +409,25 @@ class ShellTopBarController extends ChangeNotifier {
     _backHandlers.removeWhere((entry) => identical(entry.token, token));
   }
 
-  Future<bool> handleBack() async {
-    if (_disposed) return false;
+  bool _sameExecutionContext({
+    required int epoch,
+    required int branchIndex,
+    required Object? routeToken,
+    required String? accountKey,
+  }) =>
+      !_disposed &&
+      _contextEpoch == epoch &&
+      _activeBranchIndex == branchIndex &&
+      identical(_activeRouteToken, routeToken) &&
+      _activeAccountKey == accountKey;
+
+  Future<ShellBackHandleResult> handleBackWithResult() async {
+    if (_disposed) return ShellBackHandleResult.abortedStale;
+    final startEpoch = _contextEpoch;
+    final startBranch = _activeBranchIndex;
+    final startRouteToken = _activeRouteToken;
+    final startAccountKey = _activeAccountKey;
+
     _pruneDeadEntries();
     // Snapshot active entries so handlers that unregister/replace themselves
     // during execution cannot corrupt iteration.
@@ -374,14 +441,42 @@ class ShellTopBarController extends ChangeNotifier {
           entry,
     ];
     for (var i = candidates.length - 1; i >= 0; i--) {
+      if (!_sameExecutionContext(
+        epoch: startEpoch,
+        branchIndex: startBranch,
+        routeToken: startRouteToken,
+        accountKey: startAccountKey,
+      )) {
+        return ShellBackHandleResult.abortedStale;
+      }
       final entry = candidates[i];
       if (entry.isAlive != null && !entry.isAlive!()) continue;
-      if (await entry.handler()) {
-        return true;
+      final handled = await entry.handler();
+      if (handled) {
+        return ShellBackHandleResult.handled;
+      }
+      if (!_sameExecutionContext(
+        epoch: startEpoch,
+        branchIndex: startBranch,
+        routeToken: startRouteToken,
+        accountKey: startAccountKey,
+      )) {
+        return ShellBackHandleResult.abortedStale;
       }
     }
-    return false;
+    if (!_sameExecutionContext(
+      epoch: startEpoch,
+      branchIndex: startBranch,
+      routeToken: startRouteToken,
+      accountKey: startAccountKey,
+    )) {
+      return ShellBackHandleResult.abortedStale;
+    }
+    return ShellBackHandleResult.notHandled;
   }
+
+  Future<bool> handleBack() async =>
+      (await handleBackWithResult()) != ShellBackHandleResult.notHandled;
 
   void registerDrawerToggle(
     Object token,
@@ -560,6 +655,9 @@ class _ScopedShellTopBarController extends ShellTopBarController {
   String? get activeAccountKey => _delegate.activeAccountKey;
 
   @override
+  int get contextEpoch => _delegate.contextEpoch;
+
+  @override
   bool get hasDrawerToggle => _delegate.hasDrawerToggle;
 
   @override
@@ -595,6 +693,10 @@ class _ScopedShellTopBarController extends ShellTopBarController {
   @override
   void unregisterBackHandler(Object token) =>
       _delegate.unregisterBackHandler(token);
+
+  @override
+  Future<ShellBackHandleResult> handleBackWithResult() =>
+      _delegate.handleBackWithResult();
 
   @override
   Future<bool> handleBack() => _delegate.handleBack();

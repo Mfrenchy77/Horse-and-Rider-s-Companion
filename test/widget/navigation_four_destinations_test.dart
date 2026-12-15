@@ -2597,4 +2597,257 @@ void main() {
       expect(find.text('Search profiles'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Unified header closure: Resource Search workflows, single AX labels, '
+    'popup/modal preservation, async Back guard, FAB safe insets, and Guest copy',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 860);
+
+      final semanticsHandle = tester.ensureSemantics();
+      try {
+
+      final dupA = Resource(
+        id: 'dup-a',
+        name: 'Balanced Halt',
+        description: 'Early ground lesson with quiet contact.',
+        type: ResourceType.article,
+        contentFormat: 'quill_delta_v1',
+        content: r'[{"insert":"Ground lesson body\n"}]',
+        lastEditBy: 'Morgan',
+        lastEditDate: DateTime.utc(2026, 12, 2),
+      );
+      final dupB = Resource(
+        id: 'dup-b',
+        name: 'Balanced Halt',
+        description: 'Follow-up saddle transition notes.',
+        type: ResourceType.article,
+        contentFormat: 'quill_delta_v1',
+        content: r'[{"insert":"Mounted lesson body\n"}]',
+        lastEditBy: 'Alex',
+        lastEditDate: DateTime.utc(2026, 12),
+      );
+      final extra = [
+        for (var i = 0; i < 12; i++)
+          Resource(
+            id: 'extra-$i',
+            name: 'Trail Transition $i',
+            description: 'Everyday barn practice $i.',
+            type: ResourceType.article,
+            lastEditBy: 'Rider $i',
+            lastEditDate: DateTime.utc(2026, 11, 20 - i),
+          ),
+      ];
+      final all = [dupA, dupB, ...extra];
+      when(resourcesRepo.getResources).thenAnswer((_) => Stream.value(all));
+      when(
+        () => resourcesRepo.getResourceById('dup-b'),
+      ).thenAnswer((_) async => dupB);
+      when(
+        () => resourcesRepo.getResourceById('dup-a'),
+      ).thenAnswer((_) async => dupA);
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isGuest: true,
+          resources: all,
+          hasResourceCatalogue: true,
+        ),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+
+      // 1. Guest Home copy trimmed and single AX labels without tooltip dupes.
+      expect(
+        find.text('Build practical skills with your horse.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Horsemanship for daily care'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(find.byKey(const Key('GuestSearchButton'))).label,
+        'Search profiles',
+      );
+      expect(
+        tester.getSemantics(find.byKey(const Key('GuestTutorialButton'))).label,
+        'Take a tour',
+      );
+
+      // Opening ProfileSearchDialog keeps Guest Home free of Back button.
+      await tester.tap(find.byKey(const Key('GuestSearchButton')));
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('ProfileSearchDialog')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavBackButton')), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await pumpFrames(tester);
+
+      // 2. Navigate to Resources; verify single AX labels and scroll + Clear.
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+      expect(
+        tester.getSemantics(find.byKey(const Key('appBarSearchButton'))).label,
+        'Search Resources',
+      );
+      expect(
+        tester
+            .getSemantics(find.byKey(const Key('resourcesSortControl')))
+            .label,
+        'Sort resources, currently Most Recent',
+      );
+
+      // Opening ResourcesOverflowMenu popup keeps header Search & Sort intact.
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('appBarSearchButton')), findsOneWidget);
+      expect(find.byKey(const Key('resourcesSortControl')), findsOneWidget);
+      await tester.tapAt(const Offset(10, 500));
+      await pumpFrames(tester);
+
+      // Scroll down before searching to verify Clear restores scroll position.
+      await tester.drag(
+        find.byKey(const Key('resourcesListScrollView')),
+        const Offset(0, -320),
+      );
+      await pumpFrames(tester);
+      final scrollView = tester.widget<CustomScrollView>(
+        find.byKey(const Key('resourcesListScrollView')),
+      );
+      final savedOffset = scrollView.controller!.offset;
+      expect(savedOffset, greaterThan(100));
+
+      // Open Search, submit free text -> active search banner + Clear restores.
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('resourcesSearchTitle')),
+          matching: find.byType(TextField),
+        ),
+        'Trail Transition 9',
+      );
+      await pumpFrames(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('resourcesSearchResultsBanner')),
+        findsOneWidget,
+      );
+      expect(find.text('Trail Transition 9'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('resourcesClearSearchButton')));
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('resourcesSearchResultsBanner')),
+        findsNothing,
+      );
+      expect(scrollView.controller!.offset, closeTo(savedOffset, 2.0));
+
+      // Selecting duplicate-title second option opens exact ID dup-b.
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('resourcesSearchTitle')),
+          matching: find.byType(TextField),
+        ),
+        'Balanced Halt',
+      );
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('resourceSearchOption_dup-b')));
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/Resources/Article/dup-b',
+      );
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+
+      // No-match empty state offers Dictionary shortcut + Clear.
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('resourcesSearchTitle')),
+          matching: find.byType(TextField),
+        ),
+        'xyznotfound',
+      );
+      await pumpFrames(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('resourcesSearchEmptyState')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('resourcesClearSearchButton')));
+      await pumpFrames(tester);
+
+      // 3. FAB right safe-area inset clamped at wide widths (LTR & RTL).
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isGuest: false,
+          user: const auth.User(
+            id: 'rider-1',
+            name: 'Alex',
+            email: 'alex@example.com',
+          ),
+          usersProfile: RiderProfile(
+            id: 'rider-1',
+            name: 'Alex',
+            email: 'alex@example.com',
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        buildApp(
+          router,
+          theme: mainThemeDark,
+          viewPadding: const EdgeInsets.only(right: 80, bottom: 24),
+        ),
+      );
+      await pumpFrames(tester);
+      for (final width in [1200.0, 1216.0, 1280.0, 1920.0]) {
+        tester.view.physicalSize = Size(width, 860);
+        await pumpFrames(tester);
+        final fabRect = tester.getRect(
+          find.byKey(const Key('resourcesFloatingActionButton')),
+        );
+        expect(fabRect.right, lessThanOrEqualTo(width - 80.0));
+      }
+
+      // 4. Async declined Back handler aborts safely if branch switches.
+      final completer = Completer<bool>();
+      final token = Object();
+      final controller = NavigationShellScope.controllerOf(
+        tester.element(find.byType(ResourcesView)),
+      )!..registerBackHandler(token, () => completer.future);
+      addTearDown(() => controller.unregisterBackHandler(token));
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+      await tester.tap(find.byKey(const Key('desktopNavDestination_3')));
+      await pumpFrames(tester);
+      completer.complete(false);
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        DictionaryPage.path,
+      );
+      } finally {
+        semanticsHandle.dispose();
+      }
+    },
+  );
 }

@@ -215,6 +215,7 @@ class Routes {
               ) {
                 return NavigationView(
                   rootNavigatorKey: routeNavigatorKey,
+                  rootObserver: rootShellObserver,
                   branchNavigatorKeys: [
                     profileNavigatorKey,
                     skillTreeNavigatorKey,

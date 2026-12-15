@@ -257,6 +257,84 @@ void main() {
       expect((await doc.get()).data(), original);
     },
   );
+
+  test(
+    'resource search seeds searchList, matches duplicate titles, and clears',
+    () {
+      final first = Resource(
+        id: 'r-1',
+        name: 'Balanced Halt',
+        description: 'Part one warmup',
+        type: ResourceType.article,
+        lastEditBy: 'Alex',
+        lastEditDate: DateTime.utc(2026, 12, 2),
+      );
+      final duplicate = Resource(
+        id: 'r-2',
+        name: 'Balanced Halt',
+        description: 'Part two advanced rein aid',
+        type: ResourceType.pdf,
+        lastEditBy: 'Sam',
+        lastEditDate: DateTime.utc(2026, 12),
+      );
+      final other = Resource(
+        id: 'r-3',
+        name: 'Loose Rein Walk',
+        description: 'Relaxed walk progression',
+        type: ResourceType.video,
+        lastEditBy: 'Alex',
+        lastEditDate: DateTime.utc(2026, 11, 20),
+      );
+
+      cubit.emit(
+        cubit.state.copyWith(
+          index: 2,
+          skillTreeNavigation: SkillTreeNavigation.SkillList,
+          resources: [other, duplicate, first],
+        ),
+      );
+
+      cubit.search();
+      expect(cubit.state.isSearch, isTrue);
+      expect(cubit.state.searchList, [
+        'Loose Rein Walk',
+        'Balanced Halt',
+        'Balanced Halt',
+      ]);
+
+      cubit.resourceSearchQueryChanged(searchQuery: 'Balanced');
+      expect(cubit.state.resourceSearchQuery, 'Balanced');
+      expect(cubit.state.searchList, ['Balanced Halt', 'Balanced Halt']);
+      expect(
+        cubit
+            .filterResourcesByQuery([first, duplicate, other], 'Balanced')
+            .map((r) => r.id)
+            .toList(),
+        ['r-1', 'r-2'],
+      );
+
+      // Shortening query recalculates against the live catalogue.
+      cubit.resourceSearchQueryChanged(searchQuery: 'Walk');
+      expect(cubit.state.searchList, ['Loose Rein Walk']);
+
+      // Closing input preserves query while hiding the input box.
+      cubit.closeResourceSearchInput();
+      expect(cubit.state.isSearch, isFalse);
+      expect(cubit.state.resourceSearchQuery, 'Walk');
+
+      // Clearing search resets query and closes active input.
+      cubit
+        ..search()
+        ..clearResourceSearch();
+      expect(cubit.state.isSearch, isFalse);
+      expect(cubit.state.resourceSearchQuery, isEmpty);
+      expect(cubit.state.searchList, [
+        'Loose Rein Walk',
+        'Balanced Halt',
+        'Balanced Halt',
+      ]);
+    },
+  );
   // Retained for when prerequisite checks are restored.
   //   test('prerequisites require proficiency', () {
   //     cubit.emit(

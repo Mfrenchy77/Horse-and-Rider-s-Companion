@@ -100,9 +100,14 @@ class _ShellChromePillButtonState extends State<ShellChromePillButton> {
     final tooltipOrButton =
         (widget.tooltip == null || widget.tooltip!.isEmpty)
         ? interactiveButton
-        : Tooltip(message: widget.tooltip, child: interactiveButton);
+        : Tooltip(
+            message: widget.tooltip,
+            excludeFromSemantics: true,
+            child: interactiveButton,
+          );
 
     return Semantics(
+      container: true,
       label: widget.semanticLabel,
       child: tooltipOrButton,
     );

@@ -20,17 +20,21 @@ class AppBarSearchButton extends StatelessWidget {
         return Visibility(
           visible: !state.isSearch,
           child: Semantics(
+            container: true,
             label: label,
-            child: IconButton(
-              focusNode: focusNode,
-              tooltip: label,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              style: IconButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                tapTargetSize: MaterialTapTargetSize.padded,
+            child: Tooltip(
+              message: label,
+              excludeFromSemantics: true,
+              child: IconButton(
+                focusNode: focusNode,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
+                icon: const Icon(Icons.search),
+                onPressed: cubit.search,
               ),
-              icon: const Icon(Icons.search),
-              onPressed: cubit.search,
             ),
           ),
         );
