@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
@@ -26,6 +27,8 @@ class _ResourcesListViewState extends State<ResourcesListView> {
   final FocusNode _searchOpenerFocusNode = FocusNode(
     debugLabel: 'resourcesSearchOpener',
   );
+  final ScrollController _scrollController = ScrollController();
+  double? _preSearchScrollOffset;
   final Object _headerSlotToken = Object();
   ShellTopBarController? _shellController;
   final Set<GlobalKey> _desktopClaimedTourKeys = <GlobalKey>{};
@@ -45,6 +48,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
   void dispose() {
     _shellController?.unregisterHeaderSlot(_headerSlotToken);
     _searchOpenerFocusNode.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -408,33 +412,60 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     final usesTopNavigation = NavigationShellScope.usesTopNavigationOf(
       context,
     );
-    return BlocBuilder<AppCubit, AppState>(
-      buildWhen: (previous, current) =>
-          previous.resourcesSortStatus != current.resourcesSortStatus ||
-          previous.usersProfile?.savedResourcesList !=
-              current.usersProfile?.savedResourcesList ||
-          previous.resources != current.resources ||
-          previous.hasResourceCatalogue != current.hasResourceCatalogue ||
-          previous.isError != current.isError ||
-          previous.isSearch != current.isSearch ||
-          previous.resourceSearchQuery != current.resourceSearchQuery ||
-          previous.isGuest != current.isGuest ||
-          previous.usersProfile?.id != current.usersProfile?.id,
-      builder: (context, state) {
-        final cubit = context.read<AppCubit>();
-        final controller = _shellController;
-        if (!usesTopNavigation) {
-          _desktopClaimedTourKeys.clear();
+    return BlocListener<AppCubit, AppState>(
+      listenWhen: (previous, current) =>
+          previous.resourceSearchQuery != current.resourceSearchQuery,
+      listener: (context, state) {
+        final hasQuery = state.resourceSearchQuery.trim().isNotEmpty;
+        if (hasQuery && _preSearchScrollOffset == null) {
+          if (_scrollController.hasClients) {
+            _preSearchScrollOffset = _scrollController.position.pixels;
+            if (_preSearchScrollOffset! > 0) {
+              _scrollController.jumpTo(0);
+            }
+          }
+        } else if (!hasQuery && _preSearchScrollOffset != null) {
+          final restoreOffset = _preSearchScrollOffset!;
+          _preSearchScrollOffset = null;
+          SchedulerBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || !_scrollController.hasClients) return;
+            final pos = _scrollController.position;
+            _scrollController.jumpTo(
+              restoreOffset.clamp(pos.minScrollExtent, pos.maxScrollExtent),
+            );
+          });
         }
-        if (controller != null) {
-          _syncDesktopHeaderSlot(context, state: state, cubit: cubit);
-        }
+      },
+      child: BlocBuilder<AppCubit, AppState>(
+        buildWhen: (previous, current) =>
+            previous.resourcesSortStatus != current.resourcesSortStatus ||
+            previous.usersProfile?.savedResourcesList !=
+                current.usersProfile?.savedResourcesList ||
+            previous.resources != current.resources ||
+            previous.hasResourceCatalogue != current.hasResourceCatalogue ||
+            previous.isError != current.isError ||
+            previous.isSearch != current.isSearch ||
+            previous.resourceSearchQuery != current.resourceSearchQuery ||
+            previous.isGuest != current.isGuest ||
+            previous.usersProfile?.id != current.usersProfile?.id,
+        builder: (context, state) {
+          final cubit = context.read<AppCubit>();
+          final controller = _shellController;
+          if (!usesTopNavigation) {
+            _desktopClaimedTourKeys.clear();
+          }
+          if (controller != null) {
+            _syncDesktopHeaderSlot(context, state: state, cubit: cubit);
+          }
 
-        final isSavedView =
-            state.resourcesSortStatus == ResourcesSortStatus.saved;
-        // Saved is a filter on the current catalogue, never an old snapshot.
-        final items = cubit.sortResources(state.resources);
-        final isDark = Theme.of(context).brightness == Brightness.dark;
+          final isSavedView =
+              state.resourcesSortStatus == ResourcesSortStatus.saved;
+          // Saved and search filter the live catalogue directly.
+          final sortedItems = cubit.sortResources(state.resources);
+          final activeQuery = state.resourceSearchQuery.trim();
+          final hasActiveQuery = activeQuery.isNotEmpty;
+          final items = cubit.filterResourcesByQuery(sortedItems, activeQuery);
+          final isDark = Theme.of(context).brightness == Brightness.dark;
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -608,9 +639,76 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                     child: mobileHeader,
                   ),
                 ),
+              if (hasActiveQuery && !isLoading && !isFailed)
+                SliverToBoxAdapter(
+                  child: _ResourcesSearchResultsBanner(
+                    key: const Key('resourcesSearchResultsBanner'),
+                    query: activeQuery,
+                    matchCount: items.length,
+                    isSavedOnly: isSavedView,
+                    horizontalPadding: hPad,
+                    bandColor: bandA,
+                    onClear: cubit.clearResourceSearch,
+                  ),
+                ),
             ];
 
-            if (isSavedView && items.isEmpty) {
+            if (hasActiveQuery && items.isEmpty && !isLoading && !isFailed) {
+              slivers.add(
+                SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(hPad, 28, hPad, 88),
+                        child: Column(
+                          key: const Key('resourcesSearchEmptyState'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppEmptyState(
+                              icon: Icons.search_off_rounded,
+                              title: isSavedView
+                                  ? 'No saved resources match “$activeQuery”'
+                                  : 'No resources match “$activeQuery”',
+                              description:
+                                  'Try a different keyword, clear your search, '
+                                  'or look up “$activeQuery” in the '
+                                  'Dictionary.',
+                            ),
+                            const SizedBox(height: AppTokens.spaceMd),
+                            Wrap(
+                              spacing: AppTokens.spaceSm,
+                              runSpacing: AppTokens.spaceSm,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: () {
+                                    final encoded = Uri.encodeQueryComponent(
+                                      activeQuery,
+                                    );
+                                    context.push('/Dictionary?q=$encoded');
+                                  },
+                                  icon: const Icon(
+                                    Icons.menu_book_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Search Dictionary'),
+                                ),
+                                FilledButton.icon(
+                                  onPressed: cubit.clearResourceSearch,
+                                  icon: const Icon(Icons.clear, size: 18),
+                                  label: const Text('Clear search'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            } else if (isSavedView && items.isEmpty) {
               slivers.add(
                 SliverToBoxAdapter(
                   child: Padding(
@@ -753,6 +851,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
               ),
               child: CustomScrollView(
                 key: const Key('resourcesListScrollView'),
+                controller: _scrollController,
                 slivers: slivers,
               ),
             );
@@ -768,7 +867,84 @@ class _ResourcesListViewState extends State<ResourcesListView> {
             );
           },
         );
-      },
+        },
+      ),
+    );
+  }
+}
+
+class _ResourcesSearchResultsBanner extends StatelessWidget {
+  const _ResourcesSearchResultsBanner({
+    super.key,
+    required this.query,
+    required this.matchCount,
+    required this.isSavedOnly,
+    required this.horizontalPadding,
+    required this.bandColor,
+    required this.onClear,
+  });
+
+  final String query;
+  final int matchCount;
+  final bool isSavedOnly;
+  final double horizontalPadding;
+  final Color bandColor;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hairline = isDark ? const Color(0x22A2C6CA) : const Color(0x1F17373C);
+    final countText = matchCount == 1
+        ? '1 match for “$query”'
+        : '$matchCount matches for “$query”';
+    final label = isSavedOnly ? '$countText in Saved' : countText;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: bandColor,
+        border: Border(bottom: BorderSide(color: hairline)),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: 6,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.filter_list_rounded,
+                  size: 18,
+                  color: AppTokens.accentColor(context),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppTokens.primaryTextColor(context),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  key: const Key('resourcesClearSearchButton'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 44),
+                    foregroundColor: AppTokens.accentColor(context),
+                  ),
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  label: const Text('Clear'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

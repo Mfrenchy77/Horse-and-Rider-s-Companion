@@ -513,7 +513,7 @@ class _NavigationViewState extends State<NavigationView> {
             isOceanCoralDark: isOceanCoralDarkTheme(context),
           );
 
-          return NavigationShellScope(
+          final shellContent = NavigationShellScope(
             usesTopNavigation: useTopNav,
             controller: _topBarController,
             activeAccountKey: accountKey,
@@ -570,6 +570,11 @@ class _NavigationViewState extends State<NavigationView> {
               ],
             ),
           );
+
+          // Host a shell-level Overlay below ModalRoute's Semantics boundary so
+          // top-bar Autocomplete overlays never cause Flutter Web's semantics
+          // tree to reparent the shell (detaching focused <input> nodes).
+          return _ShellOverlayHost(child: shellContent);
         },
       ),
     );
@@ -1117,85 +1122,98 @@ class DesktopTopNavigationBar extends StatelessWidget {
         : null;
     final motionDuration = AppTokens.motionDuration(context);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: style.topBarGradient,
-        color: style.topBarGradient == null ? style.backgroundColor : null,
-        border: Border(bottom: borderSide),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          bottom: false,
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: _kUnifiedHeaderMaxWidth,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (headerSlot?.semanticHeading case final String heading
-                      when heading.isNotEmpty)
-                    Semantics(
-                      header: true,
-                      label: heading,
-                      child: const SizedBox.shrink(),
-                    ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 70),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: style.topBarGradient,
+          color: style.topBarGradient == null ? style.backgroundColor : null,
+          border: Border(bottom: borderSide),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            bottom: false,
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: _kUnifiedHeaderMaxWidth,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (headerSlot?.semanticHeading case final String heading
+                        when heading.isNotEmpty)
+                      Semantics(
+                        header: true,
+                        label: heading,
+                        child: const SizedBox.shrink(),
                       ),
-                      child: Row(
-                        children: [
-                          leadingSlot,
-                          const SizedBox(width: 4),
-                          brandLockup,
-                          const SizedBox(width: 12),
-                          centerSlot,
-                          const SizedBox(width: 12),
-                          FocusTraversalGroup(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (
-                                  var i = 0;
-                                  i < destinations.length;
-                                  i++
-                                ) ...[
-                                  if (i > 0) const SizedBox(width: 4),
-                                  _DesktopNavDestinationButton(
-                                    key: Key('desktopNavDestination_$i'),
-                                    spec: destinations[i],
-                                    selected: i == selectedIndex,
-                                    fontSize: fontSize,
-                                    style: style,
-                                    onPressed: () => onDestinationSelected(i),
-                                  ),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 70),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            leadingSlot,
+                            const SizedBox(width: 4),
+                            brandLockup,
+                            const SizedBox(width: 12),
+                            centerSlot,
+                            const SizedBox(width: 12),
+                            FocusTraversalGroup(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < destinations.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0) const SizedBox(width: 4),
+                                    _DesktopNavDestinationButton(
+                                      key: Key('desktopNavDestination_$i'),
+                                      spec: destinations[i],
+                                      selected: i == selectedIndex,
+                                      fontSize: fontSize,
+                                      style: style,
+                                      onPressed: () => onDestinationSelected(i),
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  AnimatedSize(
-                    duration: motionDuration,
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment.topCenter,
-                    child: expandedStrip == null
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                            child: expandedStrip,
-                          ),
-                  ),
-                ],
+                    AnimatedSize(
+                      duration: motionDuration,
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: expandedStrip == null
+                          ? const SizedBox.shrink()
+                          : Semantics(
+                              container: true,
+                              explicitChildNodes: true,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  0,
+                                  12,
+                                  10,
+                                ),
+                                child: expandedStrip,
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1452,6 +1470,47 @@ class _PhoneBottomNavigationBar extends StatelessWidget {
             : theme.bottomNavigationBarTheme.unselectedItemColor ?? Colors.grey,
         elevation: 0,
       ),
+    );
+  }
+}
+
+class _ShellContentProxy extends InheritedWidget {
+  const _ShellContentProxy({
+    required this.childContent,
+    required super.child,
+  });
+
+  final Widget childContent;
+
+  @override
+  bool updateShouldNotify(covariant _ShellContentProxy oldWidget) =>
+      !identical(oldWidget.childContent, childContent);
+}
+
+class _ShellOverlayHost extends StatefulWidget {
+  const _ShellOverlayHost({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ShellOverlayHost> createState() => _ShellOverlayHostState();
+}
+
+class _ShellOverlayHostState extends State<_ShellOverlayHost> {
+  late final OverlayEntry _entry = OverlayEntry(
+    builder: (context) => Semantics(
+      explicitChildNodes: true,
+      child: context
+          .dependOnInheritedWidgetOfExactType<_ShellContentProxy>()!
+          .childContent,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return _ShellContentProxy(
+      childContent: widget.child,
+      child: Overlay(initialEntries: <OverlayEntry>[_entry]),
     );
   }
 }

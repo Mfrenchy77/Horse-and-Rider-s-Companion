@@ -1937,7 +1937,14 @@ class AppCubit extends Cubit<AppState> {
 
   /// Search icon pressed and initiating a search
   Future<void> search() async {
-    emit(state.copyWith(isSearch: true, searchList: _getSearchList()));
+    final isResourcesScope =
+        state.index == 2 ||
+        state.pageStatus == AppPageStatus.resource ||
+        state.pageStatus == AppPageStatus.resourceList;
+    final list = isResourcesScope
+        ? state.resources.map((e) => e.name).whereType<String>().toList()
+        : _getSearchList();
+    emit(state.copyWith(isSearch: true, searchList: list));
   }
 
   /// Toggle the Edit State
@@ -2538,19 +2545,69 @@ class AppCubit extends Cubit<AppState> {
   }
 
   // ---------- RESOURCES ----------
+  bool matchesResourceQuery(Resource resource, String query) {
+    final q = _norm(query);
+    if (q.isEmpty) return true;
+    final contributor = resource.publicContributorLabel;
+    final candidates = <String?>[
+      resource.name,
+      resource.description,
+      resource.sourceName,
+      if (contributor != Resource.defaultPublicContributorLabel &&
+          contributor != 'Anonymous')
+        contributor,
+    ];
+    for (final candidate in candidates) {
+      if (candidate != null && _norm(candidate).contains(q)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  List<Resource> filterResourcesByQuery(
+    List<Resource?> resources,
+    String query,
+  ) {
+    final nonNull = resources.whereType<Resource>().toList();
+    final q = _norm(query);
+    if (q.isEmpty) return nonNull;
+    return nonNull.where((r) => matchesResourceQuery(r, q)).toList();
+  }
+
   void resourceSearchQueryChanged({required String searchQuery}) {
     final q = _norm(searchQuery);
-    final names = state.resources.map((r) => r.name).whereType<String>();
-
-    final searchList = q.isEmpty
-        ? names
-              .toList() // FULL list when empty
-        : names.where((n) => _norm(n).contains(q)).toList();
+    final ordered = sortResources(state.resources);
+    final matching = filterResourcesByQuery(ordered, q)
+        .map((r) => r.name)
+        .whereType<String>()
+        .toList();
 
     emit(
       state.copyWith(
-        searchList: searchList,
+        searchList: matching,
         resourceSearchQuery: searchQuery,
+      ),
+    );
+  }
+
+  /// Close the resource search input field while preserving the active query.
+  void closeResourceSearchInput() {
+    if (!state.isSearch) return;
+    emit(state.copyWith(isSearch: false));
+  }
+
+  /// Clear the active resource search query and close the search field.
+  void clearResourceSearch() {
+    final names = state.resources
+        .map((r) => r.name)
+        .whereType<String>()
+        .toList();
+    emit(
+      state.copyWith(
+        isSearch: false,
+        resourceSearchQuery: '',
+        searchList: names,
       ),
     );
   }

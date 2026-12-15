@@ -14,6 +14,51 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:super_banners/super_banners.dart';
 
+/// Opens a [Resource] using the same routing/launch behavior as tapping its row
+/// in the Resources feed (YouTube external launch, full article reader, or
+/// comments/details page).
+Future<void> openResourceFromFeed(
+  BuildContext context,
+  Resource resource, {
+  bool fromSkillTree = false,
+  bool focusComments = false,
+}) async {
+  final cubit = context.read<AppCubit>();
+  final isVideo =
+      resource.type != ResourceType.article &&
+      youtubeWatchUri(resource.url) != null;
+  if (isVideo && !focusComments) {
+    await cubit.openResource(url: resource.url);
+    return;
+  }
+
+  final id = resource.id ?? '';
+  if (id.isEmpty) {
+    cubit.createError('Missing resource id');
+    return;
+  }
+  final routeName = resource.type == ResourceType.article && !focusComments
+      ? ArticleReaderPage.name
+      : ResourceCommentPage.name;
+  final query = focusComments
+      ? const {'focus': 'comments'}
+      : const <String, String>{};
+  if (fromSkillTree) {
+    cubit.selectResource(resource);
+    context.goNamed(
+      routeName,
+      pathParameters: {ResourceCommentPage.pathParams: id},
+      queryParameters: query,
+    );
+    return;
+  }
+  await context.pushNamed(
+    routeName,
+    pathParameters: {ResourceCommentPage.pathParams: id},
+    queryParameters: query,
+  );
+}
+
 class ResourcesItem extends StatefulWidget {
   const ResourcesItem({
     super.key,
@@ -67,34 +112,12 @@ class _ResourcesItemState extends State<ResourcesItem> {
         resource.type != ResourceType.article &&
         youtubeWatchUri(resource.url) != null;
 
-    void openComments({bool focusComments = false}) {
-      final id = resource.id ?? '';
-      if (id.isEmpty) {
-        cubit.createError('Missing resource id');
-        return;
-      }
-      final routeName =
-          resource.type == ResourceType.article && !focusComments
-          ? ArticleReaderPage.name
-          : ResourceCommentPage.name;
-      final query = focusComments
-          ? const {'focus': 'comments'}
-          : const <String, String>{};
-      if (widget.fromSkillTree) {
-        cubit.selectResource(resource);
-        context.goNamed(
-          routeName,
-          pathParameters: {ResourceCommentPage.pathParams: id},
-          queryParameters: query,
-        );
-        return;
-      }
-      context.pushNamed(
-        routeName,
-        pathParameters: {ResourceCommentPage.pathParams: id},
-        queryParameters: query,
-      );
-    }
+    void openComments({bool focusComments = false}) => openResourceFromFeed(
+      context,
+      resource,
+      fromSkillTree: widget.fromSkillTree,
+      focusComments: focusComments,
+    );
 
     if (widget.fullBleed) {
       final rowId = resource.id ?? '';
