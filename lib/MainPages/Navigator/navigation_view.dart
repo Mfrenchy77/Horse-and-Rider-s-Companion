@@ -944,11 +944,25 @@ class DesktopTopNavigationBar extends StatelessWidget {
 
     final Widget leadingSlot;
     if (showLeadingBack) {
-      leadingSlot = BackButton(
-        key: const Key('desktopTopNavBackButton'),
-        color: Colors.white,
-        style: leadingButtonStyle,
-        onPressed: onBackPressed,
+      final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
+      leadingSlot = Tooltip(
+        message: backTooltip,
+        excludeFromSemantics: true,
+        child: IconButton(
+          key: const Key('desktopTopNavBackButton'),
+          style: leadingButtonStyle,
+          icon: Semantics(
+            label: backTooltip,
+            excludeSemantics: true,
+            child: Icon(Icons.adaptive.arrow_back),
+          ),
+          onPressed: onBackPressed == null
+              ? null
+              : () {
+                  Tooltip.dismissAllToolTips();
+                  onBackPressed!();
+                },
+        ),
       );
     } else if (hasDrawerToggle) {
       leadingSlot = IconButton(

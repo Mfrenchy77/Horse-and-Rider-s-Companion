@@ -6,6 +6,7 @@ import 'package:horseandriderscompanion/CommonWidgets/max_width_box.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Delete/delete_page.dart';
 import 'package:horseandriderscompanion/MainPages/Dictionary/known_terms_settings_section.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/Settings/notifications_settings_section.dart';
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
@@ -27,8 +28,9 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final usesTopNav = NavigationShellScope.usesTopNavigationOf(context);
     return Scaffold(
-      appBar: ThemedAppBar(title: const Text('Settings')),
+      appBar: usesTopNav ? null : ThemedAppBar(title: const Text('Settings')),
       body: AppScaffoldBackdrop(
         child: SafeArea(
           child: AnimatedBuilder(
@@ -40,6 +42,17 @@ class SettingsView extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(AppTokens.spaceLg),
                     children: [
+                      if (usesTopNav) ...[
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Settings',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.spaceMd),
+                      ],
                       const AppSectionHeader(title: 'Theme'),
                       const SizedBox(height: AppTokens.spaceSm),
                       AppSurfaceCard(

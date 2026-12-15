@@ -886,7 +886,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byType(BackButton).first);
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
       await pumpFrames(tester);
       expect(
         router.routeInformationProvider.value.uri.path,
@@ -1566,7 +1566,7 @@ void main() {
       expect(appCubit.state.isSearch, isFalse);
 
       // Toolbar Back returns directly to Profile/Home.
-      await tester.tap(find.byType(BackButton).first);
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
       await pumpFrames(tester);
       expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
 

@@ -223,6 +223,7 @@ class _ScopedDrawerEntry {
   const _ScopedDrawerEntry({
     required this.token,
     required this.onToggle,
+    this.onClose,
     this.branchIndex,
     this.routeToken,
     this.accountKey,
@@ -231,6 +232,7 @@ class _ScopedDrawerEntry {
 
   final Object token;
   final VoidCallback onToggle;
+  final VoidCallback? onClose;
   final int? branchIndex;
   final Object? routeToken;
   final String? accountKey;
@@ -297,11 +299,23 @@ class ShellTopBarController extends ChangeNotifier {
 
     final previousHasDrawer = hasDrawerToggle;
     final previousSlotEntry = _activeHeaderSlotEntry();
+    final drawersToClose = <VoidCallback>[];
     _activeBranchIndex = branchIndex;
     _activeRouteToken = routeToken;
     _activeAccountKey = accountKey;
     if (contextChanged) {
       _contextEpoch++;
+      for (final entry in _drawerToggles) {
+        if (entry.onClose == null) continue;
+        if (entry.isAlive != null && !entry.isAlive!()) continue;
+        if (!_matchesScope(
+          branchIndex: entry.branchIndex,
+          routeToken: entry.routeToken,
+          accountKey: entry.accountKey,
+        )) {
+          drawersToClose.add(entry.onClose!);
+        }
+      }
     }
 
     if (accountChanged) {
@@ -316,6 +330,10 @@ class ShellTopBarController extends ChangeNotifier {
       );
     }
     _pruneDeadEntries();
+
+    if (drawersToClose.isNotEmpty) {
+      _scheduleDrawerCloses(drawersToClose);
+    }
 
     final nextHasDrawer = hasDrawerToggle;
     final nextSlotEntry = _activeHeaderSlotEntry();
@@ -356,6 +374,23 @@ class ShellTopBarController extends ChangeNotifier {
     _headerSlots.removeWhere(
       (entry) => entry.isAlive != null && !entry.isAlive!(),
     );
+  }
+
+  void _scheduleDrawerCloses(List<VoidCallback> callbacks) {
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.persistentCallbacks ||
+        phase == SchedulerPhase.midFrameMicrotasks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (_disposed) return;
+        for (final close in callbacks) {
+          close();
+        }
+      });
+      return;
+    }
+    for (final close in callbacks) {
+      close();
+    }
   }
 
   void _safeNotifyListeners() {
@@ -495,6 +530,7 @@ class ShellTopBarController extends ChangeNotifier {
   void registerDrawerToggle(
     Object token,
     VoidCallback onToggle, {
+    VoidCallback? onClose,
     int? branchIndex,
     Object? routeToken,
     String? accountKey,
@@ -507,6 +543,7 @@ class ShellTopBarController extends ChangeNotifier {
       _ScopedDrawerEntry(
         token: token,
         onToggle: onToggle,
+        onClose: onClose,
         branchIndex: branchIndex,
         routeToken: routeToken,
         accountKey: accountKey,
@@ -719,6 +756,7 @@ class _ScopedShellTopBarController extends ShellTopBarController {
   void registerDrawerToggle(
     Object token,
     VoidCallback onToggle, {
+    VoidCallback? onClose,
     int? branchIndex,
     Object? routeToken,
     String? accountKey,
@@ -727,6 +765,7 @@ class _ScopedShellTopBarController extends ShellTopBarController {
     _delegate.registerDrawerToggle(
       token,
       onToggle,
+      onClose: onClose,
       branchIndex: branchIndex ?? this.branchIndex,
       routeToken: routeToken ?? this.routeToken,
       accountKey: accountKey ?? this.accountKey,

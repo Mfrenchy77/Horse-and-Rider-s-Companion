@@ -72,7 +72,7 @@ void main() {
       );
       expect(actions, findsOneWidget);
       expect(find.byType(ThemedAppBar), findsNothing);
-      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavBackButton')), findsOneWidget);
       expect(find.byTooltip('Share definition'), findsOneWidget);
       expect(find.byTooltip('My contributions'), findsNothing);
       expect(find.byTooltip('Moderate community'), findsNothing);

@@ -50,6 +50,7 @@ class _ProfileScaffoldState extends State<ProfileScaffold> {
   void didUpdateWidget(ProfileScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.drawer != oldWidget.drawer ||
+        widget.scaffoldKey != oldWidget.scaffoldKey ||
         widget.profileId != oldWidget.profileId ||
         widget.title != oldWidget.title ||
         widget.actions.length != oldWidget.actions.length) {
@@ -74,15 +75,24 @@ class _ProfileScaffoldState extends State<ProfileScaffold> {
     final controller = _controller;
     if (controller == null) return;
     if (widget.drawer != null) {
-      controller.registerDrawerToggle(this, () {
-        final scaffold = widget.scaffoldKey?.currentState;
-        if (scaffold == null || !scaffold.hasDrawer) return;
-        if (scaffold.isDrawerOpen) {
-          scaffold.closeDrawer();
-        } else {
-          scaffold.openDrawer();
-        }
-      });
+      controller.registerDrawerToggle(
+        this,
+        () {
+          final scaffold = widget.scaffoldKey?.currentState;
+          if (scaffold == null || !scaffold.hasDrawer) return;
+          if (scaffold.isDrawerOpen) {
+            scaffold.closeDrawer();
+          } else {
+            scaffold.openDrawer();
+          }
+        },
+        onClose: () {
+          final scaffold = widget.scaffoldKey?.currentState;
+          if (scaffold != null && scaffold.isDrawerOpen) {
+            scaffold.closeDrawer();
+          }
+        },
+      );
     }
     final width = widget.actions.length * AppTokens.minTouchTarget;
     final actions = widget.actions;

@@ -155,7 +155,11 @@ class UserProfileDrawer extends StatelessWidget {
                   ListTile(
                     leading: const Icon(HorseAndRiderIcons.riderLogIcon),
                     title: const Text('Log Book'),
-                    onTap: () => RiderLogbookPage.open(context),
+                    onTap: () {
+                      onClose?.call();
+                      Scaffold.maybeOf(context)?.closeDrawer();
+                      RiderLogbookPage.open(context);
+                    },
                   ),
 
                   // Requests List Tile
@@ -322,6 +326,7 @@ class UserProfileDrawer extends StatelessWidget {
                       title: const Text('Administration'),
                       onTap: () {
                         onClose?.call();
+                        Scaffold.maybeOf(context)?.closeDrawer();
                         context.goNamed(AdministrationPage.name);
                       },
                     ),
@@ -343,6 +348,7 @@ class UserProfileDrawer extends StatelessWidget {
                     title: const Text('Settings'),
                     onTap: () {
                       onClose?.call();
+                      Scaffold.maybeOf(context)?.closeDrawer();
                       context.goNamed(SettingsView.name);
                     },
                   ),
@@ -374,6 +380,7 @@ class UserProfileDrawer extends StatelessWidget {
                     title: const Text('About'),
                     onTap: () {
                       onClose?.call();
+                      Scaffold.maybeOf(context)?.closeDrawer();
                       context.goNamed(AboutPage.name);
                     },
                   ),
@@ -399,6 +406,7 @@ class UserProfileDrawer extends StatelessWidget {
                   TextButton(
                     onPressed: () {
                       onClose?.call();
+                      Scaffold.maybeOf(context)?.closeDrawer();
                       context.goNamed(DeletePage.name);
                     },
                     child: const Text('Delete Account'),
@@ -408,6 +416,7 @@ class UserProfileDrawer extends StatelessWidget {
                   TextButton(
                     onPressed: () {
                       onClose?.call();
+                      Scaffold.maybeOf(context)?.closeDrawer();
                       context.goNamed(PrivacyPolicyPage.name);
                     },
                     child: const Text('Privacy Policy'),
