@@ -56,8 +56,10 @@ class _SpotlightTourCardState extends State<SpotlightTourCard>
   TextScaler? _lastTextScaler;
   bool _refreshScheduled = false;
   int _settleFollowupCount = 0;
+  int _nullAnchorWaitCount = 0;
 
   static const int _maxSettleFollowups = 2;
+  static const int _maxNullAnchorWaits = 3;
 
   @override
   void initState() {
@@ -80,6 +82,7 @@ class _SpotlightTourCardState extends State<SpotlightTourCard>
     _lastTextScaler = textScaler;
     if (changed) {
       _settleFollowupCount = 0;
+      _nullAnchorWaitCount = 0;
       _scheduleOverlayRefresh();
     }
   }
@@ -89,12 +92,14 @@ class _SpotlightTourCardState extends State<SpotlightTourCard>
     super.didUpdateWidget(oldWidget);
     if (widget.details.index != oldWidget.details.index) {
       _settleFollowupCount = 0;
+      _nullAnchorWaitCount = 0;
     }
   }
 
   @override
   void didChangeMetrics() {
     _settleFollowupCount = 0;
+    _nullAnchorWaitCount = 0;
     _scheduleOverlayRefresh();
   }
 
@@ -123,6 +128,13 @@ class _SpotlightTourCardState extends State<SpotlightTourCard>
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _refreshScheduled = false;
       if (!mounted) return;
+      if (widget.details.step.anchorKey.currentContext == null &&
+          _nullAnchorWaitCount < _maxNullAnchorWaits) {
+        _nullAnchorWaitCount++;
+        _scheduleOverlayRefresh();
+        return;
+      }
+      _nullAnchorWaitCount = 0;
       _markOverlayNeedsBuild();
       if (_settleFollowupCount < _maxSettleFollowups &&
           _anchorMovedFromShownRect()) {

@@ -322,6 +322,25 @@ void main() {
         expect(find.textContaining('mfrenchy77@gmail.com'), findsNothing);
         expect(find.textContaining('@gmail.com'), findsNothing);
 
+        // In resting collapsed full-bleed mode, Shoulder-In Course (image-free)
+        // stays compact and significantly shorter than the genuine-image row.
+        final collapsedShoulderSize = tester.getSize(
+          find.ancestor(
+            of: find.text('Shoulder-In Course'),
+            matching: find.byType(ResourcesItem),
+          ),
+        );
+        final collapsedImageSize = tester.getSize(
+          find.ancestor(
+            of: find.text('Teaching the Leg-Yields from the Ground'),
+            matching: find.byType(ResourcesItem),
+          ),
+        );
+        expect(
+          collapsedShoulderSize.height,
+          lessThan(collapsedImageSize.height - 40),
+        );
+
         // Expand Details on each full-bleed row so attribution & skills appear.
         final toggles = find.text('Details');
         while (toggles.evaluate().isNotEmpty) {
@@ -351,21 +370,6 @@ void main() {
           ),
           findsNothing,
         );
-
-        // Shoulder-In Course is compact and shorter than the genuine-image card
-        final shoulderCardSize = tester.getSize(
-          find.ancestor(
-            of: find.text('Shoulder-In Course'),
-            matching: find.byType(ResourcesItem),
-          ),
-        );
-        final imageCardSize = tester.getSize(
-          find.ancestor(
-            of: find.text('Teaching the Leg-Yields from the Ground'),
-            matching: find.byType(ResourcesItem),
-          ),
-        );
-        expect(shoulderCardSize.height, lessThan(imageCardSize.height - 60));
 
         // Genuine image card preserves ResourceImage while image-free cards
         // expose clickable type badges and open-link controls + V2 skill chips

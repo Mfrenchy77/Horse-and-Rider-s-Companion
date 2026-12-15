@@ -1,16 +1,148 @@
 import 'package:flutter/material.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-/// Quiet, content-colored local page toolbar used on wide screens when the
-/// surrounding navigation shell renders the persistent top navigation bar.
-///
-/// Standalone pages outside `NavigationView` keep their own `ThemedAppBar`.
+/// Translucent pill button rendered on top of dark chrome surfaces inside the
+/// unified desktop header with >= 48px height and high-contrast colors.
+class ShellChromePillButton extends StatefulWidget {
+  const ShellChromePillButton({
+    super.key,
+    required this.colors,
+    required this.onPressed,
+    required this.semanticLabel,
+    required this.child,
+    this.focusNode,
+    this.tooltip,
+    this.minWidth = AppTokens.minTouchTarget,
+    this.horizontalPadding = 12,
+    this.borderRadius = AppTokens.radiusMd,
+  });
+
+  final ShellHeaderChromeColors colors;
+  final VoidCallback onPressed;
+  final String semanticLabel;
+  final Widget child;
+  final FocusNode? focusNode;
+  final String? tooltip;
+  final double minWidth;
+  final double horizontalPadding;
+  final double borderRadius;
+
+  @override
+  State<ShellChromePillButton> createState() => _ShellChromePillButtonState();
+}
+
+class _ShellChromePillButtonState extends State<ShellChromePillButton> {
+  bool _focused = false;
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(widget.borderRadius);
+    final fillColor = _hovered
+        ? widget.colors.hoverFill
+        : widget.colors.pillFill;
+
+    final interactiveButton = Material(
+      type: MaterialType.transparency,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (focused) {
+          if (_focused != focused) setState(() => _focused = focused);
+        },
+        child: InkWell(
+          focusNode: widget.focusNode,
+          onTap: widget.onPressed,
+          onHover: (hovered) {
+            if (_hovered != hovered) setState(() => _hovered = hovered);
+          },
+          borderRadius: radius,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          highlightColor: widget.colors.hoverFill,
+          splashColor: widget.colors.hoverFill,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: widget.minWidth,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: fillColor,
+                borderRadius: radius,
+                border: Border.all(
+                  color: _focused
+                      ? widget.colors.focusBorder
+                      : widget.colors.pillBorder,
+                  width: _focused ? 2 : 1,
+                ),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.horizontalPadding,
+                  vertical: 8,
+                ),
+                child: ExcludeSemantics(
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: widget.child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final tooltipOrButton =
+        (widget.tooltip == null || widget.tooltip!.isEmpty)
+        ? interactiveButton
+        : Tooltip(message: widget.tooltip, child: interactiveButton);
+
+    return Semantics(
+      label: widget.semanticLabel,
+      child: tooltipOrButton,
+    );
+  }
+}
+
+/// Reusable horizontal group for contextual page controls inside either the
+/// unified desktop header or standalone sub-bars.
+class ShellHeaderActionGroup extends StatelessWidget {
+  const ShellHeaderActionGroup({
+    super.key,
+    required this.children,
+    this.spacing = 8,
+  });
+
+  final List<Widget> children;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) SizedBox(width: spacing),
+          children[i],
+        ],
+      ],
+    );
+  }
+}
+
+/// Quiet, content-colored local page toolbar with explicit primary, secondary,
+/// and pinned trailing action slots for standalone/sub-route desktop views.
 class ShellPageToolbar extends StatelessWidget {
   const ShellPageToolbar({
     super.key,
     this.leading,
     required this.middle,
-    required this.trailing,
+    this.trailing = const <Widget>[],
     this.pinnedTrailing,
     this.semanticHeading,
     this.backgroundColor,
@@ -37,15 +169,9 @@ class ShellPageToolbar extends StatelessWidget {
     final borderColor = isDark
         ? AppTokens.cardBorderDark
         : theme.colorScheme.outlineVariant;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     Widget content = LayoutBuilder(
       builder: (context, constraints) {
-        final wrapSortSecondRow =
-            trailing.length > 1 &&
-            ((textScale >= 1.65 && constraints.maxWidth < 1040) ||
-                constraints.maxWidth < 680);
-
         final leadingSlot = leading == null
             ? null
             : ConstrainedBox(
@@ -53,53 +179,29 @@ class ShellPageToolbar extends StatelessWidget {
                 child: Center(child: leading),
               );
 
-        if (!wrapSortSecondRow) {
-          return Row(
-            children: [
-              if (leadingSlot != null) ...[
-                leadingSlot,
-                const SizedBox(width: 8),
-              ],
-              Expanded(child: middle),
-              const SizedBox(width: 12),
-              for (var i = 0; i < trailing.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                trailing[i],
-              ],
-            ],
-          );
-        }
-
-        final primaryAction = pinnedTrailing ?? trailing.last;
-        final secondaryActions = pinnedTrailing == null
-            ? trailing.sublist(0, trailing.length - 1)
-            : trailing.where((w) => !identical(w, pinnedTrailing)).toList();
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return Row(
           children: [
-            Row(
-              children: [
-                if (leadingSlot != null) ...[
-                  leadingSlot,
-                  const SizedBox(width: 8),
-                ],
-                Expanded(child: middle),
-                const SizedBox(width: 8),
-                primaryAction,
-              ],
-            ),
-            if (secondaryActions.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
+            if (leadingSlot != null) ...[
+              leadingSlot,
+              const SizedBox(width: 8),
+            ],
+            Expanded(child: middle),
+            if (trailing.isNotEmpty || pinnedTrailing != null)
+              const SizedBox(width: 12),
+            if (trailing.isNotEmpty)
+              Flexible(
+                flex: 0,
                 child: Wrap(
                   alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 8,
                   runSpacing: 8,
-                  children: secondaryActions,
+                  children: trailing,
                 ),
               ),
+            if (pinnedTrailing != null) ...[
+              if (trailing.isNotEmpty) const SizedBox(width: 8),
+              pinnedTrailing!,
             ],
           ],
         );

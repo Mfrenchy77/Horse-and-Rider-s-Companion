@@ -126,6 +126,54 @@ class _ResourcesItemState extends State<ResourcesItem> {
             )
           : const SizedBox.shrink();
 
+      final Widget? detailsToggleButton = widget.isResourceList
+          ? Transform.translate(
+              offset: const Offset(-8, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  button: true,
+                  expanded: _detailsExpanded,
+                  label: _detailsExpanded
+                      ? 'Hide details for ${resource.name ?? 'resource'}'
+                      : 'Show details for ${resource.name ?? 'resource'}',
+                  child: TextButton(
+                    key: Key('resourceDetailsToggle_$rowId'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 44),
+                      foregroundColor: muted,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                    ),
+                    onPressed: () =>
+                        setState(() => _detailsExpanded = !_detailsExpanded),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _detailsExpanded ? 'Hide details' : 'Details',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelLarge?.copyWith(color: muted),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          _detailsExpanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                          color: muted,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null;
+
       return DecoratedBox(
         decoration: BoxDecoration(
           color: widget.bandGradient == null ? widget.bandColor : null,
@@ -136,114 +184,47 @@ class _ResourcesItemState extends State<ResourcesItem> {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: Stack(
-            children: [
-              InkWell(
-                hoverColor: AppTokens.hoverOverlay(context),
-                highlightColor: AppTokens.pressOverlay(context),
-                focusColor: AppTokens.focusOverlay(context),
-                splashColor: AppTokens.pressOverlay(context),
-                onTap: isVideo
-                    ? () => cubit.openResource(url: resource.url)
-                    : openComments,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1120),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ResourceInfoBar(
-                          key: const Key('ResourceInfoBar'),
-                          resource: resourceForUi,
-                          fullBleed: true,
-                          isOpening: widget.isOpening,
-                          showSkillChips: _detailsExpanded,
-                          horizontalPadding: widget.horizontalPadding,
-                        ),
-                        if (widget.isResourceList) ...[
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              widget.horizontalPadding - 8,
-                              0,
-                              widget.horizontalPadding,
-                              _detailsExpanded ? 0 : 10,
-                            ),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Semantics(
-                                button: true,
-                                expanded: _detailsExpanded,
-                                label: _detailsExpanded
-                                    ? 'Hide details for ${resource.name ?? 'resource'}'
-                                    : 'Show details for ${resource.name ?? 'resource'}',
-                                child: TextButton(
-                                  key: Key('resourceDetailsToggle_$rowId'),
-                                  style: TextButton.styleFrom(
-                                    minimumSize: const Size(48, 44),
-                                    foregroundColor: muted,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 6,
-                                    ),
-                                  ),
-                                  onPressed: () => setState(
-                                    () => _detailsExpanded = !_detailsExpanded,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _detailsExpanded
-                                            ? 'Hide details'
-                                            : 'Details',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelLarge
-                                            ?.copyWith(color: muted),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        _detailsExpanded
-                                            ? Icons.keyboard_arrow_up_rounded
-                                            : Icons.keyboard_arrow_down_rounded,
-                                        size: 18,
-                                        color: muted,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (reducedMotion)
-                            expandedPanel
-                          else
-                            AnimatedSize(
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOutCubic,
-                              alignment: Alignment.topCenter,
-                              child: expandedPanel,
-                            ),
-                        ],
-                      ],
+          child: InkWell(
+            hoverColor: AppTokens.hoverOverlay(context),
+            highlightColor: AppTokens.pressOverlay(context),
+            focusColor: AppTokens.focusOverlay(context),
+            splashColor: AppTokens.pressOverlay(context),
+            onTap: isVideo
+                ? () => cubit.openResource(url: resource.url)
+                : openComments,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ResourceInfoBar(
+                      key: const Key('ResourceInfoBar'),
+                      resource: resourceForUi,
+                      fullBleed: true,
+                      isOpening: widget.isOpening,
+                      isNew: isNew,
+                      showSkillChips: _detailsExpanded,
+                      footerAction: detailsToggleButton,
+                      horizontalPadding: widget.horizontalPadding,
                     ),
-                  ),
+                    if (widget.isResourceList) ...[
+                      if (!_detailsExpanded) const SizedBox(height: 8),
+                      if (reducedMotion)
+                        expandedPanel
+                      else
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: expandedPanel,
+                        ),
+                    ],
+                  ],
                 ),
               ),
-              if (isNew)
-                const Positioned(
-                  top: 0,
-                  left: 0,
-                  child: IgnorePointer(
-                    child: CornerBanner(
-                      bannerColor: Colors.blue,
-                      elevation: 4,
-                      child: Text('New'),
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       );

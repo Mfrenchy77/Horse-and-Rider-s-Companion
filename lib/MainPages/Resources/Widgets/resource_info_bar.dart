@@ -53,6 +53,8 @@ class ResourceInfoBar extends StatefulWidget {
     this.fullBleed = false,
     this.isOpening = false,
     this.showSkillChips = true,
+    this.isNew = false,
+    this.footerAction,
     this.horizontalPadding,
   });
 
@@ -62,6 +64,8 @@ class ResourceInfoBar extends StatefulWidget {
   final bool fullBleed;
   final bool isOpening;
   final bool showSkillChips;
+  final bool isNew;
+  final Widget? footerAction;
   final double? horizontalPadding;
 
   /// Bounded in-memory cache of extracted Quill plain-text article snippets so
@@ -443,15 +447,68 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              title,
-                              maxLines: widget.fullBleed ? 3 : 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTokens.sectionTitleStyle(context)
-                                  .copyWith(
-                                    fontSize: titleFontSize,
-                                    height: 1.25,
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                Text(
+                                  title,
+                                  maxLines: widget.fullBleed ? 3 : 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTokens.sectionTitleStyle(context)
+                                      .copyWith(
+                                        fontSize: titleFontSize,
+                                        height: 1.25,
+                                      ),
+                                ),
+                                if (widget.fullBleed && widget.isNew)
+                                  DecoratedBox(
+                                    key: Key(
+                                      'resourceNewBadge_${resource.id ?? ''}',
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? AppTokens.coralAccent.withValues(
+                                              alpha: 0.18,
+                                            )
+                                          : Theme.of(
+                                              context,
+                                            ).colorScheme.primaryContainer,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? AppTokens.coralAccent.withValues(
+                                                alpha: 0.45,
+                                              )
+                                            : Theme.of(context)
+                                                  .colorScheme
+                                                  .primary
+                                                  .withValues(alpha: 0.35),
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      child: Text(
+                                        'New',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall
+                                            ?.copyWith(
+                                              color: isDark
+                                                  ? AppTokens.coralAccent
+                                                  : Theme.of(context)
+                                                        .colorScheme
+                                                        .onPrimaryContainer,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                    ),
                                   ),
+                              ],
                             ),
                             if (source.isNotEmpty) ...[
                               const SizedBox(height: 4),
@@ -603,6 +660,10 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                         ),
                       ),
                   ],
+                  if (widget.footerAction != null) ...[
+                    const SizedBox(height: 6),
+                    widget.footerAction!,
+                  ],
                   if (skillIds.isNotEmpty && widget.showSkillChips)
                     Builder(
                       builder: (context) {
@@ -692,7 +753,15 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
               ),
             );
 
-            final details = detailsContent;
+            final details = widget.fullBleed && !hasImage
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 780),
+                      child: detailsContent,
+                    ),
+                  )
+                : detailsContent;
 
             final layout = ResourceLayoutScope.of(context);
             return LayoutBuilder(

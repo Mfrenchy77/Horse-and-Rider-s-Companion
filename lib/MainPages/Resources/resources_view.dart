@@ -47,6 +47,9 @@ class _ResourcesViewState extends State<ResourcesView> {
     );
 
     return Scaffold(
+      floatingActionButtonLocation: const _ContentAlignedEndFloatFabLocation(
+        maxContentWidth: 1200,
+      ),
       floatingActionButton: ValueListenableBuilder<bool>(
         valueListenable: ResourcesSpotlightTour.isTourActive,
         builder: (context, tourActive, child) => KeyedSubtree(
@@ -107,5 +110,31 @@ class _ResourcesViewState extends State<ResourcesView> {
         ),
       ),
     );
+  }
+}
+
+/// Aligns the end-float FAB inside the centered desktop reading band on wide
+/// screens while matching [FloatingActionButtonLocation.endFloat] below it.
+class _ContentAlignedEndFloatFabLocation
+    extends StandardFabLocation
+    with FabFloatOffsetY {
+  const _ContentAlignedEndFloatFabLocation({required this.maxContentWidth});
+
+  final double maxContentWidth;
+
+  @override
+  double getOffsetX(
+    ScaffoldPrelayoutGeometry scaffoldGeometry,
+    double adjustment,
+  ) {
+    final screenWidth = scaffoldGeometry.scaffoldSize.width;
+    final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
+    if (screenWidth <= maxContentWidth) {
+      return FloatingActionButtonLocation.endFloat
+          .getOffset(scaffoldGeometry)
+          .dx;
+    }
+    final contentRight = (screenWidth + maxContentWidth) / 2;
+    return contentRight - fabWidth - 24 + adjustment;
   }
 }

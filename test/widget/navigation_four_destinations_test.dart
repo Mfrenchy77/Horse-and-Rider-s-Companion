@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
+import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shell_page_toolbar.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
@@ -21,6 +22,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_page.dar
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/Guest/guest_profile.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/HorseProfile/horse_profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/RiderProfile/profile_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_editor_page.dart';
@@ -42,6 +44,7 @@ import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:super_banners/super_banners.dart';
 
 import '../support/visual_test_helpers.dart';
 
@@ -1218,9 +1221,24 @@ void main() {
         expect(find.byType(DesktopTopNavigationBar), findsNothing);
       }
 
-      // Desktop widths >= 900 show DesktopTopNavigationBar with wordmark.
+      // Desktop widths >= 900 show DesktopTopNavigationBar. Guest Home
+      // integrates its compact action pair into the center slot (compact
+      // shield at 900px, full wordmark from 1024px+); unmigrated branches like
+      // SkillTree fit the full wordmark starting at 900px.
+      tester.view.physicalSize = const Size(900, 800);
+      await tester.pumpWidget(buildApp(router));
+      await pumpFrames(tester);
+      expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      router.go(SkillTreePage.path);
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
+      expect(find.byKey(const Key('desktopTopNavLogo')), findsOneWidget);
+      router.go(ProfilePage.path);
+      await pumpFrames(tester);
+
       for (final size in const [
-        Size(900, 800),
         Size(1024, 768),
         Size(1280, 800),
         Size(1440, 900),
@@ -1436,15 +1454,34 @@ void main() {
         ResourcesPage.path,
       );
 
-      // Only one branded header (DesktopTopNavigationBar); no ThemedAppBar or
-      // redundant "Resources" title in ShellPageToolbar.
+      // One unified branded header (DesktopTopNavigationBar): no ThemedAppBar,
+      // no second ShellPageToolbar band, and no redundant "Resources" title.
       expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
       expect(find.byType(ThemedAppBar), findsNothing);
-      expect(find.byType(ShellPageToolbar), findsOneWidget);
+      expect(find.byType(ShellPageToolbar), findsNothing);
       expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
       expect(find.byKey(const Key('ResourcesTitle')), findsNothing);
-      expect(find.byKey(const Key('resourcesSortControl')), findsOneWidget);
-      expect(find.byKey(const Key('resourcesOverflowMenu')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DesktopTopNavigationBar),
+          matching: find.byKey(const Key('appBarSearchButton')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DesktopTopNavigationBar),
+          matching: find.byKey(const Key('resourcesSortControl')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DesktopTopNavigationBar),
+          matching: find.byKey(const Key('resourcesOverflowMenu')),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(GuestSpotlightTour.resourcesHeaderKey), findsOneWidget);
 
       // Open Search, type query, resize below 900 and back above 900 -> stays.
@@ -1467,7 +1504,7 @@ void main() {
       tester.view.physicalSize = const Size(1280, 800);
       await pumpFrames(tester);
       expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
-      expect(find.byType(ShellPageToolbar), findsOneWidget);
+      expect(find.byType(ShellPageToolbar), findsNothing);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller?.text,
         'Balanced',
@@ -1828,9 +1865,13 @@ void main() {
       await pumpFrames(tester);
       expect(appCubit.state.isSearch, isFalse);
       expect(appCubit.state.resourceSearchQuery, isEmpty);
+      final searchOpener = find.byKey(const Key('appBarSearchButton'));
+      expect(searchOpener, findsOneWidget);
       expect(
-        Focus.of(tester.element(find.text('Search resources…'))).hasFocus,
-        isTrue,
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<ShellChromePillButton>()
+            ?.key,
+        const Key('appBarSearchButton'),
       );
 
       // Root Back in top bar jumps straight to Profile/Home root (not /Settings).
@@ -2267,6 +2308,293 @@ void main() {
       await tester.tap(backBtn);
       await pumpFrames(tester);
       expect(router.routeInformationProvider.value.uri.path, ProfilePage.path);
+    },
+  );
+
+  testWidgets(
+    'Increment 2: unified desktop header (~70px) integrates Resources Search '
+    'inline & continuation strip, Autocomplete, Dictionary shortcut, Sort, '
+    'Overflow, and refined full-screen Resources layout',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1440, 900);
+
+      final freshResource = Resource(
+        id: 'fresh-res',
+        name: 'Supple Shoulder-In Prep',
+        description:
+            'Short gymnastic preparation along the arena wall with quiet '
+            'rein contact.',
+        type: ResourceType.article,
+        lastEditBy: 'Morgan',
+        lastEditDate: DateTime.now().toUtc().subtract(const Duration(hours: 3)),
+      );
+      final olderResource = Resource(
+        id: 'older-res',
+        name: 'Relaxed Arena Walk',
+        description: 'Build steady four-beat walk rhythm before work.',
+        type: ResourceType.video,
+        lastEditBy: 'Taylor',
+        lastEditDate: DateTime.utc(2026, 11, 2),
+      );
+      when(
+        resourcesRepo.getResources,
+      ).thenAnswer((_) => Stream.value([freshResource, olderResource]));
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isGuest: false,
+          user: const auth.User(
+            id: 'rider-1',
+            name: 'Alex',
+            email: 'alex@example.com',
+          ),
+          usersProfile: RiderProfile(
+            id: 'rider-1',
+            name: 'Alex',
+            email: 'alex@example.com',
+          ),
+          resources: [freshResource, olderResource],
+          hasResourceCatalogue: true,
+        ),
+      );
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      router.go(ResourcesPage.path);
+      await pumpFrames(tester);
+
+      // 1. Unified single header at ~70px, no ThemedAppBar or ShellPageToolbar.
+      final barRect = tester.getRect(find.byType(DesktopTopNavigationBar));
+      expect(barRect.height, inInclusiveRange(66.0, 74.0));
+      expect(find.byType(ThemedAppBar), findsNothing);
+      expect(find.byType(ShellPageToolbar), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(DesktopTopNavigationBar),
+          matching: find.text('Search resources…'),
+        ),
+        findsOneWidget,
+      );
+
+      // Center tools sit between brand wordmark and navigation items.
+      final brandRect = tester.getRect(
+        find.byKey(const Key('desktopTopNavWordmark')),
+      );
+      final toolsRect = tester.getRect(
+        find.byKey(GuestSpotlightTour.resourcesHeaderKey),
+      );
+      final nav0Rect = tester.getRect(
+        find.byKey(const Key('desktopNavDestination_0')),
+      );
+      expect(toolsRect.left, greaterThanOrEqualTo(brandRect.right));
+      expect(toolsRect.right, lessThanOrEqualTo(nav0Rect.left));
+
+      // 2. Full-screen Resources refinements at 1440px & 1920px:
+      // Inline New pill beside title, no viewport-edge CornerBanner, Details
+      // directly beneath description inside text column, and aligned FAB.
+      expect(find.text('New'), findsOneWidget);
+      final newBadgeRect = tester.getRect(
+        find.byKey(const Key('resourceNewBadge_fresh-res')),
+      );
+      final titleRect = tester.getRect(find.text('Supple Shoulder-In Prep'));
+      expect(newBadgeRect.left, greaterThan(titleRect.right - 2));
+      expect(find.byType(CornerBanner), findsNothing);
+      expect(newBadgeRect.left, lessThan(800));
+
+      final descRect = tester.getRect(
+        find.text(
+          'Short gymnastic preparation along the arena wall with quiet rein '
+          'contact.',
+        ),
+      );
+      final detailsRect = tester.getRect(
+        find.byKey(const Key('resourceDetailsToggle_fresh-res')),
+      );
+      expect(detailsRect.top, greaterThanOrEqualTo(descRect.bottom - 1));
+      expect((detailsRect.left - descRect.left).abs(), lessThanOrEqualTo(24));
+
+      // Signed-in FAB on 1920px stays aligned within 1200px content band.
+      tester.view.physicalSize = const Size(1920, 1080);
+      await pumpFrames(tester);
+      final fabRect = tester.getRect(find.byType(FloatingActionButton));
+      const contentRightEdge = (1920.0 + 1200.0) / 2.0; // 1560.0
+      expect(fabRect.right, lessThanOrEqualTo(contentRightEdge));
+      expect(fabRect.right, greaterThan(1480));
+
+      // 3. Open inline Search at 1280x800: fits inside ~70px single bar.
+      tester.view.physicalSize = const Size(1280, 800);
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('appBarSearchButton')));
+      await pumpFrames(tester);
+      final expanded1280Bar = tester.getRect(
+        find.byType(DesktopTopNavigationBar),
+      );
+      expect(expanded1280Bar.height, inInclusiveRange(66.0, 74.0));
+      expect(
+        find.descendant(
+          of: find.byType(DesktopTopNavigationBar),
+          matching: find.byKey(const Key('resourcesSearchTitle')),
+        ),
+        findsOneWidget,
+      );
+
+      // Type query -> Autocomplete shows + Dictionary shortcut routes cleanly.
+      await tester.enterText(find.byType(TextField), 'Supple');
+      await pumpFrames(tester);
+      expect(find.text('Supple Shoulder-In Prep'), findsWidgets);
+
+      // Resize to 900x800 -> integrates same-gradient continuation strip.
+      tester.view.physicalSize = const Size(900, 800);
+      await pumpFrames(tester);
+      final stripBar = tester.getRect(find.byType(DesktopTopNavigationBar));
+      expect(stripBar.height, greaterThan(95));
+      expect(find.byKey(const Key('resourcesSearchTitle')), findsOneWidget);
+
+      // Dictionary shortcut opens /Dictionary?q=Supple and Back returns cleanly.
+      await tester.tap(find.byTooltip('Search Dictionary'));
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        DictionaryPage.path,
+      );
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters['q'],
+        'Supple',
+      );
+      await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+      await pumpFrames(tester);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+
+      // Clear search via Escape returns focus to opener cleanly.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      expect(appCubit.state.isSearch, isFalse);
+
+      // Sort & Overflow open cleanly inside unified header.
+      await tester.tap(find.byKey(const Key('resourcesSortControl')));
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('resources_sort_dialog')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('resourcesOverflowMenu')));
+      await pumpFrames(tester);
+      expect(
+        find.byKey(const Key('resourcesMenuAddResource')),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(10, 400));
+      await pumpFrames(tester);
+
+      // Light ClassicBlueGray theme & 2.0x text render cleanly without errors.
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        buildApp(router, theme: mainThemeLight, textScale: 2),
+      );
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Increment 2: unified desktop header integrates Guest Home actions, '
+    'measures 2.0x wordmark threshold, preserves needsProfile & <900px '
+    'chrome, and keeps unmigrated branches untouched',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.devicePixelRatio = 1;
+
+      final router = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(router.dispose);
+
+      // 1. 1280x800 Guest Home: one unified bar (~70px), no duplicate AppTitle,
+      // updated welcome copy, and Search profiles + Take a tour in center slot.
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      expect(find.byType(GuestProfile), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(DesktopTopNavigationBar)).height,
+        inInclusiveRange(66.0, 74.0),
+      );
+      expect(find.byType(ThemedAppBar), findsNothing);
+      expect(find.byKey(const Key('guestAppBarWordmark')), findsNothing);
+      expect(find.byType(AppTitle), findsNothing);
+      expect(
+        find.text('Build practical skills with your horse.'),
+        findsOneWidget,
+      );
+      expect(find.text('Search profiles'), findsOneWidget);
+      expect(find.text('Take a tour'), findsOneWidget);
+
+      // Exact 2.0x full-wordmark threshold on unified Guest Home (~1123px with
+      // 104px compact center slot + 21px nav labels + full wordmark).
+      tester.view.physicalSize = const Size(1100, 800);
+      await tester.pumpWidget(
+        buildApp(router, theme: mainThemeDark, textScale: 2),
+      );
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('desktopTopNavCompactLogo')), findsOneWidget);
+      tester.view.physicalSize = const Size(1130, 800);
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('desktopTopNavWordmark')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Below 900px restores phone AppBar wordmark + BottomNavigationBar.
+      tester.view.physicalSize = const Size(820, 800);
+      await tester.pumpWidget(buildApp(router, theme: mainThemeDark));
+      await pumpFrames(tester);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byKey(const Key('guestAppBarWordmark')), findsOneWidget);
+
+      // 2. Unmigrated branches (Skill Tree, Dictionary) and nested Settings
+      // have zero leaked center controls from Guest or Resources.
+      tester.view.physicalSize = const Size(1280, 800);
+      await pumpFrames(tester);
+      router.go(SkillTreePage.path);
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('GuestSearchButton')), findsNothing);
+      expect(find.byKey(const Key('appBarSearchButton')), findsNothing);
+      router.go(DictionaryPage.path);
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('GuestSearchButton')), findsNothing);
+      expect(find.byKey(const Key('appBarSearchButton')), findsNothing);
+      unawaited(router.push('/Settings'));
+      await pumpFrames(tester);
+      expect(find.byKey(const Key('GuestSearchButton')), findsNothing);
+      expect(find.byKey(const Key('appBarSearchButton')), findsNothing);
+
+      // 3. needsProfile signed-in state keeps its onboarding prompt cleanly.
+      router.go(ProfilePage.path);
+      await pumpFrames(tester);
+      appCubit.emit(
+        appCubit.state.copyWith(
+          isGuest: false,
+          user: const auth.User(
+            id: 'new-rider',
+            name: 'Sam',
+            email: 'sam@example.com',
+          ),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.text('Set up your rider profile'), findsOneWidget);
+      expect(find.byType(ThemedAppBar), findsNothing);
+      expect(find.text('Search profiles'), findsOneWidget);
     },
   );
 }

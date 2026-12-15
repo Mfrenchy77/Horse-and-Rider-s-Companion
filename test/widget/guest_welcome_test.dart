@@ -95,14 +95,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
+      // On desktop (>= 900), branding lives once in DesktopTopNavigationBar
+      // while Guest Search & Tutorial pills share the unified center slot.
       expect(find.byType(GuestProfile), findsOneWidget);
-      expect(find.byKey(const Key('guestAppBarWordmark')), findsOneWidget);
-      expect(find.byType(AppTitle), findsOneWidget);
+      expect(find.byKey(const Key('guestAppBarWordmark')), findsNothing);
+      expect(find.byType(AppTitle), findsNothing);
       expect(find.text('Welcome'), findsNothing);
       expect(find.byKey(const Key('GuestSearchButton')), findsOneWidget);
       expect(find.byKey(const Key('GuestTutorialButton')), findsOneWidget);
       expect(find.byKey(const Key('guestWelcomeCard')), findsOneWidget);
-      final welcomeTitle = find.text('Welcome to Horse & Rider’s Companion.');
+      final welcomeTitle = find.text('Build practical skills with your horse.');
       expect(welcomeTitle, findsOneWidget);
       expect(find.byKey(const Key('guestCreateAccount')), findsOneWidget);
       expect(find.byKey(const Key('guestSignIn')), findsOneWidget);
@@ -178,10 +180,13 @@ void main() {
         findsOneWidget,
       );
 
-      // Return to GuestProfile on mobile layout: 1-column vertical stack.
+      // Return to GuestProfile on mobile layout: 1-column vertical stack
+      // with its mobile ThemedAppBar & wordmark restored.
       tester.view.physicalSize = const Size(420, 840);
       router.goNamed(ProfilePage.name);
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('guestAppBarWordmark')), findsOneWidget);
+      expect(find.byType(AppTitle), findsOneWidget);
 
       expect(
         tester.getTopLeft(skillsCard).dy,

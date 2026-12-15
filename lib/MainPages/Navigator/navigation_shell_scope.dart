@@ -5,6 +5,97 @@ import 'package:flutter/widgets.dart';
 
 typedef ShellBackHandler = FutureOr<bool> Function();
 
+/// Responsive density chosen for a page's contextual tools inside the unified
+/// desktop header based on live measured available center width.
+enum ShellHeaderLayoutMode { preferred, compact, compactWithStrip }
+
+/// High-contrast foreground and translucent pill colors derived from the active
+/// `DesktopTopNavigationBar` gradient chrome.
+class ShellHeaderChromeColors {
+  const ShellHeaderChromeColors({
+    required this.foreground,
+    required this.mutedForeground,
+    required this.accent,
+    required this.pillFill,
+    required this.pillBorder,
+    required this.hoverFill,
+    required this.focusBorder,
+    required this.inputFill,
+    required this.inputBorder,
+  });
+
+  final Color foreground;
+  final Color mutedForeground;
+  final Color accent;
+  final Color pillFill;
+  final Color pillBorder;
+  final Color hoverFill;
+  final Color focusBorder;
+  final Color inputFill;
+  final Color inputBorder;
+}
+
+typedef ShellHeaderSlotBuilder = Widget Function(
+  BuildContext context,
+  ShellHeaderLayoutMode mode,
+  ShellHeaderChromeColors colors,
+);
+
+typedef ShellHeaderStripBuilder = Widget Function(
+  BuildContext context,
+  ShellHeaderChromeColors colors,
+);
+
+/// Declarative configuration contributed by a migrated page for the center
+/// contextual slot of the unified desktop header.
+class ShellHeaderSlotConfig {
+  const ShellHeaderSlotConfig({
+    required this.preferredWidth,
+    required this.compactWidth,
+    required this.builder,
+    this.expandedInlineMinWidth = 352,
+    this.expandedSearchActive = false,
+    this.expandedStripBuilder,
+    this.semanticHeading,
+    this.revisionKey,
+  });
+
+  final double preferredWidth;
+  final double compactWidth;
+  final double expandedInlineMinWidth;
+  final bool expandedSearchActive;
+  final ShellHeaderSlotBuilder builder;
+  final ShellHeaderStripBuilder? expandedStripBuilder;
+  final String? semanticHeading;
+  final Object? revisionKey;
+
+  bool sameLayoutSignature(ShellHeaderSlotConfig other) =>
+      preferredWidth == other.preferredWidth &&
+      compactWidth == other.compactWidth &&
+      expandedInlineMinWidth == other.expandedInlineMinWidth &&
+      expandedSearchActive == other.expandedSearchActive &&
+      semanticHeading == other.semanticHeading &&
+      revisionKey == other.revisionKey;
+}
+
+class _ScopedHeaderSlotEntry {
+  const _ScopedHeaderSlotEntry({
+    required this.token,
+    required this.config,
+    this.branchIndex,
+    this.routeToken,
+    this.accountKey,
+    this.isAlive,
+  });
+
+  final Object token;
+  final ShellHeaderSlotConfig config;
+  final int? branchIndex;
+  final Object? routeToken;
+  final String? accountKey;
+  final bool Function()? isAlive;
+}
+
 /// Change notifier signaled whenever any observed shell or branch [Navigator]
 /// pushes, pops, replaces, or removes a route.
 class ShellNavigationNotifier extends ChangeNotifier {
@@ -123,6 +214,7 @@ class NavigationBranchScope extends InheritedWidget {
 class ShellTopBarController extends ChangeNotifier {
   final List<_ScopedBackEntry> _backHandlers = [];
   final List<_ScopedDrawerEntry> _drawerToggles = [];
+  final List<_ScopedHeaderSlotEntry> _headerSlots = [];
 
   int _activeBranchIndex = 0;
   Object? _activeRouteToken;
@@ -147,6 +239,7 @@ class ShellTopBarController extends ChangeNotifier {
         accountChanged;
 
     final previousHasDrawer = hasDrawerToggle;
+    final previousSlotEntry = _activeHeaderSlotEntry();
     _activeBranchIndex = branchIndex;
     _activeRouteToken = routeToken;
     _activeAccountKey = accountKey;
@@ -158,12 +251,22 @@ class ShellTopBarController extends ChangeNotifier {
       _drawerToggles.removeWhere(
         (entry) => entry.accountKey != null && entry.accountKey != accountKey,
       );
+      _headerSlots.removeWhere(
+        (entry) => entry.accountKey != null && entry.accountKey != accountKey,
+      );
     }
     _pruneDeadEntries();
 
     final nextHasDrawer = hasDrawerToggle;
+    final nextSlotEntry = _activeHeaderSlotEntry();
+    final slotChanged =
+        !identical(previousSlotEntry?.token, nextSlotEntry?.token) ||
+        previousSlotEntry?.config.revisionKey !=
+            nextSlotEntry?.config.revisionKey;
     if (contextChanged &&
-        (previousHasDrawer != nextHasDrawer || accountChanged)) {
+        (previousHasDrawer != nextHasDrawer ||
+            accountChanged ||
+            slotChanged)) {
       _safeNotifyListeners();
     }
   }
@@ -190,6 +293,9 @@ class ShellTopBarController extends ChangeNotifier {
       (entry) => entry.isAlive != null && !entry.isAlive!(),
     );
     _drawerToggles.removeWhere(
+      (entry) => entry.isAlive != null && !entry.isAlive!(),
+    );
+    _headerSlots.removeWhere(
       (entry) => entry.isAlive != null && !entry.isAlive!(),
     );
   }
@@ -338,11 +444,90 @@ class ShellTopBarController extends ChangeNotifier {
     }
   }
 
+  _ScopedHeaderSlotEntry? _activeHeaderSlotEntry() {
+    _pruneDeadEntries();
+    for (var i = _headerSlots.length - 1; i >= 0; i--) {
+      final entry = _headerSlots[i];
+      if (_matchesScope(
+        branchIndex: entry.branchIndex,
+        routeToken: entry.routeToken,
+        accountKey: entry.accountKey,
+      )) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  ShellHeaderSlotConfig? get activeHeaderSlot =>
+      _activeHeaderSlotEntry()?.config;
+
+  void registerHeaderSlot(
+    Object token,
+    ShellHeaderSlotConfig config, {
+    int? branchIndex,
+    Object? routeToken,
+    String? accountKey,
+    bool Function()? isAlive,
+  }) {
+    if (_disposed) return;
+    _ScopedHeaderSlotEntry? existing;
+    for (final entry in _headerSlots) {
+      if (identical(entry.token, token)) {
+        existing = entry;
+        break;
+      }
+    }
+    final changed =
+        existing == null ||
+        existing.branchIndex != branchIndex ||
+        !identical(existing.routeToken, routeToken) ||
+        existing.accountKey != accountKey ||
+        !existing.config.sameLayoutSignature(config);
+
+    _headerSlots.removeWhere((entry) => identical(entry.token, token));
+    _headerSlots.add(
+      _ScopedHeaderSlotEntry(
+        token: token,
+        config: config,
+        branchIndex: branchIndex,
+        routeToken: routeToken,
+        accountKey: accountKey,
+        isAlive: isAlive,
+      ),
+    );
+    if (changed &&
+        _matchesScope(
+          branchIndex: branchIndex,
+          routeToken: routeToken,
+          accountKey: accountKey,
+        )) {
+      _safeNotifyListeners();
+    }
+  }
+
+  void unregisterHeaderSlot(Object token) {
+    final previous = _activeHeaderSlotEntry();
+    final removedCountBefore = _headerSlots.length;
+    _headerSlots.removeWhere((entry) => identical(entry.token, token));
+    if (removedCountBefore != _headerSlots.length &&
+        identical(previous?.token, token)) {
+      _safeNotifyListeners();
+    }
+  }
+
+  void refreshHeaderSlot() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;
     _backHandlers.clear();
     _drawerToggles.clear();
+    _headerSlots.clear();
     super.dispose();
   }
 }
@@ -439,6 +624,35 @@ class _ScopedShellTopBarController extends ShellTopBarController {
 
   @override
   void toggleDrawer() => _delegate.toggleDrawer();
+
+  @override
+  ShellHeaderSlotConfig? get activeHeaderSlot => _delegate.activeHeaderSlot;
+
+  @override
+  void registerHeaderSlot(
+    Object token,
+    ShellHeaderSlotConfig config, {
+    int? branchIndex,
+    Object? routeToken,
+    String? accountKey,
+    bool Function()? isAlive,
+  }) {
+    _delegate.registerHeaderSlot(
+      token,
+      config,
+      branchIndex: branchIndex ?? this.branchIndex,
+      routeToken: routeToken ?? this.routeToken,
+      accountKey: accountKey ?? this.accountKey,
+      isAlive: isAlive ?? this.isAlive,
+    );
+  }
+
+  @override
+  void unregisterHeaderSlot(Object token) =>
+      _delegate.unregisterHeaderSlot(token);
+
+  @override
+  void refreshHeaderSlot() => _delegate.refreshHeaderSlot();
 
   @override
   void addListener(VoidCallback listener) => _delegate.addListener(listener);

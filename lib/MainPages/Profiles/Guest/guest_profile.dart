@@ -6,47 +6,220 @@ import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/profile_search_button.dart';
+import 'package:horseandriderscompanion/CommonWidgets/shell_page_toolbar.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/EditProfileDialog/edit_rider_profile_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Profiles/Dialogs/ProfileSearchDialog/profile_search_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
-class GuestProfile extends StatelessWidget {
+class GuestProfile extends StatefulWidget {
   const GuestProfile({super.key});
 
   @override
+  State<GuestProfile> createState() => _GuestProfileState();
+}
+
+class _GuestProfileState extends State<GuestProfile> {
+  final Object _headerSlotToken = Object();
+  ShellTopBarController? _shellController;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextController = NavigationShellScope.controllerOf(context);
+    if (!identical(_shellController, nextController)) {
+      _shellController?.unregisterHeaderSlot(_headerSlotToken);
+      _shellController = nextController;
+    }
+  }
+
+  @override
+  void dispose() {
+    _shellController?.unregisterHeaderSlot(_headerSlotToken);
+    super.dispose();
+  }
+
+  void _openProfileSearch() {
+    if (!mounted) return;
+    showAppGlassDialog<void>(
+      context: context,
+      builder: (_) => ProfileSearchDialog(
+        homeContext: context,
+        key: const Key('ProfileSearchDialog'),
+      ),
+    );
+  }
+
+  void _startGuestTutorial() {
+    if (!mounted) return;
+    if (GuestSpotlightTour.skillTreeNavKey.currentContext != null) {
+      GuestSpotlightTour.start(context);
+    } else {
+      context.read<AppCubit>().showOnboardingNow();
+    }
+  }
+
+  double _measureLabelWidth(
+    BuildContext context,
+    String text,
+    TextStyle? style,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return painter.width;
+  }
+
+  void _syncDesktopHeaderSlot(BuildContext context, AppState state) {
+    final controller = _shellController;
+    if (controller == null) return;
+
+    final theme = Theme.of(context);
+    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final searchPillWidth =
+        _measureLabelWidth(context, 'Search profiles', labelStyle) + 64;
+    final tourPillWidth =
+        _measureLabelWidth(context, 'Take a tour', labelStyle) + 64;
+    final preferredWidth = searchPillWidth + 8 + tourPillWidth;
+    const compactWidth = 48.0 + 8.0 + 48.0;
+
+    controller.registerHeaderSlot(
+      _headerSlotToken,
+      ShellHeaderSlotConfig(
+        preferredWidth: preferredWidth,
+        compactWidth: compactWidth,
+        semanticHeading: 'Home',
+        revisionKey: (state.isGuest, state.user.isNotEmpty, textScale),
+        builder: (headerContext, mode, colors) => LayoutBuilder(
+          builder: (layoutContext, constraints) {
+            final liveLabelStyle = Theme.of(
+              layoutContext,
+            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600);
+            final livePreferredWidth =
+                _measureLabelWidth(
+                  layoutContext,
+                  'Search profiles',
+                  liveLabelStyle,
+                ) +
+                _measureLabelWidth(
+                  layoutContext,
+                  'Take a tour',
+                  liveLabelStyle,
+                ) +
+                128 +
+                8;
+            final isCompact =
+                mode != ShellHeaderLayoutMode.preferred ||
+                constraints.maxWidth < livePreferredWidth;
+            return ShellHeaderActionGroup(
+              children: [
+                ShellChromePillButton(
+                  key: const Key('GuestSearchButton'),
+                  colors: colors,
+                  semanticLabel: 'Search For Horse/Rider Profiles',
+                  tooltip: 'Search For Horse/Rider Profiles',
+                  horizontalPadding: isCompact ? 10 : 12,
+                  onPressed: _openProfileSearch,
+                  child: isCompact
+                      ? Icon(Icons.search, size: 20, color: colors.foreground)
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.search, size: 18, color: colors.accent),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Search profiles',
+                              maxLines: 1,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: colors.foreground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+                ShellChromePillButton(
+                  key: const Key('GuestTutorialButton'),
+                  colors: colors,
+                  semanticLabel: 'Tutorial',
+                  tooltip: 'Tutorial',
+                  horizontalPadding: isCompact ? 10 : 12,
+                  onPressed: _startGuestTutorial,
+                  child: isCompact
+                      ? Icon(Icons.school, size: 20, color: colors.foreground)
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.school, size: 18, color: colors.accent),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Take a tour',
+                              maxLines: 1,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: colors.foreground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final usesTopNavigation = NavigationShellScope.usesTopNavigationOf(
+      context,
+    );
     final state = context.watch<AppCubit>().state;
+    _syncDesktopHeaderSlot(context, state);
+
     final needsProfile = !state.isGuest && state.user.isNotEmpty;
     final theme = Theme.of(context);
     final isCompact = MediaQuery.sizeOf(context).width < 600;
 
     return Scaffold(
-      appBar: ThemedAppBar(
-        title: Semantics(
-          label: "Horse & Rider's Companion",
-          child: const AppTitle(key: Key('guestAppBarWordmark')),
-        ),
-        actions: [
-          const ProfileSearchButton(key: Key('GuestSearchButton')),
-          IconButton(
-            key: const Key('GuestTutorialButton'),
-            tooltip: 'Tutorial',
-            icon: const Icon(Icons.school),
-            onPressed: () {
-              if (GuestSpotlightTour.skillTreeNavKey.currentContext != null) {
-                GuestSpotlightTour.start(context);
-              } else {
-                context.read<AppCubit>().showOnboardingNow();
-              }
-            },
-          ),
-        ],
-      ),
+      appBar: usesTopNavigation
+          ? null
+          : ThemedAppBar(
+              title: Semantics(
+                label: "Horse & Rider's Companion",
+                child: const AppTitle(key: Key('guestAppBarWordmark')),
+              ),
+              actions: [
+                const ProfileSearchButton(key: Key('GuestSearchButton')),
+                Semantics(
+                  label: 'Tutorial',
+                  child: IconButton(
+                    key: const Key('GuestTutorialButton'),
+                    tooltip: 'Tutorial',
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    icon: const Icon(Icons.school),
+                    onPressed: _startGuestTutorial,
+                  ),
+                ),
+              ],
+            ),
       body: SizedBox.expand(
         child: AppScaffoldBackdrop(
           child: SingleChildScrollView(
@@ -73,7 +246,7 @@ class GuestProfile extends StatelessWidget {
                           Text(
                             needsProfile
                                 ? 'Set up your rider profile'
-                                : 'Welcome to Horse & Rider’s Companion.',
+                                : 'Build practical skills with your horse.',
                             style: AppTokens.sectionTitleStyle(
                               context,
                             ).copyWith(fontSize: isCompact ? 22 : 26),

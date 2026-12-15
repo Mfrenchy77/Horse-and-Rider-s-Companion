@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 class ResourcesSearchTitle extends StatefulWidget {
@@ -12,10 +13,12 @@ class ResourcesSearchTitle extends StatefulWidget {
     super.key,
     this.showWordmarkWhenClosed = true,
     this.onEscapeClosed,
+    this.chromeColors,
   });
 
   final bool showWordmarkWhenClosed;
   final VoidCallback? onEscapeClosed;
+  final ShellHeaderChromeColors? chromeColors;
 
   @override
   State<ResourcesSearchTitle> createState() => _ResourcesSearchTitleState();
@@ -23,6 +26,25 @@ class ResourcesSearchTitle extends StatefulWidget {
 
 class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
   bool _didSeedAutocomplete = false;
+  FocusNode? _activeFocusNode;
+
+  @override
+  void deactivate() {
+    _activeFocusNode?.canRequestFocus = false;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _activeFocusNode?.canRequestFocus = true;
+  }
+
+  @override
+  void dispose() {
+    _activeFocusNode = null;
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +54,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
 
         if (!state.isSearch) {
           _didSeedAutocomplete = false;
+          _activeFocusNode = null;
           if (!widget.showWordmarkWhenClosed) return const SizedBox.shrink();
           return const AppTitle(key: Key('ResourcesTitle'));
         }
@@ -67,30 +90,45 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
           // ShellPageToolbar.
           fieldViewBuilder:
               (context, textController, focusNode, onFieldSubmitted) {
+                _activeFocusNode = focusNode;
                 if (!_didSeedAutocomplete) {
                   _didSeedAutocomplete = true;
-                  if (textController.text.isNotEmpty) {
-                    SchedulerBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-                      focusNode.requestFocus();
-                      final current = textController.text;
-                      if (current.isNotEmpty) {
-                        textController
-                          ..selection = const TextSelection.collapsed(offset: 0)
-                          ..selection = TextSelection.collapsed(
-                            offset: current.length,
-                          );
-                      }
-                    });
-                  }
+                  SchedulerBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    focusNode.requestFocus();
+                    final current = textController.text;
+                    if (current.isNotEmpty) {
+                      textController
+                        ..selection = const TextSelection.collapsed(offset: 0)
+                        ..selection = TextSelection.collapsed(
+                          offset: current.length,
+                        );
+                    }
+                  });
                 }
 
                 final theme = Theme.of(context);
                 final isDark = theme.brightness == Brightness.dark;
                 final fieldTheme = AppTokens.withSelectionFields(theme);
-                final fillColor = isDark
-                    ? AppTokens.midnightInputFill
-                    : theme.colorScheme.surface;
+                final chrome = widget.chromeColors;
+                final fillColor = chrome?.inputFill ??
+                    (isDark
+                        ? AppTokens.midnightInputFill
+                        : theme.colorScheme.surface);
+                final borderSide = BorderSide(
+                  color: chrome?.inputBorder ?? Colors.transparent,
+                );
+                final focusedBorder = chrome != null
+                    ? OutlineInputBorder(
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(40),
+                        ),
+                        borderSide: BorderSide(
+                          color: chrome.focusBorder,
+                          width: 2,
+                        ),
+                      )
+                    : fieldTheme.inputDecorationTheme.focusedBorder;
 
                 return CallbackShortcuts(
                   bindings: <ShortcutActivator, VoidCallback>{
@@ -106,6 +144,12 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                     controller: textController,
                     focusNode: focusNode,
                     autofocus: true,
+                    style: chrome == null
+                        ? null
+                        : theme.textTheme.bodyMedium?.copyWith(
+                            color: chrome.foreground,
+                          ),
+                    cursorColor: chrome?.focusBorder,
                     textInputAction: TextInputAction.search,
                     keyboardType: TextInputType.text,
                     onChanged: (q) =>
@@ -119,8 +163,18 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                       filled: true,
                       fillColor: fillColor,
                       hintText: 'Search Resources',
-                      focusedBorder:
-                          fieldTheme.inputDecorationTheme.focusedBorder,
+                      hintStyle: chrome == null
+                          ? null
+                          : TextStyle(color: chrome.mutedForeground),
+                      enabledBorder: chrome == null
+                          ? null
+                          : OutlineInputBorder(
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(40),
+                              ),
+                              borderSide: borderSide,
+                            ),
+                      focusedBorder: focusedBorder,
                       border: const OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(40)),
                       ),
@@ -133,12 +187,14 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
                         children: [
                           IconButton(
                             tooltip: 'Search Dictionary',
+                            color: chrome?.foreground,
                             onPressed: () => context.push(
                               '/Dictionary?q=${Uri.encodeQueryComponent(textController.text)}',
                             ),
                             icon: const Icon(Icons.menu_book_outlined),
                           ),
                           IconButton(
+                            color: chrome?.foreground,
                             onPressed: () {
                               textController.clear();
                               cubit

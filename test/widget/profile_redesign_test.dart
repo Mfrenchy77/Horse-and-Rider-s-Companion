@@ -221,7 +221,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to Horse & Rider’s Companion.'), findsOneWidget);
+    expect(
+      find.text('Build practical skills with your horse.'),
+      findsOneWidget,
+    );
     expect(find.text("Rider's Log Book"), findsNothing);
     expect(find.text('Edit Profile'), findsNothing);
     expect(harness.cubit.isAuthorized(), isFalse);
@@ -238,7 +241,7 @@ void main() {
       expect(find.text(destination), findsOneWidget);
       if (destination == 'Public resources') {
         expect(find.byKey(const Key('addResourceButton')), findsNothing);
-        await tester.tap(find.text('Sign in to share'));
+        await tester.tap(find.byKey(const Key('signInToShareResource')));
         await tester.pumpAndSettle();
         expect(find.text('Auth login'), findsOneWidget);
       }

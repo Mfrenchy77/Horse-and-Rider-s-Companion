@@ -15,7 +15,9 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 ///   share (guest).
 /// - Explore: Dictionary (until the shared navigation shell includes it).
 class ResourcesOverflowMenu extends StatelessWidget {
-  const ResourcesOverflowMenu({super.key});
+  const ResourcesOverflowMenu({super.key, this.iconColor});
+
+  final Color? iconColor;
 
   PopupMenuItem<String> _groupHeader(BuildContext context, String label) {
     return PopupMenuItem<String>(
@@ -45,9 +47,16 @@ class ResourcesOverflowMenu extends StatelessWidget {
           style: IconButton.styleFrom(
             minimumSize: const Size(48, 48),
             fixedSize: const Size(48, 48),
+            foregroundColor: iconColor,
+            hoverColor: iconColor == null
+                ? null
+                : Colors.black.withValues(alpha: 0.24),
+            focusColor: iconColor == null
+                ? null
+                : Colors.black.withValues(alpha: 0.28),
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
-          icon: const Icon(Icons.more_vert_rounded),
+          icon: Icon(Icons.more_vert_rounded, color: iconColor),
           itemBuilder: (context) => <PopupMenuEntry<String>>[
             _groupHeader(context, 'Writing & sharing'),
             if (isSignedIn) ...[
