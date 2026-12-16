@@ -2407,23 +2407,24 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     : isCategoryStep || isSearching
                     ? 760.0
                     : 1000.0;
-                Widget buildNarrowBody({
-                  ScrollController? snapshotController,
-                }) {
+                Widget buildNarrowBody({ScrollController? snapshotController}) {
                   final isSnapshot = snapshotController != null;
+                  final isCompactPhone = MediaQuery.sizeOf(context).width < 600;
                   final scrollView = SingleChildScrollView(
                     key: isSnapshot ? null : const Key('skillTreeV2View'),
                     controller: snapshotController ?? _scrollController,
                     physics: isSnapshot
                         ? const NeverScrollableScrollPhysics()
                         : null,
-                    padding: const EdgeInsets.all(AppTokens.spaceMd),
+                    padding: isCompactPhone
+                        ? const EdgeInsets.fromLTRB(12, 8, 12, 16)
+                        : const EdgeInsets.all(AppTokens.spaceMd),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: contentMaxWidth),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: AppTokens.spaceMd,
+                          spacing: isCompactPhone ? 10 : AppTokens.spaceMd,
                           children: [
                             ...topChrome,
                             if (effectiveState.viewMode ==
@@ -2522,9 +2523,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                               )
                             else if (isCategoryStep)
                               KeyedSubtree(
-                                key: const ValueKey(
-                                  'categoryFamilyAccordion',
-                                ),
+                                key: const ValueKey('categoryFamilyAccordion'),
                                 child: Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
@@ -2648,8 +2647,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     key: ValueKey((contextSubject, profileDocId)),
                     path: path,
                     compact: _compact,
-                    readScrollOffset: () =>
-                        _scrollController.hasClients ? _scrollController.offset : 0.0,
+                    readScrollOffset: () => _scrollController.hasClients
+                        ? _scrollController.offset
+                        : 0.0,
                     buildSnapshot: snapshotBuilder,
                     onFallbackReturnFocus: () {
                       for (final node
@@ -2982,13 +2982,14 @@ class _CategoryFamiliesHeading extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTokens.sectionTitleStyle(
                 context,
-              ).copyWith(fontSize: 18),
+              ).copyWith(fontSize: 20),
             ),
           ),
           const SizedBox(width: AppTokens.spaceSm),
           Text(
             countLabel,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 14,
               color: AppTokens.secondaryTextColor(context),
               fontWeight: FontWeight.w600,
             ),
@@ -3045,6 +3046,7 @@ class _ContinuePracticingLink extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       text: TextSpan(
                         style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 15.5,
                           color: muted,
                         ),
                         children: [

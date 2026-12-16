@@ -261,7 +261,7 @@ void _expectReaderBreadcrumbs(String category, String family) {
   final reader = find.byType(SkillDetailV2Panel);
   expect(
     find.descendant(of: reader, matching: find.byType(SkillFamilyIconBadge)),
-    findsNothing,
+    findsOneWidget,
   );
   expect(find.text('Back to skills'), findsNothing);
   for (final (key, label) in [

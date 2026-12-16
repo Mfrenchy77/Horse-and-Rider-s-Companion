@@ -2,13 +2,13 @@ import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
-import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
 
 /// Minimal top context header for Skill Tree 2.0:
 /// - Subject & profile label (`Rider Skills` / `Horse Skills`) + `My Skills`
@@ -72,7 +72,7 @@ class SkillTreeV2Header extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppTokens.spaceSm,
+      spacing: AppTokens.spaceXs,
       children: [
         if (isBrowsingHorseSkills)
           Container(
@@ -137,17 +137,18 @@ class SkillTreeV2Header extends StatelessWidget {
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
+                final secondary = AppTokens.secondaryTextColor(context);
                 final title = Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    NavSvgIcon(
                       isRider
-                          ? HorseAndRiderIcons.riderSkillIcon
-                          : HorseAndRiderIcons.horseIcon,
-                      size: 18,
+                          ? NavIconAssets.riderSelected
+                          : NavIconAssets.horseSelected,
+                      size: 16,
                       color: accent,
                     ),
-                    const SizedBox(width: AppTokens.spaceSm),
+                    const SizedBox(width: 6),
                     Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,9 +159,11 @@ class SkillTreeV2Header extends StatelessWidget {
                             key: const Key('skillTreeV2ContextTitle'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.15,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 13.5,
+                              color: secondary,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1,
                             ),
                           ),
                           if (!isRider &&
@@ -169,7 +172,8 @@ class SkillTreeV2Header extends StatelessWidget {
                             Text(
                               'No horse profile selected · Browse freely',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppTokens.secondaryTextColor(context),
+                                fontSize: 13,
+                                color: secondary,
                               ),
                             ),
                         ],
@@ -190,15 +194,21 @@ class SkillTreeV2Header extends StatelessWidget {
                                 ? const Color(0xFFF3F6F7)
                                 : ClassicBlueGray.ink,
                             side: BorderSide(color: subtleBorder),
-                            minimumSize: const Size(48, 44),
+                            minimumSize: const Size(44, 34),
+                            tapTargetSize: MaterialTapTargetSize.padded,
+                            visualDensity: VisualDensity.compact,
+                            textStyle: theme.textTheme.labelMedium?.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
+                              horizontal: 10,
+                              vertical: 4,
                             ),
                           ),
                           icon: Icon(
                             Icons.checklist_rounded,
-                            size: 16,
+                            size: 15,
                             color: accent,
                           ),
                           label: const Text('My Skills'),
@@ -209,7 +219,11 @@ class SkillTreeV2Header extends StatelessWidget {
                         ),
                 );
 
-                if (constraints.maxWidth < 520) {
+                final largeScale =
+                    MediaQuery.textScalerOf(context).scale(14) > 19.5;
+                if (constraints.maxWidth < 300 ||
+                    (!isBrowseMode && constraints.maxWidth < 520) ||
+                    largeScale) {
                   return Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,

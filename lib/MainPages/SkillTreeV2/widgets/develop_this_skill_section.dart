@@ -21,6 +21,7 @@ class DevelopThisSkillSection extends StatefulWidget {
     this.selectedLevel,
     this.onSelectRelatedSkill,
     this.dictionaryEntriesOverride,
+    this.initiallyExpanded,
   });
 
   /// Screen width below which the parent "Develop This Skill" accordion starts
@@ -32,6 +33,7 @@ class DevelopThisSkillSection extends StatefulWidget {
   final DifficultyState? selectedLevel;
   final ValueChanged<String>? onSelectRelatedSkill;
   final List<DictionaryEntry>? dictionaryEntriesOverride;
+  final bool? initiallyExpanded;
 
   @override
   State<DevelopThisSkillSection> createState() =>
@@ -71,7 +73,8 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection>
     final isMobile =
         MediaQuery.sizeOf(context).width <
         DevelopThisSkillSection.mobileCollapseBreakpoint;
-    final targetExpanded = _userExpandedOverride ?? !isMobile;
+    final defaultExpanded = widget.initiallyExpanded ?? !isMobile;
+    final targetExpanded = _userExpandedOverride ?? defaultExpanded;
     _accordionController.duration = AppTokens.motionDuration(context);
     if (!_hasInitializedAccordion || !_accordionController.isAnimating) {
       _accordionController.value = targetExpanded ? 1.0 : 0.0;
@@ -89,7 +92,8 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection>
       final isMobile =
           MediaQuery.sizeOf(context).width <
           DevelopThisSkillSection.mobileCollapseBreakpoint;
-      _accordionController.value = isMobile ? 0.0 : 1.0;
+      final defaultExpanded = widget.initiallyExpanded ?? !isMobile;
+      _accordionController.value = defaultExpanded ? 1.0 : 0.0;
     } else if (oldWidget.selectedLevel != widget.selectedLevel) {
       _showMoreExercises = false;
     }
@@ -201,7 +205,8 @@ class _DevelopThisSkillSectionState extends State<DevelopThisSkillSection>
     final relatedSkills = _resolveRelatedSkills(guide);
     final width = MediaQuery.sizeOf(context).width;
     final isMobile = width < DevelopThisSkillSection.mobileCollapseBreakpoint;
-    final isExpanded = _userExpandedOverride ?? !isMobile;
+    final defaultExpanded = widget.initiallyExpanded ?? !isMobile;
+    final isExpanded = _userExpandedOverride ?? defaultExpanded;
     final isNarrow = width < 440;
     final outerPadding = isNarrow ? 12.0 : 18.0;
     final gapAfterHeader = isNarrow ? 11.0 : 14.0;
@@ -452,8 +457,8 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 'Practical guidance for $subjectLabel · $skillName',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 13,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 14.5,
                   color: palette.secondaryText,
                 ),
               ),
@@ -525,7 +530,7 @@ class _ExerciseCard extends StatelessWidget {
             child: Text(
               badgeLabel,
               style: theme.textTheme.labelSmall?.copyWith(
-                fontSize: 10.5,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.75,
                 color: palette.badgeText,
@@ -537,7 +542,7 @@ class _ExerciseCard extends StatelessWidget {
             exercise.title,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: isCompact ? 16 : 17,
+              fontSize: isCompact ? 18 : 18.5,
               height: 1.25,
               color: palette.primaryText,
             ),
@@ -546,8 +551,9 @@ class _ExerciseCard extends StatelessWidget {
           ContextualDictionaryText(
             text: exercise.summary,
             entriesOverride: entriesOverride,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.48,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 16,
+              height: 1.5,
               color: palette.bodyText,
             ),
           ),
@@ -562,12 +568,13 @@ class _ExerciseCard extends StatelessWidget {
             ),
             Row(
               children: [
-                Icon(Icons.visibility_outlined, size: 17, color: palette.coral),
+                Icon(Icons.visibility_outlined, size: 18, color: palette.coral),
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
                     'What to notice',
-                    style: theme.textTheme.labelLarge?.copyWith(
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w600,
                       color: palette.primaryText,
                     ),
@@ -580,7 +587,8 @@ class _ExerciseCard extends StatelessWidget {
               text: notice,
               entriesOverride: entriesOverride,
               style: theme.textTheme.bodyMedium?.copyWith(
-                height: 1.45,
+                fontSize: 15,
+                height: 1.48,
                 color: palette.secondaryText,
               ),
             ),
@@ -646,14 +654,16 @@ class _DisclosureCard extends StatelessWidget {
                           Text(
                             title,
                             style: theme.textTheme.titleSmall?.copyWith(
+                              fontSize: 16.5,
                               fontWeight: FontWeight.w600,
                               color: palette.primaryText,
                             ),
                           ),
-                          const SizedBox(height: 1),
+                          const SizedBox(height: 2),
                           Text(
                             subtitle,
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 14,
                               color: palette.secondaryText,
                             ),
                           ),
@@ -731,6 +741,7 @@ class _CommonDifficultiesList extends StatelessWidget {
               Text(
                 difficulties[i].issue,
                 style: theme.textTheme.titleSmall?.copyWith(
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: palette.primaryText,
                 ),
@@ -739,7 +750,8 @@ class _CommonDifficultiesList extends StatelessWidget {
                 text: difficulties[i].guidance,
                 entriesOverride: entriesOverride,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  height: 1.45,
+                  fontSize: 15.5,
+                  height: 1.48,
                   color: palette.secondaryText,
                 ),
               ),
@@ -861,7 +873,7 @@ class _PrincipleCard extends StatelessWidget {
             title,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: 15,
+              fontSize: 16.5,
               color: palette.primaryText,
             ),
           ),
@@ -870,7 +882,8 @@ class _PrincipleCard extends StatelessWidget {
             text: body,
             entriesOverride: entriesOverride,
             style: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.45,
+              fontSize: 15,
+              height: 1.48,
               color: palette.secondaryText,
             ),
           ),
@@ -1028,7 +1041,8 @@ class _DictionaryFooterLink extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
             child: Text(
               entry.term,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
                 color: palette.linkText,
                 fontWeight: FontWeight.w600,
                 decoration: TextDecoration.underline,
@@ -1071,12 +1085,13 @@ class _SkillFooterLink extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.account_tree_outlined, size: 13, color: palette.coral),
+              Icon(Icons.account_tree_outlined, size: 15, color: palette.coral),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   '$contextLabel · ${skill.name}',
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 14,
                     color: palette.linkText,
                     fontWeight: FontWeight.w500,
                   ),

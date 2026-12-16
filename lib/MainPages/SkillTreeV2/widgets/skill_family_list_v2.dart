@@ -450,7 +450,8 @@ class _FamilyHeaderTile extends StatelessWidget {
                       Text(
                         categoryLabel,
                         key: Key('familySearchCategory_${family.id}'),
-                        style: theme.textTheme.labelMedium?.copyWith(
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontSize: 14,
                           color: isDark
                               ? AppTokens.coralAccent
                               : theme.colorScheme.primary,
@@ -466,13 +467,17 @@ class _FamilyHeaderTile extends StatelessWidget {
                       style:
                           (drillIntoFamily && expanded
                                   ? theme.textTheme.titleLarge
-                                  : theme.textTheme.titleSmall)
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                                  : theme.textTheme.titleMedium)
+                              ?.copyWith(
+                                fontSize: drillIntoFamily && expanded ? 23 : 17,
+                                fontWeight: FontWeight.w700,
+                              ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       countLabel,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 14,
                         color: isDark
                             ? AppTokens.secondaryTextDark
                             : theme.colorScheme.onSurfaceVariant,
@@ -568,11 +573,12 @@ class _ExpandedFamilySkillsPanel extends StatelessWidget {
             if (showTopDivider) const SizedBox(height: AppTokens.spaceSm),
             Text(
               entry.family.description,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
                 color: isDark
                     ? AppTokens.secondaryTextDark
                     : theme.colorScheme.onSurfaceVariant,
-                height: 1.4,
+                height: 1.45,
               ),
             ),
           ],
@@ -799,7 +805,8 @@ class _SkillRowCard extends StatelessWidget {
                           skill.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -810,7 +817,8 @@ class _SkillRowCard extends StatelessWidget {
                           key: Key('skillSearchMatch_${skill.id}'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 14,
                             color: AppTokens.secondaryTextColor(context),
                           ),
                         ),
@@ -919,21 +927,26 @@ class _LevelStatusPill extends StatelessWidget {
             if (style.pillIcon != null) ...[
               Icon(
                 style.pillIcon,
-                size: verified ? 14 : 12,
+                size: verified ? 15 : 13.5,
                 color: style.pillIconColor,
               ),
               const SizedBox(width: 4),
             ],
-            Text(
-              text,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: style.pillForeground,
-                fontWeight: verified
-                    ? FontWeight.w800
-                    : style.pillIcon != null
-                    ? FontWeight.w700
-                    : FontWeight.w600,
-                letterSpacing: verified ? 0.15 : null,
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontSize: 13,
+                  color: style.pillForeground,
+                  fontWeight: verified
+                      ? FontWeight.w800
+                      : style.pillIcon != null
+                      ? FontWeight.w700
+                      : FontWeight.w600,
+                  letterSpacing: verified ? 0.15 : null,
+                ),
               ),
             ),
           ],

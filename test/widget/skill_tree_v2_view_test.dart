@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
+import 'package:horseandriderscompanion/CommonWidgets/nav_svg_icon.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
@@ -655,8 +656,15 @@ void main() {
         wrapV2(appCubit: mockAppCubit, enableLocalInstructorPreview: false),
       );
       await tester.pumpAndSettle();
-      // The Horse header and two horse profile chips retain owner artwork.
-      expect(find.byIcon(HorseAndRiderIcons.horseIcon), findsNWidgets(3));
+      // The Horse header uses the custom Horse SVG icon while both horse
+      // profile chips retain owner artwork.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is NavSvgIcon && w.assetPath == NavIconAssets.horseSelected,
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(HorseAndRiderIcons.horseIcon), findsNWidgets(2));
       expect(find.byIcon(Icons.pets_outlined), findsNothing);
       for (final horseId in ['horse-comet', 'horse-willow']) {
         final horseChip = find.byKey(Key('skillTreeSelectHorse_$horseId'));
@@ -688,177 +696,176 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Phone families open alone, reset on '
-    'context switch, preserve on return, and auto-expand for search',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(430, 850));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets('Phone families open alone, reset on '
+      'context switch, preserve on return, and auto-expand for search', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final mockAppCubit = _MockAppCubit();
-      final appState = authenticatedRiderState();
-      when(() => mockAppCubit.state).thenReturn(appState);
+    final mockAppCubit = _MockAppCubit();
+    final appState = authenticatedRiderState();
+    when(() => mockAppCubit.state).thenReturn(appState);
 
-      await tester.pumpWidget(
-        wrapV2(appCubit: mockAppCubit, surfaceSize: const Size(430, 850)),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      wrapV2(appCubit: mockAppCubit, surfaceSize: const Size(430, 850)),
+    );
+    await tester.pumpAndSettle();
 
-      await selectCategory(tester, SkillCategory.Husbandry);
+    await selectCategory(tester, SkillCategory.Husbandry);
 
-      // Collapsed by default: family headers & chevrons visible, skills hidden
-      expect(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsNothing,
-      );
-      expect(find.byIcon(Icons.chevron_right), findsWidgets);
+    // Collapsed by default: family headers & chevrons visible, skills hidden
+    expect(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.chevron_right), findsWidgets);
 
-      // Only the chosen family and its skills remain.
-      await tester.ensureVisible(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
-        ),
-      );
-      await tester.tap(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsOneWidget,
-      );
+    // Only the chosen family and its skills remain.
+    await tester.ensureVisible(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
+      ),
+    );
+    await tester.tap(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+      findsOneWidget,
+    );
 
-      final backToCategory = find.byKey(const Key('skillTreeV2BackToCategory'));
-      expect(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
-        ),
-        findsNothing,
-      );
-      await tester.tap(backToCategory);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      // Single-open family accordion: expanding Health & First Aid collapses
-      // Daily Care & Grooming.
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
-        findsOneWidget,
-      );
+    final backToCategory = find.byKey(const Key('skillTreeV2BackToCategory'));
+    expect(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
+      ),
+      findsNothing,
+    );
+    await tester.tap(backToCategory);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Single-open family accordion: expanding Health & First Aid collapses
+    // Daily Care & Grooming.
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
+      findsOneWidget,
+    );
 
-      // Re-open Daily Care & Grooming, then open a skill and return.
-      await tester.tap(backToCategory);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
-        findsNothing,
-      );
-      await tester.ensureVisible(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillDetailV2_rider.husbandry.grooming')),
-        findsOneWidget,
-      );
+    // Re-open Daily Care & Grooming, then open a skill and return.
+    await tester.tap(backToCategory);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
+      findsNothing,
+    );
+    await tester.ensureVisible(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillDetailV2_rider.husbandry.grooming')),
+      findsOneWidget,
+    );
 
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
-        findsNothing,
-      );
+    await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
+      findsNothing,
+    );
 
-      // Search auto-expands matching family without altering saved expansion
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('skillTreeV2SearchField')),
-        'first aid',
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
-        findsOneWidget,
-      );
+    // Search auto-expands matching family without altering saved expansion
+    await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('skillTreeV2SearchField')),
+      'first aid',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
+      findsOneWidget,
+    );
 
-      // Clearing search restores previous expansion state
-      await tester.tap(find.byTooltip('Close search'));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
-        findsNothing,
-      );
+    // Clearing search restores previous expansion state
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
+      findsNothing,
+    );
 
-      // An explicit return to the gallery starts a fresh category visit.
-      await tester.tap(backToCategory);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+    // An explicit return to the gallery starts a fresh category visit.
+    await tester.tap(backToCategory);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Per-level progress stays independent across Grooming levels, '
       'level chips show status, and My Skills shows both levels', (
@@ -1049,24 +1056,24 @@ void main() {
       );
       expect(find.text('Marked as Learning.'), findsOneWidget);
 
-        // Navigate via Back / All categories -> Landing -> My Skills.
-        final detailBack = find.byKey(const Key('skillDetailV2BackButton'));
-        if (detailBack.evaluate().isNotEmpty) {
-          await tester.ensureVisible(detailBack);
-          await tester.pumpAndSettle();
-          await tester.tap(detailBack);
-          await tester.pumpAndSettle();
-        }
-        final categoryBack = find.byKey(const Key('skillTreeV2BackToCategory'));
-        if (categoryBack.evaluate().isNotEmpty) {
-          await tester.tap(categoryBack);
-          await tester.pumpAndSettle();
-        }
-        await tester.ensureVisible(
-          find.byKey(const Key('skillTreeV2AllCategories')),
-        );
+      // Navigate via Back / All categories -> Landing -> My Skills.
+      final detailBack = find.byKey(const Key('skillDetailV2BackButton'));
+      if (detailBack.evaluate().isNotEmpty) {
+        await tester.ensureVisible(detailBack);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+        await tester.tap(detailBack);
+        await tester.pumpAndSettle();
+      }
+      final categoryBack = find.byKey(const Key('skillTreeV2BackToCategory'));
+      if (categoryBack.evaluate().isNotEmpty) {
+        await tester.tap(categoryBack);
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(
+        find.byKey(const Key('skillTreeV2AllCategories')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('My Skills'));
       await tester.pumpAndSettle();

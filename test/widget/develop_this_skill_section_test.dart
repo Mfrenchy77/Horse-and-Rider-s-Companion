@@ -558,7 +558,7 @@ void main() {
         );
         await tester.pump();
         if (find
-            .byKey(const Key('developThisSkillSection'))
+            .byKey(const Key('skillDetailTabGuide'))
             .evaluate()
             .isNotEmpty) {
           break;
@@ -566,11 +566,14 @@ void main() {
       }
 
       // Existing Skill Detail & assessment/verification controls remain intact.
-      expect(find.byKey(const Key('developThisSkillSection')), findsOneWidget);
-      expect(find.text('One Calm Step at a Time'), findsOneWidget);
       expect(find.text('Learning'), findsWidgets);
       expect(find.text('Proficient'), findsWidgets);
       expect(find.textContaining('Instructor'), findsWidgets);
+
+      await tester.tap(find.byKey(const Key('skillDetailTabGuide')));
+      await tester.pump();
+      expect(find.byKey(const Key('developThisSkillSection')), findsOneWidget);
+      expect(find.text('One Calm Step at a Time'), findsOneWidget);
 
       final initialFamiliesReads = countingStore.fetchFamiliesCalls;
       final initialSkillsReads = countingStore.fetchSkillsCalls;
@@ -614,7 +617,9 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillDetailTabGuide')));
+      await tester.pumpAndSettle();
       expect(
         find.text(
           'Practical guidance for Rider · Timing, Release & Reinforcement',
@@ -980,6 +985,7 @@ void main() {
         tester.view.physicalSize = size;
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
+        await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpWidget(
           SettingsControllerScope(
             controller: settings,
@@ -1006,16 +1012,17 @@ void main() {
           );
           await tester.pump();
           if (find
-              .byKey(const Key('developThisSkillSection'))
+              .byKey(const Key('skillDetailTabGuide'))
               .evaluate()
               .isNotEmpty) {
             break;
           }
         }
+        await tester.tap(find.byKey(const Key('skillDetailTabGuide')));
         await tester.pump(const Duration(milliseconds: 400));
       }
 
-      // 1. Mobile Dark (collapsed default)
+      // 1. Mobile Dark (Practice tab opens expanded directly; toggle collapses)
       await pumpSkillView(
         size: const Size(390, 844),
         theme: HorseAndRidersTheme().getDarkTheme(),
@@ -1023,25 +1030,6 @@ void main() {
       final toggle = find.byKey(const Key('developThisSkillAccordionToggle'));
       await tester.ensureVisible(toggle);
       await tester.pump(const Duration(milliseconds: 350));
-      expect(
-        find.byKey(const Key('developSkillFeaturedExerciseCard')),
-        findsNothing,
-      );
-      expect(tester.takeException(), isNull);
-      await captureBoundaryArtifact(
-        tester,
-        find.byKey(shotKey),
-        'develop_skill_accordion_mobile_collapsed_dark.png',
-      );
-
-      // 2. Mobile Dark (expanded after user tap)
-      await tester.tap(toggle);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 450));
-      await tester.ensureVisible(
-        find.byKey(const Key('developSkillFeaturedExerciseCard')),
-      );
-      await tester.pump(const Duration(milliseconds: 250));
       expect(
         find.byKey(const Key('developSkillFeaturedExerciseCard')),
         findsOneWidget,
@@ -1053,18 +1041,33 @@ void main() {
         'develop_skill_accordion_mobile_expanded_dark.png',
       );
 
-      // 3. Mobile Light (collapsed default, clean contrast)
+      // 2. Mobile Dark (collapsed after user tap)
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await captureBoundaryArtifact(
+        tester,
+        find.byKey(shotKey),
+        'develop_skill_accordion_mobile_collapsed_dark.png',
+      );
+
+      // 3. Mobile Light (expanded Practice tab default, clean contrast)
       await pumpSkillView(
         size: const Size(390, 844),
         theme: HorseAndRidersTheme().getLightTheme(),
       );
       await tester.ensureVisible(
-        find.byKey(const Key('developThisSkillAccordionToggle')),
+        find.byKey(const Key('developSkillFeaturedExerciseCard')),
       );
       await tester.pump(const Duration(milliseconds: 350));
       expect(
         find.byKey(const Key('developSkillFeaturedExerciseCard')),
-        findsNothing,
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await captureBoundaryArtifact(

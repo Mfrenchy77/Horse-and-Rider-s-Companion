@@ -299,9 +299,7 @@ void main() {
           expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
           final rects = [
             for (final realm in riderRealms)
-              tester.getRect(
-                find.byKey(Key('skillTreeV2Realm_${realm.name}')),
-              ),
+              tester.getRect(find.byKey(Key('skillTreeV2Realm_${realm.name}'))),
           ];
           if (size.width >= 700) {
             expect(rects[0].top, rects[1].top);
@@ -687,9 +685,12 @@ void main() {
           // Select Walk -> Instructor Verified uses enhanced prestige gold
           // gradient, prominent gold border, layered static halo, larger gold
           // icon, and high-contrast text in row pills, level tab, and badge.
-          await tester.tap(
-            find.byKey(const Key('skillCard_rider.mounted.walk')),
+          final walkCard = find.byKey(
+            const Key('skillCard_rider.mounted.walk'),
           );
+          await tester.ensureVisible(walkCard);
+          await tester.pumpAndSettle();
+          await tester.tap(walkCard);
           await tester.pumpAndSettle();
 
           final walkRowPillKey = find.byKey(
@@ -769,7 +770,12 @@ void main() {
 
         // Update assessment on Trot Advanced -> Learning, confirm row pill
         // updates immediately, and confirm persistence across tree reload.
-        await tester.tap(find.byKey(const Key('skillCard_rider.mounted.trot')));
+        final trotCardRetry = find.byKey(
+          const Key('skillCard_rider.mounted.trot'),
+        );
+        await tester.ensureVisible(trotCardRetry);
+        await tester.pumpAndSettle();
+        await tester.tap(trotCardRetry);
         await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(const Key('levelTab_rider.mounted.trot_Advanced')),
@@ -798,11 +804,7 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         await tester.pumpWidget(
-          _wrapTree(
-            appCubit: mockAppCubit,
-            repo: repo,
-            settings: settings,
-          ),
+          _wrapTree(appCubit: mockAppCubit, repo: repo, settings: settings),
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
@@ -958,10 +960,12 @@ void main() {
 
           // Keyboard traversal visits category cards in canonical left-to-right order.
           final husbandryFocusElement = tester.element(
-            find.descendant(
-              of: find.byKey(const Key('skillTreeV2Realm_Husbandry')),
-              matching: find.byType(Row),
-            ).first,
+            find
+                .descendant(
+                  of: find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+                  matching: find.byType(Row),
+                )
+                .first,
           );
           final husbandryFocus = Focus.of(husbandryFocusElement)
             ..requestFocus();

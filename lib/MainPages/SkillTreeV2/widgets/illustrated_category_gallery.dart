@@ -134,7 +134,7 @@ class IllustratedCategoryGallery extends StatelessWidget {
             !singleColumn &&
             viewportWidth >= 700 &&
             constraints.maxWidth >= 600;
-        const gap = 12.0;
+        const gap = 10.0;
 
         if (!useTwoColumn) {
           return Column(
@@ -303,6 +303,7 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
                                           ? theme.textTheme.titleSmall
                                           : theme.textTheme.titleMedium)
                                       ?.copyWith(
+                                        fontSize: widget.dense ? 16 : 18,
                                         color: titleColor,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: -0.15,
@@ -313,7 +314,9 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
                               hint,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontSize: widget.dense ? 13.5 : 14,
+                                height: 1.3,
                                 color: subtitleColor,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -403,9 +406,7 @@ BoxDecoration categoryBannerDecoration(
       ? (isDark
             ? AppTokens.coralAccent.withValues(alpha: 0.45)
             : theme.colorScheme.primary.withValues(alpha: 0.45))
-      : (isDark
-            ? AppTokens.cardBorderDark
-            : theme.colorScheme.outlineVariant);
+      : (isDark ? AppTokens.cardBorderDark : theme.colorScheme.outlineVariant);
   return BoxDecoration(
     color: baseSurface,
     borderRadius: BorderRadius.circular(AppTokens.radiusLg),
@@ -492,6 +493,11 @@ class CompactCategoryParentLink extends StatelessWidget {
             child: Text(
               realmDisplayLabel(realm),
               overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontSize: dense ? 14 : 15.5,
+                fontWeight: FontWeight.w600,
+                color: foreground,
+              ),
             ),
           ),
         ],
@@ -578,13 +584,21 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                         ),
                         icon: const Icon(Icons.chevron_left, size: 18),
-                        label: const Text('All categories'),
+                        label: Text(
+                          'All categories',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: accent,
+                          ),
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(left: 8),
                         child: Text(
                           label,
                           style: theme.textTheme.titleLarge?.copyWith(
+                            fontSize: 24,
                             color: titleColor,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
@@ -596,7 +610,8 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 8, bottom: 4),
                         child: Text(
                           hint,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 14,
                             color: subtitleColor,
                             fontWeight: FontWeight.w500,
                           ),
