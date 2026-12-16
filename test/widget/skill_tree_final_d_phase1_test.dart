@@ -13,15 +13,19 @@ import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
+import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/illustrated_category_gallery.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_category_illustration.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_list_v2.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
+import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/theme.dart';
 import 'package:horseandriderscompanion/Utilities/SharedPreferences/shared_prefs.dart';
 import 'package:mocktail/mocktail.dart';
@@ -850,4 +854,99 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'Phase 1.5 motion overlaps outgoing snapshot, morphs containers, preserves '
+    'category silhouette in L3/L4 links, avoids tour key collisions, and restores '
+    'keyboard focus on two-step < Category return',
+    (tester) async {
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic,
+      );
+      SkillTreeSpotlightTour.isTourActive.value = true;
+      addTearDown(() => SkillTreeSpotlightTour.isTourActive.value = false);
+
+      await mountTree(tester, const Size(390, 844));
+      final mountedFamilies =
+          families
+              .where((f) => f.subject == SkillSubject.rider && f.realm == SkillCategory.Mounted)
+              .toList()
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      final firstFamily = mountedFamilies.first;
+      final firstFamilySkills =
+          skills.where((s) => s.familyId == firstFamily.id).toList()
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      final firstSkill = firstFamilySkills.first;
+
+      // L1 -> L2: Outgoing snapshot and morphing category container overlap around 50ms.
+      await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byKey(const ValueKey('moving_category:Mounted')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('moving_category:Mounted')),
+          matching: find.byType(DecoratedBox),
+        ),
+        findsWidgets,
+      );
+      expect(find.byType(SkillTreeMotionScope), findsWidgets);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+
+      // L2 -> L3: Container surface (familyCard:) and header (family:) morph together cleanly.
+      await tester.tap(find.byKey(Key('skillFamilyHeader_${firstFamily.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(find.byKey(ValueKey('moving_familyCard:${firstFamily.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('moving_family:${firstFamily.id}')), findsOneWidget);
+      expect(find.byKey(const ValueKey('moving_category:Mounted')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+
+      // L3 preserves monochrome category silhouette in < [sil] Category link.
+      final l3BackToCategory = find.byKey(const Key('skillTreeV2BackToCategory'));
+      expect(
+        find.descendant(of: l3BackToCategory, matching: find.byType(SkillCategoryIllustration)),
+        findsOneWidget,
+      );
+
+      // L3 -> L4: skillCard: surface and skill:/family:/category: fly with unique tour & toggle keys.
+      await tester.tap(find.byKey(Key('skillCard_${firstSkill.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(find.byKey(ValueKey('moving_skillCard:${firstSkill.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('moving_skill:${firstSkill.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('moving_family:${firstFamily.id}')), findsOneWidget);
+      expect(find.byKey(const ValueKey('moving_category:Mounted')), findsOneWidget);
+      expect(
+        find.byKey(const Key('educationalComponentsToggle'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+
+      // L4 breadcrumb keeps monochrome category silhouette.
+      final l4BackToCategory = find.byKey(const Key('skillTreeV2BackToCategory'));
+      expect(
+        find.descendant(of: l4BackToCategory, matching: find.byType(SkillCategoryIllustration)),
+        findsOneWidget,
+      );
+
+      // Two-step ancestor return (L4 -> L2 via < Category) restores focus onto firstFamily card.
+      await tester.tap(l4BackToCategory);
+      await tester.pumpAndSettle();
+      final familyCardFinder = find.byKey(Key('skillFamily_${firstFamily.id}'));
+      expect(familyCardFinder, findsOneWidget);
+      final primaryFocus = FocusManager.instance.primaryFocus;
+      expect(primaryFocus, isNotNull);
+      expect(
+        primaryFocus!.context?.findAncestorWidgetOfExactType<AppSurfaceCard>()?.key,
+        Key('skillFamily_${firstFamily.id}'),
+        reason: 'primaryFocus=${primaryFocus.debugLabel} widget=${primaryFocus.context?.widget}',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

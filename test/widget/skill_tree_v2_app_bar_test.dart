@@ -8,6 +8,7 @@ import 'package:horseandriderscompanion/CommonWidgets/appbar_title.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
@@ -19,7 +20,14 @@ import '../support/visual_test_helpers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(loadPortableTestFonts);
+  late List<SkillFamily> curriculumFamilies;
+  late List<CurriculumSkill> curriculumSkills;
+  setUpAll(() async {
+    await loadPortableTestFonts();
+    const loader = AssetCurriculumV2Loader();
+    curriculumFamilies = await loader.loadFamilies();
+    curriculumSkills = await loader.loadSkills();
+  });
 
   testWidgets('The shell owns one Skill Tree menu and Back across resizes', (
     tester,
@@ -169,6 +177,83 @@ void main() {
       );
       expect(
         find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Verified Admin retains overflow menu including Edit Curriculum Draft and '
+    'My Suggestions on an open skill reader',
+    (tester) async {
+      final harness = await AppTestHarness.create();
+      addTearDown(harness.close);
+      harness.cubit.emit(
+        harness.cubit.state.copyWith(
+          isGuest: false,
+          hasResourceCatalogue: true,
+          user: harness.cubit.state.user.copyWith(
+            isGuest: false,
+            email: 'admin@example.com',
+            emailVerified: true,
+            isAdmin: true,
+          ),
+        ),
+      );
+      final settings = SettingsController(SettingsService());
+      await settings.loadSettings();
+      addTearDown(settings.dispose);
+      final router = Routes().router(
+        settingsContoller: settings,
+        appCubit: harness.cubit,
+      )..go('/SkillTree?skillId=rider.mounted.walk');
+      addTearDown(router.dispose);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+
+      await tester.pumpWidget(
+        SettingsControllerScope(
+          controller: settings,
+          child: BlocProvider<AppCubit>.value(
+            value: harness.cubit,
+            child: RepositoryProvider<SkillTreeV2Repository>.value(
+              value: SkillTreeV2Repository(
+                store: InMemorySkillTreeV2Store(
+                  families: curriculumFamilies,
+                  skills: curriculumSkills,
+                ),
+              ),
+              child: MaterialApp.router(
+                theme: mainThemeDark,
+                routerConfig: router,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final overflowMenu = find.byKey(
+        const Key('skillTreeV2AppBarOverflowMenu'),
+      );
+      expect(overflowMenu, findsOneWidget);
+      expect(find.byKey(const Key('skillTreeV2ShareSkill')), findsNothing);
+
+      await tester.tap(overflowMenu);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('skillTreeV2MenuAdminEditDraft')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('skillTreeV2MenuMySuggestions')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('skillTreeV2MenuShareSkill')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

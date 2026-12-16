@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/skill_tree_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 import 'package:horseandriderscompanion/horse_and_rider_icons.dart';
@@ -129,7 +130,9 @@ class SkillTreeV2Header extends StatelessWidget {
           ValueListenableBuilder<bool>(
             valueListenable: SkillTreeSpotlightTour.isTourActive,
             builder: (context, tourActive, child) => KeyedSubtree(
-              key: tourActive ? SkillTreeSpotlightTour.subjectKey : null,
+              key: tourActive && !SkillTreeMotionScope.isSnapshotOf(context)
+                  ? SkillTreeSpotlightTour.subjectKey
+                  : null,
               child: child!,
             ),
             child: LayoutBuilder(

@@ -470,15 +470,76 @@ class AppSurfaceCard extends StatelessWidget {
   final AppCardFrameStyle frameStyle;
   final double frameInset;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Returns the primary outer card surface decoration for the active theme.
+  static BoxDecoration surfaceDecoration(
+    BuildContext context, {
+    double borderRadius = AppTokens.radiusLg,
+    Color? borderColor,
+    AppCardFrameStyle frameStyle = AppCardFrameStyle.none,
+  }) {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(borderRadius);
-
     if (theme.brightness != Brightness.dark) {
       final gradient =
           theme.extension<CardGradientTheme>()?.gradient ??
           CardGradientTheme.fromTheme(theme).gradient;
+      final effectiveBorderColor =
+          borderColor ??
+          theme.colorScheme.outlineVariant.withValues(
+            alpha: frameStyle == AppCardFrameStyle.none ? 0.72 : 0.28,
+          );
+      return BoxDecoration(
+        borderRadius: radius,
+        gradient: gradient,
+        border: Border.all(color: effectiveBorderColor),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x140E2733),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+          BoxShadow(
+            color: Color(0x0A0E2733),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      );
+    }
+    final darkGradient =
+        theme.extension<CardGradientTheme>()?.gradient ??
+        AppTokens.cardSurfaceGradient;
+    final effectiveDarkBorder =
+        borderColor ??
+        (frameStyle == AppCardFrameStyle.none
+            ? AppTokens.cardBorderDark
+            : AppTokens.cardBorderDark.withValues(alpha: 0.16));
+    return BoxDecoration(
+      borderRadius: radius,
+      gradient: darkGradient,
+      border: Border.all(color: effectiveDarkBorder),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x40000000),
+          blurRadius: 18,
+          offset: Offset(0, 6),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(borderRadius);
+    final outerDecoration = surfaceDecoration(
+      context,
+      borderRadius: borderRadius,
+      borderColor: borderColor,
+      frameStyle: frameStyle,
+    );
+
+    if (theme.brightness != Brightness.dark) {
       final inner = Material(
         type: MaterialType.transparency,
         child: Padding(padding: padding, child: child),
@@ -499,29 +560,8 @@ class AppSurfaceCard extends StatelessWidget {
               child: inner,
             )
           : inner;
-      final effectiveBorderColor =
-          borderColor ??
-          theme.colorScheme.outlineVariant.withValues(
-            alpha: frameStyle == AppCardFrameStyle.none ? 0.72 : 0.28,
-          );
       return DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient: gradient,
-          border: Border.all(color: effectiveBorderColor),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x140E2733),
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-            BoxShadow(
-              color: Color(0x0A0E2733),
-              blurRadius: 4,
-              offset: Offset(0, 1),
-            ),
-          ],
-        ),
+        decoration: outerDecoration,
         child: ClipRRect(
           borderRadius: radius,
           child: AppCardFrameOverlay(
@@ -534,31 +574,12 @@ class AppSurfaceCard extends StatelessWidget {
       );
     }
 
-    final darkGradient =
-        theme.extension<CardGradientTheme>()?.gradient ??
-        AppTokens.cardSurfaceGradient;
     final inner = Material(
       type: MaterialType.transparency,
       child: Padding(padding: padding, child: child),
     );
-    final effectiveDarkBorder =
-        borderColor ??
-        (frameStyle == AppCardFrameStyle.none
-            ? AppTokens.cardBorderDark
-            : AppTokens.cardBorderDark.withValues(alpha: 0.16));
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: darkGradient,
-        border: Border.all(color: effectiveDarkBorder),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: outerDecoration,
       child: ClipRRect(
         borderRadius: radius,
         child: AppCardFrameOverlay(

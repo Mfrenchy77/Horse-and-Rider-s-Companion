@@ -217,21 +217,16 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
     final radius = BorderRadius.circular(AppTokens.radiusLg);
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final active = widget.selected || _hovered || _focused;
-
-    final baseSurface = isDark
-        ? AppTokens.midnightCardTop
-        : theme.colorScheme.surfaceContainerLow;
-    final borderColor = widget.selected
-        ? (isDark ? AppTokens.coralAccent : theme.colorScheme.primary)
-        : _focused
-        ? (isDark ? AppTokens.coralAccent : theme.colorScheme.primary)
-        : _hovered
-        ? (isDark
-              ? AppTokens.coralAccent.withValues(alpha: 0.45)
-              : theme.colorScheme.primary.withValues(alpha: 0.45))
-        : (isDark
-              ? AppTokens.cardBorderDark
-              : theme.colorScheme.outlineVariant);
+    final bannerDecoration = categoryBannerDecoration(
+      context,
+      widget.realm,
+      active: active,
+      focused: widget.selected || _focused,
+      hovered: _hovered,
+    );
+    final borderColor =
+        bannerDecoration.border?.top.color ?? AppTokens.cardBorderDark;
+    final borderWidth = widget.selected || _focused ? 1.8 : 1.0;
 
     final titleColor = isDark
         ? const Color(0xFFF3F6F7)
@@ -248,13 +243,10 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
       button: true,
       selected: widget.selected,
       child: Material(
-        color: baseSurface,
+        color: bannerDecoration.color,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(
-            color: borderColor,
-            width: widget.selected || _focused ? 1.8 : 1.0,
-          ),
+          side: BorderSide(color: borderColor, width: borderWidth),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -272,24 +264,7 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
                 : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             constraints: BoxConstraints(minHeight: minHeight),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  baseSurface,
-                  Color.lerp(
-                    baseSurface,
-                    spec.mist,
-                    isDark ? (active ? 0.32 : 0.22) : (active ? 0.22 : 0.14),
-                  )!,
-                  Color.lerp(
-                    baseSurface,
-                    spec.glow,
-                    isDark ? (active ? 0.20 : 0.13) : (active ? 0.26 : 0.16),
-                  )!,
-                ],
-                stops: const [0.0, 0.56, 1.0],
-              ),
-            ),
+            decoration: BoxDecoration(gradient: bannerDecoration.gradient),
             child: Stack(
               children: [
                 Positioned.fill(
@@ -393,7 +368,134 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
     );
     return SkillTreeMotionAnchor(
       id: 'category:${widget.realm.name}',
+      morphContainer: true,
+      borderRadius: radius,
+      decorationBuilder: (ctx) => categoryBannerDecoration(
+        ctx,
+        widget.realm,
+        active: active,
+        focused: widget.selected || _focused,
+        hovered: _hovered,
+      ),
       child: card,
+    );
+  }
+}
+
+/// Shared surface decoration for illustrated category cards and banners so
+/// container-morph transitions preserve gradient, surface tint, and border.
+BoxDecoration categoryBannerDecoration(
+  BuildContext context,
+  SkillCategory realm, {
+  bool active = true,
+  bool focused = false,
+  bool hovered = false,
+}) {
+  final theme = Theme.of(context);
+  final isDark = theme.brightness == Brightness.dark;
+  final spec = _visualSpecFor(realm);
+  final baseSurface = isDark
+      ? AppTokens.midnightCardTop
+      : theme.colorScheme.surfaceContainerLow;
+  final borderColor = focused
+      ? (isDark ? AppTokens.coralAccent : theme.colorScheme.primary)
+      : hovered
+      ? (isDark
+            ? AppTokens.coralAccent.withValues(alpha: 0.45)
+            : theme.colorScheme.primary.withValues(alpha: 0.45))
+      : (isDark
+            ? AppTokens.cardBorderDark
+            : theme.colorScheme.outlineVariant);
+  return BoxDecoration(
+    color: baseSurface,
+    borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+    border: Border.all(color: borderColor, width: focused ? 1.8 : 1.0),
+    gradient: LinearGradient(
+      colors: [
+        baseSurface,
+        Color.lerp(
+          baseSurface,
+          spec.mist,
+          isDark ? (active ? 0.32 : 0.22) : (active ? 0.22 : 0.14),
+        )!,
+        Color.lerp(
+          baseSurface,
+          spec.glow,
+          isDark ? (active ? 0.20 : 0.13) : (active ? 0.26 : 0.16),
+        )!,
+      ],
+      stops: const [0.0, 0.56, 1.0],
+    ),
+  );
+}
+
+/// Compact parent-category return link shown above an open Family (L3) and
+/// as the leading segment of the Skill reader breadcrumb (L4). Retains a
+/// crisp monochrome category silhouette alongside the category name.
+class CompactCategoryParentLink extends StatelessWidget {
+  const CompactCategoryParentLink({
+    super.key,
+    required this.subject,
+    required this.realm,
+    required this.onPressed,
+    this.showBackChevron = true,
+    this.dense = false,
+  });
+
+  final SkillSubject subject;
+  final SkillCategory realm;
+  final VoidCallback? onPressed;
+  final bool showBackChevron;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isSnapshot = SkillTreeMotionScope.isSnapshotOf(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final foreground = isDark
+        ? AppTokens.coralAccent
+        : theme.colorScheme.onPrimaryContainer;
+    final iconSize = dense ? 18.0 : 24.0;
+    final iconHeight = dense ? 14.0 : 18.0;
+    return TextButton(
+      key: isSnapshot ? null : const Key('skillTreeV2BackToCategory'),
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: foreground,
+        padding: EdgeInsets.symmetric(
+          horizontal: dense ? 6 : 8,
+          vertical: dense ? 6 : 8,
+        ),
+        minimumSize: Size(dense ? 44 : 48, dense ? 44 : 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        visualDensity: VisualDensity.compact,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showBackChevron) ...[
+            const Icon(Icons.chevron_left, size: 18),
+            const SizedBox(width: 4),
+          ],
+          ExcludeSemantics(
+            child: SkillCategoryIllustration(
+              subject: subject,
+              realm: realm,
+              color: foreground,
+              width: iconSize,
+              height: iconHeight,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              realmDisplayLabel(realm),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -416,16 +518,11 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isSnapshot = SkillTreeMotionScope.isSnapshotOf(context);
     final isDark = theme.brightness == Brightness.dark;
     final spec = _visualSpecFor(realm);
     final label = realmDisplayLabel(realm);
     final hint = spec.hintFor(subject);
-    final baseSurface = isDark
-        ? AppTokens.midnightCardTop
-        : theme.colorScheme.surfaceContainerLow;
-    final borderColor = isDark
-        ? AppTokens.cardBorderDark
-        : theme.colorScheme.outlineVariant;
     final titleColor = isDark
         ? const Color(0xFFF3F6F7)
         : theme.colorScheme.onSurface;
@@ -438,20 +535,8 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
         : Color.lerp(ClassicBlueGray.ink, const Color(0xFF0E2328), 0.35)!;
 
     final banner = Container(
-      key: Key('skillTreeV2Realm_${realm.name}'),
-      decoration: BoxDecoration(
-        color: baseSurface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-        border: Border.all(color: borderColor),
-        gradient: LinearGradient(
-          colors: [
-            baseSurface,
-            Color.lerp(baseSurface, spec.mist, isDark ? 0.26 : 0.16)!,
-            Color.lerp(baseSurface, spec.glow, isDark ? 0.16 : 0.20)!,
-          ],
-          stops: const [0.0, 0.56, 1.0],
-        ),
-      ),
+      key: isSnapshot ? null : Key('skillTreeV2Realm_${realm.name}'),
+      decoration: categoryBannerDecoration(context, realm),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
@@ -478,7 +563,9 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextButton.icon(
-                        key: const Key('skillTreeV2AllCategories'),
+                        key: isSnapshot
+                            ? null
+                            : const Key('skillTreeV2AllCategories'),
                         onPressed: onAllCategories,
                         style: TextButton.styleFrom(
                           foregroundColor: accent,
@@ -558,7 +645,14 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
         ],
       ),
     );
-    return SkillTreeMotionAnchor(id: 'category:${realm.name}', child: banner);
+    return SkillTreeMotionAnchor(
+      id: 'category:${realm.name}',
+      morphContainer: true,
+      zOrder: 2,
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      decorationBuilder: (ctx) => categoryBannerDecoration(ctx, realm),
+      child: banner,
+    );
   }
 }
 

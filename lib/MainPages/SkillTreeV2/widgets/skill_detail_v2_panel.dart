@@ -11,12 +11,16 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_ite
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/develop_this_skill_section.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/illustrated_category_gallery.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_assessment_style.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 enum _SkillDetailTab { standards, guide, related }
+
+Key? _snapshotSafeTourKey(BuildContext context, bool active, GlobalKey key) =>
+    active && !SkillTreeMotionScope.isSnapshotOf(context) ? key : null;
 
 class SkillDetailV2Panel extends StatefulWidget {
   const SkillDetailV2Panel({
@@ -151,38 +155,53 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
         '${family == null ? '' : ' · ${family.name}'}';
     final showFamilyIconBadge = isCompact || widget.onBack != null;
 
-    return AppSurfaceCard(
-      key: Key('skillDetailV2_${skill.id}'),
-      padding: EdgeInsets.all(
-        isCompact ? AppTokens.spaceMd : AppTokens.spaceLg,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppTokens.spaceMd,
-        children: [
-          if (widget.onBackToCategory != null && family != null)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SkillTreeMotionAnchor(
-                  id: 'category:${skill.realm.name}',
-                  child: TextButton(
-                    key: const Key('skillTreeV2BackToCategory'),
-                    onPressed: widget.onBackToCategory,
-                    child: Text(realmDisplayLabel(skill.realm)),
+    final isSnapshot = SkillTreeMotionScope.isSnapshotOf(context);
+    return SkillTreeMotionAnchor(
+      id: 'skillCard:${skill.id}',
+      morphContainer: true,
+      morphSurfaceOnly: true,
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      decorationBuilder: AppSurfaceCard.surfaceDecoration,
+      child: AppSurfaceCard(
+        key: isSnapshot ? null : Key('skillDetailV2_${skill.id}'),
+        padding: EdgeInsets.all(
+          isCompact ? AppTokens.spaceMd : AppTokens.spaceLg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppTokens.spaceMd,
+          children: [
+            if (widget.onBackToCategory != null && family != null)
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SkillTreeMotionAnchor(
+                    id: 'category:${skill.realm.name}',
+                    zOrder: 2,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    child: CompactCategoryParentLink(
+                      subject: skill.subject,
+                      realm: skill.realm,
+                      onPressed: widget.onBackToCategory,
+                      showBackChevron: false,
+                      dense: true,
+                    ),
                   ),
-                ),
-                const Icon(Icons.chevron_right, size: 16),
-                SkillTreeMotionAnchor(
-                  id: 'family:${family.id}',
-                  child: TextButton(
-                    key: const Key('skillDetailV2BackButton'),
-                    onPressed: widget.onBack,
-                    child: Text(family.name),
+                  const Icon(Icons.chevron_right, size: 16),
+                  SkillTreeMotionAnchor(
+                    id: 'family:${family.id}',
+                    zOrder: 2,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    child: TextButton(
+                      key: isSnapshot
+                          ? null
+                          : const Key('skillDetailV2BackButton'),
+                      onPressed: widget.onBack,
+                      child: Text(family.name),
+                    ),
                   ),
-                ),
-              ],
-            )
+                ],
+              )
           else if (widget.onBack != null)
             Align(
               alignment: Alignment.centerLeft,
@@ -246,6 +265,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                   Expanded(
                     child: SkillTreeMotionAnchor(
                       id: 'skill:${skill.id}',
+                      zOrder: 3,
                       child: Text(
                         skill.name,
                         style: AppTokens.sectionTitleStyle(
@@ -266,11 +286,12 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
               ValueListenableBuilder<bool>(
                 valueListenable: SkillTreeSpotlightTour.isTourActive,
                 builder: (context, tourActive, child) => KeyedSubtree(
-                  key:
-                      tourActive &&
-                          skill.id == SkillTreeSpotlightTour.activeSkillId
-                      ? SkillTreeSpotlightTour.descriptionKey
-                      : null,
+                  key: _snapshotSafeTourKey(
+                    context,
+                    tourActive &&
+                        skill.id == SkillTreeSpotlightTour.activeSkillId,
+                    SkillTreeSpotlightTour.descriptionKey,
+                  ),
                   child: child!,
                 ),
                 child: Column(
@@ -352,15 +373,20 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                     valueListenable: GuestSpotlightTour.activeStep,
                     builder: (context, tourStep, innerChild) => KeyedSubtree(
                       key:
-                          skillTourActive &&
-                              skill.id == SkillTreeSpotlightTour.activeSkillId
-                          ? SkillTreeSpotlightTour.difficultyKey
-                          : (tourStep == 3 &&
-                                    skill.id ==
-                                        GuestSpotlightTour
-                                            .activeDifficultySkillId
-                                ? GuestSpotlightTour.skillTreeDifficultyKey
-                                : null),
+                          _snapshotSafeTourKey(
+                            context,
+                            skillTourActive &&
+                                skill.id ==
+                                    SkillTreeSpotlightTour.activeSkillId,
+                            SkillTreeSpotlightTour.difficultyKey,
+                          ) ??
+                          _snapshotSafeTourKey(
+                            context,
+                            tourStep == 3 &&
+                                skill.id ==
+                                    GuestSpotlightTour.activeDifficultySkillId,
+                            GuestSpotlightTour.skillTreeDifficultyKey,
+                          ),
                       child: innerChild!,
                     ),
                     child: child,
@@ -529,11 +555,12 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                   ValueListenableBuilder<bool>(
                     valueListenable: SkillTreeSpotlightTour.isTourActive,
                     builder: (context, tourActive, child) => KeyedSubtree(
-                      key:
-                          tourActive &&
-                              skill.id == SkillTreeSpotlightTour.activeSkillId
-                          ? SkillTreeSpotlightTour.suggestKey
-                          : null,
+                      key: _snapshotSafeTourKey(
+                        context,
+                        tourActive &&
+                            skill.id == SkillTreeSpotlightTour.activeSkillId,
+                        SkillTreeSpotlightTour.suggestKey,
+                      ),
                       child: child!,
                     ),
                     child: OutlinedButton.icon(
@@ -546,6 +573,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
               ],
             ),
         ],
+        ),
       ),
     );
   }
@@ -1134,10 +1162,11 @@ class _LevelDetailSection extends StatelessWidget {
           ValueListenableBuilder<bool>(
             valueListenable: SkillTreeSpotlightTour.isTourActive,
             builder: (context, tourActive, child) => KeyedSubtree(
-              key:
-                  tourActive && skill.id == SkillTreeSpotlightTour.activeSkillId
-                  ? SkillTreeSpotlightTour.criteriaKey
-                  : null,
+              key: _snapshotSafeTourKey(
+                context,
+                tourActive && skill.id == SkillTreeSpotlightTour.activeSkillId,
+                SkillTreeSpotlightTour.criteriaKey,
+              ),
               child: child!,
             ),
             child: Column(
@@ -1161,10 +1190,11 @@ class _LevelDetailSection extends StatelessWidget {
           ValueListenableBuilder<bool>(
             valueListenable: SkillTreeSpotlightTour.isTourActive,
             builder: (context, tourActive, child) => KeyedSubtree(
-              key:
-                  tourActive && skill.id == SkillTreeSpotlightTour.activeSkillId
-                  ? SkillTreeSpotlightTour.selfAssessKey
-                  : null,
+              key: _snapshotSafeTourKey(
+                context,
+                tourActive && skill.id == SkillTreeSpotlightTour.activeSkillId,
+                SkillTreeSpotlightTour.selfAssessKey,
+              ),
               child: child!,
             ),
             child: Column(
@@ -1239,10 +1269,11 @@ class _LevelDetailSection extends StatelessWidget {
           ValueListenableBuilder<bool>(
             valueListenable: SkillTreeSpotlightTour.isTourActive,
             builder: (context, tourActive, child) => KeyedSubtree(
-              key:
-                  tourActive && skill.id == SkillTreeSpotlightTour.activeSkillId
-                  ? SkillTreeSpotlightTour.verificationKey
-                  : null,
+              key: _snapshotSafeTourKey(
+                context,
+                tourActive && skill.id == SkillTreeSpotlightTour.activeSkillId,
+                SkillTreeSpotlightTour.verificationKey,
+              ),
               child: child!,
             ),
             child: canVerify
@@ -1329,11 +1360,12 @@ class _LevelDetailSection extends StatelessWidget {
             ValueListenableBuilder<bool>(
               valueListenable: SkillTreeSpotlightTour.isTourActive,
               builder: (context, tourActive, child) => KeyedSubtree(
-                key:
-                    tourActive &&
-                        skill.id == SkillTreeSpotlightTour.activeSkillId
-                    ? SkillTreeSpotlightTour.guidanceKey
-                    : null,
+                key: _snapshotSafeTourKey(
+                  context,
+                  tourActive &&
+                      skill.id == SkillTreeSpotlightTour.activeSkillId,
+                  SkillTreeSpotlightTour.guidanceKey,
+                ),
                 child: child!,
               ),
               child: _EducationalComponentsSection(

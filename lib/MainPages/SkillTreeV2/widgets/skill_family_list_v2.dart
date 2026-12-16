@@ -177,42 +177,61 @@ class SkillFamilyListV2 extends StatelessWidget {
     final hasSelectedSkill =
         showSelectionHighlight &&
         entry.skills.any((s) => s.id == state.selectedSkillId);
-    final card = AppSurfaceCard(
-      key: Key('skillFamily_${entry.family.id}'),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SkillTreeMotionAnchor(
-            id: 'family:${entry.family.id}',
-            child: _FamilyHeaderTile(
-              drillIntoFamily: drillIntoFamily,
-              family: entry.family,
-              skillCount: entry.skills.length,
-              expanded: entry.expanded,
-              hasSelectedSkill: hasSelectedSkill,
-              isSearching:
-                  state.searchQuery.trim().isNotEmpty ||
-                  (state.selectedActivity != null && state.realm == null),
-              isAdminEditMode: isAdminEditMode,
-              onToggle: () => onToggleFamily(entry.family.id),
-              onEditFamily: onEditFamily == null
-                  ? null
-                  : () => onEditFamily!(entry.family),
-            ),
+    final isSearching =
+        state.searchQuery.trim().isNotEmpty ||
+        (state.selectedActivity != null && state.realm == null);
+    final headerTile = _FamilyHeaderTile(
+      drillIntoFamily: drillIntoFamily,
+      family: entry.family,
+      skillCount: entry.skills.length,
+      expanded: entry.expanded,
+      hasSelectedSkill: hasSelectedSkill,
+      isSearching: isSearching,
+      isAdminEditMode: isAdminEditMode,
+      onToggle: () => onToggleFamily(entry.family.id),
+      onEditFamily: onEditFamily == null
+          ? null
+          : () => onEditFamily!(entry.family),
+    );
+    final card = SkillTreeMotionAnchor(
+      id: 'familyCard:${entry.family.id}',
+      morphContainer: true,
+      morphSurfaceOnly: true,
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      decorationBuilder: AppSurfaceCard.surfaceDecoration,
+      child: Builder(
+        builder: (context) => AppSurfaceCard(
+          key: SkillTreeMotionScope.isSnapshotOf(context)
+              ? null
+              : Key('skillFamily_${entry.family.id}'),
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SkillTreeMotionAnchor(
+                id: 'family:${entry.family.id}',
+                morphContainer: !entry.expanded,
+                zOrder: 2,
+                borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                decorationBuilder: entry.expanded
+                    ? null
+                    : AppSurfaceCard.surfaceDecoration,
+                child: headerTile,
+              ),
+              if (entry.expanded)
+                _ExpandedFamilySkillsPanel(
+                  entry: entry,
+                  searchQuery: state.searchQuery,
+                  selectedSkillId: state.selectedSkillId,
+                  progressBySkillId: state.progressBySkillId,
+                  verificationsBySkillId: state.verificationsBySkillId,
+                  isAdminEditMode: isAdminEditMode,
+                  onSelectSkill: onSelectSkill,
+                  onAddSkillToFamily: onAddSkillToFamily,
+                ),
+            ],
           ),
-          if (entry.expanded)
-            _ExpandedFamilySkillsPanel(
-              entry: entry,
-              searchQuery: state.searchQuery,
-              selectedSkillId: state.selectedSkillId,
-              progressBySkillId: state.progressBySkillId,
-              verificationsBySkillId: state.verificationsBySkillId,
-              isAdminEditMode: isAdminEditMode,
-              onSelectSkill: onSelectSkill,
-              onAddSkillToFamily: onAddSkillToFamily,
-            ),
-        ],
+        ),
       ),
     );
 
@@ -262,23 +281,44 @@ class SkillFamilyListV2 extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? AppTokens.coralAccent : theme.colorScheme.primary;
     final activeBorder = entry.expanded ? accent.withValues(alpha: 0.65) : null;
-    final tile = AppSurfaceCard(
-      key: Key('skillFamily_${entry.family.id}'),
-      padding: EdgeInsets.zero,
-      borderColor: activeBorder,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 88),
-        child: _FamilyHeaderTile(
-          family: entry.family,
-          skillCount: entry.skills.length,
-          expanded: entry.expanded,
-          hasSelectedSkill: false,
-          isSearching: false,
-          isAdminEditMode: isAdminEditMode,
-          onToggle: () => onToggleFamily(entry.family.id),
-          onEditFamily: onEditFamily == null
-              ? null
-              : () => onEditFamily!(entry.family),
+    final isSnapshot = SkillTreeMotionScope.isSnapshotOf(context);
+    final tile = SkillTreeMotionAnchor(
+      id: 'familyCard:${entry.family.id}',
+      morphContainer: true,
+      morphSurfaceOnly: true,
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      decorationBuilder: (ctx) =>
+          AppSurfaceCard.surfaceDecoration(ctx, borderColor: activeBorder),
+      child: AppSurfaceCard(
+        key: isSnapshot ? null : Key('skillFamily_${entry.family.id}'),
+        padding: EdgeInsets.zero,
+        borderColor: activeBorder,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 88),
+          child: SkillTreeMotionAnchor(
+            id: 'family:${entry.family.id}',
+            morphContainer: !entry.expanded,
+            zOrder: 2,
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+            decorationBuilder: entry.expanded
+                ? null
+                : (ctx) => AppSurfaceCard.surfaceDecoration(
+                    ctx,
+                    borderColor: activeBorder,
+                  ),
+            child: _FamilyHeaderTile(
+              family: entry.family,
+              skillCount: entry.skills.length,
+              expanded: entry.expanded,
+              hasSelectedSkill: false,
+              isSearching: false,
+              isAdminEditMode: isAdminEditMode,
+              onToggle: () => onToggleFamily(entry.family.id),
+              onEditFamily: onEditFamily == null
+                  ? null
+                  : () => onEditFamily!(entry.family),
+            ),
+          ),
         ),
       ),
     );
@@ -315,6 +355,9 @@ class SkillFamilyListV2 extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: SkillTreeSpotlightTour.isTourActive,
       builder: (context, isMemberTourActive, inner) {
+        if (SkillTreeMotionScope.isSnapshotOf(context)) {
+          return inner!;
+        }
         return KeyedSubtree(
           key: isMemberTourActive
               ? SkillTreeSpotlightTour.familyKey
@@ -567,7 +610,12 @@ class _ExpandedFamilySkillsPanel extends StatelessWidget {
     required bool isFirstTourTarget,
   }) {
     final row = SkillTreeMotionAnchor(
-      id: 'skill:${skill.id}',
+      id: 'skillCard:${skill.id}',
+      morphContainer: true,
+      morphSurfaceOnly: true,
+      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+      decorationBuilder: (ctx) =>
+          _skillRowDecoration(ctx, selected: selectedSkillId == skill.id),
       child: _SkillRowCard(
         skill: skill,
         searchQuery: searchQuery,
@@ -585,6 +633,9 @@ class _ExpandedFamilySkillsPanel extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: SkillTreeSpotlightTour.isTourActive,
       builder: (context, isMemberTourActive, inner) {
+        if (SkillTreeMotionScope.isSnapshotOf(context)) {
+          return inner!;
+        }
         return KeyedSubtree(
           key: isMemberTourActive
               ? SkillTreeSpotlightTour.skillRowKey
@@ -641,6 +692,28 @@ class _ContributorsFooter extends StatelessWidget {
   }
 }
 
+BoxDecoration _skillRowDecoration(
+  BuildContext context, {
+  required bool selected,
+}) {
+  final theme = Theme.of(context);
+  final isDark = theme.brightness == Brightness.dark;
+  final accent = isDark ? AppTokens.coralAccent : theme.colorScheme.primary;
+  final bgColor = selected
+      ? accent.withValues(alpha: isDark ? 0.14 : 0.08)
+      : (isDark
+            ? AppTokens.midnightBase.withValues(alpha: 0.45)
+            : theme.colorScheme.surfaceContainerLowest.withValues(alpha: 0.7));
+  final borderColor = selected
+      ? accent.withValues(alpha: 0.72)
+      : theme.dividerColor.withValues(alpha: isDark ? 0.35 : 0.2);
+  return BoxDecoration(
+    color: bgColor,
+    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+    border: Border.all(color: borderColor),
+  );
+}
+
 class _SkillRowCard extends StatelessWidget {
   const _SkillRowCard({
     required this.skill,
@@ -686,16 +759,11 @@ class _SkillRowCard extends StatelessWidget {
     final searchMatchHint = _searchMatchHint;
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? AppTokens.coralAccent : theme.colorScheme.primary;
-    final bgColor = selected
-        ? accent.withValues(alpha: isDark ? 0.14 : 0.08)
-        : (isDark
-              ? AppTokens.midnightBase.withValues(alpha: 0.45)
-              : theme.colorScheme.surfaceContainerLowest.withValues(
-                  alpha: 0.7,
-                ));
-    final borderColor = selected
-        ? accent.withValues(alpha: 0.72)
-        : theme.dividerColor.withValues(alpha: isDark ? 0.35 : 0.2);
+    final decoration = _skillRowDecoration(context, selected: selected);
+    final bgColor = decoration.color;
+    final borderColor =
+        decoration.border?.top.color ??
+        theme.dividerColor.withValues(alpha: isDark ? 0.35 : 0.2);
 
     return Material(
       color: bgColor,
@@ -704,7 +772,9 @@ class _SkillRowCard extends StatelessWidget {
         side: BorderSide(color: borderColor),
       ),
       child: InkWell(
-        key: Key('skillCard_${skill.id}'),
+        key: SkillTreeMotionScope.isSnapshotOf(context)
+            ? null
+            : Key('skillCard_${skill.id}'),
         borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         onTap: onTap,
         child: ConstrainedBox(
@@ -722,12 +792,16 @@ class _SkillRowCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
-                      Text(
-                        skill.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                      SkillTreeMotionAnchor(
+                        id: 'skill:${skill.id}',
+                        zOrder: 3,
+                        child: Text(
+                          skill.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       if (searchMatchHint != null)
