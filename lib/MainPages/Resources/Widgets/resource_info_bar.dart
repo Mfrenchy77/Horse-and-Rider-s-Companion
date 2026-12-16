@@ -91,8 +91,310 @@ class ResourceInfoBar extends StatefulWidget {
   @visibleForTesting
   static void clearFailedImageCache() => _failedImageUrls.clear();
 
+  static bool hasFailedImageUrl(String url) => _failedImageUrls.contains(url);
+
+  static void rememberFailedImageUrl(String url) =>
+      _rememberFailedImageUrl(url);
+
   @override
   State<ResourceInfoBar> createState() => _ResourceInfoBarState();
+}
+
+String? resourcePrimaryImageUrl(Resource resource) {
+  final candidate = resource.type == ResourceType.article
+      ? ((resource.coverImageUrl?.trim().isNotEmpty ?? false)
+            ? resource.coverImageUrl!.trim()
+            : (resource.thumbnail?.trim().isNotEmpty ?? false)
+            ? resource.thumbnail!.trim()
+            : null)
+      : ((resource.thumbnail?.trim().isNotEmpty ?? false)
+            ? resource.thumbnail!.trim()
+            : null);
+  if (candidate == null || imageSourceUrl(candidate) == null) return null;
+  return candidate;
+}
+
+String resourceTitleOrUntitled(Resource resource) {
+  final t = resource.name?.trim();
+  return (t == null || t.isEmpty) ? 'Untitled' : t;
+}
+
+bool resourceIsVideo(Resource resource) =>
+    resource.type != ResourceType.article &&
+    youtubeWatchUri(resource.url) != null;
+
+IconData resourceIconForType(Resource resource, {bool? isVideo}) {
+  final video = isVideo ?? resourceIsVideo(resource);
+  if (resource.type == ResourceType.article ||
+      resource.type == ResourceType.externalArticle) {
+    return Icons.article_outlined;
+  }
+  if (resource.type == ResourceType.pdf) {
+    return Icons.picture_as_pdf_outlined;
+  }
+  if (video) {
+    return Icons.ondemand_video_outlined;
+  }
+  return Icons.language_rounded;
+}
+
+String resourceSourceLabel(Resource resource) {
+  if (resource.type == ResourceType.article) {
+    return Resource.sanitizePublicContributorName(resource.authorName) ?? '';
+  }
+  return (resource.sourceName?.trim().isNotEmpty ?? false)
+      ? resource.sourceName!.trim()
+      : cleanResourceHost(resource.url);
+}
+
+String resourceDisplayDescription(
+  Resource resource, {
+  bool isDetailHeader = false,
+}) {
+  if (resource.type == ResourceType.article) {
+    if (isDetailHeader) return '';
+    return resource.description ?? resourceArticleSnippet(resource);
+  }
+  return resource.description?.trim() ?? '';
+}
+
+String resourceArticleSnippet(Resource resource) {
+  if (resource.contentFormat == 'quill_delta_v1') {
+    try {
+      return ArticleDelta.parse(resource.content ?? '').text.trim();
+    } on Object {
+      return 'Article';
+    }
+  }
+  final jsonStr = resource.content;
+  if (jsonStr == null || jsonStr.trim().isEmpty) return 'Article';
+  final cacheKey = '${resource.id ?? ''}:${jsonStr.length}:${jsonStr.hashCode}';
+  final cached = ResourceInfoBar._articleSnippetCache.remove(cacheKey);
+  if (cached != null) {
+    ResourceInfoBar._articleSnippetCache[cacheKey] = cached;
+    return cached;
+  }
+  String result;
+  try {
+    final decoded = jsonDecode(jsonStr);
+    if (decoded is! List) {
+      result = 'Article';
+    } else {
+      final doc = Document.fromJson(decoded);
+      final plain = doc.toPlainText().trim();
+      result = plain.isEmpty ? 'Article' : plain;
+    }
+  } catch (_) {
+    result = 'Article';
+  }
+  ResourceInfoBar._articleSnippetCache[cacheKey] = result;
+  if (ResourceInfoBar._articleSnippetCache.length >
+      ResourceInfoBar._maxSnippetCacheEntries) {
+    ResourceInfoBar._articleSnippetCache.remove(
+      ResourceInfoBar._articleSnippetCache.keys.first,
+    );
+  }
+  return result;
+}
+
+/// Shared permission-aware overflow menu for a single [Resource].
+class ResourceOverflowActionButton extends StatelessWidget {
+  const ResourceOverflowActionButton({
+    super.key,
+    required this.resource,
+    this.fromDetails = false,
+  });
+
+  final Resource resource;
+  final bool fromDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<AppCubit>();
+    final canEdit = context.select(
+      (AppCubit c) => c.state.isEdit && c.canEditResource(resource),
+    );
+    final canDelete = context.select(
+      (AppCubit c) => c.state.isEdit && c.canDeleteResource(resource),
+    );
+    final canReport = context.select((AppCubit c) => !c.state.isGuest);
+
+    return Visibility(
+      visible: canEdit || canDelete || canReport,
+      child: PopupMenuButton<String>(
+        key: ValueKey('resourceActions_${resource.id}'),
+        useRootNavigator: true,
+        itemBuilder: (BuildContext menuContext) => [
+          if (canEdit && resource.type == ResourceType.article)
+            const PopupMenuItem<String>(
+              value: 'EditArticle',
+              child: Text('Edit article'),
+            ),
+          if (canEdit && resource.type != ResourceType.article)
+            const PopupMenuItem<String>(
+              value: 'Edit',
+              child: Text('Edit Resource'),
+            ),
+          if (canReport)
+            const PopupMenuItem<String>(value: 'Report', child: Text('Report')),
+          if (canDelete) ...[
+            if (canEdit || canReport) const PopupMenuDivider(),
+            PopupMenuItem<String>(
+              value: 'Delete',
+              child: Text(
+                'Delete',
+                style: TextStyle(
+                  color: AppTokens.destructiveTextColor(menuContext),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ],
+        onSelected: (String value) async {
+          final appState = cubit.state;
+          switch (value) {
+            case 'EditArticle':
+              await context.push<void>(
+                '/Resources/Write?resourceId=${Uri.encodeQueryComponent(resource.id!)}',
+              );
+              break;
+            case 'Edit':
+              if (resource.type == ResourceType.article) {
+                cubit.createError(
+                  'Published article editing is coming in the next update.',
+                );
+                break;
+              }
+              if (appState.usersProfile != null) {
+                await showAppGlassDialog<void>(
+                  context: context,
+                  builder: (context) => CreateResourcDialog(
+                    skills: appState.allSkills,
+                    userProfile: appState.usersProfile!,
+                    resource: resource,
+                  ),
+                );
+              } else {
+                cubit.createError(
+                  'You are not authorized to edit until logged in.',
+                );
+              }
+              break;
+            case 'Report':
+              await showAppGlassDialog<void>(
+                context: context,
+                builder: (context) => const SupportMessageDialog(),
+              );
+              break;
+            case 'Delete':
+              await confirmResourceDeletion(
+                context,
+                resource: resource,
+                fromDetails: fromDetails,
+              );
+              break;
+          }
+        },
+      ),
+    );
+  }
+}
+
+/// Shared associated Skill Tree chips for a [Resource].
+class ResourceSkillChips extends StatelessWidget {
+  const ResourceSkillChips({
+    super.key,
+    required this.resource,
+    this.attachTourSkillKey = false,
+  });
+
+  final Resource resource;
+  final bool attachTourSkillKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final skillIds = resource.skillTreeIds.toSet();
+    if (skillIds.isEmpty) return const SizedBox.shrink();
+
+    final allSkills = context.select((AppCubit c) => c.state.allSkills);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    SkillTreeV2Repository? v2Repo;
+    try {
+      v2Repo = context.read<SkillTreeV2Repository?>();
+    } on ProviderNotFoundException {
+      v2Repo = null;
+    }
+    final cachedV2Skills = ResourceSkillCatalog.peekActiveSkills(
+      repository: v2Repo,
+    );
+    final v2Future = cachedV2Skills == null
+        ? ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
+        : null;
+
+    Widget buildSkillChips(List<CurriculumSkill> v2Skills) {
+      final skills = ResourceSkillCatalog.resolveSkillsForResource(
+        skillTreeIds: resource.skillTreeIds,
+        v2Skills: v2Skills,
+        legacySkills: allSkills,
+      );
+      if (skills.isEmpty) return const SizedBox.shrink();
+
+      final wrappedChips = Padding(
+        padding: const EdgeInsets.only(top: AppTokens.spaceSm),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final skill in skills)
+              ActionChip(
+                avatar: Icon(
+                  Icons.link,
+                  size: 15,
+                  color: AppTokens.accentColor(context),
+                ),
+                tooltip: 'Open ${skill.skillName} in Skill Tree',
+                backgroundColor: isDark ? AppTokens.midnightButtonFill : null,
+                side: isDark
+                    ? const BorderSide(color: AppTokens.midnightButtonBorder)
+                    : null,
+                onPressed: () => SkillTreePage.openSkill(
+                  GoRouter.of(context),
+                  skill.id,
+                  level: skill.difficulty == DifficultyState.All
+                      ? null
+                      : skill.difficulty,
+                ),
+                label: ResourceSkillLabel(skill: skill),
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
+        ),
+      );
+      if (!attachTourSkillKey) return wrappedChips;
+      return ValueListenableBuilder<bool>(
+        valueListenable: ResourcesSpotlightTour.isTourActive,
+        builder: (context, tourActive, child) => KeyedSubtree(
+          key: tourActive &&
+                  resource.id == ResourcesSpotlightTour.activeDetailResourceId
+              ? ResourcesSpotlightTour.associatedSkillsKey
+              : null,
+          child: child!,
+        ),
+        child: wrappedChips,
+      );
+    }
+
+    if (cachedV2Skills != null) {
+      return buildSkillChips(cachedV2Skills);
+    }
+    return FutureBuilder<List<CurriculumSkill>>(
+      future: v2Future,
+      initialData: const <CurriculumSkill>[],
+      builder: (context, snapshot) =>
+          buildSkillChips(snapshot.data ?? const <CurriculumSkill>[]),
+    );
+  }
 }
 
 class _ResourceInfoBarState extends State<ResourceInfoBar> {
@@ -110,67 +412,12 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
     }
   }
 
-  String _titleOrUntitled() {
-    final t = widget.resource.name?.trim();
-    return (t == null || t.isEmpty) ? 'Untitled' : t;
-  }
+  String _titleOrUntitled() => resourceTitleOrUntitled(widget.resource);
 
-  String? _primaryImageUrl() => _primaryImageUrlFor(widget.resource);
+  String? _primaryImageUrl() => resourcePrimaryImageUrl(widget.resource);
 
-  static String? _primaryImageUrlFor(Resource resource) {
-    final candidate = resource.type == ResourceType.article
-        ? ((resource.coverImageUrl?.trim().isNotEmpty ?? false)
-              ? resource.coverImageUrl!.trim()
-              : (resource.thumbnail?.trim().isNotEmpty ?? false)
-              ? resource.thumbnail!.trim()
-              : null)
-        : ((resource.thumbnail?.trim().isNotEmpty ?? false)
-              ? resource.thumbnail!.trim()
-              : null);
-    if (candidate == null || imageSourceUrl(candidate) == null) return null;
-    return candidate;
-  }
-
-  /// Plain-text snippet for articles (from stored Quill Delta).
-  String _articleSnippet() {
-    if (widget.resource.contentFormat == 'quill_delta_v1') {
-      try {
-        return ArticleDelta.parse(widget.resource.content ?? '').text.trim();
-      } on Object {
-        return 'Article';
-      }
-    }
-    final jsonStr = widget.resource.content;
-    if (jsonStr == null || jsonStr.trim().isEmpty) return 'Article';
-    final cacheKey =
-        '${widget.resource.id ?? ''}:${jsonStr.length}:${jsonStr.hashCode}';
-    final cached = ResourceInfoBar._articleSnippetCache.remove(cacheKey);
-    if (cached != null) {
-      ResourceInfoBar._articleSnippetCache[cacheKey] = cached;
-      return cached;
-    }
-    String result;
-    try {
-      final decoded = jsonDecode(jsonStr);
-      if (decoded is! List) {
-        result = 'Article';
-      } else {
-        final doc = Document.fromJson(decoded);
-        final plain = doc.toPlainText().trim();
-        result = plain.isEmpty ? 'Article' : plain;
-      }
-    } catch (_) {
-      result = 'Article';
-    }
-    ResourceInfoBar._articleSnippetCache[cacheKey] = result;
-    if (ResourceInfoBar._articleSnippetCache.length >
-        ResourceInfoBar._maxSnippetCacheEntries) {
-      ResourceInfoBar._articleSnippetCache.remove(
-        ResourceInfoBar._articleSnippetCache.keys.first,
-      );
-    }
-    return result;
-  }
+  static String? _primaryImageUrlFor(Resource resource) =>
+      resourcePrimaryImageUrl(resource);
 
   void _openLinkOrArticle(BuildContext context) {
     final cubit = context.read<AppCubit>();
@@ -211,18 +458,8 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
     }
   }
 
-  IconData _iconForType({required bool isVideo}) {
-    if (_isArticle || widget.resource.type == ResourceType.externalArticle) {
-      return Icons.article_outlined;
-    }
-    if (widget.resource.type == ResourceType.pdf) {
-      return Icons.picture_as_pdf_outlined;
-    }
-    if (isVideo) {
-      return Icons.ondemand_video_outlined;
-    }
-    return Icons.language_rounded;
-  }
+  IconData _iconForType({required bool isVideo}) =>
+      resourceIconForType(widget.resource, isVideo: isVideo);
 
   @override
   Widget build(BuildContext context) {
@@ -253,14 +490,6 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
         child: Builder(
           builder: (context) {
             final cubit = context.read<AppCubit>();
-            final allSkills = context.select((AppCubit c) => c.state.allSkills);
-            final canEdit = context.select(
-              (AppCubit c) => c.state.isEdit && c.canEditResource(resource),
-            );
-            final canDelete = context.select(
-              (AppCubit c) => c.state.isEdit && c.canDeleteResource(resource),
-            );
-            final canReport = context.select((AppCubit c) => !c.state.isGuest);
             final imageUrl =
                 _isArticle &&
                     widget.isDetailHeader &&
@@ -272,36 +501,13 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                 _failedImageUrl != imageUrl &&
                 !ResourceInfoBar._failedImageUrls.contains(imageUrl);
             final title = _titleOrUntitled();
-            final isVideo =
-                !_isArticle && youtubeWatchUri(resource.url) != null;
+            final isVideo = resourceIsVideo(resource);
 
-            final description = _isArticle
-                ? (widget.isDetailHeader
-                      ? ''
-                      : (resource.description ?? _articleSnippet()))
-                : resource.description?.trim() ?? '';
-            final source = _isArticle
-                ? (Resource.sanitizePublicContributorName(
-                        resource.authorName,
-                      ) ??
-                      '')
-                : ((resource.sourceName?.trim().isNotEmpty ?? false)
-                      ? resource.sourceName!.trim()
-                      : cleanResourceHost(resource.url));
-            final skillIds = resource.skillTreeIds.toSet();
-            SkillTreeV2Repository? v2Repo;
-            try {
-              v2Repo = context.read<SkillTreeV2Repository?>();
-            } on ProviderNotFoundException {
-              v2Repo = null;
-            }
-            final cachedV2Skills = skillIds.isNotEmpty
-                ? ResourceSkillCatalog.peekActiveSkills(repository: v2Repo)
-                : null;
-            final v2Future = skillIds.isNotEmpty && cachedV2Skills == null
-                ? ResourceSkillCatalog.loadActiveSkills(repository: v2Repo)
-                : null;
-
+            final description = resourceDisplayDescription(
+              resource,
+              isDetailHeader: widget.isDetailHeader,
+            );
+            final source = resourceSourceLabel(resource);
             final typeIcon = _iconForType(isVideo: isVideo);
             final canOpenLink =
                 (!_isArticle || widget.canOpenArticle) &&
@@ -547,95 +753,9 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                             color: AppTokens.accentColor(context),
                           ),
                         ),
-                      Visibility(
-                        visible: canEdit || canDelete || canReport,
-                        child: PopupMenuButton<String>(
-                          key: ValueKey('resourceActions_${resource.id}'),
-                          useRootNavigator: true,
-                          itemBuilder: (BuildContext menuContext) => [
-                            if (canEdit &&
-                                resource.type == ResourceType.article)
-                              const PopupMenuItem<String>(
-                                value: 'EditArticle',
-                                child: Text('Edit article'),
-                              ),
-                            if (canEdit &&
-                                resource.type != ResourceType.article)
-                              const PopupMenuItem<String>(
-                                value: 'Edit',
-                                child: Text('Edit Resource'),
-                              ),
-                            if (canReport)
-                              const PopupMenuItem<String>(
-                                value: 'Report',
-                                child: Text('Report'),
-                              ),
-                            if (canDelete) ...[
-                              if (canEdit || canReport)
-                                const PopupMenuDivider(),
-                              PopupMenuItem<String>(
-                                value: 'Delete',
-                                child: Text(
-                                  'Delete',
-                                  style: TextStyle(
-                                    color: AppTokens.destructiveTextColor(
-                                      menuContext,
-                                    ),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                          onSelected: (String value) async {
-                            final appState = cubit.state;
-                            switch (value) {
-                              case 'EditArticle':
-                                await context.push<void>(
-                                  '/Resources/Write?resourceId=${Uri.encodeQueryComponent(resource.id!)}',
-                                );
-                                break;
-                              case 'Edit':
-                                if (resource.type == ResourceType.article) {
-                                  cubit.createError(
-                                    'Published article editing is coming '
-                                    'in the next update.',
-                                  );
-                                  break;
-                                }
-                                if (appState.usersProfile != null) {
-                                  await showAppGlassDialog<void>(
-                                    context: context,
-                                    builder: (context) => CreateResourcDialog(
-                                      skills: appState.allSkills,
-                                      userProfile: appState.usersProfile!,
-                                      resource: resource,
-                                    ),
-                                  );
-                                } else {
-                                  cubit.createError(
-                                    'You are not authorized'
-                                    ' to edit until logged in.',
-                                  );
-                                }
-                                break;
-                              case 'Report':
-                                await showAppGlassDialog<void>(
-                                  context: context,
-                                  builder: (context) =>
-                                      const SupportMessageDialog(),
-                                );
-                                break;
-                              case 'Delete':
-                                await confirmResourceDeletion(
-                                  context,
-                                  resource: resource,
-                                  fromDetails: widget.isDetailHeader,
-                                );
-                                break;
-                            }
-                          },
-                        ),
+                      ResourceOverflowActionButton(
+                        resource: resource,
+                        fromDetails: widget.isDetailHeader,
                       ),
                     ],
                   ),
@@ -665,90 +785,10 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
                     const SizedBox(height: 6),
                     widget.footerAction!,
                   ],
-                  if (skillIds.isNotEmpty && widget.showSkillChips)
-                    Builder(
-                      builder: (context) {
-                        Widget buildSkillChips(List<CurriculumSkill> v2Skills) {
-                          final skills =
-                              ResourceSkillCatalog.resolveSkillsForResource(
-                                skillTreeIds: resource.skillTreeIds,
-                                v2Skills: v2Skills,
-                                legacySkills: allSkills,
-                              );
-                          if (skills.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          final chips = Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            children: [
-                              for (final skill in skills)
-                                ActionChip(
-                                  avatar: Icon(
-                                    Icons.link,
-                                    size: 15,
-                                    color: AppTokens.accentColor(context),
-                                  ),
-                                  tooltip:
-                                      'Open ${skill.skillName} in Skill Tree',
-                                  backgroundColor: isDark
-                                      ? AppTokens.midnightButtonFill
-                                      : null,
-                                  side: isDark
-                                      ? const BorderSide(
-                                          color: AppTokens.midnightButtonBorder,
-                                        )
-                                      : null,
-                                  onPressed: () => SkillTreePage.openSkill(
-                                    GoRouter.of(context),
-                                    skill.id,
-                                    level: skill.difficulty ==
-                                            DifficultyState.All
-                                        ? null
-                                        : skill.difficulty,
-                                  ),
-                                  label: ResourceSkillLabel(skill: skill),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                            ],
-                          );
-                          final wrappedChips = Padding(
-                            padding: const EdgeInsets.only(
-                              top: AppTokens.spaceSm,
-                            ),
-                            child: chips,
-                          );
-                          if (!canAttachTourSkillKey) return wrappedChips;
-                          return ValueListenableBuilder<bool>(
-                            valueListenable:
-                                ResourcesSpotlightTour.isTourActive,
-                            builder: (context, tourActive, child) =>
-                                KeyedSubtree(
-                                  key:
-                                      tourActive &&
-                                          resource.id ==
-                                              ResourcesSpotlightTour
-                                                  .activeDetailResourceId
-                                      ? ResourcesSpotlightTour
-                                            .associatedSkillsKey
-                                      : null,
-                                  child: child!,
-                                ),
-                            child: wrappedChips,
-                          );
-                        }
-
-                        if (cachedV2Skills != null) {
-                          return buildSkillChips(cachedV2Skills);
-                        }
-                        return FutureBuilder<List<CurriculumSkill>>(
-                          future: v2Future,
-                          initialData: const <CurriculumSkill>[],
-                          builder: (context, snapshot) => buildSkillChips(
-                            snapshot.data ?? const <CurriculumSkill>[],
-                          ),
-                        );
-                      },
+                  if (widget.showSkillChips)
+                    ResourceSkillChips(
+                      resource: resource,
+                      attachTourSkillKey: canAttachTourSkillKey,
                     ),
                 ],
               ),

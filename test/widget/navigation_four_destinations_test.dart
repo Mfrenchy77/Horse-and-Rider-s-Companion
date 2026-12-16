@@ -2473,13 +2473,13 @@ void main() {
       expect(detailsRect.top, greaterThanOrEqualTo(descRect.bottom - 1));
       expect((detailsRect.left - descRect.left).abs(), lessThanOrEqualTo(24));
 
-      // Signed-in FAB on 1920px stays aligned within 1200px content band.
+      // Signed-in FAB on 1920px stays aligned within 1600px workspace band.
       tester.view.physicalSize = const Size(1920, 1080);
       await pumpFrames(tester);
       final fabRect = tester.getRect(find.byType(FloatingActionButton));
-      const contentRightEdge = (1920.0 + 1200.0) / 2.0; // 1560.0
+      const contentRightEdge = (1920.0 + 1600.0) / 2.0; // 1760.0
       expect(fabRect.right, lessThanOrEqualTo(contentRightEdge));
-      expect(fabRect.right, greaterThan(1480));
+      expect(fabRect.right, greaterThan(1680));
 
       // 3. Search takes the brand slot without introducing a third row.
       tester.view.physicalSize = const Size(1280, 800);

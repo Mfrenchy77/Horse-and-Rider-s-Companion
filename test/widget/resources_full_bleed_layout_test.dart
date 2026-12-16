@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/ratings_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_magazine_card.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_rating_buttons.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_view.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -225,13 +226,28 @@ void main() {
   }
 
   testWidgets(
-    'Full-bleed desktop and Light Warm Parchment themes render cleanly at '
-    'normal and 2.0x text scaling with reduced motion',
+    'Wide desktop magazine grid aligns to workspace width while Light Warm '
+    'Parchment phone renders full-bleed alternating shades at 2.0x text',
     (tester) async {
       await pumpResources(tester, size: const Size(1280, 800));
-      final wideRect = tester.getRect(find.byType(ResourcesItem).first);
-      expect(wideRect.left, closeTo(0, 0.5));
-      expect(wideRect.width, closeTo(1280, 0.5));
+      final cards = tester
+          .widgetList<ResourceMagazineCard>(find.byType(ResourceMagazineCard))
+          .toList();
+      expect(cards.length, greaterThanOrEqualTo(2));
+      expect(cards[0].variant, ResourceMagazineCardVariant.lead);
+      expect(cards[1].variant, ResourceMagazineCardVariant.lead);
+      final lead0Rect = tester.getRect(
+        find.byKey(ValueKey('mag_${cards[0].resource.id}')),
+      );
+      final lead1Rect = tester.getRect(
+        find.byKey(ValueKey('mag_${cards[1].resource.id}')),
+      );
+      expect(lead0Rect.top, closeTo(lead1Rect.top, 0.5));
+      expect(lead1Rect.left, greaterThan(lead0Rect.right));
+      final workspaceLeft =
+          (1280 - AppTokens.desktopWorkspaceWidth(1280)) / 2;
+      expect(lead0Rect.left, greaterThanOrEqualTo(workspaceLeft));
+      expect(lead1Rect.right, lessThanOrEqualTo(1280 - workspaceLeft));
       expect(tester.takeException(), isNull);
       await captureBoundaryArtifact(
         tester,

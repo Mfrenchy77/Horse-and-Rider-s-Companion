@@ -10,11 +10,68 @@ import 'package:horseandriderscompanion/MainPages/Resources/Widgets/ratings_bar.
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_info_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_rating_buttons.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_comment_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:super_banners/super_banners.dart';
 
-/// Opens a [Resource] using the same routing/launch behavior as tapping its row
+/// Opens [resource] directly according to its content type:
+/// - Articles push [ArticleReaderPage].
+/// - YouTube, PDF, or external-only links launch via [AppCubit.openResource].
+/// - Other web links push [ResourceWebPage] so Back returns cleanly.
+Future<void> openResourceDirect(
+  BuildContext context,
+  Resource resource,
+) async {
+  final cubit = context.read<AppCubit>();
+  if (resource.type == ResourceType.article) {
+    final id = resource.id ?? '';
+    if (id.isEmpty) {
+      cubit.createError('Missing resource id');
+      return;
+    }
+    await context.pushNamed(
+      ArticleReaderPage.name,
+      pathParameters: {ResourceCommentPage.pathParams: id},
+    );
+    return;
+  }
+
+  final link = resource.url?.trim();
+  if (link == null || link.isEmpty) {
+    cubit.createError('No URL provided');
+    return;
+  }
+  final isVideo = youtubeWatchUri(link) != null;
+  final isPdf = resource.type == ResourceType.pdf;
+  if (isVideo ||
+      isPdf ||
+      shouldOpenResourceExternally(
+        link,
+        blocksEmbedding: resource.blocksEmbedding,
+      )) {
+    await cubit.openResource(url: link);
+    return;
+  }
+
+  final rawTitle = resource.name?.trim();
+  final title = (rawTitle == null || rawTitle.isEmpty)
+      ? 'Untitled'
+      : rawTitle;
+  await context.pushNamed(
+    ResourceWebPage.name,
+    pathParameters: {
+      ResourceWebPage.urlPathParams: link,
+      ResourceWebPage.titlePathParams: title,
+    },
+    queryParameters: {
+      if (resource.id case final id? when id.isNotEmpty)
+        ResourceWebPage.resourceIdQueryParam: id,
+    },
+  );
+}
+
+/// Opens a [Resource] using the legacy row routing/launch behavior (YouTube
 /// in the Resources feed (YouTube external launch, full article reader, or
 /// comments/details page).
 Future<void> openResourceFromFeed(
@@ -70,6 +127,8 @@ class ResourcesItem extends StatefulWidget {
     this.bandColor,
     this.bandGradient,
     this.horizontalPadding = AppTokens.spaceMd,
+    this.selectedDetailsExpanded,
+    this.onDetailsChanged,
   });
 
   final Resource resource;
@@ -85,6 +144,8 @@ class ResourcesItem extends StatefulWidget {
   final Color? bandColor;
   final Gradient? bandGradient;
   final double horizontalPadding;
+  final bool? selectedDetailsExpanded;
+  final ValueChanged<bool>? onDetailsChanged;
 
   @override
   State<ResourcesItem> createState() => _ResourcesItemState();
@@ -92,6 +153,21 @@ class ResourcesItem extends StatefulWidget {
 
 class _ResourcesItemState extends State<ResourcesItem> {
   bool _detailsExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _detailsExpanded = widget.selectedDetailsExpanded ?? false;
+  }
+
+  @override
+  void didUpdateWidget(covariant ResourcesItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedDetailsExpanded != oldWidget.selectedDetailsExpanded &&
+        widget.selectedDetailsExpanded != null) {
+      _detailsExpanded = widget.selectedDetailsExpanded!;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -170,8 +246,11 @@ class _ResourcesItemState extends State<ResourcesItem> {
                         vertical: 6,
                       ),
                     ),
-                    onPressed: () =>
-                        setState(() => _detailsExpanded = !_detailsExpanded),
+                    onPressed: () {
+                      final next = !_detailsExpanded;
+                      setState(() => _detailsExpanded = next);
+                      widget.onDetailsChanged?.call(next);
+                    },
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

@@ -299,7 +299,7 @@ class _ResourcesSearchTitleState extends State<ResourcesSearchTitle> {
     cubit
       ..resourceSearchQueryChanged(searchQuery: selectedTitle)
       ..closeResourceSearchInput();
-    openResourceFromFeed(context, validated);
+    openResourceDirect(context, validated);
   }
 
   void _submitFreeText(AppCubit cubit, String query) {

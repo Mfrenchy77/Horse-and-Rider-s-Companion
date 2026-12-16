@@ -9,6 +9,7 @@ class ResourceImage extends StatelessWidget {
     this.resourceUrl,
     this.borderRadius = const BorderRadius.all(Radius.circular(10)),
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.fallbackIcon = Icons.language_rounded,
     this.onLoadFailed,
   });
@@ -17,6 +18,7 @@ class ResourceImage extends StatelessWidget {
   final String? resourceUrl;
   final BorderRadius borderRadius;
   final BoxFit fit;
+  final AlignmentGeometry alignment;
   final IconData fallbackIcon;
   final VoidCallback? onLoadFailed;
 
@@ -55,6 +57,7 @@ class ResourceImage extends StatelessWidget {
                 url,
                 resourceUrl: resourceUrl,
                 fit: fit,
+                alignment: alignment,
                 fallback: fallback,
                 loadingPlaceholder: ColoredBox(color: stageColor),
                 onLoadFailed: onLoadFailed,

@@ -1,3 +1,4 @@
+import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,10 +8,13 @@ import 'package:horseandriderscompanion/CommonWidgets/app_bar_search_button.dart
 import 'package:horseandriderscompanion/CommonWidgets/resource_item_placeholder.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/guest_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/resources_sort_dialog.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_details_pane.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_magazine_card.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_overflow_menu.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_search_title.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -28,10 +32,13 @@ class _ResourcesListViewState extends State<ResourcesListView> {
   );
   final ScrollController _scrollController = ScrollController();
   double? _preSearchScrollOffset;
+  String? _selectedResourceId;
+  final Map<String, FocusNode> _detailsFocusNodes = <String, FocusNode>{};
   final Object _headerSlotToken = Object();
   ShellTopBarController? _shellController;
   final Set<GlobalKey> _desktopClaimedTourKeys = <GlobalKey>{};
   bool _tourRetryScheduled = false;
+  bool _selectionCleanupScheduled = false;
 
   @override
   void didChangeDependencies() {
@@ -48,7 +55,52 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     _shellController?.unregisterHeaderSlot(_headerSlotToken);
     _searchOpenerFocusNode.dispose();
     _scrollController.dispose();
+    for (final node in _detailsFocusNodes.values) {
+      node.dispose();
+    }
+    _detailsFocusNodes.clear();
     super.dispose();
+  }
+
+  FocusNode _detailsFocusNodeFor(String rowId) =>
+      _detailsFocusNodes.putIfAbsent(
+        rowId,
+        () => FocusNode(debugLabel: 'resourceDetailsToggle_$rowId'),
+      );
+
+  void _toggleSelectedDetails(String rowId) {
+    if (rowId.isEmpty) return;
+    setState(() {
+      _selectedResourceId = _selectedResourceId == rowId ? null : rowId;
+    });
+  }
+
+  void _closeSelectedDetails(String rowId, {bool restoreFocus = true}) {
+    setState(() {
+      if (_selectedResourceId == rowId) {
+        _selectedResourceId = null;
+      }
+    });
+    if (!restoreFocus || rowId.isEmpty) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final node = _detailsFocusNodes[rowId];
+      if (node != null && node.canRequestFocus) {
+        node.requestFocus();
+      }
+    });
+  }
+
+  void _scheduleClearMissingSelection(String staleId) {
+    if (_selectionCleanupScheduled) return;
+    _selectionCleanupScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _selectionCleanupScheduled = false;
+      if (!mounted) return;
+      if (_selectedResourceId == staleId) {
+        setState(() => _selectedResourceId = null);
+      }
+    });
   }
 
   void _restoreSearchOpenerFocus() {
@@ -168,31 +220,45 @@ class _ResourcesListViewState extends State<ResourcesListView> {
     final usesTopNavigation = NavigationShellScope.usesTopNavigationOf(
       context,
     );
-    return BlocListener<AppCubit, AppState>(
-      listenWhen: (previous, current) =>
-          previous.resourceSearchQuery.trim() !=
-          current.resourceSearchQuery.trim(),
-      listener: (context, state) {
-        final hasQuery = state.resourceSearchQuery.trim().isNotEmpty;
-        if (hasQuery) {
-          if (_scrollController.hasClients) {
-            _preSearchScrollOffset ??= _scrollController.position.pixels;
-            if (_scrollController.position.pixels != 0) {
-              _scrollController.jumpTo(0);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AppCubit, AppState>(
+          listenWhen: (previous, current) =>
+              previous.resourceSearchQuery.trim() !=
+              current.resourceSearchQuery.trim(),
+          listener: (context, state) {
+            final hasQuery = state.resourceSearchQuery.trim().isNotEmpty;
+            if (hasQuery) {
+              if (_scrollController.hasClients) {
+                _preSearchScrollOffset ??= _scrollController.position.pixels;
+                if (_scrollController.position.pixels != 0) {
+                  _scrollController.jumpTo(0);
+                }
+              }
+            } else if (_preSearchScrollOffset != null) {
+              final restoreOffset = _preSearchScrollOffset!;
+              _preSearchScrollOffset = null;
+              SchedulerBinding.instance.addPostFrameCallback((_) {
+                if (!mounted || !_scrollController.hasClients) return;
+                final pos = _scrollController.position;
+                _scrollController.jumpTo(
+                  restoreOffset.clamp(pos.minScrollExtent, pos.maxScrollExtent),
+                );
+              });
             }
-          }
-        } else if (_preSearchScrollOffset != null) {
-          final restoreOffset = _preSearchScrollOffset!;
-          _preSearchScrollOffset = null;
-          SchedulerBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || !_scrollController.hasClients) return;
-            final pos = _scrollController.position;
-            _scrollController.jumpTo(
-              restoreOffset.clamp(pos.minScrollExtent, pos.maxScrollExtent),
-            );
-          });
-        }
-      },
+          },
+        ),
+        BlocListener<AppCubit, AppState>(
+          listenWhen: (previous, current) =>
+              previous.isGuest != current.isGuest ||
+              previous.usersProfile?.id != current.usersProfile?.id,
+          listener: (context, state) {
+            if (_selectedResourceId != null) {
+              setState(() => _selectedResourceId = null);
+            }
+          },
+        ),
+      ],
       child: BlocBuilder<AppCubit, AppState>(
         buildWhen: (previous, current) =>
             previous.resourcesSortStatus != current.resourcesSortStatus ||
@@ -223,14 +289,40 @@ class _ResourcesListViewState extends State<ResourcesListView> {
           final hasActiveQuery = activeQuery.isNotEmpty;
           final items = cubit.filterResourcesByQuery(sortedItems, activeQuery);
           final isDark = Theme.of(context).brightness == Brightness.dark;
+          final selectedResource = _selectedResourceId == null
+              ? null
+              : items
+                    .where((r) => (r.id ?? '') == _selectedResourceId)
+                    .firstOrNull;
+          if (_selectedResourceId != null && selectedResource == null) {
+            _scheduleClearMissingSelection(_selectedResourceId!);
+          }
+          final selectedId = selectedResource?.id ?? '';
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final width = constraints.maxWidth;
+            final safeWidth = constraints.maxWidth;
+            final isMagazineLayout =
+                safeWidth >= NavigationView.desktopTopNavBreakpoint;
+            final workspaceWidth = isMagazineLayout
+                ? AppTokens.desktopWorkspaceWidth(safeWidth)
+                : safeWidth;
+            final textScale =
+                MediaQuery.textScalerOf(context).scale(14) / 14;
+            final canShowSidePane =
+                isMagazineLayout && safeWidth >= 1440 && textScale <= 1.35;
+            final showSidePane = canShowSidePane && selectedResource != null;
+            final sidePaneWidth = showSidePane
+                ? (workspaceWidth * 0.30).clamp(360.0, 440.0)
+                : 0.0;
+            final feedWidth = showSidePane
+                ? (workspaceWidth - sidePaneWidth - 20)
+                : workspaceWidth;
+            final width = feedWidth;
             final isWide = width >= 840;
-            final hPad = isWide
-                ? (width * 0.035).clamp(24.0, 56.0)
-                : 16.0;
+            final hPad = isMagazineLayout
+                ? (feedWidth >= 1180 ? 20.0 : 16.0)
+                : (isWide ? (width * 0.035).clamp(24.0, 56.0) : 16.0);
 
             final bandA = isDark
                 ? const Color(0xFF0C2229)
@@ -520,22 +612,178 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                   ),
                 ),
               );
+            } else if (isMagazineLayout) {
+              final innerWidth = (feedWidth - hPad * 2).clamp(260.0, 1600.0);
+              final leadCols =
+                  (items.length >= 2 &&
+                      innerWidth >= (textScale > 1.5 ? 900 : 700))
+                  ? 2
+                  : 1;
+              final leadItems = items.take(leadCols).toList();
+              final continuing = items.skip(leadCols).toList();
+              final supportingCols =
+                  (innerWidth >= 1100 && textScale <= 1.25)
+                  ? 3
+                  : innerWidth >= (textScale > 1.5 ? 880 : 660)
+                  ? 2
+                  : 1;
+              final supportingRows = <List<Resource>>[];
+              for (var i = 0; i < continuing.length; i += supportingCols) {
+                supportingRows.add(
+                  continuing.sublist(
+                    i,
+                    (i + supportingCols).clamp(0, continuing.length),
+                  ),
+                );
+              }
+
+              Widget buildMagazineBand({
+                required List<Resource> bandItems,
+                required ResourceMagazineCardVariant variant,
+                required int cols,
+                Color? bandColor,
+                Gradient? bandGradient,
+              }) {
+                final cardBg = bandColor == bandA
+                    ? (isDark
+                          ? const Color(0xFF102C33)
+                          : const Color(0xFFFBF8F1))
+                    : (isDark
+                          ? const Color(0xFF0C2228)
+                          : const Color(0xFFF3EFE4));
+                final rowHasSelected =
+                    !showSidePane &&
+                    selectedResource != null &&
+                    bandItems.any((r) => (r.id ?? '') == selectedId);
+
+                final cardsRow = Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var col = 0; col < cols; col++) ...[
+                      if (col > 0) const SizedBox(width: 16),
+                      if (col < bandItems.length)
+                        Expanded(
+                          child: Builder(
+                            builder: (context) {
+                              final res = bandItems[col];
+                              final rowId = res.id ?? '';
+                              final isSelected =
+                                  rowId.isNotEmpty && rowId == selectedId;
+                              return ResourceMagazineCard(
+                                key: ValueKey(
+                                  'mag_${res.id ?? res.name ?? col}',
+                                ),
+                                resource: res,
+                                variant: variant,
+                                selected: isSelected,
+                                detailsFocusNode: _detailsFocusNodeFor(rowId),
+                                surfaceColor: variant ==
+                                        ResourceMagazineCardVariant.lead
+                                    ? null
+                                    : cardBg,
+                                surfaceGradient:
+                                    variant == ResourceMagazineCardVariant.lead
+                                    ? (isDark
+                                          ? AppTokens.cardSurfaceGradient
+                                          : null)
+                                    : null,
+                                onToggleDetails: () =>
+                                    _toggleSelectedDetails(rowId),
+                              );
+                            },
+                          ),
+                        )
+                      else
+                        const Expanded(child: SizedBox.shrink()),
+                    ],
+                  ],
+                );
+
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: bandGradient == null ? bandColor : null,
+                    gradient: bandGradient,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      hPad,
+                      variant == ResourceMagazineCardVariant.lead ? 18 : 14,
+                      hPad,
+                      variant == ResourceMagazineCardVariant.lead ? 18 : 14,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        cardsRow,
+                        if (rowHasSelected) ...[
+                          const SizedBox(height: 14),
+                          ResourceDetailsPane(
+                            key: ValueKey('inlineDetails_$selectedId'),
+                            resource: selectedResource,
+                            isSidePane: false,
+                            onClose: () => _closeSelectedDetails(selectedId),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              slivers.add(
+                SliverToBoxAdapter(
+                  child: buildMagazineBand(
+                    bandItems: leadItems,
+                    variant: ResourceMagazineCardVariant.lead,
+                    cols: leadCols,
+                    bandGradient: openingGradient,
+                  ),
+                ),
+              );
+              if (supportingRows.isNotEmpty) {
+                slivers.add(
+                  SliverList.builder(
+                    itemCount: supportingRows.length,
+                    itemBuilder: (_, rowIndex) => buildMagazineBand(
+                      bandItems: supportingRows[rowIndex],
+                      variant: ResourceMagazineCardVariant.supporting,
+                      cols: supportingCols,
+                      bandColor: rowIndex.isEven ? bandA : bandB,
+                    ),
+                  ),
+                );
+              }
             } else if (isSavedView) {
               slivers.add(
                 SliverList.builder(
                   itemCount: items.length,
-                  itemBuilder: (_, index) => ResourcesItem(
-                    key: ValueKey(items[index].id ?? index),
-                    resource: items[index],
-                    isResourceList: true,
-                    fullBleed: true,
-                    bandColor: index.isEven ? bandA : bandB,
-                    horizontalPadding: hPad,
-                  ),
+                  itemBuilder: (_, index) {
+                    final item = items[index];
+                    final rowId = item.id ?? '';
+                    return ResourcesItem(
+                      key: ValueKey(item.id ?? index),
+                      resource: item,
+                      isResourceList: true,
+                      fullBleed: true,
+                      bandColor: index.isEven ? bandA : bandB,
+                      horizontalPadding: hPad,
+                      selectedDetailsExpanded:
+                          rowId.isNotEmpty && rowId == selectedId,
+                      onDetailsChanged: (expanded) => setState(() {
+                        if (rowId.isEmpty) return;
+                        _selectedResourceId = expanded
+                            ? rowId
+                            : (_selectedResourceId == rowId
+                                  ? null
+                                  : _selectedResourceId);
+                      }),
+                    );
+                  },
                 ),
               );
             } else {
               final lead = items.first;
+              final leadId = lead.id ?? '';
               final continuing = items.skip(1).toList();
               slivers.add(
                 SliverToBoxAdapter(
@@ -547,6 +795,16 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                     isOpening: true,
                     bandGradient: openingGradient,
                     horizontalPadding: hPad,
+                    selectedDetailsExpanded:
+                        leadId.isNotEmpty && leadId == selectedId,
+                    onDetailsChanged: (expanded) => setState(() {
+                      if (leadId.isEmpty) return;
+                      _selectedResourceId = expanded
+                          ? leadId
+                          : (_selectedResourceId == leadId
+                                ? null
+                                : _selectedResourceId);
+                    }),
                   ),
                 ),
               );
@@ -554,14 +812,28 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                 slivers.add(
                   SliverList.builder(
                     itemCount: continuing.length,
-                    itemBuilder: (_, index) => ResourcesItem(
-                      key: ValueKey(continuing[index].id ?? (index + 1)),
-                      resource: continuing[index],
-                      isResourceList: true,
-                      fullBleed: true,
-                      bandColor: index.isEven ? bandA : bandB,
-                      horizontalPadding: hPad,
-                    ),
+                    itemBuilder: (_, index) {
+                      final item = continuing[index];
+                      final rowId = item.id ?? '';
+                      return ResourcesItem(
+                        key: ValueKey(item.id ?? (index + 1)),
+                        resource: item,
+                        isResourceList: true,
+                        fullBleed: true,
+                        bandColor: index.isEven ? bandA : bandB,
+                        horizontalPadding: hPad,
+                        selectedDetailsExpanded:
+                            rowId.isNotEmpty && rowId == selectedId,
+                        onDetailsChanged: (expanded) => setState(() {
+                          if (rowId.isEmpty) return;
+                          _selectedResourceId = expanded
+                              ? rowId
+                              : (_selectedResourceId == rowId
+                                    ? null
+                                    : _selectedResourceId);
+                        }),
+                      );
+                    },
                   ),
                 );
               }
@@ -591,14 +863,36 @@ class _ResourcesListViewState extends State<ResourcesListView> {
               ),
             );
 
-            // Keep Expanded(scrollView) at the invariant Column slot 1 across
-            // < 900px <-> >= 900px resizes so ScrollableState and scroll
-            // offset are never reset.
-            return Column(
-              children: [
-                const SizedBox.shrink(),
-                Expanded(child: scrollView),
-              ],
+            // Keep Expanded(scrollView) at the invariant Row slot 0 across all
+            // breakpoints and side-pane toggles so ScrollableState stays alive.
+            return Center(
+              child: SizedBox(
+                width: workspaceWidth,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: scrollView),
+                    if (showSidePane) ...[
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: sidePaneWidth,
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(0, 16, 16, 96),
+                            child: ResourceDetailsPane(
+                              key: ValueKey('sideDetails_$selectedId'),
+                              resource: selectedResource,
+                              isSidePane: true,
+                              onClose: () => _closeSelectedDetails(selectedId),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             );
           },
         );

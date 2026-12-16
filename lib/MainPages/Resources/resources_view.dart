@@ -53,9 +53,8 @@ class _ResourcesViewState extends State<ResourcesView> {
     );
 
     return Scaffold(
-      floatingActionButtonLocation: const _ContentAlignedEndFloatFabLocation(
-        maxContentWidth: 1200,
-      ),
+      floatingActionButtonLocation:
+          const _WorkspaceAlignedEndFloatFabLocation(),
       floatingActionButton: !showAdd
           ? null
           : ValueListenableBuilder<bool>(
@@ -123,14 +122,12 @@ class _ResourcesViewState extends State<ResourcesView> {
   }
 }
 
-/// Aligns the end-float FAB inside the centered desktop reading band on wide
-/// screens while matching [FloatingActionButtonLocation.endFloat] below it.
-class _ContentAlignedEndFloatFabLocation
+/// Aligns the end-float FAB inside the centered desktop workspace (`1600px`
+/// max) while matching [FloatingActionButtonLocation.endFloat] below insets.
+class _WorkspaceAlignedEndFloatFabLocation
     extends StandardFabLocation
     with FabEndOffsetX, FabFloatOffsetY {
-  const _ContentAlignedEndFloatFabLocation({required this.maxContentWidth});
-
-  final double maxContentWidth;
+  const _WorkspaceAlignedEndFloatFabLocation();
 
   @override
   double getOffsetX(
@@ -139,11 +136,12 @@ class _ContentAlignedEndFloatFabLocation
   ) {
     final screenWidth = scaffoldGeometry.scaffoldSize.width;
     final safeEndDx = super.getOffsetX(scaffoldGeometry, adjustment);
-    if (screenWidth <= maxContentWidth) {
+    final workspaceWidth = AppTokens.desktopWorkspaceWidth(screenWidth);
+    if (workspaceWidth >= screenWidth) {
       return safeEndDx;
     }
     final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
-    final inset = (screenWidth - maxContentWidth) / 2;
+    final inset = (screenWidth - workspaceWidth) / 2;
     if (scaffoldGeometry.textDirection == TextDirection.rtl) {
       final alignedLeftDx = math.max(inset + 24, 24) + adjustment;
       return math.max(alignedLeftDx, safeEndDx);
