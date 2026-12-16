@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horseandriderscompanion/Animations/app_dialog.dart';
 import 'package:horseandriderscompanion/App/app.dart';
@@ -30,15 +34,30 @@ class _ResourcesListViewState extends State<ResourcesListView> {
   final FocusNode _searchOpenerFocusNode = FocusNode(
     debugLabel: 'resourcesSearchOpener',
   );
+  final FocusNode _detailsPaneCloseFocusNode = FocusNode(
+    debugLabel: 'resourceDetailsClose',
+  );
   final ScrollController _scrollController = ScrollController();
   double? _preSearchScrollOffset;
   String? _selectedResourceId;
   final Map<String, FocusNode> _detailsFocusNodes = <String, FocusNode>{};
+  final Map<String, GlobalKey> _itemAnchorKeys = <String, GlobalKey>{};
+  final GlobalKey _inlineDetailsKey = GlobalKey();
   final Object _headerSlotToken = Object();
   ShellTopBarController? _shellController;
   final Set<GlobalKey> _desktopClaimedTourKeys = <GlobalKey>{};
   bool _tourRetryScheduled = false;
   bool _selectionCleanupScheduled = false;
+  String? _pendingReanchorId;
+  bool _pendingRevealInline = false;
+  bool _pendingFocusCloseButton = false;
+  bool _reanchorScheduled = false;
+  int _reanchorRetryCount = 0;
+  List<String> _currentItemIds = const <String>[];
+  double _lastLayoutSafeWidth = -1;
+  bool _lastLayoutWasMagazine = false;
+  bool _lastLayoutShowSidePane = false;
+  int _lastLayoutSupportingCols = 0;
 
   @override
   void didChangeDependencies() {
@@ -54,11 +73,13 @@ class _ResourcesListViewState extends State<ResourcesListView> {
   void dispose() {
     _shellController?.unregisterHeaderSlot(_headerSlotToken);
     _searchOpenerFocusNode.dispose();
+    _detailsPaneCloseFocusNode.dispose();
     _scrollController.dispose();
     for (final node in _detailsFocusNodes.values) {
       node.dispose();
     }
     _detailsFocusNodes.clear();
+    _itemAnchorKeys.clear();
     super.dispose();
   }
 
@@ -68,11 +89,133 @@ class _ResourcesListViewState extends State<ResourcesListView> {
         () => FocusNode(debugLabel: 'resourceDetailsToggle_$rowId'),
       );
 
-  void _toggleSelectedDetails(String rowId) {
-    if (rowId.isEmpty) return;
-    setState(() {
-      _selectedResourceId = _selectedResourceId == rowId ? null : rowId;
+  GlobalKey _anchorKeyFor(String rowId) => _itemAnchorKeys.putIfAbsent(
+    rowId,
+    () => GlobalKey(debugLabel: 'resourceAnchor_$rowId'),
+  );
+
+  void _scheduleReanchor(String targetId) {
+    _pendingReanchorId = targetId;
+    if (_reanchorScheduled) return;
+    _reanchorScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _reanchorScheduled = false;
+      if (!mounted) return;
+      final id = _pendingReanchorId;
+      if (id == null) return;
+      _performReanchor(id);
     });
+  }
+
+  void _performReanchor(String targetId) {
+    if (!_scrollController.hasClients) {
+      _pendingReanchorId = null;
+      _pendingFocusCloseButton = false;
+      _pendingRevealInline = false;
+      return;
+    }
+    final position = _scrollController.position;
+    final anchorCtx = _itemAnchorKeys[targetId]?.currentContext;
+    if (anchorCtx == null) {
+      final index = _currentItemIds.indexOf(targetId);
+      if (index >= 0 &&
+          _reanchorRetryCount < 2 &&
+          _currentItemIds.length > 1) {
+        _reanchorRetryCount++;
+        final fraction = index / (_currentItemIds.length - 1);
+        final estimated = (fraction * position.maxScrollExtent).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+        if ((estimated - position.pixels).abs() > 1) {
+          _scrollController.jumpTo(estimated);
+        }
+        _scheduleReanchor(targetId);
+        return;
+      }
+      _pendingReanchorId = null;
+      _pendingFocusCloseButton = false;
+      _pendingRevealInline = false;
+      return;
+    }
+
+    final renderObject = anchorCtx.findRenderObject();
+    final viewport = renderObject == null
+        ? null
+        : RenderAbstractViewport.maybeOf(renderObject);
+    if (renderObject is RenderBox && viewport != null && renderObject.hasSize) {
+      final viewportHeight = position.viewportDimension;
+      final topReveal = viewport.getOffsetToReveal(renderObject, 0).offset;
+      final cardHeight = renderObject.size.height;
+      final boxTopInViewport = topReveal - position.pixels;
+      final boxBottomInViewport = boxTopInViewport + cardHeight;
+      var desiredOffset = position.pixels;
+
+      if (_pendingRevealInline && _inlineDetailsKey.currentContext != null) {
+        final inlineRo = _inlineDetailsKey.currentContext!.findRenderObject();
+        final inlineVp = inlineRo == null
+            ? null
+            : RenderAbstractViewport.maybeOf(inlineRo);
+        if (inlineRo is RenderBox && inlineVp != null && inlineRo.hasSize) {
+          final inlineTopReveal =
+              inlineVp.getOffsetToReveal(inlineRo, 0).offset;
+          final inlineTopInView = inlineTopReveal - position.pixels;
+          final minInlineHeaderVisible = math.min(inlineRo.size.height, 140);
+          if (inlineTopInView + minInlineHeaderVisible >
+              viewportHeight - 16) {
+            desiredOffset =
+                inlineTopReveal -
+                viewportHeight +
+                minInlineHeaderVisible +
+                24;
+          }
+          final maxKeepCardTop = topReveal - 16;
+          if (desiredOffset > maxKeepCardTop &&
+              cardHeight + minInlineHeaderVisible + 40 <= viewportHeight) {
+            desiredOffset = topReveal - 16;
+          }
+        }
+      } else if (boxBottomInViewport < 56) {
+        desiredOffset = topReveal - 16;
+      } else if (boxBottomInViewport > viewportHeight - 16) {
+        if (cardHeight + 32 <= viewportHeight) {
+          desiredOffset = topReveal - (viewportHeight - cardHeight - 24);
+        } else if (boxTopInViewport > viewportHeight - 56) {
+          desiredOffset = topReveal - 16;
+        }
+      }
+
+      desiredOffset = desiredOffset.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if ((desiredOffset - position.pixels).abs() > 1) {
+        _scrollController.jumpTo(desiredOffset);
+      }
+    }
+
+    if (_pendingFocusCloseButton &&
+        _detailsPaneCloseFocusNode.canRequestFocus) {
+      _detailsPaneCloseFocusNode.requestFocus();
+    }
+    _pendingReanchorId = null;
+    _pendingFocusCloseButton = false;
+    _pendingRevealInline = false;
+    _reanchorRetryCount = 0;
+  }
+
+  void _toggleSelectedDetails(String rowId, {required bool willShowSidePane}) {
+    if (rowId.isEmpty) return;
+    final wasSelected = _selectedResourceId == rowId;
+    final toggledViaKeyboard =
+        !wasSelected && (_detailsFocusNodes[rowId]?.hasFocus ?? false);
+    setState(() {
+      _selectedResourceId = wasSelected ? null : rowId;
+    });
+    _pendingFocusCloseButton = toggledViaKeyboard;
+    _pendingRevealInline = !wasSelected && !willShowSidePane;
+    _reanchorRetryCount = 0;
+    _scheduleReanchor(rowId);
   }
 
   void _closeSelectedDetails(String rowId, {bool restoreFocus = true}) {
@@ -81,6 +224,12 @@ class _ResourcesListViewState extends State<ResourcesListView> {
         _selectedResourceId = null;
       }
     });
+    _pendingFocusCloseButton = false;
+    _pendingRevealInline = false;
+    _reanchorRetryCount = 0;
+    if (rowId.isNotEmpty) {
+      _scheduleReanchor(rowId);
+    }
     if (!restoreFocus || rowId.isEmpty) return;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -301,9 +450,19 @@ class _ResourcesListViewState extends State<ResourcesListView> {
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final safeWidth = constraints.maxWidth;
-            final isMagazineLayout =
-                safeWidth >= NavigationView.desktopTopNavBreakpoint;
+            final mediaPadding = MediaQuery.paddingOf(context);
+            final fallbackSafeWidth =
+                (constraints.maxWidth - mediaPadding.horizontal).clamp(
+                  0.0,
+                  double.infinity,
+                );
+            final safeWidth =
+                NavigationShellScope.availableWidthOf(context) ??
+                fallbackSafeWidth;
+            final inShell = _shellController != null;
+            final isMagazineLayout = inShell
+                ? usesTopNavigation
+                : safeWidth >= NavigationView.desktopTopNavBreakpoint;
             final workspaceWidth = isMagazineLayout
                 ? AppTokens.desktopWorkspaceWidth(safeWidth)
                 : safeWidth;
@@ -636,6 +795,22 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                   ),
                 );
               }
+              _currentItemIds = items
+                  .map((r) => r.id ?? '')
+                  .toList(growable: false);
+              if (selectedId.isNotEmpty &&
+                  _lastLayoutSafeWidth >= 0 &&
+                  (_lastLayoutWasMagazine != isMagazineLayout ||
+                      _lastLayoutShowSidePane != showSidePane ||
+                      _lastLayoutSupportingCols != supportingCols ||
+                      (safeWidth - _lastLayoutSafeWidth).abs() > 24)) {
+                _reanchorRetryCount = 0;
+                _scheduleReanchor(selectedId);
+              }
+              _lastLayoutSafeWidth = safeWidth;
+              _lastLayoutWasMagazine = isMagazineLayout;
+              _lastLayoutShowSidePane = showSidePane;
+              _lastLayoutSupportingCols = supportingCols;
 
               Widget buildMagazineBand({
                 required List<Resource> bandItems,
@@ -673,6 +848,9 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                                 key: ValueKey(
                                   'mag_${res.id ?? res.name ?? col}',
                                 ),
+                                anchorKey: rowId.isEmpty
+                                    ? null
+                                    : _anchorKeyFor(rowId),
                                 resource: res,
                                 variant: variant,
                                 selected: isSelected,
@@ -687,8 +865,10 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                                           ? AppTokens.cardSurfaceGradient
                                           : null)
                                     : null,
-                                onToggleDetails: () =>
-                                    _toggleSelectedDetails(rowId),
+                                onToggleDetails: () => _toggleSelectedDetails(
+                                  rowId,
+                                  willShowSidePane: canShowSidePane,
+                                ),
                               );
                             },
                           ),
@@ -717,11 +897,15 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                         cardsRow,
                         if (rowHasSelected) ...[
                           const SizedBox(height: 14),
-                          ResourceDetailsPane(
-                            key: ValueKey('inlineDetails_$selectedId'),
-                            resource: selectedResource,
-                            isSidePane: false,
-                            onClose: () => _closeSelectedDetails(selectedId),
+                          KeyedSubtree(
+                            key: _inlineDetailsKey,
+                            child: ResourceDetailsPane(
+                              key: ValueKey('inlineDetails_$selectedId'),
+                              resource: selectedResource,
+                              isSidePane: false,
+                              closeFocusNode: _detailsPaneCloseFocusNode,
+                              onClose: () => _closeSelectedDetails(selectedId),
+                            ),
                           ),
                         ],
                       ],
@@ -754,6 +938,20 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                 );
               }
             } else if (isSavedView) {
+              _currentItemIds = items
+                  .map((r) => r.id ?? '')
+                  .toList(growable: false);
+              if (selectedId.isNotEmpty &&
+                  _lastLayoutSafeWidth >= 0 &&
+                  (_lastLayoutWasMagazine != isMagazineLayout ||
+                      (safeWidth - _lastLayoutSafeWidth).abs() > 24)) {
+                _reanchorRetryCount = 0;
+                _scheduleReanchor(selectedId);
+              }
+              _lastLayoutSafeWidth = safeWidth;
+              _lastLayoutWasMagazine = isMagazineLayout;
+              _lastLayoutShowSidePane = showSidePane;
+              _lastLayoutSupportingCols = 0;
               slivers.add(
                 SliverList.builder(
                   itemCount: items.length,
@@ -762,6 +960,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                     final rowId = item.id ?? '';
                     return ResourcesItem(
                       key: ValueKey(item.id ?? index),
+                      anchorKey: rowId.isEmpty ? null : _anchorKeyFor(rowId),
                       resource: item,
                       isResourceList: true,
                       fullBleed: true,
@@ -782,6 +981,20 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                 ),
               );
             } else {
+              _currentItemIds = items
+                  .map((r) => r.id ?? '')
+                  .toList(growable: false);
+              if (selectedId.isNotEmpty &&
+                  _lastLayoutSafeWidth >= 0 &&
+                  (_lastLayoutWasMagazine != isMagazineLayout ||
+                      (safeWidth - _lastLayoutSafeWidth).abs() > 24)) {
+                _reanchorRetryCount = 0;
+                _scheduleReanchor(selectedId);
+              }
+              _lastLayoutSafeWidth = safeWidth;
+              _lastLayoutWasMagazine = isMagazineLayout;
+              _lastLayoutShowSidePane = showSidePane;
+              _lastLayoutSupportingCols = 0;
               final lead = items.first;
               final leadId = lead.id ?? '';
               final continuing = items.skip(1).toList();
@@ -789,6 +1002,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                 SliverToBoxAdapter(
                   child: ResourcesItem(
                     key: ValueKey(lead.id ?? 0),
+                    anchorKey: leadId.isEmpty ? null : _anchorKeyFor(leadId),
                     resource: lead,
                     isResourceList: true,
                     fullBleed: true,
@@ -817,6 +1031,7 @@ class _ResourcesListViewState extends State<ResourcesListView> {
                       final rowId = item.id ?? '';
                       return ResourcesItem(
                         key: ValueKey(item.id ?? (index + 1)),
+                        anchorKey: rowId.isEmpty ? null : _anchorKeyFor(rowId),
                         resource: item,
                         isResourceList: true,
                         fullBleed: true,
@@ -865,32 +1080,57 @@ class _ResourcesListViewState extends State<ResourcesListView> {
 
             // Keep Expanded(scrollView) at the invariant Row slot 0 across all
             // breakpoints and side-pane toggles so ScrollableState stays alive.
-            return Center(
-              child: SizedBox(
-                width: workspaceWidth,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: scrollView),
-                    if (showSidePane) ...[
-                      const SizedBox(width: 20),
-                      SizedBox(
-                        width: sidePaneWidth,
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(0, 16, 16, 96),
-                            child: ResourceDetailsPane(
-                              key: ValueKey('sideDetails_$selectedId'),
-                              resource: selectedResource,
-                              isSidePane: true,
-                              onClose: () => _closeSelectedDetails(selectedId),
+            return CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.escape): () {
+                  if (selectedId.isEmpty || state.isSearch) return;
+                  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+                  if (FocusManager.instance.primaryFocus?.context?.widget
+                      is EditableText) {
+                    return;
+                  }
+                  _closeSelectedDetails(selectedId);
+                },
+              },
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: Center(
+                  child: SizedBox(
+                    width: workspaceWidth,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: scrollView),
+                        if (showSidePane) ...[
+                          const SizedBox(width: 20),
+                          SizedBox(
+                            width: sidePaneWidth,
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: SingleChildScrollView(
+                                key: ValueKey('sideDetailsScroll_$selectedId'),
+                                padding: const EdgeInsets.fromLTRB(
+                                  0,
+                                  16,
+                                  16,
+                                  96,
+                                ),
+                                child: ResourceDetailsPane(
+                                  key: ValueKey('sideDetails_$selectedId'),
+                                  resource: selectedResource,
+                                  isSidePane: true,
+                                  closeFocusNode: _detailsPaneCloseFocusNode,
+                                  onClose: () =>
+                                      _closeSelectedDetails(selectedId),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ],
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             );

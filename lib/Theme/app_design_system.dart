@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:horseandriderscompanion/Theme/app_ornaments.dart';
 import 'package:horseandriderscompanion/Theme/card_gradient.dart';
 import 'package:horseandriderscompanion/Theme/ocean_coral.dart';
@@ -250,6 +251,10 @@ class _SelectionInputBorder extends OutlineInputBorder {
 }
 
 /// Atmospheric backdrop matching the active light or dark theme surface.
+///
+/// Aligns multi-stop and radial gradients to viewport coordinates so nested
+/// containers (behind the desktop header vs page bodies) meet seamlessly
+/// while remaining opaque beneath pushed routes.
 class AppScaffoldBackdrop extends StatelessWidget {
   const AppScaffoldBackdrop({super.key, required this.child});
 
@@ -258,41 +263,154 @@ class AppScaffoldBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final gradients = theme.extension<SurfaceGradients>();
+    final viewportSize = MediaQuery.sizeOf(context);
+
+    final Decoration baseDecoration;
+    final Decoration? overlayDecoration;
     if (theme.brightness != Brightness.dark) {
-      final gradients = theme.extension<SurfaceGradients>();
       if (gradients != null) {
-        return DecoratedBox(
-          decoration: BoxDecoration(gradient: gradients.background),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.85, -0.75),
-                radius: 1.25,
-                colors: [
-                  Colors.white.withValues(alpha: 0.24),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-            child: child,
+        baseDecoration = BoxDecoration(gradient: gradients.background);
+        overlayDecoration = BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0.85, -0.75),
+            radius: 1.25,
+            colors: [
+              Colors.white.withValues(alpha: 0.24),
+              Colors.transparent,
+            ],
           ),
         );
+      } else {
+        baseDecoration = BoxDecoration(color: theme.colorScheme.surface);
+        overlayDecoration = null;
       }
-      return ColoredBox(color: theme.colorScheme.surface, child: child);
+    } else {
+      baseDecoration =
+          gradients != null &&
+              gradients.background != OceanCoralGradients.background
+          ? BoxDecoration(gradient: gradients.background)
+          : AppTokens.midnightBackdrop;
+      overlayDecoration = AppTokens.atmosphericOverlay(context);
     }
-    final gradients = theme.extension<SurfaceGradients>();
-    final backdrop =
-        gradients != null &&
-            gradients.background != OceanCoralGradients.background
-        ? BoxDecoration(gradient: gradients.background)
-        : AppTokens.midnightBackdrop;
-    return DecoratedBox(
-      decoration: backdrop,
-      child: DecoratedBox(
-        decoration: AppTokens.atmosphericOverlay(context),
-        child: child,
-      ),
+
+    return _ViewportAnchoredBackdrop(
+      baseDecoration: baseDecoration,
+      overlayDecoration: overlayDecoration,
+      viewportSize: viewportSize,
+      child: child,
     );
+  }
+}
+
+class _ViewportAnchoredBackdrop extends SingleChildRenderObjectWidget {
+  const _ViewportAnchoredBackdrop({
+    required this.baseDecoration,
+    required this.overlayDecoration,
+    required this.viewportSize,
+    required super.child,
+  });
+
+  final Decoration baseDecoration;
+  final Decoration? overlayDecoration;
+  final Size viewportSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderViewportAnchoredBackdrop(
+      baseDecoration,
+      overlayDecoration,
+      viewportSize,
+    );
+  }
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant _RenderViewportAnchoredBackdrop renderObject,
+  ) {
+    renderObject
+      ..baseDecoration = baseDecoration
+      ..overlayDecoration = overlayDecoration
+      ..viewportSize = viewportSize;
+  }
+}
+
+class _RenderViewportAnchoredBackdrop extends RenderProxyBox {
+  _RenderViewportAnchoredBackdrop(
+    this._baseDecoration,
+    this._overlayDecoration,
+    this._viewportSize,
+  );
+
+  Decoration _baseDecoration;
+  Decoration get baseDecoration => _baseDecoration;
+  Decoration? _overlayDecoration;
+  Decoration? get overlayDecoration => _overlayDecoration;
+  Size _viewportSize;
+  Size get viewportSize => _viewportSize;
+
+  BoxPainter? _basePainter;
+  BoxPainter? _overlayPainter;
+
+  set baseDecoration(Decoration value) {
+    if (_baseDecoration == value) return;
+    _baseDecoration = value;
+    _basePainter?.dispose();
+    _basePainter = null;
+    markNeedsPaint();
+  }
+
+  set overlayDecoration(Decoration? value) {
+    if (_overlayDecoration == value) return;
+    _overlayDecoration = value;
+    _overlayPainter?.dispose();
+    _overlayPainter = null;
+    markNeedsPaint();
+  }
+
+  set viewportSize(Size value) {
+    if (_viewportSize == value) return;
+    _viewportSize = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void dispose() {
+    _basePainter?.dispose();
+    _basePainter = null;
+    _overlayPainter?.dispose();
+    _overlayPainter = null;
+    super.dispose();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size.isEmpty) {
+      super.paint(context, offset);
+      return;
+    }
+    final useViewport = attached && !_viewportSize.isEmpty;
+    final config = ImageConfiguration(
+      size: useViewport ? _viewportSize : size,
+    );
+    final origin = useViewport ? offset - localToGlobal(Offset.zero) : offset;
+
+    context.pushClipRect(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      (innerContext, _) {
+        _basePainter ??= _baseDecoration.createBoxPainter(markNeedsPaint);
+        _basePainter!.paint(innerContext.canvas, origin, config);
+        final overlay = _overlayDecoration;
+        if (overlay != null) {
+          _overlayPainter ??= overlay.createBoxPainter(markNeedsPaint);
+          _overlayPainter!.paint(innerContext.canvas, origin, config);
+        }
+      },
+    );
+    super.paint(context, offset);
   }
 }
 

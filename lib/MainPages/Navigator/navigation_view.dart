@@ -518,6 +518,7 @@ class _NavigationViewState extends State<NavigationView> {
         // Errors
         if (state.isError) {
           SchedulerBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -528,13 +529,16 @@ class _NavigationViewState extends State<NavigationView> {
                   ),
                   backgroundColor: Colors.red,
                 ),
-              ).closed.then((_) => cubit.clearErrorMessage());
+              ).closed.then((_) {
+                if (!cubit.isClosed) cubit.clearErrorMessage();
+              });
           });
         }
 
         // Messages
         if (state.isMessage) {
           SchedulerBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -545,7 +549,9 @@ class _NavigationViewState extends State<NavigationView> {
                   ),
                   backgroundColor: Theme.of(context).primaryColor,
                 ),
-              ).closed.then((_) => cubit.clearErrorMessage());
+              ).closed.then((_) {
+                if (!cubit.isClosed) cubit.clearErrorMessage();
+              });
           });
         }
 
@@ -593,6 +599,7 @@ class _NavigationViewState extends State<NavigationView> {
             usesTopNavigation: useTopNav,
             controller: _topBarController,
             activeAccountKey: accountKey,
+            shellAvailableWidth: availableWidth,
             child: Column(
               children: [
                 if (useTopNav)
@@ -658,7 +665,9 @@ class _NavigationViewState extends State<NavigationView> {
           // Host a shell-level Overlay below ModalRoute's Semantics boundary so
           // top-bar Autocomplete overlays never cause Flutter Web's semantics
           // tree to reparent the shell (detaching focused <input> nodes).
-          return _ShellOverlayHost(child: shellContent);
+          return _ShellOverlayHost(
+            child: AppScaffoldBackdrop(child: shellContent),
+          );
         },
       ),
     );

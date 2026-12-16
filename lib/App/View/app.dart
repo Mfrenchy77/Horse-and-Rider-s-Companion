@@ -21,7 +21,6 @@ import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/skill_tree_layout.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
-import 'package:horseandriderscompanion/Theme/surface_gradients.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/fcm_service.dart';
 import 'package:horseandriderscompanion/Utilities/notifications/push_notification_service.dart';
 
@@ -426,9 +425,7 @@ class _AppViewState extends State<AppView> {
           darkTheme: widget.settingsController.darkTheme,
           themeMode: widget.settingsController.darkMode,
           builder: (context, child) {
-            final gradients = Theme.of(context).extension<SurfaceGradients>();
-            return DecoratedBox(
-              decoration: BoxDecoration(gradient: gradients?.background),
+            return AppScaffoldBackdrop(
               child: SettingsControllerScope(
                 controller: widget.settingsController,
                 child: ResourceLayoutScope(

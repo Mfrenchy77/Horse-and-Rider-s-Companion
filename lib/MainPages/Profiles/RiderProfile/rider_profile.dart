@@ -138,7 +138,7 @@ class _RiderProfileViewState extends State<RiderProfileView>
         return ProfileScaffold(
           scaffoldKey: _scaffoldKey,
           profileId: profile.email,
-          backgroundColor: isDarkTheme ? ProfileTokens.midnightBase : null,
+          backgroundColor: isDarkTheme ? Colors.transparent : null,
           leading: isOwnProfile
               ? Builder(
                   builder: (context) => IconButton(

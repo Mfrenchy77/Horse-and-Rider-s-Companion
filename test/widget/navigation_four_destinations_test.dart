@@ -3150,4 +3150,88 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'Desktop ArticleReaderPage and ResourceCommentPage omit duplicate AppBar, '
+    'use shell Back, and keep seamless AppScaffoldBackdrop across themes',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1440, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final sampleArticle = Resource(
+        id: 'art-reader-1',
+        type: ResourceType.article,
+        name: 'Desktop Reader Guide',
+        description: 'Plain Horsemanship Reading.',
+        content: r'[{"insert":"Readable body text\n"}]',
+        contentFormat: 'quill_delta_v1',
+        lastEditBy: 'morgan@example.com',
+        lastEditDate: DateTime(2026),
+      );
+      when(
+        () => resourcesRepo.getResources(),
+      ).thenAnswer((_) => Stream.value(<Resource>[sampleArticle]));
+      appCubit.emit(
+        appCubit.state.copyWith(
+          resources: <Resource>[sampleArticle],
+          resource: sampleArticle,
+          hasResourceCatalogue: true,
+        ),
+      );
+
+      for (final theme in <ThemeData>[
+        mainThemeDark,
+        mainThemeLight,
+        springThemeDark,
+      ]) {
+        final router = Routes().router(
+          settingsContoller: settingsController,
+          appCubit: appCubit,
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(buildApp(router, theme: theme));
+        await pumpFrames(tester);
+
+        // AppScaffoldBackdrop wraps the NavigationView shell seamlessly.
+        expect(
+          find.ancestor(
+            of: find.byType(DesktopTopNavigationBar),
+            matching: find.byType(AppScaffoldBackdrop),
+          ),
+          findsWidgets,
+        );
+
+        router.go('/Resources/Article/art-reader-1');
+        await pumpFrames(tester);
+        expect(find.byType(ArticleReaderPage), findsOneWidget);
+        expect(find.byType(DesktopTopNavigationBar), findsOneWidget);
+        expect(find.byType(ThemedAppBar), findsNothing);
+        expect(find.text('Article'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+        await pumpFrames(tester);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          ResourcesPage.path,
+        );
+      }
+
+      // Phone layout preserves ThemedAppBar on ResourceCommentPage.
+      tester.view.physicalSize = const Size(390, 844);
+      final phoneRouter = Routes().router(
+        settingsContoller: settingsController,
+        appCubit: appCubit,
+      );
+      addTearDown(phoneRouter.dispose);
+      await tester.pumpWidget(buildApp(phoneRouter, theme: mainThemeDark));
+      await pumpFrames(tester);
+      phoneRouter.go('/Resources/Comments/art-reader-1');
+      await pumpFrames(tester);
+      expect(find.byType(ThemedAppBar), findsOneWidget);
+      expect(find.byType(DesktopTopNavigationBar), findsNothing);
+    },
+  );
 }

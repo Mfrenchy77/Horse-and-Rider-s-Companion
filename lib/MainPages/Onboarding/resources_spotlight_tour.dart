@@ -284,8 +284,9 @@ class ResourcesSpotlightTour {
         anchorKey: detailHeaderKey,
         title: 'Open a Resource',
         message:
-            'Open any Resource to read its title, description, and source, '
-            'and use the viewing or saving controls.',
+            'Tap a Resource to open its video, article, or link right away. '
+            'Choose Details to view its full summary, associated skills, and '
+            'Save option.',
         radius: AppTokens.radiusLg,
         prepare: (_) async {
           if (await enterFirstResourceDetail()) {
@@ -297,14 +298,15 @@ class ResourcesSpotlightTour {
         anchorKey: ratingButtonsKey,
         title: 'Community Ratings',
         message: isGuest
-            ? 'Signed-in members can rate resources with Recommend and '
-                  "Don't Recommend, or Save them for later. Community "
+            ? 'Signed-in members can rate inside Details (or on the '
+                  'discussion page) with Recommend and '
+                  "Don't Recommend, or Save resources for later. Community "
                   'feedback helps riders discover useful learning material '
                   'when sorting by Most Recommended.'
-            : 'Rate resources you find helpful using Recommend and '
-                  "Don't Recommend, or Save them for later. Community "
-                  'feedback helps other riders discover useful learning '
-                  'material.',
+            : 'Open Details (or the discussion page) to rate resources with '
+                  "Recommend and Don't Recommend, or Save them for later. "
+                  'Community feedback helps other riders discover useful '
+                  'learning material.',
         prepare: (_) async {
           if (await enterFirstResourceDetail()) {
             await _ensureVisible(

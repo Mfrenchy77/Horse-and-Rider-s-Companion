@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:authentication_repository/authentication_repository.dart'
     as auth;
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,11 +13,13 @@ import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Article/article_reader_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_info_bar.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_magazine_card.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_rating_buttons.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resource_web_page.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/resources_page.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/resources_view.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
@@ -117,6 +122,12 @@ void main() {
     ];
   }
 
+  double contrastRatio(Color fg, Color bg) {
+    final l1 = fg.computeLuminance();
+    final l2 = bg.computeLuminance();
+    return (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05);
+  }
+
   Future<({AppTestHarness harness, GoRouter router, List<MethodCall> launches})>
   pumpShell(
     WidgetTester tester, {
@@ -124,6 +135,8 @@ void main() {
     double textScale = 1.0,
     bool isGuest = false,
     ThemeData? theme,
+    double inset = 0,
+    List<Resource>? overrideResources,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -145,7 +158,7 @@ void main() {
     await settings.loadSettings();
     addTearDown(settings.dispose);
 
-    final resources = buildSampleCatalogue();
+    final resources = overrideResources ?? buildSampleCatalogue();
     final rider = RiderProfile(
       id: 'morgan@example.com',
       name: 'Morgan',
@@ -168,7 +181,9 @@ void main() {
         usersProfile: isGuest ? null : rider,
         isEdit: !isGuest,
         resources: resources,
-        savedResources: [resources[2], resources[3]],
+        savedResources: resources.length > 3
+            ? [resources[2], resources[3]]
+            : const <Resource>[],
         hasResourceCatalogue: true,
         pageStatus: AppPageStatus.loaded,
         allSkills: [
@@ -204,6 +219,8 @@ void main() {
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(textScale),
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                viewPadding: EdgeInsets.symmetric(horizontal: inset),
               ),
               child: child!,
             ),
@@ -518,6 +535,322 @@ void main() {
       );
       expect(find.byType(NavigationView), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Primary magazine card exposes semantic tap action and avoids nested '
+    'button semantics on Details',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await pumpShell(tester, size: const Size(1440, 900));
+        final primarySemantics = find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').endsWith('Read article'),
+        );
+        final node = tester.getSemantics(primarySemantics.first);
+        expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+        final detailsToggle = find.byKey(
+          const Key('resourceDetailsToggle_art-lead'),
+        );
+        final detailsSemantics = tester.getSemantics(detailsToggle);
+        expect(
+          detailsSemantics.getSemanticsData().flagsCollection.isButton,
+          isTrue,
+        );
+        expect(
+          detailsSemantics.label,
+          'Show details for Supple Shoulder-In and Straightness Guide',
+        );
+      } finally {
+        handle.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'Keyboard Enter moves focus into Details and Escape restores toggle focus',
+    (tester) async {
+      await pumpShell(tester, size: const Size(1440, 900));
+      final toggle = find.byKey(const Key('resourceDetailsToggle_art-lead'));
+      final panel = find.byKey(const Key('resourceDetailsPanel_art-lead'));
+      final target = tester.widget<TextButton>(toggle).focusNode!
+        ..requestFocus();
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(panel, findsOneWidget);
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'resourceDetailsClose',
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(target.hasPrimaryFocus, isTrue);
+    },
+  );
+
+  testWidgets(
+    'Switching resources resets side pane scroll offset and reveals inline '
+    'details on short laptop viewports',
+    (tester) async {
+      final base = buildSampleCatalogue();
+      final longLead = base.first.copyWith(
+        description: List.filled(
+          40,
+          'Long structured training explanation for vertical scrolling.',
+        ).join(' '),
+      );
+      await pumpShell(
+        tester,
+        size: const Size(1440, 750),
+        overrideResources: [longLead, ...base.skip(1)],
+      );
+      await tester.tap(
+        find.byKey(const Key('resourceDetailsToggle_art-lead')),
+      );
+      await tester.pumpAndSettle();
+
+      final sidePaneFinder = find.byKey(
+        const ValueKey('sideDetailsScroll_art-lead'),
+      );
+      final firstScroll = tester.widget<SingleChildScrollView>(sidePaneFinder);
+      final sideScrollable = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byWidget(firstScroll),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      sideScrollable.position.jumpTo(350);
+      await tester.pumpAndSettle();
+      expect(sideScrollable.position.pixels, 350.0);
+
+      await tester.tap(
+        find.byKey(const Key('resourceDetailsToggle_web-lead')),
+      );
+      await tester.pumpAndSettle();
+      final nextScroll = tester.widget<SingleChildScrollView>(
+        find.byKey(const ValueKey('sideDetailsScroll_web-lead')),
+      );
+      final nextScrollable = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byWidget(nextScroll),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(nextScrollable.position.pixels, 0.0);
+
+      // Short 1280x620 viewport opens inline Details with Close visible.
+      await tester.tap(find.byKey(const Key('resourceDetailsClose_web-lead')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1280, 620);
+      await tester.pumpAndSettle();
+      tester
+          .widget<CustomScrollView>(
+            find.byKey(const Key('resourcesListScrollView')),
+          )
+          .controller!
+          .jumpTo(320);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('resourceDetailsToggle_sup-2')));
+      await tester.pumpAndSettle();
+      final closeBtn = find.byKey(const Key('resourceDetailsClose_sup-2'));
+      expect(closeBtn, findsOneWidget);
+      final closeRect = tester.getRect(closeBtn);
+      expect(closeRect.top, greaterThanOrEqualTo(0));
+      expect(closeRect.bottom, lessThanOrEqualTo(620));
+    },
+  );
+
+  testWidgets(
+    'Selecting, closing, and resizing preserve visible lower resource anchor',
+    (tester) async {
+      final base = buildSampleCatalogue();
+      final largeCatalogue = <Resource>[
+        ...base,
+        for (var i = 7; i <= 30; i++)
+          Resource(
+            id: 'sup-$i',
+            type: ResourceType.link,
+            name: 'Extended Exercise $i',
+            sourceName: 'Arena Notes',
+            description: 'Additional training guide $i.',
+            url: 'https://example.com/sup-$i',
+            lastEditDate: DateTime(2026).subtract(Duration(hours: i)),
+          ),
+      ];
+      await pumpShell(
+        tester,
+        size: const Size(1440, 750),
+        overrideResources: largeCatalogue,
+      );
+
+      final scrollFinder = find.byKey(const Key('resourcesListScrollView'));
+      tester.widget<CustomScrollView>(scrollFinder).controller!.jumpTo(3200);
+      await tester.pumpAndSettle();
+
+      final toggle28 = find.byKey(const Key('resourceDetailsToggle_sup-28'));
+      expect(toggle28, findsOneWidget);
+      await tester.tap(toggle28);
+      await tester.pumpAndSettle();
+
+      var anchorRect = tester.getRect(toggle28);
+      expect(anchorRect.top, greaterThanOrEqualTo(0));
+      expect(anchorRect.bottom, lessThanOrEqualTo(750));
+
+      for (final nextSize in const [
+        Size(1280, 800),
+        Size(900, 800),
+        Size(390, 844),
+        Size(1440, 750),
+      ]) {
+        tester.view.physicalSize = nextSize;
+        await tester.pumpAndSettle();
+      }
+      expect(toggle28, findsOneWidget);
+      anchorRect = tester.getRect(toggle28);
+      expect(anchorRect.top, greaterThanOrEqualTo(0));
+      expect(anchorRect.bottom, lessThanOrEqualTo(750));
+
+      await tester.tap(find.byKey(const Key('resourceDetailsClose_sup-28')));
+      await tester.pumpAndSettle();
+      expect(toggle28, findsOneWidget);
+      anchorRect = tester.getRect(toggle28);
+      expect(anchorRect.top, greaterThanOrEqualTo(0));
+      expect(anchorRect.bottom, lessThanOrEqualTo(750));
+    },
+  );
+
+  testWidgets(
+    'Invalid non-empty URL stays on Resources with error feedback and '
+    '920px safe insets keep header, feed, and FAB aligned',
+    (tester) async {
+      final invalidCatalogue = <Resource>[
+        Resource(
+          id: 'bad-link',
+          type: ResourceType.link,
+          name: 'Broken Arena Link',
+          sourceName: 'Manual Entry',
+          description: 'Invalid link text check.',
+          url: 'not a URL',
+          lastEditDate: DateTime(2026, 12, 12),
+        ),
+        ...buildSampleCatalogue(),
+      ];
+      final ctx = await pumpShell(
+        tester,
+        size: const Size(1440, 900),
+        overrideResources: invalidCatalogue,
+      );
+      expect(canOpenResourceDirect(invalidCatalogue.first), isFalse);
+
+      await tester.tap(find.text('Broken Arena Link'));
+      await tester.pumpAndSettle();
+      expect(ctx.launches, isEmpty);
+      expect(
+        ctx.router.routeInformationProvider.value.uri.path,
+        ResourcesPage.path,
+      );
+      expect(find.byType(ResourceWebPage), findsNothing);
+      expect(
+        find.text('This resource does not have a valid link.'),
+        findsOneWidget,
+      );
+
+      // 920px with 24px insets each side => 872px safe width => phone layout.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpShell(tester, size: const Size(920, 900), inset: 24);
+      expect(find.byType(DesktopTopNavigationBar), findsNothing);
+      expect(find.byType(ResourceMagazineCard), findsNothing);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(ResourcesItem), findsWidgets);
+      final fabRect = tester.getRect(find.byType(FloatingActionButton));
+      expect(fabRect.right, lessThanOrEqualTo(920 - 24));
+    },
+  );
+
+  testWidgets(
+    'Light theme selected Hide details meets 4.5:1 contrast and type labels '
+    'cover non-YouTube video and external articles',
+    (tester) async {
+      final typedCatalogue = <Resource>[
+        Resource(
+          id: 'vid-non-yt',
+          type: ResourceType.video,
+          name: 'Vimeo Dressage Test Analysis',
+          sourceName: 'Vimeo',
+          description: 'Non-YouTube video link.',
+          url: 'https://vimeo.com/123456',
+          lastEditDate: DateTime(2026, 12, 11),
+        ),
+        ...buildSampleCatalogue(),
+      ];
+      final ctx = await pumpShell(
+        tester,
+        size: const Size(1440, 900),
+        theme: mainThemeLight,
+        overrideResources: typedCatalogue,
+      );
+
+      expect(
+        find.text('External Article · All-Around Horsemanship'),
+        findsOneWidget,
+      );
+      expect(find.text('Video · Vimeo'), findsOneWidget);
+      expect(resourceOpenActionLabel(typedCatalogue.first), 'Watch video');
+
+      await tester.tap(find.text('Vimeo Dressage Test Analysis'));
+      await tester.pumpAndSettle();
+      expect(ctx.launches.length, 1);
+
+      await tester.tap(
+        find.byKey(const Key('resourceDetailsToggle_vid-non-yt')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Open article'), findsNothing);
+      expect(find.text('Watch video'), findsOneWidget);
+
+      final hideText = tester.widget<Text>(find.text('Hide details'));
+      final cardBg = tester
+          .widget<AnimatedContainer>(
+            find
+                .ancestor(
+                  of: find.byKey(
+                    const Key('resourceDetailsToggle_vid-non-yt'),
+                  ),
+                  matching: find.byType(AnimatedContainer),
+                )
+                .first,
+          )
+          .decoration!
+          as BoxDecoration;
+      expect(
+        contrastRatio(hideText.style!.color!, cardBg.color!),
+        greaterThanOrEqualTo(4.5),
+      );
+    },
+  );
+
+  testWidgets(
+    'Phone fullBleed Resource primary tap opens directly without comment trip',
+    (tester) async {
+      final ctx = await pumpShell(tester, size: const Size(390, 844));
+      await tester.tap(
+        find.text('Supple Shoulder-In and Straightness Guide'),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        ctx.router.routeInformationProvider.value.uri.path,
+        '/Resources/Article/art-lead',
+      );
+      expect(find.byType(ArticleReaderPage), findsOneWidget);
+      expect(find.byType(ResourcesView), findsNothing);
     },
   );
 }

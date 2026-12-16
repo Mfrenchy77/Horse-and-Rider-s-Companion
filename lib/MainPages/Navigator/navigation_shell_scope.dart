@@ -828,17 +828,25 @@ class NavigationShellScope extends InheritedWidget {
     required this.usesTopNavigation,
     this.controller,
     this.activeAccountKey,
+    this.shellAvailableWidth,
     required super.child,
   });
 
   final bool usesTopNavigation;
   final ShellTopBarController? controller;
   final String? activeAccountKey;
+  final double? shellAvailableWidth;
 
   static bool usesTopNavigationOf(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<NavigationShellScope>();
     return (scope?.usesTopNavigation ?? false) && scope?.controller != null;
+  }
+
+  static double? availableWidthOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<NavigationShellScope>();
+    return scope?.shellAvailableWidth;
   }
 
   static ShellTopBarController? controllerOf(BuildContext context) {
@@ -859,5 +867,6 @@ class NavigationShellScope extends InheritedWidget {
   bool updateShouldNotify(covariant NavigationShellScope oldWidget) =>
       usesTopNavigation != oldWidget.usesTopNavigation ||
       controller != oldWidget.controller ||
-      activeAccountKey != oldWidget.activeAccountKey;
+      activeAccountKey != oldWidget.activeAccountKey ||
+      shellAvailableWidth != oldWidget.shellAvailableWidth;
 }

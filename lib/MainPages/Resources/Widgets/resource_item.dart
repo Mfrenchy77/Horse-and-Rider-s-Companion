@@ -15,17 +15,25 @@ import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Utilities/resource_urls.dart';
 import 'package:super_banners/super_banners.dart';
 
+/// Whether [resource] has a valid article ID or HTTP(S) web destination.
+bool canOpenResourceDirect(Resource resource) {
+  if (resource.type == ResourceType.article) {
+    return resource.id?.trim().isNotEmpty ?? false;
+  }
+  return resourceWebUri(resource.url) != null;
+}
+
 /// Opens [resource] directly according to its content type:
 /// - Articles push [ArticleReaderPage].
-/// - YouTube, PDF, or external-only links launch via [AppCubit.openResource].
-/// - Other web links push [ResourceWebPage] so Back returns cleanly.
+/// - YouTube/video, PDF, or external-only links launch via [AppCubit.openResource].
+/// - Other valid web links push [ResourceWebPage] so Back returns cleanly.
 Future<void> openResourceDirect(
   BuildContext context,
   Resource resource,
 ) async {
   final cubit = context.read<AppCubit>();
   if (resource.type == ResourceType.article) {
-    final id = resource.id ?? '';
+    final id = resource.id?.trim() ?? '';
     if (id.isEmpty) {
       cubit.createError('Missing resource id');
       return;
@@ -37,14 +45,14 @@ Future<void> openResourceDirect(
     return;
   }
 
-  final link = resource.url?.trim();
-  if (link == null || link.isEmpty) {
-    cubit.createError('No URL provided');
+  final uri = resourceWebUri(resource.url);
+  if (uri == null) {
+    cubit.createError('This resource does not have a valid link.');
     return;
   }
-  final isVideo = youtubeWatchUri(link) != null;
+  final link = uri.toString();
   final isPdf = resource.type == ResourceType.pdf;
-  if (isVideo ||
+  if (resourceIsVideo(resource) ||
       isPdf ||
       shouldOpenResourceExternally(
         link,
@@ -129,6 +137,7 @@ class ResourcesItem extends StatefulWidget {
     this.horizontalPadding = AppTokens.spaceMd,
     this.selectedDetailsExpanded,
     this.onDetailsChanged,
+    this.anchorKey,
   });
 
   final Resource resource;
@@ -146,6 +155,7 @@ class ResourcesItem extends StatefulWidget {
   final double horizontalPadding;
   final bool? selectedDetailsExpanded;
   final ValueChanged<bool>? onDetailsChanged;
+  final GlobalKey? anchorKey;
 
   @override
   State<ResourcesItem> createState() => _ResourcesItemState();
@@ -291,10 +301,9 @@ class _ResourcesItemState extends State<ResourcesItem> {
             highlightColor: AppTokens.pressOverlay(context),
             focusColor: AppTokens.focusOverlay(context),
             splashColor: AppTokens.pressOverlay(context),
-            onTap: isVideo
-                ? () => cubit.openResource(url: resource.url)
-                : openComments,
+            onTap: () => openResourceDirect(context, resource),
             child: Center(
+              key: widget.anchorKey,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
                 child: Column(

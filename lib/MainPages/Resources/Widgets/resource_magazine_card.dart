@@ -23,6 +23,7 @@ class ResourceMagazineCard extends StatefulWidget {
     required this.selected,
     required this.onToggleDetails,
     this.detailsFocusNode,
+    this.anchorKey,
     this.surfaceColor,
     this.surfaceGradient,
   });
@@ -32,6 +33,7 @@ class ResourceMagazineCard extends StatefulWidget {
   final bool selected;
   final VoidCallback onToggleDetails;
   final FocusNode? detailsFocusNode;
+  final GlobalKey? anchorKey;
   final Color? surfaceColor;
   final Gradient? surfaceGradient;
 
@@ -61,7 +63,6 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
     final primaryText = AppTokens.primaryTextColor(context);
     final secondaryText = AppTokens.secondaryTextColor(context);
     final isVideo = resourceIsVideo(resource);
-    final isArticle = resource.type == ResourceType.article;
     final typeIcon = resourceIconForType(resource, isVideo: isVideo);
     final title = resourceTitleOrUntitled(resource);
     final description = resourceDisplayDescription(resource);
@@ -74,25 +75,16 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
         imageUrl != null &&
         _failedImageUrl != imageUrl &&
         !ResourceInfoBar.hasFailedImageUrl(imageUrl);
-    final canOpen = isArticle || (resource.url?.trim().isNotEmpty ?? false);
-    final openActionLabel = isArticle
-        ? 'Read article'
-        : isVideo
-        ? 'Watch video'
-        : resource.type == ResourceType.pdf
-        ? 'Open PDF'
-        : 'Open link';
-    final typePillLabel = isArticle
-        ? 'Article'
-        : isVideo
-        ? 'Video'
-        : resource.type == ResourceType.pdf
-        ? 'PDF Guide'
-        : 'Web Link';
+    final canOpen = canOpenResourceDirect(resource);
+    final openActionLabel = resourceOpenActionLabel(resource);
+    final typePillLabel = resourceTypeLabel(resource);
 
     final selectedBorderColor = isDark
         ? AppTokens.coralAccent
         : const Color(0xFFC95B3C);
+    final selectedTextColor = isDark
+        ? AppTokens.coralAccent
+        : const Color(0xFFA23E24);
     final selectedWashColor = isDark
         ? AppTokens.coralAccent.withValues(alpha: 0.11)
         : ColorConst.mainAccentDark.withValues(alpha: 0.13);
@@ -132,7 +124,7 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
                 url: imageUrl!,
                 resourceUrl: resource.url,
                 borderRadius: radius,
-                alignment: const Alignment(0, -0.35),
+                alignment: const Alignment(0, -0.45),
                 fallbackIcon: typeIcon,
                 onLoadFailed: () {
                   ResourceInfoBar.rememberFailedImageUrl(imageUrl);
@@ -224,9 +216,11 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hasImage) ...[
-            buildImageWidget(
-              radius: BorderRadius.circular(AppTokens.radiusMd),
-              height: 224,
+            LayoutBuilder(
+              builder: (context, constraints) => buildImageWidget(
+                radius: BorderRadius.circular(AppTokens.radiusMd),
+                height: (constraints.maxWidth * 0.46).clamp(200.0, 310.0),
+              ),
             ),
             const SizedBox(height: 14),
           ],
@@ -295,43 +289,44 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
       );
     }
 
-    final detailsButton = Semantics(
-      button: true,
-      selected: widget.selected,
-      expanded: widget.selected,
-      label: widget.selected
-          ? 'Hide details for $title'
-          : 'Show details for $title',
-      child: TextButton(
-        key: Key('resourceDetailsToggle_$rowId'),
-        focusNode: widget.detailsFocusNode,
-        style: TextButton.styleFrom(
-          minimumSize: const Size(48, 44),
-          foregroundColor:
-              widget.selected ? selectedBorderColor : secondaryText,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          alignment: Alignment.centerLeft,
-        ),
-        onPressed: widget.onToggleDetails,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              widget.selected ? 'Hide details' : 'Details',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: widget.selected ? selectedBorderColor : secondaryText,
-                fontWeight: widget.selected ? FontWeight.w700 : FontWeight.w600,
+    final detailsButton = TextButton(
+      key: Key('resourceDetailsToggle_$rowId'),
+      focusNode: widget.detailsFocusNode,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 44),
+        foregroundColor: widget.selected ? selectedTextColor : secondaryText,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        alignment: Alignment.centerLeft,
+      ),
+      onPressed: widget.onToggleDetails,
+      child: Semantics(
+        selected: widget.selected,
+        expanded: widget.selected,
+        label: widget.selected
+            ? 'Hide details for $title'
+            : 'Show details for $title',
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.selected ? 'Hide details' : 'Details',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: widget.selected ? selectedTextColor : secondaryText,
+                  fontWeight:
+                      widget.selected ? FontWeight.w700 : FontWeight.w600,
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              widget.selected
-                  ? Icons.keyboard_arrow_up_rounded
-                  : Icons.keyboard_arrow_down_rounded,
-              size: 18,
-              color: widget.selected ? selectedBorderColor : secondaryText,
-            ),
-          ],
+              const SizedBox(width: 4),
+              Icon(
+                widget.selected
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: widget.selected ? selectedTextColor : secondaryText,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -364,6 +359,7 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
     final cardRadius = BorderRadius.circular(AppTokens.radiusLg);
 
     return AnimatedContainer(
+      key: widget.anchorKey,
       duration: AppTokens.motionDuration(context),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
@@ -383,8 +379,13 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Semantics(
+              container: true,
               button: canOpen,
+              enabled: canOpen,
               excludeSemantics: true,
+              onTap: canOpen
+                  ? () => openResourceDirect(context, resource)
+                  : null,
               label: isNew
                   ? '$title. New. $openActionLabel'
                   : '$title. $openActionLabel',
@@ -396,9 +397,7 @@ class _ResourceMagazineCardState extends State<ResourceMagazineCard> {
                 highlightColor: AppTokens.pressOverlay(context),
                 focusColor: AppTokens.focusOverlay(context),
                 splashColor: AppTokens.pressOverlay(context),
-                onTap: canOpen
-                    ? () => openResourceDirect(context, resource)
-                    : null,
+                onTap: () => openResourceDirect(context, resource),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     isLead ? 18 : 16,

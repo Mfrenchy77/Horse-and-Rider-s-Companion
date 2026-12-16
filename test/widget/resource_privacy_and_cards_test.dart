@@ -9,7 +9,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Dialogs/CreateResourceDialog/create_resource_dialog.dart';
-import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_item.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_image.dart';
+import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resource_magazine_card.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/resources_list_view.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/Settings/resource_layout.dart';
@@ -322,18 +323,18 @@ void main() {
         expect(find.textContaining('mfrenchy77@gmail.com'), findsNothing);
         expect(find.textContaining('@gmail.com'), findsNothing);
 
-        // In resting collapsed full-bleed mode, Shoulder-In Course (image-free)
-        // stays compact and significantly shorter than the genuine-image row.
+        // In resting magazine mode, Shoulder-In Course (image-free)
+        // stays compact and significantly shorter than the genuine-image card.
         final collapsedShoulderSize = tester.getSize(
           find.ancestor(
             of: find.text('Shoulder-In Course'),
-            matching: find.byType(ResourcesItem),
+            matching: find.byType(ResourceMagazineCard),
           ),
         );
         final collapsedImageSize = tester.getSize(
           find.ancestor(
             of: find.text('Teaching the Leg-Yields from the Ground'),
-            matching: find.byType(ResourcesItem),
+            matching: find.byType(ResourceMagazineCard),
           ),
         );
         expect(
@@ -341,26 +342,43 @@ void main() {
           lessThan(collapsedImageSize.height - 40),
         );
 
-        // Expand Details on each full-bleed row so attribution & skills appear.
-        final toggles = find.text('Details');
-        while (toggles.evaluate().isNotEmpty) {
-          await tester.ensureVisible(toggles.first);
-          await tester.tap(toggles.first);
-          await tester.pumpAndSettle();
-        }
+        // Open Details for each card so contributor labels & skills appear
+        // without ever exposing private email addresses.
+        await tester.tap(
+          find.byKey(const Key('resourceDetailsToggle_res-genuine-image')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('@gmail.com'), findsNothing);
+        expect(find.text('Submitted by: Matthew French'), findsOneWidget);
 
+        await tester.tap(
+          find.byKey(const Key('resourceDetailsToggle_8P1lQH1CnAXU4umLzLnC')),
+        );
+        await tester.pumpAndSettle();
         expect(find.textContaining('mfrenchy77@gmail.com'), findsNothing);
         expect(find.textContaining('@gmail.com'), findsNothing);
+        expect(find.text('Submitted by: Matthew French'), findsOneWidget);
+        expect(find.text('Shoulder-In'), findsWidgets);
 
-        // Proper contributor attribution labels appear
-        expect(find.text('Submitted by: Matthew French'), findsNWidgets(2));
+        await tester.tap(
+          find.byKey(
+            const Key('resourceDetailsToggle_res-email-legacy-no-name'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('@gmail.com'), findsNothing);
         expect(
           find.text('Submitted by: ${Resource.defaultPublicContributorLabel}'),
           findsOneWidget,
         );
+
+        await tester.tap(
+          find.byKey(const Key('resourceDetailsToggle_res-anonymous')),
+        );
+        await tester.pumpAndSettle();
         expect(find.text('Submitted by: Anonymous'), findsOneWidget);
 
-        // App shield logo is never shown as an oversized resource fallback
+        // App shield logo is never shown as an oversized resource fallback.
         expect(
           find.byWidgetPredicate(
             (w) =>
@@ -371,12 +389,13 @@ void main() {
           findsNothing,
         );
 
-        // Genuine image card preserves ResourceImage while image-free cards
-        // expose clickable type badges and open-link controls + V2 skill chips
-        expect(find.byKey(const Key('ResourceImage')), findsOneWidget);
-        expect(find.byKey(const Key('ResourceTypeBadge')), findsNWidgets(3));
-        expect(find.byKey(const Key('ResourceOpenLink')), findsNWidgets(3));
-        expect(find.text('Shoulder-In'), findsWidgets);
+        // Genuine image card preserves ResourceImage while Details exposes
+        // the open control.
+        expect(find.byType(ResourceImage), findsOneWidget);
+        expect(
+          find.byKey(const Key('resourceDetailsOpen_res-anonymous')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
 
         await captureBoundaryArtifact(

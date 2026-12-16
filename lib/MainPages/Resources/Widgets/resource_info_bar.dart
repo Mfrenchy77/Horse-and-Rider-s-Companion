@@ -121,7 +121,24 @@ String resourceTitleOrUntitled(Resource resource) {
 
 bool resourceIsVideo(Resource resource) =>
     resource.type != ResourceType.article &&
-    youtubeWatchUri(resource.url) != null;
+    (resource.type == ResourceType.video ||
+        youtubeWatchUri(resource.url) != null);
+
+String resourceTypeLabel(Resource resource) {
+  if (resource.type == ResourceType.article) return 'Article';
+  if (resource.type == ResourceType.externalArticle) return 'External Article';
+  if (resource.type == ResourceType.pdf) return 'PDF Guide';
+  if (resourceIsVideo(resource)) return 'Video';
+  return 'Web Link';
+}
+
+String resourceOpenActionLabel(Resource resource) {
+  if (resource.type == ResourceType.article) return 'Read article';
+  if (resource.type == ResourceType.externalArticle) return 'Open article';
+  if (resource.type == ResourceType.pdf) return 'Open PDF';
+  if (resourceIsVideo(resource)) return 'Watch video';
+  return 'Open link';
+}
 
 IconData resourceIconForType(Resource resource, {bool? isVideo}) {
   final video = isVideo ?? resourceIsVideo(resource);
@@ -434,15 +451,20 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
       return;
     }
 
-    final link = widget.resource.url;
+    final uri = resourceWebUri(widget.resource.url);
+    if (uri == null) {
+      cubit.createError('This resource does not have a valid link.');
+      return;
+    }
+    final link = uri.toString();
     if (youtubeWatchUri(link) != null ||
         shouldOpenResourceExternally(
           link,
           blocksEmbedding: widget.resource.blocksEmbedding,
         )) {
       cubit.openResource(url: link);
-    } else if (link != null && link.isNotEmpty) {
-      context.goNamed(
+    } else {
+      context.pushNamed(
         ResourceWebPage.name,
         pathParameters: {
           ResourceWebPage.urlPathParams: link,
@@ -453,8 +475,6 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             ResourceWebPage.resourceIdQueryParam: id,
         },
       );
-    } else {
-      cubit.createError('No URL provided');
     }
   }
 
@@ -511,16 +531,12 @@ class _ResourceInfoBarState extends State<ResourceInfoBar> {
             final typeIcon = _iconForType(isVideo: isVideo);
             final canOpenLink =
                 (!_isArticle || widget.canOpenArticle) &&
-                (_isArticle || (resource.url?.trim().isNotEmpty ?? false));
+                (_isArticle || resourceWebUri(resource.url) != null);
             final openTooltip = _isArticle
                 ? (widget.canOpenArticle ? 'Read article' : '')
-                : isVideo
-                ? 'Watch on YouTube'
-                : widget.resource.type == ResourceType.pdf
-                ? 'Open PDF'
-                : (resource.url?.isNotEmpty ?? false)
-                ? 'Open link'
-                : 'No link';
+                : canOpenLink
+                ? resourceOpenActionLabel(resource)
+                : 'No valid link';
 
             final isDark = Theme.of(context).brightness == Brightness.dark;
             final colors = Theme.of(context).colorScheme;

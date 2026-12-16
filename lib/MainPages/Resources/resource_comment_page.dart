@@ -7,6 +7,7 @@ import 'package:horseandriderscompanion/App/app.dart';
 import 'package:horseandriderscompanion/CommonWidgets/gap.dart';
 import 'package:horseandriderscompanion/CommonWidgets/shimmer_skeleton.dart';
 import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
+import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_scope.dart';
 import 'package:horseandriderscompanion/MainPages/Onboarding/resources_spotlight_tour.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/comment_item.dart';
 import 'package:horseandriderscompanion/MainPages/Resources/Widgets/comment_page_header.dart';
@@ -41,11 +42,35 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
   final ItemPositionsListener _itemPositionsListener =
       ItemPositionsListener.create();
 
+  final Object _backToken = Object();
+  ShellTopBarController? _shellController;
+  bool _usesTopNavigation = false;
   List<_ListItem> _listItems = [];
   List<int> _parentCommentIndexes = [];
   int _currentParentIndex = -1;
   bool _isInitialized = false;
   String? _loadFailure;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = NavigationShellScope.controllerOf(context);
+    final usesTopNav = NavigationShellScope.usesTopNavigationOf(context);
+    if (!identical(_shellController, controller) ||
+        _usesTopNavigation != usesTopNav) {
+      _shellController?.unregisterBackHandler(_backToken);
+      _shellController = controller;
+      _usesTopNavigation = usesTopNav;
+    }
+    if (_shellController != null && _usesTopNavigation) {
+      _shellController!.registerBackHandler(_backToken, () {
+        _goBackToResources();
+        return true;
+      });
+    } else {
+      _shellController?.unregisterBackHandler(_backToken);
+    }
+  }
 
   @override
   void initState() {
@@ -98,6 +123,7 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
 
   @override
   void dispose() {
+    _shellController?.unregisterBackHandler(_backToken);
     _itemPositionsListener.itemPositions.removeListener(
       _updateCurrentParentIndex,
     );
@@ -244,6 +270,35 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
       builder: (context, state) {
         final cubit = context.read<AppCubit>();
         final resource = _findResource(state);
+        final usesTopNavigation =
+            NavigationShellScope.usesTopNavigationOf(context);
+
+        Widget buildDesktopHeading(String label) {
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.spaceMd,
+                  AppTokens.spaceMd,
+                  AppTokens.spaceMd,
+                  AppTokens.spaceSm,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
 
         if (resource == null) {
           return PopScope<void>(
@@ -257,10 +312,12 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
             child: _loadFailure == null
                 ? Scaffold(
                     key: const Key('LoadingPage'),
-                    appBar: ThemedAppBar(
-                      title: const Text('Resource'),
-                      leading: BackButton(onPressed: _goBackToResources),
-                    ),
+                    appBar: usesTopNavigation
+                        ? null
+                        : ThemedAppBar(
+                            title: const Text('Resource'),
+                            leading: BackButton(onPressed: _goBackToResources),
+                          ),
                     body: AppScaffoldBackdrop(
                       child: ShimmerSkeletonScope(
                         semanticsLabel: 'Loading resource',
@@ -269,24 +326,32 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                           child: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 740),
-                              child: const Column(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  ShimmerSkeletonBox(
+                                  if (usesTopNavigation)
+                                    buildDesktopHeading('Resource'),
+                                  const ShimmerSkeletonBox(
                                     height: 200,
                                     radius: AppTokens.radiusMd,
                                     subtle: true,
                                   ),
-                                  SizedBox(height: 18),
-                                  ShimmerSkeletonBox(height: 26),
-                                  SizedBox(height: 8),
-                                  ShimmerSkeletonBox(height: 26, width: 220),
-                                  SizedBox(height: 16),
-                                  ShimmerSkeletonBox(height: 14),
-                                  SizedBox(height: 8),
-                                  ShimmerSkeletonBox(height: 14),
-                                  SizedBox(height: 8),
-                                  ShimmerSkeletonBox(height: 14, width: 260),
+                                  const SizedBox(height: 18),
+                                  const ShimmerSkeletonBox(height: 26),
+                                  const SizedBox(height: 8),
+                                  const ShimmerSkeletonBox(
+                                    height: 26,
+                                    width: 220,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  const ShimmerSkeletonBox(height: 14),
+                                  const SizedBox(height: 8),
+                                  const ShimmerSkeletonBox(height: 14),
+                                  const SizedBox(height: 8),
+                                  const ShimmerSkeletonBox(
+                                    height: 14,
+                                    width: 260,
+                                  ),
                                 ],
                               ),
                             ),
@@ -296,30 +361,36 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                     ),
                   )
                 : Scaffold(
-                    appBar: ThemedAppBar(
-                      title: const Text('Resource'),
-                      leading: BackButton(onPressed: _goBackToResources),
-                    ),
-                    body: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_loadFailure!),
-                          TextButton(
-                            onPressed: () {
-                              cubit.resetFromResource();
-                              context.goNamed(ResourcesPage.name);
-                            },
-                            child: const Text('Back to Resources'),
+                    appBar: usesTopNavigation
+                        ? null
+                        : ThemedAppBar(
+                            title: const Text('Resource'),
+                            leading: BackButton(onPressed: _goBackToResources),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              setState(() => _loadFailure = null);
-                              _loadResource();
-                            },
-                            child: const Text('Retry'),
-                          ),
-                        ],
+                    body: AppScaffoldBackdrop(
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (usesTopNavigation)
+                              buildDesktopHeading('Resource'),
+                            Text(_loadFailure!),
+                            TextButton(
+                              onPressed: () {
+                                cubit.resetFromResource();
+                                context.goNamed(ResourcesPage.name);
+                              },
+                              child: const Text('Back to Resources'),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                setState(() => _loadFailure = null);
+                                _loadResource();
+                              },
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -330,9 +401,11 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
           cubit.getBaseComments(resource),
           state.commentSortState,
         );
+        final isArticle = resource.type == ResourceType.article;
+        final pageTitle = isArticle ? 'Article' : 'Resource Discussion';
         _buildListItems(
           baseComments,
-          isArticle: resource.type == ResourceType.article,
+          isArticle: isArticle,
         );
 
         final isAtFirstParent = _currentParentIndex <= 0;
@@ -350,17 +423,17 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
           child: Stack(
             children: [
               Scaffold(
-                appBar: ThemedAppBar(
-                  title: Text(
-                    resource.type == ResourceType.article
-                        ? 'Article'
-                        : 'Resource Comment Page',
-                  ),
-                  leading: IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: _goBackToResources,
-                  ),
-                ),
+                appBar: usesTopNavigation
+                    ? null
+                    : ThemedAppBar(
+                        title: Text(
+                          isArticle ? 'Article' : 'Resource Comment Page',
+                        ),
+                        leading: IconButton(
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: _goBackToResources,
+                        ),
+                      ),
                 body: ClipRect(
                   key: const Key('resourceDetailViewportClip'),
                   child: AppScaffoldBackdrop(
@@ -369,6 +442,8 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                             padding: const EdgeInsets.only(bottom: 88),
                             child: Column(
                               children: [
+                                if (usesTopNavigation)
+                                  buildDesktopHeading(pageTitle),
                                 ValueListenableBuilder<bool>(
                                   valueListenable:
                                       ResourcesSpotlightTour.isTourActive,
@@ -420,21 +495,28 @@ class _ResourceCommentPageState extends State<ResourceCommentPage> {
                               final item = _listItems[index];
                               switch (item.type) {
                                 case _ListItemType.header:
-                                  return ValueListenableBuilder<bool>(
-                                    valueListenable:
-                                        ResourcesSpotlightTour.isTourActive,
-                                    builder: (context, tourActive, child) =>
-                                        KeyedSubtree(
-                                          key: tourActive
-                                              ? ResourcesSpotlightTour
-                                                    .detailHeaderKey
-                                              : null,
-                                          child: child!,
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (usesTopNavigation)
+                                        buildDesktopHeading(pageTitle),
+                                      ValueListenableBuilder<bool>(
+                                        valueListenable:
+                                            ResourcesSpotlightTour.isTourActive,
+                                        builder: (context, tourActive, child) =>
+                                            KeyedSubtree(
+                                              key: tourActive
+                                                  ? ResourcesSpotlightTour
+                                                        .detailHeaderKey
+                                                  : null,
+                                              child: child!,
+                                            ),
+                                        child: CommentPageHeader(
+                                          resource: resource,
+                                          key: const Key('CommentPageHeader'),
                                         ),
-                                    child: CommentPageHeader(
-                                      resource: resource,
-                                      key: const Key('CommentPageHeader'),
-                                    ),
+                                      ),
+                                    ],
                                   );
                                 case _ListItemType.parentComment:
                                   final activeIndex =

@@ -21,11 +21,13 @@ class ResourceDetailsPane extends StatelessWidget {
     required this.resource,
     required this.isSidePane,
     required this.onClose,
+    this.closeFocusNode,
   });
 
   final Resource resource;
   final bool isSidePane;
   final VoidCallback onClose;
+  final FocusNode? closeFocusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,6 @@ class ResourceDetailsPane extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final secondaryText = AppTokens.secondaryTextColor(context);
     final isVideo = resourceIsVideo(resource);
-    final isArticle = resource.type == ResourceType.article;
     final typeIcon = resourceIconForType(resource, isVideo: isVideo);
     final title = resourceTitleOrUntitled(resource);
     final source = resourceSourceLabel(resource);
@@ -45,21 +46,9 @@ class ResourceDetailsPane extends StatelessWidget {
     final resourceForUi = resource.usersWhoRated == null
         ? resource.copyWith(usersWhoRated: <BaseListItem>[])
         : resource;
-    final canOpen = isArticle || (resource.url?.trim().isNotEmpty ?? false);
-    final openLabel = isArticle
-        ? 'Read article'
-        : isVideo
-        ? 'Watch video'
-        : resource.type == ResourceType.pdf
-        ? 'Open PDF'
-        : 'Open link';
-    final typeLabel = isArticle
-        ? 'Article'
-        : isVideo
-        ? 'Video'
-        : resource.type == ResourceType.pdf
-        ? 'PDF Guide'
-        : 'Web Link';
+    final canOpen = canOpenResourceDirect(resource);
+    final openLabel = resourceOpenActionLabel(resource);
+    final typeLabel = resourceTypeLabel(resource);
 
     final accentBorder = isDark
         ? AppTokens.coralAccent.withValues(alpha: 0.72)
@@ -108,6 +97,7 @@ class ResourceDetailsPane extends StatelessWidget {
                     ),
                     IconButton(
                       key: Key('resourceDetailsClose_$rowId'),
+                      focusNode: closeFocusNode,
                       tooltip: 'Close details',
                       constraints: const BoxConstraints(
                         minWidth: AppTokens.minTouchTarget,

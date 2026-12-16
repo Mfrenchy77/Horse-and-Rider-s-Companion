@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/App/Routes/routes.dart';
 import 'package:horseandriderscompanion/App/View/app.dart';
+import 'package:horseandriderscompanion/CommonWidgets/themed_app_bar.dart';
 import 'package:horseandriderscompanion/MainPages/About/about_page.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/Widgets/email_verification_dialog.dart';
 import 'package:horseandriderscompanion/MainPages/Auth/auth_page.dart';
@@ -452,7 +453,8 @@ void main() {
           .selectedIndex,
       2,
     );
-    expect(find.text('Resource Comment Page'), findsOneWidget);
+    expect(find.text('Resource Discussion'), findsOneWidget);
+    expect(find.byType(ThemedAppBar), findsNothing);
     expect(find.text('Leading guide'), findsWidgets);
     verifyNever(() => resourcesRepo.getResourceById('guide'));
 

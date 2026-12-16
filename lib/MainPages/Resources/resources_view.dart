@@ -135,18 +135,30 @@ class _WorkspaceAlignedEndFloatFabLocation
     double adjustment,
   ) {
     final screenWidth = scaffoldGeometry.scaffoldSize.width;
+    final leftSafe = math.max(
+      scaffoldGeometry.minInsets.left,
+      scaffoldGeometry.minViewPadding.left,
+    );
+    final rightSafe = math.max(
+      scaffoldGeometry.minInsets.right,
+      scaffoldGeometry.minViewPadding.right,
+    );
+    final safeWidth = (screenWidth - leftSafe - rightSafe).clamp(
+      0.0,
+      double.infinity,
+    );
     final safeEndDx = super.getOffsetX(scaffoldGeometry, adjustment);
-    final workspaceWidth = AppTokens.desktopWorkspaceWidth(screenWidth);
-    if (workspaceWidth >= screenWidth) {
+    final workspaceWidth = AppTokens.desktopWorkspaceWidth(safeWidth);
+    if (workspaceWidth >= safeWidth) {
       return safeEndDx;
     }
     final fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
-    final inset = (screenWidth - workspaceWidth) / 2;
+    final inset = (safeWidth - workspaceWidth) / 2;
     if (scaffoldGeometry.textDirection == TextDirection.rtl) {
-      final alignedLeftDx = math.max(inset + 24, 24) + adjustment;
+      final alignedLeftDx = math.max(leftSafe + inset + 24, 24) + adjustment;
       return math.max(alignedLeftDx, safeEndDx);
     }
-    final contentRight = screenWidth - inset;
+    final contentRight = screenWidth - rightSafe - inset;
     final alignedRightDx = contentRight - fabWidth - 24 + adjustment;
     return math.min(alignedRightDx, safeEndDx);
   }
