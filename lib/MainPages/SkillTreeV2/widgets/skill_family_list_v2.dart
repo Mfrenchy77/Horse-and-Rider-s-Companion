@@ -6,6 +6,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_assessment_style.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 /// Illustrated Skill Family & compact skill list for Skill Tree 2.0
@@ -27,6 +28,7 @@ class SkillFamilyListV2 extends StatelessWidget {
     this.onAddSkillToFamily,
     this.contributorNames = const [],
     this.forceSingleColumn = false,
+    this.drillIntoFamily = false,
   });
 
   final SkillTreeV2State state;
@@ -38,6 +40,7 @@ class SkillFamilyListV2 extends StatelessWidget {
   final ValueChanged<SkillFamily>? onAddSkillToFamily;
   final List<String> contributorNames;
   final bool forceSingleColumn;
+  final bool drillIntoFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +121,14 @@ class SkillFamilyListV2 extends StatelessWidget {
       );
     }
 
+    // Only the chosen family remains on the compact skills screen. Search
+    // and the desktop accordion always retain their complete family lists.
+    if (drillIntoFamily && state.expandedFamilyIds.isNotEmpty) {
+      final active = visibleFamilies
+          .where((family) => state.expandedFamilyIds.contains(family.id))
+          .firstOrNull;
+      if (active != null) visibleFamilies.retainWhere((f) => f.id == active.id);
+    }
     final familyEntries = [
       for (var i = 0; i < visibleFamilies.length; i++)
         _FamilyRenderEntry(
@@ -172,19 +183,23 @@ class SkillFamilyListV2 extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FamilyHeaderTile(
-            family: entry.family,
-            skillCount: entry.skills.length,
-            expanded: entry.expanded,
-            hasSelectedSkill: hasSelectedSkill,
-            isSearching:
-                state.searchQuery.trim().isNotEmpty ||
-                (state.selectedActivity != null && state.realm == null),
-            isAdminEditMode: isAdminEditMode,
-            onToggle: () => onToggleFamily(entry.family.id),
-            onEditFamily: onEditFamily == null
-                ? null
-                : () => onEditFamily!(entry.family),
+          SkillTreeMotionAnchor(
+            id: 'family:${entry.family.id}',
+            child: _FamilyHeaderTile(
+              drillIntoFamily: drillIntoFamily,
+              family: entry.family,
+              skillCount: entry.skills.length,
+              expanded: entry.expanded,
+              hasSelectedSkill: hasSelectedSkill,
+              isSearching:
+                  state.searchQuery.trim().isNotEmpty ||
+                  (state.selectedActivity != null && state.realm == null),
+              isAdminEditMode: isAdminEditMode,
+              onToggle: () => onToggleFamily(entry.family.id),
+              onEditFamily: onEditFamily == null
+                  ? null
+                  : () => onEditFamily!(entry.family),
+            ),
           ),
           if (entry.expanded)
             _ExpandedFamilySkillsPanel(
@@ -335,6 +350,7 @@ class _FamilyHeaderTile extends StatelessWidget {
     required this.isSearching,
     required this.isAdminEditMode,
     required this.onToggle,
+    this.drillIntoFamily = false,
     this.onEditFamily,
   });
 
@@ -345,6 +361,7 @@ class _FamilyHeaderTile extends StatelessWidget {
   final bool isSearching;
   final bool isAdminEditMode;
   final VoidCallback onToggle;
+  final bool drillIntoFamily;
   final VoidCallback? onEditFamily;
 
   @override
@@ -357,11 +374,9 @@ class _FamilyHeaderTile extends StatelessWidget {
     final selected = expanded || hasSelectedSkill;
 
     return Semantics(
-      button: true,
-      expanded: expanded,
-      label: isSearching
-          ? '$categoryLabel, ${family.name}, $countLabel'
-          : '${family.name}, $countLabel',
+      button: !isSearching,
+      header: isSearching,
+      expanded: drillIntoFamily || isSearching ? null : expanded,
       child: InkWell(
         key: Key('skillFamilyHeader_${family.id}'),
         borderRadius: BorderRadius.circular(AppTokens.radiusLg),
@@ -403,11 +418,13 @@ class _FamilyHeaderTile extends StatelessWidget {
                     ],
                     Text(
                       family.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      maxLines: drillIntoFamily ? null : 2,
+                      overflow: drillIntoFamily ? null : TextOverflow.ellipsis,
+                      style:
+                          (drillIntoFamily && expanded
+                                  ? theme.textTheme.titleLarge
+                                  : theme.textTheme.titleSmall)
+                              ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -430,21 +447,27 @@ class _FamilyHeaderTile extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 18),
                 ),
               const SizedBox(width: AppTokens.spaceXs),
-              AnimatedRotation(
-                turns: expanded ? 0.5 : 0.0,
-                duration: reducedMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                child: Icon(
-                  Icons.expand_more,
-                  color: selected
-                      ? (isDark
-                            ? AppTokens.coralAccent
-                            : theme.colorScheme.primary)
-                      : theme.colorScheme.onSurfaceVariant,
+              if (drillIntoFamily)
+                Icon(
+                  expanded ? Icons.expand_less : Icons.chevron_right,
+                  color: theme.colorScheme.onSurfaceVariant,
+                )
+              else
+                AnimatedRotation(
+                  turns: expanded ? 0.5 : 0.0,
+                  duration: reducedMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  child: Icon(
+                    Icons.expand_more,
+                    color: selected
+                        ? (isDark
+                              ? AppTokens.coralAccent
+                              : theme.colorScheme.primary)
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -543,16 +566,19 @@ class _ExpandedFamilySkillsPanel extends StatelessWidget {
     CurriculumSkill skill, {
     required bool isFirstTourTarget,
   }) {
-    final row = _SkillRowCard(
-      skill: skill,
-      searchQuery: searchQuery,
-      selected: selectedSkillId == skill.id,
-      progress: progressBySkillId[skill.id],
-      verification: verificationsBySkillId[skill.id],
-      onTap: () {
-        GuestSpotlightTour.notifySkillSelected();
-        onSelectSkill(skill);
-      },
+    final row = SkillTreeMotionAnchor(
+      id: 'skill:${skill.id}',
+      child: _SkillRowCard(
+        skill: skill,
+        searchQuery: searchQuery,
+        selected: selectedSkillId == skill.id,
+        progress: progressBySkillId[skill.id],
+        verification: verificationsBySkillId[skill.id],
+        onTap: () {
+          GuestSpotlightTour.notifySkillSelected();
+          onSelectSkill(skill);
+        },
+      ),
     );
     if (!isFirstTourTarget) return row;
 

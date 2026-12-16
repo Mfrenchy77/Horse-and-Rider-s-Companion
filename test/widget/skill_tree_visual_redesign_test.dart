@@ -194,6 +194,7 @@ Widget _wrapTree({
   required SkillTreeV2Repository repo,
   required SettingsController settings,
   ThemeData? themeOverride,
+  String? initialSkillId,
   bool disableAnimations = false,
 }) {
   final dark = themeOverride ?? mainThemeDark;
@@ -215,7 +216,7 @@ Widget _wrapTree({
                 child: child!,
               )
             : null,
-        home: SkillTreeV2View(repository: repo),
+        home: SkillTreeV2View(repository: repo, initialSkillId: initialSkillId),
       ),
     ),
   );
@@ -244,6 +245,35 @@ Future<void> _captureBoundaryPng(
 Future<void> _openCategory(WidgetTester tester, SkillCategory realm) async {
   await tester.tap(find.byKey(Key('skillTreeV2Realm_${realm.name}')));
   await tester.pumpAndSettle();
+}
+
+Future<void> _returnFromFamilyToLanding(WidgetTester tester) async {
+  for (final key in ['skillTreeV2BackToCategory', 'skillTreeV2AllCategories']) {
+    final button = find.byKey(Key(key));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+}
+
+void _expectReaderBreadcrumbs(String category, String family) {
+  final reader = find.byType(SkillDetailV2Panel);
+  expect(
+    find.descendant(of: reader, matching: find.byType(SkillFamilyIconBadge)),
+    findsNothing,
+  );
+  expect(find.text('Back to skills'), findsNothing);
+  for (final (key, label) in [
+    ('skillTreeV2BackToCategory', category),
+    ('skillDetailV2BackButton', family),
+  ]) {
+    final button = find.descendant(of: reader, matching: find.byKey(Key(key)));
+    expect(
+      find.descendant(of: button, matching: find.text(label)),
+      findsOneWidget,
+    );
+  }
 }
 
 void main() {
@@ -464,14 +494,12 @@ void main() {
           findsOneWidget,
         );
 
-        // Return to list -> All categories -> My Skills: progress bars & icons.
+        // The family link reopens just this family's skills.
         await tester.tap(find.byKey(const Key('skillDetailV2BackButton')));
         await tester.pumpAndSettle();
-        final allCats = find.byKey(const Key('skillTreeV2AllCategories'));
-        await tester.ensureVisible(allCats);
-        await tester.pumpAndSettle();
-        await tester.tap(allCats);
-        await tester.pumpAndSettle();
+        expect(groomingCard, findsOneWidget);
+        expect(find.byKey(const Key('skillTreeV2AllCategories')), findsNothing);
+        await _returnFromFamilyToLanding(tester);
         final mySkillsSegment = find.text('My Skills');
         await tester.ensureVisible(mySkillsSegment);
         await tester.pumpAndSettle();
@@ -495,8 +523,8 @@ void main() {
     );
 
     testWidgets(
-      'renders 1-column mobile (320px), 2-column tablet grid with row drawer '
-      '(768px), 1-column tablet search, desktop master-detail (1280px), and '
+      'renders stacked families on mobile (320px), a focused family and '
+      'search on tablet (768px), desktop master-detail (1280px), and '
       'supports reduced motion & accessible touch targets',
       (tester) async {
         final inner = await _createSeededProgressStore(
@@ -539,7 +567,7 @@ void main() {
         );
         expect(tester.takeException(), isNull);
 
-        // 2) Tablet 768x1024 -> 2-column grid + full-width drawer below row 0
+        // 2) Tablet 768x1024 shows one family per row, then just its skills.
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         tester.view.physicalSize = const Size(768, 1024);
@@ -554,16 +582,15 @@ void main() {
         await tester.pumpAndSettle();
 
         await _openCategory(tester, SkillCategory.Husbandry);
-        final col1Rect = tester.getRect(
+        final firstFamily = tester.getRect(
           find.byKey(const Key('skillFamily_rider.husbandry.safety_handling')),
         );
-        final col2Rect = tester.getRect(
+        final secondFamily = tester.getRect(
           find.byKey(
             const Key('skillFamily_rider.husbandry.daily_care_grooming'),
           ),
         );
-        // Final Direction D renders a single-column family accordion on tablet.
-        expect(col2Rect.top, greaterThan(col1Rect.bottom));
+        expect(secondFamily.top, greaterThan(firstFamily.bottom));
 
         await tester.tap(
           find.byKey(
@@ -574,7 +601,23 @@ void main() {
         final skillRect = tester.getRect(
           find.byKey(const Key('skillCard_rider.husbandry.safe_handling')),
         );
-        expect(skillRect.top, greaterThan(col1Rect.bottom));
+        final header = find.byKey(
+          const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
+        );
+        expect(
+          skillRect.top,
+          greaterThanOrEqualTo(tester.getRect(header).bottom),
+        );
+        expect(
+          find.byKey(const Key('skillTreeV2BackToCategory')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const Key('skillFamily_rider.husbandry.daily_care_grooming'),
+          ),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
 
         // Search on tablet shows 1-column results cleanly.
@@ -676,7 +719,7 @@ void main() {
         '$scratch/final_desktop_master_detail.png',
       );
 
-      // 2) Tablet 768x1024 2-column grid with expanded row drawer
+      // 2) Tablet 768x1024 focused family
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       final tabletKey = GlobalKey();
@@ -706,7 +749,7 @@ void main() {
         '$scratch/final_tablet_grid.png',
       );
 
-      // 3) Mobile 390x844 Explore Skills (expanded)
+      // 3) Mobile 390x844 focused family
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       final mobileExploreKey = GlobalKey();
@@ -742,6 +785,7 @@ void main() {
       );
 
       // 4) Mobile 390x844 My Skills (icons + progress bars + verification)
+      await _returnFromFamilyToLanding(tester);
       final mySkillsTab = find.text('My Skills');
       await tester.ensureVisible(mySkillsTab);
       await tester.pumpAndSettle();
@@ -755,8 +799,8 @@ void main() {
     });
 
     testWidgets(
-      'displays family SVG icon badge in mobile skill detail header in Dark '
-      'and Light modes (Rider & Horse) and omits duplicate badge on desktop',
+      'shows Rider and Horse breadcrumbs in mobile category readers, '
+      'keeps the SVG badge on direct links, and avoids duplicates on desktop',
       (tester) async {
         final inner = await _createSeededProgressStore(
           families: allFamilies,
@@ -801,6 +845,13 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(familyHeader);
           await tester.pumpAndSettle();
+          expect(
+            find.descendant(
+              of: familyHeader,
+              matching: find.byType(SvgPicture),
+            ),
+            findsOneWidget,
+          );
           final groomingCard = find.byKey(
             const Key('skillCard_rider.husbandry.grooming'),
           );
@@ -808,7 +859,30 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(groomingCard);
           await tester.pumpAndSettle();
+          _expectReaderBreadcrumbs('Husbandry', 'Daily Care & Grooming');
 
+          final readsAfterOpen =
+              counting.curriculumReads +
+              counting.progressReads +
+              counting.verificationReads;
+          expect(readsAfterOpen, readsBeforeOpen);
+          expect(tester.takeException(), isNull);
+
+          // A direct link has no previous family list. Keep the context badge.
+          await tester.pumpWidget(
+            _wrapTree(
+              appCubit: mockAppCubit,
+              repo: repo,
+              settings: settings,
+              themeOverride: _withScreenshotFonts(entry.theme),
+              initialSkillId: 'rider.husbandry.grooming',
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const Key('skillTreeV2BackToCategory')),
+            findsNothing,
+          );
           final iconFinder = find.byKey(
             const Key(
               'skillDetailV2FamilyIcon_rider.husbandry.daily_care_grooming',
@@ -840,15 +914,10 @@ void main() {
             ),
           );
 
-          final readsAfterOpen =
-              counting.curriculumReads +
-              counting.progressReads +
-              counting.verificationReads;
-          expect(readsAfterOpen, readsBeforeOpen);
           expect(tester.takeException(), isNull);
         }
 
-        // Horse context on mobile -> displays Horse family SVG badge.
+        // The Horse family keeps its own artwork and breadcrumb.
         final horseSkill = allSkills.firstWhere(
           (s) =>
               s.subject == SkillSubject.horse &&
@@ -880,14 +949,21 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(horseFamilyHeader);
         await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: horseFamilyHeader,
+            matching: find.byType(SvgPicture),
+          ),
+          findsOneWidget,
+        );
         final horseSkillCard = find.byKey(Key('skillCard_${horseSkill.id}'));
         await tester.ensureVisible(horseSkillCard);
         await tester.pumpAndSettle();
         await tester.tap(horseSkillCard);
         await tester.pumpAndSettle();
-        expect(
-          find.byKey(Key('skillDetailV2FamilyIcon_${horseSkill.familyId}')),
-          findsOneWidget,
+        _expectReaderBreadcrumbs(
+          'In-Hand',
+          allFamilies.firstWhere((f) => f.id == horseSkill.familyId).name,
         );
         expect(tester.takeException(), isNull);
 

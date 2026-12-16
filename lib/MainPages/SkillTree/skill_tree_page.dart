@@ -4,6 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
 
+/// Only a live in-app link has a caller. Shared URLs and restored browser
+/// sessions must never retain another page's navigation stack or route extras.
+class _SkillLinkCaller {
+  const _SkillLinkCaller(this.restore);
+
+  final VoidCallback restore;
+
+  Object? toJson() => null;
+}
+
 class SkillTreePage extends StatelessWidget {
   const SkillTreePage({
     super.key,
@@ -34,8 +44,18 @@ class SkillTreePage extends StatelessWidget {
     String id, {
     DifficultyState? level,
   }) {
+    final caller = router.routerDelegate.currentConfiguration;
+    // The top page may be a pushed Dictionary term above a Skill Tree URL.
+    final fromAnotherPage =
+        caller.isNotEmpty &&
+        !caller.isError &&
+        router.state.uri.path != path &&
+        !router.state.uri.path.startsWith('$path/');
     router.goNamed(
       name,
+      extra: fromAnotherPage
+          ? _SkillLinkCaller(() => router.restore(caller))
+          : null,
       queryParameters: {
         skillPathParam: id,
         if (level != null && level != DifficultyState.All) 'level': level.name,
@@ -68,11 +88,15 @@ class SkillTreePage extends StatelessWidget {
     } on ProviderNotFoundException {
       repository = null;
     }
+    final extra = initialSkillId != null && GoRouter.maybeOf(context) != null
+        ? GoRouterState.of(context).extra
+        : null;
     return SkillTreeV2View(
       key: const Key('skillTreeV2PageView'),
       repository: repository,
       initialSkillId: initialSkillId,
       initialLevel: initialLevel,
+      onReturnToSkillCaller: extra is _SkillLinkCaller ? extra.restore : null,
       initialStartDiscover: initialStartDiscover,
       initialActivityId: initialActivityId,
     );

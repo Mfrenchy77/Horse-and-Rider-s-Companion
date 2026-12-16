@@ -129,6 +129,71 @@ void main() {
   );
 
   test(
+    'narrow categories start closed without losing wide family memory',
+    () async {
+      await cubit.initialize();
+      cubit
+        ..selectRealm(SkillCategory.In_Hand)
+        ..toggleFamilyExpanded(_skills[0].familyId)
+        ..clearRealm()
+        ..selectRealm(SkillCategory.In_Hand, restoreFamily: false);
+      expect(cubit.state.expandedFamilyIds, isEmpty);
+      expect(cubit.state.browseStep, SkillTreeV2BrowseStep.category);
+      expect(cubit.state.selectedSkill, isNull);
+      cubit
+        ..clearRealm()
+        ..selectRealm(SkillCategory.In_Hand);
+      expect(cubit.state.expandedFamilyIds, {_skills[0].familyId});
+      cubit.selectRealm(SkillCategory.In_Hand, restoreFamily: false);
+      expect(cubit.state.expandedFamilyIds, isEmpty);
+    },
+  );
+
+  test(
+    'search restores the previous profile view and browse selection',
+    () async {
+      await cubit.initialize();
+      cubit
+        ..selectRealm(SkillCategory.In_Hand)
+        ..toggleFamilyExpanded(_skills[0].familyId);
+      final category = cubit.state;
+      cubit.setViewMode(SkillTreeV2ViewMode.summary);
+      final summary = cubit.state;
+      cubit
+        ..setSearchQuery('Walk')
+        ..selectSkill('rider.mounted.walk')
+        ..closeDirectSkill()
+        ..setSearchQuery('');
+      expect(cubit.state, summary);
+      cubit
+        ..openSkillInExplore(_skills[1])
+        ..closeDirectSkill()
+        ..setViewMode(SkillTreeV2ViewMode.browse);
+      expect(cubit.state, category);
+    },
+  );
+
+  test(
+    'search restores a split reader with a different left category',
+    () async {
+      await cubit.initialize();
+      cubit
+        ..openSkillFromCategory(_skills[0], level: _intermediate)
+        ..selectRealm(SkillCategory.Mounted, preserveOpenSkill: true)
+        ..toggleFamilyExpanded(_skills[1].familyId);
+      final pane = cubit.state;
+      cubit
+        ..setSearchQuery('W')
+        ..setSearchQuery('Walk')
+        ..selectSkill('rider.mounted.walk')
+        ..closeDirectSkill()
+        ..setSearchQuery('');
+      expect(cubit.state, pane);
+      expect(cubit.state.effectiveSelectedLevel, _intermediate);
+    },
+  );
+
+  test(
     'changing profile context leaves search and returns to its overview',
     () async {
       await cubit.initialize();

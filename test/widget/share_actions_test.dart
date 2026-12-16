@@ -270,7 +270,7 @@ void main() {
   );
 
   testWidgets(
-    'Skill Tree 2.0 overflow menu exposes Share Skill for signed-out '
+    'Skill Tree 2.0 header exposes Share Skill for signed-out '
     'visitors on desktop and mobile when a skill is selected',
     (tester) async {
       final families = (await store.fetchFamilies())
@@ -296,7 +296,7 @@ void main() {
       // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
       harness.cubit.emit(harness.cubit.state.copyWith(isGuest: true));
 
-      // 1. Desktop layout: select a skill and share via overflow menu.
+      // 1. Desktop layout: select a skill and share from the header.
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1280, 860);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -337,18 +337,15 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.tap(
+      final share = find.byKey(const Key('skillTreeV2ShareSkill'));
+      expect(
         find.descendant(
           of: find.byType(DesktopTopNavigationBar),
-          matching: find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
+          matching: share,
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('skillTreeV2MenuShareSkill')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('skillTreeV2MenuShareSkill')));
+      await tester.tap(share);
       await tester.pumpAndSettle();
 
       final expectedUrl =
@@ -383,11 +380,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarOverflowMenu')));
-      await tester.pumpAndSettle();
+      expect(share, findsOneWidget);
       expect(
-        find.byKey(const Key('skillTreeV2MenuShareSkill')),
-        findsOneWidget,
+        find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
+        findsNothing,
       );
     },
   );

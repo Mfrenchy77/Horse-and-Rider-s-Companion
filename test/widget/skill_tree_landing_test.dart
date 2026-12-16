@@ -217,6 +217,19 @@ void main() {
         find.textContaining('Continue practicing · Trot', findRichText: true),
         findsOneWidget,
       );
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      final link = find.byKey(_continueLink);
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      final text = tester.widget<RichText>(
+        find.descendant(of: link, matching: find.byType(RichText)).first,
+      );
+      expect(text.textScaler.scale(14), 21);
+      expect(tester.getSemantics(link).label, 'Continue practicing · Trot');
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      await tester.pumpAndSettle();
       await tap(tester, find.byKey(_continueLink));
       expect(detail(tester).skill.id, _trot);
       expect(

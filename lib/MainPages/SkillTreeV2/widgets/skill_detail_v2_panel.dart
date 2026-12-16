@@ -13,6 +13,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_help
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/develop_this_skill_section.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_assessment_style.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_icon.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
 enum _SkillDetailTab { standards, guide, related }
@@ -39,6 +40,7 @@ class SkillDetailV2Panel extends StatefulWidget {
     this.onEditResource,
     this.onLinkResourceSkills,
     this.onBack,
+    this.onBackToCategory,
   });
 
   final SkillTreeV2State state;
@@ -62,6 +64,7 @@ class SkillDetailV2Panel extends StatefulWidget {
   final ValueChanged<Resource>? onEditResource;
   final ValueChanged<Resource>? onLinkResourceSkills;
   final VoidCallback? onBack;
+  final VoidCallback? onBackToCategory;
 
   @override
   State<SkillDetailV2Panel> createState() => _SkillDetailV2PanelState();
@@ -137,8 +140,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
       (false, false) => '',
     };
 
-    final effectiveTab =
-        _activeTab == _SkillDetailTab.guide && !hasGuide
+    final effectiveTab = _activeTab == _SkillDetailTab.guide && !hasGuide
         ? _SkillDetailTab.standards
         : _activeTab;
 
@@ -158,7 +160,30 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppTokens.spaceMd,
         children: [
-          if (widget.onBack != null)
+          if (widget.onBackToCategory != null && family != null)
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SkillTreeMotionAnchor(
+                  id: 'category:${skill.realm.name}',
+                  child: TextButton(
+                    key: const Key('skillTreeV2BackToCategory'),
+                    onPressed: widget.onBackToCategory,
+                    child: Text(realmDisplayLabel(skill.realm)),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, size: 16),
+                SkillTreeMotionAnchor(
+                  id: 'family:${family.id}',
+                  child: TextButton(
+                    key: const Key('skillDetailV2BackButton'),
+                    onPressed: widget.onBack,
+                    child: Text(family.name),
+                  ),
+                ),
+              ],
+            )
+          else if (widget.onBack != null)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -172,7 +197,14 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppTokens.spaceXs,
             children: [
-              if (showFamilyIconBadge)
+              if (widget.onBackToCategory != null && family != null)
+                Text(
+                  subjectDisplayLabel(skill.subject),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: AppTokens.secondaryTextColor(context),
+                  ),
+                )
+              else if (showFamilyIconBadge)
                 Row(
                   children: [
                     SkillFamilyIconBadge(
@@ -212,11 +244,14 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      skill.name,
-                      style: AppTokens.sectionTitleStyle(
-                        context,
-                      ).copyWith(fontSize: 22),
+                    child: SkillTreeMotionAnchor(
+                      id: 'skill:${skill.id}',
+                      child: Text(
+                        skill.name,
+                        style: AppTokens.sectionTitleStyle(
+                          context,
+                        ).copyWith(fontSize: 22),
+                      ),
                     ),
                   ),
                   if (widget.isAdminEditMode && widget.onEditSkill != null)
@@ -439,8 +474,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                             : '${related.name} · '
                                   '${realmDisplayLabel(related.realm)}',
                       ),
-                      onPressed: () =>
-                          widget.onSelectRelatedSkill(related.id),
+                      onPressed: () => widget.onSelectRelatedSkill(related.id),
                     ),
                 ],
               ),
@@ -1282,7 +1316,7 @@ class _LevelDetailSection extends StatelessWidget {
                             !canSelfAssess
                                 ? (selfAssessDisabledReason ??
                                       'Sign in to record progress and '
-                                      'instructor verification.')
+                                          'instructor verification.')
                                 : 'Instructor verification is recorded by a '
                                       'connected instructor.',
                             style: theme.textTheme.bodySmall?.copyWith(

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/App/Cubit/app_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
 import 'package:horseandriderscompanion/Settings/settings_service.dart';
@@ -129,21 +130,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 220));
       expect(find.textContaining(firstComponent.title), findsNothing);
 
-      // Duplicate general Suggest an Improvement is hidden in mobile detail.
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarOverflowMenu')));
-      await tester.pumpAndSettle();
+      // Share takes the menu's place without moving Search.
       expect(
-        find.byKey(const Key('skillTreeV2MenuSuggestImprovement')),
+        find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
         findsNothing,
       );
-      await tester.tapAt(const Offset(200, 400));
-      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('skillTreeV2ShareSkill')), findsOneWidget);
+      final search = find.byKey(const Key('skillTreeV2AppBarSearchButton'));
+      final searchX = tester.getCenter(search).dx;
 
       // Back to list restores general Suggest an Improvement.
       await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      expect(tester.getCenter(search).dx, searchX);
       await tester.tap(find.byKey(const Key('skillTreeV2AppBarOverflowMenu')));
       await tester.pumpAndSettle();
       expect(
@@ -178,95 +179,111 @@ void main() {
       final harness = await AppTestHarness.create();
       addTearDown(harness.close);
 
-      // 1. Desktop with reduced motion enabled: duration is Duration.zero.
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1280, 860);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
+      final dispatcher = tester.platformDispatcher
+        ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          disableAnimations: true,
+        );
+      addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
 
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(
-            size: Size(1280, 860),
-            disableAnimations: true,
-          ),
-          child: SettingsControllerScope(
-            controller: settings,
-            child: BlocProvider<AppCubit>.value(
-              value: harness.cubit,
-              child: MaterialApp(
-                theme: mainThemeDark,
-                home: SkillTreeV2View(repository: repository),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.byKey(const ValueKey('desktopDetail_empty')), findsNothing);
-      await tester.tap(
-        find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}')),
-      );
-      await tester.pumpAndSettle();
-      final desktopSwitcher = tester.widget<AnimatedSwitcher>(
-        find.ancestor(
-          of: find.byKey(ValueKey('desktopDetail_${firstSkill.id}')),
-          matching: find.byType(AnimatedSwitcher),
-        ),
-      );
-      expect(desktopSwitcher.duration, Duration.zero);
-
-      // 2. Mobile with normal motion: forward + back transitions work cleanly.
-      tester.view.physicalSize = const Size(420, 840);
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(420, 840)),
-          child: SettingsControllerScope(
+      Future<void> mount(String layout) async {
+        await tester.pumpWidget(
+          SettingsControllerScope(
             controller: settings,
             child: BlocProvider<AppCubit>.value(
               value: harness.cubit,
               child: MaterialApp(
                 theme: mainThemeDark,
                 home: SkillTreeV2View(
-                  key: const ValueKey('mobileTransitionsView'),
+                  key: ValueKey(layout),
                   repository: repository,
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+        );
+        await tester.pumpAndSettle();
+      }
 
-      await tester.tap(
-        find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}')),
-      );
+      final category = find.byKey(Key('skillTreeV2Realm_${defaultRealm.name}'));
+      final family = find.byKey(Key('skillFamilyHeader_${firstFamily.id}'));
+      final skill = find.byKey(Key('skillCard_${firstSkill.id}'));
+      final back = find.byKey(const Key('skillTreeV2AppBarBackButton'));
+      Future<void> choose(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pump();
+      }
+
+      await mount('desktop');
+      await choose(category);
+      await choose(family);
+      await choose(skill);
+      final detail = find.byKey(ValueKey('desktopDetail_${firstSkill.id}'));
+      expect(detail, findsOneWidget);
+      final position = tester.getTopLeft(detail);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mobileFamilyList')), findsOneWidget);
+      expect(tester.getTopLeft(detail), position);
 
-      await tester.ensureVisible(find.text(firstFamily.name));
-      await tester.tap(find.text(firstFamily.name));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 220));
+      tester.view.physicalSize = const Size(420, 840);
+      await mount('phone');
+      final categoryId = 'category:${defaultRealm.name}';
+      final familyId = 'family:${firstFamily.id}';
+      final skillId = 'skill:${firstSkill.id}';
+      Finder moving(String id) => find.byKey(ValueKey('moving_$id'));
+      await choose(category);
+      expect(moving(categoryId), findsNothing);
+      expect(family, findsOneWidget);
+      await choose(back);
 
-      await tester.ensureVisible(find.text(firstSkill.name));
-      await tester.tap(find.text(firstSkill.name));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 260));
+      dispatcher.clearAccessibilityFeaturesTestValue();
+      await tester.pumpAndSettle();
+      Future<void> travel(
+        Finder target,
+        String id, {
+        bool reverse = false,
+      }) async {
+        await choose(target);
+        await tester.pump(const Duration(milliseconds: 1));
+        final heading = moving(id);
+        expect(heading, findsOneWidget);
+        final startY = tester.getCenter(heading).dy;
+        await tester.pump(const Duration(milliseconds: 155));
+        expect(
+          tester.getCenter(heading).dy,
+          reverse ? greaterThan(startY) : lessThan(startY),
+          reason: id,
+        );
+        final arrival = find
+            .descendant(
+              of: find.byWidgetPredicate(
+                (widget) => widget is SkillTreeMotionAnchor && widget.id == id,
+              ),
+              matching: find.byType(FadeTransition),
+            )
+            .first;
+        // The label should never be painted twice mid-flight.
+        expect(tester.widget<FadeTransition>(arrival).opacity.value, 0);
+        await tester.pumpAndSettle();
+        expect(tester.widget<FadeTransition>(arrival).opacity.value, 1);
+        expect(heading, findsNothing);
+        expect(tester.takeException(), isNull);
+      }
 
-      expect(
-        find.byKey(ValueKey('mobileDetail_${firstSkill.id}')),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 240));
-
-      expect(find.byKey(const ValueKey('mobileFamilyList')), findsOneWidget);
+      await travel(category, categoryId);
+      await travel(family, familyId);
+      await travel(skill, skillId);
+      expect(find.byKey(Key('skillDetailV2_${firstSkill.id}')), findsOneWidget);
+      await travel(back, skillId, reverse: true);
+      expect(skill, findsOneWidget);
+      await travel(back, familyId, reverse: true);
+      expect(family, findsOneWidget);
+      await travel(back, categoryId, reverse: true);
+      expect(category, findsOneWidget);
     },
   );
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_category_illustration.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 import 'package:horseandriderscompanion/Theme/classic_blue_gray.dart';
 
@@ -73,6 +74,16 @@ _CategoryVisualSpec _visualSpecFor(SkillCategory realm) {
   }
 }
 
+// The hill behind a wrapped subtitle gets stronger on hover and focus.
+// Keep the smaller text legible even over the brightest part of that artwork.
+Color _categoryHintColor(ThemeData theme) => theme.brightness == Brightness.dark
+    ? const Color(0xFFDCE6E8)
+    : Color.lerp(
+        theme.colorScheme.onSurfaceVariant,
+        theme.colorScheme.onSurface,
+        0.4,
+      )!;
+
 /// Final Direction D illustrated category gallery:
 /// - `< 700px`: single column of full-width banners
 /// - `>= 700px` landing: two columns capped at 1000px with an odd last card
@@ -101,6 +112,21 @@ class IllustratedCategoryGallery extends StatelessWidget {
   Widget build(BuildContext context) {
     if (realms.isEmpty) return const SizedBox.shrink();
 
+    Widget card(int index) {
+      final realm = realms[index];
+      return Semantics(
+        sortKey: OrdinalSortKey(index.toDouble()),
+        child: IllustratedCategoryCard(
+          key: Key('skillTreeV2Realm_${realm.name}'),
+          subject: subject,
+          realm: realm,
+          selected: realm == selectedRealm,
+          dense: dense,
+          onTap: () => onSelectRealm(realm),
+        ),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewportWidth = MediaQuery.sizeOf(context).width;
@@ -114,20 +140,7 @@ class IllustratedCategoryGallery extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: dense ? 8.0 : gap,
-            children: [
-              for (var i = 0; i < realms.length; i++)
-                Semantics(
-                  sortKey: OrdinalSortKey(i.toDouble()),
-                  child: IllustratedCategoryCard(
-                    key: Key('skillTreeV2Realm_${realms[i].name}'),
-                    subject: subject,
-                    realm: realms[i],
-                    selected: realms[i] == selectedRealm,
-                    dense: dense,
-                    onTap: () => onSelectRealm(realms[i]),
-                  ),
-                ),
-            ],
+            children: [for (var i = 0; i < realms.length; i++) card(i)],
           );
         }
 
@@ -147,43 +160,16 @@ class IllustratedCategoryGallery extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: IllustratedCategoryCard(
-                          key: Key('skillTreeV2Realm_${realms[i * 2].name}'),
-                          subject: subject,
-                          realm: realms[i * 2],
-                          selected: realms[i * 2] == selectedRealm,
-                          dense: dense,
-                          onTap: () => onSelectRealm(realms[i * 2]),
-                        ),
-                      ),
+                      Expanded(child: card(i * 2)),
                       const SizedBox(width: gap),
-                      Expanded(
-                        child: IllustratedCategoryCard(
-                          key: Key(
-                            'skillTreeV2Realm_${realms[i * 2 + 1].name}',
-                          ),
-                          subject: subject,
-                          realm: realms[i * 2 + 1],
-                          selected: realms[i * 2 + 1] == selectedRealm,
-                          dense: dense,
-                          onTap: () => onSelectRealm(realms[i * 2 + 1]),
-                        ),
-                      ),
+                      Expanded(child: card(i * 2 + 1)),
                     ],
                   ),
                 if (hasOddTrailing)
                   Center(
                     child: SizedBox(
                       width: cardWidth,
-                      child: IllustratedCategoryCard(
-                        key: Key('skillTreeV2Realm_${realms.last.name}'),
-                        subject: subject,
-                        realm: realms.last,
-                        selected: realms.last == selectedRealm,
-                        dense: dense,
-                        onTap: () => onSelectRealm(realms.last),
-                      ),
+                      child: card(realms.length - 1),
                     ),
                   ),
               ],
@@ -250,9 +236,7 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
     final titleColor = isDark
         ? const Color(0xFFF3F6F7)
         : theme.colorScheme.onSurface;
-    final subtitleColor = isDark
-        ? const Color(0xFFC2D0D3)
-        : theme.colorScheme.onSurfaceVariant;
+    final subtitleColor = _categoryHintColor(theme);
     final artworkTint = isDark
         ? Color.lerp(const Color(0xFFF7F1EB), spec.glow, 0.20)!
         : Color.lerp(ClassicBlueGray.ink, const Color(0xFF0E2328), 0.35)!;
@@ -260,10 +244,9 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
     final minHeight = widget.dense ? 84.0 : 106.0;
     final artSize = widget.dense ? 76.0 : 96.0;
 
-    return Semantics(
+    final card = Semantics(
       button: true,
       selected: widget.selected,
-      label: '$label. $hint',
       child: Material(
         color: baseSurface,
         shape: RoundedRectangleBorder(
@@ -408,6 +391,10 @@ class _IllustratedCategoryCardState extends State<IllustratedCategoryCard> {
         ),
       ),
     );
+    return SkillTreeMotionAnchor(
+      id: 'category:${widget.realm.name}',
+      child: card,
+    );
   }
 }
 
@@ -442,15 +429,15 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
     final titleColor = isDark
         ? const Color(0xFFF3F6F7)
         : theme.colorScheme.onSurface;
-    final subtitleColor = isDark
-        ? const Color(0xFFC2D0D3)
-        : theme.colorScheme.onSurfaceVariant;
-    final accent = isDark ? AppTokens.coralAccent : theme.colorScheme.primary;
+    final subtitleColor = _categoryHintColor(theme);
+    final accent = isDark
+        ? AppTokens.coralAccent
+        : theme.colorScheme.onPrimaryContainer;
     final artworkTint = isDark
         ? Color.lerp(const Color(0xFFF7F1EB), spec.glow, 0.22)!
         : Color.lerp(ClassicBlueGray.ink, const Color(0xFF0E2328), 0.35)!;
 
-    return Container(
+    final banner = Container(
       key: Key('skillTreeV2Realm_${realm.name}'),
       decoration: BoxDecoration(
         color: baseSurface,
@@ -571,6 +558,7 @@ class CompactSelectedCategoryBanner extends StatelessWidget {
         ],
       ),
     );
+    return SkillTreeMotionAnchor(id: 'category:${realm.name}', child: banner);
   }
 }
 
@@ -598,7 +586,9 @@ class DesktopCategorySwitchStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = isDark ? AppTokens.coralAccent : theme.colorScheme.primary;
+    final accent = isDark
+        ? AppTokens.coralAccent
+        : theme.colorScheme.onPrimaryContainer;
     final surface = isDark
         ? AppTokens.midnightCardTop
         : theme.colorScheme.surfaceContainerLow;
@@ -620,10 +610,7 @@ class DesktopCategorySwitchStrip extends StatelessWidget {
               onPressed: onAllCategories,
               style: TextButton.styleFrom(
                 foregroundColor: accent,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 minimumSize: const Size(48, 48),
               ),
               icon: const Icon(Icons.chevron_left, size: 18),
@@ -660,10 +647,7 @@ class DesktopCategorySwitchStrip extends StatelessWidget {
               avatar: Icon(Icons.arrow_back, size: 16, color: accent),
               label: Text(
                 'Return to ${realmDisplayLabel(activeOpenSkillRealm)}',
-                style: TextStyle(
-                  color: accent,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: accent, fontWeight: FontWeight.w600),
               ),
               onPressed: () => onSelectRealm(activeOpenSkillRealm),
             ),
@@ -701,9 +685,10 @@ class _DesktopCategoryChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
       child: Material(
-        color: selected ? accent.withValues(alpha: 0.14) : surface,
+        color: selected
+            ? Color.alphaBlend(accent.withValues(alpha: 0.14), surface)
+            : surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
@@ -715,7 +700,7 @@ class _DesktopCategoryChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Row(
@@ -731,11 +716,15 @@ class _DesktopCategoryChip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: fg,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: fg,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

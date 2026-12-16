@@ -34,6 +34,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/illustrate
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/instructor_ability_matrix_v2_view.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_list_v2.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_v2_header.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/suggest_improvement_dialog.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
@@ -49,6 +50,7 @@ class SkillTreeV2View extends StatefulWidget {
     this.enableCurriculumPublishing = kEnableCurriculumPublishing,
     this.initialSkillId,
     this.initialLevel,
+    this.onReturnToSkillCaller,
     this.initialStartDiscover = false,
     this.initialActivityId,
     this.onPickCurriculumImportFile,
@@ -59,6 +61,7 @@ class SkillTreeV2View extends StatefulWidget {
   final bool enableCurriculumPublishing;
   final String? initialSkillId;
   final DifficultyState? initialLevel;
+  final VoidCallback? onReturnToSkillCaller;
   final bool initialStartDiscover;
   final String? initialActivityId;
   final CurriculumImportFilePicker? onPickCurriculumImportFile;
@@ -95,12 +98,14 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   final FocusNode _searchFocusNode = FocusNode();
   final FocusNode _searchOpenerFocusNode = FocusNode();
   bool _isSearchOpen = false;
-  double _savedListScrollOffset = 0;
-  String? _lastSelectedSkillId;
+  // The same logical list or lesson can move between scroll controllers.
+  // Keep its position by screen identity, local to this profile and branch.
+  PageStorageBucket _positions = PageStorageBucket();
   String? _pendingInitialSkillId;
   DifficultyState? _pendingInitialLevel;
   bool _pendingInitialIsExternal = false;
   bool _openedViaExternalSkillLink = false;
+  VoidCallback? _skillLinkCaller;
   bool _suppressNextSubjectSwitch = false;
   bool _browsingHorseSkillsFromRider = false;
   bool _detailOpenedFromMySkills = false;
@@ -790,6 +795,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       showFamilyList: _showFamilyListForTour,
     );
     SkillTreeSpotlightTour.hooks = SkillTreeSpotlightHooks(
+      showCategories: _showCategoriesForTour,
       showFamilyList: _showFamilyListForTour,
       expandFirstFamily: _expandFirstFamilyForTour,
       ensureSkillSelected: _ensureSkillSelectedForTour,
@@ -803,7 +809,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     super.didUpdateWidget(oldWidget);
     if (widget.initialSkillId != null &&
         (widget.initialSkillId != oldWidget.initialSkillId ||
-            widget.initialLevel != oldWidget.initialLevel)) {
+            widget.initialLevel != oldWidget.initialLevel ||
+            widget.onReturnToSkillCaller != oldWidget.onReturnToSkillCaller)) {
       _pendingInitialSkillId = widget.initialSkillId;
       _pendingInitialLevel = widget.initialLevel;
       _pendingInitialIsExternal = true;
@@ -817,6 +824,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       });
     } else if (oldWidget.initialSkillId != null &&
         widget.initialSkillId == null) {
+      _skillLinkCaller = null;
       _pendingInitialSkillId = null;
       _pendingInitialLevel = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -854,6 +862,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     final targetId = _pendingInitialSkillId!;
     final targetLevel = _pendingInitialLevel;
     final isExternal = _pendingInitialIsExternal;
+    _skillLinkCaller = isExternal ? widget.onReturnToSkillCaller : null;
     setState(() {
       _pendingInitialSkillId = null;
       _pendingInitialLevel = null;
@@ -877,7 +886,19 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
 
     final currentIsForRider = appCubit.state.isForRider;
     final targetIsForRider = resolved.subject == SkillSubject.rider;
-    if (!targetIsForRider &&
+    // A new link replaces an offstage search or My Skills reader. An in-tree
+    // Horse browse still needs its own Rider return context and difficulty.
+    if (isExternal) {
+      _isSearchOpen = false;
+      _searchFocusNode.unfocus();
+      _searchController.clear();
+      if (_skillLinkCaller != null || targetIsForRider || !currentIsForRider) {
+        _detailOpenedFromMySkills = false;
+      }
+    }
+    if (_skillLinkCaller != null) {
+      _riderSkillBeforeHorseBrowse = null;
+    } else if (!targetIsForRider &&
         currentIsForRider &&
         !_browsingHorseSkillsFromRider) {
       final previous = state.selectedSkill;
@@ -888,7 +909,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       _riderSkillBeforeHorseBrowse = null;
     }
     _browsingHorseSkillsFromRider = !targetIsForRider && currentIsForRider;
-    _openedViaExternalSkillLink = isExternal && !_browsingHorseSkillsFromRider;
+    _openedViaExternalSkillLink =
+        isExternal &&
+        (_skillLinkCaller != null || !_browsingHorseSkillsFromRider);
     if (!_browsingHorseSkillsFromRider &&
         currentIsForRider != targetIsForRider) {
       _suppressNextSubjectSwitch = true;
@@ -901,6 +924,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     _cubit.openSkillInExplore(
       resolved,
       level: resolvedLevel,
+      externalLink: isExternal,
     );
 
     _syncDesktopHeaderSlot();
@@ -939,7 +963,6 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       }
       return;
     }
-    _openedViaExternalSkillLink = false;
     setState(() => _isSearchOpen = true);
     _syncDesktopHeaderSlot();
     _syncLocalHistoryEntry();
@@ -967,11 +990,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   }
 
   void _onSearchQueryChanged(String query) {
-    if (query.trim().isNotEmpty) {
-      _detailOpenedFromMySkills = false;
-      _openedViaExternalSkillLink = false;
-    }
     _cubit.setSearchQuery(query);
+    if (query.trim().isNotEmpty) _scrollListToTop();
     _syncLocalHistoryEntry();
     _syncDesktopHeaderSlot();
   }
@@ -1189,14 +1209,28 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     }
   }
 
+  void _showCategoriesForTour() {
+    if (!mounted) return;
+    final state = _cubit.state;
+    if (_isSearchOpen ||
+        state.searchQuery.isNotEmpty ||
+        state.viewMode != SkillTreeV2ViewMode.browse ||
+        state.browseStep != SkillTreeV2BrowseStep.landing) {
+      _showAllCategories(preserveDiscoverQuery: true);
+    }
+  }
+
   void _showFamilyListForTour() {
     if (!mounted) return;
     _prepareCategoryForTour();
     if (_cubit.state.browseStep == SkillTreeV2BrowseStep.skill) {
       _cubit.closeSkillToCategory();
-      _restoreSavedCategoryScroll();
-      _syncLocalHistoryEntry();
     }
+    // Back from the skills step must expose the family list on phones, even
+    // if this category remembers a previously opened family.
+    final expanded = _cubit.state.expandedFamilyIds.firstOrNull;
+    if (expanded != null) _cubit.toggleFamilyExpanded(expanded);
+    _syncLocalHistoryEntry();
   }
 
   void _prepareCategoryForTour() {
@@ -1209,7 +1243,12 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         state.browseStep == SkillTreeV2BrowseStep.landing ||
         state.viewMode != SkillTreeV2ViewMode.browse ||
         state.searchQuery.trim().isNotEmpty) {
-      _cubit.selectRealm(state.realm ?? state.availableRealms.first);
+      final activeRealms = state.activitySkills.map((s) => s.realm).toSet();
+      final realm = state.availableRealms
+          .where(activeRealms.contains)
+          .firstOrNull;
+      if (realm == null) return;
+      _cubit.selectRealm(realm);
       _syncLocalHistoryEntry();
     }
   }
@@ -1233,9 +1272,23 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     });
   }
 
+  bool get _canReturnToSkillCaller =>
+      _openedViaExternalSkillLink &&
+      _skillLinkCaller != null &&
+      _cubit.state.browseStep == SkillTreeV2BrowseStep.skill;
+
+  bool _returnToSkillCaller() {
+    if (!_canReturnToSkillCaller) return false;
+    final restore = _skillLinkCaller!;
+    _skillLinkCaller = null;
+    restore();
+    return true;
+  }
+
   bool get _hasInternalBackState {
     final state = _cubit.state;
     return _isSearchOpen ||
+        _canReturnToSkillCaller ||
         state.searchQuery.trim().isNotEmpty ||
         _browsingHorseSkillsFromRider ||
         _detailOpenedFromMySkills ||
@@ -1269,56 +1322,76 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     _stepBackInternally();
   }
 
+  bool get _compact => MediaQuery.sizeOf(context).width < 900;
+
   void _stepBackInternally() {
     final state = _cubit.state;
-    if (_isHorseBrowse(context.read<AppCubit>().state)) {
+    final reading =
+        state.browseStep == SkillTreeV2BrowseStep.skill &&
+        state.viewMode == SkillTreeV2ViewMode.browse;
+    // Unwind the innermost surface first. Searching while reading leaves
+    // both the original reader and its caller underneath the results.
+    if (_isSearchOpen || state.searchQuery.trim().isNotEmpty) {
+      if (reading && state.searchQuery.trim().isNotEmpty) {
+        _cubit.closeDirectSkill();
+      } else {
+        _closeSearch(restoreOpenerFocus: true);
+        return;
+      }
+    } else if (_returnToSkillCaller()) {
+      return;
+    } else if (state.viewMode == SkillTreeV2ViewMode.matrix) {
+      _cubit.setViewMode(SkillTreeV2ViewMode.summary);
+    } else if (state.viewMode == SkillTreeV2ViewMode.summary) {
+      _cubit.setViewMode(SkillTreeV2ViewMode.browse);
+    } else if (reading &&
+        state.skillOrigin == SkillTreeV2SkillOrigin.category) {
+      _cubit.closeSkillToCategory();
+    } else if (_isHorseBrowse(context.read<AppCubit>().state) &&
+        (reading || state.browseStep == SkillTreeV2BrowseStep.landing)) {
       _returnFromHorseBrowse();
       return;
-    }
-    if (_detailOpenedFromMySkills &&
-        state.browseStep == SkillTreeV2BrowseStep.skill) {
-      _selectViewMode(SkillTreeV2ViewMode.summary);
-      return;
-    }
-    if (state.browseStep == SkillTreeV2BrowseStep.skill) {
-      if (state.skillOrigin == SkillTreeV2SkillOrigin.category &&
-          state.searchQuery.trim().isEmpty) {
-        _cubit.closeSkillToCategory();
-        _restoreSavedCategoryScroll();
-        _syncDesktopHeaderSlot();
-        _syncLocalHistoryEntry();
-      } else if (_isSearchOpen || state.searchQuery.trim().isNotEmpty) {
-        _cubit.closeDirectSkill();
-        _syncDesktopHeaderSlot();
-        _syncLocalHistoryEntry();
-      } else if (state.selectedActivityId != null) {
-        _cubit.closeDirectSkill(toLanding: true);
-        _syncDesktopHeaderSlot();
-        _syncLocalHistoryEntry();
-      } else {
-        _showAllCategories();
-      }
-      return;
-    }
-    if (_isSearchOpen || state.searchQuery.trim().isNotEmpty) {
-      _closeSearch(restoreOpenerFocus: true);
-      return;
-    }
-    if (state.viewMode == SkillTreeV2ViewMode.matrix) {
-      _cubit.setViewMode(SkillTreeV2ViewMode.summary);
-      _syncDesktopHeaderSlot();
-      _syncLocalHistoryEntry();
-      return;
-    }
-    if (state.viewMode != SkillTreeV2ViewMode.browse) {
-      _cubit.setViewMode(SkillTreeV2ViewMode.browse);
-      _syncDesktopHeaderSlot();
-      _syncLocalHistoryEntry();
-      return;
-    }
-    if (state.browseStep == SkillTreeV2BrowseStep.category) {
+    } else if (reading) {
+      _detailOpenedFromMySkills = false;
+      _cubit.closeDirectSkill();
+    } else if (_compact && state.expandedFamilyIds.isNotEmpty) {
+      _cubit.toggleFamilyExpanded(state.expandedFamilyIds.first);
+    } else {
       _showAllCategories();
+      return;
     }
+    _syncDesktopHeaderSlot();
+    _syncLocalHistoryEntry();
+  }
+
+  void _scrollListToTop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = _listScrollController.hasClients
+          ? _listScrollController
+          : _scrollController;
+      if (controller.hasClients) controller.jumpTo(0);
+    });
+  }
+
+  void _selectCategory(SkillCategory realm) {
+    _openedViaExternalSkillLink = false;
+    _detailOpenedFromMySkills = false;
+    _cubit.selectRealm(realm, restoreFamily: !_compact);
+    _scrollListToTop();
+    _syncDesktopHeaderSlot();
+    _syncLocalHistoryEntry();
+  }
+
+  void _showCategoryFamilies() {
+    final state = _cubit.state;
+    if (state.browseStep == SkillTreeV2BrowseStep.skill) {
+      _cubit.closeSkillToCategory();
+    }
+    final family = _cubit.state.expandedFamilyIds.firstOrNull;
+    if (family != null) _cubit.toggleFamilyExpanded(family);
+    _syncDesktopHeaderSlot();
+    _syncLocalHistoryEntry();
   }
 
   void _selectViewMode(SkillTreeV2ViewMode mode) {
@@ -1344,6 +1417,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   void _returnFromHorseBrowse({bool showMySkills = false}) {
     final appState = context.read<AppCubit>().state;
     if (!_isHorseBrowse(appState)) return;
+    _closeSearch();
     final previous = _riderSkillBeforeHorseBrowse;
     final returnToSummary = showMySkills || _detailOpenedFromMySkills;
     final previousSkill = _cubit.state.skills
@@ -1351,7 +1425,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         .firstOrNull;
     setState(() {
       _browsingHorseSkillsFromRider = false;
-    _openedViaExternalSkillLink = false;
+      _openedViaExternalSkillLink = false;
       _detailOpenedFromMySkills = false;
       _riderSkillBeforeHorseBrowse = null;
       _pendingInitialSkillId = null;
@@ -1364,41 +1438,41 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     if (returnToSummary) {
       _cubit.setViewMode(SkillTreeV2ViewMode.summary);
     } else if (previousSkill != null) {
-      _cubit.openSkillInExplore(
-        previousSkill,
-        level: previous?.$2,
-      );
+      _cubit.openSkillInExplore(previousSkill, level: previous?.$2);
     }
     _syncDesktopHeaderSlot();
     _syncLocalHistoryEntry();
     _resetDetailScrollToTop();
   }
 
-  void _captureListScrollOffset() {
-    if (_scrollController.hasClients) {
-      _savedListScrollOffset = _scrollController.offset;
-    } else if (_listScrollController.hasClients) {
-      _savedListScrollOffset = _listScrollController.offset;
+  List<String> _pathFor(SkillTreeV2State state) {
+    if (state.viewMode != SkillTreeV2ViewMode.browse) {
+      return [state.viewMode.name];
     }
-  }
-
-  void _restoreSavedCategoryScroll() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final controller = _scrollController.hasClients
-          ? _scrollController
-          : _listScrollController;
-      if (!controller.hasClients) return;
-      final target = _savedListScrollOffset.clamp(
-        0.0,
-        controller.position.maxScrollExtent,
-      );
-      controller.jumpTo(target);
-    });
+    final skill = state.selectedSkill;
+    final reading =
+        state.browseStep == SkillTreeV2BrowseStep.skill && skill != null;
+    if (state.searchQuery.trim().isNotEmpty) {
+      return ['search', if (reading) 'skill:${skill.id}'];
+    }
+    if (reading) {
+      return [
+        if (state.skillOrigin == SkillTreeV2SkillOrigin.category) ...[
+          'category:${skill.realm.name}',
+          if (_compact) 'family:${skill.familyId}',
+        ] else if (_detailOpenedFromMySkills)
+          'summary',
+        'skill:${skill.id}',
+      ];
+    }
+    final family = state.expandedFamilyIds.firstOrNull;
+    return [
+      if (state.realm != null) 'category:${state.realm!.name}',
+      if (_compact && family != null) 'family:$family',
+    ];
   }
 
   void _openSkillFromCategory(CurriculumSkill skill, {DifficultyState? level}) {
-    _captureListScrollOffset();
     _openedViaExternalSkillLink = false;
     _detailOpenedFromMySkills = false;
     _cubit.openSkillFromCategory(skill, level: level);
@@ -1412,9 +1486,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     DifficultyState? level,
     bool fromMySkills = false,
   }) {
-    _captureListScrollOffset();
-    _openedViaExternalSkillLink = false;
-    setState(() => _detailOpenedFromMySkills = fromMySkills);
+    if (!_isSearchOpen) _openedViaExternalSkillLink = false;
+    if (!_isSearchOpen) _detailOpenedFromMySkills = fromMySkills;
     if (!fromMySkills && _cubit.state.searchQuery.trim().isNotEmpty) {
       _cubit.selectSkill(
         skill.id,
@@ -1422,10 +1495,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         origin: SkillTreeV2SkillOrigin.direct,
       );
     } else {
-      _cubit.openSkillInExplore(
-        skill,
-        level: level,
-      );
+      _cubit.openSkillInExplore(skill, level: level);
     }
     _syncDesktopHeaderSlot();
     _syncLocalHistoryEntry();
@@ -1439,13 +1509,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       _isSearchOpen = false;
     });
     _searchController.clear();
-    _savedListScrollOffset = 0;
     _cubit.clearRealm();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _scrollController.hasClients) {
-        _scrollController.jumpTo(0);
-      }
-    });
     _syncDesktopHeaderSlot();
     _syncLocalHistoryEntry();
     final hasSkillQuery = widget.initialSkillId != null;
@@ -1647,7 +1711,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     final created = await showSuggestImprovementDialog(
       context,
       subject: state.subject,
-      realm: state.realm,
+      realm: state.realm ?? _cubit.searchOriginRealm,
     );
     if (created == null || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1696,10 +1760,9 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             prev.horseProfile?.id != curr.horseProfile?.id,
         listener: (context, nextAppState) {
           _browsingHorseSkillsFromRider = false;
-    _openedViaExternalSkillLink = false;
           _detailOpenedFromMySkills = false;
           _riderSkillBeforeHorseBrowse = null;
-          _savedListScrollOffset = 0;
+          _positions = PageStorageBucket();
           final nextSubject = nextAppState.isForRider
               ? SkillSubject.rider
               : SkillSubject.horse;
@@ -1712,6 +1775,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
             );
             return;
           }
+          _openedViaExternalSkillLink = false;
           if (_isSearchOpen) {
             setState(() => _isSearchOpen = false);
             _searchController.clear();
@@ -1739,18 +1803,6 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                 context,
               ).showSnackBar(SnackBar(content: Text(msg)));
               _cubit.clearActionMessage();
-            }
-            if (state.selectedSkillId != _lastSelectedSkillId) {
-              _lastSelectedSkillId = state.selectedSkillId;
-              if (state.selectedSkillId != null) {
-                _resetDetailScrollToTop();
-              }
-            }
-            if (state.browseStep == SkillTreeV2BrowseStep.landing &&
-                state.searchQuery.trim().isEmpty &&
-                _scrollController.hasClients &&
-                _savedListScrollOffset == 0) {
-              _scrollController.jumpTo(0);
             }
             _syncDesktopHeaderSlot();
             _syncLocalHistoryEntry();
@@ -1854,6 +1906,21 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                 !isSearching &&
                 effectiveState.browseStep == SkillTreeV2BrowseStep.category &&
                 effectiveState.realm != null;
+            final focusedFamily =
+                _compact &&
+                isCategoryStep &&
+                effectiveState.expandedFamilyIds.isNotEmpty;
+            final activeRealms = effectiveState.selectedActivity == null
+                ? effectiveState.availableRealms
+                : effectiveState.availableRealms
+                      .where(
+                        effectiveState.activitySkills
+                            .map((s) => s.realm)
+                            .toSet()
+                            .contains,
+                      )
+                      .toList();
+            final path = _pathFor(effectiveState);
             final showSubjectBar =
                 effectiveState.viewMode != SkillTreeV2ViewMode.browse ||
                 (!isSearching &&
@@ -1938,6 +2005,12 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                   onBack: includeOnBack
                       ? () => _handleAppBarBack(context)
                       : null,
+                  onBackToCategory:
+                      _compact &&
+                          effectiveState.skillOrigin ==
+                              SkillTreeV2SkillOrigin.category
+                      ? _showCategoryFamilies
+                      : null,
                   onSelectLevel: _cubit.selectLevel,
                   onSelfAssess: (level, nextState) {
                     if (_isHorseBrowse(appState) || profileDocId == null) {
@@ -2005,13 +2078,17 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
               }) => SkillFamilyListV2(
                 state: effectiveState,
                 forceSingleColumn: true,
+                drillIntoFamily: _compact && isCategoryStep,
                 onSuggestFromSearch: isAdminEditActive
                     ? null
                     : () => _suggestForArea(effectiveState),
                 isAdminEditMode: isAdminEditActive,
                 contributorNames: _contributorNames,
                 onSelectSkill: onSelectSkill,
-                onToggleFamily: _cubit.toggleFamilyExpanded,
+                onToggleFamily: (family) {
+                  _cubit.toggleFamilyExpanded(family);
+                  if (_compact && !focusedFamily) _scrollListToTop();
+                },
                 onEditFamily: (family) =>
                     _addOrEditFamily(effectiveState, initial: family),
                 onAddSkillToFamily: (family) =>
@@ -2096,12 +2173,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     onReturnToRiderSkills: _returnFromHorseBrowse,
                     profileLabel: profileLabel,
                     showSubjectHeader: showSubjectBar || tourActive,
-                    onSelectRealm: (realm) {
-                      _detailOpenedFromMySkills = false;
-                      _cubit.selectRealm(realm);
-                      _syncDesktopHeaderSlot();
-                      _syncLocalHistoryEntry();
-                    },
+                    onSelectRealm: _selectCategory,
                     onSelectViewMode: _selectViewMode,
                     onClearRealm: isAdminEditActive ? null : _showAllCategories,
                     onSelectActivity: isAdminEditActive
@@ -2153,62 +2225,72 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                 children: [
                                   SizedBox(
                                     width: 340,
-                                    child: SingleChildScrollView(
-                                      key: const Key('skillTreeV2ListScroll'),
-                                      controller: _listScrollController,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        spacing: AppTokens.spaceSm,
-                                        children: [
-                                          _wrapCategoriesTourKey(
-                                            child: DesktopCategorySwitchStrip(
-                                              subject: effectiveState.subject,
-                                              realms: effectiveState
-                                                  .availableRealms,
-                                              selectedRealm:
-                                                  effectiveState.realm ??
-                                                  openSkill.realm,
-                                              openSkillRealm: openSkill.realm,
-                                              onSelectRealm: (realm) {
-                                                _cubit.selectRealm(
-                                                  realm,
-                                                  preserveOpenSkill: true,
-                                                );
-                                                _syncDesktopHeaderSlot();
-                                                _syncLocalHistoryEntry();
-                                              },
-                                              onAllCategories:
-                                                  _showAllCategories,
+                                    child: KeyedSubtree(
+                                      key: const PageStorageKey('category'),
+                                      child: SingleChildScrollView(
+                                        key: const Key('skillTreeV2ListScroll'),
+                                        controller: _listScrollController,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          spacing: AppTokens.spaceSm,
+                                          children: [
+                                            _wrapCategoriesTourKey(
+                                              child: DesktopCategorySwitchStrip(
+                                                subject: effectiveState.subject,
+                                                realms: activeRealms,
+                                                selectedRealm:
+                                                    effectiveState.realm ??
+                                                    openSkill.realm,
+                                                openSkillRealm: openSkill.realm,
+                                                onSelectRealm: (realm) {
+                                                  _cubit.selectRealm(
+                                                    realm,
+                                                    preserveOpenSkill: true,
+                                                  );
+                                                  _scrollListToTop();
+                                                  _syncDesktopHeaderSlot();
+                                                  _syncLocalHistoryEntry();
+                                                },
+                                                onAllCategories:
+                                                    _showAllCategories,
+                                              ),
                                             ),
-                                          ),
-                                          _CategoryFamiliesHeading(
-                                            state: effectiveState,
-                                          ),
-                                          buildFamilyList(
-                                            onSelectSkill:
-                                                _openSkillFromCategory,
-                                          ),
-                                        ],
+                                            _CategoryFamiliesHeading(
+                                              state: effectiveState,
+                                            ),
+                                            buildFamilyList(
+                                              onSelectSkill:
+                                                  _openSkillFromCategory,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                   Expanded(
-                                    child: SingleChildScrollView(
-                                      key: const Key('skillTreeV2DetailScroll'),
-                                      controller: _detailScrollController,
-                                      child: Align(
-                                        alignment: Alignment.topCenter,
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            maxWidth: 700,
-                                          ),
-                                          child: KeyedSubtree(
-                                            key: ValueKey(
-                                              'desktopDetail_${openSkill.id}',
+                                    child: KeyedSubtree(
+                                      key: PageStorageKey(
+                                        'skill:${openSkill.id}',
+                                      ),
+                                      child: SingleChildScrollView(
+                                        key: const Key(
+                                          'skillTreeV2DetailScroll',
+                                        ),
+                                        controller: _detailScrollController,
+                                        child: Align(
+                                          alignment: Alignment.topCenter,
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              maxWidth: 700,
                                             ),
-                                            child: detailPanelFor(
-                                              includeOnBack: false,
+                                            child: KeyedSubtree(
+                                              key: ValueKey(
+                                                'desktopDetail_${openSkill.id}',
+                                              ),
+                                              child: detailPanelFor(
+                                                includeOnBack: false,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -2248,8 +2330,7 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                       child: _wrapCategoriesTourKey(
                                         child: IllustratedCategoryGallery(
                                           subject: effectiveState.subject,
-                                          realms:
-                                              effectiveState.availableRealms,
+                                          realms: activeRealms,
                                           selectedRealm: effectiveState.realm,
                                           singleColumn: true,
                                           dense: true,
@@ -2258,48 +2339,48 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                                               _showAllCategories();
                                               return;
                                             }
-                                            _detailOpenedFromMySkills = false;
-                                            _cubit.selectRealm(realm);
-                                            _syncDesktopHeaderSlot();
-                                            _syncLocalHistoryEntry();
+                                            _selectCategory(realm);
                                           },
                                         ),
                                       ),
                                     ),
                                   ),
                                   Expanded(
-                                    child: SingleChildScrollView(
-                                      key: const Key('skillTreeV2ListScroll'),
-                                      controller: _listScrollController,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        spacing: AppTokens.spaceSm,
-                                        children: [
-                                          Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: TextButton.icon(
-                                              key: const Key(
-                                                'skillTreeV2AllCategories',
-                                              ),
-                                              onPressed: _showAllCategories,
-                                              icon: const Icon(
-                                                Icons.chevron_left,
-                                                size: 18,
-                                              ),
-                                              label: const Text(
-                                                'All categories',
+                                    child: KeyedSubtree(
+                                      key: const PageStorageKey('category'),
+                                      child: SingleChildScrollView(
+                                        key: const Key('skillTreeV2ListScroll'),
+                                        controller: _listScrollController,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          spacing: AppTokens.spaceSm,
+                                          children: [
+                                            Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: TextButton.icon(
+                                                key: const Key(
+                                                  'skillTreeV2AllCategories',
+                                                ),
+                                                onPressed: _showAllCategories,
+                                                icon: const Icon(
+                                                  Icons.chevron_left,
+                                                  size: 18,
+                                                ),
+                                                label: const Text(
+                                                  'All categories',
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          _CategoryFamiliesHeading(
-                                            state: effectiveState,
-                                          ),
-                                          buildFamilyList(
-                                            onSelectSkill:
-                                                _openSkillFromCategory,
-                                          ),
-                                        ],
+                                            _CategoryFamiliesHeading(
+                                              state: effectiveState,
+                                            ),
+                                            buildFamilyList(
+                                              onSelectSkill:
+                                                  _openSkillFromCategory,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -2319,181 +2400,187 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                     ? 760.0
                     : 1000.0;
                 body = RepaintBoundary(
-                  child: SingleChildScrollView(
-                    key: const Key('skillTreeV2View'),
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(AppTokens.spaceMd),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: AppTokens.spaceMd,
-                          children: [
-                            ...topChrome,
-                            if (effectiveState.viewMode ==
-                                SkillTreeV2ViewMode.summary)
-                              AbilitySummaryV2View(
-                                state: effectiveState,
-                                profileLabel: profileLabel,
-                                profileDocId: appState.isGuest
-                                    ? null
-                                    : profileDocId,
-                                isBrowsingHorseWithoutProfile:
-                                    isHorseBrowse ||
-                                    (!isRiderSubject && horse == null),
-                                canVerify: canVerify,
-                                onExploreActivity: (activityId) {
-                                  setState(
-                                    () => _detailOpenedFromMySkills = false,
-                                  );
-                                  _cubit.selectActivity(activityId);
-                                  _syncDesktopHeaderSlot();
-                                  _syncLocalHistoryEntry();
-                                },
-                                onOpenDictionaryForActivity: (activityId) =>
-                                    context.push(
-                                      '/Dictionary?activity=$activityId',
-                                    ),
-                                onBrowseRealm: (realm) {
-                                  _cubit.selectRealm(realm);
-                                  _syncDesktopHeaderSlot();
-                                  _syncLocalHistoryEntry();
-                                },
-                                onExploreSkills: _showAllCategories,
-                                onSelectSkill: (skill, level) =>
-                                    _openSkillDirectly(
-                                      skill,
-                                      level: level,
-                                      fromMySkills: true,
-                                    ),
-                                onOpenReviewVerifications: canVerify
-                                    ? () {
-                                        _cubit.setViewMode(
-                                          SkillTreeV2ViewMode.matrix,
-                                        );
-                                        _syncDesktopHeaderSlot();
-                                        _syncLocalHistoryEntry();
-                                      }
-                                    : null,
-                              )
-                            else if (effectiveState.viewMode ==
-                                    SkillTreeV2ViewMode.matrix &&
-                                canVerify)
-                              InstructorAbilityMatrixV2View(
-                                state: effectiveState,
-                                canVerify: canVerify,
-                                onBackToMySkills: () {
-                                  _cubit.setViewMode(
-                                    SkillTreeV2ViewMode.summary,
-                                  );
-                                  _syncDesktopHeaderSlot();
-                                  _syncLocalHistoryEntry();
-                                },
-                                onChangeFilter: _cubit.setMatrixFilter,
-                                onSelectCell: (skill, level) =>
-                                    _openSkillDirectly(skill, level: level),
-                                onVerifyCell:
-                                    (skill, level, {required verified}) =>
-                                        _handleVerifyLevel(
-                                          context: context,
-                                          skill: skill,
-                                          level: level,
-                                          verified: verified,
-                                          coachingLink: coachingLink,
-                                          profileDocId: profileDocId,
-                                          appState: appState,
-                                        ),
-                              )
-                            else if (isViewingSkill)
-                              KeyedSubtree(
-                                key: ValueKey(
-                                  'readingDetail_${effectiveState.selectedSkill!.id}',
-                                ),
-                                child: detailPanelFor(includeOnBack: true),
-                              )
-                            else if (isSearching)
-                              KeyedSubtree(
-                                key: const ValueKey('searchResultsList'),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  spacing: AppTokens.spaceSm,
-                                  children: [
-                                    _CategoryFamiliesHeading(
-                                      state: effectiveState,
-                                    ),
-                                    buildFamilyList(
-                                      onSelectSkill: _openSkillDirectly,
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else if (isCategoryStep)
-                              KeyedSubtree(
-                                key: const ValueKey('categoryFamilyAccordion'),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  spacing: AppTokens.spaceSm,
-                                  children: [
-                                    _wrapCategoriesTourKey(
-                                      child: CompactSelectedCategoryBanner(
-                                        subject: effectiveState.subject,
-                                        realm: effectiveState.realm!,
-                                        onAllCategories: _showAllCategories,
-                                      ),
-                                    ),
-                                    _CategoryFamiliesHeading(
-                                      state: effectiveState,
-                                    ),
-                                    buildFamilyList(
-                                      onSelectSkill: _openSkillFromCategory,
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else if (effectiveState.selectedActivity != null)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: AppTokens.spaceSm,
-                                children: [
-                                  _CategoryFamiliesHeading(
-                                    state: effectiveState,
-                                  ),
-                                  buildFamilyList(
-                                    onSelectSkill: _openSkillDirectly,
-                                  ),
-                                ],
-                              )
-                            else ...[
-                              _wrapCategoriesTourKey(
-                                child: IllustratedCategoryGallery(
-                                  subject: effectiveState.subject,
-                                  realms: effectiveState.availableRealms,
-                                  selectedRealm: null,
-                                  onSelectRealm: (realm) {
-                                    _openedViaExternalSkillLink = false;
-                                    _detailOpenedFromMySkills = false;
-                                    _cubit.selectRealm(realm);
-                                    if (_scrollController.hasClients) {
-                                      _scrollController.jumpTo(0);
-                                    }
+                  child: KeyedSubtree(
+                    key: PageStorageKey(
+                      isCategoryStep && !focusedFamily
+                          ? 'category'
+                          : path.lastOrNull ?? 'landing',
+                    ),
+                    child: SingleChildScrollView(
+                      key: const Key('skillTreeV2View'),
+                      controller: _scrollController,
+                      padding: const EdgeInsets.all(AppTokens.spaceMd),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: contentMaxWidth,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppTokens.spaceMd,
+                            children: [
+                              ...topChrome,
+                              if (effectiveState.viewMode ==
+                                  SkillTreeV2ViewMode.summary)
+                                AbilitySummaryV2View(
+                                  state: effectiveState,
+                                  profileLabel: profileLabel,
+                                  profileDocId: appState.isGuest
+                                      ? null
+                                      : profileDocId,
+                                  isBrowsingHorseWithoutProfile:
+                                      isHorseBrowse ||
+                                      (!isRiderSubject && horse == null),
+                                  canVerify: canVerify,
+                                  onExploreActivity: (activityId) {
+                                    setState(
+                                      () => _detailOpenedFromMySkills = false,
+                                    );
+                                    _cubit.selectActivity(activityId);
                                     _syncDesktopHeaderSlot();
                                     _syncLocalHistoryEntry();
                                   },
-                                ),
-                              ),
-                              if (continueSuggestion != null)
-                                _ContinuePracticingLink(
-                                  suggestion: continueSuggestion,
-                                  onOpen: () => _openSkillDirectly(
-                                    continueSuggestion.skill,
-                                    level: continueSuggestion.level,
+                                  onOpenDictionaryForActivity: (activityId) =>
+                                      context.push(
+                                        '/Dictionary?activity=$activityId',
+                                      ),
+                                  onBrowseRealm: _selectCategory,
+                                  onExploreSkills: _showAllCategories,
+                                  onSelectSkill: (skill, level) =>
+                                      _openSkillDirectly(
+                                        skill,
+                                        level: level,
+                                        fromMySkills: true,
+                                      ),
+                                  onOpenReviewVerifications: canVerify
+                                      ? () {
+                                          _cubit.setViewMode(
+                                            SkillTreeV2ViewMode.matrix,
+                                          );
+                                          _syncDesktopHeaderSlot();
+                                          _syncLocalHistoryEntry();
+                                        }
+                                      : null,
+                                )
+                              else if (effectiveState.viewMode ==
+                                      SkillTreeV2ViewMode.matrix &&
+                                  canVerify)
+                                InstructorAbilityMatrixV2View(
+                                  state: effectiveState,
+                                  canVerify: canVerify,
+                                  onBackToMySkills: () {
+                                    _cubit.setViewMode(
+                                      SkillTreeV2ViewMode.summary,
+                                    );
+                                    _syncDesktopHeaderSlot();
+                                    _syncLocalHistoryEntry();
+                                  },
+                                  onChangeFilter: _cubit.setMatrixFilter,
+                                  onSelectCell: (skill, level) =>
+                                      _openSkillDirectly(skill, level: level),
+                                  onVerifyCell:
+                                      (skill, level, {required verified}) =>
+                                          _handleVerifyLevel(
+                                            context: context,
+                                            skill: skill,
+                                            level: level,
+                                            verified: verified,
+                                            coachingLink: coachingLink,
+                                            profileDocId: profileDocId,
+                                            appState: appState,
+                                          ),
+                                )
+                              else if (isViewingSkill)
+                                KeyedSubtree(
+                                  key: ValueKey(
+                                    'readingDetail_${effectiveState.selectedSkill!.id}',
+                                  ),
+                                  child: detailPanelFor(includeOnBack: true),
+                                )
+                              else if (isSearching)
+                                KeyedSubtree(
+                                  key: const ValueKey('searchResultsList'),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: AppTokens.spaceSm,
+                                    children: [
+                                      _CategoryFamiliesHeading(
+                                        state: effectiveState,
+                                      ),
+                                      buildFamilyList(
+                                        onSelectSkill: _openSkillDirectly,
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else if (isCategoryStep)
+                                KeyedSubtree(
+                                  key: const ValueKey(
+                                    'categoryFamilyAccordion',
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: AppTokens.spaceSm,
+                                    children: [
+                                      if (focusedFamily)
+                                        Align(
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: SkillTreeMotionAnchor(
+                                            id: 'category:${effectiveState.realm!.name}',
+                                            child: TextButton.icon(
+                                              key: const Key(
+                                                'skillTreeV2BackToCategory',
+                                              ),
+                                              onPressed: _showCategoryFamilies,
+                                              icon: const Icon(
+                                                Icons.chevron_left,
+                                                size: 18,
+                                              ),
+                                              label: Text(
+                                                realmDisplayLabel(
+                                                  effectiveState.realm!,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        _wrapCategoriesTourKey(
+                                          child: CompactSelectedCategoryBanner(
+                                            subject: effectiveState.subject,
+                                            realm: effectiveState.realm!,
+                                            onAllCategories: _showAllCategories,
+                                          ),
+                                        ),
+                                      buildFamilyList(
+                                        onSelectSkill: _openSkillFromCategory,
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else ...[
+                                _wrapCategoriesTourKey(
+                                  child: IllustratedCategoryGallery(
+                                    subject: effectiveState.subject,
+                                    realms: activeRealms,
+                                    selectedRealm: null,
+                                    onSelectRealm: _selectCategory,
                                   ),
                                 ),
+                                if (continueSuggestion != null)
+                                  _ContinuePracticingLink(
+                                    suggestion: continueSuggestion,
+                                    onOpen: () => _openSkillDirectly(
+                                      continueSuggestion.skill,
+                                      level: continueSuggestion.level,
+                                    ),
+                                  ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -2540,7 +2627,17 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                         _buildOverflowMenu(),
                       ],
                     ),
-              body: AppScaffoldBackdrop(child: body),
+              body: AppScaffoldBackdrop(
+                child: PageStorage(
+                  bucket: _positions,
+                  child: SkillTreeMotion(
+                    key: ValueKey((contextSubject, profileDocId)),
+                    path: path,
+                    compact: _compact,
+                    child: body,
+                  ),
+                ),
+              ),
             );
           },
         ),
@@ -2558,9 +2655,34 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
         child: child,
       );
 
+  Future<void> _shareCurrentSkill() async {
+    final skill = _effectiveState(_cubit.state).selectedSkill;
+    if (skill == null) return;
+    await shareAppLink(
+      context,
+      title: "${skill.name} — Horse & Rider's Companion",
+      dialogTitle: 'Share Skill',
+      url: buildSkillShareUrl(skill.id),
+    );
+  }
+
   // Resolve permissions and the current selection when the menu opens. The
   // desktop slot outlives individual SkillTreeV2Cubit rebuilds.
   Widget _buildOverflowMenu({Color? foreground}) {
+    final state = _effectiveState(_cubit.state);
+    if (!_isAdminEditMode &&
+        state.viewMode == SkillTreeV2ViewMode.browse &&
+        state.browseStep == SkillTreeV2BrowseStep.skill &&
+        state.selectedSkill != null) {
+      // Occupy the same slot so Search stays put while drilling down.
+      return IconButton(
+        key: const Key('skillTreeV2ShareSkill'),
+        tooltip: 'Share Skill',
+        color: foreground,
+        icon: const Icon(Icons.share_outlined),
+        onPressed: _shareCurrentSkill,
+      );
+    }
     return ValueListenableBuilder<bool>(
       valueListenable: SkillTreeSpotlightTour.isTourActive,
       builder: (context, tourActive, child) => KeyedSubtree(
@@ -2583,15 +2705,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
           final effectiveState = _effectiveState(publishedState);
           if (value == 'browse_activity') {
             await _showActivityFilterDialog(effectiveState);
-          } else if (value == 'share_skill' &&
-              effectiveState.selectedSkill != null) {
-            final skill = effectiveState.selectedSkill!;
-            await shareAppLink(
-              context,
-              title: "${skill.name} — Horse & Rider's Companion",
-              dialogTitle: 'Share Skill',
-              url: buildSkillShareUrl(skill.id),
-            );
+          } else if (value == 'share_skill') {
+            await _shareCurrentSkill();
           } else if (value == 'suggest') {
             await _suggestForArea(effectiveState);
           } else if (value == 'my_suggestions' &&
@@ -2613,7 +2728,10 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
               effectiveState.browseStep == SkillTreeV2BrowseStep.skill &&
               effectiveState.selectedSkill != null;
           return [
-            if (hasActivities)
+            if (hasActivities &&
+                !showingReaderOnly &&
+                !_isSearchOpen &&
+                effectiveState.viewMode == SkillTreeV2ViewMode.browse)
               PopupMenuItem<String>(
                 key: const Key('skillTreeV2MenuActivityFilter'),
                 value: 'browse_activity',
@@ -2873,7 +2991,6 @@ class _ContinuePracticingLink extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppTokens.spaceXs),
       child: Semantics(
         button: true,
-        label: 'Continue practicing ${suggestion.skill.name}',
         child: InkWell(
           key: const Key('skillTreeV2ContinuePracticing'),
           borderRadius: BorderRadius.circular(AppTokens.radiusSm),
@@ -2889,6 +3006,7 @@ class _ContinuePracticingLink extends StatelessWidget {
                 children: [
                   Expanded(
                     child: RichText(
+                      textScaler: MediaQuery.textScalerOf(context),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       text: TextSpan(

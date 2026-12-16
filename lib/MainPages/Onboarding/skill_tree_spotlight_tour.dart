@@ -15,6 +15,7 @@ import 'package:overmark/overmark.dart';
 /// guidance expansion without modifying progress data.
 class SkillTreeSpotlightHooks {
   const SkillTreeSpotlightHooks({
+    required this.showCategories,
     required this.showFamilyList,
     required this.expandFirstFamily,
     required this.ensureSkillSelected,
@@ -22,6 +23,7 @@ class SkillTreeSpotlightHooks {
     required this.expandGuidance,
   });
 
+  final VoidCallback showCategories;
   final VoidCallback showFamilyList;
   final VoidCallback expandFirstFamily;
   final VoidCallback ensureSkillSelected;
@@ -200,10 +202,11 @@ class SkillTreeSpotlightTour {
         radius: AppTokens.radiusSm,
         prepare: (_) async {
           await ensureOnSkillTree();
-          hooks?.showFamilyList();
+          hooks?.showCategories();
           if (settle > Duration.zero) {
             await Future<void>.delayed(settle);
           }
+          await WidgetsBinding.instance.endOfFrame;
           await _ensureVisible(subjectKey, reducedMotion: reducedMotion);
         },
       ),
@@ -211,14 +214,13 @@ class SkillTreeSpotlightTour {
         anchorKey: categoriesKey,
         title: 'Categories',
         message:
-            'Major learning areas—such as Husbandry, In-Hand, Mounted, '
-            'Driving, and '
-            'Theory & Knowledge—help you focus on one part of horsemanship at '
-            'a time.',
+            'Choose a picture to explore one area at a time, like In-Hand, '
+            'Mounted, or Driving.',
         radius: AppTokens.radiusSm,
         prepare: (_) async {
           await ensureOnSkillTree();
-          hooks?.showFamilyList();
+          hooks?.showCategories();
+          await WidgetsBinding.instance.endOfFrame;
           await _ensureVisible(categoriesKey, reducedMotion: reducedMotion);
         },
       ),
@@ -226,16 +228,16 @@ class SkillTreeSpotlightTour {
         anchorKey: familyKey,
         title: 'Skill Families',
         message:
-            'Related skills are grouped together into families. We expanded '
-            'this family so you can browse the skills inside.',
+            'Each family groups related skills. Open a family to see '
+            'what you can practice.',
         radius: AppTokens.radiusLg,
         prepare: (_) async {
           await ensureOnSkillTree();
           hooks?.showFamilyList();
-          hooks?.expandFirstFamily();
           if (settle > Duration.zero) {
             await Future<void>.delayed(settle);
           }
+          await WidgetsBinding.instance.endOfFrame;
           await _ensureVisible(familyKey, reducedMotion: reducedMotion);
         },
       ),
@@ -253,6 +255,7 @@ class SkillTreeSpotlightTour {
           if (settle > Duration.zero) {
             await Future<void>.delayed(settle);
           }
+          await WidgetsBinding.instance.endOfFrame;
           await _ensureVisible(skillRowKey, reducedMotion: reducedMotion);
         },
       ),

@@ -67,10 +67,15 @@ class SkillTreeV2State extends Equatable {
   final List<VerificationEvent> verificationEvents;
   final String? loadedProfileKey;
 
-  SportLensActivity? get selectedActivity =>
-      sportLensRegistry?.activityById(selectedActivityId);
+  // Retain the browse filter for Back, but search the entire current subject.
+  SportLensActivity? get selectedActivity => searchQuery.trim().isNotEmpty
+      ? null
+      : sportLensRegistry?.activityById(selectedActivityId);
 
   List<DifficultyState>? creditedLevelsForSelectedActivity(String skillId) {
+    // The activity may still filter the adjacent category pane. It must
+    // never hide a difficulty in the open lesson.
+    if (browseStep == SkillTreeV2BrowseStep.skill) return null;
     final activity = selectedActivity;
     if (activity == null) return null;
     return creditedLevelsForActivitySkill(

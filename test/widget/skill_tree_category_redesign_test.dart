@@ -248,6 +248,19 @@ void main() {
   });
 
   group('Animated Skill Tree Category Redesign', () {
+    void expectCompactCategory(String title) {
+      expect(find.byType(CompactSelectedCategoryBanner), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
+      expect(
+        find.byKey(const Key('skillTreeCategoryFamiliesHeading')),
+        findsNothing,
+      );
+      expect(
+        find.textContaining(RegExp(r'^\d+ famil(?:y|ies)$')),
+        findsNothing,
+      );
+    }
+
     test('bundles all 9 optimized monochrome category SVGs cleanly', () {
       expect(SkillCategoryIllustrationAssets.allAssets.length, 9);
       for (final assetPath in SkillCategoryIllustrationAssets.allAssets) {
@@ -428,7 +441,7 @@ void main() {
         await tester.tap(mountedCard);
         await tester.pumpAndSettle();
 
-        expect(find.text('Mounted Skill Families'), findsOneWidget);
+        expectCompactCategory('Mounted');
         expect(
           find.byKey(
             const Key('skillFamily_rider.mounted.position_balance_safety'),
@@ -437,8 +450,39 @@ void main() {
         );
         expect(find.byType(SkillDetailV2Panel), findsNothing);
 
+        // Opening a family focuses just that family. The category cue
+        // returns to the full list, still without selecting a skill.
+        final position = find.byKey(
+          const Key('skillFamilyHeader_rider.mounted.position_balance_safety'),
+        );
+        final gaits = find.byKey(
+          const Key('skillFamilyHeader_rider.mounted.gaits_rhythm_transitions'),
+        );
+        expect(gaits, findsOneWidget);
+        await tester.ensureVisible(position);
+        await tester.tap(position);
+        await tester.pumpAndSettle();
+        expect(position, findsOneWidget);
+        expect(gaits, findsNothing);
+        expect(
+          find.byKey(const Key('skillCard_rider.mounted.seat_balance')),
+          findsOneWidget,
+        );
+        expect(find.byType(SkillDetailV2Panel), findsNothing);
+        expect(find.byKey(const Key('skillTreeV2AllCategories')), findsNothing);
+        await tester.tap(find.byKey(const Key('skillTreeV2BackToCategory')));
+        await tester.pumpAndSettle();
+        expectCompactCategory('Mounted');
+        expect(gaits, findsOneWidget);
+        expect(
+          find.byKey(const Key('skillCard_rider.mounted.seat_balance')),
+          findsNothing,
+        );
+
         // Return to All categories, tap In-Hand, then return and tap Other.
-        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+        final allCategories = find.byKey(const Key('skillTreeV2AllCategories'));
+        await tester.ensureVisible(allCategories);
+        await tester.tap(allCategories);
         await tester.pumpAndSettle();
         final inHandCard = find.byKey(const Key('skillTreeV2Realm_In_Hand'));
         await tester.ensureVisible(inHandCard);
@@ -451,9 +495,8 @@ void main() {
         await tester.tap(otherCard);
         await tester.pumpAndSettle();
 
-        expect(find.text('Theory & Knowledge Skill Families'), findsOneWidget);
+        expectCompactCategory('Theory & Knowledge');
 
-        final allCategories = find.byKey(const Key('skillTreeV2AllCategories'));
         await tester.tap(allCategories);
         await tester.pumpAndSettle();
         expect(find.byType(SkillFamilyListV2), findsNothing);
@@ -541,7 +584,7 @@ void main() {
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Mounted Skill Families'), findsOneWidget);
+        expectCompactCategory('Mounted');
         expect(
           find.byKey(const Key('skillTreeV2AllCategories')),
           findsOneWidget,
@@ -749,7 +792,7 @@ void main() {
         await tester.ensureVisible(otherBtn);
         await tester.tap(otherBtn);
         await tester.pumpAndSettle();
-        expect(find.text('Theory & Knowledge Skill Families'), findsOneWidget);
+        expectCompactCategory('Theory & Knowledge');
 
         when(() => mockAppCubit.state).thenReturn(horseState);
         stateController.add(horseState);
@@ -814,7 +857,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pumpAndSettle();
-        expect(find.text('Mounted Skill Families'), findsOneWidget);
+        expectCompactCategory('Mounted');
         expect(tester.takeException(), isNull);
       },
     );
@@ -906,7 +949,9 @@ void main() {
         );
 
         // 2. Rider -> Theory & Knowledge shows renamed Training Principles.
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Other')));
+        final theory = find.byKey(const Key('skillTreeV2Realm_Other'));
+        await tester.ensureVisible(theory);
+        await tester.tap(theory);
         await tester.pumpAndSettle();
         await tester.ensureVisible(
           find.byKey(

@@ -278,6 +278,8 @@ class _RidingMixCardState extends State<RidingMixCard> {
           for (final item in result.evidence.take(3))
             _buildEvidenceTile(context, item),
           Theme(
+            // Keep the tile's expanded state separate from the page offset.
+            key: const PageStorageKey('ridingMixEvidence'),
             data: theme.copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               key: const Key('ridingMixEvidenceExpansion'),

@@ -689,7 +689,7 @@ void main() {
   );
 
   testWidgets(
-    'Skill families default collapsed, toggle independently, reset on '
+    'Phone families open alone, reset on '
     'context switch, preserve on return, and auto-expand for search',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(430, 850));
@@ -723,9 +723,9 @@ void main() {
         find.byKey(const Key('skillCard_rider.husbandry.grooming')),
         findsNothing,
       );
-      expect(find.byIcon(Icons.expand_more), findsWidgets);
+      expect(find.byIcon(Icons.chevron_right), findsWidgets);
 
-      // Expand two families simultaneously
+      // Only the chosen family and its skills remain.
       await tester.ensureVisible(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
@@ -742,6 +742,15 @@ void main() {
         findsOneWidget,
       );
 
+      final backToCategory = find.byKey(const Key('skillTreeV2BackToCategory'));
+      expect(
+        find.byKey(
+          const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
+        ),
+        findsNothing,
+      );
+      await tester.tap(backToCategory);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
@@ -765,8 +774,9 @@ void main() {
         findsOneWidget,
       );
 
-      // Re-open Daily Care & Grooming (closing Health & First Aid), then open a
-      // skill on mobile and return: first family stays expanded.
+      // Re-open Daily Care & Grooming, then open a skill and return.
+      await tester.tap(backToCategory);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
@@ -826,8 +836,9 @@ void main() {
         findsNothing,
       );
 
-      // Switching category preserves each category's expanded family when
-      // returning, so Husbandry keeps Grooming expanded.
+      // An explicit return to the gallery starts a fresh category visit.
+      await tester.tap(backToCategory);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
@@ -838,6 +849,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('skillCard_rider.husbandry.grooming')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(
+          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
+        ),
         findsOneWidget,
       );
     },
@@ -1038,6 +1055,11 @@ void main() {
           await tester.ensureVisible(detailBack);
           await tester.pumpAndSettle();
           await tester.tap(detailBack);
+          await tester.pumpAndSettle();
+        }
+        final categoryBack = find.byKey(const Key('skillTreeV2BackToCategory'));
+        if (categoryBack.evaluate().isNotEmpty) {
+          await tester.tap(categoryBack);
           await tester.pumpAndSettle();
         }
         await tester.ensureVisible(
@@ -1501,10 +1523,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ordinary user cannot see admin curriculum edit controls in menu.
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('skillTreeV2AppBarOverflowMenu')));
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const Key('skillTreeV2MenuToggleAdminEdit')),
+        find.byKey(const Key('skillTreeV2MenuAdminEditDraft')),
         findsNothing,
       );
     },
@@ -2340,7 +2364,12 @@ void main() {
         await tester.ensureVisible(category);
         await tester.tap(category);
         await tester.pumpAndSettle();
-        expect(find.text('Driving Skill Families'), findsOneWidget);
+        expect(
+          find.text(
+            surfaceSize.width < 1180 ? 'Driving' : 'Driving Skill Families',
+          ),
+          findsOneWidget,
+        );
         for (final name in [
           'Harness & Vehicle Preparation',
           'Driving Control & Coordination',

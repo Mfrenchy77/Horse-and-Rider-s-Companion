@@ -243,9 +243,8 @@ void main() {
 
   group('Skill Tree UX Refinement', () {
     testWidgets(
-      'keeps fixed left-to-right category order while enlarging the selected '
-      'category in place on desktop (1280px), tablet (768px), and intermediate '
-      '(640px) widths for Rider and Horse',
+      'keeps Rider and Horse category order and adapts the selected category '
+      'to desktop (1280px), tablet (768px), and intermediate (640px) widths',
       (tester) async {
         final store = await _createMultiStateStore(
           families: allFamilies,
@@ -317,11 +316,51 @@ void main() {
 
           await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
           await tester.pumpAndSettle();
-          expect(find.text('Mounted Skill Families'), findsOneWidget);
+          if (size.width < 900) {
+            expect(find.byType(CompactSelectedCategoryBanner), findsOneWidget);
+            expect(find.text('Mounted'), findsOneWidget);
+            expect(find.text('Mounted Skill Families'), findsNothing);
+            final gaits = find.byKey(
+              const Key(
+                'skillFamilyHeader_rider.mounted.gaits_rhythm_transitions',
+              ),
+            );
+            final other = find.byKey(
+              const Key(
+                'skillFamilyHeader_rider.mounted.position_balance_safety',
+              ),
+            );
+            expect(other, findsOneWidget);
+            await tester.ensureVisible(gaits);
+            await tester.tap(gaits);
+            await tester.pumpAndSettle();
+            expect(other, findsNothing);
+            expect(
+              find.byKey(const Key('skillCard_rider.mounted.trot')),
+              findsOneWidget,
+            );
+            await tester.tap(
+              find.byKey(const Key('skillTreeV2AppBarBackButton')),
+            );
+            await tester.pumpAndSettle();
+            expect(gaits, findsOneWidget);
+            expect(other, findsOneWidget);
+            expect(
+              find.byKey(const Key('skillCard_rider.mounted.trot')),
+              findsNothing,
+            );
+          } else {
+            expect(find.text('Mounted Skill Families'), findsOneWidget);
+          }
 
           // Return to Landing and switch to Horse -> 3 categories cleanly.
-          await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+          final allCategories = find.byKey(
+            const Key('skillTreeV2AllCategories'),
+          );
+          await tester.ensureVisible(allCategories);
+          await tester.tap(allCategories);
           await tester.pumpAndSettle();
+          expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
           when(() => mockAppCubit.state).thenReturn(horseState);
           stateController.add(horseState);
           await tester.pumpAndSettle();

@@ -214,11 +214,24 @@ void main() {
         expect(find.text('Balanced Seat'), findsWidgets);
         expect(find.text('Old Neutral Pelvis'), findsNothing);
 
+        expect(find.byType(SkillDetailV2Panel), findsNothing);
+        await tester.tap(
+          find.byKey(const Key('skillCard_rider.mounted.balanced_seat')),
+        );
+        await tester.pumpAndSettle();
         // Balanced Seat verified at v1 with current v2 shows version note.
         expect(
           find.byKey(const Key('verificationEarlierStandardNote')),
           findsOneWidget,
         );
+
+        // Leave the lesson, then the category, to reach My Skills.
+        final back = find.byKey(const Key('skillTreeV2AppBarBackButton'));
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(find.byType(SkillDetailV2Panel), findsNothing);
+        await tester.tap(back);
+        await tester.pumpAndSettle();
 
         // In My Skills, the retired skill appears with a Retired badge.
         await tester.tap(find.text('My Skills'));

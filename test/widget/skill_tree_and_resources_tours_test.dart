@@ -175,12 +175,46 @@ void main() {
           find.descendant(of: card, matching: find.text(expectedTitles[i])),
           findsOneWidget,
         );
+        if (i < 2) {
+          expect(skillTree.state.realm, isNull);
+          expect(
+            find.descendant(
+              of: find.byKey(SkillTreeSpotlightTour.categoriesKey),
+              matching: find.byKey(const Key('skillTreeV2Realm_Mounted')),
+            ),
+            findsOneWidget,
+          );
+        }
         if (i == 2) {
           expect(skillTree.state.realm, SkillCategory.Husbandry);
+          expect(skillTree.state.expandedFamilyIds, isEmpty);
           expect(SkillTreeSpotlightTour.familyKey.currentContext, isNotNull);
         }
         if (i == 3) {
+          expect(skillTree.state.expandedFamilyIds, hasLength(1));
           expect(SkillTreeSpotlightTour.skillRowKey.currentContext, isNotNull);
+          for (var step = 2; step >= 1; step--) {
+            await tester.tap(find.byKey(const Key('skillTreeTourBackButton')));
+            await _pumpFrames(tester);
+            expect(
+              find.byKey(Key('skillTreeTourStepCard_$step')),
+              findsOneWidget,
+            );
+            expect(skillTree.state.expandedFamilyIds, isEmpty);
+          }
+          expect(skillTree.state.realm, isNull);
+          expect(
+            find.byKey(const Key('skillTreeV2Realm_Mounted')),
+            findsOneWidget,
+          );
+          for (var step = 2; step <= 3; step++) {
+            await tester.tap(find.byKey(const Key('skillTreeTourNextButton')));
+            await _pumpFrames(tester);
+            expect(
+              find.byKey(Key('skillTreeTourStepCard_$step')),
+              findsOneWidget,
+            );
+          }
         }
         // Verify controls remain inside 640px viewport.
         final nextRect = tester.getRect(

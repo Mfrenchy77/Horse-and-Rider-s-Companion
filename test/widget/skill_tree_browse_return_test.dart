@@ -9,6 +9,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_repository.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller.dart';
 import 'package:horseandriderscompanion/Settings/settings_controller_scope.dart';
@@ -28,6 +29,10 @@ void main() {
   const riderId = 'alex@example.com';
   const horseId = 'horse-comet';
   const mountingId = 'rider.mounted.mounting';
+
+  setUpAll(() async {
+    await const SportLensRepository().load();
+  });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -219,6 +224,131 @@ void main() {
     }
 
     testWidgets(
+      'Back unwinds Horse search before leaving read-only browse on $layout',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        final app = _MockAppCubit();
+        when(() => app.state).thenReturn(profileState(cachedHorse: true));
+        final initialSkill = ValueNotifier<String?>('horse.mounted.sidepass');
+        addTearDown(initialSkill.dispose);
+        await tester.pumpWidget(wrap(app, initialSkill, withParentRoute: true));
+        await tester.pumpAndSettle();
+        final cubit = tester
+            .element(find.byType(SkillDetailV2Panel))
+            .read<SkillTreeV2Cubit>();
+        final before = cubit.state;
+        expect(before.loadedProfileKey, 'horse:none');
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
+        final field = find.byKey(const Key('skillTreeV2SearchField'));
+        await tester.enterText(field, 'Walk');
+        await tester.pumpAndSettle();
+        final result = find.byKey(const Key('skillCard_horse.mounted.walk'));
+        expect(
+          find.byKey(const Key('skillCard_rider.mounted.walk')),
+          findsNothing,
+        );
+        await tester.ensureVisible(result);
+        await tester.tap(result);
+        await tester.pumpAndSettle();
+        final lesson = tester.widget<SkillDetailV2Panel>(
+          find.byType(SkillDetailV2Panel),
+        );
+        expect(lesson.skill.id, 'horse.mounted.walk');
+        expect(lesson.canSelfAssess, isFalse);
+        expect(lesson.canVerify, isFalse);
+        expect(lesson.onLogPractice, isNull);
+
+        await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+        await tester.pumpAndSettle();
+        expect(cubit.state.searchQuery, 'Walk');
+        expect(tester.widget<TextField>(field).controller?.text, 'Walk');
+        expect(result, findsOneWidget);
+        expect(cubit.state.loadedProfileKey, 'horse:none');
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(field, findsNothing);
+        expect(cubit.state.selectedSkillId, before.selectedSkillId);
+        expect(
+          cubit.state.effectiveSelectedLevel,
+          before.effectiveSelectedLevel,
+        );
+        expect(cubit.state.loadedProfileKey, 'horse:none');
+        expect(find.text('Browsing Horse Skills'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(cubit.state.loadedProfileKey, 'rider:$riderId');
+        expect(
+          find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+          findsOneWidget,
+        );
+        expect(find.text('Previous page'), findsNothing);
+        verifyNever(
+          () => app.setSkillSubject(isForRider: any(named: 'isForRider')),
+        );
+      },
+    );
+
+    testWidgets(
+      'My Skills lesson returns to the list then Explore on $layout',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        // A distinctive skill adds the Riding Mix expansion, whose saved
+        // state must never collide with the parent list's scroll offset.
+        const piaffeId = 'rider.mounted.piaffe';
+        await repository.setLevelProgress(
+          subject: SkillSubject.rider,
+          profileDocId: riderId,
+          skillId: piaffeId,
+          level: DifficultyState.Advanced,
+          state: LevelState.LEARNING,
+          actorUid: 'alex',
+        );
+        final app = _MockAppCubit();
+        when(() => app.state).thenReturn(profileState());
+        final initialSkill = ValueNotifier<String?>(null);
+        addTearDown(initialSkill.dispose);
+        await tester.pumpWidget(wrap(app, initialSkill, withParentRoute: true));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('My Skills'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('ridingMixActive')), findsOneWidget);
+        final piaffe = find.byKey(const Key('mySkillCard_$piaffeId'));
+        await tester.ensureVisible(piaffe);
+        await tester.tap(piaffe);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('skillDetailV2_$piaffeId')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('ridingMixActive')), findsOneWidget);
+        expect(piaffe, findsOneWidget);
+        await tester.ensureVisible(find.text('Explore Skills'));
+        await tester.tap(find.text('Explore Skills'));
+        await tester.pumpAndSettle();
+        expect(find.byType(SkillDetailV2Panel), findsNothing);
+        expect(
+          find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+          findsOneWidget,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('Previous page'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'Horse browse returns to the Rider detail and level on $layout',
       (tester) async {
         tester.view.devicePixelRatio = 1;
@@ -352,12 +482,16 @@ void main() {
         () => app.setSkillSubject(isForRider: any(named: 'isForRider')),
       );
 
-      // Step back from restored skill -> Search results -> Category -> Landing
-      // -> Previous page.
-      while (find.text('Previous page').evaluate().isEmpty) {
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-      }
+      // The external link ended the previous search. After the restored
+      // Rider lesson, Back returns to the gallery, then the previous page.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.text('Previous page'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -415,7 +549,8 @@ void main() {
   }
 
   for (final action in ['Category selection', 'nonempty search']) {
-    testWidgets('desktop $action clears the old My Skills return', (
+    final expected = action == 'Category selection' ? 'clears' : 'preserves';
+    testWidgets('desktop $action $expected the My Skills return', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -451,11 +586,27 @@ void main() {
         );
       }
       await tester.pumpAndSettle();
-      while (find.text('Previous page').evaluate().isEmpty) {
+      if (action == 'nonempty search') {
+        // Search is temporary. Its original reader and My Skills caller
+        // should both survive.
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('mySkillCard_$mountingId')), findsNothing);
+        expect(
+          find.byKey(const Key('skillDetailV2_$mountingId')),
+          findsOneWidget,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(mounting, findsOneWidget);
       }
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.text('Previous page'), findsOneWidget);
       expect(find.byKey(const Key('mySkillCard_$mountingId')), findsNothing);
       expect(tester.takeException(), isNull);

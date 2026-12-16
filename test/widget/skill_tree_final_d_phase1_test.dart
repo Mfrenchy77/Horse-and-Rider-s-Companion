@@ -15,6 +15,7 @@ import 'package:horseandriderscompanion/MainPages/Navigator/navigation_shell_sco
 import 'package:horseandriderscompanion/MainPages/Navigator/navigation_view.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTree/skill_tree_page.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/illustrated_category_gallery.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_list_v2.dart';
@@ -140,6 +141,15 @@ _createShellHarness({
                 path: '/Dictionary',
                 builder: (_, _) =>
                     const Center(key: Key('stubDictionary'), child: Text('Dictionary Stub')),
+                routes: [
+                  GoRoute(
+                    path: ':slug',
+                    builder: (_, state) => Text(
+                      state.pathParameters['slug']!,
+                      key: const Key('stubDictionaryTerm'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -224,6 +234,53 @@ void main() {
     return cubit;
   }
 
+  Future<GoRouter> mountTree(
+    WidgetTester tester,
+    Size size, {
+    bool learningTrot = false,
+    String location = SkillTreePage.path,
+  }) async {
+    const progress = {
+      'rider:$_riderEmail': {
+        'rider.mounted.trot': SkillProgressRecord(
+          skillId: 'rider.mounted.trot',
+          subject: SkillSubject.rider,
+          levels: {
+            DifficultyState.Introductory: LevelProgress(state: LevelState.LEARNING),
+          },
+        ),
+      },
+    };
+    final harness = _createShellHarness(
+      appCubit: buildAppCubit(_riderAppState()),
+      repository: buildRepo(progress: learningTrot ? progress : null),
+      settings: settings,
+      initialLocation: location,
+    );
+    addTearDown(harness.router.dispose);
+    await harness.mount(size, tester);
+    return harness.router;
+  }
+
+  Finder keyed(String name) => find.byKey(Key(name));
+
+  Future<void> tapKey(WidgetTester tester, String name) async {
+    final target = keyed(name);
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  ScrollController scrollFor(WidgetTester tester, [String key = 'skillTreeV2View']) =>
+      tester.widget<SingleChildScrollView>(keyed(key)).controller!;
+
+  Future<void> openLeading(WidgetTester tester) async {
+    await tapKey(tester, 'skillTreeV2Realm_In_Hand');
+    await tapKey(tester, 'skillFamilyHeader_rider.in_hand.haltering_leading');
+    await tapKey(tester, 'skillCard_rider.in_hand.leading');
+  }
+
   testWidgets(
     'Landing uses 1-col < 700, 2-col centered odd banner >= 700, no dashboards, '
     'and omits Continue link until Learning progress exists',
@@ -266,13 +323,10 @@ void main() {
   );
 
   testWidgets(
-    'Category tap opens single-open accordion without auto-opening a skill, '
-    'preserves scroll on Skill -> Category Back, and steps Back cleanly to Profile',
+    'Phone Back restores the focused family, the scrolled family list, '
+    'the gallery and then Profile',
     (tester) async {
-      final repo = buildRepo();
-      final appCubit = buildAppCubit(_riderAppState());
-      final harness = _createShellHarness(appCubit: appCubit, repository: repo, settings: settings);
-      await harness.mount(const Size(390, 844), tester);
+      await mountTree(tester, const Size(390, 844));
 
       await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
       await tester.pumpAndSettle();
@@ -295,25 +349,26 @@ void main() {
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       final firstFamilySkill = firstFamilySkills.first;
 
-      await tester.ensureVisible(
-        find.byKey(Key('skillFamilyHeader_${firstFamily.id}')),
-      );
-      await tester.tap(find.byKey(Key('skillFamilyHeader_${firstFamily.id}')));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(Key('skillCard_${firstFamilySkill.id}')),
-        findsOneWidget,
-      );
+      final firstHeader = 'skillFamilyHeader_${firstFamily.id}';
+      final lastHeader = 'skillFamilyHeader_${lastFamily.id}';
+      await tapKey(tester, firstHeader);
+      expect(keyed('skillCard_${firstFamilySkill.id}'), findsOneWidget);
+      expect(keyed(lastHeader), findsNothing);
+      expect(find.byType(SkillDetailV2Panel), findsNothing);
+      await tapKey(tester, 'skillTreeV2BackToCategory');
+      expect(keyed(firstHeader), findsOneWidget);
+      expect(keyed(lastHeader), findsOneWidget);
+      expect(keyed('skillCard_${firstFamilySkill.id}'), findsNothing);
 
-      await tester.ensureVisible(
-        find.byKey(Key('skillFamilyHeader_${lastFamily.id}')),
-      );
-      await tester.tap(find.byKey(Key('skillFamilyHeader_${lastFamily.id}')));
+      await tester.ensureVisible(keyed(lastHeader));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(Key('skillCard_${firstFamilySkill.id}')),
-        findsNothing,
-      );
+      final listOffset = scrollFor(tester).offset;
+      expect(listOffset, greaterThan(0));
+      await tester.tap(keyed(lastHeader));
+      await tester.pumpAndSettle();
+      expect(keyed(firstHeader), findsNothing);
+      expect(keyed(lastHeader), findsOneWidget);
+      expect(find.byType(SkillDetailV2Panel), findsNothing);
 
       final familySkills = skills
           .where((s) => s.familyId == lastFamily.id)
@@ -321,60 +376,206 @@ void main() {
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       final chosenSkill = familySkills.first;
       expect(find.byKey(Key('skillCard_${chosenSkill.id}')), findsOneWidget);
-      final scroll = tester.widget<SingleChildScrollView>(
-        find.byKey(const Key('skillTreeV2View')),
-      );
-      final beforeTapOffset = scroll.controller!.offset;
-      expect(beforeTapOffset, greaterThan(0));
-
-      await tester.ensureVisible(
-        find.byKey(Key('skillCard_${chosenSkill.id}')),
-      );
-      await tester.tap(find.byKey(Key('skillCard_${chosenSkill.id}')));
-      await tester.pumpAndSettle();
+      await tapKey(tester, 'skillCard_${chosenSkill.id}');
       expect(find.byKey(Key('skillDetailV2_${chosenSkill.id}')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
-      await tester.pumpAndSettle();
+      const back = 'skillTreeV2AppBarBackButton';
+      await tapKey(tester, back);
       expect(find.byType(SkillDetailV2Panel), findsNothing);
       expect(find.byKey(Key('skillCard_${chosenSkill.id}')), findsOneWidget);
-      expect(
-        tester.widget<SingleChildScrollView>(find.byKey(const Key('skillTreeV2View'))).controller!.offset,
-        greaterThan(0),
-      );
+      expect(keyed(firstHeader), findsNothing);
+      expect(keyed('skillTreeV2BackToCategory'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
-      await tester.pumpAndSettle();
+      await tapKey(tester, back);
+      expect(keyed(firstHeader), findsOneWidget);
+      expect(keyed(lastHeader), findsOneWidget);
+      expect(keyed('skillCard_${chosenSkill.id}'), findsNothing);
+      expect(scrollFor(tester).offset, closeTo(listOffset, 1));
+
+      await tapKey(tester, back);
       expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
-      await tester.pumpAndSettle();
+      await tapKey(tester, back);
       expect(find.byKey(const Key('stubProfileHome')), findsOneWidget);
     },
   );
 
   testWidgets(
+    'Phone search restores the query and scroll offset after a result',
+    (tester) async {
+      await mountTree(tester, const Size(390, 600));
+      await tapKey(tester, 'skillTreeV2AppBarSearchButton');
+      final field = keyed('skillTreeV2SearchField');
+      await tester.enterText(field, 'a');
+      await tester.pumpAndSettle();
+      const skill = 'rider.theory.training_pyramid';
+      final result = keyed('skillCard_$skill');
+      await tester.ensureVisible(result);
+      await tester.pumpAndSettle();
+      final resultsOffset = scrollFor(tester).offset;
+      expect(resultsOffset, greaterThan(100));
+      await tester.tap(result);
+      await tester.pumpAndSettle();
+      expect(keyed('skillDetailV2_$skill'), findsOneWidget);
+      expect(scrollFor(tester).offset, 0);
+      await tapKey(tester, 'skillTreeV2AppBarBackButton');
+      expect(tester.widget<TextField>(field).controller!.text, 'a');
+      expect(scrollFor(tester).offset, closeTo(resultsOffset, 1));
+      expect(result.hitTestable(), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(field, findsNothing);
+      expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
+    },
+  );
+
+  for (final reading in [false, true]) {
+    testWidgets(
+      'The ${reading ? "lesson" : "family list"} retains its scroll position '
+      'across 1180 → 1179 → 1180',
+      (tester) async {
+        const wide = Size(1180, 590);
+        await mountTree(tester, wide);
+        if (reading) {
+          await openLeading(tester);
+        } else {
+          await tapKey(tester, 'skillTreeV2Realm_Mounted');
+        }
+        final splitKey = reading ? 'skillTreeV2DetailScroll' : 'skillTreeV2ListScroll';
+        final offset = reading ? 225.0 : 160.0;
+        scrollFor(tester, splitKey).jumpTo(offset);
+        await tester.pumpAndSettle();
+        expect(scrollFor(tester, splitKey).offset, closeTo(offset, 1));
+        tester.view.physicalSize = const Size(1179, 590);
+        await tester.pumpAndSettle();
+        expect(keyed(splitKey), findsNothing);
+        expect(scrollFor(tester).offset, closeTo(offset, 1));
+
+        // Use a fresh offset to catch accidentally restoring the old desktop
+        // controller's position instead of the current single-pane position.
+        scrollFor(tester).jumpTo(offset / 2);
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = wide;
+        await tester.pumpAndSettle();
+        expect(scrollFor(tester, splitKey).offset, closeTo(offset / 2, 1));
+        expect(find.byType(SkillDetailV2Panel), reading ? findsOneWidget : findsNothing);
+        if (reading) {
+          await tapKey(tester, 'desktopTopNavBackButton');
+          expect(keyed('skillCard_rider.in_hand.leading'), findsOneWidget);
+          expect(find.byType(SkillDetailV2Panel), findsNothing);
+        }
+      },
+    );
+  }
+
+  testWidgets('Search Back restores a split lesson and its category', (tester) async {
+    await mountTree(tester, const Size(1440, 900));
+    await openLeading(tester);
+    const search = 'skillTreeV2AppBarSearchButton';
+    const back = 'desktopTopNavBackButton';
+    final leading = keyed('skillDetailV2_rider.in_hand.leading');
+    await tapKey(tester, search);
+    await tapKey(tester, back);
+    expect(leading, findsOneWidget);
+    expect(keyed('skillTreeV2SearchField'), findsNothing);
+
+    await tapKey(tester, 'skillTreeV2Realm_Mounted');
+    await tapKey(tester, search);
+    await tester.enterText(keyed('skillTreeV2SearchField'), 'Trot');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'skillCard_rider.mounted.trot');
+    expect(keyed('skillDetailV2_rider.mounted.trot'), findsOneWidget);
+    expect(find.byType(DesktopCategorySwitchStrip), findsNothing);
+    await tapKey(tester, back);
+    expect(keyed('skillCard_rider.mounted.trot'), findsOneWidget);
+    await tapKey(tester, back);
+    expect(leading, findsOneWidget);
+    expect(keyed('skillTreeV2ReturnToSkillCategory'), findsOneWidget);
+    await tapKey(tester, back);
+    expect(keyed('skillCard_rider.in_hand.leading'), findsOneWidget);
+    expect(find.byType(SkillDetailV2Panel), findsNothing);
+  });
+
+  testWidgets('A stale activity selection cannot change a linked lesson or URL', (tester) async {
+    const location = '/SkillTree?skillId=rider.mounted.travers&level=Advanced';
+    final router = await mountTree(tester, const Size(390, 844), location: location);
+    final reader = find.byType(SkillDetailV2Panel);
+    final cubit = tester.element(reader).read<SkillTreeV2Cubit>();
+    final before = cubit.state;
+    expect(before.selectedSkillId, 'rider.mounted.travers');
+    expect(keyed('skillTreeV2AppBarOverflowMenu'), findsNothing);
+    expect(keyed('skillTreeV2ShareSkill'), findsOneWidget);
+    cubit.selectActivity('driving');
+    await tester.pumpAndSettle();
+    expect(cubit.state.selectedSkillId, before.selectedSkillId);
+    expect(cubit.state.effectiveSelectedLevel, before.effectiveSelectedLevel);
+    expect(cubit.state.subject, before.subject);
+    expect(router.routeInformationProvider.value.uri, Uri.parse(location));
+  });
+
+  testWidgets('An immediate Back cancels the flight without an extra history step', (tester) async {
+    await mountTree(tester, const Size(390, 844));
+    await tester.tap(keyed('skillTreeV2Realm_Mounted'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(keyed('moving_category:Mounted'), findsOneWidget);
+    await tester.tap(keyed('skillTreeV2AppBarBackButton'));
+    await tester.pumpAndSettle();
+    expect(keyed('moving_category:Mounted'), findsNothing);
+    expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
+    await tapKey(tester, 'skillTreeV2AppBarBackButton');
+    expect(keyed('stubProfileHome'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A direct skill URL replaces an active local history entry', (tester) async {
+    final router = await mountTree(tester, const Size(390, 844));
+    await openLeading(tester);
+    router.go('/SkillTree?skillId=rider.husbandry.grooming');
+    await tester.pumpAndSettle();
+    expect(keyed('skillDetailV2_rider.husbandry.grooming'), findsOneWidget);
+    expect(keyed('skillDetailV2_rider.in_hand.leading'), findsNothing);
+    await tapKey(tester, 'skillTreeV2AppBarBackButton');
+    expect(keyed('stubProfileHome'), findsOneWidget);
+  });
+
+  testWidgets('Search from My Skills returns to the same profile list', (tester) async {
+    await mountTree(tester, const Size(1440, 900), learningTrot: true);
+    await tapKey(tester, 'skillTreeV2MySkillsButton');
+    final myTrot = keyed('mySkillCard_rider.mounted.trot');
+    expect(myTrot, findsOneWidget);
+    await tapKey(tester, 'skillTreeV2AppBarSearchButton');
+    await tester.enterText(keyed('skillTreeV2SearchField'), 'Leading');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'skillCard_rider.in_hand.leading');
+    expect(keyed('skillDetailV2_rider.in_hand.leading'), findsOneWidget);
+    await tapKey(tester, 'desktopTopNavBackButton');
+    expect(keyed('skillCard_rider.in_hand.leading'), findsOneWidget);
+    await tapKey(tester, 'desktopTopNavBackButton');
+    expect(myTrot, findsOneWidget);
+    expect(keyed('skillTreeV2SearchField'), findsNothing);
+  });
+
+  testWidgets('Continue practicing returns to the gallery after switching tabs and resizing', (tester) async {
+    await mountTree(tester, const Size(1440, 900), learningTrot: true);
+    await tapKey(tester, 'skillTreeV2ContinuePracticing');
+    await tester.tap(find.text('Resources'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skill Tree'));
+    await tester.pumpAndSettle();
+    expect(keyed('skillDetailV2_rider.mounted.trot'), findsOneWidget);
+    await tapKey(tester, 'skillTreeV2AppBarBackButton');
+    expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
+    expect(find.byType(SkillFamilyListV2), findsNothing);
+  });
+
+  testWidgets(
     'Desktop >= 1180 workspace split keeps open skill stable when browsing other categories '
     'while direct open uses centered 700px single column and resizes cleanly across breakpoints',
     (tester) async {
-      final repo = buildRepo(
-        progress: {
-          'rider:$_riderEmail': {
-            'rider.mounted.trot': const SkillProgressRecord(
-              skillId: 'rider.mounted.trot',
-              subject: SkillSubject.rider,
-              levels: {
-                DifficultyState.Introductory: LevelProgress(
-                  state: LevelState.LEARNING,
-                ),
-              },
-            ),
-          },
-        },
-      );
-      final appCubit = buildAppCubit(_riderAppState());
-      final harness = _createShellHarness(appCubit: appCubit, repository: repo, settings: settings);
-      await harness.mount(const Size(1440, 900), tester);
+      await mountTree(tester, const Size(1440, 900), learningTrot: true);
 
       // Direct entry via Continue practicing opens single 700px reader without left rail.
       await tester.tap(find.byKey(const Key('skillTreeV2ContinuePracticing')));
@@ -530,4 +731,123 @@ void main() {
       expect(find.byKey(const Key('skillTreeV2Realm_Husbandry')), findsNothing);
     },
   );
+
+  testWidgets(
+    'In-app skill links restore each actual caller on phone and system Back',
+    (tester) async {
+      const firstCaller = '/Resources?sort=recent';
+      const secondCaller = '/Dictionary/grooming?topic=care';
+      const id = 'rider.husbandry.grooming';
+      final router = await mountTree(
+        tester,
+        const Size(390, 844),
+        location: firstCaller,
+      );
+
+      SkillTreePage.openSkill(router, id);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('skillDetailV2_$id')), findsOneWidget);
+      expect(router.state.uri.toString(), '/SkillTree?skillId=$id');
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), firstCaller);
+      expect(find.byKey(const Key('stubResources')), findsOneWidget);
+
+      // A fresh call for the same skill must replace the old return target.
+      router.go('/Dictionary');
+      await tester.pumpAndSettle();
+      unawaited(router.push<void>(secondCaller));
+      await tester.pumpAndSettle();
+      SkillTreePage.openSkill(router, id);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('skillDetailV2_$id')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), secondCaller);
+      expect(find.byKey(const Key('stubDictionaryTerm')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('stubDictionary')), findsOneWidget);
+    },
+  );
+
+  testWidgets('A Dictionary term pushed above Skill Tree is still the caller', (
+    tester,
+  ) async {
+    final router = await mountTree(tester, const Size(390, 844));
+    unawaited(router.push<void>('/Dictionary/grooming'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stubDictionaryTerm')), findsOneWidget);
+    SkillTreePage.openSkill(router, 'rider.husbandry.grooming');
+    await tester.pumpAndSettle();
+    expect(find.byType(SkillDetailV2Panel), findsOneWidget);
+    await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stubDictionaryTerm')), findsOneWidget);
+  });
+
+  testWidgets('A read-only Horse link from Resources keeps the real caller', (
+    tester,
+  ) async {
+    final router = await mountTree(
+      tester,
+      const Size(1440, 900),
+      location: '/Resources',
+    );
+    SkillTreePage.openSkill(router, 'horse.mounted.sidepass');
+    await tester.pumpAndSettle();
+    final reader = tester.widget<SkillDetailV2Panel>(find.byType(SkillDetailV2Panel));
+    expect(reader.state.loadedProfileKey, 'horse:none');
+    expect(reader.canSelfAssess, isFalse);
+    expect(reader.canVerify, isFalse);
+    expect(find.text('Browsing Horse Skills'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stubResources')), findsOneWidget);
+  });
+
+  testWidgets('A cold skill URL has no in-app return target', (tester) async {
+    await mountTree(
+      tester,
+      const Size(390, 844),
+      location: '/SkillTree?skillId=rider.husbandry.grooming',
+    );
+    expect(find.byType(SkillDetailV2Panel), findsOneWidget);
+    await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stubProfileHome')), findsOneWidget);
+  });
+
+  for (final fromSearch in [true, false]) {
+    testWidgets(
+      'Desktop skill link discards stale ${fromSearch ? "Search" : "My Skills"} history',
+      (tester) async {
+        final router = await mountTree(
+          tester,
+          const Size(1440, 900),
+          learningTrot: true,
+        );
+        final search = find.byKey(const Key('skillTreeV2SearchField'));
+        if (fromSearch) {
+          await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
+          await tester.pumpAndSettle();
+          await tester.enterText(search, 'Leading');
+        } else {
+          await tester.tap(find.byKey(const Key('skillTreeV2MySkillsButton')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('mySkillCard_rider.mounted.trot')));
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Resources'));
+        await tester.pumpAndSettle();
+        SkillTreePage.openSkill(router, 'rider.husbandry.grooming');
+        await tester.pumpAndSettle();
+        expect(search, findsNothing);
+        expect(find.byKey(const Key('skillDetailV2_rider.husbandry.grooming')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('desktopTopNavBackButton')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('stubResources')), findsOneWidget);
+      },
+    );
+  }
 }

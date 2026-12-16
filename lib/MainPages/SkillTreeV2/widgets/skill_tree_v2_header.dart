@@ -60,7 +60,10 @@ class SkillTreeV2Header extends StatelessWidget {
 
     final selectedActivity = state.selectedActivity;
     final showActivityPill =
-        selectedActivity != null && isBrowseMode && state.searchQuery.isEmpty;
+        selectedActivity != null &&
+        isBrowseMode &&
+        state.browseStep != SkillTreeV2BrowseStep.skill &&
+        state.searchQuery.isEmpty;
 
     if (!showSubjectHeader && !isBrowsingHorseSkills && !showActivityPill) {
       return const SizedBox.shrink();
@@ -306,8 +309,7 @@ class _ActiveActivityPill extends StatelessWidget {
         ),
         TextButton.icon(
           key: const Key('skillTreeV2ActivityDictionaryLink'),
-          onPressed: () =>
-              context.push('/Dictionary?activity=${activity.id}'),
+          onPressed: () => context.push('/Dictionary?activity=${activity.id}'),
           icon: const Icon(Icons.menu_book_outlined, size: 16),
           label: const Text('Related terms'),
         ),

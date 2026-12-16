@@ -107,8 +107,17 @@ void main() {
         );
         final families = await hybrid.fetchFamilies();
         final skills = await hybrid.fetchSkills();
-        expect(families.length, 33);
-        expect(skills.length, 118);
+        final bundle = await const AssetCurriculumV2Loader().loadInMemoryStore();
+        expect(families, isNotEmpty);
+        expect(skills, isNotEmpty);
+        expect(
+          families.map((f) => f.id),
+          unorderedEquals((await bundle.fetchFamilies()).map((f) => f.id)),
+        );
+        expect(
+          skills.map((s) => s.id),
+          unorderedEquals((await bundle.fetchSkills()).map((s) => s.id)),
+        );
       },
     );
 

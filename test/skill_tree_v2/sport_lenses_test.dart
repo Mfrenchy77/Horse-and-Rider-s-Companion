@@ -15,6 +15,7 @@ import 'package:horseandriderscompanion/MainPages/Dictionary/dictionary_reposito
 import 'package:horseandriderscompanion/MainPages/Dictionary/term_of_the_week_repository.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v2_loader.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_calculator.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_models.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport_lens_repository.dart';
@@ -686,6 +687,158 @@ void main() {
       },
     );
 
+    test(
+      'Search suspends Trail Riding, returns to results, then restores the filtered family',
+      () async {
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(
+            store: InMemorySkillTreeV2Store(families: families, skills: skills),
+          ),
+        );
+        addTearDown(cubit.close);
+        await cubit.initialize(initialActivityId: 'trail_riding');
+        final walk = skills.firstWhere((s) => s.id == 'rider.mounted.walk');
+        cubit
+          ..selectRealm(SkillCategory.Mounted)
+          ..toggleFamilyExpanded(walk.familyId);
+        final before = cubit.state;
+        expect(
+          before.visibleSkills.map((s) => s.id),
+          isNot(contains('rider.mounted.piaffe')),
+        );
+
+        cubit.setSearchQuery('Piaffe');
+        expect(cubit.state.selectedActivityId, 'trail_riding');
+        expect(cubit.state.selectedActivity, isNull);
+        expect(
+          cubit.state.visibleSkills.map((s) => s.id),
+          contains('rider.mounted.piaffe'),
+        );
+        expect(
+          cubit.state.visibleSkills.every(
+            (s) => s.subject == SkillSubject.rider,
+          ),
+          isTrue,
+        );
+        expect(cubit.state.selectedSkill, isNull);
+        final results = cubit.state;
+        cubit
+          ..selectActivity('dressage')
+          ..selectSkill(
+            'rider.mounted.piaffe',
+            level: DifficultyState.Advanced,
+          );
+        expect(cubit.state.effectiveSelectedLevel, DifficultyState.Advanced);
+        expect(cubit.state.selectedActivity, isNull);
+        cubit.closeDirectSkill();
+        expect(cubit.state, results);
+        cubit.setSearchQuery('');
+        expect(cubit.state, before);
+
+        cubit.clearRealm();
+        expect(cubit.state.selectedActivity?.id, 'trail_riding');
+        // A fresh explicit skill request can intentionally leave the filter.
+        cubit.selectSkill('rider.mounted.piaffe');
+        expect(cubit.state.selectedActivityId, isNull);
+        expect(cubit.state.selectedSkill?.id, 'rider.mounted.piaffe');
+      },
+    );
+
+    test(
+      'a filtered category cannot reopen a hidden family when resized',
+      () async {
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(
+            store: InMemorySkillTreeV2Store(families: families, skills: skills),
+          ),
+        );
+        addTearDown(cubit.close);
+        await cubit.initialize();
+        const family = 'rider.mounted.lateral_movements';
+        cubit
+          ..selectRealm(SkillCategory.Mounted)
+          ..toggleFamilyExpanded(family)
+          ..clearRealm()
+          ..selectActivity('trail_riding')
+          ..selectRealm(SkillCategory.Mounted);
+        expect(cubit.state.visibleSkills, isNotEmpty);
+        expect(cubit.state.expandedFamilyIds, isEmpty);
+        cubit
+          ..clearRealm(clearActivity: true)
+          ..selectRealm(SkillCategory.Mounted);
+        expect(cubit.state.expandedFamilyIds, {family});
+      },
+    );
+
+    test(
+      'a late activity picker cannot replace an open lesson or its level',
+      () async {
+        final cubit = SkillTreeV2Cubit(
+          repository: SkillTreeV2Repository(
+            store: InMemorySkillTreeV2Store(families: families, skills: skills),
+          ),
+        );
+        addTearDown(cubit.close);
+        await cubit.initialize();
+        final piaffe = skills.firstWhere((s) => s.id == 'rider.mounted.piaffe');
+        cubit.openSkillInExplore(piaffe, level: DifficultyState.Advanced);
+        final lesson = cubit.state;
+        cubit.selectActivity('trail_riding');
+        expect(cubit.state, lesson);
+      },
+    );
+
+    for (final mode in [
+      SkillTreeV2ViewMode.summary,
+      SkillTreeV2ViewMode.matrix,
+    ]) {
+      test(
+        '$mode restores Trail Riding after a lesson outside the activity and nested Search',
+        () async {
+          final cubit = SkillTreeV2Cubit(
+            repository: SkillTreeV2Repository(
+              store: InMemorySkillTreeV2Store(
+                families: families,
+                skills: skills,
+              ),
+            ),
+          );
+          addTearDown(cubit.close);
+          await cubit.initialize(initialActivityId: 'trail_riding');
+          final piaffe = skills.firstWhere(
+            (s) => s.id == 'rider.mounted.piaffe',
+          );
+          final landing = cubit.state;
+          cubit.setViewMode(mode);
+          final profile = cubit.state;
+          cubit.openSkillInExplore(piaffe, level: DifficultyState.Advanced);
+          final lesson = cubit.state;
+          expect(lesson.selectedActivity, isNull);
+          expect(lesson.selectedSkillId, piaffe.id);
+          expect(lesson.effectiveSelectedLevel, DifficultyState.Advanced);
+          cubit
+            ..setSearchQuery('walk')
+            ..selectSkill('rider.mounted.walk')
+            ..closeDirectSkill()
+            ..setSearchQuery('');
+          expect(cubit.state, lesson);
+          cubit.closeDirectSkill();
+          expect(cubit.state, profile);
+          cubit.setViewMode(SkillTreeV2ViewMode.browse);
+          expect(cubit.state, landing);
+
+          // External links are new requests, even if opened over My Skills.
+          cubit
+            ..setViewMode(mode)
+            ..openSkillInExplore(piaffe, externalLink: true)
+            ..closeDirectSkill();
+          expect(cubit.state.viewMode, SkillTreeV2ViewMode.browse);
+          expect(cubit.state.selectedActivityId, isNull);
+          expect(cubit.state.browseStep, SkillTreeV2BrowseStep.landing);
+        },
+      );
+    }
+
     testWidgets(
       'raw persisted BOGUS/missing states fail closed through SkillProgressRecord.fromMap -> cubit -> cache re-entry -> RidingMixCard',
       (tester) async {
@@ -950,45 +1103,6 @@ void main() {
         await tester.ensureVisible(dictionaryButton);
         await tester.tap(dictionaryButton);
         expect(dictionaryActivityId, 'hunter_jumper');
-      },
-    );
-
-    test(
-      'F1 regression: activity search selects only from activity-filtered pool and preserves explicit deep-link clearing',
-      () async {
-        final store = await const AssetCurriculumV2Loader().loadInMemoryStore();
-        final cubit = SkillTreeV2Cubit(
-          repository: SkillTreeV2Repository(store: store),
-        );
-        addTearDown(cubit.close);
-        await cubit.initialize(initialActivityId: 'trail_riding');
-        cubit
-          ..selectActivity('trail_riding')
-          ..selectSkill('rider.mounted.walk');
-        expect(cubit.state.selectedActivityId, 'trail_riding');
-
-        // Searching an out-of-activity skill clears selection without dropping filter.
-        cubit.setSearchQuery('Piaffe');
-        expect(cubit.state.selectedActivityId, 'trail_riding');
-        expect(cubit.state.visibleSkills, isEmpty);
-        expect(cubit.state.selectedSkill, isNull);
-
-        // Switching to Dressage while the query is active selects Piaffe cleanly.
-        cubit.selectActivity('dressage');
-        expect(cubit.state.selectedActivityId, 'dressage');
-        expect(cubit.state.selectedSkill?.id, 'rider.mounted.piaffe');
-
-        // Clearing search keeps a valid Dressage selection.
-        cubit.setSearchQuery('');
-        expect(cubit.state.selectedActivityId, 'dressage');
-        expect(cubit.state.selectedSkill, isNotNull);
-
-        // Explicit out-of-activity skill selection still clears the activity filter.
-        cubit
-          ..selectActivity('trail_riding')
-          ..selectSkill('rider.mounted.piaffe');
-        expect(cubit.state.selectedActivityId, isNull);
-        expect(cubit.state.selectedSkill?.id, 'rider.mounted.piaffe');
       },
     );
 
