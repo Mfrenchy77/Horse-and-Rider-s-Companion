@@ -196,7 +196,7 @@ void main() {
           find.byKey(const Key('skillTreeV2AppBarOverflowMenu')),
           findsOneWidget,
         );
-        await tester.tap(find.byKey(const Key('categorySlot_rider_Husbandry')));
+        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
         await tester.pumpAndSettle();
 
         // Empty My Suggestions dialog should be compact.
@@ -249,6 +249,10 @@ void main() {
         const searchKey = Key('skillTreeV2SearchField');
         const suggestKey = Key('skillTreeV2SuggestFromSearch');
         expect(find.byKey(suggestKey), findsNothing);
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(find.byKey(searchKey), 'Unlisted arena term');
         await tester.pumpAndSettle();
         expect(find.text('No matching skills'), findsOneWidget);
@@ -398,6 +402,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('skillTreeV2SearchField')),
         'Unlisted arena term',
@@ -464,6 +470,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'Unlisted horse term',
@@ -577,7 +587,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('categorySlot_rider_Husbandry')));
+      await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Test Family'));
       await tester.pumpAndSettle();

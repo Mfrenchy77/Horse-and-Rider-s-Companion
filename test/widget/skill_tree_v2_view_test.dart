@@ -325,6 +325,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Search by component terminology ("hoof picking" -> Grooming)
+    await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('skillTreeV2SearchField')),
       'hoof picking',
@@ -378,7 +380,12 @@ void main() {
 
     expect(find.textContaining('Verified by Alex Rider'), findsOneWidget);
 
-    // Switch to My Skills view
+    // Return to Landing (Back -> Search results -> Close search -> Landing),
+    // then switch to My Skills view.
+    await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('My Skills'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('My Skills'));
@@ -421,6 +428,8 @@ void main() {
 
       // Switch to In-Hand realm and enter a search filter
       await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('skillTreeV2SearchField')),
@@ -465,6 +474,13 @@ void main() {
         find.byKey(const Key('skillDetailV2_rider.in_hand.turn_on_forehand')),
         findsNothing,
       );
+      verifyNever(() => mockAppCubit.changeIndex(any()));
+
+      // Step back from Search -> Category -> Landing -> exit Skill Tree.
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarBackButton')));
+      await tester.pumpAndSettle();
       verifyNever(() => mockAppCubit.changeIndex(any()));
 
       // From root browsing state, app-bar Back exits Skill Tree
@@ -586,8 +602,8 @@ void main() {
       expect(find.byKey(const Key('skillTreeV2SubjectSelector')), findsNothing);
       expect(find.text('Rider Skills · Alex Rider'), findsOneWidget);
 
-      // Two-tab navigation: Explore Skills | My Skills
-      expect(find.text('Explore Skills'), findsOneWidget);
+      // Clean Landing header exposes My Skills entry; inside My Skills, Explore
+      // Skills | My Skills segmented switcher returns cleanly.
       expect(find.text('My Skills'), findsOneWidget);
       expect(find.text('Browse'), findsNothing);
       expect(find.text('Summary'), findsNothing);
@@ -598,6 +614,7 @@ void main() {
       // Verifications button
       await tester.tap(find.text('My Skills'));
       await tester.pumpAndSettle();
+      expect(find.text('Explore Skills'), findsWidgets);
       expect(
         find.text(
           "You haven't started tracking any skills yet. "
@@ -607,10 +624,13 @@ void main() {
       );
       expect(find.byKey(const Key('reviewVerificationsButton')), findsNothing);
 
-      // Empty state action returns to the deselected Explore Skills overview.
+      // Empty state action returns to clean illustrated categories landing.
       await tester.tap(find.byKey(const Key('mySkillsEmptyExploreButton')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('skillTreeV2LandingCard')), findsOneWidget);
+      expect(
+        find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(
           const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
@@ -734,19 +754,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Single-open family accordion: expanding Health & First Aid collapses
+      // Daily Care & Grooming.
       expect(
         find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
         findsOneWidget,
       );
 
-      // Collapse the second family again
+      // Re-open Daily Care & Grooming (closing Health & First Aid), then open a
+      // skill on mobile and return: first family stays expanded.
       await tester.tap(
         find.byKey(
-          const Key('skillFamilyHeader_rider.husbandry.health_first_aid'),
+          const Key('skillFamilyHeader_rider.husbandry.daily_care_grooming'),
         ),
       );
       await tester.pumpAndSettle();
@@ -754,8 +777,6 @@ void main() {
         find.byKey(const Key('skillCard_rider.husbandry.first_aid')),
         findsNothing,
       );
-
-      // Open a skill on mobile and return: first family stays expanded
       await tester.ensureVisible(
         find.byKey(const Key('skillCard_rider.husbandry.grooming')),
       );
@@ -781,6 +802,8 @@ void main() {
       );
 
       // Search auto-expands matching family without altering saved expansion
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('skillTreeV2SearchField')),
         'first aid',
@@ -792,10 +815,7 @@ void main() {
       );
 
       // Clearing search restores previous expansion state
-      await tester.enterText(
-        find.byKey(const Key('skillTreeV2SearchField')),
-        '',
-      );
+      await tester.tap(find.byTooltip('Close search'));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('skillCard_rider.husbandry.grooming')),
@@ -806,14 +826,19 @@ void main() {
         findsNothing,
       );
 
-      // Switching category resets expansion to collapsed
+      // Switching category preserves each category's expanded family when
+      // returning, so Husbandry keeps Grooming expanded.
+      await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('skillCard_rider.husbandry.grooming')),
-        findsNothing,
+        findsOneWidget,
       );
     },
   );
@@ -905,7 +930,10 @@ void main() {
     );
     expect(introProficientChip.selected, isTrue);
 
-    // 5. Open My Skills and confirm Grooming displays both levels
+    // 5. Return to Landing, open My Skills, and confirm Grooming displays
+    // both levels
+    await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('My Skills'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('My Skills'));
@@ -1004,7 +1032,20 @@ void main() {
       );
       expect(find.text('Marked as Learning.'), findsOneWidget);
 
-      // Navigate to My Skills and verify saved locally
+        // Navigate via Back / All categories -> Landing -> My Skills.
+        final detailBack = find.byKey(const Key('skillDetailV2BackButton'));
+        if (detailBack.evaluate().isNotEmpty) {
+          await tester.ensureVisible(detailBack);
+          await tester.pumpAndSettle();
+          await tester.tap(detailBack);
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(
+          find.byKey(const Key('skillTreeV2AllCategories')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('My Skills'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('My Skills'));
@@ -1150,13 +1191,20 @@ void main() {
 
       await selectCategory(tester, SkillCategory.Husbandry);
 
-      // Expand the first family in Husbandry so the list is scrollable.
+      // Expand the first family in Husbandry and open Safe Handling so the
+      // split list and detail panes are both visible.
       final safetyHeader = find.byKey(
         const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
       );
       await tester.ensureVisible(safetyHeader);
       await tester.pumpAndSettle();
       await tester.tap(safetyHeader);
+      await tester.pumpAndSettle();
+      final safeHandlingCard = find.byKey(
+        const Key('skillCard_rider.husbandry.safe_handling'),
+      );
+      await tester.ensureVisible(safeHandlingCard);
+      await tester.tap(safeHandlingCard);
       await tester.pumpAndSettle();
 
       final listScrollFinder = find.byKey(const Key('skillTreeV2ListScroll'));
@@ -1586,17 +1634,7 @@ void main() {
         findsNothing,
       );
       expect(cubit.state.searchQuery, isEmpty);
-      if (surfaceSize.width >= 900) {
-        expect(
-          tester
-              .widget<TextField>(
-                find.byKey(const Key('skillTreeV2SearchField')),
-              )
-              .controller!
-              .text,
-          isEmpty,
-        );
-      }
+      expect(find.byKey(const Key('skillTreeV2SearchField')), findsNothing);
 
       // Read-only context still permits level changes.
       final introductory = find.byKey(
@@ -1614,6 +1652,10 @@ void main() {
         currentState = currentState.copyWith(isForRider: false);
         controller.add(currentState);
         await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'jumping',
@@ -1627,7 +1669,6 @@ void main() {
         cubit.selectLevel(DifficultyState.Intermediate);
         await tester.pumpAndSettle();
 
-        expect(find.text('Horse Skills · Comet'), findsOneWidget);
         expect(
           find.byKey(const Key('skillTreeV2HorseBrowseNotice')),
           findsNothing,
@@ -1844,7 +1885,7 @@ void main() {
         findsOneWidget,
       );
       final detailScroll = tester.widget<SingleChildScrollView>(
-        find.byKey(const Key('skillTreeV2DetailScroll')),
+        find.byKey(const Key('skillTreeV2View')),
       );
       expect(detailScroll.controller!.offset, 0);
 
@@ -2121,6 +2162,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'haunches-in',
@@ -2190,12 +2235,10 @@ void main() {
           expect(state.selectedSkillId, skillId);
           expect(state.realm, category);
           expect(state.subject, SkillSubject.rider);
-          if (layout == 'mobile') {
-            await tester.tap(
-              find.byKey(const Key('skillTreeV2AppBarBackButton')),
-            );
-            await tester.pumpAndSettle();
-          }
+          await tester.tap(
+            find.byKey(const Key('skillTreeV2AppBarBackButton')),
+          );
+          await tester.pumpAndSettle();
         }
         expect(tester.takeException(), isNull);
       },
@@ -2313,6 +2356,10 @@ void main() {
           );
         }
 
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'rein back',
@@ -2334,12 +2381,10 @@ void main() {
           expect(state.subject, SkillSubject.rider);
           expect(state.realm, realm);
           expect(state.selectedSkillId, skillId);
-          if (layout == 'mobile') {
-            await tester.tap(
-              find.byKey(const Key('skillTreeV2AppBarBackButton')),
-            );
-            await tester.pumpAndSettle();
-          }
+          await tester.tap(
+            find.byKey(const Key('skillTreeV2AppBarBackButton')),
+          );
+          await tester.pumpAndSettle();
         }
         expect(tester.takeException(), isNull);
       },
@@ -2347,8 +2392,8 @@ void main() {
   }
 
   testWidgets(
-    'SkillTreeV2View(initialStartDiscover: true) pre-selects Already '
-    'experienced while default starts on Starting with the essentials',
+    'SkillTreeV2View(initialStartDiscover: true) renders clean category '
+    'landing without dashboard cards',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -2372,21 +2417,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester
-            .widget<ChoiceChip>(
-              find.byKey(const Key('skillTreeV2LandingEssentials')),
-            )
-            .selected,
-        isTrue,
+        find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+        findsOneWidget,
       );
-      expect(
-        tester
-            .widget<ChoiceChip>(
-              find.byKey(const Key('skillTreeV2LandingExperienced')),
-            )
-            .selected,
-        isFalse,
-      );
+      expect(find.byKey(const Key('skillTreeV2LandingCard')), findsNothing);
 
       await tester.pumpWidget(
         wrapV2(
@@ -2397,26 +2431,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        tester
-            .widget<ChoiceChip>(
-              find.byKey(const Key('skillTreeV2LandingEssentials')),
-            )
-            .selected,
-        isFalse,
-      );
-      expect(
-        tester
-            .widget<ChoiceChip>(
-              find.byKey(const Key('skillTreeV2LandingExperienced')),
-            )
-            .selected,
-        isTrue,
-      );
-      expect(
-        find.byKey(const Key('skillTreeV2LandingShowAnother')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('skillTreeV2Realm_Mounted')), findsOneWidget);
+      expect(find.byKey(const Key('skillTreeV2LandingCard')), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

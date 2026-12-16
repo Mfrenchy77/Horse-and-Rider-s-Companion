@@ -171,12 +171,12 @@ void main() {
         discoverUri.queryParameters[SkillTreePage.startQueryParam],
         SkillTreePage.startDiscoverValue,
       );
-      final experiencedChip = tester.widget<ChoiceChip>(
-        find.byKey(const Key('skillTreeV2LandingExperienced')),
-      );
-      expect(experiencedChip.selected, isTrue);
       expect(
-        find.byKey(const Key('skillTreeV2LandingShowAnother')),
+        find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('skillTreeV2Realm_Mounted')),
         findsOneWidget,
       );
 

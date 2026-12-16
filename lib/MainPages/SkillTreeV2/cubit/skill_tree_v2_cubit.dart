@@ -34,9 +34,16 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   final Map<String, _ProfileSkillCache> _profileCache = {};
   final Map<String, Future<void>> _inFlightProfileLoads = {};
   String? _activeProfileRequestKey;
-  final Map<(SkillSubject, SkillCategory), (String skillId, DifficultyState?)>
-  _lastSelectionByRealm = {};
-  ({SkillCategory? realm, String? skillId, DifficultyState? level})?
+  final Map<(SkillSubject, SkillCategory), String> _lastExpandedFamilyByRealm =
+      {};
+  ({
+    SkillTreeV2BrowseStep browseStep,
+    SkillTreeV2SkillOrigin? skillOrigin,
+    SkillCategory? realm,
+    String? skillId,
+    DifficultyState? level,
+    Set<String> expandedFamilyIds,
+  })?
   _selectionBeforeSearch;
 
   SkillTreeV2Store get store => repository.store;
@@ -60,12 +67,15 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   }) async {
     final subject = initialSubject ?? state.subject;
     _selectionBeforeSearch = null;
+    _lastExpandedFamilyByRealm.clear();
     emit(
       state.copyWith(
         isLoading: true,
         clearError: true,
         subject: subject,
         clearRealm: true,
+        browseStep: SkillTreeV2BrowseStep.landing,
+        clearSkillOrigin: true,
         selectedActivityId: initialActivityId,
         clearSelectedActivity: initialActivityId == null,
         searchQuery: '',
@@ -295,10 +305,13 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     required String? profileDocId,
   }) async {
     _selectionBeforeSearch = null;
+    _lastExpandedFamilyByRealm.clear();
     emit(
       state.copyWith(
         subject: subject,
         clearRealm: true,
+        browseStep: SkillTreeV2BrowseStep.landing,
+        clearSkillOrigin: true,
         viewMode: SkillTreeV2ViewMode.browse,
         searchQuery: '',
         expandedFamilyIds: const {},
@@ -310,26 +323,41 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     await syncProfile(subject: subject, profileDocId: profileDocId);
   }
 
-  void _rememberRealmSelection() {
-    final realm = state.realm;
-    final skill = state.selectedSkill;
-    if (realm != null &&
-        skill != null &&
-        skill.subject == state.subject &&
-        skill.realm == realm) {
-      _lastSelectionByRealm[(state.subject, realm)] = (
-        skill.id,
-        state.effectiveSelectedLevel,
+  bool _isValidFamilyForRealm(
+    String familyId,
+    SkillSubject subject,
+    SkillCategory realm,
+  ) =>
+      state.families.any(
+        (f) => f.id == familyId && f.subject == subject && f.realm == realm,
+      ) ||
+      state.skills.any(
+        (s) =>
+            s.familyId == familyId &&
+            s.subject == subject &&
+            s.realm == realm,
       );
+
+  void _rememberExpandedFamily() {
+    final realm = state.realm;
+    if (realm == null) return;
+    final current = state.expandedFamilyIds
+        .where((id) => _isValidFamilyForRealm(id, state.subject, realm))
+        .firstOrNull;
+    if (current != null) {
+      _lastExpandedFamilyByRealm[(state.subject, realm)] = current;
     }
   }
 
-  void clearRealm() {
-    if (_selectionBeforeSearch == null) _rememberRealmSelection();
+  void clearRealm({bool clearActivity = false}) {
+    if (_selectionBeforeSearch == null) _rememberExpandedFamily();
     _selectionBeforeSearch = null;
     emit(
       state.copyWith(
         clearRealm: true,
+        browseStep: SkillTreeV2BrowseStep.landing,
+        clearSkillOrigin: true,
+        clearSelectedActivity: clearActivity,
         viewMode: SkillTreeV2ViewMode.browse,
         searchQuery: '',
         expandedFamilyIds: const {},
@@ -340,59 +368,130 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     );
   }
 
-  void selectRealm(SkillCategory realm) {
+  void selectRealm(SkillCategory realm, {bool preserveOpenSkill = false}) {
     if (!state.availableRealms.contains(realm)) return;
-    if (realm == state.realm &&
+    final isAlreadyShowingCategory =
+        !preserveOpenSkill &&
+        realm == state.realm &&
+        state.browseStep == SkillTreeV2BrowseStep.category &&
         state.searchQuery.trim().isEmpty &&
-        state.viewMode == SkillTreeV2ViewMode.browse) {
+        state.viewMode == SkillTreeV2ViewMode.browse &&
+        state.selectedSkillId == null;
+    final isAlreadyShowingSplitCategory =
+        preserveOpenSkill &&
+        realm == state.realm &&
+        state.browseStep == SkillTreeV2BrowseStep.skill &&
+        state.searchQuery.trim().isEmpty &&
+        state.viewMode == SkillTreeV2ViewMode.browse;
+    if (isAlreadyShowingCategory || isAlreadyShowingSplitCategory) {
       return;
     }
-    if (_selectionBeforeSearch == null) _rememberRealmSelection();
+    if (_selectionBeforeSearch == null) _rememberExpandedFamily();
     _selectionBeforeSearch = null;
 
-    CurriculumSkill? nextSkill;
-    DifficultyState? nextLevel;
-    final remembered = _lastSelectionByRealm[(state.subject, realm)];
-    if (remembered != null) {
-      nextSkill = state.skills
-          .where(
-            (s) =>
-                s.id == remembered.$1 &&
-                s.subject == state.subject &&
-                s.realm == realm &&
-                s.status == CurriculumSkillStatus.active,
-          )
-          .firstOrNull;
-      if (nextSkill != null &&
-          remembered.$2 != null &&
-          nextSkill.availableLevels.contains(remembered.$2)) {
-        nextLevel = remembered.$2;
-      }
+    final rememberedFamilyId =
+        _lastExpandedFamilyByRealm[(state.subject, realm)];
+    final hasRememberedFamily =
+        rememberedFamilyId != null &&
+        _isValidFamilyForRealm(rememberedFamilyId, state.subject, realm);
+    final nextExpanded = hasRememberedFamily
+        ? <String>{rememberedFamilyId}
+        : const <String>{};
+
+    if (preserveOpenSkill &&
+        state.browseStep == SkillTreeV2BrowseStep.skill &&
+        state.selectedSkill != null) {
+      emit(
+        state.copyWith(
+          realm: realm,
+          viewMode: SkillTreeV2ViewMode.browse,
+          searchQuery: '',
+          expandedFamilyIds: nextExpanded,
+          clearActionMessage: true,
+        ),
+      );
+      return;
     }
-    nextSkill ??= _firstSkillFor(state.skills, state.subject, realm);
-    nextLevel ??= nextSkill?.availableLevels.firstOrNull;
 
     emit(
       state.copyWith(
         realm: realm,
+        browseStep: SkillTreeV2BrowseStep.category,
+        clearSkillOrigin: true,
         viewMode: SkillTreeV2ViewMode.browse,
         searchQuery: '',
-        expandedFamilyIds: const {},
-        selectedSkillId: nextSkill?.id,
-        selectedLevel: nextLevel,
-        clearSelectedSkill: nextSkill == null,
-        clearSelectedLevel: nextSkill == null,
+        expandedFamilyIds: nextExpanded,
+        clearSelectedSkill: true,
+        clearSelectedLevel: true,
         clearActionMessage: true,
       ),
     );
   }
 
   void toggleFamilyExpanded(String familyId) {
-    final next = Set<String>.from(state.expandedFamilyIds);
-    if (!next.add(familyId)) {
-      next.remove(familyId);
+    final alreadyExpanded = state.expandedFamilyIds.contains(familyId);
+    final next = alreadyExpanded ? const <String>{} : <String>{familyId};
+    final targetRealm =
+        state.realm ??
+        state.families.where((f) => f.id == familyId).firstOrNull?.realm;
+    if (targetRealm != null) {
+      if (alreadyExpanded) {
+        _lastExpandedFamilyByRealm.remove((state.subject, targetRealm));
+      } else {
+        _lastExpandedFamilyByRealm[(state.subject, targetRealm)] = familyId;
+      }
     }
     emit(state.copyWith(expandedFamilyIds: next));
+  }
+
+  /// Closes an open skill reader back to its category family list, preserving
+  /// the expanded family for quick return.
+  void closeSkillToCategory() {
+    final skill = state.selectedSkill;
+    final targetRealm = skill?.realm ?? state.realm;
+    if (skill != null && targetRealm != null) {
+      _lastExpandedFamilyByRealm[(skill.subject, targetRealm)] = skill.familyId;
+    }
+    final rememberedFamilyId = targetRealm == null
+        ? null
+        : _lastExpandedFamilyByRealm[(state.subject, targetRealm)];
+    emit(
+      state.copyWith(
+        browseStep: targetRealm != null
+            ? SkillTreeV2BrowseStep.category
+            : SkillTreeV2BrowseStep.landing,
+        clearSkillOrigin: true,
+        realm: targetRealm,
+        clearRealm: targetRealm == null,
+        expandedFamilyIds: rememberedFamilyId != null
+            ? <String>{rememberedFamilyId}
+            : state.expandedFamilyIds,
+        clearSelectedSkill: true,
+        clearSelectedLevel: true,
+        clearActionMessage: true,
+      ),
+    );
+  }
+
+  /// Returns from a directly opened skill to its originating browsing surface
+  /// (search results or activity overview, keeping query/filter state intact).
+  void closeDirectSkill({bool toLanding = false}) {
+    if (toLanding) {
+      clearRealm();
+      return;
+    }
+    final nextStep = state.realm != null
+        ? SkillTreeV2BrowseStep.category
+        : SkillTreeV2BrowseStep.landing;
+    emit(
+      state.copyWith(
+        browseStep: nextStep,
+        clearSkillOrigin: true,
+        clearSelectedSkill: true,
+        clearSelectedLevel: true,
+        clearActionMessage: true,
+      ),
+    );
   }
 
   void setViewMode(SkillTreeV2ViewMode mode) {
@@ -402,9 +501,17 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
   /// Clears any active skill selection (e.g., when navigating to an unknown
   /// skill URL so a stale previously selected skill does not remain open).
   void clearSelection() {
-    if (state.selectedSkillId == null && state.selectedLevel == null) return;
+    if (state.selectedSkillId == null &&
+        state.selectedLevel == null &&
+        state.browseStep != SkillTreeV2BrowseStep.skill) {
+      return;
+    }
     emit(
       state.copyWith(
+        browseStep: state.realm != null
+            ? SkillTreeV2BrowseStep.category
+            : SkillTreeV2BrowseStep.landing,
+        clearSkillOrigin: true,
         clearSelectedSkill: true,
         clearSelectedLevel: true,
         clearActionMessage: true,
@@ -464,9 +571,20 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
         final nextLevel = keepSelected
             ? state.selectedLevel
             : nextSkill?.availableLevels.firstOrNull;
+        final nextStep = nextSkill != null &&
+                state.browseStep == SkillTreeV2BrowseStep.skill
+            ? SkillTreeV2BrowseStep.skill
+            : (state.realm != null
+                  ? SkillTreeV2BrowseStep.category
+                  : SkillTreeV2BrowseStep.landing);
         emit(
           state.copyWith(
             clearSelectedActivity: true,
+            browseStep: nextStep,
+            skillOrigin: nextStep == SkillTreeV2BrowseStep.skill
+                ? (state.skillOrigin ?? SkillTreeV2SkillOrigin.direct)
+                : null,
+            clearSkillOrigin: nextStep != SkillTreeV2BrowseStep.skill,
             selectedSkillId: nextSkill?.id,
             selectedLevel: nextLevel,
             clearSelectedSkill: nextSkill == null,
@@ -496,19 +614,31 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
               ? mapped
               : mapped.where((s) => s.realm == nextRealm).toList());
     final keepSelected = visible.any((s) => s.id == state.selectedSkillId);
+    final wasViewingSkillOrRestoring =
+        state.browseStep == SkillTreeV2BrowseStep.skill ||
+        (trimmedQuery.isNotEmpty && _selectionBeforeSearch?.realm != null);
     final nextSkill = keepSelected
         ? state.selectedSkill
-        : (trimmedQuery.isNotEmpty && _selectionBeforeSearch?.realm == null)
-        ? null
-        : visible.firstOrNull;
+        : wasViewingSkillOrRestoring
+        ? visible.firstOrNull
+        : null;
     final nextLevel = keepSelected
         ? state.selectedLevel
         : _preferredLevelForSkill(nextSkill, activity);
+    final nextStep = trimmedQuery.isNotEmpty
+        ? SkillTreeV2BrowseStep.landing
+        : (state.browseStep == SkillTreeV2BrowseStep.skill && nextSkill != null)
+        ? SkillTreeV2BrowseStep.skill
+        : (nextRealm != null
+              ? SkillTreeV2BrowseStep.category
+              : SkillTreeV2BrowseStep.landing);
 
     emit(
       state.copyWith(
         selectedActivityId: activity.id,
         viewMode: SkillTreeV2ViewMode.browse,
+        browseStep: nextStep,
+        clearSkillOrigin: nextStep != SkillTreeV2BrowseStep.skill,
         realm: nextRealm,
         clearRealm: nextRealm == null,
         selectedSkillId: nextSkill?.id,
@@ -520,22 +650,62 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     );
   }
 
-  void openSkillInExplore(CurriculumSkill skill, {DifficultyState? level}) {
+  /// Opens a skill from its category family list (enables desktop split view).
+  void openSkillFromCategory(CurriculumSkill skill, {DifficultyState? level}) {
+    if (skill.subject != state.subject) return;
     _selectionBeforeSearch = null;
+    _lastExpandedFamilyByRealm[(skill.subject, skill.realm)] = skill.familyId;
     final activity = state.selectedActivity;
     final clearActivity =
         activity != null &&
         activity.itemForSkill(skill.subject, skill.id) == null;
+    final nextLevel =
+        level ??
+        _preferredLevelForSkill(skill, clearActivity ? null : activity);
     emit(
       state.copyWith(
         subject: skill.subject,
         realm: skill.realm,
         clearSelectedActivity: clearActivity,
         viewMode: SkillTreeV2ViewMode.browse,
+        browseStep: SkillTreeV2BrowseStep.skill,
+        skillOrigin: SkillTreeV2SkillOrigin.category,
+        expandedFamilyIds: {skill.familyId},
+        selectedSkillId: skill.id,
+        selectedLevel: nextLevel,
+        clearSelectedLevel: nextLevel == null,
+        clearActionMessage: true,
+      ),
+    );
+  }
+
+  void openSkillInExplore(
+    CurriculumSkill skill, {
+    DifficultyState? level,
+    SkillTreeV2SkillOrigin origin = SkillTreeV2SkillOrigin.direct,
+  }) {
+    _selectionBeforeSearch = null;
+    _lastExpandedFamilyByRealm[(skill.subject, skill.realm)] = skill.familyId;
+    final activity = state.selectedActivity;
+    final clearActivity =
+        activity != null &&
+        activity.itemForSkill(skill.subject, skill.id) == null;
+    final nextLevel =
+        level ??
+        skill.availableLevels.firstOrNull;
+    emit(
+      state.copyWith(
+        subject: skill.subject,
+        realm: skill.realm,
+        clearSelectedActivity: clearActivity,
+        viewMode: SkillTreeV2ViewMode.browse,
+        browseStep: SkillTreeV2BrowseStep.skill,
+        skillOrigin: origin,
         searchQuery: '',
         expandedFamilyIds: {skill.familyId},
         selectedSkillId: skill.id,
-        selectedLevel: level ?? skill.availableLevels.firstOrNull,
+        selectedLevel: nextLevel,
+        clearSelectedLevel: nextLevel == null,
         clearActionMessage: true,
       ),
     );
@@ -572,17 +742,35 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
       final fallbackSkill = prevInPool
           ? null
           : (nextRealm == null
-                ? (activity != null ? pool.firstOrNull : null)
-                : pool.where((skill) => skill.realm == nextRealm).firstOrNull);
+                ? (activity != null &&
+                          previous.browseStep == SkillTreeV2BrowseStep.skill
+                      ? pool.firstOrNull
+                      : null)
+                : (previous.browseStep == SkillTreeV2BrowseStep.skill
+                      ? pool
+                            .where((skill) => skill.realm == nextRealm)
+                            .firstOrNull
+                      : null));
       final nextSkillId = prevInPool ? previous.skillId : fallbackSkill?.id;
       final nextLevel = prevInPool
           ? previous.level
           : _preferredLevelForSkill(fallbackSkill, activity);
+      final nextStep = nextSkillId != null
+          ? SkillTreeV2BrowseStep.skill
+          : (nextRealm != null
+                ? SkillTreeV2BrowseStep.category
+                : SkillTreeV2BrowseStep.landing);
       emit(
         state.copyWith(
           searchQuery: query,
+          browseStep: nextStep,
+          skillOrigin: nextStep == SkillTreeV2BrowseStep.skill
+              ? (previous.skillOrigin ?? SkillTreeV2SkillOrigin.direct)
+              : null,
+          clearSkillOrigin: nextStep != SkillTreeV2BrowseStep.skill,
           realm: nextRealm,
           clearRealm: nextRealm == null,
+          expandedFamilyIds: previous.expandedFamilyIds,
           selectedSkillId: nextSkillId,
           clearSelectedSkill: nextSkillId == null,
           selectedLevel: nextLevel,
@@ -593,11 +781,14 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     }
 
     if (_selectionBeforeSearch == null) {
-      _rememberRealmSelection();
+      _rememberExpandedFamily();
       _selectionBeforeSearch = (
+        browseStep: state.browseStep,
+        skillOrigin: state.skillOrigin,
         realm: state.realm,
         skillId: state.selectedSkillId,
         level: state.selectedLevel,
+        expandedFamilyIds: state.expandedFamilyIds,
       );
     }
     final matching = pool
@@ -618,6 +809,9 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     emit(
       state.copyWith(
         searchQuery: query,
+        viewMode: SkillTreeV2ViewMode.browse,
+        browseStep: SkillTreeV2BrowseStep.landing,
+        clearSkillOrigin: true,
         selectedSkillId: nextSkill?.id,
         selectedLevel: nextLevel,
         clearSelectedSkill: nextSkill == null,
@@ -626,13 +820,18 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     );
   }
 
-  void selectSkill(String? skillId, {DifficultyState? level}) {
+  void selectSkill(
+    String? skillId, {
+    DifficultyState? level,
+    SkillTreeV2SkillOrigin? origin,
+  }) {
     if (skillId == null) {
-      emit(state.copyWith(clearSelectedSkill: true, clearSelectedLevel: true));
+      clearSelection();
       return;
     }
     final skill = state.skills.where((s) => s.id == skillId).firstOrNull;
     if (skill == null) return;
+    _lastExpandedFamilyByRealm[(skill.subject, skill.realm)] = skill.familyId;
     final activity = state.selectedActivity;
     final clearActivity =
         activity != null &&
@@ -640,12 +839,25 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     final nextLevel = (level != null && skill.availableLevels.contains(level))
         ? level
         : skill.availableLevels.firstOrNull;
+    final resolvedOrigin =
+        origin ??
+        (state.searchQuery.trim().isNotEmpty
+            ? SkillTreeV2SkillOrigin.direct
+            : (state.browseStep == SkillTreeV2BrowseStep.category ||
+                      (state.browseStep == SkillTreeV2BrowseStep.skill &&
+                          state.skillOrigin ==
+                              SkillTreeV2SkillOrigin.category))
+            ? SkillTreeV2SkillOrigin.category
+            : SkillTreeV2SkillOrigin.direct);
     emit(
       state.copyWith(
         subject: skill.subject,
         realm: skill.realm,
         clearSelectedActivity: clearActivity,
         viewMode: SkillTreeV2ViewMode.browse,
+        browseStep: SkillTreeV2BrowseStep.skill,
+        skillOrigin: resolvedOrigin,
+        expandedFamilyIds: {skill.familyId},
         selectedSkillId: skill.id,
         selectedLevel: nextLevel,
         clearActionMessage: true,
@@ -835,23 +1047,5 @@ class SkillTreeV2Cubit extends Cubit<SkillTreeV2State> {
     if (state.actionMessage != null) {
       emit(state.copyWith(clearActionMessage: true));
     }
-  }
-
-  CurriculumSkill? _firstSkillFor(
-    List<CurriculumSkill> skills,
-    SkillSubject subject,
-    SkillCategory realm,
-  ) {
-    final matching =
-        skills
-            .where(
-              (s) =>
-                  s.status == CurriculumSkillStatus.active &&
-                  s.subject == subject &&
-                  s.realm == realm,
-            )
-            .toList()
-          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    return matching.firstOrNull;
   }
 }

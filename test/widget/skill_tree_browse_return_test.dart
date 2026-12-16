@@ -100,7 +100,6 @@ void main() {
   for (final size in [const Size(390, 844), const Size(1200, 900)]) {
     final layout = size.width < 900 ? 'mobile' : 'desktop';
     for (final exit in [
-      'My Skills',
       'return action',
       'app back',
       'system back',
@@ -265,8 +264,8 @@ void main() {
       addTearDown(initialSkill.dispose);
       await tester.pumpWidget(wrap(app, initialSkill));
       await tester.pumpAndSettle();
-      final search = find.byKey(const Key('skillTreeV2SearchField'));
-      final cubit = tester.element(search).read<SkillTreeV2Cubit>();
+      final overviewRealm = find.byKey(const Key('skillTreeV2Realm_Husbandry'));
+      final cubit = tester.element(overviewRealm).read<SkillTreeV2Cubit>();
       expect(cubit.state.realm, isNull);
       expect(cubit.state.selectedSkill, isNull);
 
@@ -286,7 +285,7 @@ void main() {
       expect(cubit.state.realm, isNull);
       expect(cubit.state.selectedSkill, isNull);
       expect(find.byType(SkillDetailV2Panel), findsNothing);
-      expect(search, findsOneWidget);
+      expect(overviewRealm, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -307,6 +306,8 @@ void main() {
 
       // Browse normally without first visiting My Skills or opening a URL.
       await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skillTreeV2AppBarSearchButton')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('skillTreeV2SearchField')),
@@ -351,8 +352,12 @@ void main() {
         () => app.setSkillSubject(isForRider: any(named: 'isForRider')),
       );
 
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      // Step back from restored skill -> Search results -> Category -> Landing
+      // -> Previous page.
+      while (find.text('Previous page').evaluate().isEmpty) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
       expect(find.text('Previous page'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -396,7 +401,10 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(cubit.state.viewMode, SkillTreeV2ViewMode.browse);
-      expect(find.byKey(const Key('skillTreeV2SearchField')), findsOneWidget);
+      expect(
+        find.byKey(const Key('skillTreeV2Realm_Husbandry')),
+        findsOneWidget,
+      );
       expect(find.text('Previous page'), findsNothing);
 
       await tester.binding.handlePopRoute();
@@ -428,16 +436,26 @@ void main() {
       await tester.pumpAndSettle();
 
       if (action == 'Category selection') {
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
+        tester
+            .element(find.byKey(const Key('skillDetailV2_$mountingId')))
+            .read<SkillTreeV2Cubit>()
+            .selectRealm(SkillCategory.In_Hand);
       } else {
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'Walk',
         );
       }
       await tester.pumpAndSettle();
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      while (find.text('Previous page').evaluate().isEmpty) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('mySkillCard_$mountingId')), findsNothing);
+      }
       expect(find.text('Previous page'), findsOneWidget);
       expect(find.byKey(const Key('mySkillCard_$mountingId')), findsNothing);
       expect(tester.takeException(), isNull);

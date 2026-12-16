@@ -6,6 +6,12 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/sport_lenses/sport
 
 enum SkillTreeV2ViewMode { browse, summary, matrix }
 
+/// Progressive-disclosure browsing step in Explore mode (Final Direction D).
+enum SkillTreeV2BrowseStep { landing, category, skill }
+
+/// How the active skill was opened on desktop vs. narrow layouts.
+enum SkillTreeV2SkillOrigin { category, direct }
+
 enum AbilityMatrixFilter { needsReview, verified, allWithActivity }
 
 class SkillTreeV2State extends Equatable {
@@ -20,6 +26,8 @@ class SkillTreeV2State extends Equatable {
     this.sportLensRegistry,
     this.profileLoadStatus = SkillProfileLoadStatus.idle,
     this.viewMode = SkillTreeV2ViewMode.browse,
+    this.browseStep = SkillTreeV2BrowseStep.landing,
+    this.skillOrigin,
     this.matrixFilter = AbilityMatrixFilter.needsReview,
     this.resourceSort = SkillTreeV2ResourceSort.helpfulness,
     this.searchQuery = '',
@@ -44,6 +52,8 @@ class SkillTreeV2State extends Equatable {
   final SportLensRegistry? sportLensRegistry;
   final SkillProfileLoadStatus profileLoadStatus;
   final SkillTreeV2ViewMode viewMode;
+  final SkillTreeV2BrowseStep browseStep;
+  final SkillTreeV2SkillOrigin? skillOrigin;
   final AbilityMatrixFilter matrixFilter;
   final SkillTreeV2ResourceSort resourceSort;
   final String searchQuery;
@@ -78,6 +88,16 @@ class SkillTreeV2State extends Equatable {
   List<CurriculumSkill> get activeSubjectSkills => subjectSkills
       .where((s) => s.status == CurriculumSkillStatus.active)
       .toList();
+
+  List<CurriculumSkill> get activitySkills {
+    final activity = selectedActivity;
+    if (activity == null) return activeSubjectSkills;
+    return filterSkillsForActivity(
+      skills: activeSubjectSkills,
+      activity: activity,
+      subject: subject,
+    );
+  }
 
   List<SkillFamily> get realmFamilies =>
       families.where((f) => f.subject == subject && f.realm == realm).toList()
@@ -150,6 +170,9 @@ class SkillTreeV2State extends Equatable {
     SportLensRegistry? sportLensRegistry,
     SkillProfileLoadStatus? profileLoadStatus,
     SkillTreeV2ViewMode? viewMode,
+    SkillTreeV2BrowseStep? browseStep,
+    SkillTreeV2SkillOrigin? skillOrigin,
+    bool clearSkillOrigin = false,
     AbilityMatrixFilter? matrixFilter,
     SkillTreeV2ResourceSort? resourceSort,
     String? searchQuery,
@@ -181,6 +204,10 @@ class SkillTreeV2State extends Equatable {
       sportLensRegistry: sportLensRegistry ?? this.sportLensRegistry,
       profileLoadStatus: profileLoadStatus ?? this.profileLoadStatus,
       viewMode: viewMode ?? this.viewMode,
+      browseStep: browseStep ?? this.browseStep,
+      skillOrigin: clearSkillOrigin
+          ? null
+          : (skillOrigin ?? this.skillOrigin),
       matrixFilter: matrixFilter ?? this.matrixFilter,
       resourceSort: resourceSort ?? this.resourceSort,
       searchQuery: searchQuery ?? this.searchQuery,
@@ -215,6 +242,8 @@ class SkillTreeV2State extends Equatable {
     sportLensRegistry,
     profileLoadStatus,
     viewMode,
+    browseStep,
+    skillOrigin,
     matrixFilter,
     resourceSort,
     searchQuery,

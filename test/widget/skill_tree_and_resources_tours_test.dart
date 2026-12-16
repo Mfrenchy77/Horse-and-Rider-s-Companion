@@ -143,7 +143,7 @@ void main() {
       router.goNamed(SkillTreePage.name);
       await _pumpFrames(tester);
       final skillTree = tester
-          .element(find.byKey(const Key('skillTreeV2SearchField')))
+          .element(find.byKey(const Key('skillTreeV2View')))
           .read<SkillTreeV2Cubit>();
       expect(skillTree.state.realm, isNull);
       expect(skillTree.state.selectedSkill, isNull);

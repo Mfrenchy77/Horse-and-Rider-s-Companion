@@ -26,6 +26,7 @@ class SkillFamilyListV2 extends StatelessWidget {
     this.onEditFamily,
     this.onAddSkillToFamily,
     this.contributorNames = const [],
+    this.forceSingleColumn = false,
   });
 
   final SkillTreeV2State state;
@@ -36,6 +37,7 @@ class SkillFamilyListV2 extends StatelessWidget {
   final ValueChanged<SkillFamily>? onEditFamily;
   final ValueChanged<SkillFamily>? onAddSkillToFamily;
   final List<String> contributorNames;
+  final bool forceSingleColumn;
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +134,10 @@ class SkillFamilyListV2 extends StatelessWidget {
       builder: (context, constraints) {
         final viewportWidth = MediaQuery.sizeOf(context).width;
         final isTabletGrid =
-            !isSearching && constraints.maxWidth >= 520 && viewportWidth < 900;
+            !forceSingleColumn &&
+            !isSearching &&
+            constraints.maxWidth >= 520 &&
+            viewportWidth < 900;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

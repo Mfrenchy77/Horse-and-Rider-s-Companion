@@ -464,8 +464,13 @@ void main() {
           findsOneWidget,
         );
 
-        // Return to list and switch to My Skills: progress bars & family icons.
+        // Return to list -> All categories -> My Skills: progress bars & icons.
         await tester.tap(find.byKey(const Key('skillDetailV2BackButton')));
+        await tester.pumpAndSettle();
+        final allCats = find.byKey(const Key('skillTreeV2AllCategories'));
+        await tester.ensureVisible(allCats);
+        await tester.pumpAndSettle();
+        await tester.tap(allCats);
         await tester.pumpAndSettle();
         final mySkillsSegment = find.text('My Skills');
         await tester.ensureVisible(mySkillsSegment);
@@ -557,8 +562,8 @@ void main() {
             const Key('skillFamily_rider.husbandry.daily_care_grooming'),
           ),
         );
-        expect(col1Rect.top, equals(col2Rect.top));
-        expect(col1Rect.left, lessThan(col2Rect.left));
+        // Final Direction D renders a single-column family accordion on tablet.
+        expect(col2Rect.top, greaterThan(col1Rect.bottom));
 
         await tester.tap(
           find.byKey(
@@ -570,10 +575,13 @@ void main() {
           find.byKey(const Key('skillCard_rider.husbandry.safe_handling')),
         );
         expect(skillRect.top, greaterThan(col1Rect.bottom));
-        expect(skillRect.width, greaterThan(col1Rect.width));
         expect(tester.takeException(), isNull);
 
-        // Search on tablet collapses to 1-column results cleanly.
+        // Search on tablet shows 1-column results cleanly.
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'grooming',
@@ -600,6 +608,16 @@ void main() {
         await tester.pumpAndSettle();
 
         await _openCategory(tester, SkillCategory.Husbandry);
+        await tester.tap(
+          find.byKey(
+            const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('skillCard_rider.husbandry.safe_handling')),
+        );
+        await tester.pumpAndSettle();
         final listRect = tester.getRect(find.byType(SkillFamilyListV2));
         final detailRect = tester.getRect(find.byType(SkillDetailV2Panel));
         expect(listRect.left, lessThan(detailRect.left));
@@ -888,6 +906,16 @@ void main() {
         );
         await tester.pumpAndSettle();
         await _openCategory(tester, SkillCategory.Husbandry);
+        await tester.tap(
+          find.byKey(
+            const Key('skillFamilyHeader_rider.husbandry.safety_handling'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('skillCard_rider.husbandry.safe_handling')),
+        );
+        await tester.pumpAndSettle();
         expect(find.byType(SkillDetailV2Panel), findsOneWidget);
         expect(
           find.descendant(

@@ -1,6 +1,7 @@
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_cubit.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/cubit/skill_tree_v2_state.dart';
 
 const _introductory = DifficultyState.Introductory;
 const _intermediate = DifficultyState.Intermediate;
@@ -120,7 +121,10 @@ void main() {
       cubit
         ..clearRealm()
         ..selectRealm(SkillCategory.In_Hand);
-      expect(cubit.state.effectiveSelectedLevel, _intermediate);
+      expect(cubit.state.browseStep, SkillTreeV2BrowseStep.category);
+      expect(cubit.state.selectedSkill, isNull);
+      expect(cubit.state.effectiveSelectedLevel, isNull);
+      expect(cubit.state.expandedFamilyIds, {_skills[0].familyId});
     },
   );
 

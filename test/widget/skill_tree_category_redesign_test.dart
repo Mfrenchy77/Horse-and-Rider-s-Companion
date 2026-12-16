@@ -17,6 +17,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/asset_curriculum_v
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_helpers.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/skill_tree_v2_view.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/featured_category_navigation.dart';
+import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/illustrated_category_gallery.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_category_illustration.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_detail_v2_panel.dart';
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_family_list_v2.dart';
@@ -395,10 +396,9 @@ void main() {
             counting.progressReads +
             counting.verificationReads;
 
-        expect(find.byType(FeaturedCategoryNavigation), findsOneWidget);
+        expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
         expect(find.byType(SvgPicture), findsWidgets);
 
-        final navRect = tester.getRect(find.byType(FeaturedCategoryNavigation));
         final initialHusbandryRect = tester.getRect(
           find.byKey(const Key('skillTreeV2Realm_Husbandry')),
         );
@@ -408,73 +408,26 @@ void main() {
         final initialMountedRect = tester.getRect(
           find.byKey(const Key('skillTreeV2Realm_Mounted')),
         );
+        final initialDrivingRect = tester.getRect(
+          find.byKey(const Key('skillTreeV2Realm_Driving')),
+        );
         final initialOtherRect = tester.getRect(
           find.byKey(const Key('skillTreeV2Realm_Other')),
         );
 
-        final initialDrivingRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Driving')),
-        );
-        for (final rect in [
-          initialInHandRect,
-          initialMountedRect,
-          initialDrivingRect,
-          initialOtherRect,
-        ]) {
-          expect(rect.width, closeTo(initialHusbandryRect.width, 0.1));
-          expect(rect.height, initialHusbandryRect.height);
-        }
-        expect(initialHusbandryRect.top, initialInHandRect.top);
-        expect(initialHusbandryRect.left, lessThan(initialInHandRect.left));
-        expect(initialInHandRect.top, initialMountedRect.top);
-        expect(initialInHandRect.left, lessThan(initialMountedRect.left));
-        expect(initialMountedRect.top, lessThan(initialDrivingRect.top));
-        expect(initialDrivingRect.top, initialOtherRect.top);
-        expect(initialDrivingRect.left, lessThan(initialOtherRect.left));
-        expect(
-          initialDrivingRect.expandToInclude(initialOtherRect).center.dx,
-          closeTo(navRect.center.dx, 0.1),
-        );
-        expect(initialDrivingRect.width, greaterThanOrEqualTo(48));
+        expect(initialHusbandryRect.bottom, lessThan(initialInHandRect.top));
+        expect(initialInHandRect.bottom, lessThan(initialMountedRect.top));
+        expect(initialMountedRect.bottom, lessThan(initialDrivingRect.top));
+        expect(initialDrivingRect.bottom, lessThan(initialOtherRect.top));
+        expect(initialDrivingRect.height, greaterThanOrEqualTo(48));
         expect(find.byType(SkillFamilyListV2), findsNothing);
 
-        // Tap Mounted -> inspect intermediate animation frame & settled result.
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 180));
-
-        final midMountedRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Mounted')),
-        );
-        expect(midMountedRect.top, navRect.top);
-        expect(midMountedRect.left, lessThan(initialMountedRect.left));
-        expect(midMountedRect.left, greaterThan(navRect.left));
-        expect(midMountedRect.width, greaterThan(initialMountedRect.width));
-        expect(midMountedRect.width, lessThan(navRect.width));
-
+        // Tap Mounted -> enters Category step without auto-opening a skill.
+        final mountedCard = find.byKey(const Key('skillTreeV2Realm_Mounted'));
+        await tester.ensureVisible(mountedCard);
+        await tester.tap(mountedCard);
         await tester.pumpAndSettle();
 
-        final promotedMountedRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Mounted')),
-        );
-        final demotedHusbandryRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Husbandry')),
-        );
-        final shiftedInHandRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_In_Hand')),
-        );
-        final shiftedOtherRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Other')),
-        );
-
-        expect(promotedMountedRect.top, navRect.top);
-        expect(promotedMountedRect.width, navRect.width);
-        expect(
-          demotedHusbandryRect.top,
-          greaterThan(promotedMountedRect.bottom),
-        );
-        expect(demotedHusbandryRect.left, lessThan(shiftedInHandRect.left));
-        expect(shiftedInHandRect.top, lessThan(shiftedOtherRect.top));
         expect(find.text('Mounted Skill Families'), findsOneWidget);
         expect(
           find.byKey(
@@ -482,18 +435,22 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(find.byType(SkillDetailV2Panel), findsNothing);
 
-        // Rapid repeated taps settle accurately on the last tapped realm.
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Other')));
-        await tester.pump(const Duration(milliseconds: 60));
+        // Return to All categories, tap In-Hand, then return and tap Other.
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+        await tester.pumpAndSettle();
+        final inHandCard = find.byKey(const Key('skillTreeV2Realm_In_Hand'));
+        await tester.ensureVisible(inHandCard);
+        await tester.tap(inHandCard);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+        await tester.pumpAndSettle();
+        final otherCard = find.byKey(const Key('skillTreeV2Realm_Other'));
+        await tester.ensureVisible(otherCard);
+        await tester.tap(otherCard);
         await tester.pumpAndSettle();
 
-        final finalOtherRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Other')),
-        );
-        expect(finalOtherRect.top, navRect.top);
         expect(find.text('Theory & Knowledge Skill Families'), findsOneWidget);
 
         final allCategories = find.byKey(const Key('skillTreeV2AllCategories'));
@@ -502,8 +459,8 @@ void main() {
         expect(find.byType(SkillFamilyListV2), findsNothing);
         expect(allCategories, findsNothing);
         expect(
-          tester.getRect(find.byKey(const Key('skillTreeV2Realm_Mounted'))),
-          initialMountedRect,
+          find.byKey(const Key('skillTreeV2Realm_Mounted')),
+          findsOneWidget,
         );
 
         // Zero additional backend reads during category navigation.
@@ -576,26 +533,19 @@ void main() {
         final initialDrivingRect = tester.getRect(
           find.byKey(const Key('skillTreeV2Realm_Driving')),
         );
-        expect(initialInHandRect.width, closeTo(initialMountedRect.width, 0.1));
-        expect(initialInHandRect.width, closeTo(initialDrivingRect.width, 0.1));
-        expect(initialInHandRect.height, initialMountedRect.height);
-        expect(initialInHandRect.height, initialDrivingRect.height);
-        expect(initialInHandRect.top, initialMountedRect.top);
-        expect(initialMountedRect.top, initialDrivingRect.top);
+        expect(initialInHandRect.top, lessThan(initialMountedRect.top));
+        expect(initialMountedRect.top, lessThan(initialDrivingRect.top));
         expect(find.byType(SkillFamilyListV2), findsNothing);
         expect(initialMountedRect.height, greaterThanOrEqualTo(48));
 
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pumpAndSettle();
 
-        final nextMountedRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Mounted')),
-        );
-        final nextInHandRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_In_Hand')),
-        );
-        expect(nextMountedRect.top, lessThan(nextInHandRect.top));
         expect(find.text('Mounted Skill Families'), findsOneWidget);
+        expect(
+          find.byKey(const Key('skillTreeV2AllCategories')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );
@@ -630,29 +580,33 @@ void main() {
             repo: repo,
             settings: settings,
             themeOverride: _withScreenshotFonts(mainThemeLight),
-            initialSkillId: mountedSkill.id,
           ),
         );
         await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(Key('skillFamilyHeader_${mountedSkill.familyId}')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(Key('skillCard_${mountedSkill.id}')),
+        );
+        await tester.pumpAndSettle();
 
-        final mountedDesktopRect = tester.getRect(
+        expect(
+          find.byType(DesktopCategorySwitchStrip),
+          findsOneWidget,
+        );
+        expect(
           find.byKey(const Key('skillTreeV2Realm_Mounted')),
+          findsOneWidget,
         );
-        final husbandryDesktopRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Husbandry')),
-        );
-        expect(
-          mountedDesktopRect.width,
-          greaterThan(husbandryDesktopRect.width),
-        );
-        expect(
-          mountedDesktopRect.height,
-          greaterThan(husbandryDesktopRect.height),
-        );
-        expect(husbandryDesktopRect.left, lessThan(mountedDesktopRect.left));
         expect(find.byType(SkillDetailV2Panel), findsOneWidget);
 
-        // Preserve category when toggling Explore Skills <-> My Skills.
+        // Toggle via All categories -> My Skills -> Explore Skills.
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('My Skills'));
         await tester.pumpAndSettle();
         await tester.tap(
@@ -662,9 +616,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Mounted Skill Families'), findsOneWidget);
+        expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
 
-        // Search -> tapping a category clears search and switches category.
+        // Search -> close search restores cleanly -> open In-Hand category.
+        await tester.tap(
+          find.byKey(const Key('skillTreeV2AppBarSearchButton')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('skillTreeV2SearchField')),
           'grooming',
@@ -672,6 +630,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Search Results'), findsOneWidget);
 
+        await tester.tap(find.byTooltip('Close search'));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
         await tester.pumpAndSettle();
         expect(find.text('In-Hand Skill Families'), findsOneWidget);
@@ -698,19 +658,12 @@ void main() {
         final narrowInHandRect = tester.getRect(
           find.byKey(const Key('skillTreeV2Realm_In_Hand')),
         );
-        final narrowMountedRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Mounted')),
-        );
-        expect(narrowHusbandryRect.top, narrowInHandRect.top);
-        expect(narrowMountedRect.top, greaterThan(narrowHusbandryRect.top));
+        expect(narrowHusbandryRect.bottom, lessThan(narrowInHandRect.top));
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pump();
-        final immediateMountedRect = tester.getRect(
-          find.byKey(const Key('skillTreeV2Realm_Mounted')),
-        );
         expect(
-          immediateMountedRect.top,
-          equals(tester.getRect(find.byType(FeaturedCategoryNavigation)).top),
+          find.byKey(const Key('skillTreeV2AllCategories')),
+          findsOneWidget,
         );
 
         // 3) Tablet 768x1024 + Dark Theme.
@@ -792,7 +745,9 @@ void main() {
 
         // Select Theory & Knowledge (Rider-only category), then switch live to
         // Horse: stale Other selection must clear to the Horse overview.
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Other')));
+        final otherBtn = find.byKey(const Key('skillTreeV2Realm_Other'));
+        await tester.ensureVisible(otherBtn);
+        await tester.tap(otherBtn);
         await tester.pumpAndSettle();
         expect(find.text('Theory & Knowledge Skill Families'), findsOneWidget);
 
@@ -815,8 +770,11 @@ void main() {
         expect(find.byKey(const Key('skillTreeV2Realm_Other')), findsNothing);
         expect(find.byType(SkillFamilyListV2), findsNothing);
 
-        // Switch Horse to Mounted and verify Explore <-> My Skills.
+        // Switch Horse to Mounted -> All categories -> My Skills ->
+        // Explore Skills.
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
         await tester.pumpAndSettle();
         await tester.tap(find.text('My Skills'));
         await tester.pumpAndSettle();
@@ -827,7 +785,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Mounted Skill Families'), findsOneWidget);
+        expect(find.byType(IllustratedCategoryGallery), findsOneWidget);
 
         // Switch live back to Rider and stress-test rapid category taps on
         // narrow mobile across Dark -> Light theme swap.
@@ -842,11 +800,17 @@ void main() {
 
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_In_Hand')));
         await tester.pump(const Duration(milliseconds: 50));
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Other')));
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
         await tester.pump(const Duration(milliseconds: 50));
-        await tester.tap(find.byKey(const Key('skillTreeV2Realm_Husbandry')));
+        final rapidOther = find.byKey(const Key('skillTreeV2Realm_Other'));
+        await tester.ensureVisible(rapidOther);
+        await tester.tap(rapidOther);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.byKey(const Key('skillTreeV2AllCategories')));
         await tester.pump(const Duration(milliseconds: 50));
         await tester.tap(find.byKey(const Key('skillTreeV2Realm_Mounted')));
         await tester.pumpAndSettle();
