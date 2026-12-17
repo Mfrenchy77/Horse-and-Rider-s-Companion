@@ -1274,6 +1274,56 @@ void main() {
       await tapKey(tester, rowKey);
     }
 
+    for (final origin in ['card', 'link', 'Resources', 'Dictionary', 'other']) {
+      testWidgets('Reopen after Practice via $origin', (tester) async {
+        const id = 'rider.mounted.mounting';
+        final router = await mountTree(tester, phone);
+        await tapKey(tester, 'skillTreeV2Realm_Mounted');
+        await tapKey(
+          tester,
+          'skillFamilyHeader_rider.mounted.position_balance_safety',
+        );
+        await tapKey(tester, rowKey);
+        await tapKey(tester, 'skillDetailTabGuide');
+        final exercise = keyed('developSkillFeaturedExerciseCard');
+        expect(exercise, findsOneWidget);
+        await tapKey(tester, backKey);
+        expect(keyed(rowKey), findsOneWidget);
+
+        final target = origin == 'other' ? 'rider.mounted.walk' : id;
+        if (origin == 'card') {
+          await tapKey(tester, rowKey);
+        } else {
+          if (origin == 'Resources' || origin == 'Dictionary') {
+            router.go('/$origin');
+            await tester.pumpAndSettle();
+            expect(keyed('stub$origin'), findsOneWidget);
+          }
+          SkillTreePage.openSkill(router, target);
+          await tester.pumpAndSettle();
+        }
+        expect(keyed('skillDetailV2_$target'), findsOneWidget);
+        expect(exercise, findsNothing, reason: 'Fresh open via $origin');
+        expect(find.text('Introductory Level'), findsOneWidget);
+      });
+    }
+
+    testWidgets(
+      'Switching away and returning to an open reader preserves Practice',
+      (tester) async {
+        await openMounting(tester);
+        await tapKey(tester, 'skillDetailTabGuide');
+        expect(keyed('developSkillFeaturedExerciseCard'), findsOneWidget);
+        await tester.tap(find.text('Resources'));
+        await tester.pumpAndSettle();
+        expect(keyed('stubResources'), findsOneWidget);
+        await tester.tap(find.text('Skill Tree'));
+        await tester.pumpAndSettle();
+        expect(keyed('skillDetailV2_rider.mounted.mounting'), findsOneWidget);
+        expect(keyed('developSkillFeaturedExerciseCard'), findsOneWidget);
+      },
+    );
+
     testWidgets('sections activate through semantics', (tester) async {
       final handle = tester.ensureSemantics();
       try {
@@ -1433,22 +1483,27 @@ void main() {
         }
       });
 
-      testWidgets('safety preview omits mid-word stub at 150 percent', (
-        tester,
-      ) async {
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-        await mountTree(tester, phone, location: walk);
-        await tester.pumpAndSettle();
-        final safety = keyed('skillDetailSafetyToggle');
-        final rich = find.descendant(
-          of: safety,
-          matching: find.textContaining('Safety notes'),
-        );
-        final text = tester.renderObject<RenderParagraph>(rich).text
-            .toPlainText();
-        expect(text, 'Safety notes (2)');
-      });
+      testWidgets(
+        'safety preview omits mid-word stub at 125 and 150 percent',
+        (tester) async {
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          for (final scale in [1.25, 1.5]) {
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            await mountTree(tester, phone, location: walk);
+            await tester.pumpAndSettle();
+            final safety = keyed('skillDetailSafetyToggle');
+            final rich = find.descendant(
+              of: safety,
+              matching: find.textContaining('Safety notes'),
+            );
+            final text = tester
+                .renderObject<RenderParagraph>(rich)
+                .text
+                .toPlainText();
+            expect(text, 'Safety notes (2)', reason: 'scale $scale');
+          }
+        },
+      );
     });
   });
 }

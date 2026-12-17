@@ -897,30 +897,29 @@ class _CollapsibleSafetyStrip extends StatelessWidget {
                           builder: (context, textConstraints) {
                             final baseText = 'Safety notes (${safety.length})';
                             final snippet = safety.first.trim();
+                            final baseStyle = theme.textTheme.bodyMedium
+                                ?.copyWith(fontSize: 14.5);
                             var showHint = false;
                             if (!expanded && snippet.isNotEmpty) {
-                              final words = snippet
-                                  .split(RegExp(r'\s+'))
-                                  .where((w) => w.isNotEmpty)
-                                  .take(2)
-                                  .join(' ');
-                              final sample = words.isEmpty
-                                  ? '$baseText · $snippet'
-                                  : '$baseText · $words';
-                              final samplePainter = TextPainter(
+                              final fullPainter = TextPainter(
                                 text: TextSpan(
-                                  text: sample,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: baseStyle,
+                                  children: [
+                                    TextSpan(
+                                      text: baseText,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    TextSpan(text: ' · $snippet'),
+                                  ],
                                 ),
                                 textDirection: Directionality.of(context),
                                 textScaler: MediaQuery.textScalerOf(context),
                                 maxLines: 1,
                               )..layout();
                               showHint =
-                                  samplePainter.width + 4 <=
+                                  fullPainter.width + 2 <=
                                   textConstraints.maxWidth;
                             }
                             return Text.rich(

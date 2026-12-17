@@ -924,6 +924,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       subject: resolved.subject,
       profileDocId: _profileDocIdFor(appCubit.state, resolved.subject),
     );
+    _readerSectionSkillId = null;
+    _readerSection = SkillDetailSection.standards;
     _cubit.openSkillInExplore(
       resolved,
       level: resolvedLevel,
