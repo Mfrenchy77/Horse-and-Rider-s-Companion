@@ -124,6 +124,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
       CurriculumPublicationStatus.idle;
   bool _isRecoveryBusy = false;
   List<String> _contributorNames = const [];
+  String? _readerSectionSkillId;
+  SkillDetailSection _readerSection = SkillDetailSection.standards;
   late final SkillTreeV2Repository _repository;
 
   bool _isVerifiedAdmin(AppState appState) =>
@@ -940,6 +942,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
     final state = _cubit.state;
     final target = state.skills.where((s) => s.id == skillId).firstOrNull;
     if (target == null) return;
+    _readerSectionSkillId = null;
+    _readerSection = SkillDetailSection.standards;
     if (target.subject == state.subject) {
       _cubit.selectSkill(
         skillId,
@@ -1481,6 +1485,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   void _openSkillFromCategory(CurriculumSkill skill, {DifficultyState? level}) {
     _openedViaExternalSkillLink = false;
     _detailOpenedFromMySkills = false;
+    _readerSectionSkillId = null;
+    _readerSection = SkillDetailSection.standards;
     _cubit.openSkillFromCategory(skill, level: level);
     _syncDesktopHeaderSlot();
     _syncLocalHistoryEntry();
@@ -1494,6 +1500,8 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
   }) {
     if (!_isSearchOpen) _openedViaExternalSkillLink = false;
     if (!_isSearchOpen) _detailOpenedFromMySkills = fromMySkills;
+    _readerSectionSkillId = null;
+    _readerSection = SkillDetailSection.standards;
     if (!fromMySkills && _cubit.state.searchQuery.trim().isNotEmpty) {
       _cubit.selectSkill(
         skill.id,
@@ -1997,6 +2005,13 @@ class _SkillTreeV2ViewState extends State<SkillTreeV2View> {
                   selfAssessDisabledReason: effectiveSelfAssessDisabledReason,
                   canVerify: effectiveCanVerify,
                   isAdminEditMode: isAdminEditActive,
+                  initialSection: _readerSectionSkillId == selected.id
+                      ? _readerSection
+                      : SkillDetailSection.standards,
+                  onSectionChanged: (section) {
+                    _readerSectionSkillId = selected.id;
+                    _readerSection = section;
+                  },
                   onEditSkill: () {
                     final family = effectiveState.families.firstWhere(
                       (f) => f.id == selected.familyId,

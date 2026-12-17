@@ -22,8 +22,8 @@ class SkillTreeMotionScope extends InheritedWidget {
       false;
 
   static bool isHiddenAnchorOf(BuildContext context, String id) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<SkillTreeMotionScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<SkillTreeMotionScope>();
     return scope != null &&
         scope.isSnapshot &&
         scope.hiddenAnchorIds.contains(id);
@@ -115,17 +115,17 @@ class _SkillTreeMotionState extends State<SkillTreeMotion>
     Map<String, _AnchorState> destinations,
   ) {
     for (final rawId in previousPath.reversed) {
-      final direct = destinations[rawId];
-      if (direct != null) return direct;
-      if (rawId.startsWith('family:')) {
-        final cardId = rawId.replaceFirst('family:', 'familyCard:');
-        final familyCard = destinations[cardId];
-        if (familyCard != null) return familyCard;
-      } else if (rawId.startsWith('skill:')) {
-        final cardId = rawId.replaceFirst('skill:', 'skillCard:');
-        final skillCard = destinations[cardId];
-        if (skillCard != null) return skillCard;
+      if (rawId.startsWith('skill:')) {
+        final skillCard =
+            destinations[rawId.replaceFirst('skill:', 'skillCard:')];
+        if (skillCard != null && skillCard.canRestoreFocus) return skillCard;
+      } else if (rawId.startsWith('family:')) {
+        final familyCard =
+            destinations[rawId.replaceFirst('family:', 'familyCard:')];
+        if (familyCard != null && familyCard.canRestoreFocus) return familyCard;
       }
+      final direct = destinations[rawId];
+      if (direct != null && direct.canRestoreFocus) return direct;
     }
     return null;
   }
@@ -269,18 +269,15 @@ class _SkillTreeMotionState extends State<SkillTreeMotion>
         final t = _animation.value;
         final isRunning = t < 1;
         final outFade = isRunning && _outgoingSnapshot != null
-            ? 1 -
-                  const Interval(
-                    0,
-                    0.44,
-                    curve: Curves.easeOut,
-                  ).transform(t)
+            ? 1 - const Interval(0, 0.44, curve: Curves.easeOut).transform(t)
             : 0.0;
         final reveal = _flights.isEmpty && _outgoingSnapshot == null
             ? Curves.easeOut.transform(t)
-            : const Interval(0.24, 0.94, curve: Curves.easeOutCubic).transform(
-                t,
-              );
+            : const Interval(
+                0.24,
+                0.94,
+                curve: Curves.easeOutCubic,
+              ).transform(t);
         final travel = const Interval(
           0,
           0.78,
@@ -411,10 +408,7 @@ class _SkillTreeMotionState extends State<SkillTreeMotion>
               child: content,
             );
       return Positioned.fill(
-        child: Opacity(
-          opacity: opacity.clamp(0.0, 1.0),
-          child: fitted,
-        ),
+        child: Opacity(opacity: opacity.clamp(0.0, 1.0), child: fitted),
       );
     }
 
@@ -508,6 +502,8 @@ class _AnchorState extends State<SkillTreeMotionAnchor> {
     }
   }
 
+  bool get canRestoreFocus => _focus.traversalDescendants.isNotEmpty;
+
   void restoreFocus() =>
       _focus.traversalDescendants.firstOrNull?.requestFocus();
 
@@ -535,9 +531,7 @@ class _AnchorState extends State<SkillTreeMotionAnchor> {
       includeSemantics: false,
       child: FadeTransition(
         alwaysIncludeSemantics: true,
-        opacity: hideDuringFlight
-            ? owner._arrival
-            : kAlwaysCompleteAnimation,
+        opacity: hideDuringFlight ? owner._arrival : kAlwaysCompleteAnimation,
         child: widget.child,
       ),
     );

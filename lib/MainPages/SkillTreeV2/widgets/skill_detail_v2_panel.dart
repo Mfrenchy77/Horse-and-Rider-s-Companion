@@ -18,7 +18,7 @@ import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_fami
 import 'package:horseandriderscompanion/MainPages/SkillTreeV2/widgets/skill_tree_motion.dart';
 import 'package:horseandriderscompanion/Theme/app_design_system.dart';
 
-enum _SkillDetailTab { standards, guide, related }
+enum SkillDetailSection { standards, guide, related }
 
 Key? _snapshotSafeTourKey(BuildContext context, bool active, GlobalKey key) =>
     active && !SkillTreeMotionScope.isSnapshotOf(context) ? key : null;
@@ -37,6 +37,8 @@ class SkillDetailV2Panel extends StatefulWidget {
     required this.onVerifyLevel,
     required this.onSelectRelatedSkill,
     required this.onChangeResourceSort,
+    this.initialSection = SkillDetailSection.standards,
+    this.onSectionChanged,
     this.onSuggestForSkill,
     this.onLogPractice,
     this.isAdminEditMode = false,
@@ -61,6 +63,8 @@ class SkillDetailV2Panel extends StatefulWidget {
   onVerifyLevel;
   final ValueChanged<String> onSelectRelatedSkill;
   final ValueChanged<SkillTreeV2ResourceSort> onChangeResourceSort;
+  final SkillDetailSection initialSection;
+  final ValueChanged<SkillDetailSection>? onSectionChanged;
   final VoidCallback? onSuggestForSkill;
   final VoidCallback? onLogPractice;
   final bool isAdminEditMode;
@@ -78,7 +82,13 @@ class SkillDetailV2Panel extends StatefulWidget {
 class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
   bool _metaExpanded = false;
   bool _safetyExpanded = false;
-  _SkillDetailTab _activeTab = _SkillDetailTab.standards;
+  late SkillDetailSection _activeTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeTab = widget.initialSection;
+  }
 
   @override
   void didUpdateWidget(covariant SkillDetailV2Panel oldWidget) {
@@ -86,8 +96,15 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
     if (oldWidget.skill.id != widget.skill.id) {
       _metaExpanded = false;
       _safetyExpanded = false;
-      _activeTab = _SkillDetailTab.standards;
+      _activeTab = widget.initialSection;
     }
+  }
+
+  void _selectSection(SkillDetailSection section) {
+    if (_activeTab != section) {
+      setState(() => _activeTab = section);
+    }
+    widget.onSectionChanged?.call(section);
   }
 
   List<String> _visibleAliases(CurriculumSkill skill) {
@@ -145,8 +162,8 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
       (false, false) => '',
     };
 
-    final effectiveTab = _activeTab == _SkillDetailTab.guide && !hasGuide
-        ? _SkillDetailTab.standards
+    final effectiveTab = _activeTab == SkillDetailSection.guide && !hasGuide
+        ? SkillDetailSection.standards
         : _activeTab;
 
     final isCompact = MediaQuery.sizeOf(context).width < 600;
@@ -502,9 +519,9 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
               relatedLabel: relatedSkills.isEmpty
                   ? 'Resources'
                   : 'Related (${relatedSkills.length})',
-              onSelectTab: (tab) => setState(() => _activeTab = tab),
+              onSelectTab: _selectSection,
             ),
-            if (effectiveTab == _SkillDetailTab.standards &&
+            if (effectiveTab == SkillDetailSection.standards &&
                 selectedLevel != null &&
                 levelDef != null)
               _LevelDetailSection(
@@ -523,7 +540,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                 onVerifyLevel: ({required verified}) =>
                     widget.onVerifyLevel(selectedLevel, verified: verified),
               )
-            else if (effectiveTab == _SkillDetailTab.guide && hasGuide)
+            else if (effectiveTab == SkillDetailSection.guide && hasGuide)
               DevelopThisSkillSection(
                 skill: skill,
                 selectedLevel: selectedLevel,
@@ -531,7 +548,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
                 onSelectRelatedSkill: widget.onSelectRelatedSkill,
                 initiallyExpanded: true,
               )
-            else if (effectiveTab == _SkillDetailTab.related) ...[
+            else if (effectiveTab == SkillDetailSection.related) ...[
               if (relatedSkills.isNotEmpty) ...[
                 Text(
                   'Related skills',
@@ -681,7 +698,7 @@ class _SkillDetailV2PanelState extends State<SkillDetailV2Panel> {
               '$baseLabel · Learning',
             ),
             _ => (
-              skill.availableLevels.length > 1
+              !selected && skill.availableLevels.length > 1
                   ? Icon(
                       Icons.radio_button_unchecked_rounded,
                       size: 15,
@@ -876,31 +893,63 @@ class _CollapsibleSafetyStrip extends StatelessWidget {
                       ),
                       const SizedBox(width: AppTokens.spaceSm),
                       Expanded(
-                        child: Text.rich(
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          TextSpan(
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontSize: 14.5,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: 'Safety notes (${safety.length})',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              if (!expanded)
-                                TextSpan(
-                                  text: ' · ${safety.first}',
-                                  style: TextStyle(
-                                    color: AppTokens.secondaryTextColor(
-                                      context,
-                                    ),
+                        child: LayoutBuilder(
+                          builder: (context, textConstraints) {
+                            final baseText = 'Safety notes (${safety.length})';
+                            final snippet = safety.first.trim();
+                            var showHint = false;
+                            if (!expanded && snippet.isNotEmpty) {
+                              final words = snippet
+                                  .split(RegExp(r'\s+'))
+                                  .where((w) => w.isNotEmpty)
+                                  .take(2)
+                                  .join(' ');
+                              final sample = words.isEmpty
+                                  ? '$baseText · $snippet'
+                                  : '$baseText · $words';
+                              final samplePainter = TextPainter(
+                                text: TextSpan(
+                                  text: sample,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                            ],
-                          ),
+                                textDirection: Directionality.of(context),
+                                textScaler: MediaQuery.textScalerOf(context),
+                                maxLines: 1,
+                              )..layout();
+                              showHint =
+                                  samplePainter.width + 4 <=
+                                  textConstraints.maxWidth;
+                            }
+                            return Text.rich(
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              TextSpan(
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 14.5,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: baseText,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (showHint)
+                                    TextSpan(
+                                      text: ' · $snippet',
+                                      style: TextStyle(
+                                        color: AppTokens.secondaryTextColor(
+                                          context,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                       ),
                       Icon(
@@ -989,10 +1038,10 @@ class _DetailSectionTabBar extends StatelessWidget {
     required this.onSelectTab,
   });
 
-  final _SkillDetailTab effectiveTab;
+  final SkillDetailSection effectiveTab;
   final bool hasGuide;
   final String relatedLabel;
-  final ValueChanged<_SkillDetailTab> onSelectTab;
+  final ValueChanged<SkillDetailSection> onSelectTab;
 
   @override
   Widget build(BuildContext context) {
@@ -1008,7 +1057,7 @@ class _DetailSectionTabBar extends StatelessWidget {
     final tabs = [
       (
         key: const Key('skillDetailTabStandards'),
-        tab: _SkillDetailTab.standards,
+        tab: SkillDetailSection.standards,
         label: 'Standards',
         useResourcesSvg: false,
         icon: Icons.checklist_rounded,
@@ -1016,25 +1065,65 @@ class _DetailSectionTabBar extends StatelessWidget {
       if (hasGuide)
         (
           key: const Key('skillDetailTabGuide'),
-          tab: _SkillDetailTab.guide,
+          tab: SkillDetailSection.guide,
           label: 'Practice',
           useResourcesSvg: true,
           icon: Icons.menu_book_outlined,
         ),
       (
         key: const Key('skillDetailTabRelated'),
-        tab: _SkillDetailTab.related,
+        tab: SkillDetailSection.related,
         label: relatedLabel,
         useResourcesSvg: false,
         icon: Icons.link_rounded,
       ),
     ];
 
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+    final measureStyle = (theme.textTheme.labelLarge ?? const TextStyle())
+        .copyWith(fontSize: 14.5, fontWeight: FontWeight.w700);
+    double measureLabel(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: measureStyle),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      return painter.width;
+    }
+
+    const rowSegmentPadding = 4.0;
+    const iconAndGap = 17.0 + 6.0;
+    const safetyBuffer = 6.0;
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final scaledFont = MediaQuery.textScalerOf(context).scale(14.5);
-        final useWrap = constraints.maxWidth < 310 || scaledFont > 19.5;
-        if (useWrap) {
+        final labelWidths = [for (final item in tabs) measureLabel(item.label)];
+        final innerWidth = constraints.maxWidth - 8.0 - 4.0 * (tabs.length - 1);
+
+        final requiredWithIcons = [
+          for (final w in labelWidths)
+            w + iconAndGap + rowSegmentPadding * 2 + safetyBuffer,
+        ];
+        final maxWithIcons = requiredWithIcons.reduce((a, b) => a > b ? a : b);
+        final sumWithIcons = requiredWithIcons.reduce((a, b) => a + b);
+
+        final requiredTextOnly = [
+          for (final w in labelWidths) w + rowSegmentPadding * 2 + safetyBuffer,
+        ];
+        final maxTextOnly = requiredTextOnly.reduce((a, b) => a > b ? a : b);
+        final sumTextOnly = requiredTextOnly.reduce((a, b) => a + b);
+
+        final equalWithIconsFits = maxWithIcons * tabs.length <= innerWidth;
+        final flexWithIconsFits = sumWithIcons <= innerWidth;
+        final equalTextOnlyFits = maxTextOnly * tabs.length <= innerWidth;
+        final flexTextOnlyFits = sumTextOnly <= innerWidth;
+
+        if (!equalWithIconsFits &&
+            !flexWithIconsFits &&
+            !equalTextOnlyFits &&
+            !flexTextOnlyFits) {
           return Wrap(
             spacing: AppTokens.spaceXs,
             runSpacing: AppTokens.spaceXs,
@@ -1046,12 +1135,20 @@ class _DetailSectionTabBar extends StatelessWidget {
                   selected: effectiveTab == item.tab,
                   useResourcesSvg: item.useResourcesSvg,
                   icon: item.icon,
+                  showIcon: true,
                   expanded: false,
                   onSelected: () => onSelectTab(item.tab),
                 ),
             ],
           );
         }
+
+        final showIcons = equalWithIconsFits || flexWithIconsFits;
+        final useEqualWidth = showIcons
+            ? equalWithIconsFits
+            : equalTextOnlyFits;
+        final flexWeights = showIcons ? requiredWithIcons : requiredTextOnly;
+
         return Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -1062,16 +1159,20 @@ class _DetailSectionTabBar extends StatelessWidget {
           child: Row(
             spacing: 4,
             children: [
-              for (final item in tabs)
+              for (var i = 0; i < tabs.length; i++)
                 Expanded(
+                  flex: useEqualWidth
+                      ? 1
+                      : flexWeights[i].ceil().clamp(1, 9999),
                   child: _DetailSectionTabSegment(
-                    key: item.key,
-                    label: item.label,
-                    selected: effectiveTab == item.tab,
-                    useResourcesSvg: item.useResourcesSvg,
-                    icon: item.icon,
+                    key: tabs[i].key,
+                    label: tabs[i].label,
+                    selected: effectiveTab == tabs[i].tab,
+                    useResourcesSvg: tabs[i].useResourcesSvg,
+                    icon: tabs[i].icon,
+                    showIcon: showIcons,
                     expanded: true,
-                    onSelected: () => onSelectTab(item.tab),
+                    onSelected: () => onSelectTab(tabs[i].tab),
                   ),
                 ),
             ],
@@ -1089,6 +1190,7 @@ class _DetailSectionTabSegment extends StatelessWidget {
     required this.selected,
     required this.useResourcesSvg,
     required this.icon,
+    required this.showIcon,
     required this.expanded,
     required this.onSelected,
   });
@@ -1097,6 +1199,7 @@ class _DetailSectionTabSegment extends StatelessWidget {
   final bool selected;
   final bool useResourcesSvg;
   final IconData icon;
+  final bool showIcon;
   final bool expanded;
   final VoidCallback onSelected;
 
@@ -1126,6 +1229,7 @@ class _DetailSectionTabSegment extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
+      onTap: onSelected,
       child: Material(
         color: selected ? activeBg : Colors.transparent,
         shape: RoundedRectangleBorder(
@@ -1141,15 +1245,14 @@ class _DetailSectionTabSegment extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 42),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: expanded ? 6 : 12,
+                horizontal: expanded ? 4 : 12,
                 vertical: 8,
               ),
               child: Row(
                 mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  leadingIcon,
-                  const SizedBox(width: 6),
+                  if (showIcon) ...[leadingIcon, const SizedBox(width: 6)],
                   Flexible(
                     child: Text(
                       label,

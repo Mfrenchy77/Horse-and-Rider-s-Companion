@@ -1,12 +1,15 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:authentication_repository/authentication_repository.dart'
     as auth;
 import 'package:bloc_test/bloc_test.dart';
 import 'package:database_repository/database_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1225,7 +1228,7 @@ void main() {
         );
         expect(detailTitle.style?.fontSize, greaterThanOrEqualTo(24.0));
 
-        // 1-row visual section tabs at 1.0x (and overflow-free wrap at 1.5x).
+        // Visual section tabs never ellipsize or overflow at 1.0x or 1.5x.
         final standardsTab = find.byKey(const Key('skillDetailTabStandards'));
         final guideTab = find.byKey(const Key('skillDetailTabGuide'));
         final relatedTab = find.byKey(const Key('skillDetailTabRelated'));
@@ -1238,18 +1241,10 @@ void main() {
           findsOneWidget,
         );
         expect(relatedTab, findsOneWidget);
-        if (scale == 1.0) {
-          expect(
-            (tester.getTopLeft(standardsTab).dy -
-                    tester.getTopLeft(guideTab).dy)
-                .abs(),
-            lessThanOrEqualTo(2.0),
-          );
-          expect(
-            (tester.getTopLeft(guideTab).dy - tester.getTopLeft(relatedTab).dy)
-                .abs(),
-            lessThanOrEqualTo(2.0),
-          );
+        for (final tab in [standardsTab, guideTab, relatedTab]) {
+          final rich = find.descendant(of: tab, matching: find.byType(RichText));
+          final paragraph = tester.renderObject<RenderParagraph>(rich.last);
+          expect(paragraph.didExceedMaxLines, isFalse);
         }
 
         // Practice opens exercises directly without collapsing on mobile.
@@ -1265,4 +1260,195 @@ void main() {
       }
     },
   );
+
+  group('Reader probe', () {
+    const phone = Size(390, 844);
+    const walk = '/SkillTree?skillId=rider.mounted.walk';
+    const rowKey = 'skillCard_rider.mounted.mounting';
+    const backKey = 'skillTreeV2AppBarBackButton';
+
+    Future<void> openMounting(WidgetTester tester) async {
+      await mountTree(tester, phone);
+      await tapKey(tester, 'skillTreeV2Realm_Mounted');
+      await tapKey(tester, 'skillFamilyHeader_rider.mounted.position_balance_safety');
+      await tapKey(tester, rowKey);
+    }
+
+    testWidgets('sections activate through semantics', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await mountTree(tester, phone, location: walk);
+        await tester.ensureVisible(keyed('skillDetailTabGuide'));
+        await tester.pumpAndSettle();
+        for (final (label, content) in [
+          ('Practice', keyed('developSkillFeaturedExerciseCard')),
+          ('Related (5)', find.text('Related skills')),
+          ('Standards', find.text('Introductory Level')),
+        ]) {
+          final sem = find.semantics.byLabel(label);
+          expect(sem, findsOneWidget, reason: 'single semantic node for $label');
+          tester.semantics.tap(sem);
+          await tester.pumpAndSettle();
+          expect(content, findsOneWidget, reason: label);
+        }
+
+        // Neutral selected difficulty chip must not stack checkmark + empty circle.
+        expect(
+          find.descendant(
+            of: keyed('levelTab_rider.mounted.walk_Introductory'),
+            matching: find.byIcon(Icons.radio_button_unchecked_rounded),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: keyed('levelTab_rider.mounted.walk_Intermediate'),
+            matching: find.byIcon(Icons.radio_button_unchecked_rounded),
+          ),
+          findsOneWidget,
+        );
+
+        // Also cover the "Resources" label when a skill has no related skills.
+        final walkSkill = skills.firstWhere((s) => s.id == 'rider.mounted.walk');
+        final zeroRelatedStore = InMemorySkillTreeV2Store(
+          families: families,
+          skills: [
+            CurriculumSkill(
+              id: walkSkill.id,
+              name: walkSkill.name,
+              subject: walkSkill.subject,
+              realm: walkSkill.realm,
+              familyId: walkSkill.familyId,
+              summary: walkSkill.summary,
+              purpose: walkSkill.purpose,
+              availableLevels: walkSkill.availableLevels,
+              levels: walkSkill.levels,
+              sortOrder: walkSkill.sortOrder,
+              safety: walkSkill.safety,
+              learningGuide: walkSkill.learningGuide,
+            ),
+          ],
+        );
+        final zeroRelatedHarness = _createShellHarness(
+          appCubit: buildAppCubit(_riderAppState()),
+          repository: SkillTreeV2Repository(store: zeroRelatedStore),
+          settings: settings,
+          initialLocation: walk,
+        );
+        await zeroRelatedHarness.mount(phone, tester);
+        await tester.ensureVisible(keyed('skillDetailTabRelated'));
+        await tester.pumpAndSettle();
+        final resourcesTab = find.semantics.byLabel('Resources');
+        expect(resourcesTab, findsOneWidget);
+        tester.semantics.tap(resourcesTab);
+        await tester.pumpAndSettle();
+        expect(find.text('No resources linked to this skill yet.'), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('Back focuses the skill that opened the reader', (tester) async {
+      final original = FocusManager.instance.highlightStrategy;
+      addTearDown(() => FocusManager.instance.highlightStrategy = original);
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      await openMounting(tester);
+      await tapKey(tester, backKey);
+      final row = tester.element(keyed(rowKey));
+      final focus = FocusManager.instance.primaryFocus?.context;
+      var inRow = focus == row;
+      focus?.visitAncestorElements((element) {
+        if (element == row) inRow = true;
+        return !inRow;
+      });
+      expect(inRow, isTrue, reason: 'Focus landed on $focus');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(keyed('skillDetailV2_rider.mounted.mounting'), findsOneWidget);
+    });
+
+    testWidgets('Back keeps Practice visible during the fade', (tester) async {
+      await openMounting(tester);
+      await tapKey(tester, 'skillDetailTabGuide');
+      final exercise = keyed('developSkillFeaturedExerciseCard');
+      expect(exercise, findsOneWidget);
+      await tester.tap(keyed(backKey));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 35));
+      // For a future image-based transition, check the rendered frame instead.
+      expect(exercise, findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(keyed(rowKey), findsOneWidget);
+    });
+
+    group('with SDK Roboto', () {
+      setUpAll(() async {
+        final sdk =
+            Platform.environment['FLUTTER_ROOT'] ??
+            Directory(
+              Platform.resolvedExecutable,
+            ).parent.parent.parent.parent.parent.path;
+        final fonts = '$sdk/bin/cache/artifacts/material_fonts';
+        final loader = FontLoader('Roboto');
+        for (final weight in ['Regular', 'Medium', 'Bold']) {
+          final file = File('$fonts/Roboto-$weight.ttf');
+          loader.addFont(file.readAsBytes().then(ByteData.sublistView));
+        }
+        await loader.load();
+      });
+
+      testWidgets('full labels at 125 percent', (tester) async {
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        for (final scale in [1.0, 1.25]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          await mountTree(tester, phone, location: walk);
+          await tester.ensureVisible(keyed('skillDetailTabGuide'));
+          await tester.pumpAndSettle();
+          final clipped = <String>[];
+          for (final section in ['Standards', 'Guide', 'Related']) {
+            final tab = keyed('skillDetailTab$section');
+            final text = find.descendant(
+              of: tab,
+              matching: find.byType(RichText),
+            );
+            final paragraph = tester.renderObject<RenderParagraph>(text.last);
+            if (paragraph.didExceedMaxLines) {
+              clipped.add(paragraph.text.toPlainText());
+            }
+          }
+          expect(clipped, isEmpty, reason: 'clipped at scale $scale');
+          expect(
+            (tester.getTopLeft(keyed('skillDetailTabStandards')).dy -
+                    tester.getTopLeft(keyed('skillDetailTabGuide')).dy)
+                .abs(),
+            lessThanOrEqualTo(2.0),
+          );
+          expect(
+            (tester.getTopLeft(keyed('skillDetailTabGuide')).dy -
+                    tester.getTopLeft(keyed('skillDetailTabRelated')).dy)
+                .abs(),
+            lessThanOrEqualTo(2.0),
+          );
+        }
+      });
+
+      testWidgets('safety preview omits mid-word stub at 150 percent', (
+        tester,
+      ) async {
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        await mountTree(tester, phone, location: walk);
+        await tester.pumpAndSettle();
+        final safety = keyed('skillDetailSafetyToggle');
+        final rich = find.descendant(
+          of: safety,
+          matching: find.textContaining('Safety notes'),
+        );
+        final text = tester.renderObject<RenderParagraph>(rich).text
+            .toPlainText();
+        expect(text, 'Safety notes (2)');
+      });
+    });
+  });
 }
